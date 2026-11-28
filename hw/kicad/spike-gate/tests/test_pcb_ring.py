@@ -11,12 +11,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
+from netlist_path import netlist_path  # noqa: E402
 import pcbnew  # noqa: E402
 
 import pcb_full  # noqa: E402
 import pcb_ring  # noqa: E402
 
-NETLIST = HERE / "data" / "full.net"
+NETLIST = netlist_path()
 
 
 class Ring(unittest.TestCase):

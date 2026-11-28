@@ -27,7 +27,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "kicad" / "spike-gate" / "src"))
 import bulk_cap_bounds as bcb  # noqa: E402
+import led_cells  # noqa: E402  (hw/kicad/spike-gate/src: the LED references of both profiles)
 
 TOL = 0.10  # K grade
 TEMP = 0.15  # X5R and X7R spread
@@ -49,7 +51,14 @@ CAPS = {
 }
 C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
 RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
-N_LED_CAPS = 16  # C8 to C23 on +5V
+
+
+def led_cap_count(profile: str | None = None) -> int:
+    """LED bypass capacitors on +5V of a profile (None: the active one): 16 on r46, 36 on r58."""
+    return len(led_cells.cell_refs(profile))
+
+
+N_LED_CAPS = led_cap_count()  # C8 to C23 on +5V under r46, 36 capacitors under r58
 N_VBUS_BEHIND_R = 3  # C24, C25, C26 behind series resistors (HW-015 criterion 1)
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6
@@ -86,13 +95,14 @@ def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
     return c_low(CAPS["C5"][1], retention)
 
 
-def hw014_sum_at_0v() -> float:
+def hw014_sum_at_0v(profile: str | None = None) -> float:
     """All populated +5V capacitors at 0 V bias, spares not included."""
-    return c_high(CAPS["C3"][1]) + c_high(CAPS["C5"][1]) + N_LED_CAPS * c_high(C_100N)
+    n_led = led_cap_count(profile)
+    return c_high(CAPS["C3"][1]) + c_high(CAPS["C5"][1]) + n_led * c_high(C_100N)
 
 
-def spare_headroom() -> float:
-    return HW014_MAX - hw014_sum_at_0v()
+def spare_headroom(profile: str | None = None) -> float:
+    return HW014_MAX - hw014_sum_at_0v(profile)
 
 
 def c_100n_low_5v() -> float:

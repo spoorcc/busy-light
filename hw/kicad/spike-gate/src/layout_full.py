@@ -2,10 +2,14 @@
 """Spike: hand-laid-out schematic of the whole board (ADR-0012 spike, exploratory, not a product design).
 
 Sections: USB-C input, CC detection and the ADR-0016 gate, hold-off supervisor, current-limit switch
-(TPS2553), 3.3 V regulator, ESP32-C3 module, button, buffers, test points, 16 LED chain.
+(TPS2553), 3.3 V regulator, ESP32-C3 module, button, buffers, test points, LED chain.
 Every connection that is drawn is also recorded as intent (bind); run_full.sh compares the intent
 with the netlist that kicad-cli exports from the drawn sheet. Placeholders and facts not read from a
 datasheet are labelled in the sheet and in docs/verification/reports/spike-full-board-schematic.md.
+
+Profiles (plan 08 section S): P1_PROFILE r46 (default) draws the 16-LED chain on an A3 sheet; r58 draws the
+36-LED chain (D17 to D32, D1 to D16, D33 to D36) on an A2 sheet, the LED block as four rows of nine in chain
+order. The references come from led_cells. A build mutates PLACE: build one profile per process.
 
 Usage: layout_full.py <output.kicad_sch> [<intent.json>]
 """
@@ -16,7 +20,9 @@ from kiutils.items.common import Position, TitleBlock
 from kiutils.items.schitems import SchematicSymbol, SymbolProjectInstance, SymbolProjectPath
 
 import layout_sch as L
+import led_cells as LC
 import lib_tables
+import mech_outline as MO
 import write_sch as w
 from sourcing import sourcing_fields
 
@@ -56,7 +62,7 @@ TP = ("Connector", "TestPoint", "TestPoint:TestPoint_Pad_D1.5mm")
 LED_DOUT, LED_VSS, LED_DIN, LED_VDD = "1", "2", "3", "4"
 LED = ("LED", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")   # 2020 package per ADR-0004; the part number is still open
 
-PARTS = {  # ref: (lib, part, footprint, value)
+_STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "J1": ("Connector", "USB_C_Receptacle_USB2.0_16P", "CUSTOM:USB_C_Receptacle_GCT_USB4085_edge", "USB-C receptacle"),
     "TVS1": (*TVS, "TVS"), "U6": ("Power_Protection", "USBLC6-2P6", "Package_TO_SOT_SMD:SOT-666", "USBLC6-2P6"),
     "U1": (None, None, "CUSTOM:X2QFN-12_RWB", "TUSB321"),   # generated footprint, no X2QFN footprint in the KiCad libraries
@@ -97,15 +103,25 @@ PARTS = {  # ref: (lib, part, footprint, value)
     "C26": (*C0402, "100n"),
     "DZ1": (*ZENER, "BZT52C5V1S"), "DZ14": (*ZENER, "BZT52C5V1S"), "DZ15": (*ZENER, "BZT52C5V1S"),
 }
-for i in range(1, 17):
-    PARTS[f"D{i}"] = (*LED, "WS2812B")
-    PARTS[f"C{7 + i}"] = (*C, "100n")
-for i, n in enumerate(("TP_5V", "TP_3V3", "TP_GND", "TP_LED", "TP_EN", "TP_BOOT", "TP_FAULT"), 1):
-    PARTS[f"TP{i}"] = (*TP, n)
-PARTS["R16"] = (*R0402, "10k")
-PARTS["R17"] = (*R0402, "10k")
-PARTS["R14"] = (*R0402, "100k")
-PARTS["R15"] = (*R0402, "100k")
+
+
+def build_parts(profile=None):
+    """The part table of a profile: the static table, the LED cells of `led_cells.cell_refs`, then the test points and the
+    0402 parts (the insertion order is the drawing order)."""
+    parts = dict(_STATIC_PARTS)
+    for cell in LC.cell_refs(profile):
+        parts[cell.led] = (*LED, "WS2812B")
+        parts[cell.cap] = (*C, "100n")
+    for i, n in enumerate(("TP_5V", "TP_3V3", "TP_GND", "TP_LED", "TP_EN", "TP_BOOT", "TP_FAULT"), 1):
+        parts[f"TP{i}"] = (*TP, n)
+    parts["R16"] = (*R0402, "10k")
+    parts["R17"] = (*R0402, "10k")
+    parts["R14"] = (*R0402, "100k")
+    parts["R15"] = (*R0402, "100k")
+    return parts
+
+
+PARTS = build_parts(MO.P1_PROFILE)
 
 S = L.SIZE
 # Pad numbers of the pins that the layout code names (the box symbols carry these numbers, so the schematic and the
@@ -177,7 +193,10 @@ BOXES = {
 BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U14": "TMUX1101", "U15": "TMUX1101", "U7": "TPS2553_BOX", "U8": "TLV75733P_DBV",
            "U9": "ESP32_C3_MINI_1"}
 
-LED_X0, LED_PITCH, LED_Y = 218.0, 22.86, (190.0, 232.0)
+LED_X0, LED_PITCH = 218.0, 22.86
+# Per profile: paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
+SHEET = {"r46": {"paper": "A3", "per_row": 8, "rows": (190.0, 232.0)},
+         "r58": {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}}
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
@@ -217,10 +236,10 @@ TEXT = {
     "R10": (-3.81, -4.5, "left"),
 }
 DNP = {"C4", "C32"}
-HIDE_VALUE = {f"D{i}" for i in range(1, 17)} | {f"C{7 + i}" for i in range(1, 17)}
-for i in range(1, 17):
-    TEXT[f"D{i}"] = (2.54, -10.5, "left")
-    TEXT[f"C{7 + i}"] = (-1.9, -1.27, "right")
+HIDE_VALUE = {ref for c in LC.cell_refs(MO.P1_PROFILE) for ref in (c.led, c.cap)}
+for _cell in LC.cell_refs(MO.P1_PROFILE):
+    TEXT[_cell.led] = (2.54, -10.5, "left")
+    TEXT[_cell.cap] = (-1.9, -1.27, "right")
 for i in range(1, 8):
     TEXT[f"TP{i}"] = (1.5, 1.0, "left")
 for i in (5, 6):
@@ -235,7 +254,7 @@ class Full(L.Sheet):
                 lib, part = L.NS_LIB, BOX_LIB[ref]
             comps.append({"ref": ref, "lib": lib, "part": part, "footprint": fp, "value": value})
         super().__init__(comps)
-        self.sch.paper.paperSize = "A3"
+        self.sch.paper.paperSize = SHEET[MO.P1_PROFILE]["paper"]
         self.intent = {}
         self.flags = 0
 
@@ -376,12 +395,14 @@ def _build():
     s = Full()
     for ref in PLACE:
         s.put(ref)
-    for i in range(1, 17):
-        row, col = divmod(i - 1, 8)
-        PLACE[f"D{i}"] = (LED_X0 + col * LED_PITCH, LED_Y[row], 0)
-        s.put(f"D{i}")
-        PLACE[f"C{7 + i}"] = (LED_X0 + col * LED_PITCH + 11.43 + 1.27, LED_Y[row] - 11.43, 0)
-        s.put(f"C{7 + i}")
+    sheet = SHEET[MO.P1_PROFILE]
+    led_chain = LC.chain_order(MO.P1_PROFILE)
+    for k, cell in enumerate(led_chain):
+        row, col = divmod(k, sheet["per_row"])
+        PLACE[cell.led] = (LED_X0 + col * LED_PITCH, sheet["rows"][row], 0)
+        s.put(cell.led)
+        PLACE[cell.cap] = (LED_X0 + col * LED_PITCH + 11.43 + 1.27, sheet["rows"][row] - 11.43, 0)
+        s.put(cell.cap)
     # test points sit with their pin on the wire end: placed once the end is known
     P = s.pin
 
@@ -399,7 +420,7 @@ def _build():
     s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0018 option E, ADR-0024); 3.3 V gate, inputs accept 5 V", 128, 211)
     s.caption("OE tied to GND (symbol drawn pointing up)", 160.0, 249.5, 1.0)
     s.caption("LED data: 5 V buffer (HW-002)", 128, 246)
-    s.caption("16 LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 200, 172)
+    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 200, 172)
     s.caption("Rails (sources are in this sheet):", 18, 20, 1.27)
 
     # ------------------------------------------------------------ rails with power flags
@@ -811,29 +832,32 @@ def _build():
     s.wire((r10l[0] - 2.5, r10l[1]), r10l)
     s.label("LED_BUF", r10l[0] - 2.5, r10l[1], 180)
     s.bind("LED_N0", "R10", 2)
-    s.bind("LED_N0", "D1", LED_DIN)
-    s.wire(P("R10", 2), P("D1", LED_DIN))
-    for i in range(1, 17):
-        d, c = f"D{i}", f"C{7 + i}"
+    s.bind("LED_N0", led_chain[0].led, LED_DIN)
+    s.wire(P("R10", 2), P(led_chain[0].led, LED_DIN))
+    per_row = sheet["per_row"]
+    for k, cell in enumerate(led_chain):
+        d, c = cell.led, cell.cap
         s.pw("+5V", (d, LED_VDD), True)
         s.pw("GND", (d, LED_VSS), True)
         s.pw("+5V", (c, "1"), True)
         s.pw("GND", (c, "2"), True)
-        if i % 8:
-            nxt = f"D{i + 1}"
-            net = f"LED_N{i}"
+        if (k + 1) % per_row and k + 1 < len(led_chain):
+            nxt = led_chain[k + 1].led
+            net = f"LED_N{k + 1}"
             s.bind(net, d, LED_DOUT)
             s.bind(net, nxt, LED_DIN)
             s.wire(P(d, LED_DOUT), P(nxt, LED_DIN))
-    dout = P("D8", LED_DOUT)
-    s.bind("LED_ROW2", "D8", LED_DOUT)
-    s.wire(dout, (dout[0] + 4.0, dout[1]))
-    s.label("LED_ROW2", dout[0] + 4.0, dout[1])
-    din = P("D9", LED_DIN)
-    s.bind("LED_ROW2", "D9", LED_DIN)
-    s.wire(din, (din[0] - 4.0, din[1]))
-    s.label("LED_ROW2", din[0] - 4.0, din[1], 180)
-    s.nc(P("D16", LED_DOUT))
+    for k in range(per_row - 1, len(led_chain) - 1, per_row):         # row ends: the link to the next row is a label pair
+        net = f"LED_ROW{(k + 1) // per_row + 1}"
+        dout = P(led_chain[k].led, LED_DOUT)
+        s.bind(net, led_chain[k].led, LED_DOUT)
+        s.wire(dout, (dout[0] + 4.0, dout[1]))
+        s.label(net, dout[0] + 4.0, dout[1])
+        din = P(led_chain[k + 1].led, LED_DIN)
+        s.bind(net, led_chain[k + 1].led, LED_DIN)
+        s.wire(din, (din[0] - 4.0, din[1]))
+        s.label(net, din[0] - 4.0, din[1], 180)
+    s.nc(P(led_chain[-1].led, LED_DOUT))
     # bulk capacitor on 5 V
     s.pw("+5V", ("C4", "1"))
     s.pw("GND", ("C4", "2"))

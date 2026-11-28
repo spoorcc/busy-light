@@ -349,3 +349,7 @@ def test_place_best_names_the_missing_netlist(tmp_path: Path) -> None:
 
 def test_container_passes_the_rule_penalty_variable(tmp_path: Path) -> None:
     assert "PLACE_RULE_PEN" in run_container_with_java_link(tmp_path)
+
+
+def test_container_passes_the_profile_variable(tmp_path: Path) -> None:
+    assert "P1_PROFILE" in run_container_with_java_link(tmp_path)

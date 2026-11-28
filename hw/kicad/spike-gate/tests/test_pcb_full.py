@@ -15,6 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
+from netlist_path import netlist_path  # noqa: E402
 import mech_outline  # noqa: E402
 import pcb_rules  # noqa: E402
 
@@ -25,7 +27,7 @@ try:
 except ImportError:           # venv python without KiCad
     pcbnew = None
 
-NETLIST = HERE / "data" / "full.net"
+NETLIST = netlist_path()
 
 
 class Rules(unittest.TestCase):

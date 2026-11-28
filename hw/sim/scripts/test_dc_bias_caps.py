@@ -86,3 +86,27 @@ def test_u6_vbus_pin_capacitance_would_need_to_be_microfarads_to_matter():
     # 10 uF - 6.33 uF - (0.98 nF - 35 pF) = 3.67 uF
     assert d.u6_vbus_break_even() == pytest.approx(3.67e-6, rel=0.005)
     assert d.u6_vbus_break_even() / d.PROTECTION["U6"] > VBUS_PIN_SENSITIVITY_FACTOR
+
+
+R46_LED_CAPS = 16  # C8 to C23
+R58_LED_CAPS = 36  # C8 to C23, C35 to C50, C51 to C54
+
+
+def test_led_capacitor_count_follows_the_profile_and_both_are_pinned():
+    assert d.led_cap_count("r46") == R46_LED_CAPS
+    assert d.led_cap_count("r58") == R58_LED_CAPS
+    assert d.led_cap_count() == d.N_LED_CAPS
+
+
+def test_populated_5v_sum_for_the_r58_ring():
+    # (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF; headroom 100 - 19.99 = 80.0 uF
+    assert d.hw014_sum_at_0v("r58") == pytest.approx(19.99e-6, rel=0.002)
+    assert d.spare_headroom("r58") == pytest.approx(80.0e-6, rel=0.002)
+    assert d.hw014_sum_at_0v("r46") == pytest.approx(17.47e-6, rel=0.002)
+    assert d.spare_headroom("r46") == pytest.approx(82.5e-6, rel=0.002)
+
+
+def test_led_cells_is_imported_by_a_path_insert_of_the_spike_gate_sources():
+    text = (Path(__file__).parent / "dc_bias_caps.py").read_text()
+    assert "hw/kicad/spike-gate/src" in text.replace("\\", "/") or "spike-gate" in text
+    assert d.led_cells.__name__ == "led_cells"

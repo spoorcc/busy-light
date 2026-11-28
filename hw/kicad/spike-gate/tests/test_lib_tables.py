@@ -20,6 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
+from netlist_path import netlist_path  # noqa: E402
 import lib_tables  # noqa: E402
 import layout_full  # noqa: E402
 import layout_sch  # noqa: E402
@@ -146,7 +148,7 @@ class Pcb(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name) / "a"
-        cls.pcb = Path(pcb_full.build(str(HERE / "data" / "full.net"), str(cls.dir), layers=4))
+        cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4))
 
     @classmethod
     def tearDownClass(cls):

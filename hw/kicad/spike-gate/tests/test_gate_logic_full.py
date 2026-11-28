@@ -8,9 +8,13 @@ ideal logic model of the supply states. It is not a circuit simulation (no thres
 """
 import re
 import unittest
+import sys
 from pathlib import Path
 
-NET = Path(__file__).resolve().parent / "data" / "full.net"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from netlist_path import netlist_path  # noqa: E402
+
+NET = netlist_path()
 
 
 def load(path):

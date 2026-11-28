@@ -413,6 +413,117 @@ def test_load_claim_applies_file_defaults(tmp_path: Path) -> None:
     assert item.status == "unverified"
 
 
+def footprint_netlist(*comps: tuple[str, str]) -> str:
+    """A netlist whose components carry a footprint: (reference, footprint) pairs."""
+    body = "\n".join(f'  (comp (ref "{r}") (value "v") (footprint "{f}"))' for r, f in comps)
+    return f"(export (components\n{body})\n (nets))\n"
+
+
+LED_2020 = "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
+CAP_0603 = "Capacitor_SMD:C_0603_1608Metric"
+CAP_0402 = "Capacitor_SMD:C_0402_1005Metric"
+
+
+def netlist_run(
+    comps: list[tuple[str, str]], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[int, str]:
+    data = base_file()
+    data["part"]["used_in"] = ["U1"]
+    net = tmp_path / "x.net"
+    net.write_text(
+        footprint_netlist(("U1", "Package_TO_SOT_SMD:SOT-23-5"), *comps), encoding="utf-8"
+    )
+    return run(write_dir(tmp_path, data), monkeypatch, tmp_path, "--netlist", str(net))
+
+
+def test_an_unlisted_0603_capacitor_in_the_netlist_is_an_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code, out = netlist_run([("C99", CAP_0603)], monkeypatch, tmp_path)
+    assert code == 1 and "C99" in out and "is in no used_in" in out
+
+
+def test_an_unlisted_led_in_the_netlist_is_an_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code, out = netlist_run([("D77", LED_2020)], monkeypatch, tmp_path)
+    assert code == 1 and "D77" in out and "is in no used_in" in out
+
+
+def test_an_unlisted_0402_capacitor_is_a_note(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code, out = netlist_run([("C98", CAP_0402)], monkeypatch, tmp_path)
+    assert code == 0 and "C98" in out and "in no used_in" in out and "ERROR" not in out
+
+
+def test_a_listed_led_and_capacitor_pass_the_reverse_check(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    data = base_file()
+    data["part"]["used_in"] = ["U1", "D1", "C8"]
+    net = tmp_path / "x.net"
+    net.write_text(
+        footprint_netlist(("U1", "X"), ("D1", LED_2020), ("C8", CAP_0603)), encoding="utf-8"
+    )
+    code, out = run(write_dir(tmp_path, data), monkeypatch, tmp_path, "--netlist", str(net))
+    assert code == 0 and "is in no used_in" not in out
+
+
+def test_parse_footprints_reads_the_footprint_of_each_component(tmp_path: Path) -> None:
+    net = tmp_path / "x.net"
+    net.write_text(footprint_netlist(("D1", LED_2020), ("C8", CAP_0603)), encoding="utf-8")
+    assert cpe.parse_footprints(net) == {"D1": LED_2020, "C8": CAP_0603}
+
+
+STALE_USED_IN = ("Q2", "Q3", "U13", "D_Z1", "D_Z2", "D_Z3", "C27", "R7", "R13", "U12")
+STORED_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full.net"
+R58_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58.net"
+
+
+def committed_used_in() -> set[str]:
+    refs: set[str] = set()
+    for path in sorted(pe.PARTS_DIR.glob("*.yaml")):
+        refs |= set(yaml.safe_load(path.read_text(encoding="utf-8"))["part"]["used_in"])
+    return refs
+
+
+def test_committed_used_in_has_no_stale_reference() -> None:
+    assert not set(STALE_USED_IN) & committed_used_in()
+
+
+def test_committed_evidence_lists_the_r58_leds_and_capacitors() -> None:
+    refs = committed_used_in()
+    assert {f"D{i}" for i in range(1, 37)} <= refs
+    assert {f"C{i}" for i in (*range(8, 24), *range(35, 55))} <= refs
+
+
+def test_committed_evidence_checks_against_the_stored_netlist_as_a_subset(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The r46 netlist has no D17 to D36 and C35 to C54: allowed as absent (--subset-netlist)."""
+    code, out = run(
+        pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST), "--subset-netlist"
+    )
+    assert code == 0, out
+
+
+def test_committed_evidence_checks_against_the_r58_netlist(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    assert code == 0, out
+
+
+def test_the_r58_netlist_outside_the_footprint_rule_is_a_note(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    assert code == 0
+    for ref in ("C24", "C25", "C26", "C32", "C33", "C34", "DZ1", "DZ14", "DZ15"):
+        assert ref in out, ref
+
+
 # -- the committed evidence ------------------------------------------------------------------
 
 

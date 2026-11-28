@@ -10,6 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
+from netlist_path import netlist_path  # noqa: E402
 
 try:
     import pcb_power_check as PC
@@ -18,7 +20,7 @@ except ImportError as e:     # pcbnew, numpy or scipy missing
     PC = None
     WHY = str(e)
 
-NETLIST = HERE / "data" / "full.net"
+NETLIST = netlist_path()
 
 
 @unittest.skipIf(PC is None, "pcb_power_check needs pcbnew, numpy and scipy")

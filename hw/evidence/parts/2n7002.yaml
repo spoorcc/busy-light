@@ -11,9 +11,7 @@ part:
     code: SOT-23
     name: 3-lead SOT-23
     pin_count: 3
-  used_in:
-  - Q2
-  - Q3
+  used_in: []
   schematic_symbol: Transistor_FET:2N7002
 documents:
 - id: 2n7002-mchp-ds
