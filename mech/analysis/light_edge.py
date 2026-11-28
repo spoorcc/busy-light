@@ -4,8 +4,10 @@
 
 Model: the LEDs of one arc are point sources with a Lambertian pattern at the height d above the
 LED plane (the diffuser underside). A source at the lateral distance x from a point of the diffuser
-gives E(x) = d^2 / (d^2 + x^2)^2. The arc has n LEDs at the pitch p; the first LED is half a pitch
-from the wall at s = 0 and the last half a pitch from the wall at s = n * p. A wall is either
+gives E(x) = d^2 / (d^2 + x^2)^2. The arc has n LEDs at the pitch p; the first LED is at s = first
+from the wall at s = 0 and the last at the same distance from the wall at s = L, with
+L = 2 * first + (n - 1) * p (an `Arc`; the functions without `_arc` use first = p / 2, the
+uniform ring of the ADR table, and L = n * p). A wall is either
 absorbing (only the real LEDs count) or a mirror (the images of the LEDs behind the walls count
 too: a white wall face with a reflectance of 1). Units: mm. Standard library only.
 
@@ -17,6 +19,7 @@ TC-317 measures both.
 """
 
 import sys
+from dataclasses import dataclass
 from typing import Literal
 
 Wall = Literal["absorbing", "mirror"]
@@ -35,18 +38,42 @@ def point_source(x_mm: float, d_mm: float) -> float:
     return d_mm**2 / (d_mm**2 + x_mm**2) ** 2
 
 
+@dataclass(frozen=True)
+class Arc:
+    """One arc of LEDs between two walls: count, pitch and distance of the first LED to its wall.
+
+    All lengths are measured along the arc (mm). The distances to the two walls are equal.
+    """
+
+    n: int
+    pitch_mm: float
+    first_mm: float
+
+    @property
+    def length_mm(self) -> float:
+        """Wall-to-wall length L = 2 * first + (n - 1) * pitch."""
+        return 2.0 * self.first_mm + (self.n - 1) * self.pitch_mm
+
+
+def arc_positions(arc: Arc) -> list[float]:
+    """Positions along the arc from the wall at s = 0: `first`, then one pitch apart."""
+    if arc.n < MIN_LEDS or arc.pitch_mm <= 0.0 or arc.first_mm <= 0.0:
+        raise ValueError(
+            f"an arc needs at least {MIN_LEDS} LEDs, a positive pitch and a positive first distance"
+        )
+    return [arc.first_mm + k * arc.pitch_mm for k in range(arc.n)]
+
+
 def led_positions(n: int, pitch_mm: float) -> list[float]:
-    """Positions along the arc from the wall at s = 0: half a pitch, then one pitch apart."""
-    if n < MIN_LEDS or pitch_mm <= 0.0:
-        raise ValueError(f"an arc needs at least {MIN_LEDS} LEDs and a positive pitch")
-    return [pitch_mm / 2.0 + k * pitch_mm for k in range(n)]
+    """Positions along the uniform arc: half a pitch from the wall, then one pitch apart."""
+    return arc_positions(Arc(n, pitch_mm, pitch_mm / 2.0))
 
 
-def luminance(s_mm: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
-    """Relative luminance at s along the arc (0 = first wall, n * pitch = second wall)."""
-    length = n * pitch_mm
+def luminance_arc(s_mm: float, arc: Arc, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+    """Relative luminance at s along the arc (0 = first wall, `arc.length_mm` = second wall)."""
+    length = arc.length_mm
     total = 0.0
-    for x in led_positions(n, pitch_mm):
+    for x in arc_positions(arc):
         total += point_source(s_mm - x, d_mm)
         if wall == "mirror":
             # two parallel mirrors at s = 0 and s = length: images at x + 2 L m and -x + 2 L m
@@ -57,33 +84,60 @@ def luminance(s_mm: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_
     return total
 
 
-def plateau(n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+def plateau_arc(arc: Arc, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
     """Mean luminance over the middle third of the arc, the reference for the edge ratios."""
-    length = n * pitch_mm
+    length = arc.length_mm
     values = []
     s = length / 3.0
     while s <= 2.0 * length / 3.0:
-        values.append(luminance(s, n, pitch_mm, wall, d_mm))
+        values.append(luminance_arc(s, arc, wall, d_mm))
         s += REF_STEP_MM
     return sum(values) / len(values)
 
 
-def edge_ratio(s_mm: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+def edge_ratio_arc(s_mm: float, arc: Arc, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
     """Luminance at s relative to the plateau of the same arc."""
-    return luminance(s_mm, n, pitch_mm, wall, d_mm) / plateau(n, pitch_mm, wall, d_mm)
+    return luminance_arc(s_mm, arc, wall, d_mm) / plateau_arc(arc, wall, d_mm)
+
+
+def distance_to_fraction_arc(
+    fraction: float, arc: Arc, wall: Wall, d_mm: float = D_DIFF_MM
+) -> float:
+    """Smallest distance from the wall where the luminance reaches `fraction` of the plateau."""
+    ref = plateau_arc(arc, wall, d_mm)
+    s = 0.0
+    while s < arc.length_mm / 2.0:
+        if luminance_arc(s, arc, wall, d_mm) / ref >= fraction:
+            return s
+        s += STEP_MM
+    raise ValueError(f"the luminance never reaches {fraction:.2f} of the plateau")
+
+
+def _uniform(n: int, pitch_mm: float) -> Arc:
+    """The arc of the ADR table: the first LED half a pitch from the wall."""
+    return Arc(n, pitch_mm, pitch_mm / 2.0)
+
+
+def luminance(s_mm: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+    """Relative luminance at s along the uniform arc (0 = first wall, n * pitch = second wall)."""
+    return luminance_arc(s_mm, _uniform(n, pitch_mm), wall, d_mm)
+
+
+def plateau(n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+    """Mean luminance over the middle third of the uniform arc."""
+    return plateau_arc(_uniform(n, pitch_mm), wall, d_mm)
+
+
+def edge_ratio(s_mm: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM) -> float:
+    """Luminance at s relative to the plateau of the same uniform arc."""
+    return edge_ratio_arc(s_mm, _uniform(n, pitch_mm), wall, d_mm)
 
 
 def distance_to_fraction(
     fraction: float, n: int, pitch_mm: float, wall: Wall, d_mm: float = D_DIFF_MM
 ) -> float:
-    """Smallest distance from the wall where the luminance reaches `fraction` of the plateau."""
-    ref = plateau(n, pitch_mm, wall, d_mm)
-    s = 0.0
-    while s < n * pitch_mm / 2.0:
-        if luminance(s, n, pitch_mm, wall, d_mm) / ref >= fraction:
-            return s
-        s += STEP_MM
-    raise ValueError(f"the luminance never reaches {fraction:.2f} of the plateau")
+    """Smallest distance from the wall where the uniform arc reaches `fraction` of the plateau."""
+    return distance_to_fraction_arc(fraction, _uniform(n, pitch_mm), wall, d_mm)
 
 
 def table(n: int = 12, pitch_mm: float = 5.2) -> list[str]:
