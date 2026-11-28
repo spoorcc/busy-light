@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 try:
@@ -88,6 +90,51 @@ def small_board():
     edge.SetLayer(pcbnew.Edge_Cuts)
     b.Add(edge)
     return b
+
+
+@pytest.mark.r58
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class InsideMaskR58(unittest.TestCase):
+    """Plan 08 section S item 3: under r58 the router mask is the circle minus the notch circle, as MO.inside_pcb says (no tab,
+    no slot). Needs the r58 module constants (P1_PROFILE=r58 at import)."""
+
+    @staticmethod
+    def big_board():
+        b = small_board()
+        edge = pcbnew.PCB_SHAPE(b)
+        edge.SetShape(pcbnew.SHAPE_T_CIRCLE)
+        edge.SetStart(pcb_full.vec(pcb_full.CX, pcb_full.CY))
+        edge.SetEnd(pcb_full.vec(pcb_full.CX + 29.25, pcb_full.CY))
+        edge.SetLayer(pcbnew.Edge_Cuts)
+        b.Add(edge)
+        return b
+
+    def test_the_mask_equals_inside_pcb_on_the_grid_for_three_margins(self):
+        import numpy as np
+        import mech_outline
+        fx = pcb_fix.Fixer(self.big_board(), None)
+        for margin in (0.2, 0.4, 0.65):
+            mask = fx.inside_mask(margin)
+            bad = 0
+            for iy in range(0, fx.ny, 3):
+                for ix in range(0, fx.nx, 3):
+                    x, y = fx.x0 + ix * pcb_fix.RES - pcb_full.CX, pcb_full.CY - (fx.y0 + iy * pcb_fix.RES)
+                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, None, "r58")
+            self.assertEqual(bad, 0, margin)
+            self.assertTrue(np.count_nonzero(mask) > 100000)
+
+    def test_the_notch_and_the_strip_side_edge(self):
+        import mech_outline
+        fx = pcb_fix.Fixer(self.big_board(), None)
+        mask = fx.inside_mask(0.4)
+        ncx, ncy = mech_outline.polar(29.25, mech_outline.m("NOTCH_AZ"))
+        cell = lambda x, y: (int(round((pcb_full.CY - y - fx.y0) / pcb_fix.RES)), int(round((pcb_full.CX + x - fx.x0) / pcb_fix.RES)))  # noqa: E731
+        iy, ix = cell(ncx, ncy)
+        self.assertFalse(mask[iy, ix])                                                   # the notch centre
+        iy, ix = cell(*mech_outline.polar(29.25 - 3.0, mech_outline.m("NOTCH_AZ")))
+        self.assertTrue(mask[iy, ix])                                                    # 3 mm inside the notch
+        iy, ix = cell(*mech_outline.polar(29.25 - 0.1, 0.0))
+        self.assertFalse(mask[iy, ix])                                                   # 0.1 mm from the edge
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

@@ -521,3 +521,51 @@ class ReadSegments(unittest.TestCase):
     def test_vias_and_arcs_are_not_segments(self):
         arc = '(arc (start 0 0) (mid 1 1) (end 2 0) (width 0.2) (layer "F.Cu") (net "GND") (uuid "d"))'
         self.assertEqual(R.read_segments(arc + self.TEXT.split("\t(segment", 1)[0]), [])
+
+
+class PlacementProfile(unittest.TestCase):
+    """Plan 08 section S, item 3: the profile of a board is read from the placement.json next to it (fixed name, as
+    pcb_ring, pcb_fix and pcb_stitch read it); a missing file or key reads as r46, the profile of the stored board-p1."""
+
+    def board_in(self, tmp, doc=None, name="final.kicad_pcb"):
+        board = Path(tmp) / name
+        board.write_text("(kicad_pcb)\n", encoding="utf-8")
+        if doc is not None:
+            (Path(tmp) / "busy_light_spike.placement.json").write_text(json.dumps(doc), encoding="utf-8")
+        return str(board)
+
+    def test_profile_is_read_from_the_fixed_json_name_whatever_the_board_stem(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(R.placement_profile(self.board_in(t, {"profile": "r58", "tab_r": None})), "r58")
+
+    def test_missing_file_or_missing_key_reads_as_r46(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(R.placement_profile(self.board_in(t)), "r46")
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(R.placement_profile(self.board_in(t, {"tab_r": 26.1})), "r46")
+
+    def test_the_stored_board_reads_as_r46(self):
+        stored = HERE.parent / "board-p1" / "busy_light_spike.kicad_pcb"
+        self.assertEqual(R.placement_profile(str(stored)), "r46")
+
+    def test_a_json_that_is_not_an_object_or_has_a_non_string_profile_raises(self):
+        for doc in ([1, 2], {"profile": 58}, {"profile": ""}):
+            with tempfile.TemporaryDirectory() as t, self.assertRaises(ValueError):
+                R.placement_profile(self.board_in(t, doc))
+
+    def test_require_profile_passes_on_a_match_and_exits_with_both_names_on_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as t:
+            board = self.board_in(t, {"profile": "r58"})
+            R.require_profile(board, "r58")
+            with self.assertRaises(SystemExit) as cm:
+                R.require_profile(board, "r46")
+        self.assertIn("r58", str(cm.exception))
+        self.assertIn("r46", str(cm.exception))
+        self.assertNotEqual(cm.exception.code, 0)
+
+    def test_command_line_prints_the_profile(self):
+        with tempfile.TemporaryDirectory() as t:
+            board = self.board_in(t, {"profile": "r58"})
+            res = subprocess.run([sys.executable, str(HERE.parent / "src" / "pcb_rules.py"), "profile", board],
+                                 capture_output=True, text=True, check=False)
+        self.assertEqual((res.returncode, res.stdout.strip()), (0, "r58"))

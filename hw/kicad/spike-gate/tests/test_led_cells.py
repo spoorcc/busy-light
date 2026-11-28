@@ -270,6 +270,33 @@ class CapRule(unittest.TestCase):
             self.assertGreaterEqual(len(some[r]), 1, r)
 
 
+class CapCentre(unittest.TestCase):
+    """`cap_centre_mm` is the centre that `cap_court_poly` and `cap_pad_polys` are drawn around (plan 08 section S item 3:
+    pcb_full places the footprint at this point)."""
+
+    def test_centre_is_the_centre_of_the_courtyard_for_every_assigned_cap(self):
+        assign = LC.cap_assignment("r58")
+        cells = LC.cell_refs("r58")
+        self.assertEqual(len(assign), 36)
+        for idx, cell in enumerate(cells):
+            pose = assign[cell.led]
+            poly = LC.cap_court_poly("r58", idx, pose)
+            cx = sum(x for x, _ in poly) / len(poly)
+            cy = sum(y for _, y in poly) / len(poly)
+            x, y = LC.cap_centre_mm("r58", idx, pose)
+            self.assertAlmostEqual(x, cx, places=9, msg=cell.cap)
+            self.assertAlmostEqual(y, cy, places=9, msg=cell.cap)
+
+    def test_inside_cap_is_nearer_the_axis_than_its_led(self):
+        pose = LC.CapPose("inside", 0.0, 0.0)
+        x, y = LC.cap_centre_mm("r58", 0, pose)
+        self.assertAlmostEqual(math.hypot(x, y), 24.0, places=6)          # nominal inside radius, ring R 26.0
+
+    def test_r46_has_no_cap_centre(self):
+        with self.assertRaises(ValueError):
+            LC.cap_centre_mm("r46", 0, LC.CapPose("inside", 0.0, 0.0))
+
+
 class U9Pairs(unittest.TestCase):
     def test_the_courtyard_of_u9_meets_exactly_four_led_courtyards(self):
         self.assertEqual(LC.u9_courtyard_pairs(R58), FIXED_PAIRS)

@@ -174,11 +174,16 @@ PIN_TIES = {"tie:C24-U14": (("C24", "1"), ("U14", "5"), 4.0),
             "tie:C4-U7": (("C4", "1"), ("U7", "6"), 4.0),
             "tie:C32-U7": (("C32", "1"), ("U7", "6"), 4.0)}
 
-# P1 panel tabs (plan 08 section 4.5; scripts/fab_p1.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths in gaps
-# between two ring LEDs whose bypass capacitors both face away from the tab, clear of the J1 tab, the notch, the hooks and
-# the button. 105 deg is the only such gap on the top rail side (0 to 180 deg); no LED is shared by two tabs. The P1 placer
-# keeps every LED capacitor courtyard out of a box around each tab cut (P1_TAB_CAP_MM plus a margin), so the 3 mm
-# MLCC-to-tab rule holds (batch p1b3: best 2.42 mm without this).
+# P1 panel tabs (plan 08 sections 4.5 and S; scripts/fab_p1.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths on the
+# board edge. The same four serve both boards. r46 (R 23, 16 LEDs): in gaps between two ring LEDs whose capacitors both face away
+# from the tab, clear of the J1 tab, the notch, the hooks and the button; 105 deg is the only such gap on the top rail side.
+# r58 (R 29.25, split ring): the gaps to the nearest feature on the edge are 4.2 mm (285 deg to the hook at 300 deg of the
+# housing generator; 15 deg away), 4.7 mm (105 deg to the notch), 8.5 mm (330 deg to the J1 receptacle) and 15.6 mm (217.5 deg
+# to the hook at 180 deg), all at least panel_tabs.EDGE_CLEARANCE_MM (tested in scripts/tests/test_panel_tabs.py). Computed at
+# plan time and not yet read on a placed r58 board: the inside LED capacitors at least 4.4 mm from a cut (rule P1_TAB_CAP_MM) and
+# the nearest LED pad about 2.3 mm (panel_tabs --min-pad-mm 1.0 checks it on the board). The P1 placer keeps every LED
+# capacitor courtyard out of a box around each tab cut (P1_TAB_CAP_MM plus a margin), so the 3 mm MLCC-to-tab rule holds
+# (r46 batch p1b3: best 2.42 mm without this).
 P1_TAB_AZIMUTHS = (105.0, 217.5, 285.0, 330.0)
 P1_TAB_WIDTH = 3.0
 P1_TAB_CAP_MM = 3.0
@@ -332,3 +337,46 @@ def layers_allowed(net: str, layers):
     if net == GROUND_NET:
         return list(layers)
     return list(layers) if IN1_SIGNALS else [L for L in layers if L in NOT_IN1_LAYERS]
+
+
+# ---- board profile (plan 08 section S): pcb_full writes it into busy_light_spike.placement.json, every later tool reads it
+PLACEMENT_JSON = "busy_light_spike.placement.json"
+DEFAULT_PROFILE = "r46"          # a board without the key (the stored board-p1) is the 46 mm board
+
+
+def placement_profile(board_path):
+    """Profile name ("r46", "r58") of the board at `board_path`, read from the placement.json in the directory of the board
+    (the fixed name that pcb_ring, pcb_fix and pcb_stitch read; run_pcb.sh and run_finish.sh copy it next to final.kicad_pcb).
+    A missing file or a missing "profile" key reads as DEFAULT_PROFILE; a file that is not a JSON object or a profile that is
+    not a non-empty string raises ValueError."""
+    import json as _json
+    import os as _os2
+    path = _os2.path.join(_os2.path.dirname(_os2.path.abspath(board_path)), PLACEMENT_JSON)
+    if not _os2.path.exists(path):
+        return DEFAULT_PROFILE
+    with open(path, encoding="utf-8") as fh:
+        doc = _json.load(fh)
+    if not isinstance(doc, dict):
+        raise ValueError("%s is not a JSON object" % path)
+    if "profile" not in doc:
+        return DEFAULT_PROFILE
+    name = doc["profile"]
+    if not isinstance(name, str) or not name:
+        raise ValueError("%s: profile must be a non-empty string, got %r" % (path, name))
+    return name
+
+
+def require_profile(board_path, active):
+    """Exit (non-zero, message with both names) when the board was built for another profile than `active` (P1_PROFILE of
+    the running tool): a tool must not read the geometry of one board with the constants of the other."""
+    found = placement_profile(board_path)
+    if found != active:
+        raise SystemExit("profile mismatch: %s was built for profile %s, this run is P1_PROFILE=%s" % (board_path, found, active))
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) == 3 and _sys.argv[1] == "profile":
+        print(placement_profile(_sys.argv[2]))
+    else:
+        _sys.exit("usage: pcb_rules.py profile <board.kicad_pcb>")

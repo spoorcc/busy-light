@@ -6,6 +6,10 @@ read its text: the no-via-in-pad flag of owner answer 9 and the power-check gate
 2026-11-19: a board whose supply current ran through 0.15 mm track passed every gate of the
 order script)."""
 
+import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -49,6 +53,48 @@ class FabP1Gates(unittest.TestCase):
         lines = waivers.read_text(encoding="utf-8").splitlines()
         given = [ln for ln in lines if ln.split("#")[0].strip()]
         self.assertEqual(given, [], "only the owner adds a waiver")
+
+    def test_the_profile_of_the_board_is_read_and_compared_with_p1_profile(self) -> None:
+        """Plan 08 section S: a board of another profile than P1_PROFILE is refused first."""
+        self.assertIn('pcb_rules.py" profile "$board"', self.text)
+        self.assertIn('"${P1_PROFILE:-r46}"', self.text)
+        self.assertIn("profile mismatch", self.text)
+        # the check comes before the schematic is looked up: a wrong profile stops the script first
+        self.assertLess(self.text.index("profile mismatch"), self.text.index('[[ -f "$sch" ]]'))
+
+    def _run_on_placeholder(
+        self, board_profile: str | None, run_profile: str | None
+    ) -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as t:
+            board = Path(t) / "b.kicad_pcb"
+            board.write_text("(kicad_pcb)\n", encoding="utf-8")
+            if board_profile is not None:
+                (Path(t) / "busy_light_spike.placement.json").write_text(
+                    json.dumps({"profile": board_profile}), encoding="utf-8"
+                )
+            env = {k: v for k, v in os.environ.items() if k != "P1_PROFILE"}
+            if run_profile is not None:
+                env["P1_PROFILE"] = run_profile
+            res = subprocess.run(
+                ["bash", str(SCRIPT), str(board), str(Path(t) / "out")],
+                capture_output=True,
+                text=True,
+                env=env,
+                check=False,
+            )
+            return res.returncode, res.stderr
+
+    def test_a_board_of_the_other_profile_stops_the_script_with_exit_2(self) -> None:
+        for board_profile, run_profile in (("r58", None), ("r46", "r58"), (None, "r58")):
+            rc, err = self._run_on_placeholder(board_profile, run_profile)
+            self.assertEqual(rc, 2, (board_profile, run_profile, err))
+            self.assertIn("profile mismatch", err)
+
+    def test_a_board_of_the_same_profile_gets_past_the_profile_check(self) -> None:
+        for board_profile, run_profile in (("r58", "r58"), ("r46", None), (None, None)):
+            rc, err = self._run_on_placeholder(board_profile, run_profile)
+            self.assertNotIn("profile mismatch", err, (board_profile, run_profile))
+            self.assertIn("schematic not found", err)
 
 
 if __name__ == "__main__":

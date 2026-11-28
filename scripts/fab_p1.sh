@@ -26,6 +26,11 @@ die() { echo "fab_p1: $*" >&2; exit 2; }
 (($# == 2)) || die "usage: scripts/fab_p1.sh <board.kicad_pcb> <out dir>"
 [[ -f "$1" && "$1" == *.kicad_pcb ]] || die "board not found: $1"
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+# Profile of the board (plan 08 section S): pcb_full stamps it into the placement.json next to the board (none: r46, the stored
+# board). A board of another profile than P1_PROFILE (default r46) is refused, so no gate reads it with the geometry of the other.
+board_profile="$(python3 "$ROOT/hw/kicad/spike-gate/src/pcb_rules.py" profile "$board")" || die "cannot read the profile of $board"
+[[ "$board_profile" == "${P1_PROFILE:-r46}" ]] ||
+  die "profile mismatch: $board was built for $board_profile, this run is P1_PROFILE=${P1_PROFILE:-r46} (run it as P1_PROFILE=$board_profile scripts/fab_p1.sh ...)"
 sch="${board%.kicad_pcb}.kicad_sch"
 [[ -f "$sch" ]] || die "schematic not found next to the board: $sch"
 if [[ -e "$2" && -n "$(ls -A "$2")" ]]; then die "out dir is not empty: $2"; fi

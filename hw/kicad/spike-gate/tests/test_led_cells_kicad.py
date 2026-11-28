@@ -211,12 +211,14 @@ class Readback(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class AgreesWithPcbFull(unittest.TestCase):
-    def test_cell_refs_r46_equal_the_led_ring_refs(self):
-        self.assertEqual([(c.led, c.cap, c.pos) for c in LC.cell_refs("r46")], pcb_full.led_ring_refs())
+    def test_cell_refs_r46_are_the_stored_board_cells(self):
+        self.assertEqual([(c.led, c.cap, c.pos) for c in LC.cell_refs("r46")],
+                         [("D%d" % (i + 1), "C%d" % (i + 8), i) for i in range(16)])      # the list pcb_full.led_ring_refs() held
 
     def test_ring_cells_of_pcb_ring_are_the_cell_pairs(self):
         import pcb_ring
-        self.assertEqual(pcb_ring.cells(), [(c.led, c.cap) for c in LC.cell_refs("r46")])
+        self.assertEqual(pcb_ring.cells("r46"), [(c.led, c.cap) for c in LC.cell_refs("r46")])
+        self.assertEqual(pcb_ring.cells("r58"), [(c.led, c.cap) for c in LC.cell_refs("r58")])
 
     def test_panel_tab_boxes_equal_the_ones_of_pcb_full_after_the_frame_change(self):
         want = dict(pcb_full.tab_keepouts())

@@ -98,5 +98,61 @@ class Placement(unittest.TestCase):
         self.assertEqual(Q.same_orientation_share([], rot), 0.0)
 
 
+class ProfileCells(unittest.TestCase):
+    """Plan 08 section S item 3: the LED and capacitor references and the capacitor side come from the profile."""
+
+    def test_led_and_cap_sets_follow_cell_refs(self):
+        leds46, caps46 = Q.led_cap_sets("r46")
+        self.assertEqual((len(leds46), len(caps46)), (16, 16))
+        self.assertEqual((min(leds46), "D16" in leds46, "C8" in caps46, "C23" in caps46, "C24" in caps46),
+                         ("D1", True, True, True, False))
+        leds58, caps58 = Q.led_cap_sets("r58")
+        self.assertEqual((len(leds58), len(caps58)), (36, 36))
+        for ref in ("D17", "D36", "C35", "C50", "C51", "C54"):
+            self.assertIn(ref, leds58 | caps58)
+        self.assertNotIn("C24", caps58)               # C24 to C26 are other parts (bypass at the switch supply)
+        self.assertNotIn("C32", caps58)
+
+    def test_the_cap_layer_is_the_bottom_on_r46_and_the_top_on_r58(self):
+        self.assertEqual((Q.led_cap_layer("r46"), Q.led_cap_layer("r58")), ("B.Cu", "F.Cu"))
+
+    def test_an_unknown_profile_raises(self):
+        with self.assertRaises(ValueError):
+            Q.led_cap_sets("r99")
+
+
+class ArcSpread(unittest.TestCase):
+    """The ring of r58 is two arcs: the gap spread is taken inside each arc, the gaps across the J1 and module gaps do not count."""
+
+    @staticmethod
+    def arc(first, step, n, r=26.0):
+        import math
+        return [(r * math.cos(math.radians(first + step * k)), r * math.sin(math.radians(first + step * k))) for k in range(n)]
+
+    def test_even_arcs_have_no_spread_although_the_gap_between_them_is_large(self):
+        arcs = [self.arc(24.5, 131 / 15, 16), self.arc(204.5, 131 / 15, 16)]
+        self.assertEqual(Q.arc_unevenness(arcs, (0.0, 0.0)), 0.0)
+
+    def test_one_displaced_led_gives_a_spread_and_the_larger_arc_counts(self):
+        a, b = self.arc(24.5, 131 / 15, 16), self.arc(204.5, 131 / 15, 16)
+        b[5] = (b[5][0] * 1.0, b[5][1] + 1.0)
+        spread = Q.arc_unevenness([a, b], (0.0, 0.0))
+        self.assertGreater(spread, 0.0)
+        self.assertEqual(spread, Q.arc_unevenness([b], (0.0, 0.0)))
+        self.assertEqual(Q.arc_unevenness([a], (0.0, 0.0)), 0.0)
+
+    def test_the_wrap_around_gap_is_not_counted(self):
+        pts = self.arc(350.0, 10.0, 5)             # 350, 0, 10, 20, 30 degrees: crosses the 0 degree line
+        self.assertEqual(Q.arc_unevenness([pts], (0.0, 0.0)), 0.0)
+
+    def test_fewer_than_three_points_have_no_spread(self):
+        self.assertEqual(Q.arc_unevenness([self.arc(0.0, 5.0, 2)], (0.0, 0.0)), 0.0)
+
+    def test_the_arcs_of_a_profile_are_the_two_runs_of_sixteen(self):
+        self.assertEqual([len(g) for g in Q.arc_groups("r58")], [16, 16])
+        self.assertEqual(Q.arc_groups("r58")[1][0], "D17")
+        self.assertEqual(Q.arc_groups("r46"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

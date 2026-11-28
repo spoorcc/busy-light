@@ -5,11 +5,14 @@ import sys
 import unittest
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import mech_outline as MO  # noqa: E402
 import pcb_place  # noqa: E402
 
 
+@pytest.mark.r46
 class Table(unittest.TestCase):
     def test_every_number_has_a_source(self):
         for k, (v, src) in MO.MECH.items():
@@ -149,6 +152,7 @@ class R58Profile(unittest.TestCase):
         with self.assertRaises(AttributeError):
             MO.PROFILES["r58"].r_pcb = 30.0
 
+    @pytest.mark.r46
     def test_default_profile_is_r46_and_binds_the_module_constants(self):
         self.assertEqual(MO.P1_PROFILE, "r46")
         self.assertEqual((MO.R_PCB, MO.R_RING, MO.R_OUT, MO.N_LED), (23.0, 20.0, 26.5, 16))
@@ -157,11 +161,13 @@ class R58Profile(unittest.TestCase):
         with self.assertRaises(ValueError):
             MO.ring_azimuths("r99")
 
+    @pytest.mark.r46
     def test_r46_values_are_the_derived_ones_of_the_stored_board(self):
         self.assertEqual(MO.R_PCB, MO.m("D_PCB") / 2.0)
         self.assertEqual(MO.R_RING, MO.m("D_RING") / 2.0)
         self.assertEqual(MO.m("MOD_OFF"), MO.PROFILES["r46"].mod_off)
 
+    @pytest.mark.r46
     def test_led_azimuths_and_cap_shift_raise_under_r58_and_stay_under_r46(self):
         with self.assertRaises(ValueError):
             MO.led_azimuths(profile=R58)

@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 import layout_full  # noqa: E402
@@ -50,6 +52,7 @@ class FullBoard(unittest.TestCase):
             f.unlink()
         self.assertEqual(out[0], out[1])
 
+    @pytest.mark.r46
     def test_sixteen_leds_in_one_chain(self):
         for i in range(1, 16):
             if i == 8:

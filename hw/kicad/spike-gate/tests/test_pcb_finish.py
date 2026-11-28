@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for the finishing geometry (pcb_finish.py): silkscreen designators and fiducial spots; the class `OnABoard` needs pcbnew."""
+import json
 import subprocess
 import sys
 import tempfile
@@ -8,6 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import mech_outline  # noqa: E402
 import pcb_finish as F  # noqa: E402
 
 try:
@@ -136,6 +138,7 @@ class OnABoard(unittest.TestCase):
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
             pcbnew.SaveBoard(str(path), b)
+            (path.parent / "busy_light_spike.placement.json").write_text(json.dumps({"profile": mech_outline.P1_PROFILE}))
             res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False)
             self.assertEqual(res.returncode, 0, res.stderr[-500:])
             return pcbnew.LoadBoard(str(path))

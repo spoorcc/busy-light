@@ -13,10 +13,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
+import led_cells as LC  # noqa: E402
 import mech_outline  # noqa: E402
 import pcb_rules  # noqa: E402
 
@@ -28,6 +31,11 @@ except ImportError:           # venv python without KiCad
     pcbnew = None
 
 NETLIST = netlist_path()
+
+
+def led_ring_refs():
+    """(LED, capacitor, position) of every cell of the active profile (led_cells.cell_refs; plan 08 section S item 3)."""
+    return [(c.led, c.cap, c.pos) for c in LC.cell_refs()]
 
 
 class Rules(unittest.TestCase):
@@ -183,6 +191,7 @@ class PlacementWeights(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+@pytest.mark.r46
 class Board(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -425,6 +434,11 @@ class P1Switch(unittest.TestCase):
         self.assertEqual(pcb_full.part_sides("R1", False), "FB")
         self.assertAlmostEqual(pcb_full.R_MOVE_P1, 18.4)
 
+    @pytest.mark.r46
+    def test_the_leds_beside_j1_are_derived_and_are_d1_and_d16_on_the_old_ring(self):
+        """The literals "D1" and "D16" are gone from pcb_full (test_netlist_profiles); the r46 mouth is still set by them."""
+        self.assertEqual(sorted(pcb_full.leds_nearest_j1()), ["D1", "D16"])
+
     def test_convex_clear(self):
         a = pcb_full.rect_poly(0, 0, 1, 1)
         self.assertTrue(pcb_full.convex_clear(a, pcb_full.rect_poly(1.1, 0, 2, 1), 0.05))
@@ -436,6 +450,7 @@ class P1Switch(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+@pytest.mark.r46
 class P1Board(unittest.TestCase):
     """Plan 08 step 5 (HW-008, HW-016, RV-014 readiness B1 and B3): a board built with P1=1 in a subprocess (the switch is
     read at build time), with a reduced annealing run. The placement is not asserted overlap-free: one side on 46 mm is
@@ -511,7 +526,7 @@ class P1Board(unittest.TestCase):
         """Plan 08 section 4.5: no LED capacitor courtyard meets the box around a P1 panel tab cut."""
         boxes = pcb_full.tab_keepouts()
         self.assertEqual(len(boxes), len(pcb_full.pcb_rules.P1_TAB_AZIMUTHS))
-        bad = [(c, name) for _, c, _ in pcb_full.led_ring_refs() for name, box in boxes
+        bad = [(c, name) for _, c, _ in led_ring_refs() for name, box in boxes
                if not pcb_full.convex_clear(pcb_full.court_poly_mm(self.fps[c]), box, pcb_full.LED_CAP_GAP)]
         self.assertEqual(bad, [])
 
@@ -522,13 +537,13 @@ class P1Board(unittest.TestCase):
         self.assertEqual(tuple(float(a) for a in got.split(",")), pcb_full.pcb_rules.P1_TAB_AZIMUTHS)
 
     def test_led_capacitors_sit_beside_their_led_on_top(self):
-        for d, c, _ in pcb_full.led_ring_refs():
+        for d, c, _ in led_ring_refs():
             self.assertEqual(self.fps[c].GetLayer(), pcbnew.F_Cu, c)
             self.assertLessEqual(math.dist(self.centre(c), self.centre(d)), 3.5, c)
             self.assertIn(c, self.info["led_caps"])
 
     def test_led_capacitor_long_axis_is_radial(self):
-        for d, c, _ in pcb_full.led_ring_refs():
+        for d, c, _ in led_ring_refs():
             pads = {p.GetNumber(): p.GetPosition() for p in self.fps[c].Pads()}
             vx, vy = pcbnew.ToMM(pads["1"].x - pads["2"].x), pcbnew.ToMM(pads["1"].y - pads["2"].y)
             rx, ry = self.centre(d)[0] - pcb_full.CX, self.centre(d)[1] - pcb_full.CY
@@ -536,8 +551,8 @@ class P1Board(unittest.TestCase):
 
     def test_led_capacitors_clear_j1_the_leds_and_each_other(self):
         """RV-014 readiness B3: no capacitor courtyard meets J1 (courtyard or pad extent), an LED or another capacitor."""
-        caps = [c for _, c, _ in pcb_full.led_ring_refs()]
-        leds = [d for d, _, _ in pcb_full.led_ring_refs()]
+        caps = [c for _, c, _ in led_ring_refs()]
+        leds = [d for d, _, _ in led_ring_refs()]
         jx0, jy0, jx1, jy1 = pcb_full.pad_extent_mm(self.fps["J1"], 0.0)
         bad = []
         for c in caps:
@@ -644,6 +659,7 @@ def test_j1_footprint_has_no_silk_at_the_board_edge():
 
 
 @unittest.skipIf(pcbnew is None, "needs KiCad pcbnew")
+@pytest.mark.r46
 class AntennaKeepout(unittest.TestCase):
     """PLACE_ANT_KEEPOUT=1: no movable part in the vendor keep-out (15 mm beyond the module end, module width)."""
 

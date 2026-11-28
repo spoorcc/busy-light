@@ -64,6 +64,7 @@ def main(argv):
     if len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--json"):
         print(__doc__, file=sys.stderr)
         return 2
+    pcb_full.pcb_rules.require_profile(argv[0], pcb_full.MO.P1_PROFILE)
     rows = measure(pcbnew.LoadBoard(argv[0]), all_rules())
     missing = [r for r in rows if r["met"] is None]
     missed = [r for r in rows if r["met"] is False]

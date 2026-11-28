@@ -187,16 +187,18 @@ class Fixer:
         return mask
 
     def inside_mask(self, margin):
-        """Boolean map: cell centre inside the PCB outline (circle, tab, minus the slot), `margin` from the edge."""
+        """Boolean map: cell centre inside the PCB outline (r46: circle and tab minus the slot; r58: circle minus the notch), `margin` from the edge."""
         xs = self.x0 + np.arange(self.nx) * RES - P.CX
         ys = P.CY - (self.y0 + np.arange(self.ny) * RES)
         X, Y = np.meshgrid(xs, ys)
-        hw = MO.m("V1_TAB_W") / 2.0
         circle = np.hypot(X, Y) <= MO.R_PCB - margin
+        if MO.prof().n_arc:          # r58: the circle minus the notch circle (as MO.inside_pcb), no tab and no slot
+            ncx, ncy = MO.polar(MO.R_PCB, MO.m("NOTCH_AZ"))
+            return circle & (np.hypot(X - ncx, Y - ncy) >= MO.m("NOTCH_R") + margin)
+        hw = MO.m("V1_TAB_W") / 2.0
         tab = (X >= MO.R_PCB - MO.m("V1_TAB_ROOT")) & (X <= self.tab_r - margin) & (np.abs(Y) <= hw - margin)
         sx0, sy0, sx1, sy1 = MO.slot_rect()
         slot = (X > sx0 - margin) & (X < sx1 + margin) & (Y > sy0 - margin) & (Y < sy1 + margin)
-        ax0, ay0, ax1, ay1 = MO.antenna_strip()
         return (circle | tab) & ~slot
 
     # ----------------------------------------------------------------- one connection
@@ -385,6 +387,7 @@ def run_of(seg, same, stop):
 
 
 def ripup_clearance(src, drc, dst):
+    R.require_profile(src, MO.P1_PROFILE)
     """Remove the whole track run (up to junctions, vias and pads) of one track for each `clearance` finding, so that
     `main` routes the connection again by its own rules. Prefers the net that is not GND. Returns the count of segments."""
     board = pcbnew.LoadBoard(src)
@@ -656,6 +659,7 @@ def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
     """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
     findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
     returns the stem of the last board. Stops when no clearance finding and no unconnected item is left."""
+    R.require_profile("%s/%s.kicad_pcb" % (folder, stem), MO.P1_PROFILE)
     import shutil
     import subprocess
     here = __file__.rsplit("/", 1)[0]
@@ -713,6 +717,7 @@ def width_for(net, refs):
 
 
 def main(src, drc, dst, tab_r=None):
+    R.require_profile(src, MO.P1_PROFILE)
     board = pcbnew.LoadBoard(src)
     if tab_r is None:
         tab_r = json.load(open(src.rsplit("/", 1)[0] + "/busy_light_spike.placement.json"))["tab_r"]

@@ -7,6 +7,8 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import button_zone as bz  # noqa: E402
 import mech_outline as MO  # noqa: E402
@@ -76,6 +78,7 @@ class Baseline(unittest.TestCase):
         self.assertAlmostEqual(bz.antenna_distance((cx, 0.0, 90.0), True, leds=LEDS), 5.0628, delta=0.005)
         self.assertGreater(bz.antenna_distance((cx, 0.0, 90.0), False, leds=LEDS), 5.0628)
 
+    @pytest.mark.r46
     def test_mech_outline_baseline_is_6p07_mm(self):
         x0, y0, x1, y1 = MO.module_rect()
         body = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]

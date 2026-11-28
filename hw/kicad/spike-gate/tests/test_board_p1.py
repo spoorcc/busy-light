@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 BOARD = HERE.parent / "board-p1" / "busy_light_spike.kicad_pcb"
@@ -25,6 +27,7 @@ except ImportError:      # pragma: no cover
 
 
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
+@pytest.mark.r46
 class BoardP1(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

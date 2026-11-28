@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
-from netlist_path import netlist_path  # noqa: E402
+from netlist_path import build_env, netlist_path  # noqa: E402
 import lib_tables  # noqa: E402
 import layout_full  # noqa: E402
 import layout_sch  # noqa: E402
@@ -148,7 +148,11 @@ class Pcb(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name) / "a"
-        cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4))
+        # r58 is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library findings
+        # do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes on 69 parts)
+        with build_env():
+            cls.p1 = netlist_path() == netlist_path("r58")
+            cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1 if cls.p1 else None))
 
     @classmethod
     def tearDownClass(cls):
@@ -165,8 +169,15 @@ class Pcb(unittest.TestCase):
         out = self.dir / "drc.json"
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(out), str(self.pcb)],
                        capture_output=True, check=False)
-        found = [v["type"] for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
-        self.assertEqual(found, [])
+        viol = [v for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
+        # A one-sided build (P1=1, always the case under r58) removes the solder paste from the pads of the two do-not-populate
+        # spares C4 and C32 (HW-008, RV-016 row 17): they differ from the library footprint on purpose and the parity check says
+        # so (also on a fresh r46 P1 build). That deviation is the only one allowed; no other footprint may differ from its
+        # library copy. Plan 08 section S, S2 result: the owner decides at S4 between a waiver and a derived footprint.
+        allowed = {"Footprint %s" % r for r in pcb_full.DNP_REFS_P1} if self.p1 else set()
+        other = [(v["type"], i["description"]) for v in viol for i in v["items"]
+                 if not (v["type"] == "lib_footprint_mismatch" and i["description"] in allowed)]
+        self.assertEqual(other, [])
 
 
 if __name__ == "__main__":

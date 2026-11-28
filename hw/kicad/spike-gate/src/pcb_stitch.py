@@ -259,6 +259,7 @@ def remove_dangling_vias(board, drc):
 
 
 def main(src, drc, dst, nets=R.PLANE_NET_ORDER, tab_r=None, reuse_max=None):
+    R.require_profile(src, MO.P1_PROFILE)
     board = pcbnew.LoadBoard(src)
     report = json.load(open(drc, encoding="utf-8"))
     tidy = {"dangling_vias_removed": remove_dangling_vias(board, report)}

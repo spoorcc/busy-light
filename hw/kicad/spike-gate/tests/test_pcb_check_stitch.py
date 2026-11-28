@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "src"
 sys.path.insert(0, str(SRC))
@@ -19,6 +21,7 @@ try:
     import pcbnew
     import pcb_check
     import pcb_fabcheck
+    import mech_outline
     import pcb_full
     import pcb_rules
     import pcb_stitch
@@ -88,7 +91,8 @@ def run_stitch_cli(pads, ref="T1", size=1.0, keep=None):
         t = Path(t)
         src = t / "busy_light_spike.kicad_pcb"
         fixture_board(src, pads, ref, size)
-        (t / "busy_light_spike.placement.json").write_text(json.dumps({"tab_r": 30.0}))
+        (t / "busy_light_spike.placement.json").write_text(json.dumps(
+                {"profile": mech_outline.P1_PROFILE, "tab_r": None if mech_outline.prof().n_arc else 30.0}))
         drc = t / "drc.json"
         drc.write_text(json.dumps({"unconnected_items": [
             entry("Pad %d [GND] of %s on F.Cu" % (i + 1, ref), "Track [GND] on F.Cu, length 1 mm") for i in range(len(pads))]}))
@@ -176,6 +180,46 @@ class StitcherNoViaInPad(unittest.TestCase):
         self.assertEqual((rc, rep["failed"]), (0, []), rep)
         self.assertTrue(vias)
         self.assertEqual((hits, exact), ([], []))
+
+
+@pytest.mark.r58
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class StitcherEdgeR58(unittest.TestCase):
+    """Plan 08 section S item 3: under r58 the stitcher's edge test is the circle minus the notch (no tab, no slot). A bare
+    Stitcher without copper isolates that test: `free` is true only inside the outline, `STITCH_EDGE_MARGIN` from the edge and
+    from the notch. Needs the r58 module constants."""
+
+    @staticmethod
+    def bare():
+        st = pcb_stitch.Stitcher.__new__(pcb_stitch.Stitcher)
+        st.tab_r = None
+        st.pads, st.segs, st.vias = [], [], []
+        return st
+
+    def at(self, st, mx, my, r=0.3):
+        return st.free(pcb_full.CX + mx, pcb_full.CY - my, r, "GND")
+
+    def test_a_point_inside_the_circle_is_free_and_one_beyond_the_margin_is_not(self):
+        st = self.bare()
+        margin = pcb_rules.STITCH_EDGE_MARGIN
+        r = mech_outline.prof("r58").r_pcb
+        self.assertTrue(self.at(st, 0.0, -(r - margin - 0.05)))
+        self.assertFalse(self.at(st, 0.0, -(r - margin + 0.05)))
+
+    def test_the_notch_circle_and_its_margin_are_not_free(self):
+        st = self.bare()
+        margin = pcb_rules.STITCH_EDGE_MARGIN
+        ncx, ncy = mech_outline.polar(mech_outline.prof("r58").r_pcb, mech_outline.m("NOTCH_AZ"))
+        nr = mech_outline.m("NOTCH_R")
+        self.assertFalse(self.at(st, ncx, ncy))                                  # the notch centre
+        self.assertFalse(self.at(st, ncx, ncy - (nr + margin - 0.05)))           # inside the margin ring
+        self.assertTrue(self.at(st, ncx, ncy - (nr + margin + 0.05)))            # just beyond it
+
+    def test_there_is_no_tab_and_no_slot_to_stitch_on(self):
+        st = self.bare()
+        r = mech_outline.prof("r58").r_pcb
+        self.assertFalse(self.at(st, r + 1.0, 0.0))                              # where the r46 J1 tab was
+        self.assertFalse(self.at(st, -(r + 1.0), 0.0))
 
 
 if __name__ == "__main__":

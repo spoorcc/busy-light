@@ -186,6 +186,12 @@ def _cap_centre(
     return (cx - pose.slide_mm * math.sin(a), cy + pose.slide_mm * math.cos(a)), az
 
 
+def cap_centre_mm(profile: str | None, idx: int, pose: CapPose) -> Point:
+    """Centre of the cap of LED idx at `pose` (mechanical mm); the courtyard is drawn around it."""
+    _need_r58(profile, "cap_centre_mm")
+    return _cap_centre(profile, idx, pose, 0.0)[0]
+
+
 def cap_court_poly(profile: str | None, idx: int, pose: CapPose, grow_mm: float = 0.0) -> Poly:
     """Courtyard of the cap of LED idx at `pose` (long axis tangential)."""
     (cx, cy), az = _cap_centre(profile, idx, pose, grow_mm)

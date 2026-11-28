@@ -9,18 +9,22 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
 import pcbnew  # noqa: E402
 
+import led_cells  # noqa: E402
 import pcb_full  # noqa: E402
 import pcb_ring  # noqa: E402
 
 NETLIST = netlist_path()
 
 
+@pytest.mark.r46
 class Ring(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -109,6 +113,100 @@ class Ring(unittest.TestCase):
                                               pcbnew.ToMM(v.GetWidth(pcbnew.F_Cu)), boxes)]
         self.assertEqual(hits, [])
         self.assertEqual(pcb_fabcheck.vias_in_smd_pads(self.board), [])
+
+
+class Cells(unittest.TestCase):
+    """The cell list and the data links of pcb_ring come from led_cells (plan 08 section S item 3), for both profiles."""
+
+    def test_cells_are_the_led_and_cap_pairs_of_cell_refs(self):
+        self.assertEqual(pcb_ring.cells("r46"), [("D%d" % i, "C%d" % (i + 7)) for i in range(1, 17)])
+        r58 = pcb_ring.cells("r58")
+        self.assertEqual(len(r58), 36)
+        self.assertEqual((r58[0], r58[16], r58[31], r58[32], r58[35]),
+                         (("D1", "C8"), ("D17", "C35"), ("D32", "C50"), ("D33", "C51"), ("D36", "C54")))
+
+    def test_r46_links_are_the_fifteen_chain_pairs_that_were_laid_before(self):
+        self.assertEqual(pcb_ring.laid_links("r46"), [("D%d" % i, "D%d" % (i + 1)) for i in range(1, 16)])
+        self.assertEqual(pcb_ring.left_links("r46"), [])
+
+    def test_r58_lays_33_links_and_leaves_three_to_freerouting(self):
+        laid = pcb_ring.laid_links("r58")
+        self.assertEqual(len(laid), 33)
+        self.assertEqual(laid[0], ("D17", "D18"))                  # arc B first: the chain starts at the input
+        self.assertIn(("D33", "D34"), laid)
+        self.assertEqual(sorted(pcb_ring.left_links("r58")), sorted([("INPUT", "D17"), ("D32", "D1"), ("D16", "D33")]))
+        self.assertEqual(len({a for a, _ in laid} | {b for _, b in laid}), 36 - 0)   # every LED is on a laid link
+
+    def test_the_default_profile_is_the_active_one(self):
+        import mech_outline
+        self.assertEqual(pcb_ring.cells(), pcb_ring.cells(mech_outline.P1_PROFILE))
+        self.assertEqual([c.led for c in led_cells.cell_refs()], [d for d, _ in pcb_ring.cells()])
+
+
+@pytest.mark.r58
+class RingR58(unittest.TestCase):
+    """The ring cells of the r58 board: 33 data links laid, 72 stubs, nothing failed. Needs the r58 module constants."""
+
+    @classmethod
+    def setUpClass(cls):
+        import os
+        cls.tmp = tempfile.TemporaryDirectory()
+        old = os.environ.get("P1")
+        os.environ["P1"] = "1"
+        try:
+            cls.pcb = pcb_full.build(str(netlist_path("r58")), cls.tmp.name + "/a", sa_iters=1, layers=4)
+        finally:
+            if old is None:
+                os.environ.pop("P1")
+            else:
+                os.environ["P1"] = old
+        cls.out = cls.tmp.name + "/a/ring.kicad_pcb"
+        from unittest import mock
+        cls.order = []
+        real = pcb_ring.F.Fixer.commit
+
+        def rec(fx, net, *a, **k):
+            cls.order.append(net)
+            return real(fx, net, *a, **k)
+        with mock.patch.object(pcb_ring.F.Fixer, "commit", rec):
+            cls.failed = pcb_ring.build(cls.pcb, cls.out)
+        cls.board = pcbnew.LoadBoard(cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_cell_completes(self):
+        self.assertEqual(self.failed, [])
+
+    def test_33_data_links_come_before_the_72_power_stubs(self):
+        self.assertEqual(len(self.order), 33 + 72)
+        self.assertTrue(all(n not in ("+5V", "GND") for n in self.order[:33]), self.order[:33])
+        self.assertTrue(all(n in ("+5V", "GND") for n in self.order[33:]))
+        self.assertEqual(self.order[33:].count("+5V"), 36)
+
+    def test_the_three_left_links_have_no_track_of_their_own(self):
+        """D32 DOUT to D1 DIN, D16 DOUT to D33 DIN and the input to D17 DIN stay open for Freerouting: the DIN net of D1, D33 and
+        D17 carries no track (the net holds the two pads only)."""
+        tr = self.board.Tracks()
+        track_nets = {tr[i].GetNetname() for i in range(tr.size())}
+        for led in ("D1", "D33", "D17"):
+            fd = self.board.FindFootprintByReference(led)
+            din = {p.GetNumber(): p.GetNetname() for p in fd.Pads()}[pcb_ring.LED_DIN]
+            self.assertNotIn(din, track_nets, led)
+
+    def test_every_laid_link_exists_as_copper_on_its_net(self):
+        tr = self.board.Tracks()
+        track_nets = {tr[i].GetNetname() for i in range(tr.size())}
+        for src, dst in pcb_ring.laid_links("r58"):
+            fd = self.board.FindFootprintByReference(src)
+            net = {p.GetNumber(): p.GetNetname() for p in fd.Pads()}[pcb_ring.LED_DOUT]
+            self.assertIn(net, track_nets, "%s to %s" % (src, dst))
+
+    def test_the_ring_set_equals_the_cell_refs_set(self):
+        leds = {f.GetReference() for f in self.board.GetFootprints() if f.GetReference()[0] == "D" and f.GetReference()[1:].isdigit()}
+        self.assertEqual(leds, {d for d, _ in pcb_ring.cells()})
+        self.assertEqual(len(leds), 36)
 
 
 if __name__ == "__main__":

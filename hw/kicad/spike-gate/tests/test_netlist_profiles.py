@@ -36,7 +36,8 @@ class NetlistLoader(unittest.TestCase):
 class Literals(unittest.TestCase):
     """The ring references come from led_cells, never from a typed literal: the strings "D1", "D8", "D9" and "D16"
     (the D8/D9 wrap and the chain end of the 16-LED ring) appear in no generator source (TestPoint_Pad_D1.5mm does not match)."""
-    FILES = ("layout_full.py", "layout_sch.py", "led_cells.py", "mech_outline.py")
+    FILES = ("layout_full.py", "layout_sch.py", "led_cells.py", "mech_outline.py",
+             "pcb_full.py", "pcb_ring.py", "pcb_dsn.py", "pcb_quality.py", "pcb_power_check.py")      # S2 added the last five
 
     def test_no_string_constant_names_a_ring_led_of_the_old_ring(self):
         for name in self.FILES:
