@@ -86,9 +86,11 @@ class ProfileSteps(unittest.TestCase):
             if "pytest" in s.get("run", "") and "spike-gate" in s.get("run", "")
         ]
         self.assertEqual(len(steps), 2)
-        self.assertTrue(
-            steps[1].get("if", "").startswith("always()"), "the r46 step must run when step 1 fails"
-        )
+        for step in steps:
+            self.assertTrue(
+                step.get("if", "").startswith("always()"),
+                "each suite step must run when ci_hw.sh or the other suite fails",
+            )
         self.check_two_runs([s["run"] for s in steps])
         self.assertNotIn("P1_PROFILE", steps[0]["run"])
 

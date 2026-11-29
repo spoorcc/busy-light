@@ -12,6 +12,10 @@ kicad-cli version
 OUT="${HW_CI_OUT:-$(mktemp -d)}"; mkdir -p "$OUT"
 shopt -s nullglob globstar
 sch=(hw/kicad/**/*.kicad_sch); pcb=(hw/kicad/**/*.kicad_pcb)
+# Test data (hw/kicad/**/tests/data) are frozen analysis inputs, not stored boards: the 46 mm board kept for the plan 09 button analysis
+# (plan 08 S6a) would fail the strict DRC of the stitched-4l profile. Dropped before the "nothing to check" test.
+keep() { local f; for f in "$@"; do [[ "$f" == */tests/data/* ]] || printf '%s\n' "$f"; done; }
+mapfile -t sch < <(keep "${sch[@]}"); mapfile -t pcb < <(keep "${pcb[@]}")
 ((${#sch[@]} + ${#pcb[@]})) || { echo "hw: NOT RUN - no .kicad_sch or .kicad_pcb file in hw/kicad"; exit 0; }
 # The generated spike boards (hw/kicad/spike-gate/board and board-p1) have known, waived findings: the antenna keep-out overlaps (DEV-004,
 # ADR-0003). Its checks go through the strict wrapper, which fails on every

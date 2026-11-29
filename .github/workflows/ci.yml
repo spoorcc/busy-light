@@ -73,6 +73,7 @@ jobs:
       # board): step 1 deselects the tests that assert the r46 constants, step 2 (P1_PROFILE written as a prefix, never exported)
       # runs the r46 tests until S6b deletes the r46 code; unmarked tests run in both, nothing is skipped by a marker.
       - name: Spike-gate tests (hw/kicad/spike-gate/tests), default profile r58
+        if: always()
         shell: bash
         run: |
           set -o pipefail
