@@ -607,6 +607,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** The gate has no readback of the real limit; the datasheets give no behaviour for these states; the analyses assume an ILIM voltage of 1 V
 - **Effect:** A default-current source (500 mA) or a weak charger can be loaded beyond its rating; no unit can show it in the field
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Owner decision 2026-11-29 (answer 3):** document and measure; no design-out in the revision (`docs/journal/2026-11-29-owner-decisions-order-readiness.md`)
 - **Mitigated by:** HW-010 and its fault table (to extend, RV-021 G1, G2, G8, G9), the draft bring-up steps `docs/verification/p1-bring-up-procedure.md` section 4 (fault injection, dip and supply-band measurement, per-unit current check), a redundant R1 pull-up if the owner decides the board revision
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-210
@@ -618,6 +619,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Part choice by stock after the first part was discontinued (2026-11-29); ADR-0021 chose to measure the hot-plug surge before adding protection
 - **Effect:** Dead or weak LEDs on the prototype, or a lifetime loss that shows late
 - **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Owner decisions 2026-11-29 (answers 2 and 5):** the 5.3 V rating and the 255 degC reflow risk are accepted for the prototype; no clamp, no series part
 - **Mitigated by:** the owner's acceptance of the reflow risk in writing before the order (procedure O7), the bench surge measurement (ADR-0021), HW-014 (5.5 V test), the bake rule for moisture level 5a at the assembler
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-214

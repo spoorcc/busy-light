@@ -1,6 +1,6 @@
 # ADR-0026: Centre-of-ring button: switch place, disc support and switch part
 
-- **Status:** Proposed (owner directions D1 and D4 of 2026-11-24 in plan 09: S2 with the Omron B3U-1000P as the working direction and S3 as the second candidate, both to the coupon gate; the owner has not accepted this ADR)
+- **Status:** Accepted for the working direction (owner, Ben Spoor, 2026-11-29, in the working session, answer "Accept ADR-0026, use the B3U" to decision 10 of `docs/journal/2026-11-29-owner-decisions-order-readiness.md`; recorded by the assistant). Scope as put to the owner: S2 (module at the board edge, switch at the centre) with the Omron B3U-1000P; the disc, its support and the coupon gate of plan 09 stay open, and the board changes again if the coupons fail. Before: Proposed (owner directions D1 and D4 of 2026-11-24 in plan 09).
 - **Note 2026-11-28:** the owner reversed D7 (disc dark): the disc is translucent and lit by 4 LEDs (ADR-0027, plan 09 D10). The criterion "light from the ring only, disc dark" and the opaque-disc transmission limit no longer apply; the switch and support comparison stays. Proposed ADR, text otherwise unchanged.
 - **Date:** 2026-11-24
 - **Deciders / reviewers:** owner (Ben Spoor); written by the assistant; reviewed by a fresh goldfish against the code on 2026-11-24 (RV-018 rows R29 to R45); this version is not yet reviewed

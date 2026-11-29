@@ -50,12 +50,14 @@ State: **Closed** (evidence in this register), **Owner** (the owner decides or a
 | 21 | Release baseline: signed tag and `docs/verification/releases/<version>.md` | **Owner** | no tag exists; `docs/verification/releases/` is empty; the order package is published from a tagged release only (O0) |
 | 22 | Requirement texts for the board | Closed for HW-001, HW-005, SYS-001, SYS-028, SYS-032 (owner, 2026-11-29); **Owner** for SYS-047 (Draft), NEED-014 (Draft), and the HW-010 text changes of gate row 6 | `docs/journal/2026-11-29-owner-decisions-requirement-texts.md` |
 
-## 4. What the owner decides next (in this order)
-1. **Board revision or acceptance in writing** for gate rows 6, 11 and 12 (RV-021): add a redundant pull-up on OUT1_N (G2), move U8 and C6 to the module and keep the 3V3 trunk 3 mm from the antenna strip with 100 nF at the module pin (L1, S3), two vias or more at the U7 output (L3), test points for VBUS_IC, ILIM and a second GND (L5, S10), a stackup statement (L7), text for HW-010 on supply-pin faults and ILIM shorts (G1, G8, G9). The assistant starts the revision (new placement and routing run, HW-010 text drafts) only when the owner says so; an old routing result is not reusable after a netlist change.
-2. **U5:** order-day stock check, or a hand-fit waiver.
-3. **Reflow and finish** (gate row 13, 14): accept the 255 degC risk for the V6 LEDs, choose HASL or ENIG, say whether JLCPCB fits J1.
-4. **The four deviation and ADR items** of gate rows 8, 9 and 15.
-5. **Housing and centre button** (rows 16, 17): they do not block the order of the board, but the board is not usable in a housing until they are done.
+## 4. Owner decisions of 2026-11-29 and what is still open
+The owner answered eleven questions in the working session (`docs/journal/2026-11-29-owner-decisions-order-readiness.md`; recorded by the assistant):
+- **Revise the board** (plan 08 revision 8) before any order: redundant R1 pull-up, U8 and C6 next to the module with 100 nF at the module pin and 3V3 copper at least 3 mm from the antenna strip, two vias or more at the U7 output, test points for VBUS_IC, ILIM and a second GND, a stackup statement, plus 100 nF at U2, U3, U4 and U10, U6 within about 3 to 4 mm of J1, Kelvin pads on R22; SW1 changes to the Omron B3U-1000P footprint (ADR-0026 accepted for its working direction); hook and post azimuths stay 30, 150 and 270 degrees.
+- **Accepted for the prototype:** the 5.3 V LED rating without a clamp (RISK-056), the 255 degC reflow against the 245 degC LED peak (RISK-056). **Document and measure**, no design-out: the TMUX supply-pin faults (RISK-055, G1).
+- **Order choices:** ENIG, JLCPCB fits J1, U5 stock check on the order day.
+- **Records to write for the owner to approve:** a DEV record for the Yageo RT drift (G6), a new ADR superseding ADR-0020 (as-built rules, layer use, stackup), HW-010 amendment texts (supply-pin faults, ILIM shorts, step 1 against the advertisement, table refresh, redundant R1 pull-up).
+
+Still open: plan 08 revision 8 itself (EGM: plan, goldfish review, owner approval before any code), the antenna range test and DEV-004 after the revised board exists, DEV-008, the extended-part fee and the total price on the order page, the release tag, the housing for 58.5 mm (plan 05 revision). **The gate rows 6, 11 and 12 above stay open until the revised board passes; gate row 17 is decided in direction (ADR-0026) but not built.** The assistant has not started the revision.
 
 ## 5. Final runs
 After the last code change (`scripts/fab_p1.sh` CI fix): `fab_p1.sh` exit 0 "all gates passed" (20 files, none empty); spike-gate suite 672 passed, 1 skipped; root `pytest` 374 passed; `ruff`, `mypy`, `reuse lint`, traceability (288 items) and docs style pass. The skipped test needs the Freerouting jar and tests the router wrapper, not the stored board.
