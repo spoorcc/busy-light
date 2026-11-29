@@ -1,6 +1,7 @@
 # Hand-off 2026-11-29: plan 08 S3 is done, continue at S4
 
 Branch `ccr-fff92b31-b7kqlu` (draft PR #16). Base `aa0fc34` (C4/C32 fix and its hand-off). The S3 report, plan paragraph and CHANGELOG entry are committed in `300fbd0` at the owner's request ("Commit and push", 2026-11-29); this record is the commit after it.
+**Update 2026-11-29:** S4 is done; see `2026-11-29-handoff-s4-done-continue-at-s6a.md`.
 Read first: `docs/verification/reports/p1-placement-r58.md` (the S3 result), then `docs/plans/08-p1-one-sided-board.md` section S, paragraph "S3 result", then section R, steps R3 and R3b (S4 runs them for the r58 board).
 
 ## State
