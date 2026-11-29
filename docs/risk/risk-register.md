@@ -586,6 +586,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 2  **Likelihood (1-5):** 4  **Initial risk:** 8
 - **Mitigated by:** order step O2 (the owner checks every BOM line, TC-208), `scripts/fab_missing_lcsc.txt`, `fab_check.py` (HW-008). 2026-11-22 (jlcpcb.com and lcsc.com readable from the work container): the FH ILIM resistors C667109 and C667119 had 0 stock (the BOM now names the Yageo RT parts of the approved HW-010 table, C326725 and C705784, `analysis-ilim-drift.md`); R22 has a part (C316225); U5 has no listing, replacement proposed in ADR-0025
 - **Residual risk (after mitigation):** Not assessed
+- **Update 2026-11-29 (plan 10):** the risk happened: the live read found the LED C965555 stop_product with 0 stock, R21 and SW1 with 0 stock and U5 with stock 1 of 2; three were replaced on the owner's answers (sourcing only), U5 waits for the order-day check; 26 of 37 types are extended; `scripts/sourcing_check.py` is the repeatable check (`docs/verification/reports/sourcing-check-2026-11-29.md`)
 - **Verified by:** TC-208 step 6, order step O2
 - **Status:** Open
 
@@ -599,3 +600,26 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-317
 - **Status:** Open
+
+### RISK-055 Single latent faults of the current-limit gate raise the step-1 limit (RV-021)
+
+- **Hazard / failure mode:** With a default-current source the input limit is higher than the advertised current: a short of C24, C25, DZ14 or DZ15 holds a TMUX1101 supply at 0 V and its ILIM leakage adds about 7 uA (step 1 about 740 to 820 mA with one fault, about 1.0 to 1.19 A with both); an open R1 leaves the CC state undefined; a CT dip that only partly discharges the hold-off capacitor; a supervisor release below the TUSB321 minimum supply
+- **Cause:** The gate has no readback of the real limit; the datasheets give no behaviour for these states; the analyses assume an ILIM voltage of 1 V
+- **Effect:** A default-current source (500 mA) or a weak charger can be loaded beyond its rating; no unit can show it in the field
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Mitigated by:** HW-010 and its fault table (to extend, RV-021 G1, G2, G8, G9), the draft bring-up steps `docs/verification/p1-bring-up-procedure.md` section 4 (fault injection, dip and supply-band measurement, per-unit current check), a redundant R1 pull-up if the owner decides the board revision
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-210
+- **Status:** Open
+
+### RISK-056 The 5 V rail exceeds the LED maximum rating or the LED sees the wrong reflow profile (RV-021)
+
+- **Hazard / failure mode:** The WS2812B-2020-V6 has a 5.3 V maximum supply rating, a 245 degC reflow peak and moisture level 5a; the +5V net has no clamp and a USB-C source may give 5.5 V; the Economic PCBA line uses 255 +-5 degC; the LED has no live second source (the previous part is discontinued)
+- **Cause:** Part choice by stock after the first part was discontinued (2026-11-29); ADR-0021 chose to measure the hot-plug surge before adding protection
+- **Effect:** Dead or weak LEDs on the prototype, or a lifetime loss that shows late
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Mitigated by:** the owner's acceptance of the reflow risk in writing before the order (procedure O7), the bench surge measurement (ADR-0021), HW-014 (5.5 V test), the bake rule for moisture level 5a at the assembler
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-214
+- **Status:** Open
+
