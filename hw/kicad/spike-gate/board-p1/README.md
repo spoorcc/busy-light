@@ -7,12 +7,16 @@ output, never edited by hand. Not reviewed or approved as a design; not "DFx app
 candidate** (see Open). The result report is `docs/verification/reports/p1-board.md`.
 
 ## Images
-**The images below show the 46 mm board of before 2026-11-29 and are not this board.** They are replaced by the images of this
-board in the records step S6c of plan 08.
-
 | Top (3D render) | Bottom (3D render) | Order panel (3D render) |
 |---|---|---|
-| <img src="../../../../docs/verification/reports/images/p1-pcb-top3d.png" alt="46 mm P1 board of before S6a from the top: LED ring, ESP32-C3 module on the left, USB-C tab on the right" width="260"> | <img src="../../../../docs/verification/reports/images/p1-pcb-bottom3d.png" alt="46 mm P1 board of before S6a from the bottom: test points TP1 to TP6, spares C4 and C32, three fiducials" width="260"> | <img src="../../../../docs/verification/reports/images/p1-panel-top3d.png" alt="46 mm P1 board of before S6a in the KiKit panel with two rails and four mouse-bite tabs" width="240"> |
+| <img src="../../../../docs/verification/reports/images/p1-pcb-top3d.png" alt="P1 board from the top: ring LEDs in two arcs, four LEDs around the centre switch, ESP32-C3 module at the left edge, USB-C receptacle at the right edge" width="260"> | <img src="../../../../docs/verification/reports/images/p1-pcb-bottom3d.png" alt="P1 board from the bottom, mirrored: test points TP1 to TP7, spares C4 and C32, three fiducials, identification text" width="260"> | <img src="../../../../docs/verification/reports/images/p1-panel-top3d.png" alt="P1 board in the KiKit panel with two rails and four mouse-bite tabs" width="240"> |
+
+Copper layers: [`p1-pcb-layers.png`](../../../../docs/verification/reports/images/p1-pcb-layers.png); schematic:
+[`p1-schematic-gate-power.png`](../../../../docs/verification/reports/images/p1-schematic-gate-power.png) and
+[`p1-schematic-mcu-leds.png`](../../../../docs/verification/reports/images/p1-schematic-mcu-leds.png). Made on 2026-11-29 by
+`render_p1_images.sh board-p1 <package>/panel.kicad_pcb docs/verification/reports/images`, with the panel of a
+`scripts/fab_p1.sh` package of this board (input sha256 `786e726e...7231`). The renders have no component models for
+most parts and are not a fit check. The schematic note in part 1 still calls the TPS3840DL40 a candidate while U5 is the TPS3808G01.
 
 ## How it was made
 - Schematic and netlist: `run_full.sh` with `P1_PROFILE=r58` (generator after ADR-0027): 144 parts, 78 named nets, strict ERC

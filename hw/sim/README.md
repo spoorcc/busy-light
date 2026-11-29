@@ -10,7 +10,7 @@
 |--------|----------|-----------------------|
 | `amendment2_numbers.py` | Reproduce the numbers of ADR-0016 Amendment 2 with the spike's own models | HW-010, ADR-0016 |
 | `bulk_cap_bounds.py` | Lower and upper bound of the +5V rail capacitance | HW-014 |
-| `dc_bias_caps.py` | Effective capacitance of the board capacitors under DC bias | HW-014, HW-015 |
+| `dc_bias_caps.py` | Effective capacitance of the board capacitors under DC bias (36 ring capacitors of the round board by default, `P1_PROFILE=r46` for the old 16) | HW-014, HW-015 |
 | `ilim_switch_leakage.py` | Error of the TPS2553 current limit from switch off-state leakage | HW-010, ADR-0010, ADR-0016 |
 | `regulator_heat.py` | Heat of the 3.3 V linear regulator for realistic Wi-Fi use | HW-010, HW-013 |
 | `surge_supply_pin.py` | Surge at the supply pin of a 6 V part on VBUS_IC | HW-010, ADR-0016 |

@@ -60,4 +60,4 @@ is `P1 0f999ea`, not "busy-light P1 ..." (the test accepts both forms with a com
 - No GitHub CI result is read yet (recorded after the push of this commit).
 - No bench test (TC-208, TC-210, TC-216, TC-217), no housing fit, no antenna range test, no ESD or EMC test, no JLCPCB DFM upload, no price or live stock check, no thermal run.
 - Open owner items: HW-001 and HW-005 amendment texts (the stored board contradicts their old wording), SYS-001/028/032 texts, HW-010 amendment items (R26 and R27 fault rows are in the ADR-0025 amendment text and in the Draft TC-210 addition), LED current basis, hook and post azimuths (plan 05), antenna range test, ADR-0026, plan 09 gates O0 to O8. DEV-008 stays open.
-- The README images of the repository show the 46 mm board until S6c; r46 code and tests are deleted in S6b.
+- The README images were re-rendered from the stored board in S6c (package manifest hash equal to the stored board, `786e726e...7231`); r46 code and tests are deleted in S6b.
