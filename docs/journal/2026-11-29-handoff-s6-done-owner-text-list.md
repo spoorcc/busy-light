@@ -27,3 +27,6 @@ Other owner items, unchanged by this session: LED current basis (gate d), housin
 1. Read the CI of `4bb9d9d` (PR #16 checks) and fix a red job from its log.
 2. The owner decides the table above (one question at a time, with the situation and a recommendation); then update the requirement statuses and DEV-008, run `check_traceability.py`.
 3. Plan 05 revision (housing generators still make the 53 mm housing), plan 09 revision 10 (centre button on the round board, repoints `button_zone.py`), the range test, the bench steps.
+
+## Update, later the same day: the six texts are decided
+The owner took the six texts one question at a time (`docs/journal/2026-11-29-owner-decisions-requirement-texts.md`): SYS-028 and MECH-001 folded to 48 to 66 mm with the design value [65.5] mm and SYS-028 approved; NEED-014 restated ("close to the tennis ball"); HW-001, HW-005 (folded), SYS-001 and SYS-032 approved; the HW-010 amendments confirmed with open order conditions (goldfish review of the final gate text, TC-210, Yageo RT drift deviation record). SYS-047 and DEV-008 stay open. Table rows 1 to 6 above are history. Next: the CI of the pushed head (read from GitHub), commit of these text changes when the owner asks, plan 05 and plan 09 revisions.

@@ -73,11 +73,11 @@ Product concept: a Wi-Fi connected ring of individually controllable RGB LEDs th
 - **Open points:** Printer technology (FDM or resin) and material? Who prints it (the user at home, a print service)? How does the ring light pass through the housing (diffuser, translucent material)? Mounting (desk stand, wall, magnet)?
 - **Status:** Draft
 
-### NEED-014 Size halfway between a table-tennis ball and a tennis ball
-- **Statement:** The device is between the size of a table-tennis ball and a tennis ball. The sweet spot is exactly in between, the average of the two.
-- **Source:** Product owner, 2026-11-03 (replaces the earlier wording "smaller than an Amazon Echo and larger than a table-tennis ball").
-- **Calculation:** A table-tennis ball is 40 mm in diameter. A tennis ball is about 67 mm (ITF: 65.4 to 68.6 mm). The average is about 53 mm.
-- **Open points:** Is 53 mm the diameter of the housing, or the largest dimension? Shape (a sphere, a puck, a ring on a stand)? Is a flat base or stand allowed to be larger?
+### NEED-014 Size between a table-tennis ball and a tennis ball
+- **Statement:** The device is between the size of a table-tennis ball and a tennis ball, close to the tennis ball.
+- **Source:** Product owner, 2026-11-03 (replaces the earlier wording "smaller than an Amazon Echo and larger than a table-tennis ball"). Restated 2026-11-29 (owner answer "Rewrite the statement", `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; text written by the assistant, wording for the owner to approve). The wording of 2026-11-03 was: "The device is between the size of a table-tennis ball and a tennis ball. The sweet spot is exactly in between, the average of the two."
+- **Calculation:** A table-tennis ball is 40 mm in diameter. A tennis ball is about 67 mm (ITF: 65.4 to 68.6 mm). The average is about 53 mm. On 2026-11-28 the owner accepted a round 58.5 mm board in a 65.5 mm housing (ADR-0027, limit 66 mm); the average is no longer the target.
+- **Open points:** Answered by SYS-028 and ADR-0027: the largest outer dimension without cable and plug counts, and the housing is round. Not answered: is a flat base or stand allowed to be larger?
 - **Status:** Draft
 
 ### NEED-015 Battery power later (future, not in the first release)

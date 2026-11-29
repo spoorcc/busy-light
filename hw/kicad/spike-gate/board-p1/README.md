@@ -50,7 +50,7 @@ most parts and are not a fit check. The schematic note in part 1 still calls the
 - `tests/test_board_p1.py` and the suites: see the report, section 3.
 
 ## Open (owner)
-- Not an order candidate before the owner items: HW-001 and HW-005 amendment texts, SYS-001/028/032 texts, LED current basis,
+- Not an order candidate before the owner items: a goldfish review of the final gate text (HW-010, ADR-0024, ADR-0025), TC-210 on a bench, the Yageo drift deviation record (the requirement texts HW-001, HW-005, SYS-001/028/032 and the HW-010 amendments were approved or confirmed on 2026-11-29), LED current basis,
   housing hook and post azimuths (plan 05 revision), antenna range test (SYS-038; the end LEDs are 2.40 to 2.95 mm from the antenna
   strip), ADR-0026, plan 09 gates O0 to O8. No bench test, no housing fit, no JLCPCB DFM check, no price or stock check on the order day.
 - Thin spots: `items_not_allowed` is at its maximum of 1; the light-edge gate passes with no margin (0.0007); the proximity limits of

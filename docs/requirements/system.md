@@ -35,7 +35,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-11-29, in the working session; recorded by the assistant, `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; values in square brackets stay open until measured: the LED count, the luminous intensity and the 540 mA; the LED current basis (owner gate (d)) is not settled by this approval)
 
 ### SYS-002 Status model
 
@@ -377,18 +377,19 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Status:** Draft
 
 ### SYS-028 Size
-- **Statement:** The largest outer dimension of the finished device shall be [53] mm, with a tolerance of [plus or minus 5] mm.
-- **Rationale:** The owner wants the size halfway between a table-tennis ball (40 mm) and a tennis ball (about 67 mm) (NEED-014).
+- **Statement:** The largest outer dimension of the finished device, without cable and plug, shall be from 48 mm to 66 mm; the design value is [65.5] mm.
+- **Rationale:** The owner wants the device between a table-tennis ball (40 mm) and a tennis ball (about 67 mm) (NEED-014). NEED-014 names 53 mm, the average of the two, as the sweet spot; the round 58.5 mm board in a 65.5 mm housing (ADR-0027, accepted 2026-11-28) lies at the tennis-ball end, and the margin to the smallest ITF tennis ball (65.4 mm) is gone. NEED-014 is not changed here.
 - **Parent:** NEED-014
-- **Acceptance criteria:** A measurement of the printed housing with the PCB fitted gives a largest dimension from 48 mm to 65 mm (see the amendment below). The 32 ring LEDs sit in two arcs of 16, evenly spaced along each arc, on a ring of [52] mm diameter inside the housing (ADR-0027); 4 more LEDs sit under the centre button.
+- **Acceptance criteria:** A measurement of the printed housing with the PCB fitted gives a largest dimension from 48 mm to 66 mm. The 32 ring LEDs sit in two arcs of 16, evenly spaced along each arc, on a ring of [52] mm diameter inside the housing (ADR-0027); 4 more LEDs sit under the centre button.
 - **Verification method:** Inspection
 - **Verified by:** TC-028
 - **Category:** Mechanical
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
-- **Amendment (owner decision 2026-11-27, "Raise to 65mm"; the requirement stays Draft until the owner approves it):** the upper limit of the largest dimension is 65 mm (58 mm before). MECH-001 (Approved) had 60 mm since 2026-11-22 while this entry still said 58 mm; both now say the same limit. The working value [53] mm is the diameter of the round body; the nose at the USB-C connector makes the largest dimension longer. The smallest ITF tennis ball is 65.4 mm, so the margin to "smaller than a tennis ball" is 0.4 mm.
-- **Amendment (owner decision 2026-11-28, acceptance of ADR-0027; the requirement stays Draft until the owner approves it):** the upper limit is 66 mm (65 mm before) for the round 58.5 mm board in a 65.5 mm housing, without a nose. The margin to the smallest ITF tennis ball is gone (65.5 mm is inside the ITF range of 65.4 to 68.6 mm); the rationale figure "about 67 mm" still holds.
+- **Status:** Approved (owner, Ben Spoor, 2026-11-29, in the working session, after the fold below; recorded by the assistant, `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; values in square brackets stay open until measured)
+- **Amendment, folded into the text above (owner decision 2026-11-27, "Raise to 65mm"; superseded by the next one):** the upper limit of the largest dimension is 65 mm (58 mm before). MECH-001 (Approved) had 60 mm since 2026-11-22 while this entry still said 58 mm; both now say the same limit. The working value [53] mm is the diameter of the round body; the nose at the USB-C connector makes the largest dimension longer. The smallest ITF tennis ball is 65.4 mm, so the margin to "smaller than a tennis ball" is 0.4 mm.
+- **Amendment, folded into the text above (owner decision 2026-11-28, acceptance of ADR-0027):** the upper limit is 66 mm (65 mm before) for the round 58.5 mm board in a 65.5 mm housing, without a nose. The margin to the smallest ITF tennis ball is gone (65.5 mm is inside the ITF range of 65.4 to 68.6 mm); the rationale figure "about 67 mm" still holds.
+- **Fold (2026-11-29, owner choice "Fold into SYS-028 and MECH-001" in the working session; text written by the assistant; approved by the owner the same day, see the status):** the statement, the rationale and the acceptance criterion now state the 66 mm limit and the design value [65.5] mm of the two amendments above. The old statement "[53] mm, tolerance [plus or minus 5] mm" (48 to 58 mm) contradicted the housing of ADR-0027. Verification and parent are unchanged.
 
 ### SYS-029 Firmware update over the network
 - **Statement:** The device shall install a new firmware image received over the network through the web interface, shall accept the image only if its signature is valid, and shall keep the previous image so that it returns to it if the new image fails to start.
@@ -437,7 +438,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-11-29, in the working session; recorded by the assistant, `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; the start LED is defined by SYS-047, which stays Draft; TC-032 has no procedure yet)
 
 ### SYS-033 Push liveness
 
