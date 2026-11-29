@@ -135,6 +135,8 @@ if run "kikit panelize" "$work/panelize.log" kikit panelize -p "$PRESET" "$work/
     cp "$work/fab/bom.csv" "$out/jlcpcb_bom.csv"
     cp "$work/fab/pos.csv" "$out/jlcpcb_cpl.csv"
     grep -e WARNING "$work/fab.log" >"$out/kikit_fab_warnings.txt" || true
+    # GitHub refuses an empty release asset (HTTP 400), so the file is never empty (fab-release run 46269338258).
+    [[ -s "$out/kikit_fab_warnings.txt" ]] || echo "no WARNING line in the KiKit log of this run" >"$out/kikit_fab_warnings.txt"
   else
     blocked+=("kikit fab jlcpcb")
   fi

@@ -54,6 +54,12 @@ class FabP1Gates(unittest.TestCase):
         given = [ln for ln in lines if ln.split("#")[0].strip()]
         self.assertEqual(given, [], "only the owner adds a waiver")
 
+    def test_the_warnings_file_is_never_empty(self) -> None:
+        # GitHub refuses an empty release asset (HTTP 400, publish job of fab-release run
+        # 46269338258 on main, 2026-11-29): the file says so when KiKit warned of nothing.
+        pattern = r'\[\[ -s "\$out/kikit_fab_warnings\.txt" \]\] \|\| echo '
+        self.assertRegex(self.text, pattern)
+
     def test_the_profile_of_the_board_is_read_and_compared_with_p1_profile(self) -> None:
         """Plan 08 section S: a board of another profile than P1_PROFILE is refused first."""
         self.assertIn('pcb_rules.py" profile "$board"', self.text)
