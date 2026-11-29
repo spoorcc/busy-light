@@ -9,6 +9,7 @@ The tests set the environment of the subprocess themselves, so they run in both 
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -352,6 +353,22 @@ class R58Board(unittest.TestCase):
         bad = [r for r, f in self.fps.items() if f.GetLayer() != (pcbnew.B_Cu if bottom(r) else pcbnew.F_Cu)]
         self.assertEqual(bad, [])
         self.assertEqual(len(self.fps), 144)
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "kicad-cli is not available")
+    def test_bottom_paste_gerber_is_empty(self):
+        """HW-008 one-sided order at the file the shop gets (same check as tests/test_pcb_full.py::P1Board, which is r46 only):
+        the spares C4 and C32 are on the bottom with a paste override of -100 %, so the bottom paste Gerber has no flash and
+        no draw (scripts/fab_check.py, check bottom_paste_empty); the top paste Gerber has some."""
+        sys.path.insert(0, str(HERE.parents[2] / "scripts"))
+        import fab_check  # noqa: E402
+        out = Path(self.tmp.name) / "gerber"
+        subprocess.run(["kicad-cli", "pcb", "export", "gerbers", "--layers", "F.Paste,B.Paste", "-o", str(out), self.pcb],
+                       check=True, capture_output=True)
+        ops = {n: fab_check.gerber_operations(p.read_text(encoding="ascii", errors="replace"))
+               for n in ("F_Paste", "B_Paste") for p in out.glob("*-%s.*" % n)}
+        self.assertEqual(sorted(ops), ["B_Paste", "F_Paste"])
+        self.assertGreater(ops["F_Paste"], 0)
+        self.assertEqual(ops["B_Paste"], 0)
 
 
 if __name__ == "__main__":

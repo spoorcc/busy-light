@@ -170,14 +170,10 @@ class Pcb(unittest.TestCase):
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(out), str(self.pcb)],
                        capture_output=True, check=False)
         viol = [v for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
-        # A one-sided build (P1=1, always the case under r58) removes the solder paste from the pads of the two do-not-populate
-        # spares C4 and C32 (HW-008, RV-016 row 17): they differ from the library footprint on purpose and the parity check says
-        # so (also on a fresh r46 P1 build). That deviation is the only one allowed; no other footprint may differ from its
-        # library copy. Plan 08 section S, S2 result: the owner decides at S4 between a waiver and a derived footprint.
-        allowed = {"Footprint %s" % r for r in pcb_full.DNP_REFS_P1} if self.p1 else set()
-        other = [(v["type"], i["description"]) for v in viol for i in v["items"]
-                 if not (v["type"] == "lib_footprint_mismatch" and i["description"] in allowed)]
-        self.assertEqual(other, [])
+        # No footprint may differ from its library copy, the do-not-populate spares C4 and C32 of a one-sided build (P1=1, always
+        # the case under r58) included: they have no solder paste through a footprint-level paste override, which the parity
+        # check ignores (HW-008, RV-016 row 17; plan 08 section S, C4/C32 decision). No waiver, no allowed ref.
+        self.assertEqual([(v["type"], i["description"]) for v in viol for i in v["items"]], [])
 
 
 if __name__ == "__main__":

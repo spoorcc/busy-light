@@ -8,6 +8,8 @@ Run: cd hw/kicad/spike-gate && PYTHONPATH=src python3 -m unittest tests.test_pcb
 import json
 import re
 import math
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -461,7 +463,6 @@ class P1Board(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import os
-        import subprocess
         cls.tmp = tempfile.TemporaryDirectory()
         out = cls.tmp.name + "/p1"
         code = ("import sys; sys.path.insert(0, %r); import pcb_full; pcb_full.build(%r, %r, sa_iters=%d, layers=4)"
@@ -507,12 +508,37 @@ class P1Board(unittest.TestCase):
         self.assertTrue(all(self.fps[r].IsDNP() for r in pcb_full.DNP_REFS_P1))
 
     def test_dnp_spares_have_no_solder_paste(self):
-        """RV-016 row 17: paste on the DNP spares on the bottom made the bottom paste Gerber non-empty (HW-008)."""
+        """RV-016 row 17: paste on the DNP spares on the bottom made the bottom paste Gerber non-empty (HW-008).
+        The paste is removed by the footprint-level paste override (ratio -100 %), not by taking the paste layer off the
+        pads: a changed pad layer set makes KiCad report lib_footprint_mismatch, an override does not (KiCad 10.0.8; plan 08
+        section S, C4/C32 decision). So each pad keeps the library layer set and its effective paste size is zero."""
         for ref in pcb_full.DNP_REFS_P1:
-            for pad in self.fps[ref].Pads():
-                layers = pad.GetLayerSet()
-                self.assertFalse(layers.Contains(pcbnew.B_Paste) or layers.Contains(pcbnew.F_Paste), (ref, pad.GetNumber()))
-                self.assertTrue(layers.Contains(pcbnew.B_Cu), (ref, pad.GetNumber()))
+            fp = self.fps[ref]
+            paste = pcbnew.B_Paste if fp.IsFlipped() else pcbnew.F_Paste
+            self.assertEqual(fp.GetLocalSolderPasteMarginRatio(), -1.0, ref)
+            for pad in fp.Pads():
+                where = (ref, pad.GetNumber())
+                self.assertTrue(pad.GetLayerSet().Contains(paste), where)           # library layer set kept
+                self.assertIsNone(pad.GetLocalSolderPasteMarginRatio(), where)      # no pad-level deviation from the library
+                size, margin = pad.GetSize(pcbnew.B_Cu if fp.IsFlipped() else pcbnew.F_Cu), pad.GetSolderPasteMargin(paste)
+                self.assertLessEqual(size.x + 2 * margin.x, 0, where)               # effective paste aperture: none
+                self.assertLessEqual(size.y + 2 * margin.y, 0, where)
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "kicad-cli is not available")
+    def test_bottom_paste_gerber_is_empty(self):
+        """HW-008 one-sided order, at the file the shop gets: the bottom paste Gerber of the build has no flash and no
+        draw (the same count as scripts/fab_check.py, check bottom_paste_empty), the top paste Gerber has some (so the
+        plot itself works)."""
+        sys.path.insert(0, str(HERE.parents[2] / "scripts"))
+        import fab_check  # noqa: E402
+        out = Path(self.tmp.name) / "gerber"
+        subprocess.run(["kicad-cli", "pcb", "export", "gerbers", "--layers", "F.Paste,B.Paste", "-o", str(out), self.pcb],
+                       check=True, capture_output=True)
+        ops = {n: fab_check.gerber_operations(p.read_text(encoding="ascii", errors="replace"))
+               for n in ("F_Paste", "B_Paste") for p in out.glob("*-%s.*" % n)}
+        self.assertEqual(sorted(ops), ["B_Paste", "F_Paste"])
+        self.assertGreater(ops["F_Paste"], 0)
+        self.assertEqual(ops["B_Paste"], 0)
 
     def test_spares_are_1206_on_the_rule_that_keeps_them_at_u7(self):
         """HW-016 (Approved): two 1206 footprints; the placer rule keeps their centres within 7.0 mm of U7 (pad centres

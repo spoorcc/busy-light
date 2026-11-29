@@ -965,8 +965,11 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
 def set_p1_fields(fps, comps):
     """Plan 08 RV-014 readiness B1 (HW-008, HW-016): the sourcing fields MPN, Manufacturer and LCSC of every part
     (sourcing.sourcing_fields of its value, the same table the schematic generator uses) on its footprint, hidden on the
-    Fab layer of its side; C4 and C32 are do-not-populate and excluded from the BOM, and their pads get no solder paste,
-    so the bottom paste layer stays empty and the order stays one-sided (HW-008; RV-016 row 17)."""
+    Fab layer of its side; C4 and C32 are do-not-populate and excluded from the BOM, and they get no solder paste, so the
+    bottom paste layer stays empty and the order stays one-sided (HW-008; RV-016 row 17). The paste is removed by the
+    footprint-level paste override (ratio -100 %: paste aperture of size zero), not by taking the paste layer off the pads:
+    KiCad 10.0.8 reports lib_footprint_mismatch for a changed pad layer set and ignores a paste override, so the strict DRC
+    needs no waiver and no derived footprint (plan 08 section S, C4/C32 decision)."""
     for ref, fp in fps.items():
         for k, v in sourcing.sourcing_fields(comps[ref][0], comps[ref][1]).items():
             fp.SetField(k, v)
@@ -977,11 +980,7 @@ def set_p1_fields(fps, comps):
         if ref in fps:
             fps[ref].SetDNP(True)
             fps[ref].SetExcludedFromBOM(True)
-            for pad in fps[ref].Pads():
-                ls = pad.GetLayerSet()
-                ls.RemoveLayer(pcbnew.F_Paste)
-                ls.RemoveLayer(pcbnew.B_Paste)
-                pad.SetLayerSet(ls)
+            fps[ref].SetLocalSolderPasteMarginRatio(-1.0)
 
 
 _NS = uuid.UUID("5b0c2f0e-0000-4000-8000-00000000b051")
