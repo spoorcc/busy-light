@@ -14,10 +14,7 @@ part:
     code: SOT-23
     name: SOT-23
     pin_count: 3
-  used_in:
-  - D_Z1
-  - D_Z2
-  - D_Z3
+  used_in: []
 documents:
 - id: bzx84c-ds
   title: BZX84C2V7-BZX84C51 350 mW Surface Mount Zener Diodes

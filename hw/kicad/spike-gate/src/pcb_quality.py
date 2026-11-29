@@ -12,6 +12,9 @@ import math
 import re
 import sys
 
+import led_cells
+import mech_outline
+
 NM_PER_MM = 1_000_000.0
 ANGLE_TOL_DEG = 0.5
 
@@ -71,6 +74,40 @@ def ring_unevenness(points: list[tuple[float, float]]) -> float:
     return round(max(gaps) - min(gaps), 2)
 
 
+def led_cap_sets(profile: str | None = None) -> tuple[set[str], set[str]]:
+    """References of the ring and centre LEDs and of their bypass capacitors for `profile` (from led_cells.cell_refs)."""
+    if profile is not None and profile not in mech_outline.PROFILES:
+        raise ValueError("%r is not a profile" % profile)
+    cells = led_cells.cell_refs(profile)
+    return {c.led for c in cells}, {c.cap for c in cells}
+
+
+def led_cap_layer(profile: str | None = None) -> str:
+    """Copper layer of the LED capacitors: the top (one-sided assembly)."""
+    mech_outline.prof(profile)
+    return "F.Cu"
+
+
+def arc_groups(profile: str | None = None) -> list[list[str]]:
+    """LED references of each arc of the ring in chain direction (D1 to D16 and D17 to D32)."""
+    p = mech_outline.prof(profile)
+    arc = [c.led for c in led_cells.cell_refs(profile) if c.kind == "arc"]
+    return [arc[i:i + p.n_arc] for i in range(0, len(arc), p.n_arc)]
+
+
+def arc_unevenness(arcs: list[list[tuple[float, float]]], centre: tuple[float, float]) -> float:
+    """Largest spread (max gap - min gap, degrees) of the angular gaps between neighbouring points inside one arc, seen from
+    `centre`; the points of an arc are in order along the arc and the gap between the two ends is not counted. 0 = even."""
+    worst = 0.0
+    for pts in arcs:
+        if len(pts) < 3:
+            continue
+        ang = [math.degrees(math.atan2(y - centre[1], x - centre[0])) for x, y in pts]
+        gaps = [abs((b - a + 180.0) % 360.0 - 180.0) for a, b in zip(ang, ang[1:])]
+        worst = max(worst, max(gaps) - min(gaps))
+    return round(worst, 2)
+
+
 def aligned_share(points: list[tuple[float, float]], tol: float = 0.05) -> float:
     """Share of points that sit in a row or column (same x or same y within tol mm) with another point."""
     if not points:
@@ -128,8 +165,14 @@ def same_orientation_share(families, rot: dict) -> float:
 def placement_metrics(path: str) -> dict:
     import pcbnew  # noqa: PLC0415
     b = pcbnew.LoadBoard(path)
+    import json  # noqa: PLC0415
+    import os  # noqa: PLC0415
     import pcb_rules  # noqa: PLC0415
+    profile = pcb_rules.placement_profile(path)
+    led_refs, cap_refs = led_cap_sets(profile)
+    cap_layer = led_cap_layer(profile)
     leds, passives, pads, orient = [], {}, {}, []
+    led_pos: dict[str, tuple[float, float]] = {}
     pos, rot, kinds = {}, {}, {}
     for f in b.GetFootprints():
         ref, p = f.GetReference(), f.GetPosition()
@@ -137,10 +180,11 @@ def placement_metrics(path: str) -> dict:
         if ref.startswith("TP"):
             continue
         pos[ref], rot[ref] = (x, y), f.GetOrientationDegrees()
-        is_led = ref[0] == "D" and ref[1:].isdigit()
-        led_cap = f.GetLayerName() == "B.Cu" and ref[0] == "C" and ref[1:].isdigit() and 8 <= int(ref[1:]) <= 23
+        is_led = ref in led_refs
+        led_cap = f.GetLayerName() == cap_layer and ref in cap_refs
         if is_led:
             leds.append((x, y))
+            led_pos[ref] = (x, y)
         if not (is_led or led_cap):
             orient.append(f.GetOrientationDegrees())
         pl = f.Pads()
@@ -152,7 +196,14 @@ def placement_metrics(path: str) -> dict:
         for i in range(len(pl)):
             q = pl[i].GetPosition()
             pads.setdefault(pl[i].GetNetname(), []).append((ref, q.x / NM_PER_MM, q.y / NM_PER_MM))
-    return {"led_ring_gap_spread_deg": ring_unevenness(leds),
+    groups = arc_groups(profile)
+    if groups:                     # r58: two arcs and the centre LEDs; the centre of the board is in the placement.json
+        with open(os.path.join(os.path.dirname(os.path.abspath(path)), pcb_rules.PLACEMENT_JSON), encoding="utf-8") as fh:
+            info = json.load(fh)
+        spread = arc_unevenness([[led_pos[r] for r in g if r in led_pos] for g in groups], (info["cx"], info["cy"]))
+    else:
+        spread = ring_unevenness(leds)
+    return {"led_ring_gap_spread_deg": spread,
             "passives_in_rows": aligned_share([(v[0], v[1]) for v in passives.values()]),
             "parts_on_90deg": orthogonal_share(orient),
             "passive_to_partner_mm": mean_partner_distance(passives, pads),

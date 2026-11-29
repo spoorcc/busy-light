@@ -24,16 +24,13 @@ import pcbnew
 
 import custom_fp
 import lib_tables
+import sourcing
 
 FP_ROOT = os.environ.get("KICAD_FOOTPRINT_DIR", "/usr/share/kicad/footprints/")
 _IO = pcbnew.PCB_IO_KICAD_SEXPR()      # one plugin object for the whole run (a temporary one breaks pcbnew.FootprintLoad)
 CUSTOM_DIR = ""                   # set by build(): the output directory that holds CUSTOM.pretty
 
 # ----------------------------------------------------------------------------- board parameters
-J1_MOUTH_R = 29.85                        # V1: receptacle mouth radius of the mech spike (mech_outline.USB_MOUTH_R)
-J1_LED_GAP = 0.45                         # mm between the rear J1 pad edge and the nearest LED pad
-J1_COURT_GAP = 0.05                       # mm between the J1 courtyard and the nearest LED courtyard
-J1_TAB_BEHIND_MOUTH = 0.85                # mech: tab ends 0.85 mm before the mouth (29.0 vs 29.85)
 from pcb_rules import CLEARANCE, TRACK, VIA_DIA, VIA_DRILL, EDGE_CLEARANCE   # noqa: E402  (rule values: pcb_rules.py)
 # Net classes by net name: width in mm. IPC-2221 external layer, 1 oz (35 um), 10 K rise:
 # 1.5 A -> 0.53 mm, 2.0 A -> 0.78 mm (see report). The power nets are routed at 0.8 mm where space allows.
@@ -43,7 +40,7 @@ GND = "GND"
 from pcb_rules import NET_TRACK   # noqa: E402  (signal nets at the 0.4 mm pitch pads of U1 use the minimum width)
 import pcb_rules                  # noqa: E402
 # Star nets: every pad is routed straight to the named pad, so the branch point is at that pad.
-# ADR-0016 layout rule: the step 3 switch control pin (U15 SEL) is the tap point of U13 pin 2, R3, R19 and the readback R15.
+# ADR-0016 layout rule: the step 3 switch control pin (U15 SEL) is the tap point of R3, R19 and the readback R15 (U13 removed, ADR-0023).
 STAR = {"/ILIM_STEP3_EN": ("U15", "4")}
 
 # ----------------------------------------------------------------------------- provisional substitutions
@@ -95,7 +92,12 @@ def short_net(name):
 
 
 # ----------------------------------------------------------------------------- footprint helpers
-mm = pcbnew.FromMM
+def mm(v):
+    """Millimetres to integer nanometres, rounded to the nearest. `pcbnew.FromMM` truncates (16.4885 mm gives 16488499 nm), while
+    the Freerouting session import rounds (16488500 nm): a via made here then sat 1 nm off the end of the router's track, KiCad
+    reported track_not_centered_on_via and the clean-up of pcb_fix.py removed the via with its locked ring stub (plan 08 S4,
+    batch c1). The DSN resolution is 0.1 um, so a value on that grid must stay on it (tests/test_pcb_full.py)."""
+    return int(round(float(v) * 1e6))
 
 
 def vec(x, y):
@@ -120,10 +122,13 @@ def derive_u9_footprint(outdir):
     zone (the board has its own rule areas) and without its 3D model reference. KiCad has no C3-MINI-1 footprint. The
     land pattern of both modules is the one of datasheet figure 11-1 (ESP32-C3-MINI-1 datasheet v2.2: 48 pads 0.8 x 0.4,
     four 0.7 mm corner pads, 3 x 3 grid of 1.45 mm ground pads); tests/test_pcb_full.py compares the numbers. A named
-    project footprint instead of a silent change of the stock one (no lib_footprint_mismatch)."""
+    project footprint instead of a silent change of the stock one (no lib_footprint_mismatch). The module body sits on
+    the circle, so the silkscreen outline of the library footprint (0.15 mm outside the body) would cross the board edge: its lines
+    are cut to the disc R_PCB - SILK_EDGE_INSET (`trim_u9_silk`)."""
     fp = _IO.FootprintLoad(FP_ROOT + "RF_Module.pretty", "ESP32-C6-MINI-1")
     for z in list(fp.Zones()):
         fp.Remove(z)
+    trim_u9_silk(fp)
     fp.SetFPID(pcbnew.LIB_ID("", U9_NAME))
     fp.SetLibDescription("ESP32-C3-MINI-1 module, land pattern of datasheet v2.2 figure 11-1 (derived from the KiCad ESP32-C6-MINI-1 footprint, same pads)")
     fp.Models().clear()
@@ -132,6 +137,43 @@ def derive_u9_footprint(outdir):
     _IO.FootprintSave(pretty, fp)
     mod = os.path.join(pretty, U9_NAME + ".kicad_mod")
     normalise_uuids(mod)
+
+
+def u9_pose_r58(fp):
+    """Pose of U9 on the r58 board: the F.Fab body (line centres) on `module_rect`, antenna end towards -X (plan 08 section S)."""
+    fp.SetPosition(vec(0, 0))
+    orient(fp, MODULE_ROT, "F")
+    mx0, my0, mx1, my1 = MO.module_rect()
+    bx0, by0, bx1, by1 = fab_bbox_mm(fp)
+    tx, ty = K((mx0 + mx1) / 2, (my0 + my1) / 2)
+    fp.SetPosition(vec(tx - (bx0 + bx1) / 2, ty - (by0 + by1) / 2))
+
+
+def trim_u9_silk(fp):
+    """Cut every F.Silkscreen line of the footprint to the disc R_PCB - SILK_EDGE_INSET around the board centre, as the
+    module sits on the r58 board; a line that lies wholly outside is removed. The footprint is moved to its board pose for
+    the cut and back to the origin afterwards, so the saved library footprint is in its own frame."""
+    u9_pose_r58(fp)
+    r = MO.R_PCB - SILK_EDGE_INSET
+    gone = []
+    for g in list(fp.GraphicalItems()):
+        if g.GetClass() != "PCB_SHAPE" or g.GetLayer() != pcbnew.F_SilkS or g.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+            continue
+        a, b = g.GetStart(), g.GetEnd()
+        p0, p1 = (pcbnew.ToMM(a.x), pcbnew.ToMM(a.y)), (pcbnew.ToMM(b.x), pcbnew.ToMM(b.y))
+        cut = MO.clip_segment_to_disc(p0, p1, (CX, CY), r)
+        if cut is None:
+            fp.Remove(g)
+            gone.append(g)                  # a removed item stays referenced (the Python wrapper would free it twice)
+        elif cut != (p0, p1):
+            g.SetStart(vec(*cut[0]))
+            g.SetEnd(vec(*cut[1]))
+    _SILK_KEEP.extend(gone)
+    fp.SetOrientationDegrees(0)
+    fp.SetPosition(vec(0, 0))
+
+
+_SILK_KEEP = []
 
 
 def load_fp(spec):
@@ -166,24 +208,110 @@ def pad_bbox_mm(fp):
 # above), so KiCad (x, y) = (CX + mx, CY - my). All numbers of the envelope are in mech_outline.py with sources.
 CX, CY = 40.0, 40.0
 BOARD_W, BOARD_H = 2 * CX, 2 * CY       # sheet extent only (the router grid and the checks use it)
+import led_cells as LC      # noqa: E402
 import mech_outline as MO   # noqa: E402
 import pcb_place            # noqa: E402
+from led_cells import LED_CAP_GAP   # noqa: E402,F401  (courtyard gap that counts as clear; defined in led_cells.py since plan 08 S1)
 
-SW1_POS = (13.0, 240.0)       # (radius, azimuth): inside the LED ring; a side-actuated switch would sit at the edge
+SW1_POS_R58 = (0.0, 0.0)      # SW1 at the centre of the board (its pose is plan 09 revision 10)
 MODULE_ROT = 90               # antenna end towards -X (footprint antenna is at the top, rotation 90 turns it left)
+SILK_EDGE_INSET = 0.3         # r58: silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
 MARGIN_EXT = 0.25             # extent = pads + this margin (stands in for the courtyard)
 # ADR-0016 proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board
 LAYOUT_RULES = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R19", "U15", 6.0),
                 ("C24", "U14", 6.0), ("C25", "U15", 6.0),         # bypass capacitor at the switch supply pin
-                ("R_ILIM1", "U7", 15.0), ("R_ILIM2", "U7", 15.0), ("R_ILIM3", "U7", 15.0), ("R20", "U7", 15.0),
-                ("C1", "U5", 8.0), ("C27", "U5", 12.0), ("C28", "U5", 14.0), ("C29", "U5", 14.0),
-                ("C30", "U5", 14.0), ("C31", "U5", 14.0))
+                ("R_ILIM1", "U7", 15.0), ("R_ILIM2", "U7", 15.0), ("R_ILIM3", "U7", 15.0),
+                ("C1", "U5", 8.0),                                  # CT capacitor (ADR-0025: one 68 nF replaces the six 100 nF)
+                ("R26", "U5", 10.0), ("R27", "U5", 10.0),           # SENSE divider next to the supervisor (ADR-0025)
+                ("C33", "U5", 6.0), ("C34", "U5", 8.0),             # TPS3808 bypass: 100 nF close to VDD, 1 nF on SENSE (SBVS050N)
+                # HW-016 (Approved): spare pad centres within [10] mm of U7 pin 6. Part centres: 7.0 + 1.48 (U7 pad 6 from the
+                # SOT-23-6 origin) + 1.475 (1206 centre to pad centre) = 9.955 mm (plan 08 section 4.2; RV-016 row 19: 7.5 mm
+                # allowed 10.455 mm). Batch p1b3 without a rule: C4 at 24.8 mm.
+                ("C4", "U7", 7.0), ("C32", "U7", 7.0))
+# Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
+# U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py
+# (RV-016 row 12: not implemented in the placer for board-p1, all four missed).
+INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 8.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),
+                    # ADR-0024 (owner decision 4, P3): the CC ESD diodes at the connector pads of CC1 and CC2
+                    ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
 PLACE_MARGIN = 0.27           # extents already include the courtyard; this only keeps rounding off the DRC line
-R_MOVE = 17.3                 # movable parts stay inside this radius (the LED ring pads start at about 17.8; was 16.6, loosened 2026-11-07 by owner choice)
+DNP_REFS_P1 = ("C4", "C32")   # HW-016 spare footprints: not assembled, not in the BOM (plan 08 RV-014 readiness B1)
 SA_ITERS = 160000
 STRICT_ICS = os.environ.get("PLACE_STRICT", "0") == "1"      # ring13: ICs of one kind match in rotation and side (no gain, off)
 _SEED0 = int(os.environ.get("PLACE_SEED_START", "1"))    # run_best.sh gives every run its own placement seeds
 SA_SEEDS = tuple(range(_SEED0, _SEED0 + 16))
+
+
+def rule_misses(state, rules):
+    """[a, b, limit, distance] for each (a, b, limit mm) rule whose part centres in `state` ({ref: (x, y, ...)}) are farther
+    apart than the limit. b may be a tuple of fixed points ((x, y), ...): the nearest one counts, reported as "fixed".
+    Rules with a part not in `state` are left out (pcb_layout_check.py measures every rule on the board)."""
+    out = []
+    for a, b, lim in rules:
+        if a not in state:
+            continue
+        if isinstance(b, tuple):
+            d, name = min(math.hypot(state[a][0] - x, state[a][1] - y) for x, y in b), "fixed"
+        elif b in state:
+            d, name = math.hypot(state[a][0] - state[b][0], state[a][1] - state[b][1]), b
+        else:
+            continue
+        if d > lim:
+            out.append([a, name, lim, round(d, 2)])
+    return out
+
+
+def resolve_rules(rules, nets, fixed_pins, comps):
+    """Placer form of rules: a partner "REF:NET" becomes the tuple of the SA-frame points of REF's pads on NET (fixed
+    parts only, from fixed_pins); rules with a part that is not on the board are left out."""
+    out = []
+    for a, b, lim in rules:
+        if ":" in b:
+            ref, net = b.split(":", 1)
+            pts = tuple(fixed_pins[(r, pad)] for r, pad in nets.get(net, ()) if r == ref and (r, pad) in fixed_pins)
+            if a in comps and pts:
+                out.append((a, pts, lim))
+        elif a in comps and b in comps:
+            out.append((a, b, lim))
+    return out
+
+
+def p1_enabled(env=None):
+    """Plan 08 switch P1 (environment, read at build time): one-sided assembly, every assembled part on F.Cu."""
+    return (os.environ if env is None else env).get("P1", "0") == "1"
+
+
+def part_sides(ref):
+    """Side a movable part takes (one-sided assembly, HW-008): test points and the do-not-populate spares of HW-016 on the bottom
+    (the spares are not assembled, so the assembly stays one-sided; the top around U7 has no room within [10] mm, batch p1b3 and
+    the placement check of 2026-11-18), every other part on the top."""
+    if ref.startswith("TP") or ref in DNP_REFS_P1:
+        return "B"
+    return "F"
+
+
+def convex_clear(a, b, gap=0.0):
+    """True when the convex polygons a and b (lists of (x, y)) are at least `gap` apart along one of their edge normals
+    (separating axis test; a separation found this way is a true lower bound of the distance)."""
+    for poly in (a, b):
+        n = len(poly)
+        for i in range(n):
+            x0, y0 = poly[i]
+            x1, y1 = poly[(i + 1) % n]
+            nx, ny = y0 - y1, x1 - x0
+            ln = math.hypot(nx, ny)
+            if ln == 0.0:
+                continue
+            nx, ny = nx / ln, ny / ln
+            pa = [x * nx + y * ny for x, y in a]
+            pb = [x * nx + y * ny for x, y in b]
+            if max(pa) + gap <= min(pb) or max(pb) + gap <= min(pa):
+                return True
+    return False
+
+
+def rect_poly(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
 def part_families(comps, fixed=()):
@@ -235,6 +363,19 @@ def court_bbox_mm(fp):
     return pcbnew.ToMM(b.GetX()), pcbnew.ToMM(b.GetY()), pcbnew.ToMM(b.GetRight()), pcbnew.ToMM(b.GetBottom())
 
 
+def court_poly_mm(fp):
+    """Outline points (KiCad mm) of the courtyard on the footprint's own side; the bounding box when it is not a
+    4-point outline (the separating axis test needs a convex polygon)."""
+    layer = pcbnew.B_CrtYd if fp.GetLayer() == pcbnew.B_Cu else pcbnew.F_CrtYd
+    fp.BuildCourtyardCaches()
+    cy = fp.GetCourtyard(layer)
+    if cy.OutlineCount() == 1 and cy.Outline(0).PointCount() == 4:
+        o = cy.Outline(0)
+        return [(pcbnew.ToMM(o.CPoint(i).x), pcbnew.ToMM(o.CPoint(i).y)) for i in range(4)]
+    b = court_bbox_mm(fp) or pad_extent_mm(fp)
+    return rect_poly(*b)
+
+
 def pad_extent_mm(fp, margin=0.0):
     """Pads plus margin, widened to the courtyard (plan 06 G1: DRC counts courtyard overlaps). U9 is excluded:
     its library courtyard is the antenna keep-out, which the board treats as rule areas."""
@@ -252,15 +393,56 @@ def centre_at(fp, cx, cy, margin=MARGIN_EXT):
     fp.SetPosition(pcbnew.VECTOR2I(p.x + mm(cx - (x0 + x1) / 2), p.y + mm(cy - (y0 + y1) / 2)))
 
 
+def quantise_deg(angle):
+    """`angle` in degrees rounded to 0.001 and taken modulo 360. KiCad keeps the angle of a footprint with full precision in memory
+    and writes about eight decimals: a footprint placed at an angle with more digits (the 8.7333 degree ring step of r58) is rotated
+    by a slightly different angle after saving and loading, its pads then differ by 1 nm from the library copy and the DRC reports
+    lib_footprint_mismatch (clean-room test of 2026-11-28: 54 of 400 footprints at random angles, none after this rounding).
+    The error of at most 0.0005 degree moves a pad 1 mm from the footprint centre by 9 nm. Multiples of 3.75 degrees (r46) are exact."""
+    return round(angle, 3) % 360.0
+
+
 def orient(fp, rot, side):
-    """Set side and rotation (the rotation as seen on the board sheet, counter-clockwise)."""
+    """Set side and rotation (the rotation as seen on the board sheet, counter-clockwise, quantised by `quantise_deg`)."""
     if side == "B":
         fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-    fp.SetOrientationDegrees(rot)
+    fp.SetOrientationDegrees(quantise_deg(rot))
 
 
-def led_ring_refs():
-    return [("D%d" % (i + 1), "C%d" % (i + 8), i) for i in range(16)]
+def cell_pose(cell):
+    """(x, y, azimuth) in mechanical mm of the LED of `cell` (a led_cells.Cell): on the ring, or one of the centre LEDs."""
+    if cell.kind == "centre":
+        return MO.centre_positions()[cell.pos]
+    az = MO.ring_azimuths()[cell.pos]
+    return (*MO.polar(MO.R_RING, az), az)
+
+
+def check_cells(comps, profile):
+    """Raise ValueError unless the LEDs of the netlist (references D<number>) are exactly the LEDs of led_cells.cell_refs(profile)
+    and every capacitor of a cell is in the netlist: a netlist of another profile or a lost cell must not give a board."""
+    want = {c.led for c in LC.cell_refs(profile)}
+    have = {r for r in comps if re.fullmatch(r"D\d+", r)}
+    lost, extra = sorted(want - have, key=lambda r: int(r[1:])), sorted(have - want, key=lambda r: int(r[1:]))
+    caps = sorted((c.cap for c in LC.cell_refs(profile) if c.cap not in comps), key=lambda r: int(r[1:]))
+    if lost or extra or caps:
+        raise ValueError("netlist and profile %s disagree: LEDs missing %s, LEDs not in the profile %s, capacitors missing %s"
+                         % (profile, lost, extra, caps))
+
+
+def fab_bbox_mm(fp):
+    """Bounding box (x0, y0, x1, y1, KiCad mm) of the F.Fab lines of a placed footprint: the line centres, not the stroke edges."""
+    pts = []
+    for g in fp.GraphicalItems():
+        if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == pcbnew.F_Fab:
+            pts += [(pcbnew.ToMM(q.x), pcbnew.ToMM(q.y)) for q in (g.GetStart(), g.GetEnd())]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def fab_front_mm(fp):
+    """KiCad x (mm) of the F.Fab front of a footprint whose mating face points to +X: the receptacle mouth (plan 08 section S:
+    the F.Fab front, 8.61 mm from the footprint origin in the footprint frame, not the courtyard front 0.5 mm further out)."""
+    return fab_bbox_mm(fp)[2]
 
 
 def polar_rect_to_bbox(az, r0, r1, half_w, cx, cy):
@@ -282,6 +464,48 @@ def corner_points(az, r0, r1, half_w):
         a = math.radians(az)
         out.append(K(r * math.cos(a) - t * math.sin(a), r * math.sin(a) + t * math.cos(a)))
     return out
+
+
+def tab_keepouts():
+    """P1 (plan 08 section 4.5): one box per panel tab of pcb_rules.P1_TAB_AZIMUTHS, around the tab cut on the board edge:
+    tangential half width = half the tab width + P1_TAB_CAP_MM + margin, radial from R_PCB - (P1_TAB_CAP_MM + margin) to
+    R_PCB + 1 mm. An LED capacitor whose courtyard meets a box takes the other side of its LED. (name, polygon KiCad mm)."""
+    m = pcb_rules.P1_TAB_KEEPOUT_MARGIN
+    hw_ = pcb_rules.P1_TAB_WIDTH / 2 + pcb_rules.P1_TAB_CAP_MM + m
+    r0 = MO.R_PCB - (pcb_rules.P1_TAB_CAP_MM + m)
+    return [("tab_%g" % az, corner_points(az, r0, MO.R_PCB + 1.0, hw_)) for az in pcb_rules.P1_TAB_AZIMUTHS]
+
+
+def place_led_cap_pose(d, c, cell, pose):
+    """Plan 08 section S (r58): put the capacitor c of the LED d at `pose` (led_cells.CapPose, found by led_cells.cap_assignment
+    from led_cap_candidates: inside or outside the LED, tangential slide, inward shift), long axis tangential. Of the
+    rotations whose pad axis is tangential the one with the shortest equal-net pad distance wins (+5V: capacitor pad 1 to
+    LED pad 4, GND: capacitor pad 2 to LED pad 2). Leaves c at the pose and returns (cost mm, rotation)."""
+    _, _, az = cell_pose(cell)
+    idx = LC.cell_refs().index(cell)
+    cx, cy = K(*LC.cap_centre_mm(None, idx, pose))
+    radial = (math.cos(math.radians(az)), -math.sin(math.radians(az)))      # KiCad axes (y down)
+    rot = MO.led_rotation_deg(az)
+    lpad = {q.GetNumber(): (pcbnew.ToMM(q.GetPosition().x), pcbnew.ToMM(q.GetPosition().y)) for q in d.Pads()}
+    best = None
+    for tr in (quantise_deg(rot + k) for k in (0, 180, 90, 270)):
+        c.SetPosition(vec(0, 0))
+        c.SetOrientationDegrees(tr)
+        pp = {q.GetNumber(): q.GetPosition() for q in c.Pads()}
+        vx, vy = pcbnew.ToMM(pp["1"].x - pp["2"].x), pcbnew.ToMM(pp["1"].y - pp["2"].y)
+        if abs(vx * radial[0] + vy * radial[1]) / (math.hypot(vx, vy) or 1.0) >= 0.3:      # pad axis not tangential
+            continue
+        centre_at(c, cx, cy, 0.0)
+        cp = {q.GetNumber(): (pcbnew.ToMM(q.GetPosition().x), pcbnew.ToMM(q.GetPosition().y)) for q in c.Pads()}
+        cost = math.dist(cp["1"], lpad["4"]) + math.dist(cp["2"], lpad["2"])
+        if best is None or round(cost, 2) < round(best[0], 2):
+            best = (cost, tr)
+    if best is None:
+        raise ValueError("no tangential rotation for %s beside %s" % (c.GetReference(), d.GetReference()))
+    c.SetPosition(vec(0, 0))
+    c.SetOrientationDegrees(best[1])
+    centre_at(c, cx, cy, 0.0)
+    return best
 
 
 # ----------------------------------------------------------------------------- build
@@ -307,6 +531,30 @@ def add_rule_area(board, name, layers, pts, tracks=True, vias=True, pours=True, 
     return z
 
 
+class CourtyardMask:
+    """Raster (step mm) of a footprint's front courtyard in the SA frame (origin at CX, CY, KiCad axes). Owner decision
+    2026-11-18 (ADR-0023): with P1 the full U9 library courtyard, antenna keep-out included, is an obstacle for movable parts."""
+
+    def __init__(self, poly, step=0.25):
+        self.step = step
+        bb = poly.BBox()
+        self.x0, self.y0 = pcbnew.ToMM(bb.GetX()) - CX, pcbnew.ToMM(bb.GetY()) - CY
+        nx, ny = int(pcbnew.ToMM(bb.GetWidth()) / step) + 2, int(pcbnew.ToMM(bb.GetHeight()) / step) + 2
+        self.cells = {(i, j) for i in range(nx) for j in range(ny)
+                      if poly.Contains(pcbnew.VECTOR2I(pcbnew.FromMM(CX + self.x0 + i * step), pcbnew.FromMM(CY + self.y0 + j * step)))}
+
+    def hits(self, x, y):
+        return (int(round((x - self.x0) / self.step)), int(round((y - self.y0) / self.step))) in self.cells
+
+    def hits_rect(self, x0, y0, x1, y1, pitch=0.5):
+        n = max(2, int(max(x1 - x0, y1 - y0) / pitch) + 1)
+        return any(self.hits(x0 + (x1 - x0) * a / (n - 1), y0 + (y1 - y0) * c / (n - 1)) for a in range(n) for c in range(n))
+
+
+def u9_courtyard_mask(fp):
+    return CourtyardMask(fp.GetCourtyard(pcbnew.F_CrtYd))
+
+
 def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     global CUSTOM_DIR
     os.makedirs(outdir, exist_ok=True)
@@ -314,6 +562,12 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     custom_fp.write_library(outdir)
     derive_u9_footprint(outdir)
     comps, nets = read_netlist(netlist)
+    p1 = p1_enabled()
+    profile = MO.P1_PROFILE
+    if not p1:
+        raise ValueError("the board is one-sided only: build it with P1=1 (the two-sided path of the spike board is gone since S6b)")
+    check_cells(comps, profile)
+    r_move = MO.r_move()
     board = pcbnew.BOARD()
     board.SetCopperLayerCount(layers)
     ds = board.GetDesignSettings()
@@ -371,10 +625,11 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         for p in fp.Pads():
             fixed_pins[(ref, p.GetNumber())] = (pcbnew.ToMM(p.GetPosition().x) - CX, pcbnew.ToMM(p.GetPosition().y) - CY)
 
-    # ---- LED ring (top) and bypass caps (bottom), mech ring radius and phase
-    for k, (dref, cref, i) in enumerate(led_ring_refs()):
-        az = MO.led_azimuths()[i]
-        x, y = K(*MO.polar(MO.R_RING, az))
+    # ---- LED ring (top); the bypass capacitors go on the top side beside their LED once J1 is placed (below)
+    for cell in LC.cell_refs():
+        dref = cell.led
+        mx_, my_, az = cell_pose(cell)
+        x, y = K(mx_, my_)
         rot = MO.led_rotation_deg(az)
         d = fps[dref]
         d.SetPosition(vec(0, 0))
@@ -382,37 +637,8 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         centre_at(d, x, y, 0.0)
         # centre on the LED body centre rather than the pad extent: pads are symmetric, so they coincide
         note_fixed(dref, "F")
-        shift = MO.led_cap_shift_mm(i, az)
-        r_cap = MO.R_RING
-        a2 = az + math.degrees(shift / r_cap)
-        cx_, cy_ = K(*MO.polar(r_cap, a2))
-        c = fps[cref]
-        c.SetPosition(vec(0, 0))
-        orient(c, rot, "B")
-        # the cap pad axis stays tangential and the +5V pad of the cap sits under the +5V pad of the LED (same for GND):
-        # the four rotations are tried, the tangential ones are ranked by the distance of the equal-net pads
-        tang = (math.cos(math.radians(az)), -math.sin(math.radians(az)))   # radial in KiCad axes
-        best = None
-        for tr in (rot, (rot + 180) % 360, (rot + 90) % 360, (rot + 270) % 360):
-            c.SetOrientationDegrees(tr)
-            c.SetPosition(vec(0, 0))
-            pp = {q.GetNumber(): q.GetPosition() for q in c.Pads()}
-            vx, vy = pcbnew.ToMM(pp["1"].x - pp["2"].x), pcbnew.ToMM(pp["1"].y - pp["2"].y)
-            n = math.hypot(vx, vy) or 1.0
-            if abs((vx * tang[0] + vy * tang[1]) / n) >= 0.3:          # pad axis not tangential
-                continue
-            # LED pads in the same frame: pad 4 is +5V and pad 2 is GND (KiCad symbol LED:WS2812B-2020); the LED sits at the origin here
-            lp = {q.GetNumber(): q.GetPosition() for q in d.Pads()}
-            lx = {k: (pcbnew.ToMM(v.x - d.GetPosition().x), pcbnew.ToMM(v.y - d.GetPosition().y)) for k, v in lp.items()}
-            cx = {k: (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)) for k, v in pp.items()}
-            cost = math.hypot(lx["4"][0] - cx["1"][0], lx["4"][1] - cx["1"][1]) + math.hypot(lx["2"][0] - cx["2"][0], lx["2"][1] - cx["2"][1])
-            if best is None or cost < best[0] - 1e-9:
-                best = (cost, tr)
-        c.SetOrientationDegrees(best[1] if best else rot)
-        centre_at(c, cx_, cy_, 0.0)
-        note_fixed(cref, "B")
 
-    # ---- USB-C receptacle (variant V1: on the tab, mating face towards +X, outside the LED ring)
+    # ---- USB-C receptacle (variant V1: mating face towards +X, outside the LED ring)
     j1 = fps["J1"]
     j1.SetPosition(vec(0, 0))
     for rot in (90, 270):
@@ -421,24 +647,30 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         a1 = [p for p in j1.Pads() if p.GetNumber() == "A1"][0]
         if min(s.GetPosition().x for s in shell) > a1.GetPosition().x:     # shell (front) is right of the pad grid
             break
-    x0, y0, x1, y1 = bbox_mm(j1)
     px0, py0, px1, py1 = pad_bbox_mm(j1)
-    # The mech spike places the mouth at R 29.85 (receptacle body R 22.5..29.85, placeholder LEDs 2 mm). The real
-    # LED pads (WS2812B-2020 stand-in) reach R 22.3 and the footprint pads start 9.5 mm behind the mouth, so the mouth is
-    # moved out until the rear pad edge clears the nearest LED pads by J1_LED_GAP. Both numbers go in the report.
-    led_pad_x = max(pcbnew.ToMM(p.GetBoundingBox().GetRight()) for r in ("D1", "D16") for p in fps[r].Pads()) - CX
-    rear = (x1 - px0)                                   # mouth to rear pad edge, mm
-    mouth_r = max(J1_MOUTH_R, led_pad_x + J1_LED_GAP + rear)
-    # the courtyards of J1 and the nearest LEDs must not overlap either (plan 06 G1)
-    jc, lc = court_bbox_mm(j1), [court_bbox_mm(fps[r]) for r in ("D1", "D16")]
-    if jc and all(lc):
-        mouth_r = max(mouth_r, max(c[2] for c in lc) - CX + J1_COURT_GAP + (x1 - jc[0]))
-    tab_r = mouth_r - J1_TAB_BEHIND_MOUTH
-    j1.SetPosition(vec(CX + mouth_r - x1, CY - (py0 + py1) / 2))
+    # the mouth is the F.Fab front at R j1_mouth_r (31.65, 0.5 mm into the housing window), set by the stored
+    # footprint offsets and not by the LED pads: the rear pad edge then lies at about R 22.7 (ADR-0027)
+    j1.SetPosition(vec(CX + MO.j1_mouth_r() - fab_front_mm(j1), CY - (py0 + py1) / 2))
+    mouth_r = fab_front_mm(j1) - CX                  # measured on the placed footprint (the largest dimension is computed from it)
     note_fixed("J1", "F", 0.3)
-    # through-hole shell pins also occupy the bottom side
     fixed_rects.append(("B",) + tuple(v - c for v, c in zip(pad_extent_mm(j1, 0.3), (CX, CY, CX, CY))))
-
+    # ---- P1 (plan 08 section 4.2): LED bypass capacitors on the top side beside their LED; obstacles are every LED
+    # courtyard, J1 (courtyard and its fixed extent), the hook keep-outs and the capacitors placed before
+    led_caps = {}
+    # every cap at its pose of led_cells.cap_assignment (obstacles that do not depend on the board are in
+    # led_cap_candidates; the placed J1 is the one obstacle that is checked here)
+    poses = LC.cap_assignment()
+    j1_court = court_poly_mm(j1)
+    for cell in LC.cell_refs():
+        c = fps[cell.cap]
+        orient(c, MO.led_rotation_deg(cell_pose(cell)[2]), "F")
+        cost, tr = place_led_cap_pose(fps[cell.led], c, cell, poses[cell.led])
+        if not convex_clear(court_poly_mm(c), j1_court, LED_CAP_GAP):
+            raise ValueError("%s meets the J1 courtyard" % cell.cap)
+        note_fixed(cell.cap, "F")
+        pose = poses[cell.led]
+        led_caps[cell.cap] = {"rot": round(tr, 2), "side": pose.side, "slide_mm": round(pose.slide_mm, 3),
+                              "inward_mm": round(pose.inward_mm, 3), "pad_cost_mm": round(cost, 3)}
     # ---- module (top, centre of the PCB, antenna end towards -X)
     u9 = fps["U9"]
     u9.SetPosition(vec(0, 0))
@@ -447,9 +679,9 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     ax0, ay0, ax1, ay1 = MO.antenna_strip()
     # the pad area starts at the end of the antenna strip (datasheet fig 11-1: antenna area beyond the pad rows);
     # the pad area is not centred in the module body, so the pads are centred on the strip end plus half their length
-    ex0, _, ex1, _ = pad_extent_mm(u9, 0.0)
-    mcx, mcy = K(ax1 + (ex1 - ex0) / 2, (my0 + my1) / 2)
-    centre_at(u9, mcx, mcy, 0.0)
+    # the datum is the F.Fab body (16.6 x 13.2, line centres) on module_rect, so the two outer corners touch the circle;
+    # the pad area then starts 1.1 mm beyond the end of the strip
+    u9_pose_r58(u9)
     note_fixed("U9", "F", 0.0)
     # module body as a top-side obstacle
     kx0, ky0 = K(mx0, my1)
@@ -467,7 +699,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     sw = fps["SW1"]
     sw.SetPosition(vec(0, 0))
     orient(sw, 0, "F")
-    sx, sy = K(*MO.polar(*SW1_POS))
+    sx, sy = K(*MO.polar(*SW1_POS_R58))
     centre_at(sw, sx, sy)
     note_fixed("SW1", "F")
 
@@ -489,8 +721,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         for p in fp.Pads():
             pads.setdefault(p.GetNumber(), (pcbnew.ToMM(p.GetPosition().x) - ox, pcbnew.ToMM(p.GetPosition().y) - oy))
         parts[ref] = {"w": x1 - x0 - 2 * MARGIN_EXT, "h": y1 - y0 - 2 * MARGIN_EXT, "pads": pads}
-        if ref.startswith("TP"):
-            parts[ref]["sides"] = "B"
+        parts[ref]["sides"] = part_sides(ref)
     sa_nets = {}
     for n, nodes in nets.items():
         if n == GND or n.startswith("unconnected-"):
@@ -505,16 +736,22 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
             sa_nets[tie] = [a, b]
             weights[tie] = w
 
+    u9_mask = u9_courtyard_mask(fps["U9"])
+
     def region_ok(side, x0, y0, x1, y1):       # SA frame (y down) -> mechanical frame (y up)
-        return MO.region_rect_ok(side, x0, -y1, x1, -y0, R_MOVE, tab_r)
+        if side == "F" and u9_mask.hits_rect(x0, y0, x1, y1):
+            return False
+        return MO.movable_region_ok(x0, -y1, x1, -y0, side)
+
+    # ADR-0016 proximity rules and the plan 08 input-path rules (RV-016 row 12)
+    rules = resolve_rules(tuple(LAYOUT_RULES) + tuple(INPUT_PATH_RULES), nets, fixed_pins, comps)
 
     def layout_rules_ok(st):
-        return all(math.hypot(st[a][0] - st[b][0], st[a][1] - st[b][1]) <= lim
-                   for a, b, lim in LAYOUT_RULES if a in st and b in st)
+        return not rule_misses(st, rules)
 
     state, seed, wl, ov = pcb_place.place(parts, sa_nets, fixed_pins, fixed_rects, region_ok,
                                           seeds=SA_SEEDS, iters=sa_iters or SA_ITERS, margin=PLACE_MARGIN,
-                                          accept=layout_rules_ok, weights=weights, rules=LAYOUT_RULES,
+                                          accept=layout_rules_ok, misses=lambda st: len(rule_misses(st, rules)), weights=weights, rules=rules,
                                           blocks=[b for b in pcb_rules.BLOCKS if b[0] in comps and b[1] in comps],
                                           families=orientation_families(comps, fixed, STRICT_ICS)[0],
                                           strict_families=orientation_families(comps, fixed, STRICT_ICS)[1],
@@ -525,45 +762,28 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         fp.SetPosition(vec(0, 0))
         orient(fp, rot, side)
         centre_at(fp, CX + x, CY + y)
-    placement_info = {"seed": seed, "hpwl_mm": round(wl, 1), "overlap_mm2": round(ov, 3)}
+    placement_info = {"seed": seed, "hpwl_mm": round(wl, 1), "overlap_mm2": round(ov, 3), "p1": p1, "r_move": round(r_move, 3),
+                      "layout_rule_misses": rule_misses(state, rules), "rules_resolved": len(rules),
+                      "profile": profile, "r_pcb": MO.R_PCB,
+                      "n_led": len(LC.cell_refs()), "n_cap": len({c.cap for c in LC.cell_refs()})}
+    for a, b, lim, d in placement_info["layout_rule_misses"]:      # RV-016 row 11: the placer keeps its best seed anyway
+        print("PLACEMENT RULE MISSED: %s to %s %.2f mm (rule %.1f mm)" % (a, b, d, lim), file=sys.stderr)
+    placement_info["led_caps"] = led_caps
+    set_p1_fields(fps, comps)
 
-    # ---- outline (mechanical V1 envelope)
-    for i, seg in enumerate(MO.outline_segments(tab_r)):
-        if seg[0] == "arc":
-            s = pcbnew.PCB_SHAPE(board)
-            s.SetShape(pcbnew.SHAPE_T_ARC)
-            s.SetArcGeometry(vec(*K(*seg[1])), vec(*K(*seg[2])), vec(*K(*seg[3])))
-        else:
-            s = pcbnew.PCB_SHAPE(board)
-            s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-            s.SetStart(vec(*K(*seg[1])))
-            s.SetEnd(vec(*K(*seg[2])))
+    # ---- outline: the circle with the notch (three arcs)
+    for i, seg in enumerate(MO.outline_segments()):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_ARC)
+        s.SetArcGeometry(vec(*K(*seg[1])), vec(*K(*seg[2])), vec(*K(*seg[3])))
         s.SetLayer(pcbnew.Edge_Cuts)
         s.SetWidth(mm(0.1))
         s.SetUuid(det_uuid("edge:%d" % i))
         board.Add(s)
 
-    # ---- slot between the antenna end and the LED ring (Edge.Cuts)
-    for i, seg in enumerate(MO.slot_segments()):
-        s = pcbnew.PCB_SHAPE(board)
-        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(vec(*K(*seg[1])))
-        s.SetEnd(vec(*K(*seg[2])))
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(mm(0.1))
-        s.SetUuid(det_uuid("edge:slot:%d" % i))
-        board.Add(s)
-
     # ---- GND pours on both layers (the outline polygon; the fill keeps its own edge clearance)
-    hw, xj = MO.tab_half_intersection()
-    poly = []
-    b = math.degrees(math.asin(hw / MO.R_PCB))
-    n_arc = 120
-    for k in range(n_arc + 1):
-        a = b + (360.0 - 2 * b) * k / n_arc
-        poly.append(K(*MO.polar(MO.R_PCB - 0.01, a)))
-    poly.append(K(tab_r - 0.01, -hw + 0.01))
-    poly.append(K(tab_r - 0.01, hw - 0.01))
+    # the circle (the fill keeps its own edge clearance, so the notch needs no cut here); sagitta 0.001 mm
+    poly = [K(*MO.polar(MO.R_PCB - 0.01, 360.0 * k / 360)) for k in range(360)]
     if layers == 2:
         pours = ((pcbnew.B_Cu, "B", GND), (pcbnew.F_Cu, "F", GND))
     else:       # 4 layers: In1 = GND plane, In2 = +5V plane, +3V3 and signals routed on the outer layers
@@ -587,11 +807,6 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     # ---- rule areas: antenna strip (no copper on either layer), hooks (top) and posts (bottom)
     ap = [K(ax0, ay0), K(ax1, ay0), K(ax1, ay1), K(ax0, ay1)]
     add_rule_area(board, "antenna_strip", (pcbnew.F_Cu, pcbnew.B_Cu) + ((pcbnew.In1_Cu, pcbnew.In2_Cu) if layers == 4 else ()), ap, footprints=False)   # U9 itself sits here
-    # keep-out around the slot: copper at least EDGE_CLEARANCE plus 0.2 mm from its edge (the router does not see Edge.Cuts slots)
-    sx0, sy0, sx1, sy1 = MO.slot_rect()
-    g = pcb_rules.EDGE_CLEARANCE + 0.2
-    add_rule_area(board, "slot_keepout", (pcbnew.F_Cu, pcbnew.B_Cu) + ((pcbnew.In1_Cu, pcbnew.In2_Cu) if layers == 4 else ()),
-                  [K(sx0 - g, sy0 - g), K(sx1 + g, sy0 - g), K(sx1 + g, sy1 + g), K(sx0 - g, sy1 + g)], footprints=False)
     for az, r0, r1, hw_ in MO.hook_keepouts():
         add_rule_area(board, "hook_%d" % az, (pcbnew.F_Cu,), corner_points(az, r0, r1, hw_),
                       tracks=False, vias=False, pours=False, footprints=True)
@@ -608,9 +823,30 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     lib_tables.write_text(Path(outdir) / "fp-lib-table", lib_tables.fp_lib_table(used))
     pcb_rules.write_dru(os.path.join(outdir, name + ".kicad_dru"), layers)
     with open(os.path.join(outdir, name + ".placement.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(placement_info, sa_iters=sa_iters or SA_ITERS, cx=CX, cy=CY, j1_mouth_r=round(mouth_r, 2), tab_r=round(tab_r, 2), largest_dim_mm=round(MO.check_largest_dim(mouth_r), 2)), f, indent=1, sort_keys=True)
+        json.dump(dict(placement_info, sa_iters=sa_iters or SA_ITERS, cx=CX, cy=CY, j1_mouth_r=round(mouth_r, 2), tab_r=None, largest_dim_mm=round(MO.check_largest_dim(mouth_r), 2)), f, indent=1, sort_keys=True)
         f.write("\n")
     return pcb
+
+
+def set_p1_fields(fps, comps):
+    """Plan 08 RV-014 readiness B1 (HW-008, HW-016): the sourcing fields MPN, Manufacturer and LCSC of every part
+    (sourcing.sourcing_fields of its value, the same table the schematic generator uses) on its footprint, hidden on the
+    Fab layer of its side; C4 and C32 are do-not-populate and excluded from the BOM, and they get no solder paste, so the
+    bottom paste layer stays empty and the order stays one-sided (HW-008; RV-016 row 17). The paste is removed by the
+    footprint-level paste override (ratio -100 %: paste aperture of size zero), not by taking the paste layer off the pads:
+    KiCad 10.0.8 reports lib_footprint_mismatch for a changed pad layer set and ignores a paste override, so the strict DRC
+    needs no waiver and no derived footprint (plan 08 section S, C4/C32 decision)."""
+    for ref, fp in fps.items():
+        for k, v in sourcing.sourcing_fields(comps[ref][0], comps[ref][1]).items():
+            fp.SetField(k, v)
+            fld = fp.GetField(k)
+            fld.SetVisible(False)                   # a new field is visible on the silkscreen by default
+            fld.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
+    for ref in DNP_REFS_P1:
+        if ref in fps:
+            fps[ref].SetDNP(True)
+            fps[ref].SetExcludedFromBOM(True)
+            fps[ref].SetLocalSolderPasteMarginRatio(-1.0)
 
 
 _NS = uuid.UUID("5b0c2f0e-0000-4000-8000-00000000b051")

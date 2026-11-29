@@ -1,11 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the finishing geometry (pcb_finish.py): silkscreen designators and fiducial spots; no pcbnew."""
+"""Tests for the finishing geometry (pcb_finish.py): silkscreen designators and fiducial spots; the class `OnABoard` needs pcbnew."""
+import json
+import subprocess
 import sys
+import tempfile
+import math
 import unittest
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import mech_outline  # noqa: E402
 import pcb_finish as F  # noqa: E402
+
+try:
+    import pcbnew
+except ImportError:      # pragma: no cover
+    pcbnew = None
 
 
 class Rects(unittest.TestCase):
@@ -19,7 +31,40 @@ class Rects(unittest.TestCase):
         w1, h1 = F.text_size("C1", 1.0)
         w2, _ = F.text_size("R_ILIM1", 1.0)
         self.assertGreater(w2, w1)
-        self.assertEqual(h1, 1.0)
+        self.assertGreaterEqual(h1, 1.0)               # at least the text height (the box KiCad measures is 1.7 mm for 1.0 mm text)
+
+    def test_text_box_is_not_smaller_than_the_box_that_kicad_measures(self):
+        """Plan 08 S4: the box estimate was 0.8 per character and the text height (R_SU15 at 1.0 mm: 4.8 x 1.0 against 5.92 x 1.70), so
+        two bottom texts (R15 and R_SU15, 4 mm apart) were placed overlapping and the DRC reported silk_overlap after three passes.
+        Measured with pcbnew.PCB_TEXT.GetBoundingBox() on 2026-11-29 (thickness 0.15 mm, KiCad 10.0.8): (text, height, width, height)."""
+        measured = [("R15", 1.0, 3.15, 1.70), ("R_SU15", 1.0, 5.92, 1.70), ("C35", 1.0, 3.15, 1.70), ("TVS4", 1.0, 3.77, 1.70),
+                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light P1 f7ce62b", 0.8, 14.31, 1.46)]
+        for text, h, w_real, h_real in measured:
+            w, hh = F.text_size(text, h)
+            self.assertGreaterEqual(w, w_real, text)
+            self.assertGreaterEqual(hh, h_real, text)
+
+
+class Measured(unittest.TestCase):
+    """The finisher measures every text with KiCad itself when pcbnew is there (the calibrated estimate is the fallback of the pure tests)."""
+
+    def test_measure_with_pcbnew_gives_the_kicad_text_box(self):
+        pcbnew = pytest.importorskip("pcbnew")
+        self.assertIsNotNone(pcbnew)
+        w, h = F.measure_with_pcbnew("R_SU15", 1.0)
+        self.assertAlmostEqual(w, 5.92, delta=0.02)
+        self.assertAlmostEqual(h, 1.70, delta=0.02)
+        w3, _ = F.measure_with_pcbnew("D14", 1.0)
+        self.assertAlmostEqual(w3, 3.15, delta=0.05)                # a three-character ref: about 3.15 mm at 1.0 mm
+
+    def test_text_size_uses_the_measurer_when_one_is_set(self):
+        old = F._measure
+        try:
+            F._measure = lambda s, height: (7.0, 3.0)
+            self.assertEqual(F.text_size("X", 1.0), (7.0, 3.0))
+        finally:
+            F._measure = old
+        self.assertNotEqual(F.text_size("X", 1.0), (7.0, 3.0))
 
 
 class Texts(unittest.TestCase):
@@ -44,6 +89,32 @@ class Texts(unittest.TestCase):
 
 
 class Findings(unittest.TestCase):
+    def test_map_text_stays_at_the_part_when_free(self):
+        """Owner answer 13 (RV-016 row 15): the bottom map text sits at the top part's position when nothing is there."""
+        self.assertEqual(F.map_spot("C1", (10.0, 10.0), [], lambda r: True, 1.0), (10.0, 10.0))
+
+    def test_map_text_moves_in_steps_up_to_the_reach(self):
+        pad = (9.0, 9.5, 11.0, 10.5)                     # a bottom pad under the part
+        pos = F.map_spot("C1", (10.0, 10.0), [pad], lambda r: True, 1.0)
+        self.assertIsNotNone(pos)
+        self.assertLessEqual(math.hypot(pos[0] - 10.0, pos[1] - 10.0), 2.0 + 1e-9)
+        self.assertFalse(F.overlap(F.text_box("C1", pos, 1.0), pad, F.MARGIN))
+        self.assertAlmostEqual((pos[0] * 2) % 1.0, 0.0)  # on the 0.5 mm grid around the part
+        wall = (0.0, 0.0, 20.0, 20.0)
+        self.assertIsNone(F.map_spot("C1", (10.0, 10.0), [wall], lambda r: True, 1.0))
+
+    def test_identification_text_takes_the_first_free_place(self):
+        pos = F.first_free_box("busy-light P1 abc1234", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
+                               (0.0, 0.0, 40.0, 40.0))
+        self.assertIsNotNone(pos)
+        self.assertFalse(F.overlap(F.text_box("busy-light P1 abc1234", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
+
+    def test_box_points_cover_the_inside_of_a_box(self):
+        pts = F.box_points((0.0, 0.0, 2.0, 1.0))
+        self.assertIn((1.0, 0.5), pts)                     # a slot through the middle would be found
+        self.assertIn((0.0, 0.0), pts)
+        self.assertIn((2.0, 1.0), pts)
+
     def test_refs_named_in_silkscreen_findings(self):
         drc = {"violations": [
             {"type": "silk_overlap", "items": [{"description": "Segment of U9 on F.Silkscreen"}, {"description": "Reference field of C4"}]},
@@ -70,6 +141,54 @@ class Fiducials(unittest.TestCase):
 
     def test_none_when_no_space(self):
         self.assertIsNone(F.free_spot([(5, 5, 20.0)], inside=lambda x, y: 0 <= x <= 10 and 0 <= y <= 10, clearance=1.0, step=1.0, far_from=[]))
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class OnABoard(unittest.TestCase):
+    """2026-11-20, board p1b13: the designators were placed first and the fiducials after them, avoiding copper only; each
+    of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
+    near the corner: its designator fits only below it, where the first fiducial goes."""
+
+    def finish(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t) / "b.kicad_pcb"
+            b = pcbnew.BOARD()
+            b.SetCopperLayerCount(4)
+            edge = pcbnew.PCB_SHAPE(b)
+            edge.SetShape(pcbnew.SHAPE_T_RECT)
+            edge.SetLayer(pcbnew.Edge_Cuts)
+            edge.SetStart(pcbnew.VECTOR2I(0, 0))
+            edge.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(20), pcbnew.FromMM(20)))
+            edge.SetWidth(pcbnew.FromMM(0.1))
+            b.Add(edge)
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetReference("T1")
+            pad = pcbnew.PAD(fp)
+            pad.SetNumber("1")
+            pad.SetShape(pcbnew.PAD_SHAPE_RECT)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetLayerSet(pcbnew.PAD.SMDMask())
+            pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
+            fp.Add(pad)
+            b.Add(fp)
+            fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
+            pcbnew.SaveBoard(str(path), b)
+            (path.parent / "busy_light_spike.placement.json").write_text(json.dumps({"profile": mech_outline.P1_PROFILE}))
+            res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr[-500:])
+            return pcbnew.LoadBoard(str(path))
+
+    def test_no_designator_on_a_fiducial(self):
+        b = self.finish()
+        fids = [f for f in b.GetFootprints() if f.GetReference().startswith("FID")]
+        texts = [f.Reference() for f in b.GetFootprints() if not f.GetReference().startswith("FID") and f.Reference().IsVisible()]
+        self.assertTrue(fids)
+        self.assertTrue(texts)                                   # T1 got a silkscreen designator
+        for t in texts:
+            for f in fids:
+                if f.IsFlipped() != (t.GetLayer() == pcbnew.B_SilkS):
+                    continue
+                self.assertFalse(t.GetBoundingBox().Intersects(f.GetBoundingBox()), (t.GetText(), f.GetReference()))
 
 
 if __name__ == "__main__":

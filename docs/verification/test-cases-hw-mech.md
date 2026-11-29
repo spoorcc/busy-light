@@ -69,10 +69,17 @@
 
 - **Verifies:** HW-008
 - **Level:** Inspection
-- **Procedure:** TBD
-- **Expected result / pass criteria:** see acceptance criteria of HW-008
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Procedure (drafted 2026-11-17 for P1, plan 08; not run):**
+  1. Build the order package with `scripts/fab_p1.sh` from the tagged release commit (or take it from the published release).
+  2. Run `scripts/fab_check.py` on the package. Record every finding (empty LCSC lines, refs not on the top side).
+  3. Count the parts per side in the CPL. Expected: every assembled part on the top side; J1 is the only through-hole part.
+  4. Upload the Gerbers to the shop's design check (DFM viewer). Record its findings and the date.
+  5. Upload BOM and CPL to the shop. Record the stock, the price and basic or extended per BOM line.
+  6. Count the extended part types and write the number in the BOM record.
+  7. Check the module part number names chip revision v0.3 or later (module datasheet).
+- **Expected result / pass criteria:** see acceptance criteria of HW-008; step 4 has no error; step 5 shows stock for every line.
+- **Automated:** steps 1 to 3 (`fab_check.py`, CI); steps 4 to 7 manual at the shop
+- **Evidence:** none yet
 
 ### TC-209 Design checks
 
@@ -147,6 +154,7 @@
 - **Automated:** TBD
 - **Evidence:** TBD
 - **Proposed procedure outline (Draft, 2026-11-05, owner decision; proposal P6 of `docs/verification/reports/analysis-sw005-holdoff-timing.md`; it belongs to the Proposed amendment of HW-010 and is not Approved; "Procedure: TBD" above stays until the owner approves the amendment):** Add to the points listed in the procedure above: (a) hold-off measured as the time from VBUS_IC passing [4.3] V to the rise of each enable output through [1.65] V, with a VBUS ramp of at most [10] ms, on at least [10] units or [10] repeats, against the window 203.2 to 553.2 ms of the capacitor set 6 x 100 nF C0G 5 % (owner choice 2026-11-06, HW-010 Proposed revision, table of current values; the set 220 + 220 + 100 + 68 nF gave 205.9 to 560.6 ms), and against the CC IC debounce (scope on the CC IC outputs at plug-in and at a source change; margin of at least [20] ms); (b) each limit step measured with an electronic load: step 1 at most 623 mA, step 2 within 850 to 1150 mA, step 3 within 1366 to 1577 mA (calculated: 504.2 to 616.6, 934.9 to 1091.7 and 1381.2 to 1566.6 mA), also at 70 C ambient if the setup allows (leakage of the select switches); (c) truth table of the exclusive steps: no input pattern turns Q2 and Q3 on together; (d) with a scope, VBUS_IC, +5V, 3V3 and the ILIM node (one high-impedance probe) at plug-in and at VBUS dropout, for each build: time with 3V3 below 0.5 V, peak of the ILIM node minus 3V3, and the limit error in that window (evidence for DEV-001 and RISK-045; fallback TS5A3166 if not acceptable); (e) ramp VBUS_IC slowly from 3.5 V to 5 V with a default-current source: no enable output rises; (f) VBUS_IC, +5V, 3V3 and FAULT_N during the unplug decay and with 5 V on TP1 only; (g) the VBUS dip of 10 us to 100 ms and the full-restart question (RISK-044). Not run: nothing was measured.
+- **Proposed addition to step 8 (Draft, 2026-11-29, plan 08 S6a; follows the HW-010 amendments of ADR-0024 and ADR-0025, which are for the owner to confirm; not Approved; not run):** fault rows to add, expected state written before the run: SENSE divider resistor R26 open (the threshold rises: the hold-off ends early or the gate never opens); R27 open (SENSE high: the gate opens early); FAULT_N forced low with the gate open (GATE_OK_RB falls, the step does not); GPIO6 driven high during the hold-off (the step stays low); GPIO0 driven high with a default-current source (the step stays low); VBUS_IC below 1 V with 3V3 up (HOLD_OK low, the step low); R6 open (HOLD_OK floats after the release; not covered); R8 open (FAULT_N floats; GATE_OK_RB undefined); U5 missing (the gate opens without a hold-off; not covered, RISK-047). Expected states are those of the amendment texts in HW-010; the stored board has R26, R27, R6, R8 and U5 placed (`docs/verification/reports/p1-board.md`).
 
 ### TC-211 Orientation sensor
 
@@ -216,17 +224,37 @@
 
 - **Verifies:** HW-016
 - **Level:** Inspection
-- **Procedure:** TBD (board file inspection and DRC)
-- **Expected result / pass criteria:** see acceptance criteria of HW-016
-- **Automated:** no
+- **Procedure (drafted 2026-11-17, plan 08):** run `tests/test_board_p1.py` in `hw/kicad/spike-gate` on the stored P1 board. It
+  measures the distance from the pad centres of C4 and C32 to U7 pad 6, checks their nets (+5V, GND) and that both are
+  do-not-populate in the BOM. Run the strict DRC on the same board.
+- **Expected result / pass criteria:** see acceptance criteria of HW-016 ([10] mm, owner 2026-11-17)
+- **Automated:** yes (pytest, board inspection)
 - **Evidence:** none yet
 
 ### TC-217 Damping footprint and hot-plug surge record on the prototype
 
 - **Verifies:** HW-017
 - **Level:** Inspection, then prototype
-- **Procedure:** TBD. Inspection of the board file and DRC for the footprint. Bench part (surge option S1, ADR-0021): lab supply with a current limit and a short cable first, then a USB-C source; scope on VBUS_IC, +5V and the supply pin of each 6 V part at plug-in, repeated at least [20] times, with the 0 ohm link fitted and then with a ferrite or resistor fitted; record the peak voltage at each point.
-- **Expected result / pass criteria:** see acceptance criteria of HW-017; for the bench part the record itself is the result: peaks above 6 V (7 V at the TPS2553) trigger the revisit of ADR-0021.
+- **Procedure (drafted 2026-11-17, plan 08; not run):**
+  - Board part (automated; corrected 2026-11-22 after RV-016 row 37 to what the tests check): `tests/test_board_p1.py`
+    checks R22 pin 1 on VBUS and pin 2 on VBUS_IC, its 1206 footprint and its side
+    (`test_hw017_link_between_vbus_and_vbus_ic`); `test_main_path_is_0_6_mm_wide` checks a copper path of tracks at least
+    0.6 mm wide on both nets (expected failure on board-p1: 0.45 mm segments, RV-016 row 13). TVS1 and U6 on the VBUS side
+    are checked in the netlist (`tests/test_layout_full.py::DampingLink`), their distance to J1 by `src/pcb_layout_check.py`.
+    `src/pcb_power_check.py` reports the drop of VBUS (J1 to R22), VBUS_IC (R22 to U7) and their sum with R22 at 10 and
+    20 mohm (`input_path`). Add the jumper's datasheet resistance at 1.5 A and compare with [10] mohm.
+  - Bench part (surge option S1, ADR-0021). Probe points: VBUS at TVS1 pin 1, VBUS_IC at C2 pin 1, +5V at TP1, supply pins at
+    C26 pin 1 (U1), C24 pin 1 (U14), C25 pin 1 (U15); ground at TP3 or the nearest GND pad with a short ground spring.
+    > **CAUTION:** Use a current-limited lab supply and a short cable for the first plug-ins. A surge above the part ratings can damage U1, U7, U8, U14 or U15.
+    1. Set the lab supply to 5.0 V and 0.7 A.
+    2. Connect the scope to VBUS and VBUS_IC. Trigger on VBUS rising, single shot.
+    3. Plug the cable into J1. Record the peak and the ringing time on both channels.
+    4. Repeat step 3 [20] times. Record the highest peak of each channel.
+    5. Move the probes to +5V and each supply pin in turn. Repeat steps 3 and 4.
+    6. Repeat steps 2 to 5 with a USB-C source and its own cable.
+    7. Replace R22 with the ferrite or resistor that ADR-0021 option S3 describes, once the owner has chosen the part (ADR-0021
+       names none; RV-016 row 14: the part lowers VBUS_IC at step 3). Repeat steps 2 to 6.
+- **Expected result / pass criteria:** board part: see acceptance criteria of HW-017. Bench part: the record itself is the result; peaks above 6 V (7 V at the TPS2553) trigger the revisit of ADR-0021.
 - **Automated:** no
 - **Evidence:** none yet
 
@@ -237,4 +265,13 @@
 - **Procedure:** TBD
 - **Expected result / pass criteria:** see acceptance criteria of MECH-009
 - **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-317 Sharp ends of the light arcs
+
+- **Verifies:** MECH-015
+- **Level:** Prototype
+- **Procedure:** TBD
+- **Expected result / pass criteria:** see acceptance criteria of MECH-015
+- **Automated:** TBD (the model in `mech/analysis/light_edge.py` has unit tests; the measurement is manual)
 - **Evidence:** TBD

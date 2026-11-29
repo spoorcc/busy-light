@@ -286,6 +286,32 @@ def parse_netlist(path: Path) -> dict[str, set[tuple[str, str]]]:
     return pins
 
 
+# Footprints whose parts must be named in the `used_in` of an evidence file (reverse check).
+# The 2020 LED and the 0603 capacitor are the parts the ring multiplies: a reference added to
+# the netlist without evidence is an error.
+EVIDENCE_REQUIRED_FOOTPRINTS = (
+    "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+    "Capacitor_SMD:C_0603_1608Metric",
+)
+
+
+def parse_footprints(path: Path) -> dict[str, str]:
+    """Map reference -> footprint (library:name) from a KiCad netlist (none: left out)."""
+    text = path.read_text(encoding="utf-8")
+    return dict(
+        re.findall(
+            r'\(comp\s+\(ref "([^"]+)"\)\s+\(value "(?:[^"\\]|\\.)*"\)\s+\(footprint "([^"]*)"\)',
+            text,
+        )
+    )
+
+
+def ref_key(ref: str) -> tuple[str, int, str]:
+    """Sort key for references: letters, then the number (C9 before C10)."""
+    m = re.fullmatch(r"([A-Za-z_]*)(\d+)(.*)", ref)
+    return (m.group(1), int(m.group(2)), m.group(3)) if m else (ref, 0, "")
+
+
 def pin_report(
     data: dict[str, Any], pins_by_ref: dict[str, set[tuple[str, str]]], lines: list[str]
 ) -> int:
@@ -441,6 +467,25 @@ def run(args: argparse.Namespace) -> int:  # noqa: PLR0912, PLR0915
                     args.netlist.name, f"{mism} netlist pin(s) not in the datasheet pin table"
                 )
             rep.note(f"netlist {args.netlist.name}: used_in checked; pin mismatches: {mism}")
+            listed = {r for _path, data in all_data for r in data["part"]["used_in"]}
+            footprints = parse_footprints(args.netlist)
+            for ref in sorted(footprints, key=ref_key):
+                if footprints[ref] in EVIDENCE_REQUIRED_FOOTPRINTS and ref not in listed:
+                    rep.error(
+                        args.netlist.name,
+                        f"netlist component {ref} (footprint {footprints[ref]}) is in no used_in "
+                        "of an evidence file",
+                    )
+            required = EVIDENCE_REQUIRED_FOOTPRINTS
+            outside = sorted(
+                (r for r in pins_by_ref if r not in listed and footprints.get(r) not in required),
+                key=ref_key,
+            )
+            if outside:
+                rep.note(
+                    f"{len(outside)} netlist component(s) outside the footprint rule are in no "
+                    f"used_in: {', '.join(outside)}"
+                )
             if absent:
                 rep.note(
                     f"{len(absent)} used_in reference(s) not in the subset netlist "

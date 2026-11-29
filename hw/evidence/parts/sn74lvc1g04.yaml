@@ -13,7 +13,6 @@ part:
     pin_count: 5
   used_in:
   - U2
-  - U12
   schematic_symbol: 74xGxx:74LVC1G04
 documents:
 - id: sn74lvc1g04-ds

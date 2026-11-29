@@ -20,6 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
+from netlist_path import build_env, netlist_path  # noqa: E402
 import lib_tables  # noqa: E402
 import layout_full  # noqa: E402
 import layout_sch  # noqa: E402
@@ -123,7 +125,7 @@ class Full(unittest.TestCase):
 
     def test_custom_symbols_are_all_in_the_custom_library(self):
         lib = (self.dir / "busylight_gate.kicad_sym").read_text(encoding="utf-8")
-        for part in ("TMUX1101", "SUPERVISOR", "CC_IC_TUSB321", "TPS2553_BOX"):
+        for part in ("TMUX1101", "TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX"):
             self.assertIn(f'(symbol "{part}"', lib)
         self.assertNotIn('"busylight_gate:', lib)
 
@@ -146,7 +148,11 @@ class Pcb(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name) / "a"
-        cls.pcb = Path(pcb_full.build(str(HERE / "data" / "full.net"), str(cls.dir), layers=4))
+        # r58 is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library findings
+        # do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes on 69 parts)
+        with build_env():
+            cls.p1 = netlist_path() == netlist_path("r58")
+            cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1 if cls.p1 else None))
 
     @classmethod
     def tearDownClass(cls):
@@ -163,8 +169,11 @@ class Pcb(unittest.TestCase):
         out = self.dir / "drc.json"
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(out), str(self.pcb)],
                        capture_output=True, check=False)
-        found = [v["type"] for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
-        self.assertEqual(found, [])
+        viol = [v for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
+        # No footprint may differ from its library copy, the do-not-populate spares C4 and C32 of a one-sided build (P1=1, always
+        # the case under r58) included: they have no solder paste through a footprint-level paste override, which the parity
+        # check ignores (HW-008, RV-016 row 17; plan 08 section S, C4/C32 decision). No waiver, no allowed ref.
+        self.assertEqual([(v["type"], i["description"]) for v in viol for i in v["items"]], [])
 
 
 if __name__ == "__main__":

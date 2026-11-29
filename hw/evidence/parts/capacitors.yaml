@@ -13,7 +13,6 @@ part:
     pin_count: 2
   used_in:
   - C1
-  - C27
   - C2
   - C3
   - C4
@@ -36,6 +35,26 @@ part:
   - C21
   - C22
   - C23
+  - C35
+  - C36
+  - C37
+  - C38
+  - C39
+  - C40
+  - C41
+  - C42
+  - C43
+  - C44
+  - C45
+  - C46
+  - C47
+  - C48
+  - C49
+  - C50
+  - C51
+  - C52
+  - C53
+  - C54
   schematic_symbol: Device:C
 documents: []
 defaults:
