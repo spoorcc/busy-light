@@ -46,7 +46,7 @@ No fix touches a rule limit, a waiver or `known-open-violations.json`. The plan 
 
 **Consequences to know.**
 - **Placements changed.** Fix 1 changes coordinates by 1 nm and the annealer is chaotic: the S3 batch at penalty 3000 now gives clean placements with seeds 4, 17, **39** and 50 (S3: 4, 17, 34, 50). The S3 report stays correct for code state `aa0fc34`. The S4 results above are for the final code.
-- **Fewer silkscreen designators.** With true text sizes the finisher places 66 designators (78 parts without room, 59 of the 137 parts show one on the top silkscreen, 24 of the 36 LEDs) and leaves 67 top parts out of the bottom map; with the old estimate the final pass placed 106 (38 without room) and left 21 out of the map, some of the texts overlapping each other. The strict gate has 0 silkscreen findings; whether the missing designators matter for hand fitting and test is for the owner.
+- **Fewer silkscreen designators.** With true text sizes the finisher places 66 designators (78 parts without room, 59 of the 137 parts show one on the top silkscreen, 24 of the 36 LEDs) and leaves 67 top parts out of the bottom map; with the old estimate the final pass placed 106 (38 without room) and left 21 out of the map, some of the texts overlapping each other. The strict gate has 0 silkscreen findings; the owner accepted the 78 parts without a designator for the prototype on 2026-11-29 (working session).
 - **U9 silkscreen** now lacks the corner parts that cross the board edge.
 
 ## 4. Not done, not claimed
