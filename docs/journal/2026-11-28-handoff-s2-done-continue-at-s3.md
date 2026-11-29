@@ -1,6 +1,7 @@
 # Hand-off 2026-11-28: plan 08 S2 is done, continue at S3
 
 Branch `ccr-fff92b31-b7kqlu` (draft PR #16). S2 is committed in five commits on the owner's request ("Commit and push", 2026-11-28): item 3 (6fe8146), item 4 (41df5ae), item 5 (3c1c588), item 6 (7d3e2a9), then this record commit.
+**Update 2026-11-29:** item 3 below (C4/C32 paste) is closed; see `2026-11-29-handoff-c4c32-done-continue-at-s3.md`.
 Read first: `docs/plans/08-p1-one-sided-board.md` section S, paragraph "S2 result" (values, differences, the open finding), then the S3 step.
 
 ## State
