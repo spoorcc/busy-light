@@ -54,9 +54,9 @@ def test_c5_fails_below_its_break_even_retention():
 
 
 def test_populated_5v_sum_and_spare_headroom():
-    # (10 + 2.2 + 16 x 0.1) uF x 1.265 = 17.47 uF
-    assert d.hw014_sum_at_0v() == pytest.approx(17.47e-6, rel=0.002)
-    assert d.spare_headroom() == pytest.approx(82.5e-6, rel=0.002)
+    # default profile r58 since plan 08 S6a: (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF
+    assert d.hw014_sum_at_0v() == pytest.approx(19.99e-6, rel=0.002)
+    assert d.spare_headroom() == pytest.approx(80.0e-6, rel=0.002)
 
 
 def test_start_up_bound_is_above_the_populated_sum_plus_zero_spares():
@@ -70,8 +70,8 @@ def test_100n_x7r_keeps_its_value_at_5v():
 
 
 def test_spare_nominal_room_follows_the_headroom():
-    # 82.5 uF / 1.265 = 65.2 uF nominal for C4 and C32 together
-    assert d.spare_nominal_max_at_0v() == pytest.approx(65.2e-6, rel=0.005)
+    # 80.0 uF / 1.265 = 63.2 uF nominal for C4 and C32 together (default profile r58)
+    assert d.spare_nominal_max_at_0v() == pytest.approx(63.25e-6, rel=0.005)
     assert d.spare_nominal_max_at_0v() * d.HIGH == pytest.approx(d.spare_headroom())
 
 

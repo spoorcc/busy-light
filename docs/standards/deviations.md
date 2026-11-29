@@ -106,6 +106,8 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
   texts are approved or reverted, and the reworked plan has a readiness GO.
 - **Approved by / date:** accepted as a record by the owner, Ben Spoor, 2026-11-22 (decision 11 in the working session; recorded by the assistant); stays open until its closing condition above is met
 
+- **Note 2026-11-29 (plan 08 S6a):** the board stored in `board-p1/` is now the round 58.5 mm board (ADR-0027), placed, routed and finished by script after the readiness GO of RV-020 (S1 to S4) and the owner's approval of plan 08 and go for S6a (`docs/journal/2026-11-29-owner-decisions-plan-08-approved-s6a-go.md`). The gate checks that failed on the old board pass on it (22 of 22 rules, 0.6 mm main path, identification text and fiducials; `docs/verification/reports/p1-board.md`). The closing condition is not met: the owner has not approved the requirement amendment texts (HW-001, HW-005, SYS-001/028/032, HW-010 amendments) and the stored board contradicts the old wording of HW-001 and HW-005. DEV-008 stays open.
+
 ### DEV-009 U9 courtyard replaced by a body courtyard on the round board (plan 08 revision 7)
 
 - **Status:** **Withdrawn** (owner decision of 2026-11-28, second answer in the working session: the first answer rested on a wrong calculation, the bounding box of the courtyard was used instead of its T shape; the round board keeps the library courtyard; recorded by the assistant). The text below is kept as the record of what was proposed.

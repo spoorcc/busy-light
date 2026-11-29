@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Requirement checks on the stored P1 board `board-p1/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
 
-These read the committed board file. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
+These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a (the class carries the marker r58: the
+run under `P1_PROFILE=r46` deselects it). The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
 check and the power check in `scripts/fab_p1.sh` (the power check since 2026-11-19); this file holds the checks that no gate
 makes (sides, the spare footprints at the TPS2553 output, the damping link nets, the panel tab clearance) and runs the power
 check too, so the spike test suite fails on a thin supply path. Skipped without pcbnew or without the board."""
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,7 +29,7 @@ except ImportError:      # pragma: no cover
 
 
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
-@pytest.mark.r46
+@pytest.mark.r58
 class BoardP1(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -42,6 +44,17 @@ class BoardP1(unittest.TestCase):
     def test_built_with_the_p1_switch(self):
         self.assertIs(self.info["p1"], True)
         self.assertEqual(self.info["overlap_mm2"], 0.0)
+
+    def test_the_stored_board_is_the_r58_board(self):
+        """Plan 08 S6a: the stored board is the 58.5 mm board with 144 parts, 36 LEDs, no tab and no slot, stamped r58 (ADR-0027)."""
+        import pcb_rules
+        self.assertEqual(pcb_rules.placement_profile(str(BOARD)), "r58")
+        self.assertEqual((self.info["profile"], self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), ("r58", 29.25, 36, None))
+        parts = [r for r in self.fps if not r.startswith("FID")]
+        self.assertEqual(len(parts), 144)                          # the finisher adds the fiducials FID1 and up
+        radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in self.board.GetDrawings()
+                 if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC}
+        self.assertIn(29.25, radii)
 
     def test_every_assembled_part_is_on_top(self):
         """HW-008 (owner answer 6): one-sided assembly. On the bottom: test points, the not-fitted spares, fiducials."""
@@ -77,7 +90,8 @@ class BoardP1(unittest.TestCase):
         nets = json.loads(res.stdout[res.stdout.index("{"):])["nets"]
         for net, v in nets.items():
             self.assertTrue(v["within_50mv"], (net, v["drop_mv"]))
-            self.assertIs(v["full_width_path"], True, net)
+            # a ring case (key "<net>:<ref>") has no full-width path: the plane carries the current (plan 08 S2 item 4)
+            self.assertIs(v["full_width_path"], None if ":" in net else True, net)
         ip = json.loads(res.stdout[res.stdout.index("{"):])["input_path"]
         self.assertIs(ip["within_budget"], True, ip)              # HW-017: J1 to U7 <= 100 mV at 1.5 A, R22 at 10 mohm
 
@@ -99,45 +113,41 @@ class BoardP1(unittest.TestCase):
         self.assertEqual(mech_outline.m("MAX_DIM_MECH001"), 66.0)
 
     def test_known_u9_courtyard_overlaps_only(self):
-        """The strict DRC tolerates 14 courtyard overlaps with U9 (DEV-004) and checks only that U9 takes part. The owner
-        decisions of 2026-11-18 (U9 courtyard as an obstacle, module 5 mm towards the edge) leave exactly the fixed ring
-        parts D6 to D12, C13 to C18 and SW1 in it; a movable part in their place must fail (RV-016 row 20)."""
+        """The strict DRC tolerates 14 courtyard overlaps with U9 (DEV-004) and checks only that U9 takes part. The library
+        courtyard of U9 (a T shape, owner decision 2026-11-28) meets exactly the four LEDs D15 to D18 on the r58 board, the set that
+        `led_cells.u9_courtyard_pairs` predicts from the geometry alone; a movable part in the courtyard must fail (RV-016 row 20)."""
         import kicad_strict
+        import led_cells
         with tempfile.TemporaryDirectory() as t:
             out = Path(t) / "drc.json"
             kicad_strict.run_cli("drc", BOARD, out)
             report = json.loads(out.read_text(encoding="utf-8"))
         pairs = [kicad_strict.item_refs(v) for v in report.get("violations", []) if v["type"] == "courtyards_overlap"]
         self.assertTrue(all("U9" in p and len(p) == 2 for p in pairs), pairs)
-        expected = {"D%d" % i for i in range(6, 13)} | {"C%d" % i for i in range(13, 19)} | {"SW1"}
+        expected = {led for led, _ in led_cells.u9_courtyard_pairs("r58")}
+        self.assertEqual(expected, {"D15", "D16", "D17", "D18"})
         self.assertEqual(sorted(r for p in pairs for r in p - {"U9"}), sorted(expected))
 
-    @unittest.expectedFailure
     def test_placement_rules_met(self):
         """Plan 08 section 4.3 placement gate: every ADR-0016 proximity rule and every input-path rule of section 4.2 met
-        (pcb_layout_check.py). Expected to fail on board-p1 (RV-016 rows 11 and 12: C1, C27, C30, C31 to U5, R19 to U15
-        and all four input-path rules missed); the next placement must pass, and then this marker goes."""
+        (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the r58 board meets all 22."""
         import pcb_layout_check
         missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.all_rules()) if r["met"] is not True]
         self.assertEqual(missed, [])
 
-    @unittest.expectedFailure
     def test_board_carries_identification_text_and_fiducials(self):
         """Plan 08 R4 (i), RV-019 pass 2 finding 8 (RV-016 row 18): the finishing step put the board identification
-        "busy-light P1 <commit>" on B.SilkS and at least three fiducials on the board. Expected to fail on the board stored
-        before the re-placement (no text, since pcb_finish.py had no identification then); the stored new board must pass,
-        and then this marker goes."""
+        "busy-light P1 <commit>" on B.SilkS and at least three fiducials on the board (the board before S6a had no text)."""
         texts = [d.GetText() for d in self.board.GetDrawings()
                  if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
-        self.assertTrue(any(s.startswith("busy-light P1") for s in texts), texts)
+        # the finisher drops "busy-light " when the full text finds no free place (pcb_finish, third fallback): both forms count
+        self.assertTrue(any(re.fullmatch(r"(busy-light )?P1 [0-9a-f]{7,40}", s) for s in texts), texts)
         fids = sorted(r for r in self.fps if r.startswith("FID"))
         self.assertGreaterEqual(len(fids), 3, fids)
 
-    @unittest.expectedFailure
     def test_main_path_is_0_6_mm_wide(self):
         """Plan 08 step 9 and TC-217: the J1-R22-U7 main path has a copper path of tracks at least 0.6 mm wide
-        (pcb_rules.NET_WIDTH) on both nets. Expected to fail on board-p1 (RV-016 row 13: 0.45 mm segments on VBUS and
-        VBUS_IC); the next routing must pass, and then this marker goes."""
+        (pcb_rules.NET_WIDTH) on both nets (the board before S6a had 0.45 mm segments on VBUS and VBUS_IC, RV-016 row 13)."""
         import pcb_power_check as P
         import pcb_rules
         ras = P.Raster(self.board)

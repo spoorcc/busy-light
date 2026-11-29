@@ -40,7 +40,7 @@ def run_tool(tool, make_args, board_profile, run_profile):
         board.write_text("(kicad_pcb)\n", encoding="utf-8")
         (Path(t) / "busy_light_spike.placement.json").write_text(json.dumps({"profile": board_profile}), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k != "P1_PROFILE"}
-        if run_profile != "r46":
+        if run_profile != "r58":                 # r58 is the default since S6a: left unset, so the default is tested
             env["P1_PROFILE"] = run_profile
         args = make_args(str(board), str(Path(t) / "drc.json"), str(Path(t) / "out.kicad_pcb"))
         return subprocess.run([sys.executable, str(SRC / tool)] + args, env=env, capture_output=True, text=True, check=False)

@@ -69,31 +69,31 @@ jobs:
         env: {HW_CI_OUT: hw-reports}
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
-      # Plan 08 section S: the suite runs once per profile. Step 1 deselects the tests that need the r58 constants, step 2
-      # (P1_PROFILE written as a prefix, never exported) deselects the tests that assert the r46 constants; unmarked tests run
-      # in both, nothing is skipped by a marker.
-      - name: Spike-gate tests (hw/kicad/spike-gate/tests), default profile r46
+      # Plan 08 section S: the suite runs once per profile. Since S6a the default profile is r58 (the stored board-p1 is the 58.5 mm
+      # board): step 1 deselects the tests that assert the r46 constants, step 2 (P1_PROFILE written as a prefix, never exported)
+      # runs the r46 tests until S6b deletes the r46 code; unmarked tests run in both, nothing is skipped by a marker.
+      - name: Spike-gate tests (hw/kicad/spike-gate/tests), default profile r58
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike.txt
+          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r46" tests) | tee pytest-spike.txt
           {
-            echo "## Spike-gate tests, profile r46"
+            echo "## Spike-gate tests, profile r58"
             echo "- $(tail -1 pytest-spike.txt)"
-            echo "### Not run (skipped) and expected failures (known board defects)"
+            echo "### Not run (skipped) and expected failures"
             grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Spike-gate tests (hw/kicad/spike-gate/tests), profile r58
+      - name: Spike-gate tests (hw/kicad/spike-gate/tests), profile r46
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad/spike-gate && P1_PROFILE=r58 GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r46" tests) | tee pytest-spike-r58.txt
+          (cd hw/kicad/spike-gate && P1_PROFILE=r46 GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike-r46.txt
           {
-            echo "## Spike-gate tests, profile r58"
-            echo "- $(tail -1 pytest-spike-r58.txt)"
-            echo "### Not run (skipped) and expected failures"
-            grep -h -E '^(SKIPPED|XFAIL)' pytest-spike-r58.txt | sed 's/^/- /' || echo "- none"
+            echo "## Spike-gate tests, profile r46"
+            echo "- $(tail -1 pytest-spike-r46.txt)"
+            echo "### Not run (skipped) and expected failures (known board defects)"
+            grep -h -E '^(SKIPPED|XFAIL)' pytest-spike-r46.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

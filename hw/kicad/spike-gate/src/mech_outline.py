@@ -21,9 +21,9 @@ Coordinates here are mechanical: mm, origin at the housing axis, azimuth 0 = +X,
 above (LED side up). `kicad_xy` converts to KiCad board coordinates (y down), seen from above.
 This module has no KiCad dependency, so the tests run with any Python.
 
-Profiles (plan 08 section S, ADR-0027): `PROFILES["r46"]` is the stored 46 mm board (one uniform ring of 16 LEDs, tab, slot);
+Profiles (plan 08 section S, ADR-0027): `PROFILES["r46"]` is the 46 mm board of before S6a (one uniform ring of 16 LEDs, tab, slot; removed at S6b);
 `PROFILES["r58"]` is the round 58.5 mm successor (two arcs of 16 LEDs on R 26, 4 centre LEDs, no tab, no slot, module at the
-edge). `P1_PROFILE` (environment variable, default r46) is read once at import and binds R_PCB, R_RING, R_OUT, T_WALL and
+edge). `P1_PROFILE` (environment variable, default r58 since S6a) is read once at import and binds R_PCB, R_RING, R_OUT, T_WALL and
 N_LED; every function of the r58 geometry takes `profile=` (default: the active one), so r58 unit tests run in the normal
 pytest call. The MECH table below is the r46 spike table (sources per line); the r58 values live in PROFILES.
 """
@@ -256,7 +256,7 @@ PROFILES: dict[str, Profile] = {
 
 
 def _read_profile() -> str:
-    name = os.environ.get("P1_PROFILE", "r46")
+    name = os.environ.get("P1_PROFILE", "r58")
     if name not in PROFILES:
         raise ValueError("P1_PROFILE=%r is not a profile: use one of %s" % (name, ", ".join(sorted(PROFILES))))
     return name

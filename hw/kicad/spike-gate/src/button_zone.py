@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Centre button zone geometry for plan 09 (MECH-004, MECH-003; analysis only, no board is changed).
 
-Reads the stored board-p1 text (no pcbnew), builds the LED squares and the antenna strip, and runs two
+Reads the frozen 46 mm board-p1 text of before plan 08 S6a (no pcbnew), builds the LED squares and the antenna strip, and runs two
 searches: S2 (module moved so that the switch sits at the board centre) and S3 (three switches around the
 module). Pure standard library. Frames: board centre at the origin. The LED ring and the searches use the
 mechanical frame (y up); the footprint outlines keep KiCad's y (down). The antenna strip is symmetric about
@@ -24,7 +24,9 @@ Poly = list[Point]
 Pose = tuple[float, float, float]  # x mm, y mm, angle degrees (counter-clockwise, antenna end at -y local)
 
 HERE = Path(__file__).resolve().parent
-BOARD_P1 = HERE.parent / "board-p1" / "busy_light_spike.kicad_pcb"
+# Plan 09 analysis input: the 46 mm board-p1 as it was before S6a (plan 08), kept verbatim (`git show 0f999ea:hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb`).
+# The stored board-p1 is the 58.5 mm board since S6a; plan 09 revision 10 redoes the S2 and S3 search for it and repoints this path.
+BOARD_P1 = HERE.parent / "tests" / "data" / "board-p1-r46.kicad_pcb"
 EPS = 1e-9
 ANT_STRIP_MM = 4.6
 MODULE_SIZE = (13.2, 16.6)  # width, length (ESP32-C3-MINI-1), antenna at the -y end of the local frame

@@ -579,8 +579,13 @@ class ProfileSwitch(unittest.TestCase):
         code = "import sys; sys.path.insert(0, %r); %s" % (self.SRC, code)         # -I ignores PYTHONPATH
         return subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
 
-    def test_unset_gives_r46(self):
+    def test_unset_gives_r58(self):
+        """Plan 08 S6a: the default profile is r58 (the stored board-p1 is the 58.5 mm board)."""
         r = self._run({}, "import mech_outline as M; print(M.P1_PROFILE, M.R_PCB, M.R_OUT, M.N_LED)")
+        self.assertEqual(r.stdout.split(), ["r58", "29.25", "32.75", "36"], r.stderr)
+
+    def test_r46_binds_the_constants_of_the_old_board(self):
+        r = self._run({"P1_PROFILE": "r46"}, "import mech_outline as M; print(M.P1_PROFILE, M.R_PCB, M.R_OUT, M.N_LED)")
         self.assertEqual(r.stdout.split(), ["r46", "23.0", "26.5", "16"], r.stderr)
 
     def test_r58_binds_the_constants(self):

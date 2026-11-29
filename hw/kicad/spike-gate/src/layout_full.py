@@ -7,9 +7,9 @@ Every connection that is drawn is also recorded as intent (bind); run_full.sh co
 with the netlist that kicad-cli exports from the drawn sheet. Placeholders and facts not read from a
 datasheet are labelled in the sheet and in docs/verification/reports/spike-full-board-schematic.md.
 
-Profiles (plan 08 section S): P1_PROFILE r46 (default) draws the 16-LED chain on an A3 sheet; r58 draws the
+Profiles (plan 08 section S): P1_PROFILE r58 (default since S6a) draws the
 36-LED chain (D17 to D32, D1 to D16, D33 to D36) on an A2 sheet, the LED block as four rows of nine in chain
-order. The references come from led_cells. A build mutates PLACE: build one profile per process.
+order; r46 draws the 16-LED chain on an A3 sheet. The references come from led_cells. A build mutates PLACE: build one profile per process.
 
 Usage: layout_full.py <output.kicad_sch> [<intent.json>]
 """

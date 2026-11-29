@@ -54,10 +54,11 @@ class HardwareJob(unittest.TestCase):
 class ProfileSteps(unittest.TestCase):
     """Plan 08 section S items 3 and 6: the spike-gate suite runs once per profile.
 
-    Step 1 is `pytest -m "not r58"`, P1_PROFILE unset. Step 2 is
-    `P1_PROFILE=r58 pytest -m "not r46"` (deselect, no skip). The profile is a prefix of the
-    command, never exported. The root pytest of the python-tools job and the
-    `hw/sim/scripts scripts/tests` run of fab-release.yml stay one run, default profile."""
+    Since S6a the default profile is r58. Step 1 is `pytest -m "not r46"`, P1_PROFILE unset.
+    Step 2 is `P1_PROFILE=r46 pytest -m "not r58"` (deselect, no skip; it goes with the r46 code at
+    S6b). The profile is a prefix of the command, never exported. The root pytest of the
+    python-tools job and the `hw/sim/scripts scripts/tests` run of fab-release.yml stay one run,
+    default profile."""
 
     @staticmethod
     def spike_lines(runs: list[str]) -> list[str]:
@@ -67,12 +68,12 @@ class ProfileSteps(unittest.TestCase):
     def check_two_runs(self, runs: list[str]) -> None:
         lines = self.spike_lines(runs)
         default = [ln for ln in lines if "P1_PROFILE" not in ln]
-        r58 = [ln for ln in lines if "P1_PROFILE=r58" in ln]
-        self.assertEqual((len(default), len(r58)), (1, 1), lines)
-        self.assertIn('-m "not r58"', default[0])
-        self.assertIn('-m "not r46"', r58[0])
+        r46 = [ln for ln in lines if "P1_PROFILE=r46" in ln]
+        self.assertEqual((len(default), len(r46)), (1, 1), lines)
+        self.assertIn('-m "not r46"', default[0])
+        self.assertIn('-m "not r58"', r46[0])
         self.assertRegex(
-            r58[0], r"\(cd hw/kicad/spike-gate && P1_PROFILE=r58 "
+            r46[0], r"\(cd hw/kicad/spike-gate && P1_PROFILE=r46 "
         )  # a prefix, in the subshell
         for r in runs:
             self.assertNotIn("export P1_PROFILE", r)
@@ -86,7 +87,7 @@ class ProfileSteps(unittest.TestCase):
         ]
         self.assertEqual(len(steps), 2)
         self.assertTrue(
-            steps[1].get("if", "").startswith("always()"), "the r58 step must run when step 1 fails"
+            steps[1].get("if", "").startswith("always()"), "the r46 step must run when step 1 fails"
         )
         self.check_two_runs([s["run"] for s in steps])
         self.assertNotIn("P1_PROFILE", steps[0]["run"])
@@ -102,7 +103,7 @@ class ProfileSteps(unittest.TestCase):
 
     def test_fab_release_summary_lists_both_logs(self) -> None:
         text = FAB.read_text(encoding="utf-8")
-        self.assertIn("pytest-spike-r58.txt", text)
+        self.assertIn("pytest-spike-r46.txt", text)
         self.assertIn("pytest-spike.txt", text)
 
     def test_the_root_pytest_stays_one_run_under_the_default_profile(self) -> None:

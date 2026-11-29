@@ -1,0 +1,63 @@
+# P1 board stored: round 58.5 mm, one side (plan 08 section S, step S6a)
+
+- **Date:** 2026-11-29. **Author:** assistant. **Status:** Draft result for the owner (the stored board is not an order candidate).
+- **Asked by:** plan 08 section S step S6a and section R step R5 (store and record), ADR-0027, HW-008, HW-009, HW-010, HW-016, HW-017. Owner go of 2026-11-29 (`docs/journal/2026-11-29-owner-decisions-plan-08-approved-s6a-go.md`).
+- **What changed:** `hw/kicad/spike-gate/board-p1/` holds the r58 board (it held the 46 mm board); the default profile is r58; the readers of the stored board follow. The routing and finishing evidence is `p1-routing-r58.md`; this report holds the evidence of the stored files.
+- **Not claimed:** the board is not an order candidate (owner items in section 5); no bench, housing fit, JLCPCB DFM, price or stock check; nothing here states that the product complies with a regulation.
+
+## 1. What is stored
+| Item | Value |
+|---|---|
+| Board | 58.5 mm circle, 3 Edge.Cuts arcs, no tab, no slot, notch at 90 degrees; 144 parts, 36 LEDs, 6 fiducials (FID1 to FID3 top, FID4 to FID6 bottom) |
+| Origin | routing batch c4, run 3, placement seed 39 (`p1-routing-r58.md` section 2), finished again on 2026-11-29 with `BOARD_ID="busy-light P1 0f999ea"`; copper identical to the batch result (223 vias, 1746 tracks) |
+| Files | `busy_light_spike.kicad_pcb`, `.kicad_sch`, `.kicad_pro`, `.kicad_dru`, `.placement.json` (stamp: `profile` r58, `r_pcb` 29.25, `n_led` 36, `tab_r` null), `run_meta.json`, `repass_meta.json`, `CUSTOM.pretty`, `fp-lib-table`, `sym-lib-table`, `busylight_gate.kicad_sym`, `drc_pass1.json` to `drc_pass3.json` (HW-009) |
+| Identification | bottom silkscreen **`P1 0f999ea`**; the finisher drops "busy-light " when the full text finds no free place, so the text is shorter than the "busy-light P1 <commit>" of plan 08 R0. The commit is the one before the board commit. |
+| Silkscreen designators | 66 placed, 78 of 144 parts without room; accepted by the owner on 2026-11-29 for the prototype |
+| Frozen old board | the 46 mm board is in git history and, for the plan 09 button analysis, as `tests/data/board-p1-r46.kicad_pcb` (byte copy of `git show 0f999ea:.../board-p1/busy_light_spike.kicad_pcb`, sha256 `cc2457c7...7da6`) |
+
+## 2. R4 acceptance on the stored files (re-run on the finished board of this step)
+| Check | Result |
+|---|---|
+| (a) strict `stitched-4l` DRC | no FAIL line; `courtyards_overlap` 4 (U9 with D15 to D18, maximum 14) and `items_not_allowed` 1 (maximum 1); 0 unconnected items; identical in the three finishing passes |
+| (b) strict ERC | 0 findings, 78 intent nets equal to 78 drawn nets (result of `p1-routing-r58.md`; the netlist generator did not change since, and the container test `LayoutDefaultIsR58` regenerates it and compares it with `tests/data/full-r58.net`) |
+| (c) `pcb_fabcheck.py --no-via-in-pad` | PASS, 0 vias in an SMD pad, annular ring 0.15 mm minimum |
+| (d) `pcb_layout_check.py` | exit 0, 22 of 22 rules measured and met |
+| (e) `pcb_power_check.py` | no net failing; VBUS 11.0 mV, VBUS_IC 3.7 mV (0.6 mm path), input path 14.7 mV of 100 mV, +5V 19.0 mV, +3V3 23.4 mV; ring cases `+5V:D1` 24.5, `D16` 21.1, `D17` 33.8, `D32` 23.9, `D33` 30.8, `D34` 22.5, `D35` 21.5, `D36` 14.8 mV (screening bounds at 1.577 A each) |
+| (f) `scripts/fab_p1.sh` (default profile) | exit 0, "all gates passed"; panel Edge.Cuts 58.50 x 72.46 mm; 134 assembled refs equal in BOM and CPL; bottom paste layer empty |
+| `pcb_sourcing.py` | `{"changed": []}` |
+| (g) to (i) `tests/test_board_p1.py` | read the stored files: see section 3 |
+
+## 3. Suites after the store (test first: the red run is the first row)
+| Run | Result |
+|---|---|
+| Container, stored r58 board, old readers, default profile still r46 (`-m "not r58"`) | **red: 13 failed**, 712 passed, 1 xfailed. The log names 11: `BoardP1` 4 (U9 courtyard pairs, power check under the wrong profile, and the two tests whose `expectedFailure` markers passed unexpectedly), `test_button_zone` 6 (`Outlines` 2, `Baseline`, `S3` 2, `Report`), `test_pcb_rules::test_the_stored_board_reads_as_r46`; the other 2 are not named in the pytest log (`-rsx` lists only skips and expected failures) |
+| After the readers changed, the default flipped, default profile (`-m "not r46"`) | **679 passed**, 62 deselected, 0 skipped, 0 xfailed, 0 failed (3 min 54 s) |
+| Same, `P1_PROFILE=r46 -m "not r58"` | **717 passed**, 24 deselected, 0 failed (3 min 16 s) |
+| Host root `pytest` (`scripts`, `hw/kicad/src`, `mech/analysis`, `hw/sim/scripts`) | 346 passed (the baseline failure `test_fab_check::test_must_place_parts_are_on_board_p1` is closed by the stored board) |
+| `ruff check .`, `ruff format --check`, `mypy scripts`, strict mypy on `led_cells.py` and `dc_bias_caps.py`, `reuse lint`, `check_license_map.py`, `check_traceability.py`, `check_docs_style.py` | pass |
+
+A second red run, from the first green attempt, found three more defects of the readers, all fixed with the test changed first:
+the stored board has 150 footprints, not 144 (the 6 fiducials; the test counted parts without `FID`); the ring cases of the power
+check have `full_width_path` null by design (plan 08 S2 item 4) and the test demanded true; the finisher's identification text
+is `P1 0f999ea`, not "busy-light P1 ..." (the test accepts both forms with a commit of 7 to 40 hex digits).
+
+### What the readers of the old board did
+| Reader | Change |
+|---|---|
+| `tests/test_board_p1.py` | class marker `r46` to `r58`; the three `expectedFailure` markers removed (rules met, 0.6 mm main path, identification and fiducials); the U9 courtyard test compares the DRC pairs with `led_cells.u9_courtyard_pairs` (D15 to D18); new `test_the_stored_board_is_the_r58_board`; ring cases without a full-width path |
+| `tests/test_pcb_rules.py` | the stored board reads as r58 |
+| `src/button_zone.py`, `tests/test_button_zone.py` | the plan 09 analysis keeps the 46 mm geometry: its input is the frozen copy `tests/data/board-p1-r46.kicad_pcb` until plan 09 revision 10 repoints it (a decision of this step, not of the owner: reversible, one path) |
+| `scripts/tests/test_fab_check.py`, `test_readme_images.py`, `tests/test_pcb_sourcing.py`, `tests/test_pcb_power_check.py` | unchanged; they pass on the stored r58 board |
+| default profile | `mech_outline` reads `P1_PROFILE` with the default r58; `scripts/fab_p1.sh` default r58; `hw/sim/scripts/test_dc_bias_caps.py` default values 19.99 uF and 80.0 uF (36 caps), the r46 values stay as explicit-profile tests; tests of the default (`ProfileSwitch`, `Guards`, `LayoutDefaultIsR58`) follow |
+| CI | `ci.yml` and `fab-release.yml`: step 1 is the default profile `-m "not r46"`, step 2 `P1_PROFILE=r46 -m "not r58"` until S6b deletes the r46 code; `scripts/tests/test_ci_workflow.py` pins both |
+
+## 4. Findings
+1. **Identification text.** The stored board carries `P1 0f999ea`, not "busy-light P1 0f999ea": the finisher's third fallback (`pcb_finish.main`) drops the project name when the first two sizes find no free box among 67 bottom designator texts. The board identification (version and commit) is present; the plan text names the long form. Not changed: a finisher that places the identification before the bottom map would change the board and the checks would run again; the owner may ask for it.
+2. **Plan 09 analysis input.** `button_zone.py` read the stored board; with the 58.5 mm board its pins (5.06 mm antenna baseline and others) would fail. It now reads a frozen copy of the old board (1.07 MB text). Plan 09 revision 10 redoes the S2 and S3 search for the new centre and removes the copy.
+3. **Thin spots (unchanged from `p1-routing-r58.md`):** `items_not_allowed` at its maximum 1 (DEV-004); light-edge gate 0.0007 above its limit; end LEDs 2.40 to 2.95 mm from the antenna strip (range test SYS-038); input-path proximity limits are analyst values.
+
+## 5. Not run, not claimed
+- No GitHub CI result is read yet (recorded after the push of this commit).
+- No bench test (TC-208, TC-210, TC-216, TC-217), no housing fit, no antenna range test, no ESD or EMC test, no JLCPCB DFM upload, no price or live stock check, no thermal run.
+- Open owner items: HW-001 and HW-005 amendment texts (the stored board contradicts their old wording), SYS-001/028/032 texts, HW-010 amendment items (R26 and R27 fault rows are in the ADR-0025 amendment text and in the Draft TC-210 addition), LED current basis, hook and post azimuths (plan 05), antenna range test, ADR-0026, plan 09 gates O0 to O8. DEV-008 stays open.
+- The README images of the repository show the 46 mm board until S6c; r46 code and tests are deleted in S6b.

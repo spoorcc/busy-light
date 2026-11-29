@@ -49,7 +49,7 @@ consequence 1), so this is design-for-CE for the product that follows. The appli
 | RED Art. 3(1)(a) / EN 62368-1 *(verify)* | Parts inside their ratings at hot-plug; part and surface temperatures in the closed housing | HW-010 crit. 4, HW-013, HW-017, ADR-0021, RISK-046 | TC-210 step 4, TC-213, TC-217 (bench) | Exists: ngspice analysis of the supply pins, `docs/verification/reports/analysis-supply-pin-surge.md`. Missing: every measurement; TC-213 procedure. One side puts U1, U7 and U8 on the LED side (thermal coupling changes, not assessed). T1 moves the step 3 maximum by 0.1 mA (no thermal effect) | Open |
 | RED Art. 3(1)(b) / EN 301 489-1, -17; ESD to EN 61000-4-2 *(verify)* | ESD and EMC of the USB-C input: TVS1 and U6 at the connector, before the series element | none (EMC requirement missing, F2); HW-003 statement, HW-017 criterion | none for EMC; TC-217 checks the nets only | Exists: `DampingLink` test (TVS1 and U6 on `VBUS`). Missing: placement rules TVS1, U6, R22 to J1 (plan 08 step 5, not done; today a 9 mm group around U7); the P1 layout; any pre-compliance scan or ESD test. A ferrite at R22 (ADR-0021 option S3) changes the input filter and needs an EMC re-check | Open |
 | RoHS Art. 4, REACH Art. 33 / EN IEC 63000 *(verify)* | No restricted substance above the limits in parts, bare PCB (HASL lead-free) and solder (paste; hand-soldered J1); SVHC information | HW-008 | TC-208 (no declaration step, F6) | Exists: owner choice of HASL lead-free (answer 10). Missing: every declaration (`technical-file/07-supplier-declarations/` is empty); shop declaration for finish and paste (shop site not read); R22 and seven part types have no MPN or LCSC number; 27.7 k part (Yageo RT0805BRD0727K7L) not collected | Open |
-| RED Art. 3(2) *(verify)* | Module antenna keep-out kept | HW-005 | TC-205 | P1 baseline keeps the vendor keep-out (`PLACE_ANT_KEEPOUT=1`). Dropping it is one lever for the one-sided fit (journal 2026-11-18, DEV-004): if chosen, re-run this check | No change |
+| RED Art. 3(2) *(verify)* | Module antenna keep-out kept | HW-005 | TC-205, SYS-038 | **Changed on 2026-11-29 (stored board r58, ADR-0027):** the module sits at the board edge with its antenna end on the circle; the antenna strip (4.6 mm) is free of copper, parts and wire on every layer (rule area, strict DRC 0 findings, one tolerated `items_not_allowed` for U9 in the hook rule area, DEV-004). The vendor 15 mm keep-out lies mostly off the board, and the end LEDs D16 and D17 are 2.40 mm (courtyard) to 2.95 mm (body) from the strip, inside that area. Evidence: layout only (`docs/verification/reports/p1-board.md`); no range test, no radio measurement | Open: range test (SYS-038, RISK-011) decides; HW-005 amendment text is Draft |
 | CRA Annex I; RED Art. 3(3)(d)-(f) *(verify)* | -- | -- | -- | Not touched: pin map, firmware, interfaces and data unchanged (plan 08 A5); the CI order-file release is build tooling, not product software | No change |
 
 Findings (severity for the product; the P1 prototype has no conformity duty):
@@ -73,6 +73,21 @@ Findings (severity for the product; the P1 prototype has no conformity duty):
 
 Checks behind this section: the T1 and `DampingLink` tests were re-run on 2026-11-18 in the `kicad/kicad:10.0` image (7 passed).
 Not run: bench, SPICE of the new path, power check, any EMC, ESD, thermal or RoHS evidence.
+
+## Regulatory check of the stored r58 board (2026-11-29)
+Check by the assistant against the matrix lines above, after plan 08 S6a stored the round 58.5 mm board (ADR-0027). Engineering
+guidance, not legal advice; the P1 board is a prototype for the owner and is not placed on the market (`applicability.md`
+consequence 1). The full regulatory pass of section S is recorded in RV-020 and is not repeated here.
+- **Exists (layout evidence only):** strict DRC without a FAIL line, 22 of 22 placement rules met, power-check drops (input path
+  J1 to U7 14.7 mV of 100 mV), bottom paste layer empty, one-sided assembly, 134 assembled refs equal in BOM and CPL
+  (`docs/verification/reports/p1-board.md`, `p1-routing-r58.md`). It supports the design-for-CE rows of RED Art. 3(1)(a) (input path)
+  and RoHS/REACH (HASL lead-free, HW-008) only as layout inputs.
+- **Changed against the section above:** the antenna row (RED Art. 3(2)): the end LEDs are inside the vendor keep-out area; the
+  antenna strip is kept. The range test decides.
+- **New for the 36-LED ring (not assessed):** photobiological safety of 36 LEDs behind a diffuser (EN 62471 / IEC 62471 *(verify)*)
+  and the LED current basis (owner gate (d)); EMC of the long data links (D32 to D1, D16 to D33, input to D17); thermal of the 1.577 A ring
+  bound. No requirement or test covers them yet except TC-205 and SYS-038 for the antenna.
+- **Not run:** bench, EMC, ESD, thermal, antenna range, JLCPCB DFM, any declaration or label.
 
 ## Regulatory check of plan 08 revision 7: round 58.5 mm board, 36 LEDs, module at the edge (2026-11-28)
 Inputs that change (`applicability.md`): light output (16 to 36 LEDs, 32 in two arcs and 4 under the centre button; the LED current budget stays, the per-channel current basis is unverified), antenna environment (module at the board edge, end LEDs 2.40 to 2.95 mm from the antenna strip, housing wall 1.90 mm from the module corners, DEV-004), housing size (53 to 65.5 mm). Not changed: radio, power source (USB-C 5 V, at most [500] mA), connectivity, data, battery, markets. The conformity route does not change. P1 stays a prototype for the owner (no conformity duty).

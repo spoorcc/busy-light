@@ -162,22 +162,34 @@ class LayoutR58(unittest.TestCase):
 
 @unittest.skipIf(Schematic is None or not HAVE_KICAD_CLI, "kiutils or kicad-cli is not available")
 class LayoutR46Unchanged(unittest.TestCase):
-    """The default profile still draws the stored sheet: A3 and the netlist of tests/data/full.net."""
+    """P1_PROFILE=r46 still draws the sheet of before S6a: A3 and the netlist of tests/data/full.net (until S6b)."""
 
     def test_regenerated_netlist_equals_the_stored_one(self):
         with tempfile.TemporaryDirectory() as d:
-            sch, _ = build_sheet(None, d)
+            sch, _ = build_sheet("r46", d)
             net = export_netlist(sch, Path(d) / "kicad.net")
             self.assertEqual(strip_design(net), strip_design(netlist_path("r46").read_text()))
             self.assertEqual(Schematic.from_file(str(sch)).paper.paperSize, "A3")
 
     def test_r46_symbols_lie_inside_the_a3_frame(self):
         with tempfile.TemporaryDirectory() as d:
-            sch, _ = build_sheet(None, d)
+            sch, _ = build_sheet("r46", d)
             s = Schematic.from_file(str(sch))
             w, h = A3_MM
             for sym in s.schematicSymbols:
                 self.assertTrue(0 < sym.position.X < w and 0 < sym.position.Y < h, (sym.position.X, sym.position.Y))
+
+
+@unittest.skipIf(Schematic is None or not HAVE_KICAD_CLI, "kiutils or kicad-cli is not available")
+class LayoutDefaultIsR58(unittest.TestCase):
+    """Plan 08 S6a: with P1_PROFILE unset the generator draws the r58 sheet (A2) and the netlist of tests/data/full-r58.net."""
+
+    def test_the_default_netlist_equals_the_stored_r58_netlist(self):
+        with tempfile.TemporaryDirectory() as d:
+            sch, _ = build_sheet(None, d)
+            net = export_netlist(sch, Path(d) / "kicad.net")
+            self.assertEqual(strip_design(net), strip_design(netlist_path("r58").read_text()))
+            self.assertEqual(Schematic.from_file(str(sch)).paper.paperSize, "A2")
 
 
 if __name__ == "__main__":

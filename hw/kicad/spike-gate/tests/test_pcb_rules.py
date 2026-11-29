@@ -525,7 +525,7 @@ class ReadSegments(unittest.TestCase):
 
 class PlacementProfile(unittest.TestCase):
     """Plan 08 section S, item 3: the profile of a board is read from the placement.json next to it (fixed name, as
-    pcb_ring, pcb_fix and pcb_stitch read it); a missing file or key reads as r46, the profile of the stored board-p1."""
+    pcb_ring, pcb_fix and pcb_stitch read it); a missing file or key reads as r46, the profile of a board before S6a."""
 
     def board_in(self, tmp, doc=None, name="final.kicad_pcb"):
         board = Path(tmp) / name
@@ -544,9 +544,9 @@ class PlacementProfile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             self.assertEqual(R.placement_profile(self.board_in(t, {"tab_r": 26.1})), "r46")
 
-    def test_the_stored_board_reads_as_r46(self):
+    def test_the_stored_board_reads_as_r58(self):
         stored = HERE.parent / "board-p1" / "busy_light_spike.kicad_pcb"
-        self.assertEqual(R.placement_profile(str(stored)), "r46")
+        self.assertEqual(R.placement_profile(str(stored)), "r58")
 
     def test_a_json_that_is_not_an_object_or_has_a_non_string_profile_raises(self):
         for doc in ([1, 2], {"profile": 58}, {"profile": ""}):
