@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -174,9 +176,11 @@ class R58Board(unittest.TestCase):
         self.assertTrue(self.info["p1"])
         self.assertEqual(pcb_rules.placement_profile(self.pcb), "r58")
 
-    def test_no_tab_no_slot_two_arcs_on_edge_cuts(self):
+    def test_no_tab_no_slot_three_arcs_on_edge_cuts(self):
         shapes = [d for d in self.board.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]
-        self.assertEqual([d.GetShape() for d in shapes], [pcbnew.SHAPE_T_ARC] * 2)
+        self.assertEqual([d.GetShape() for d in shapes], [pcbnew.SHAPE_T_ARC] * 3)          # two halves of the circle and the notch
+        for d in shapes:
+            self.assertLessEqual(abs(d.GetArcAngle().AsDegrees()), 180.0 + 1e-6)          # KiKit mishandles an arc of more than 180 degrees
         names = [z.GetZoneName() for z in self.board.Zones() if z.GetIsRuleArea()]
         self.assertNotIn("slot_keepout", names)
         self.assertIn("antenna_strip", names)
@@ -188,7 +192,20 @@ class R58Board(unittest.TestCase):
             ends += [mech(mm(d.GetStart().x), mm(d.GetStart().y)), mech(mm(d.GetEnd().x), mm(d.GetEnd().y))]
         for x, y in ends:
             self.assertAlmostEqual(math.hypot(x, y), MO.prof("r58").r_pcb, places=2)
-        self.assertEqual(len({(round(x, 3), round(y, 3)) for x, y in ends}), 2)      # two shared end points: a closed loop
+        self.assertEqual(len({(round(x, 3), round(y, 3)) for x, y in ends}), 3)      # three shared end points: a closed loop
+
+    def test_kikit_reads_the_outline_as_a_valid_polygon_of_the_right_area(self):
+        """Plan 08 S4: `fab_p1.sh` panelizes with KiKit, which stopped with a TopologyException on the outline of two arcs (one of 354
+        degrees): its polygon was invalid and larger than the full disc (2690.1 against 2687.8 mm2). A valid polygon of the disc minus the
+        notch is smaller than the disc by the notch (about 3.5 mm2) and by the chords that replace the arcs (about 2 mm2: 2683.2 measured)."""
+        pytest.importorskip("kikit")
+        from kikit import substrate
+        from kikit.defs import Layer
+        poly = substrate.Substrate(substrate.collectEdges(self.board, Layer.Edge_Cuts)).exterior()
+        self.assertTrue(poly.is_valid)
+        disc = math.pi * 29.25 ** 2
+        self.assertLess(poly.area / 1e12, disc)
+        self.assertGreater(poly.area / 1e12, disc - 8.0)
 
     def test_the_pour_is_the_circle_with_a_small_sagitta(self):
         zones = [z for z in self.board.Zones() if not z.GetIsRuleArea()]
@@ -353,6 +370,33 @@ class R58Board(unittest.TestCase):
         bad = [r for r, f in self.fps.items() if f.GetLayer() != (pcbnew.B_Cu if bottom(r) else pcbnew.F_Cu)]
         self.assertEqual(bad, [])
         self.assertEqual(len(self.fps), 144)
+
+    def test_u9_silkscreen_stays_inside_the_board(self):
+        """Plan 08 S4: the module body sits on the circle, so its library silkscreen outline (0.15 mm outside the body) crossed the
+        round edge at the two antenna-end corners and the DRC reported silk_edge_clearance (3 warnings, the strict gate allows 0).
+        The derived CUSTOM footprint of U9 keeps the part of every F.Silkscreen line inside R_PCB - SILK_EDGE_INSET."""
+        u9 = self.fps["U9"]
+        r_max = MO.prof("r58").r_pcb - pcb_full.SILK_EDGE_INSET + 1e-6
+        lines = [g for g in u9.GraphicalItems() if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == pcbnew.F_SilkS
+                 and g.GetShape() == pcbnew.SHAPE_T_SEGMENT]
+        self.assertGreaterEqual(len(lines), 3)
+        for g in lines:
+            for q in (g.GetStart(), g.GetEnd()):
+                self.assertLessEqual(math.hypot(pcbnew.ToMM(q.x) - pcb_full.CX, pcbnew.ToMM(q.y) - pcb_full.CY), r_max, g.GetShapeStr())
+        for g in u9.GraphicalItems():           # any other silkscreen shape (the pin 1 marker): its box corners are inside the board too
+            if g.GetClass() == "PCB_SHAPE" and g.GetLayer() == pcbnew.F_SilkS and g.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+                bb = g.GetBoundingBox()
+                for x, y in ((bb.GetLeft(), bb.GetTop()), (bb.GetRight(), bb.GetTop()), (bb.GetLeft(), bb.GetBottom()), (bb.GetRight(), bb.GetBottom())):
+                    self.assertLessEqual(math.hypot(pcbnew.ToMM(x) - pcb_full.CX, pcbnew.ToMM(y) - pcb_full.CY), MO.prof("r58").r_pcb, g.GetShapeStr())
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "kicad-cli is not available")
+    def test_no_silk_edge_clearance_finding(self):
+        out = Path(self.tmp.name) / "drc_silk.json"
+        subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(out), self.pcb],
+                       check=False, capture_output=True)
+        # only the edge finding: the other silk classes depend on where the movable parts sit (this board has one annealing iteration)
+        found = [i["description"] for v in json.loads(out.read_text())["violations"] if v["type"] == "silk_edge_clearance" for i in v["items"]]
+        self.assertEqual(found, [])
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "kicad-cli is not available")
     def test_bottom_paste_gerber_is_empty(self):

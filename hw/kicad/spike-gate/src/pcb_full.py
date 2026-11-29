@@ -96,7 +96,12 @@ def short_net(name):
 
 
 # ----------------------------------------------------------------------------- footprint helpers
-mm = pcbnew.FromMM
+def mm(v):
+    """Millimetres to integer nanometres, rounded to the nearest. `pcbnew.FromMM` truncates (16.4885 mm gives 16488499 nm), while
+    the Freerouting session import rounds (16488500 nm): a via made here then sat 1 nm off the end of the router's track, KiCad
+    reported track_not_centered_on_via and the clean-up of pcb_fix.py removed the via with its locked ring stub (plan 08 S4,
+    batch c1). The DSN resolution is 0.1 um, so a value on that grid must stay on it (tests/test_pcb_full.py)."""
+    return int(round(float(v) * 1e6))
 
 
 def vec(x, y):
@@ -121,10 +126,14 @@ def derive_u9_footprint(outdir):
     zone (the board has its own rule areas) and without its 3D model reference. KiCad has no C3-MINI-1 footprint. The
     land pattern of both modules is the one of datasheet figure 11-1 (ESP32-C3-MINI-1 datasheet v2.2: 48 pads 0.8 x 0.4,
     four 0.7 mm corner pads, 3 x 3 grid of 1.45 mm ground pads); tests/test_pcb_full.py compares the numbers. A named
-    project footprint instead of a silent change of the stock one (no lib_footprint_mismatch)."""
+    project footprint instead of a silent change of the stock one (no lib_footprint_mismatch). Under r58 the module body sits on
+    the circle, so the silkscreen outline of the library footprint (0.15 mm outside the body) would cross the board edge: its lines
+    are cut to the disc R_PCB - SILK_EDGE_INSET (`trim_u9_silk`)."""
     fp = _IO.FootprintLoad(FP_ROOT + "RF_Module.pretty", "ESP32-C6-MINI-1")
     for z in list(fp.Zones()):
         fp.Remove(z)
+    if MO.P1_PROFILE == "r58":
+        trim_u9_silk(fp)
     fp.SetFPID(pcbnew.LIB_ID("", U9_NAME))
     fp.SetLibDescription("ESP32-C3-MINI-1 module, land pattern of datasheet v2.2 figure 11-1 (derived from the KiCad ESP32-C6-MINI-1 footprint, same pads)")
     fp.Models().clear()
@@ -133,6 +142,43 @@ def derive_u9_footprint(outdir):
     _IO.FootprintSave(pretty, fp)
     mod = os.path.join(pretty, U9_NAME + ".kicad_mod")
     normalise_uuids(mod)
+
+
+def u9_pose_r58(fp):
+    """Pose of U9 on the r58 board: the F.Fab body (line centres) on `module_rect`, antenna end towards -X (plan 08 section S)."""
+    fp.SetPosition(vec(0, 0))
+    orient(fp, MODULE_ROT, "F")
+    mx0, my0, mx1, my1 = MO.module_rect()
+    bx0, by0, bx1, by1 = fab_bbox_mm(fp)
+    tx, ty = K((mx0 + mx1) / 2, (my0 + my1) / 2)
+    fp.SetPosition(vec(tx - (bx0 + bx1) / 2, ty - (by0 + by1) / 2))
+
+
+def trim_u9_silk(fp):
+    """Cut every F.Silkscreen line of the footprint to the disc R_PCB - SILK_EDGE_INSET around the board centre, as the
+    module sits on the r58 board; a line that lies wholly outside is removed. The footprint is moved to its board pose for
+    the cut and back to the origin afterwards, so the saved library footprint is in its own frame."""
+    u9_pose_r58(fp)
+    r = MO.R_PCB - SILK_EDGE_INSET
+    gone = []
+    for g in list(fp.GraphicalItems()):
+        if g.GetClass() != "PCB_SHAPE" or g.GetLayer() != pcbnew.F_SilkS or g.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+            continue
+        a, b = g.GetStart(), g.GetEnd()
+        p0, p1 = (pcbnew.ToMM(a.x), pcbnew.ToMM(a.y)), (pcbnew.ToMM(b.x), pcbnew.ToMM(b.y))
+        cut = MO.clip_segment_to_disc(p0, p1, (CX, CY), r)
+        if cut is None:
+            fp.Remove(g)
+            gone.append(g)                  # a removed item stays referenced (the Python wrapper would free it twice)
+        elif cut != (p0, p1):
+            g.SetStart(vec(*cut[0]))
+            g.SetEnd(vec(*cut[1]))
+    _SILK_KEEP.extend(gone)
+    fp.SetOrientationDegrees(0)
+    fp.SetPosition(vec(0, 0))
+
+
+_SILK_KEEP = []
 
 
 def load_fp(spec):
@@ -175,6 +221,7 @@ from led_cells import LED_CAP_GAP   # noqa: E402,F401  (courtyard gap that count
 SW1_POS = (13.0, 240.0)       # (radius, azimuth): inside the LED ring; a side-actuated switch would sit at the edge
 SW1_POS_R58 = (0.0, 0.0)      # r58: SW1 at the centre of the board (its pose is plan 09 revision 10)
 MODULE_ROT = 90               # antenna end towards -X (footprint antenna is at the top, rotation 90 turns it left)
+SILK_EDGE_INSET = 0.3         # r58: silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
 MARGIN_EXT = 0.25             # extent = pads + this margin (stands in for the courtyard)
 # ADR-0016 proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board
 LAYOUT_RULES = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R19", "U15", 6.0),
@@ -771,9 +818,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     if r58:
         # r58: the datum is the F.Fab body (16.6 x 13.2, line centres) on module_rect, so the two outer corners touch the circle;
         # the pad area then starts 1.1 mm beyond the end of the strip (the r46 pad-area datum stays until S6b)
-        bx0, by0, bx1, by1 = fab_bbox_mm(u9)
-        tx, ty = K((mx0 + mx1) / 2, (my0 + my1) / 2)
-        u9.SetPosition(vec(tx - (bx0 + bx1) / 2, ty - (by0 + by1) / 2))
+        u9_pose_r58(u9)
     else:
         ex0, _, ex1, _ = pad_extent_mm(u9, 0.0)
         mcx, mcy = K(ax1 + (ex1 - ex0) / 2, (my0 + my1) / 2)

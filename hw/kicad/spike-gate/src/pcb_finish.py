@@ -16,7 +16,11 @@ from __future__ import annotations
 import math
 import sys
 
-CHAR_W = 0.8                       # character advance as a share of the text height (KiCad stroke font, with spacing)
+# Text box estimate, calibrated on the boxes that pcbnew.PCB_TEXT.GetBoundingBox() gives (KiCad 10.0.8, thickness 0.15 mm, 2026-11-29): width per
+# character 0.94 to 1.05 of the text height (0.85 at 0.8 mm), box height 1.70 for 1.0 mm text and 1.46 for 0.8 mm text. The earlier 0.8 and 1.0
+# were too small: two bottom texts 4 mm apart overlapped (DRC silk_overlap, plan 08 S4).
+CHAR_W = 1.05                      # box width per character as a share of the text height (KiCad stroke font, with spacing and stroke)
+TEXT_H = 1.85                      # box height as a share of the text height
 MARGIN = 0.25                      # mm between a text and anything else
 Rect = tuple[float, float, float, float]
 
@@ -41,8 +45,39 @@ def refs_in_silk_findings(drc: dict) -> set[str]:
     return out
 
 
+_measure = None     # set by main(): (text, height) -> (width, height) measured by KiCad; None gives the pure estimate
+
+
+def measure_with_pcbnew(s: str, height: float, thickness: float = 0.15, board=None) -> tuple[float, float]:
+    """Width and height (mm) of the box that KiCad gives a silkscreen text of this height and stroke thickness
+    (PCB_TEXT.GetBoundingBox). Measured once per string and height on `board` (the board being finished: a second BOARD object
+    in the process crashed the save of the first), the text is taken off the board again and kept referenced."""
+    import pcbnew  # noqa: PLC0415
+    key = (s, round(height, 3), round(thickness, 3))
+    if key not in _MEASURED:
+        if board is None:
+            board = _MEASURED.setdefault("scratch", pcbnew.BOARD())
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(s)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(int(height * 1e6), int(height * 1e6)))
+        t.SetTextThickness(int(thickness * 1e6))
+        t.SetPosition(pcbnew.VECTOR2I(0, 0))
+        board.Add(t)                                # GetBoundingBox needs the text on a board
+        box = t.GetBoundingBox()
+        board.Remove(t)
+        _MEASURED.setdefault("texts", []).append(t)  # a removed item stays referenced (the Python wrapper would free it twice)
+        _MEASURED[key] = (box.GetWidth() / 1e6, box.GetHeight() / 1e6)
+    return _MEASURED[key]
+
+
+_MEASURED: dict = {}
+
+
 def text_size(s: str, height: float) -> tuple[float, float]:
-    return (len(s) * CHAR_W * height, height)
+    if _measure is not None:
+        return _measure(s, height)
+    return (len(s) * CHAR_W * height, TEXT_H * height)
 
 
 def text_box(s: str, pos: tuple[float, float], height: float) -> Rect:
@@ -147,6 +182,7 @@ NM = 1e6
 
 def main(argv: list[str]) -> int:
     import pcbnew  # noqa: PLC0415
+    global _measure
     import mech_outline  # noqa: PLC0415
     import pcb_rules  # noqa: PLC0415
     pcb_rules.require_profile(argv[1], mech_outline.P1_PROFILE)
@@ -158,6 +194,8 @@ def main(argv: list[str]) -> int:
             b.Delete(d)
         b.Save(argv[1])
         b = pcbnew.LoadBoard(argv[1])
+    board = b
+    _measure = lambda s, height: measure_with_pcbnew(s, height, board=board)      # noqa: E731  the real box of every text, not the estimate
     outline = pcbnew.SHAPE_POLY_SET()
     b.GetBoardPolygonOutlines(outline, False)
 

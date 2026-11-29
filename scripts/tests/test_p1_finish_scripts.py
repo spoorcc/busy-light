@@ -252,6 +252,33 @@ def test_finish_succeeds_with_the_fakes_and_without_a_prl_file(tmp_path: Path) -
     assert not (tmp_path / "w" / "busy_light_spike.kicad_prl").exists()
 
 
+def test_finish_stores_the_footprint_library_the_board_was_built_with(tmp_path: Path) -> None:
+    """Plan 08 S4: an r58 board has its own derived U9 footprint (silkscreen cut to the
+    round edge) in `<a dir>/CUSTOM.pretty`. The library copy of the netlist directory
+    differs, so the strict DRC of the finished board reported lib_footprint_mismatch for
+    U9. The finished folder takes the library of the run; the netlist directory's one is
+    the fallback."""
+    fake = tmp_path / "fakepy"
+    fake.write_text(PCB_PY_FAKE, encoding="utf-8")
+    fake.chmod(0o755)
+    a, net = make_run(tmp_path)
+    (net / "CUSTOM.pretty" / "fp.kicad_mod").write_text("netlist side", encoding="utf-8")
+    (a / "CUSTOM.pretty").mkdir()
+    (a / "CUSTOM.pretty" / "fp.kicad_mod").write_text("board side", encoding="utf-8")
+    env = {"PCB_PYTHON": str(fake), "FAKE_FINISH_RC": "0", "FAKE_DRC_RC": "0"}
+    res = run(["sh", str(FINISH), str(a), str(net), str(tmp_path / "w")], **env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    stored = tmp_path / "w" / "CUSTOM.pretty" / "fp.kicad_mod"
+    assert stored.read_text(encoding="utf-8") == "board side"
+    # a run folder without its own library: the netlist directory's one
+    (a / "CUSTOM.pretty" / "fp.kicad_mod").unlink()
+    (a / "CUSTOM.pretty").rmdir()
+    res = run(["sh", str(FINISH), str(a), str(net), str(tmp_path / "w2")], **env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    fallback = tmp_path / "w2" / "CUSTOM.pretty" / "fp.kicad_mod"
+    assert fallback.read_text(encoding="utf-8") == "netlist side"
+
+
 def test_finish_copies_the_second_pass_record_only_when_that_pass_was_taken(tmp_path: Path) -> None:
     taken = tmp_path / "taken"
     taken.mkdir()

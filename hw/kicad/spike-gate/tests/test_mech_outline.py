@@ -381,12 +381,24 @@ class R58Outline(unittest.TestCase):
         for a, b in zip(pts, pts[1:] + pts[:1]):
             self.assertAlmostEqual(a[1][0], b[0][0], places=6)
             self.assertAlmostEqual(a[1][1], b[0][1], places=6)
-        self.assertEqual([s[0] for s in seg], ["arc", "arc"])                # no tab, no slot: no line segment
+        self.assertEqual([s[0] for s in seg], ["arc", "arc", "arc"])         # no tab, no slot: no line segment; the circle in two halves + the notch
         for s in seg:
             for q in s[1:]:
                 self.assertLessEqual(math.hypot(*q), 29.25 + 1e-6)
         r_pts = sorted(round(math.hypot(*q), 6) for s in seg for q in (s[1], s[-1]))
         self.assertEqual(set(r_pts), {29.25})
+
+    def test_no_arc_of_the_outline_is_longer_than_180_degrees(self):
+        """Plan 08 S4: KiKit builds an invalid outline polygon (self-intersection, panelization fails) from one arc of 354 degrees;
+        with the circle in two arcs of 177 degrees it is valid."""
+        for _, a, mid, b in MO.outline_segments(profile=R58):
+            d = 2.0 * (a[0] * (mid[1] - b[1]) + mid[0] * (b[1] - a[1]) + b[0] * (a[1] - mid[1]))          # centre of the circle through a, mid, b
+            ux = ((a[0]**2 + a[1]**2) * (mid[1] - b[1]) + (mid[0]**2 + mid[1]**2) * (b[1] - a[1]) + (b[0]**2 + b[1]**2) * (a[1] - mid[1])) / d
+            uy = ((a[0]**2 + a[1]**2) * (b[0] - mid[0]) + (mid[0]**2 + mid[1]**2) * (a[0] - b[0]) + (b[0]**2 + b[1]**2) * (mid[0] - a[0])) / d
+            ta, tm, tb = (math.degrees(math.atan2(q[1] - uy, q[0] - ux)) for q in (a, mid, b))
+            ccw_to_b, ccw_to_mid = (tb - ta) % 360.0, (tm - ta) % 360.0
+            sweep = ccw_to_b if ccw_to_mid < ccw_to_b else 360.0 - ccw_to_b          # the arc a to b through mid
+            self.assertLessEqual(sweep, 180.0 + 1e-6, (a, mid, b))
 
     def test_inside_pcb_is_a_circle_minus_the_notch(self):
         self.assertTrue(MO.inside_pcb(0.0, 0.0, profile=R58))
@@ -580,6 +592,34 @@ class ProfileSwitch(unittest.TestCase):
             r = self._run({"P1_PROFILE": bad}, "import mech_outline")
             self.assertNotEqual(r.returncode, 0, bad)
             self.assertIn("P1_PROFILE", r.stderr, bad)
+
+
+class ClipSegmentToDisc(unittest.TestCase):
+    """Plan 08 S4: the silkscreen outline of U9 crosses the round board edge at its antenna-end corners (DRC silk_edge_clearance);
+    the part of each line inside a disc is kept."""
+
+    C = (40.0, 40.0)
+
+    def test_a_segment_inside_is_unchanged(self):
+        self.assertEqual(MO.clip_segment_to_disc((41.0, 40.0), (45.0, 42.0), self.C, 10.0), ((41.0, 40.0), (45.0, 42.0)))
+
+    def test_a_segment_across_the_edge_ends_on_the_circle(self):
+        q0, q1 = MO.clip_segment_to_disc((30.0, 40.0), (60.0, 40.0), self.C, 10.0)
+        self.assertAlmostEqual(q0[0], 30.0, places=9)           # the start is on the circle already
+        self.assertAlmostEqual(q1[0], 50.0, places=9)           # the end is cut back from 60 to 50
+        self.assertAlmostEqual(q1[1], 40.0, places=9)
+
+    def test_both_ends_outside_keeps_the_chord(self):
+        q0, q1 = MO.clip_segment_to_disc((20.0, 43.0), (60.0, 43.0), self.C, 5.0)
+        self.assertAlmostEqual(q0[0], 40.0 - 4.0, places=9)     # 3-4-5 triangle: half chord 4
+        self.assertAlmostEqual(q1[0], 40.0 + 4.0, places=9)
+
+    def test_a_segment_outside_or_zero_length_outside_is_removed(self):
+        self.assertIsNone(MO.clip_segment_to_disc((60.0, 40.0), (70.0, 41.0), self.C, 10.0))
+        self.assertIsNone(MO.clip_segment_to_disc((40.0, 60.0), (40.0, 60.0), self.C, 10.0))
+
+    def test_a_zero_length_segment_inside_is_kept(self):
+        self.assertEqual(MO.clip_segment_to_disc((41.0, 41.0), (41.0, 41.0), self.C, 10.0), ((41.0, 41.0), (41.0, 41.0)))
 
 
 if __name__ == "__main__":

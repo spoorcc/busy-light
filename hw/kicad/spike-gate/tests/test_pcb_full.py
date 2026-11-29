@@ -685,6 +685,29 @@ def test_j1_footprint_has_no_silk_at_the_board_edge():
 
 
 @unittest.skipIf(pcbnew is None, "needs KiCad pcbnew")
+class MillimetresToNanometres(unittest.TestCase):
+    """Plan 08 S4: pcbnew.FromMM truncates (16.4885 mm gave 16488499 nm), while the Freerouting session import rounds (16488500 nm).
+    A via made by the generator then sat 1 nm off the end of the router's track, KiCad reported track_not_centered_on_via, and the
+    clean-up of pcb_fix.py removed the via with the locked ring stub on it (six open +5V links on the batch c1 boards)."""
+
+    def test_rounds_to_the_nearest_nanometre(self):
+        self.assertEqual(pcb_full.mm(16.4885), 16488500)
+        self.assertEqual(pcb_full.mm(-16.4885), -16488500)
+        self.assertEqual(pcb_full.mm(28.15), 28150000)
+        self.assertEqual(pcb_full.mm(0.0), 0)
+        self.assertEqual(pcb_full.mm(3), 3000000)                      # integers are accepted
+
+    def test_a_value_on_the_router_grid_stays_on_it(self):
+        """The DSN resolution is 0.1 um (`(resolution um 10)`): 100 nm. Every multiple of it must convert to a multiple of 100."""
+        bad = [k for k in range(0, 600000, 7) if pcb_full.mm(k * 1e-4) != k * 100]
+        self.assertEqual(bad[:5], [])
+
+    def test_vec_uses_the_same_rounding(self):
+        v = pcb_full.vec(28.15, 16.4885)
+        self.assertEqual((v.x, v.y), (28150000, 16488500))
+
+
+@unittest.skipIf(pcbnew is None, "needs KiCad pcbnew")
 @pytest.mark.r46
 class AntennaKeepout(unittest.TestCase):
     """PLACE_ANT_KEEPOUT=1: no movable part in the vendor keep-out (15 mm beyond the module end, module width)."""

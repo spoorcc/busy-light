@@ -6,6 +6,8 @@ import sys
 import tempfile
 import math
 import unittest
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -29,7 +31,40 @@ class Rects(unittest.TestCase):
         w1, h1 = F.text_size("C1", 1.0)
         w2, _ = F.text_size("R_ILIM1", 1.0)
         self.assertGreater(w2, w1)
-        self.assertEqual(h1, 1.0)
+        self.assertGreaterEqual(h1, 1.0)               # at least the text height (the box KiCad measures is 1.7 mm for 1.0 mm text)
+
+    def test_text_box_is_not_smaller_than_the_box_that_kicad_measures(self):
+        """Plan 08 S4: the box estimate was 0.8 per character and the text height (R_SU15 at 1.0 mm: 4.8 x 1.0 against 5.92 x 1.70), so
+        two bottom texts (R15 and R_SU15, 4 mm apart) were placed overlapping and the DRC reported silk_overlap after three passes.
+        Measured with pcbnew.PCB_TEXT.GetBoundingBox() on 2026-11-29 (thickness 0.15 mm, KiCad 10.0.8): (text, height, width, height)."""
+        measured = [("R15", 1.0, 3.15, 1.70), ("R_SU15", 1.0, 5.92, 1.70), ("C35", 1.0, 3.15, 1.70), ("TVS4", 1.0, 3.77, 1.70),
+                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light P1 f7ce62b", 0.8, 14.31, 1.46)]
+        for text, h, w_real, h_real in measured:
+            w, hh = F.text_size(text, h)
+            self.assertGreaterEqual(w, w_real, text)
+            self.assertGreaterEqual(hh, h_real, text)
+
+
+class Measured(unittest.TestCase):
+    """The finisher measures every text with KiCad itself when pcbnew is there (the calibrated estimate is the fallback of the pure tests)."""
+
+    def test_measure_with_pcbnew_gives_the_kicad_text_box(self):
+        pcbnew = pytest.importorskip("pcbnew")
+        self.assertIsNotNone(pcbnew)
+        w, h = F.measure_with_pcbnew("R_SU15", 1.0)
+        self.assertAlmostEqual(w, 5.92, delta=0.02)
+        self.assertAlmostEqual(h, 1.70, delta=0.02)
+        w3, _ = F.measure_with_pcbnew("D14", 1.0)
+        self.assertAlmostEqual(w3, 3.15, delta=0.05)                # a three-character ref: about 3.15 mm at 1.0 mm
+
+    def test_text_size_uses_the_measurer_when_one_is_set(self):
+        old = F._measure
+        try:
+            F._measure = lambda s, height: (7.0, 3.0)
+            self.assertEqual(F.text_size("X", 1.0), (7.0, 3.0))
+        finally:
+            F._measure = old
+        self.assertNotEqual(F.text_size("X", 1.0), (7.0, 3.0))
 
 
 class Texts(unittest.TestCase):

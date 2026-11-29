@@ -6,7 +6,7 @@
 # <a dir> is <out dir>/<name in best/chosen_run.txt>/a (it holds final.*, busy_light_spike.placement.json, run_meta.json and, after a second
 # router pass, repass/run_meta.json). The work dir ends up with exactly the files that hw/kicad/spike-gate/board-p1/ holds (store_p1.sh copies
 # them): busy_light_spike.{kicad_pcb,kicad_pro,kicad_dru,kicad_sch,placement.json} (and kicad_prl when the run has one), run_meta.json, repass_meta.json (when a second
-# pass ran), the libraries, and drc1.json to drc3.json with their texts. The silkscreen identification is "busy-light P1 <git commit>" unless
+# pass ran), the libraries (CUSTOM.pretty from the run folder when it has one), and drc1.json to drc3.json with their texts. The silkscreen identification is "busy-light P1 <git commit>" unless
 # BOARD_ID is set. Needs pcbnew (the KiCad container); env PCB_PYTHON (default python3).
 # Exit 0 when the finished board's strict DRC prints no FAIL line, 1 otherwise, 2 on a usage error.
 set -e
@@ -26,7 +26,9 @@ for e in kicad_pcb kicad_pro kicad_dru; do cp "$A/final.$e" "$W/busy_light_spike
 [ -f "$A/final.kicad_prl" ] && cp "$A/final.kicad_prl" "$W/busy_light_spike.kicad_prl"   # git-ignored KiCad side file; optional
 cp "$A/busy_light_spike.placement.json" "$W/"
 cp "$NETDIR/full.kicad_sch" "$W/busy_light_spike.kicad_sch"
-cp -r "$NETDIR/CUSTOM.pretty" "$NETDIR/fp-lib-table" "$NETDIR/sym-lib-table" "$NETDIR/busylight_gate.kicad_sym" "$W/"
+cp -r "$NETDIR/fp-lib-table" "$NETDIR/sym-lib-table" "$NETDIR/busylight_gate.kicad_sym" "$W/"
+# the footprint library of the run (derived U9 footprint of the board, plan 08 S4), else the one of the netlist directory
+if [ -d "$A/CUSTOM.pretty" ]; then cp -r "$A/CUSTOM.pretty" "$W/"; else cp -r "$NETDIR/CUSTOM.pretty" "$W/"; fi
 cp "$A/run_meta.json" "$W/run_meta.json"
 # the record of the second router pass counts only when that pass replaced final.* (run_repass.sh keeps the first-pass board as final_pass1.*)
 [ -f "$A/repass/run_meta.json" ] && [ -f "$A/final_pass1.kicad_pcb" ] && cp "$A/repass/run_meta.json" "$W/repass_meta.json"

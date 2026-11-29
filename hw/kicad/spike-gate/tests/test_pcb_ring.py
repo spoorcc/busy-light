@@ -208,6 +208,83 @@ class RingR58(unittest.TestCase):
         self.assertEqual(leds, {d for d, _ in pcb_ring.cells()})
         self.assertEqual(len(leds), 36)
 
+    @staticmethod
+    def _vialess_islands(board, nets=("+5V", "GND")):
+        """Copper islands (pads, tracks and vias of one net joined end to end, a via joining the layers) that hold a pad of a ring cell
+        (an LED or its capacitor) and no via and no through-hole pad: they cannot reach the plane of their net. Independent of
+        pcb_stitch (its own union-find)."""
+        import collections
+        out = {}
+        tr = board.Tracks()
+        for net in nets:
+            nodes = []                                    # (kind, label, [points nm], layers)
+            for f in board.GetFootprints():
+                for p in f.Pads():
+                    if p.GetNetname() == net:
+                        lay = {board.GetLayerName(i) for i in (pcbnew.F_Cu, pcbnew.B_Cu) if p.IsOnLayer(i)}
+                        nodes.append(("tht" if p.HasHole() else "pad", "%s.%s" % (f.GetReference(), p.GetNumber()), [(p.GetX(), p.GetY())], lay))
+            for i in range(tr.size()):
+                t = tr[i]
+                if t.GetNetname() != net:
+                    continue
+                if t.GetClass() == "PCB_VIA":
+                    nodes.append(("via", "via", [(t.GetX(), t.GetY())], {"F.Cu", "B.Cu", "In1.Cu", "In2.Cu"}))
+                else:
+                    nodes.append(("trk", "trk", [(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)], {t.GetLayerName()}))
+            par = list(range(len(nodes)))
+
+            def find(a):
+                while par[a] != a:
+                    par[a] = par[par[a]]
+                    a = par[a]
+                return a
+            for k in range(len(nodes)):
+                for k2 in range(k + 1, len(nodes)):
+                    if nodes[k][3] & nodes[k2][3] and any(abs(x - x2) < 1500 and abs(y - y2) < 1500
+                                                          for x, y in nodes[k][2] for x2, y2 in nodes[k2][2]):
+                        par[find(k)] = find(k2)
+            comp = collections.defaultdict(list)
+            for k, n in enumerate(nodes):
+                comp[find(k)].append(n)
+            ring = {r for pair in pcb_ring.cells() for r in pair}
+            out[net] = sorted(sorted(n[1] for n in c if n[0] == "pad") for c in comp.values()
+                              if any(n[0] == "pad" and n[1].split(".")[0] in ring for n in c) and not any(n[0] in ("via", "tht") for n in c))
+        return out
+
+    def test_the_stitcher_gives_every_plane_pad_island_a_via(self):
+        """Plan 08 S4 (batch c2: three +5V islands, LED pad 4 with its capacitor pad 1 at D1/C8, D17/C35 and D23/C41, stayed open): the r58
+        ring joins the two pads of a cell on F.Cu without a via, and the DRC names such an island by a track, not a pad, so the stitcher
+        (which read pads only) never gave it a via. After the stitcher every +5V and GND island that holds a ring-cell pad has a via."""
+        import pcb_stitch
+        a = Path(self.tmp.name) / "a"
+        for e in ("kicad_pro", "kicad_dru"):
+            shutil.copy(a / ("busy_light_spike." + e), a / ("ring." + e))
+        drc = a / "ring_drc.json"
+        subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(drc), self.out], check=False, capture_output=True)
+        before = self._vialess_islands(self.board)
+        self.assertGreater(sum(len(v) for v in before.values()), 0, "premise: the ring leaves islands without a via")
+        dst = str(a / "ring_stitched.kicad_pcb")
+        pcb_stitch.main(self.out, str(drc), dst, reuse_max=1.6)       # other parts may fail on this one-iteration placement: not asserted
+        after = self._vialess_islands(pcbnew.LoadBoard(dst))
+        self.assertEqual(after, {"+5V": [], "GND": []})
+
+    def test_every_ring_via_and_its_track_ends_sit_on_the_router_grid(self):
+        """Plan 08 S4: the router reads the vias in 0.1 um units (DSN `resolution um 10`) and its tracks end on that grid. A via 1 nm off
+        it (pcbnew.FromMM truncating 16.4885 to 16488499 nm) made KiCad report track_not_centered_on_via and the clean-up removed it."""
+        tr = self.board.Tracks()
+        items = [tr[i] for i in range(tr.size())]
+        vias = [t for t in items if t.GetClass() == "PCB_VIA"]
+        self.assertGreater(len(vias), 0)
+        off = [(t.GetNetname(), t.GetX(), t.GetY()) for t in vias if t.GetX() % 100 or t.GetY() % 100]
+        self.assertEqual(off[:5], [])
+        for t in items:
+            if t.GetClass() == "PCB_VIA":
+                continue
+            for e in (t.GetStart(), t.GetEnd()):
+                for v in vias:
+                    if abs(e.x - v.GetX()) < 2000 and abs(e.y - v.GetY()) < 2000:      # an end at a via is centred on it exactly
+                        self.assertEqual((e.x, e.y), (v.GetX(), v.GetY()))
+
 
 if __name__ == "__main__":
     unittest.main()

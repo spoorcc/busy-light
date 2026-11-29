@@ -2,8 +2,8 @@
 """Spike: add vias that connect pads of plane nets (GND, +5V) to the copper pours after the router has run.
 
 Freerouting treats a net with a copper pour as a plane net and leaves it to the pour; it writes no vias for it,
-so the pads stay unconnected in KiCad. This script reads the unconnected pads of the plane nets from the DRC report,
-and for each one places a via near the pad (checked against pads, tracks and vias of other nets, the board edge and
+so the pads stay unconnected in KiCad. This script reads the unconnected pads of the plane nets from the DRC report (and the copper islands of
+the plane nets that hold a pad but no via, which the report may name by a track), and for each one places a via near the pad (checked against pads, tracks and vias of other nets, the board edge and
 the antenna strip) with a short track from the pad to the via. No via touches an SMD pad of any net, its own pad
 included (pcb_rules.via_hits_smd_pad; plan 08 section 4.3, HW-008): the module ground pads of U9 also get a via beside
 the pad, not in it. Deterministic. Exploratory.
@@ -222,6 +222,62 @@ def unconnected_pads(drc_path, nets):
     return out
 
 
+def vialess_island_pads(board, nets):
+    """One pad per copper island of the plane nets that holds an SMD pad but no via and no through-hole pad, as
+    {(ref, number): (net, copper layer name)}. Such an island cannot reach the plane of its net. The DRC names an unconnected
+    island by one item only, and that item can be a track: the r58 ring joins LED pad 4 and the capacitor pad 1 of a cell on F.Cu
+    without a via, KiCad then reports the pair (track, pad of the next cell), and `unconnected_pads` reads pads only, so the island
+    never got its via (plan 08 S4, batch c2: three +5V islands stayed open). An island is the pads, tracks and vias of one net
+    joined end to end on a shared layer (ends within 1.5 um); a via joins all layers."""
+    copper = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu)
+    tr = board.Tracks()
+    items = [tr[i] for i in range(tr.size())]
+    out = {}
+    for net in nets:
+        nodes = []          # (kind, pad or None, [end points in nm], set of layer names)
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetNetname() == net:
+                    lay = {board.GetLayerName(i) for i in copper if p.IsOnLayer(i)}
+                    nodes.append(("tht" if p.HasHole() else "pad", p, [(p.GetX(), p.GetY())], lay))
+        for t in items:
+            if t.GetNetname() != net:
+                continue
+            if t.GetClass() == "PCB_VIA":
+                nodes.append(("via", None, [(t.GetX(), t.GetY())], {board.GetLayerName(i) for i in copper}))
+            else:
+                nodes.append(("trk", None, [(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)], {t.GetLayerName()}))
+        parent = list(range(len(nodes)))
+
+        def find(a):
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+        bucket = {}
+        for k, n in enumerate(nodes):
+            for x, y in n[2]:
+                bucket.setdefault((x // 2000, y // 2000), []).append((k, x, y))
+        for k, n in enumerate(nodes):
+            for x, y in n[2]:
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for k2, x2, y2 in bucket.get((x // 2000 + dx, y // 2000 + dy), ()):
+                            if k2 > k and abs(x - x2) < 1500 and abs(y - y2) < 1500 and n[3] & nodes[k2][3]:
+                                parent[find(k)] = find(k2)
+        islands = {}
+        for k, n in enumerate(nodes):
+            islands.setdefault(find(k), []).append(n)
+        for members in islands.values():
+            if any(n[0] in ("via", "tht") for n in members):
+                continue
+            pads = sorted((n[1] for n in members if n[0] == "pad"), key=lambda p: (p.GetParentFootprint().GetReference(), p.GetNumber()))
+            if pads:
+                p = pads[0]
+                out[(p.GetParentFootprint().GetReference(), p.GetNumber())] = (net, "B.Cu" if p.IsOnLayer(pcbnew.B_Cu) and not p.IsOnLayer(pcbnew.F_Cu) else "F.Cu")
+    return out
+
+
 _KEEP = []     # removed items stay referenced: the Python wrapper would free them a second time (segfault at garbage collection)
 
 
@@ -270,6 +326,8 @@ def main(src, drc, dst, nets=R.PLANE_NET_ORDER, tab_r=None, reuse_max=None):
     if reuse_max is not None:
         st.reuse_max = reuse_max
     todo = unconnected_pads(drc, nets)
+    for key, val in vialess_island_pads(board, nets).items():      # islands that the DRC names by a track
+        todo.setdefault(key, val)
     fps = {f.GetReference(): f for f in board.GetFootprints()}
     jobs = []
     for (ref, num), (net, lname) in sorted(todo.items()):

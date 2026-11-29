@@ -131,6 +131,29 @@ def polar(r: float, az_deg: float) -> Point:
     return r * math.cos(a), r * math.sin(a)
 
 
+def clip_segment_to_disc(p0: Point, p1: Point, centre: Point, radius: float) -> tuple[Point, Point] | None:
+    """The part of the segment p0-p1 inside the disc (centre, radius), as a segment, or None when no part is inside.
+    A segment inside is returned unchanged. Used to keep the silkscreen of a part on the board edge inside the outline
+    (plan 08 S4: the U9 outline crossed the round edge, DRC silk_edge_clearance)."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    fx, fy = p0[0] - centre[0], p0[1] - centre[1]
+    a = dx * dx + dy * dy
+    c = fx * fx + fy * fy - radius * radius
+    if a == 0.0:
+        return (p0, p1) if c <= 0.0 else None
+    b = 2.0 * (fx * dx + fy * dy)
+    disc = b * b - 4.0 * a * c
+    if disc < 0.0:
+        return None
+    root = math.sqrt(disc)
+    t0, t1 = max(0.0, (-b - root) / (2.0 * a)), min(1.0, (-b + root) / (2.0 * a))
+    if t0 > t1:
+        return None
+    q0 = p0 if t0 == 0.0 else (p0[0] + t0 * dx, p0[1] + t0 * dy)
+    q1 = p1 if t1 == 1.0 else (p0[0] + t1 * dx, p0[1] + t1 * dy)
+    return q0, q1
+
+
 def polar_in_frame(az: float, r: float, dx: float, dy: float) -> Point:
     """Point at the local offset (dx, dy) from polar(r, az), in the frame of a ring part: x along the clockwise tangent
     (the footprint rotation of `led_rotation_deg`), y radial-ish (turned by az - 90 degrees)."""
@@ -344,13 +367,15 @@ def tab_half_intersection():
 def outline_segments(tab_r=None, profile=None):
     """Edge.Cuts outline as a list of ('arc', start, mid, end) / ('line', start, end) in mechanical mm,
     counter-clockwise from the upper tab junction. Circle R_PCB, tab of width V1_TAB_W to V1_TAB_R, notch.
-    r58: the circle with the notch only (two arcs, no tab, no slot)."""
+    r58: the circle with the notch only (three arcs, none longer than 180 degrees: two halves of the circle and the notch; no tab, no slot)."""
     p = prof(profile)
     if p.n_arc:
         r, nr, naz = p.r_pcb, m("NOTCH_R"), m("NOTCH_AZ")
         d = math.degrees(math.acos(1.0 - nr ** 2 / (2.0 * r ** 2)))
         a1, a2 = naz - d, naz + d
-        return [("arc", polar(r, a2), polar(r, (a2 + a1 + 360.0) / 2.0), polar(r, a1)),
+        half = (a2 + a1 + 360.0) / 2.0                       # the circle outside the notch runs from a2 to a1 + 360: two arcs of 177 degrees,
+        return [("arc", polar(r, a2), polar(r, (a2 + half) / 2.0), polar(r, half)),       # KiKit builds an invalid polygon from one of 354
+                ("arc", polar(r, half), polar(r, (half + a1 + 360.0) / 2.0), polar(r, a1)),     # degrees (plan 08 S4)
                 ("arc", polar(r, a1), polar(r - nr, naz), polar(r, a2))]
     hw, xj = tab_half_intersection()
     b = math.degrees(math.asin(hw / R_PCB))                  # tab junction azimuth
