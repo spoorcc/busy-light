@@ -3,7 +3,7 @@
 
 Usage (KiCad Python with pcbnew and KiKit 1.8.1):
   panel_tabs.py <board.kicad_pcb> <out.kicad_pcb> [--azimuths 45,120,215,325] [--width 3]
-                [--min-cap-mm 3] [--report tabs.json]
+                [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json]
 
 The input board is not changed. The copy gets one `kikit:Tab` footprint per azimuth; `kikit
 panelize` with `tabs.type = annotation` (scripts/panel_p1.json) then makes each tab from that point
@@ -29,9 +29,13 @@ the bottom rail. The annotation origin is 0.5 mm outside the board bounding box 
 footprints whose origin is within 1 mm of it).
 
 Checks (exit 1 when one fails; the board copy is written in any case):
-- every tab is at least EDGE_CLEARANCE_MM along the edge from each feature of EDGE_FEATURES;
+- every tab is at least EDGE_CLEARANCE_MM along the edge from each feature of the set for the
+  board (`edge_features`: EDGE_FEATURES for the R 23 board, EDGE_FEATURES_R58 for the R 29.25
+  board; the profile is inferred from the Edge.Cuts radius and any other radius is refused);
 - no capacitor pad (C<number>, both sides) is within --min-cap-mm of the tab cut on the board edge
-  (flex cracking of MLCCs at depaneling; plan 08 section 4.5).
+  (flex cracking of MLCCs at depaneling; plan 08 section 4.5);
+- no pad of any other part is within --min-pad-mm of the tab cut (plan 08 section S: the mouse
+  bites of the four tabs are about 2.3 mm from the nearest LED pads).
 """
 
 from __future__ import annotations
@@ -55,6 +59,8 @@ from typing import Any
 #   hook/post 60, 180, 300: mech/freecad/housing.py (snap hooks at 120 k + 60 deg, HOOK_W 4 mm)
 #     and housing_params POST_DEG (posts, POST_PAD_W 4 mm).
 #   button 240: mech_outline BTN_AZ, housing_params BTN_DEG and BTN_D 7 mm.
+# This is the set of the R 23 board (r46, the stored board-p1); the R 29.25 board has
+# EDGE_FEATURES_R58 below.
 EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
     ("J1 tab", 0.0, 6.1),
     ("notch", 90.0, 1.5),
@@ -66,13 +72,35 @@ EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
     ("hook/post 300 (housing.py)", 300.0, 2.0),
     ("button 240", 240.0, 3.5),
 )
+# r58 (round 58.5 mm board, plan 08 section S): the J1 tab is gone, the receptacle sits on azimuth
+# 0 with the courtyard half width 5.275 mm (mech_outline J1_COURT, rounded up to 5.3) and the
+# button is at the centre of the board, not on the edge.
+EDGE_FEATURES_R58: tuple[tuple[str, float, float], ...] = tuple(
+    ("J1 receptacle", 0.0, 5.3) if name == "J1 tab" else (name, az, hw)
+    for name, az, hw in EDGE_FEATURES
+    if name != "button 240"
+)
+# The Edge.Cuts radius that selects each feature set (mech_outline PROFILES r_pcb).
+RADIUS_R46 = 23.0
+RADIUS_R58 = 29.25
+RADIUS_TOL_MM = 0.5
 # Assumption of this script: 2 mm keeps the nub that the mouse bites leave off a feature.
 EDGE_CLEARANCE_MM = 2.0
+# Assumption of this script: a pad this close to the cut loses copper or solder to the break.
+MIN_PAD_MM = 1.0
 DEFAULT_AZIMUTHS = (45.0, 120.0, 215.0, 325.0)
 ORIGIN_OUTSIDE_MM = 0.5
 MIN_SIN = math.sin(math.radians(20.0))  # a vertical tab needs an edge that is not close to vertical
 CUT_STEP_MM = 0.05
 KIID_SEED = 42
+
+
+@dataclass(frozen=True)
+class PadRule:
+    """The pad check: `boxes` (ref -> pad boxes x0, y0, x1, y1, KiCad mm), `min_mm` from the cut."""
+
+    boxes: dict[str, list[tuple[float, float, float, float]]]
+    min_mm: float
 
 
 @dataclass(frozen=True)
@@ -120,6 +148,25 @@ def board_circle(
     if any(math.hypot(c[0] - cx, c[1] - cy) > tol for c in big):
         raise ValueError("the largest Edge.Cuts arcs do not share one centre")
     return cx, cy, r_max
+
+
+def edge_features(radius: float) -> tuple[tuple[str, float, float], ...]:
+    """Edge features for the board whose Edge.Cuts circle has `radius` (R 23: r46, R 29.25: r58)."""
+    if abs(radius - RADIUS_R46) <= RADIUS_TOL_MM:
+        return EDGE_FEATURES
+    if abs(radius - RADIUS_R58) <= RADIUS_TOL_MM:
+        return EDGE_FEATURES_R58
+    raise ValueError(
+        f"board radius {radius:.3f} mm is neither {RADIUS_R46} nor {RADIUS_R58} mm: "
+        "no edge feature set"
+    )
+
+
+def other_pads(
+    pads: dict[str, list[tuple[float, float, float, float]]],
+) -> dict[str, list[tuple[float, float, float, float]]]:
+    """The pads the pad rule judges: every part but the capacitors (the 3 mm rule is stricter)."""
+    return {ref: boxes for ref, boxes in pads.items() if not re.fullmatch(r"C\d+", ref)}
 
 
 def edge_gap(az: float, width: float, radius: float, feature: tuple[str, float, float]) -> float:
@@ -174,13 +221,18 @@ def check_tabs(
     tabs: Sequence[Tab],
     radius: float,
     cap_pads: dict[str, list[tuple[float, float, float, float]]],
-    min_cap_mm: float,
+    min_cap_mm: float = 3.0,
+    pad_rule: PadRule | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Report entries per tab and the list of failures."""
+    """Report entries per tab and the list of failures.
+
+    `pad_rule` (None: off) adds the check of the pads of all other parts.
+    """
     report: list[dict[str, Any]] = []
     fails: list[str] = []
+    features = edge_features(radius)
     for t in tabs:
-        gaps = sorted((edge_gap(t.azimuth, t.width, radius, f), f[0]) for f in EDGE_FEATURES)
+        gaps = sorted((edge_gap(t.azimuth, t.width, radius, f), f[0]) for f in features)
         caps = nearest_pads(t.cut, cap_pads)
         fails += [
             f"tab {t.azimuth:g} deg: {g:.2f} mm from {name} (< {EDGE_CLEARANCE_MM} mm)"
@@ -192,11 +244,20 @@ def check_tabs(
             for ref, d in caps
             if d < min_cap_mm
         ]
+        if pad_rule is not None:
+            near = nearest_pads(t.cut, pad_rule.boxes)
+            fails += [
+                f"tab {t.azimuth:g} deg: pad of {ref} at {d:.2f} mm (< {pad_rule.min_mm} mm)"
+                for ref, d in near
+                if d < pad_rule.min_mm
+            ]
         entry = asdict(t)
         entry.pop("cut")
         entry["cut_ends"] = [t.cut[0], t.cut[-1]]
         entry["nearest_edge_feature"] = {"name": gaps[0][1], "gap_mm": round(gaps[0][0], 2)}
         entry["nearest_capacitors"] = [{"ref": r, "mm": round(d, 2)} for r, d in caps[:3]]
+        if pad_rule is not None:
+            entry["nearest_pads"] = [{"ref": r, "mm": round(d, 2)} for r, d in near[:3]]
         report.append(entry)
     return report, fails
 
@@ -245,6 +306,7 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("--azimuths", default=",".join(f"{a:g}" for a in DEFAULT_AZIMUTHS))
     p.add_argument("--width", type=float, default=3.0)
     p.add_argument("--min-cap-mm", type=float, default=3.0)
+    p.add_argument("--min-pad-mm", type=float, default=MIN_PAD_MM)
     p.add_argument("--report", default=None)
     args = p.parse_args(argv)
     pcbnew = _pcbnew()
@@ -267,7 +329,15 @@ def main(argv: Sequence[str]) -> int:
                 (_mm(b.GetLeft()), _mm(b.GetTop()), _mm(b.GetRight()), _mm(b.GetBottom()))
                 for b in (pad.GetBoundingBox() for pad in fp.Pads())
             ]
-    report, fails = check_tabs(tabs, centre[2], cap_pads, args.min_cap_mm)
+    all_pads = {
+        fp.GetReference(): [
+            (_mm(b.GetLeft()), _mm(b.GetTop()), _mm(b.GetRight()), _mm(b.GetBottom()))
+            for b in (pad.GetBoundingBox() for pad in fp.Pads())
+        ]
+        for fp in board.GetFootprints()
+    }
+    rule = PadRule(other_pads(all_pads), args.min_pad_mm)
+    report, fails = check_tabs(tabs, centre[2], cap_pads, args.min_cap_mm, rule)
     # Fixed ids: KiCad saves footprints in id order and KiKit numbers the mouse bites in that order,
     # so random ids would make the panel and its Gerbers differ from build to build.
     pcbnew.KIID.SeedGenerator(KIID_SEED)
@@ -279,6 +349,7 @@ def main(argv: Sequence[str]) -> int:
         "radius_mm": round(centre[2], 4),
         "edge_clearance_mm": EDGE_CLEARANCE_MM,
         "min_cap_mm": args.min_cap_mm,
+        "min_pad_mm": args.min_pad_mm,
         "tabs": report,
         "failures": fails,
         "verdict": "FAIL" if fails else "PASS",

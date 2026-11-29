@@ -123,6 +123,10 @@ python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["verdict"])
 cp "$PRESET" "$out/panel_p1.json"
 if run "kikit panelize" "$work/panelize.log" kikit panelize -p "$PRESET" "$work/tabbed/$stem.kicad_pcb" "$work/panel/panel.kicad_pcb"; then
   cp "$work/panel/panel.kicad_pcb" "$out/panel.kicad_pcb"
+  # Size of the panel (plan 08 section S: about 58.5 x 72.5 mm for the round 58.5 mm board; read here, not asserted).
+  echo "== panel Edge.Cuts bounding box"
+  python3 scripts/pcb_edge_bbox.py "$work/panel/panel.kicad_pcb" | tee "$out/panel_bbox.txt" ||
+    blocked+=("panel bounding box")
   # 3. Order files from the panel, so Gerbers, drill, BOM and CPL share one origin.
   ignore="$(python3 scripts/fab_package.py ignore-refs "$board_rel")"
   if run "kikit fab jlcpcb" "$work/fab.log" kikit fab jlcpcb --no-drc --assembly --schematic "$sch_rel" --field LCSC \
