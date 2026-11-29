@@ -93,11 +93,14 @@ SOURCING.update(
             "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container)" + "; SC-70-5 (DCK), ADR-0023",
         },
         "WS2812B": {
-            "MPN": "WS2812B-2020",
+            "MPN": "WS2812B-2020-V6",
             "Manufacturer": "Worldsemi",
-            "LCSC": "C965555",
-            "Evidence": _DK
-            + "; LCSC lists 2.2x2 mm, the footprint is 2.0x2.0 mm: check the drawing",
+            "LCSC": "C52917434",
+            "Evidence": "LCSC and JLCPCB part pages 2026-11-29 (597,535 and 615,410 in stock, extended, life cycle normal); replaces "
+            "WS2812B-2020 C965555 (stop_product, 0 stock, JLCPCB 'no longer manufactured'); owner answer 2026-11-29 (plan 10); "
+            "datasheet WS2812B-2020-V6 (10 pages, read 2026-11-29): pin 1 DO, 2 GND, 3 DI, 4 VDD, pads 0.7 x 0.7 mm at 1.1 and "
+            "1.83 mm = the stored footprint, body 2.2 x 2.0 mm; VDD 3.3 to 5.3 V abs max, 12 mA per channel, VIH 0.55 VDD, "
+            "T0H 220 to 380 ns, T1L at least 580 ns, reset over 280 us (firmware timing note in plan 10)",
         },
         "BZX84C5V1": {
             "MPN": "BZX84-C5V1,215",
@@ -112,10 +115,13 @@ SOURCING.update(
             "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container)" + "; SOD-323 5.1 V 200 mW zener (4.8 to 5.4 V at 5 mA in one JLCPCB listing of the same type); several makers; JLCPCB lists other makers as Extended; ADR-0023",
         },
         "Button": {
-            "MPN": "TL3342F160QG",
-            "Manufacturer": "E-Switch",
-            "LCSC": "C2886898",
-            "Evidence": _DK + "; footprint is the TL3342 family, force variant is an assumption",
+            "MPN": "TS5215A 160gf",
+            "Manufacturer": "SHOU HAN",
+            "LCSC": "C412369",
+            "Evidence": "LCSC and JLCPCB part pages 2026-11-29 (21,780 and 25,569 in stock, extended); replaces TL3342F160QG C2886898 "
+            "(0 stock); owner answer 2026-11-29 (plan 10); SHOU HAN drawing TS5215A 160gf (read 2026-11-29): 160 +-50 gf, travel "
+            "0.20 +-0.10 mm, 6.4 mm terminal span, pad drawing 4.8 / 7.4 mm by 2.8 / 4.6 mm inside the stored TL3342 pads "
+            "(centres +-3.15 x +-1.9 mm, 1.7 x 1.0 mm); placeholder until plan 09 chooses the button",
         },
     }
 )
@@ -139,7 +145,13 @@ SOURCING.update(
         "330": _uni("0603WAF3300T5E", "C23138"),
         "470": _uni("0603WAF4700T5E", "C23179"),
         "150k": _uni("0603WAF1503T5E", "C22807", "; LCSC product page not seen, number from the JLCPCB page"),
-        "887k": _uni("0603WAF8873T5E", "C23259", "; listing showed 0 stock, check at order time"),
+        "887k": {
+            "MPN": "AC0603FR-07887KL",
+            "Manufacturer": "Yageo",
+            "LCSC": "C228084",
+            "Evidence": "LCSC and JLCPCB part pages 2026-11-29 (2,300 and 2,407 in stock, extended); replaces 0603WAF8873T5E C23259 "
+            "(0 stock); owner answer 2026-11-29 (plan 10); 0603 887 kohm 1 % 100 mW thick film; TUSB321 VBUS_DET resistor (R21)",
+        },
         # HW-010 approved table (2026-11-07): Yageo RT 0.1 % 25 ppm. The FH TD03G parts of 2026-11-08 showed 0 stock at LCSC and
         # JLCPCB on 2026-11-22 (analysis-ilim-drift.md); drift limits in hw/evidence/parts/ilim-resistors.yaml.
         "47.0k 0.1%": {

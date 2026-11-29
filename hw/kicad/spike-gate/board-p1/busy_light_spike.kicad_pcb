@@ -330,7 +330,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -354,7 +354,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -640,7 +640,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -664,7 +664,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1254,7 +1254,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1278,7 +1278,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1934,7 +1934,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1958,7 +1958,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3256,7 +3256,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3280,7 +3280,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4306,7 +4306,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4330,7 +4330,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4802,7 +4802,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4826,7 +4826,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5296,7 +5296,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5320,7 +5320,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6820,7 +6820,7 @@
 				)
 			)
 		)
-		(property "MPN" "TL3342F160QG"
+		(property "MPN" "TS5215A 160gf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6832,7 +6832,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "E-Switch"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6844,7 +6844,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2886898"
+		(property "LCSC" "C412369"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7785,7 +7785,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7809,7 +7809,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8649,7 +8649,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8673,7 +8673,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8959,7 +8959,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8983,7 +8983,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -9639,7 +9639,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -9663,7 +9663,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10689,7 +10689,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10713,7 +10713,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10999,7 +10999,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11023,7 +11023,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11493,7 +11493,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11517,7 +11517,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12965,7 +12965,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12989,7 +12989,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15416,7 +15416,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15440,7 +15440,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16282,7 +16282,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16306,7 +16306,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16592,7 +16592,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16616,7 +16616,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17086,7 +17086,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17110,7 +17110,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17396,7 +17396,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17420,7 +17420,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17706,7 +17706,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17730,7 +17730,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18016,7 +18016,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18040,7 +18040,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18326,7 +18326,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -18350,7 +18350,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -21694,7 +21694,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -21718,7 +21718,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22374,7 +22374,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22398,7 +22398,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22684,7 +22684,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22708,7 +22708,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24955,7 +24955,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24979,7 +24979,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -25821,7 +25821,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -25845,7 +25845,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27304,7 +27304,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27328,7 +27328,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28244,7 +28244,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF8873T5E"
+		(property "MPN" "AC0603FR-07887KL"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28256,7 +28256,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "Yageo"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28268,7 +28268,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23259"
+		(property "LCSC" "C228084"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28420,7 +28420,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28444,7 +28444,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28730,7 +28730,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28754,7 +28754,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -29224,7 +29224,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -29248,7 +29248,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -32418,7 +32418,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -32442,7 +32442,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33096,7 +33096,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33120,7 +33120,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33406,7 +33406,7 @@
 				)
 			)
 		)
-		(property "MPN" "WS2812B-2020"
+		(property "MPN" "WS2812B-2020-V6"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33430,7 +33430,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C965555"
+		(property "LCSC" "C52917434"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

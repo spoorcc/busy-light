@@ -32,6 +32,10 @@ most parts and are not a fit check. The schematic note in part 1 still calls the
   (FID1 to FID3 top, FID4 to FID6 bottom); the bottom text reads **`P1 0f999ea`**: the finisher drops "busy-light " when the full
   text finds no free place. Routing did not change in the finishing.
 - Sourcing: `src/pcb_sourcing.py` against the schematic: `"changed": []`.
+  Update 2026-11-29 (plan 10, owner answers): the LED, R21 and SW1 sourcing values changed because the first parts could not be bought
+  (`docs/verification/reports/sourcing-check-2026-11-29.md`). The schematic was regenerated with `layout_full.py` (78 property lines differ) and
+  `pcb_sourcing.py` copied 78 field values to the footprints; no copper, placement or silkscreen changed. The images above were rendered before
+  this change and still show the same copper. Review RV-021 lists the findings that need a board revision.
 
 ## Checks run on these files (2026-11-29, KiCad 10.0.8 image of `run_in_kicad.sh`)
 - Strict DRC `stitched-4l` (`SPIKE_ALLOW_KNOWN_OPEN=0`): only the tolerated classes `courtyards_overlap` 4 (U9 with D15 to D18,

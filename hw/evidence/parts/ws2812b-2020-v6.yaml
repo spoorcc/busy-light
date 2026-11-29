@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the WS2812B-2020-V6 addressable LED (D1 to D36), the part that replaces the discontinued WS2812B-2020
+# (LCSC C965555, stop_product, 0 stock on 2026-11-29). See hw/evidence/README.md. All claims are unverified.
+schema_version: 1
+part:
+  key: WS2812B-2020-V6
+  mpn: WS2812B-2020-V6
+  manufacturer: Worldsemi
+  description: Smart external control integrated LED light source, 2020 package, single-wire data
+  selection: chosen
+  package:
+    code: PLCC4-2020
+    name: SMD2020-4P, 2.2 x 2.0 mm body, 0.84 mm high
+    pin_count: 4
+  used_in: [D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D22, D23, D24,
+    D25, D26, D27, D28, D29, D30, D31, D32, D33, D34, D35, D36]
+documents:
+- id: v6-ds
+  title: WS2812B-2020-V6 Smart External Control Integrated LED Light Source
+  doc_number: (no document number printed)
+  revision_date: (no date printed)
+  origin: distributor
+  url: https://datasheet.lcsc.com/datasheet/pdf/a29e59ba4bc7e47e236b4d50b6c26345.pdf?productCode=C52917434
+  file: ws2812b-2020-v6.pdf
+  sha256: f40ae448755a808d090d780ac7a71b265d1541f22347a15bdb7d2c68da88da49
+  pages: 10
+  retrieved_on: '2026-11-29'
+  notes: >-
+    Copy of the Worldsemi datasheet (page footer www.world-semi.com) from the LCSC page of C52917434. The pin arrangement,
+    the pad drawing and the dimensions are drawings (read as an image on 2026-11-29, pin 1 DO, 2 GND, 3 DI, 4 VDD, pads
+    0.7 x 0.7 mm, 0.40 mm gap, 1.13 mm between the inner pad edges). They are not in the claims because a claim needs a quote.
+defaults:
+  source_document: v6-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: '2026-11-29'
+  status: unverified
+  package: PLCC4-2020
+pins:
+- id: WS2812B-2020-V6.pin.1
+  pin: '1'
+  name: DO
+  pin_type: output
+  source: {page: 2, locator: Pin Function, quote: '1 DO Data Output Control data signal output'}
+- id: WS2812B-2020-V6.pin.2
+  pin: '2'
+  name: GND
+  pin_type: ground
+  source: {page: 2, locator: Pin Function, quote: '2 GND Ground Signal ground and power ground'}
+- id: WS2812B-2020-V6.pin.3
+  pin: '3'
+  name: DI
+  pin_type: input
+  source: {page: 2, locator: Pin Function, quote: '3 DI Data Input Control Data Signal Input'}
+- id: WS2812B-2020-V6.pin.4
+  pin: '4'
+  name: VDD
+  pin_type: power
+  source: {page: 2, locator: Pin Function, quote: '4 VDD Power Supply Power Supply Pin'}
+claims:
+- id: WS2812B-2020-V6.abs_max_vdd
+  parameter: Supply voltage VDD
+  category: abs_max
+  min: 3.3
+  max: 5.3
+  unit: V
+  notes: The table gives +3.3 to +5.3 V as the maximum rated value. A USB-C source may give up to 5.5 V, and the +5V net has no clamp (review RV-021).
+  source: {page: 3, locator: Maximum Rated Values, quote: 'VDD +3.3 to +5.3 V'}
+- id: WS2812B-2020-V6.abs_max_vi
+  parameter: Logic input voltage VI
+  category: abs_max
+  min: -0.3
+  unit: V
+  notes: Maximum is VDD + 0.7 V (relative).
+  source: {page: 3, locator: Maximum Rated Values, quote: 'VI -0.3 V to VDD +0.7 V'}
+- id: WS2812B-2020-V6.abs_max_topt
+  parameter: Operating temperature
+  category: abs_max
+  min: -40
+  max: 85
+  unit: degC
+  source: {page: 3, locator: Maximum Rated Values, quote: 'Topt -40 to +85 °C'}
+- id: WS2812B-2020-V6.vih
+  parameter: High-level input voltage on DIN, factor of VDD
+  category: electrical
+  min: 0.55
+  unit: dimensionless
+  notes: Times VDD.
+  source: {page: 3, locator: Electrical Parameters, quote: 'VIH 0.55 VDD'}
+- id: WS2812B-2020-V6.vil
+  parameter: Low-level input voltage on DIN
+  category: electrical
+  max: 0.7
+  unit: V
+  notes: An absolute value, not a factor of VDD.
+  source: {page: 3, locator: Electrical Parameters, quote: 'VIL -0.3V 0.7V V DIN, SET'}
+- id: WS2812B-2020-V6.i_channel
+  parameter: Operating current per channel
+  category: electrical
+  typ: 12
+  unit: mA
+  source: {page: 1, locator: Key Features, quote: 'Operating current per channel is 12 mA.'}
+- id: WS2812B-2020-V6.t0h
+  parameter: Data code 0, high time
+  category: timing
+  min: 220
+  max: 380
+  unit: ns
+  notes: The 0.4 us of the WS2812B (5050) is outside this window.
+  source: {page: 5, locator: Data Transfer Time, quote: 'T0H Code 0, High-level duration 220 ns–380 ns'}
+- id: WS2812B-2020-V6.t1h
+  parameter: Data code 1, high time
+  category: timing
+  min: 580
+  unit: ns
+  notes: Maximum 1 us.
+  source: {page: 5, locator: Data Transfer Time, quote: 'T1H Bit 1, High-level duration 580 ns–1 µs'}
+- id: WS2812B-2020-V6.t0l
+  parameter: Data code 0, low time
+  category: timing
+  min: 580
+  unit: ns
+  notes: Maximum 1 us.
+  source: {page: 5, locator: Data Transfer Time, quote: 'T0L Code 0, Low-level duration 580 ns–1 µs'}
+- id: WS2812B-2020-V6.t1l
+  parameter: Data code 1, low time
+  category: timing
+  min: 580
+  unit: ns
+  notes: Maximum 1 us. The 0.45 us of the WS2812B (5050) is outside this window.
+  source: {page: 5, locator: Data Transfer Time, quote: 'T1L Code 1, Low-level duration 580 ns to 1 µs'}
+- id: WS2812B-2020-V6.t_cycle
+  parameter: Data cycle
+  category: timing
+  min: 1.25
+  unit: us
+  source: {page: 5, locator: Data Transfer Time, quote: 'Data cycle: T0H + T0L, T1H + T1L ≥ 1.25 µs'}
+- id: WS2812B-2020-V6.t_res
+  parameter: Reset (latch) low time per frame
+  category: timing
+  min: 280
+  unit: us
+  source: {page: 5, locator: Data Transfer Time, quote: 'RES Per frame, low-level duration 280 µs or more'}

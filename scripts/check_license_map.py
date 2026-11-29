@@ -50,6 +50,7 @@ ALLOW: set[str] = {
     "hw/evidence/parts/tusb321.yaml",
     "hw/evidence/parts/usb-c-receptacle.yaml",
     "hw/evidence/parts/usblc6-2p6.yaml",
+    "hw/evidence/parts/ws2812b-2020-v6.yaml",
     "hw/evidence/parts/ws2812b.yaml",
     "hw/evidence/schema/part-evidence.schema.json",
 }

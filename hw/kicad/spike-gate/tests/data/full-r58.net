@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-0/-home-user-busy-light/f7655ba1-1ee1-5f78-a7b0-842a23e55d13/scratchpad/fullR58/full.kicad_sch")
-		(date "2026-11-28T20:09:48")
+		(source "/tmp/tmp62ykfikq/full.kicad_sch")
+		(date "2026-11-29T17:18:43")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -3606,11 +3606,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -3627,7 +3627,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -3635,7 +3635,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -3684,11 +3684,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -3705,7 +3705,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -3713,7 +3713,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -3762,11 +3762,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -3783,7 +3783,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -3791,7 +3791,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -3840,11 +3840,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -3861,7 +3861,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -3869,7 +3869,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -3918,11 +3918,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -3939,7 +3939,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -3947,7 +3947,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -3996,11 +3996,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4017,7 +4017,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4025,7 +4025,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4074,11 +4074,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4095,7 +4095,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4103,7 +4103,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4152,11 +4152,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4173,7 +4173,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4181,7 +4181,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4230,11 +4230,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4251,7 +4251,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4259,7 +4259,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4308,11 +4308,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4329,7 +4329,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4337,7 +4337,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4386,11 +4386,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4407,7 +4407,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4415,7 +4415,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4464,11 +4464,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4485,7 +4485,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4493,7 +4493,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4542,11 +4542,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4563,7 +4563,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4571,7 +4571,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4620,11 +4620,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4641,7 +4641,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4649,7 +4649,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4698,11 +4698,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4719,7 +4719,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4727,7 +4727,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4776,11 +4776,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4797,7 +4797,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4805,7 +4805,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4854,11 +4854,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4875,7 +4875,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4883,7 +4883,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -4932,11 +4932,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -4953,7 +4953,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -4961,7 +4961,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5010,11 +5010,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5031,7 +5031,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5039,7 +5039,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5088,11 +5088,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5109,7 +5109,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5117,7 +5117,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5166,11 +5166,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5187,7 +5187,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5195,7 +5195,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5244,11 +5244,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5265,7 +5265,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5273,7 +5273,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5322,11 +5322,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5343,7 +5343,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5351,7 +5351,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5400,11 +5400,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5421,7 +5421,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5429,7 +5429,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5478,11 +5478,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5499,7 +5499,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5507,7 +5507,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5556,11 +5556,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5577,7 +5577,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5585,7 +5585,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5634,11 +5634,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5655,7 +5655,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5663,7 +5663,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5712,11 +5712,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5733,7 +5733,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5741,7 +5741,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5790,11 +5790,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5811,7 +5811,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5819,7 +5819,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5868,11 +5868,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5889,7 +5889,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5897,7 +5897,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -5946,11 +5946,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -5967,7 +5967,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -5975,7 +5975,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -6024,11 +6024,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -6045,7 +6045,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -6053,7 +6053,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -6102,11 +6102,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -6123,7 +6123,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -6131,7 +6131,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -6180,11 +6180,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -6201,7 +6201,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -6209,7 +6209,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -6258,11 +6258,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -6279,7 +6279,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -6287,7 +6287,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -6336,11 +6336,11 @@
 			(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 			(fields
 				(field
-					(name "MPN") "WS2812B-2020")
+					(name "MPN") "WS2812B-2020-V6")
 				(field
 					(name "Manufacturer") "Worldsemi")
 				(field
-					(name "LCSC") "C965555")
+					(name "LCSC") "C52917434")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
@@ -6357,7 +6357,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "WS2812B-2020")
+				(value "WS2812B-2020-V6")
 			)
 			(property
 				(name "Manufacturer")
@@ -6365,7 +6365,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C965555")
+				(value "C52917434")
 			)
 			(property
 				(name "Sheetname")
@@ -7971,11 +7971,11 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "0603WAF8873T5E")
+					(name "MPN") "AC0603FR-07887KL")
 				(field
-					(name "Manufacturer") "UNI-ROYAL")
+					(name "Manufacturer") "Yageo")
 				(field
-					(name "LCSC") "C23259")
+					(name "LCSC") "C228084")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7992,15 +7992,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF8873T5E")
+				(value "AC0603FR-07887KL")
 			)
 			(property
 				(name "Manufacturer")
-				(value "UNI-ROYAL")
+				(value "Yageo")
 			)
 			(property
 				(name "LCSC")
-				(value "C23259")
+				(value "C228084")
 			)
 			(property
 				(name "Sheetname")
@@ -8907,11 +8907,11 @@
 			(footprint "Button_Switch_SMD:SW_SPST_TL3342")
 			(fields
 				(field
-					(name "MPN") "TL3342F160QG")
+					(name "MPN") "TS5215A 160gf")
 				(field
-					(name "Manufacturer") "E-Switch")
+					(name "Manufacturer") "SHOU HAN")
 				(field
-					(name "LCSC") "C2886898")
+					(name "LCSC") "C412369")
 				(field
 					(name "Footprint") "Button_Switch_SMD:SW_SPST_TL3342")
 				(field
@@ -8928,15 +8928,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "TL3342F160QG")
+				(value "TS5215A 160gf")
 			)
 			(property
 				(name "Manufacturer")
-				(value "E-Switch")
+				(value "SHOU HAN")
 			)
 			(property
 				(name "LCSC")
-				(value "C2886898")
+				(value "C412369")
 			)
 			(property
 				(name "Sheetname")

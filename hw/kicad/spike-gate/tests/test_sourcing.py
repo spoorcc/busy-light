@@ -30,6 +30,41 @@ class SourcingTableTest(unittest.TestCase):
         self.assertEqual(sourcing.sourcing_fields("no such part"), empty)
 
 
+class OrderBlockerReplacementsTest(unittest.TestCase):
+    """Live check of 2026-11-29 (scripts/sourcing_check.py, plan 10): three BOM lines could not be bought (the LED was
+    stop_product with 0 stock; R21 and SW1 had 0 stock). The owner chose the replacements in the session of 2026-11-29.
+    The old numbers must not come back; U5 keeps C19653 (owner: re-check the stock on the order day)."""
+
+    DEAD = {"C965555", "C23259", "C2886898"}
+
+    def test_the_led_is_the_v6_part(self):
+        f = sourcing.sourcing_fields("WS2812B", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
+        self.assertEqual(f, {"MPN": "WS2812B-2020-V6", "Manufacturer": "Worldsemi", "LCSC": "C52917434"})
+
+    def test_r21_is_the_yageo_887k(self):
+        f = sourcing.sourcing_fields("887k", "Resistor_SMD:R_0603_1608Metric")
+        self.assertEqual(f, {"MPN": "AC0603FR-07887KL", "Manufacturer": "Yageo", "LCSC": "C228084"})
+
+    def test_sw1_is_the_shou_han_switch(self):
+        f = sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")
+        self.assertEqual(f, {"MPN": "TS5215A 160gf", "Manufacturer": "SHOU HAN", "LCSC": "C412369"})
+
+    def test_u5_is_unchanged(self):
+        f = sourcing.sourcing_fields("TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6")
+        self.assertEqual(f["LCSC"], "C19653")
+        self.assertEqual(f["MPN"], "TPS3808G01DBVR")
+
+    def test_no_entry_uses_a_number_that_could_not_be_bought(self):
+        used = {e.get("LCSC") for e in sourcing.SOURCING.values()}
+        used |= {e.get("LCSC") for e in sourcing.SOURCING_BY_FP.values()}
+        self.assertFalse(used & self.DEAD, used & self.DEAD)
+
+    def test_the_new_entries_name_their_evidence(self):
+        for value in ("WS2812B", "887k", "Button"):
+            ev = sourcing.SOURCING[value]["Evidence"]
+            self.assertIn("2026-11-29", ev, value)
+
+
 class SchematicFieldsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -74,7 +109,7 @@ class SchematicFieldsTest(unittest.TestCase):
     def test_passive_carries_fields(self):
         self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
         self.assertEqual(self.fields("R2")["MPN"].value, "0402WGF1002TCE")      # 10k in 0402
-        self.assertEqual(self.fields("R21")["MPN"].value, "0603WAF8873T5E")     # stays 0603
+        self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29 (0 stock of the old part)
         self.assertEqual(self.fields("C24")["MPN"].value, "CL05B104KO5NNNC")    # 100n in 0402 (ADR-0023)
         self.assertEqual(self.fields("R_ILIM1")["MPN"].value, "RT0603BRD0747KL")   # HW-010 table; FH out of stock 2026-11-22
         self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4")
