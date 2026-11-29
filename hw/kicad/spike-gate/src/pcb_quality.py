@@ -83,15 +83,14 @@ def led_cap_sets(profile: str | None = None) -> tuple[set[str], set[str]]:
 
 
 def led_cap_layer(profile: str | None = None) -> str:
-    """Copper layer of the LED capacitors: the bottom on the two-sided r46 board, the top on the one-sided r58 board."""
-    return "F.Cu" if mech_outline.prof(profile).n_arc else "B.Cu"
+    """Copper layer of the LED capacitors: the top (one-sided assembly)."""
+    mech_outline.prof(profile)
+    return "F.Cu"
 
 
 def arc_groups(profile: str | None = None) -> list[list[str]]:
-    """LED references of each arc of the ring in chain direction (r58: D1 to D16 and D17 to D32); [] for the uniform ring."""
+    """LED references of each arc of the ring in chain direction (D1 to D16 and D17 to D32)."""
     p = mech_outline.prof(profile)
-    if not p.n_arc:
-        return []
     arc = [c.led for c in led_cells.cell_refs(profile) if c.kind == "arc"]
     return [arc[i:i + p.n_arc] for i in range(0, len(arc), p.n_arc)]
 

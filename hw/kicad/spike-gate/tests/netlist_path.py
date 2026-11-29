@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
-NETLISTS = {"r46": DATA / "full.net", "r58": DATA / "full-r58.net"}
+NETLISTS = {"r58": DATA / "full-r58.net"}
 
 
 def netlist_path(profile=None):

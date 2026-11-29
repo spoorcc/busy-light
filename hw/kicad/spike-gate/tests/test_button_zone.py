@@ -78,12 +78,6 @@ class Baseline(unittest.TestCase):
         self.assertAlmostEqual(bz.antenna_distance((cx, 0.0, 90.0), True, leds=LEDS), 5.0628, delta=0.005)
         self.assertGreater(bz.antenna_distance((cx, 0.0, 90.0), False, leds=LEDS), 5.0628)
 
-    @pytest.mark.r46
-    def test_mech_outline_baseline_is_6p07_mm(self):
-        x0, y0, x1, y1 = MO.module_rect()
-        body = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-        self.assertAlmostEqual(bz.nearest_led_distance(bz.antenna_strip(body), LEDS), 6.07, delta=0.1)
-
     def test_distance_helpers(self):
         a = bz.rect(0, 0, 2, 2, 0)
         b = bz.rect(5, 0, 2, 2, 0)

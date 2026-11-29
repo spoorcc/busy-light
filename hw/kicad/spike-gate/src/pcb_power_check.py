@@ -61,13 +61,10 @@ def case_net(key):
 
 
 def ring_cases(profile=None):
-    """The ring cases of `profile` (None: the active one): none on r46, whose case set is unchanged (a case whose pad is absent gives
-    within_50mv null, which fab_p1.sh and ci_hw.sh count as a failure)."""
+    """The ring cases of `profile` (None: the active one): U7 pin 6 to pad 4 of both ends of each arc and of every centre LED."""
     import led_cells  # noqa: PLC0415
     import mech_outline  # noqa: PLC0415
     n_arc = mech_outline.prof(profile).n_arc
-    if not n_arc:
-        return {}
     cells = led_cells.cell_refs(profile)
     arc = [c.led for c in cells if c.kind == "arc"]
     ends = [led for i in range(0, len(arc), n_arc) for led in (arc[i], arc[i + n_arc - 1])]   # both ends of each arc

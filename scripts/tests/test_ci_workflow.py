@@ -52,82 +52,64 @@ class HardwareJob(unittest.TestCase):
 
 
 class ProfileSteps(unittest.TestCase):
-    """Plan 08 section S items 3 and 6: the spike-gate suite runs once per profile.
-
-    Since S6a the default profile is r58. Step 1 is `pytest -m "not r46"`, P1_PROFILE unset.
-    Step 2 is `P1_PROFILE=r46 pytest -m "not r58"` (deselect, no skip; it goes with the r46 code at
-    S6b). The profile is a prefix of the command, never exported. The root pytest of the
-    python-tools job and the `hw/sim/scripts scripts/tests` run of fab-release.yml stay one run,
-    default profile."""
+    """Plan 08 section S S6b: the spike-gate suite runs once, under the only profile r58 (the
+    default; P1_PROFILE is not set, no marker deselects a test). The root pytest of the python-tools
+    job and the `hw/sim/scripts scripts/tests` run of fab-release.yml are one run."""
 
     @staticmethod
     def spike_lines(runs: list[str]) -> list[str]:
         lines = [ln for r in runs for ln in r.splitlines() if "pytest" in ln and "spike-gate" in ln]
         return [ln for ln in lines if re.search(r"\btests\)", ln) or " tests" in ln]
 
-    def check_two_runs(self, runs: list[str]) -> None:
+    def check_one_run(self, runs: list[str]) -> None:
         lines = self.spike_lines(runs)
-        default = [ln for ln in lines if "P1_PROFILE" not in ln]
-        r46 = [ln for ln in lines if "P1_PROFILE=r46" in ln]
-        self.assertEqual((len(default), len(r46)), (1, 1), lines)
-        self.assertIn('-m "not r46"', default[0])
-        self.assertIn('-m "not r58"', r46[0])
-        self.assertRegex(
-            r46[0], r"\(cd hw/kicad/spike-gate && P1_PROFILE=r46 "
-        )  # a prefix, in the subshell
+        self.assertEqual(len(lines), 1, lines)
+        self.assertNotIn("P1_PROFILE", lines[0])
+        self.assertNotIn('-m "not', lines[0])
         for r in runs:
             self.assertNotIn("export P1_PROFILE", r)
 
-    def test_ci_runs_the_suite_once_per_profile_in_two_steps(self) -> None:
+    def test_ci_runs_the_suite_once_and_when_ci_hw_fails(self) -> None:
         job = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["hardware"]
         steps = [
             s
             for s in job["steps"]
             if "pytest" in s.get("run", "") and "spike-gate" in s.get("run", "")
         ]
-        self.assertEqual(len(steps), 2)
-        for step in steps:
-            self.assertTrue(
-                step.get("if", "").startswith("always()"),
-                "each suite step must run when ci_hw.sh or the other suite fails",
-            )
-        self.check_two_runs([s["run"] for s in steps])
-        self.assertNotIn("P1_PROFILE", steps[0]["run"])
+        self.assertEqual(len(steps), 1)
+        self.assertTrue(
+            steps[0].get("if", "").startswith("always()"),
+            "the suite step must run when ci_hw.sh fails",
+        )
+        self.check_one_run([steps[0]["run"]])
 
-    def test_fab_release_runs_the_suite_once_per_profile(self) -> None:
+    def test_fab_release_runs_the_suite_once(self) -> None:
         steps = yaml.safe_load(FAB.read_text(encoding="utf-8"))["jobs"]["test"]["steps"]
         runs = [s.get("run", "") for s in steps]
-        self.check_two_runs(runs)
+        self.check_one_run(runs)
         root = [ln for r in runs for ln in r.splitlines() if "hw/sim/scripts scripts/tests" in ln]
         self.assertEqual(len(root), 1)
         self.assertNotIn("P1_PROFILE", root[0])
         self.assertNotIn('-m "not', root[0])
 
-    def test_fab_release_summary_lists_both_logs(self) -> None:
+    def test_fab_release_summary_lists_the_logs(self) -> None:
         text = FAB.read_text(encoding="utf-8")
-        self.assertIn("pytest-spike-r46.txt", text)
         self.assertIn("pytest-spike.txt", text)
+        self.assertNotIn("pytest-spike-r46.txt", text)
 
-    def test_the_root_pytest_stays_one_run_under_the_default_profile(self) -> None:
+    def test_the_root_pytest_is_one_run(self) -> None:
         steps = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["python-tools"]["steps"]
         runs = [s.get("run", "") for s in steps]
         self.assertEqual([r for r in runs if "pytest" in r], ["pytest"])
-        self.assertNotIn("P1_PROFILE", WF.read_text(encoding="utf-8").split("hardware:")[0])
+        self.assertNotIn("P1_PROFILE", WF.read_text(encoding="utf-8"))
 
-    def test_the_markers_are_registered_in_the_root_pyproject(self) -> None:
+    def test_no_profile_marker_is_registered_or_used(self) -> None:
         cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        markers = cfg["tool"]["pytest"]["ini_options"]["markers"]
-        names = {m.split(":")[0] for m in markers}
-        self.assertEqual(names, {"r46", "r58"})
-
-    def test_no_test_carries_both_markers(self) -> None:
+        self.assertNotIn("markers", cfg["tool"]["pytest"]["ini_options"])
         for f in (ROOT / "hw" / "kicad" / "spike-gate" / "tests").glob("test_*.py"):
             text = f.read_text(encoding="utf-8")
-            if "pytest.mark.r46" in text and "pytest.mark.r58" in text:
-                for block in re.split(r"\n(?=class |def |    def )", text):
-                    self.assertFalse(
-                        "pytest.mark.r46" in block and "pytest.mark.r58" in block, f.name
-                    )
+            self.assertNotIn("pytest.mark.r46", text, f.name)
+            self.assertNotIn("pytest.mark.r58", text, f.name)
 
 
 class LintStep(unittest.TestCase):

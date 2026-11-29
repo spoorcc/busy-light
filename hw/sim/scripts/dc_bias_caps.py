@@ -54,11 +54,11 @@ RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 
 
 
 def led_cap_count(profile: str | None = None) -> int:
-    """LED bypass capacitors on +5V of a profile (None: the active one): 16 on r46, 36 on r58."""
+    """LED bypass capacitors on +5V of a profile (None: the active one): 36 on r58."""
     return len(led_cells.cell_refs(profile))
 
 
-N_LED_CAPS = led_cap_count()  # C8 to C23 on +5V under r46, 36 capacitors under r58
+N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
 N_VBUS_BEHIND_R = 3  # C24, C25, C26 behind series resistors (HW-015 criterion 1)
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6

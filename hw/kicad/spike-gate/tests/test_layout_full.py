@@ -52,16 +52,6 @@ class FullBoard(unittest.TestCase):
             f.unlink()
         self.assertEqual(out[0], out[1])
 
-    @pytest.mark.r46
-    def test_sixteen_leds_in_one_chain(self):
-        for i in range(1, 16):
-            if i == 8:
-                continue
-            self.assertEqual(self.pin_net[(f"D{i}", L_DOUT)], self.pin_net[(f"D{i + 1}", L_DIN)], f"D{i}")
-        self.assertEqual(self.pin_net[("D8", L_DOUT)], self.pin_net[("D9", L_DIN)])   # row end to row start
-        self.assertEqual(self.pin_net[("R10", "2")], self.pin_net[("D1", L_DIN)])
-        self.assertEqual(sum(1 for r in layout_full.PARTS if r.startswith("D") and r[1:].isdigit()), 16)
-
     def test_every_led_has_a_5v_capacitor(self):
         for i in range(1, 17):
             self.assertEqual(self.pin_net[(f"D{i}", L_VDD)], "+5V")

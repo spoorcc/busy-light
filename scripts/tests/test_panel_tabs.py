@@ -13,8 +13,10 @@ import panel_tabs as pt
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-CENTRE = (40.0, 40.0, 23.0)  # the spike outline: R 23 around (40, 40) in KiCad mm
+CENTRE = (40.0, 40.0, 23.0)  # a synthetic circle: R 23 around (40, 40) in KiCad mm (geometry)
 BBOX_Y = (17.0, 63.0)
+R58 = (40.0, 40.0, 29.25)  # the round 58.5 mm board
+BBOX_Y_R58 = (10.75, 69.25)
 
 
 def load(name: str, path: Path) -> ModuleType:
@@ -83,33 +85,32 @@ def test_edge_gap_along_the_circle() -> None:
 
 
 def test_default_azimuths_clear_every_edge_feature() -> None:
-    tabs = [pt.make_tab(CENTRE, az, 3.0, BBOX_Y) for az in pt.DEFAULT_AZIMUTHS]
-    report, fails = pt.check_tabs(tabs, 23.0, {}, 3.0)
+    tabs = [pt.make_tab(R58, az, 3.0, BBOX_Y_R58) for az in pt.DEFAULT_AZIMUTHS]
+    report, fails = pt.check_tabs(tabs, R58[2], {}, 3.0)
     assert fails == []
     assert all(e["nearest_edge_feature"]["gap_mm"] >= pt.EDGE_CLEARANCE_MM for e in report)
 
 
-def test_tab_at_a_housing_hook_or_the_button_fails() -> None:
+def test_tab_at_a_housing_hook_fails() -> None:
     for az, name in (
         (60.0, "hook/post 60 (housing.py)"),
-        (240.0, "button 240"),
         (30.0, "hook/post 30"),
     ):
-        _, fails = pt.check_tabs([pt.make_tab(CENTRE, az, 3.0, BBOX_Y)], 23.0, {}, 3.0)
+        _, fails = pt.check_tabs([pt.make_tab(R58, az, 3.0, BBOX_Y_R58)], R58[2], {}, 3.0)
         assert any(name in f for f in fails), (az, fails)
 
 
 def test_capacitor_near_the_tab_cut_fails() -> None:
     # at 90 deg the cut is the top of the circle: a pad right below its middle has a known distance
-    t = pt.make_tab(CENTRE, 90.0, 3.0, BBOX_Y)
+    t = pt.make_tab(R58, 90.0, 3.0, BBOX_Y_R58)
     x, y = t.cut[len(t.cut) // 2]
     near = {"C10": [(x - 0.4, y + 1.0, x + 0.4, y + 1.8)]}  # pad 1.0 mm inside the edge
     far = {"C11": [(x - 0.4, y + 5.0, x + 0.4, y + 5.8)]}
-    _, fails = pt.check_tabs([t], 23.0, near | far, 3.0)
+    _, fails = pt.check_tabs([t], R58[2], near | far, 3.0)
     assert [f for f in fails if "capacitor" in f] == [
         "tab 90 deg: capacitor C10 at 1.00 mm (< 3.0 mm)"
     ]
-    report, fails = pt.check_tabs([t], 23.0, far, 3.0)
+    report, fails = pt.check_tabs([t], R58[2], far, 3.0)
     assert [f for f in fails if "capacitor" in f] == []
     assert report[0]["nearest_capacitors"] == [{"ref": "C11", "mm": 5.0}]
 
@@ -119,30 +120,7 @@ def test_box_distance() -> None:
     assert pt.box_distance(1.5, 1.5, (1.0, 1.0, 2.0, 2.0)) == 0.0
 
 
-def test_edge_features_match_the_housing_models() -> None:
-    """The keep-outs come from both housing models (plan 08 R11): mech_outline.py of the spike and
-    mech/freecad/housing.py with housing_params.py. A change there must be reflected here."""
-    mo = load("mech_outline", ROOT / "hw" / "kicad" / "spike-gate" / "src" / "mech_outline.py")
-    hp = load("housing_params", ROOT / "mech" / "analysis" / "housing_params.py")
-    feats = {(az, hw) for _, az, hw in pt.EDGE_FEATURES}
-    r = mo.R_PCB
-    j1 = {name: (az, hw) for name, az, hw in pt.EDGE_FEATURES}["J1 tab"]
-    assert j1[0] == 0.0
-    assert j1[1] == pytest.approx(r * math.asin(mo.m("V1_TAB_W") / 2 / r), abs=0.1)
-    assert (mo.m("NOTCH_AZ"), mo.m("NOTCH_R")) in feats
-    assert {(az, mo.m("POST_TANG") / 2) for az in mo.m("POST_AZ")} <= feats
-    assert (mo.m("BTN_AZ"), hp.BTN_D / 2) in feats
-    assert mo.m("BTN_AZ") == hp.BTN_DEG
-    assert {(az, hp.HOOK_W / 2) for az in hp.POST_DEG} <= feats
-    assert hp.POST_PAD_W == hp.HOOK_W
-    housing = (ROOT / "mech" / "freecad" / "housing.py").read_text(encoding="utf-8")
-    assert "az = 120.0 * k + 60.0" in housing  # the snap hooks at 60, 180 and 300 deg
-    assert hp.HOOK_COUNT == 3  # noqa: PLR2004
-
-
-# ---- r58 (plan 08 section S item 5): round 58.5 mm board, the features follow the Edge.Cuts radius
-R58 = (40.0, 40.0, 29.25)
-BBOX_Y_R58 = (10.75, 69.25)
+# ---- the round 58.5 mm board (plan 08 section S item 5): the features follow the Edge.Cuts radius
 P1_TAB_AZIMUTHS = (
     105.0,
     217.5,
@@ -156,13 +134,13 @@ def feature_names(features: tuple[tuple[str, float, float], ...]) -> list[str]:
 
 
 def test_the_features_follow_the_edge_radius() -> None:
-    assert pt.edge_features(23.0) is pt.EDGE_FEATURES
-    assert "J1 tab" in feature_names(pt.edge_features(23.0))
-    assert "button 240" in feature_names(pt.edge_features(23.0))
     r58 = pt.edge_features(29.25)
+    assert r58 is pt.EDGE_FEATURES
     assert "J1 receptacle" in feature_names(r58)
     assert "J1 tab" not in feature_names(r58)
     assert "button 240" not in feature_names(r58)
+    with pytest.raises(ValueError, match="radius"):
+        pt.edge_features(23.0)  # the 46 mm board of before S6b has no feature set any more
     with pytest.raises(ValueError, match="radius"):
         pt.edge_features(30.0)
     with pytest.raises(ValueError, match="radius"):
@@ -182,10 +160,7 @@ def test_r58_features_match_the_housing_models() -> None:
     assert (mo.m("NOTCH_AZ"), mo.m("NOTCH_R")) in values
     assert {(az, mo.m("POST_TANG") / 2) for az in mo.m("POST_AZ")} <= values
     assert {(az, hp.HOOK_W / 2) for az in hp.POST_DEG} <= values
-    assert pt.edge_features(29.25) == pt.EDGE_FEATURES_R58
-    assert (
-        len(feats) == len(pt.EDGE_FEATURES) - 1
-    )  # the button is gone, the J1 tab became the receptacle
+    assert len(feats) == len(pt.EDGE_FEATURES)
 
 
 def test_the_p1_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
@@ -212,12 +187,10 @@ def test_the_p1_tab_azimuths_clear_every_r58_feature_by_the_computed_gaps() -> N
         assert abs(math.sin(math.radians(t.azimuth))) >= pt.MIN_SIN
 
 
-def test_the_button_azimuth_is_free_on_r58_and_taken_on_r46() -> None:
+def test_the_button_azimuth_is_free_on_the_round_board() -> None:
     t = pt.make_tab(R58, 240.0, 3.0, BBOX_Y_R58)
     _, fails = pt.check_tabs([t], R58[2], {})
     assert not any("button" in f for f in fails)
-    _, fails46 = pt.check_tabs([pt.make_tab(CENTRE, 240.0, 3.0, BBOX_Y)], 23.0, {})
-    assert any("button 240" in f for f in fails46)
 
 
 def test_the_receptacle_gap_is_the_courtyard_width_on_the_circle() -> None:

@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Requirement checks on the stored P1 board `board-p1/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
 
-These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a (the class carries the marker r58: the
-run under `P1_PROFILE=r46` deselects it). The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
+These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
 check and the power check in `scripts/fab_p1.sh` (the power check since 2026-11-19); this file holds the checks that no gate
 makes (sides, the spare footprints at the TPS2553 output, the damping link nets, the panel tab clearance) and runs the power
 check too, so the spike test suite fails on a thin supply path. Skipped without pcbnew or without the board."""
@@ -29,7 +28,6 @@ except ImportError:      # pragma: no cover
 
 
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
-@pytest.mark.r58
 class BoardP1(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -92,7 +92,7 @@ def run_stitch_cli(pads, ref="T1", size=1.0, keep=None):
         src = t / "busy_light_spike.kicad_pcb"
         fixture_board(src, pads, ref, size)
         (t / "busy_light_spike.placement.json").write_text(json.dumps(
-                {"profile": mech_outline.P1_PROFILE, "tab_r": None if mech_outline.prof().n_arc else 30.0}))
+                {"profile": mech_outline.P1_PROFILE, "tab_r": None}))
         drc = t / "drc.json"
         drc.write_text(json.dumps({"unconnected_items": [
             entry("Pad %d [GND] of %s on F.Cu" % (i + 1, ref), "Track [GND] on F.Cu, length 1 mm") for i in range(len(pads))]}))
@@ -140,7 +140,6 @@ class StitcherNoViaInPad(unittest.TestCase):
         src = Path(t) / "b.kicad_pcb"
         fixture_board(src, pads, ref, size)
         st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-        st.tab_r = 30.0
         return st
 
     def test_via_ok_rejects_the_pad_of_the_same_net_and_accepts_a_point_beside_it(self):
@@ -182,7 +181,6 @@ class StitcherNoViaInPad(unittest.TestCase):
         self.assertEqual((hits, exact), ([], []))
 
 
-@pytest.mark.r58
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StitcherEdgeR58(unittest.TestCase):
     """Plan 08 section S item 3: under r58 the stitcher's edge test is the circle minus the notch (no tab, no slot). A bare
@@ -192,7 +190,6 @@ class StitcherEdgeR58(unittest.TestCase):
     @staticmethod
     def bare():
         st = pcb_stitch.Stitcher.__new__(pcb_stitch.Stitcher)
-        st.tab_r = None
         st.pads, st.segs, st.vias = [], [], []
         return st
 
@@ -218,7 +215,7 @@ class StitcherEdgeR58(unittest.TestCase):
     def test_there_is_no_tab_and_no_slot_to_stitch_on(self):
         st = self.bare()
         r = mech_outline.prof("r58").r_pcb
-        self.assertFalse(self.at(st, r + 1.0, 0.0))                              # where the r46 J1 tab was
+        self.assertFalse(self.at(st, r + 1.0, 0.0))                              # where the J1 tab of the 46 mm board was
         self.assertFalse(self.at(st, -(r + 1.0), 0.0))
 
 
@@ -235,7 +232,6 @@ class StitcherDogleg(unittest.TestCase):
         src = Path(t) / "b.kicad_pcb"
         fixture_board(src, [(pcb_full.CX, pcb_full.CY)])
         st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-        st.tab_r = 30.0
         return st
 
     def boxed_in(self, st, first_leg_free=True):
@@ -292,7 +288,6 @@ class StitcherReuseLimit(unittest.TestCase):
             src = Path(t) / "b.kicad_pcb"
             fixture_board(src, [(cx, cy)])
             st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-            st.tab_r = 30.0
             st.vias.append((cx + 3.0, cy, pcb_stitch.VIA_D, "GND"))      # a via of the net 3 mm away
             if reuse_max is not None:
                 st.reuse_max = reuse_max
@@ -354,7 +349,6 @@ class StitcherSeesLockedTracks(unittest.TestCase):
                 src = Path(t) / "b.kicad_pcb"
                 cx, cy = self.board_with_track(src, locked)
                 st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-                st.tab_r = 30.0
                 self.assertFalse(st.via_ok(cx, cy + 1.2, "GND"))           # on the track
                 self.assertTrue(st.stitch_pad("T1", "1", "GND", pcbnew.F_Cu, cx, cy))
                 vx, vy, _, _ = st.vias[-1]
@@ -374,7 +368,6 @@ class StitcherViaOnTheSessionGrid(unittest.TestCase):
             src = Path(t) / "b.kicad_pcb"
             fixture_board(src, [(cx, cy)])
             st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-            st.tab_r = 30.0
             self.assertTrue(st.stitch_pad("T1", "1", "GND", pcbnew.F_Cu, cx, cy))
             vx, vy, _, _ = st.vias[-1]
             for v in (vx, vy):
@@ -425,7 +418,6 @@ class StitcherFinePitchGround(unittest.TestCase):
             src = Path(t) / "b.kicad_pcb"
             cx, cy = self.board(src)
             st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
-            st.tab_r = 30.0
             self.assertTrue(st.stitch_pad("U1", "4", "GND", pcbnew.F_Cu, cx, cy))
             self.assertEqual(st.segs[-1][4], pcb_rules.TRACK)
 

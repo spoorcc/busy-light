@@ -48,9 +48,9 @@ def run_tool(tool, make_args, board_profile, run_profile):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class Guards(unittest.TestCase):
-    def test_a_board_of_the_other_profile_is_refused_by_every_tool_in_both_directions(self):
+    def test_a_board_of_the_old_46_mm_profile_is_refused_by_every_tool(self):
         for tool, make_args in TOOLS:
-            for board_profile, run_profile in (("r46", "r58"), ("r58", "r46")):
+            for board_profile, run_profile in (("r46", "r58"),):          # a board of the 46 mm profile of before S6b is refused
                 res = run_tool(tool, make_args, board_profile, run_profile)
                 label = "%s board %s run %s" % (tool, board_profile, run_profile)
                 self.assertNotEqual(res.returncode, 0, label)
@@ -61,7 +61,7 @@ class Guards(unittest.TestCase):
     def test_a_board_of_the_same_profile_gets_past_the_guard(self):
         """The placeholder board is not a board, so every tool stops later: with another message, not the profile one."""
         for tool, make_args in TOOLS:
-            for profile in ("r46", "r58"):
+            for profile in ("r58",):
                 res = run_tool(tool, make_args, profile, profile)
                 self.assertNotIn("profile mismatch", res.stderr, "%s %s" % (tool, profile))
 

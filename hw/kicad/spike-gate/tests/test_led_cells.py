@@ -16,10 +16,6 @@ FIXED_PAIRS = [("D15", "U9"), ("D16", "U9"), ("D17", "U9"), ("D18", "U9")]
 
 
 class Refs(unittest.TestCase):
-    def test_r46_cells_are_the_stored_ring(self):
-        cells = LC.cell_refs("r46")
-        self.assertEqual(cells, [LC.Cell("D%d" % (i + 1), "C%d" % (i + 8), "arc", i) for i in range(16)])
-
     def test_r58_has_36_cells_with_unique_references(self):
         cells = LC.cell_refs(R58)
         self.assertEqual(len(cells), 36)
@@ -41,12 +37,6 @@ class Refs(unittest.TestCase):
         self.assertEqual(len(MO.ring_azimuths(R58)), sum(c.kind == "arc" for c in LC.cell_refs(R58)))
         self.assertEqual(len(MO.centre_positions(R58)), sum(c.kind == "centre" for c in LC.cell_refs(R58)))
 
-    def test_new_references_are_not_in_the_stored_netlist(self):
-        net = (Path(__file__).resolve().parent / "data" / "full.net").read_text()
-        for cell in LC.cell_refs(R58)[16:]:
-            self.assertNotIn('(ref "%s")' % cell.led, net, cell.led)
-            self.assertNotIn('(ref "%s")' % cell.cap, net, cell.cap)
-
     def test_cell_is_a_named_tuple_without_index_or_count_fields(self):
         self.assertEqual(LC.Cell._fields, ("led", "cap", "kind", "pos"))
         self.assertEqual(LC.Link._fields, ("src", "dst", "kind"))
@@ -58,10 +48,6 @@ class Refs(unittest.TestCase):
 
 
 class Chain(unittest.TestCase):
-    def test_r46_chain_is_d1_to_d16_in_order(self):
-        links = LC.chain_links("r46")
-        self.assertEqual(links, [LC.Link("D%d" % i, "D%d" % (i + 1), "laid") for i in range(1, 16)])
-
     def test_r58_chain_order(self):
         links = LC.chain_links(R58)
         self.assertEqual(len(links), 36)
@@ -75,7 +61,6 @@ class Chain(unittest.TestCase):
             self.assertEqual(a.dst, b.src)
 
     def test_chain_order_lists_the_cells_in_chain_order(self):
-        self.assertEqual([c.led for c in LC.chain_order("r46")], ["D%d" % i for i in range(1, 17)])
         order = [c.led for c in LC.chain_order(R58)]
         self.assertEqual(order, ["D%d" % i for i in (*range(17, 33), *range(1, 17), *range(33, 37))])
         self.assertEqual(order[1:], [lk.dst for lk in LC.chain_links(R58)][1:])
@@ -291,10 +276,6 @@ class CapCentre(unittest.TestCase):
         pose = LC.CapPose("inside", 0.0, 0.0)
         x, y = LC.cap_centre_mm("r58", 0, pose)
         self.assertAlmostEqual(math.hypot(x, y), 24.0, places=6)          # nominal inside radius, ring R 26.0
-
-    def test_r46_has_no_cap_centre(self):
-        with self.assertRaises(ValueError):
-            LC.cap_centre_mm("r46", 0, LC.CapPose("inside", 0.0, 0.0))
 
 
 class U9Pairs(unittest.TestCase):

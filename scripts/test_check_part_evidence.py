@@ -477,7 +477,6 @@ def test_parse_footprints_reads_the_footprint_of_each_component(tmp_path: Path) 
 
 
 STALE_USED_IN = ("Q2", "Q3", "U13", "D_Z1", "D_Z2", "D_Z3", "C27", "R7", "R13", "U12")
-STORED_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full.net"
 R58_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58.net"
 
 
@@ -496,16 +495,6 @@ def test_committed_evidence_lists_the_r58_leds_and_capacitors() -> None:
     refs = committed_used_in()
     assert {f"D{i}" for i in range(1, 37)} <= refs
     assert {f"C{i}" for i in (*range(8, 24), *range(35, 55))} <= refs
-
-
-def test_committed_evidence_checks_against_the_stored_netlist_as_a_subset(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """The r46 netlist has no D17 to D36 and C35 to C54: allowed as absent (--subset-netlist)."""
-    code, out = run(
-        pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST), "--subset-netlist"
-    )
-    assert code == 0, out
 
 
 def test_committed_evidence_checks_against_the_r58_netlist(

@@ -85,13 +85,13 @@ class FabP1Gates(unittest.TestCase):
             return res.returncode, res.stderr
 
     def test_a_board_of_the_other_profile_stops_the_script_with_exit_2(self) -> None:
-        for board_profile, run_profile in (("r46", None), ("r58", "r46"), (None, None)):
+        for board_profile, run_profile in (("r46", None), ("r58", "r99"), (None, None)):
             rc, err = self._run_on_placeholder(board_profile, run_profile)
             self.assertEqual(rc, 2, (board_profile, run_profile, err))
             self.assertIn("profile mismatch", err)
 
     def test_a_board_of_the_same_profile_gets_past_the_profile_check(self) -> None:
-        for board_profile, run_profile in (("r58", None), ("r46", "r46"), (None, "r46")):
+        for board_profile, run_profile in (("r58", None), ("r58", "r58")):
             rc, err = self._run_on_placeholder(board_profile, run_profile)
             self.assertNotIn("profile mismatch", err, (board_profile, run_profile))
             self.assertIn("schematic not found", err)

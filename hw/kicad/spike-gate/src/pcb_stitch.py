@@ -94,7 +94,7 @@ class Stitcher:
         """True when a disc of radius r at (x, y) clears the copper of other nets: all layers (conservative) or, with `layer`
         (a name such as "B.Cu"), pads and tracks on that layer only; vias count on every layer."""
         mx, my = x - P.CX, P.CY - y
-        if not MO.inside_pcb(mx, my, R.STITCH_EDGE_MARGIN, self.tab_r):
+        if not MO.inside_pcb(mx, my, R.STITCH_EDGE_MARGIN):
             return False
         ax0, ay0, ax1, ay1 = MO.antenna_strip()
         if ax0 - r < mx < ax1 + r and ay0 - r < my < ay1 + r:
@@ -314,15 +314,13 @@ def remove_dangling_vias(board, drc):
     return n
 
 
-def main(src, drc, dst, nets=R.PLANE_NET_ORDER, tab_r=None, reuse_max=None):
+def main(src, drc, dst, nets=R.PLANE_NET_ORDER, reuse_max=None):
     R.require_profile(src, MO.P1_PROFILE)
     board = pcbnew.LoadBoard(src)
     report = json.load(open(drc, encoding="utf-8"))
     tidy = {"dangling_vias_removed": remove_dangling_vias(board, report)}
     pcbnew.SaveBoard(dst, board)             # the stitcher reads the copper back from the saved text
     st = Stitcher(board, dst)
-    info = json.load(open(src.rsplit("/", 1)[0] + "/busy_light_spike.placement.json")) if tab_r is None else {"tab_r": tab_r}
-    st.tab_r = info["tab_r"]
     if reuse_max is not None:
         st.reuse_max = reuse_max
     todo = unconnected_pads(drc, nets)

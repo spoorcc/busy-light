@@ -341,7 +341,7 @@ def layers_allowed(net: str, layers):
 
 # ---- board profile (plan 08 section S): pcb_full writes it into busy_light_spike.placement.json, every later tool reads it
 PLACEMENT_JSON = "busy_light_spike.placement.json"
-DEFAULT_PROFILE = "r46"          # a board without the key is a 46 mm board (the board-p1 of before S6a); the stored board has the key
+DEFAULT_PROFILE = "r46"          # a board without the key is a 46 mm board of before S6a (no longer a profile: every tool refuses it); the stored board has the key
 
 
 def placement_profile(board_path):

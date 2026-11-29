@@ -211,13 +211,8 @@ class Readback(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class AgreesWithPcbFull(unittest.TestCase):
-    def test_cell_refs_r46_are_the_stored_board_cells(self):
-        self.assertEqual([(c.led, c.cap, c.pos) for c in LC.cell_refs("r46")],
-                         [("D%d" % (i + 1), "C%d" % (i + 8), i) for i in range(16)])      # the list pcb_full.led_ring_refs() held
-
     def test_ring_cells_of_pcb_ring_are_the_cell_pairs(self):
         import pcb_ring
-        self.assertEqual(pcb_ring.cells("r46"), [(c.led, c.cap) for c in LC.cell_refs("r46")])
         self.assertEqual(pcb_ring.cells("r58"), [(c.led, c.cap) for c in LC.cell_refs("r58")])
 
     def test_panel_tab_boxes_equal_the_ones_of_pcb_full_after_the_frame_change(self):
@@ -282,8 +277,8 @@ def _court_or_pad_box(fp_text):
         return _pad_box(fp_text)
 
 
-STORED_NETLIST = HERE / "data" / "full.net"
-RING_PARTS = {"J1", "U9", "SW1"} | {"D%d" % i for i in range(1, 17)} | {"C%d" % i for i in range(8, 24)}
+STORED_NETLIST = HERE / "data" / "full-r58.net"
+RING_PARTS = {"J1", "U9", "SW1"} | {c.led for c in LC.cell_refs("r58")} | {c.cap for c in LC.cell_refs("r58")}
 # plan 08 section 4.2 input path (pcb_full.INPUT_PATH_RULES): part, J1 net or pin name, limit mm from the part centre
 J1_SIDE_RULES = (("TVS1", "VBUS", 6.0), ("U6", "VBUS", 8.0), ("R22", "VBUS", 8.0), ("TVS3", "CC1", 6.0), ("TVS4", "CC2", 6.0))
 

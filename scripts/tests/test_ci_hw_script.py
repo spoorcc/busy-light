@@ -26,8 +26,9 @@ class CiHwBoardP1(unittest.TestCase):
         cls.block = cls.text[start : cls.text.index("\ndone\n", start)]
 
     def test_frozen_analysis_inputs_under_tests_data_are_not_stored_boards(self) -> None:
-        """Plan 08 S6a: tests/data/board-p1-r46.kicad_pcb is the 46 mm board kept for the plan 09 button analysis. CI run 46263839912
-        found it as a stored board and its strict DRC failed (815 findings): the glob over hw/kicad must drop test data."""
+        """Plan 08 S6a: tests/data/board-p1-r46.kicad_pcb is the 46 mm board kept for the plan 09
+        button analysis. CI run 46263839912 found it as a stored board and its strict DRC failed
+        (815 findings): the glob over hw/kicad must drop test data."""
         glob = self.text.index("pcb=(hw/kicad/**/*.kicad_pcb)")
         drop = self.text.index("/tests/data/")
         none_found = self.text.index("NOT RUN - no .kicad_sch or .kicad_pcb file")

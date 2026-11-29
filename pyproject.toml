@@ -55,10 +55,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.pytest.ini_options]
 testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
-markers = [
-    "r46: asserts the constants of the r46 board (stored board-p1); deselected by the r58 run (plan 08 S2)",
-    "r58: needs the r58 module constants (P1_PROFILE=r58 at import); deselected by the default run (plan 08 S2)",
-]
 
 [tool.mypy]
 strict = true

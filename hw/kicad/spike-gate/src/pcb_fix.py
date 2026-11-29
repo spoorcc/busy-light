@@ -72,9 +72,8 @@ def parse_item(desc):
 class Fixer:
     only = None        # when set, the layers (names) every route may use, whatever the net
 
-    def __init__(self, board, tab_r):
+    def __init__(self, board):
         self.b = board
-        self.tab_r = tab_r
         bb = board.GetBoardEdgesBoundingBox()
         self.x0, self.y0 = mmf(bb.GetX()) - 1.0, mmf(bb.GetY()) - 1.0
         self.nx = int(round((mmf(bb.GetRight()) - self.x0 + 1.0) / RES)) + 1
@@ -187,19 +186,13 @@ class Fixer:
         return mask
 
     def inside_mask(self, margin):
-        """Boolean map: cell centre inside the PCB outline (r46: circle and tab minus the slot; r58: circle minus the notch), `margin` from the edge."""
+        """Boolean map: cell centre inside the PCB outline (the circle minus the notch circle, as MO.inside_pcb), `margin` from the edge."""
         xs = self.x0 + np.arange(self.nx) * RES - P.CX
         ys = P.CY - (self.y0 + np.arange(self.ny) * RES)
         X, Y = np.meshgrid(xs, ys)
         circle = np.hypot(X, Y) <= MO.R_PCB - margin
-        if MO.prof().n_arc:          # r58: the circle minus the notch circle (as MO.inside_pcb), no tab and no slot
-            ncx, ncy = MO.polar(MO.R_PCB, MO.m("NOTCH_AZ"))
-            return circle & (np.hypot(X - ncx, Y - ncy) >= MO.m("NOTCH_R") + margin)
-        hw = MO.m("V1_TAB_W") / 2.0
-        tab = (X >= MO.R_PCB - MO.m("V1_TAB_ROOT")) & (X <= self.tab_r - margin) & (np.abs(Y) <= hw - margin)
-        sx0, sy0, sx1, sy1 = MO.slot_rect()
-        slot = (X > sx0 - margin) & (X < sx1 + margin) & (Y > sy0 - margin) & (Y < sy1 + margin)
-        return (circle | tab) & ~slot
+        ncx, ncy = MO.polar(MO.R_PCB, MO.m("NOTCH_AZ"))
+        return circle & (np.hypot(X - ncx, Y - ncy) >= MO.m("NOTCH_R") + margin)
 
     # ----------------------------------------------------------------- one connection
     def route(self, net, p0, l0, p1, l1, width, sight=SIGHT, window=WINDOW):
@@ -447,7 +440,7 @@ RIPUP_KINDS = ("clearance", "copper_edge_clearance", "hole_clearance", "track_no
 _KEEP = []     # removed items stay referenced (the Python wrapper would free them twice)
 
 
-def reroute_nets(board, nets, tab_r):
+def reroute_nets(board, nets):
     """Rip up every track and via of the given nets (a list; the first is routed first; never the plane nets) and route each
     net again from its pads: a minimum spanning tree over the pad centres, each link by the A* router.
     Returns (routed nets, failed nets)."""
@@ -458,7 +451,7 @@ def reroute_nets(board, nets, tab_r):
             gone.append(it)
             board.Remove(it)
     _KEEP.extend(gone)
-    fx = Fixer(board, tab_r)
+    fx = Fixer(board)
     ok, bad = [], []
     for net in nets:
         pads = sorted((ref, num, x, y) for (ref, num), (x, y, n) in fx.pads.items() if n == net)
@@ -716,13 +709,11 @@ def width_for(net, refs):
     return R.NET_TRACK.get(net, R.TRACK)
 
 
-def main(src, drc, dst, tab_r=None):
+def main(src, drc, dst):
     R.require_profile(src, MO.P1_PROFILE)
     board = pcbnew.LoadBoard(src)
-    if tab_r is None:
-        tab_r = json.load(open(src.rsplit("/", 1)[0] + "/busy_light_spike.placement.json"))["tab_r"]
     rep = json.load(open(drc, encoding="utf-8"))
-    fx = Fixer(board, tab_r)
+    fx = Fixer(board)
     done, failed = [], []
     for v in rep["unconnected_items"]:
         if len(v["items"]) != 2:
@@ -751,7 +742,7 @@ def main(src, drc, dst, tab_r=None):
         for net in nets:                                   # a net, then the nets that block it; all or nothing
             pcbnew.SaveBoard(dst, board)
             for group in ([net], [net] + blockers(board, net, [f for f in failed if f[0] == net], fx)):
-                ok, bad = reroute_nets(board, group, tab_r)
+                ok, bad = reroute_nets(board, group)
                 if not bad:
                     rerouted.append(net)
                     break

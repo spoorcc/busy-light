@@ -2,7 +2,7 @@
 """Truth table and single faults of the current-limit gate as built in the full board netlist (RV-017 row 8, ADR-0024).
 
 `tests/test_gate_logic.py` models the older `gate.net` fragment (U13 exclusivity, a shared HOLD_OK/FAULT node did not exist
-there). This file reads `tests/data/full.net`: which net feeds each gate input is taken from the netlist, the levels are an
+there). This file reads `tests/data/full-r58.net`: which net feeds each gate input is taken from the netlist, the levels are an
 ideal logic model of the supply states. It is not a circuit simulation (no thresholds, no timing); analog margins are in
 `sim/gate_rework_levels.py`. None means "floating or undefined: not proven closed".
 """

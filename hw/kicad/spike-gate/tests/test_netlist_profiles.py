@@ -16,7 +16,6 @@ class NetlistLoader(unittest.TestCase):
     def test_path_per_profile(self):
         from netlist_path import netlist_path
         data = HERE / "data"
-        self.assertEqual(netlist_path("r46"), data / "full.net")
         self.assertEqual(netlist_path("r58"), data / "full-r58.net")
         self.assertEqual(netlist_path(), netlist_path(MO.P1_PROFILE))
 

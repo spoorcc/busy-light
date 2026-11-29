@@ -92,7 +92,6 @@ def small_board():
     return b
 
 
-@pytest.mark.r58
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class InsideMaskR58(unittest.TestCase):
     """Plan 08 section S item 3: under r58 the router mask is the circle minus the notch circle, as MO.inside_pcb says (no tab,
@@ -112,20 +111,20 @@ class InsideMaskR58(unittest.TestCase):
     def test_the_mask_equals_inside_pcb_on_the_grid_for_three_margins(self):
         import numpy as np
         import mech_outline
-        fx = pcb_fix.Fixer(self.big_board(), None)
+        fx = pcb_fix.Fixer(self.big_board())
         for margin in (0.2, 0.4, 0.65):
             mask = fx.inside_mask(margin)
             bad = 0
             for iy in range(0, fx.ny, 3):
                 for ix in range(0, fx.nx, 3):
                     x, y = fx.x0 + ix * pcb_fix.RES - pcb_full.CX, pcb_full.CY - (fx.y0 + iy * pcb_fix.RES)
-                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, None, "r58")
+                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, "r58")
             self.assertEqual(bad, 0, margin)
             self.assertTrue(np.count_nonzero(mask) > 100000)
 
     def test_the_notch_and_the_strip_side_edge(self):
         import mech_outline
-        fx = pcb_fix.Fixer(self.big_board(), None)
+        fx = pcb_fix.Fixer(self.big_board())
         mask = fx.inside_mask(0.4)
         ncx, ncy = mech_outline.polar(29.25, mech_outline.m("NOTCH_AZ"))
         cell = lambda x, y: (int(round((pcb_full.CY - y - fx.y0) / pcb_fix.RES)), int(round((pcb_full.CX + x - fx.x0) / pcb_fix.RES)))  # noqa: E731
@@ -141,7 +140,7 @@ class InsideMaskR58(unittest.TestCase):
 class RouteOneConnection(unittest.TestCase):
     def test_path_goes_round_a_foreign_pad_and_keeps_the_clearance(self):
         b = small_board()
-        fx = pcb_fix.Fixer(b, 30.0)
+        fx = pcb_fix.Fixer(b)
         cx, cy = pcb_full.CX, pcb_full.CY
         w = pcb_rules.TRACK
         path = fx.route("A", (cx - 4.0, cy), "F.Cu", (cx + 4.0, cy), "F.Cu", w)
@@ -164,14 +163,14 @@ class RouteOneConnection(unittest.TestCase):
         """Batch p1b10 (2026-11-19): vias of the ring generator and the clean-up at y = ...8913 mm (the board centre is not
         on the 0.1 um grid) came back from the router with off-centre track ends; the clean-up then ripped up ring stubs it
         could not lay again. Grid points (vias, corners) sit on the Specctra grid, as the stitch vias do."""
-        fx = pcb_fix.Fixer(small_board(), 30.0)
+        fx = pcb_fix.Fixer(small_board())
         for ix, iy in ((0, 0), (17, 33), (123, 4)):
             for v in fx.xy(ix, iy):
                 self.assertEqual(pcbnew.FromMM(v) % 100, 0, v)          # nm; 100 nm = 0.1 um
 
     def test_no_path_when_the_target_is_walled_in(self):
         b = small_board()
-        fx = pcb_fix.Fixer(b, 30.0)
+        fx = pcb_fix.Fixer(b)
         cx, cy = pcb_full.CX, pcb_full.CY
         fx.hard["F.Cu"][:, :] = True                       # block every layer completely
         for L in pcb_fix.LAYERS:
@@ -278,7 +277,7 @@ class NoViaInPad(unittest.TestCase):
         return [a[2] for a in fx.added if a[0] == "via"]
 
     def test_mask_is_the_helper_at_every_cell_near_the_pads(self):
-        fx = pcb_fix.Fixer(small_board(), 30.0)
+        fx = pcb_fix.Fixer(small_board())
         cx, cy = pcb_full.CX, pcb_full.CY
         ix0, iy0 = fx.cell(cx - 6.0, cy - 5.0)
         ix1, iy1 = fx.cell(cx + 6.0, cy + 5.0)
@@ -292,7 +291,7 @@ class NoViaInPad(unittest.TestCase):
     def test_layer_change_between_stacked_pads_puts_the_via_beside_them(self):
         import pcb_fabcheck
         b = stacked_board()
-        fx = pcb_fix.Fixer(b, 30.0)
+        fx = pcb_fix.Fixer(b)
         cx, cy = pcb_full.CX, pcb_full.CY
         path = fx.route("A", (cx, cy), "F.Cu", (cx, cy), "B.Cu", pcb_rules.TRACK)
         self.assertIsNotNone(path)
@@ -306,7 +305,7 @@ class NoViaInPad(unittest.TestCase):
     def test_a_via_on_the_start_cell_is_judged_at_the_start_point(self):
         # commit puts a via of the start cell at the start point itself, not at the cell centre: a start point 0.02 mm
         # inside the reach of a pad whose cell centre is 0.01 mm outside it may not take a via there
-        fx = pcb_fix.Fixer(stacked_board(), 30.0)
+        fx = pcb_fix.Fixer(stacked_board())
         c = fx.xy(*fx.cell(pcb_full.CX + 5.0, pcb_full.CY))
         x1 = c[0] - pcb_rules.VIA_DIA / 2 - pcb_rules.VIA_IN_PAD_GROW - 0.01
         fx.pad_boxes.append((x1 - 1.0, c[1] - 0.5, x1, c[1] + 0.5, True))
@@ -324,7 +323,7 @@ class NoViaInPad(unittest.TestCase):
             self.assertFalse(pcb_rules.via_hits_smd_pad(x, y, pcb_rules.VIA_DIA, fx.pad_boxes), (x, y))
 
     def test_commit_refuses_a_via_in_a_pad(self):
-        fx = pcb_fix.Fixer(stacked_board(), 30.0)
+        fx = pcb_fix.Fixer(stacked_board())
         ix, iy = fx.cell(pcb_full.CX, pcb_full.CY)
         with self.assertRaises(ValueError):
             fx.commit("A", [(ix, iy, 0), (ix, iy, 3)], (pcb_full.CX, pcb_full.CY), (pcb_full.CX, pcb_full.CY),

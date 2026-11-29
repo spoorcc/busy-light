@@ -64,9 +64,7 @@ class RingCases(unittest.TestCase):
 
     KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
 
-    def test_the_cases_exist_for_r58_only(self):
-        self.assertEqual(PC.ring_cases("r46"), {})
-        self.assertEqual(PC.cases("r46"), PC.CASES)
+    def test_the_ring_cases_are_added_to_the_net_cases(self):
         self.assertEqual(sorted(PC.ring_cases("r58")), sorted(self.KEYS_R58))
         self.assertEqual(sorted(PC.cases("r58")), sorted(list(PC.CASES) + self.KEYS_R58))
 

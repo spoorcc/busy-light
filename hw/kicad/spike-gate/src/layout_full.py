@@ -9,7 +9,7 @@ datasheet are labelled in the sheet and in docs/verification/reports/spike-full-
 
 Profiles (plan 08 section S): P1_PROFILE r58 (default since S6a) draws the
 36-LED chain (D17 to D32, D1 to D16, D33 to D36) on an A2 sheet, the LED block as four rows of nine in chain
-order; r46 draws the 16-LED chain on an A3 sheet. The references come from led_cells. A build mutates PLACE: build one profile per process.
+order. The references come from led_cells. A build mutates PLACE: build one profile per process.
 
 Usage: layout_full.py <output.kicad_sch> [<intent.json>]
 """
@@ -194,9 +194,8 @@ BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U14": "TMUX1101", "U15": 
            "U9": "ESP32_C3_MINI_1"}
 
 LED_X0, LED_PITCH = 218.0, 22.86
-# Per profile: paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
-SHEET = {"r46": {"paper": "A3", "per_row": 8, "rows": (190.0, 232.0)},
-         "r58": {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}}
+# Per profile (r58 only since S6b): paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
+SHEET = {"r58": {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}}
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),

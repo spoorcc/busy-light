@@ -30,8 +30,8 @@ footprints whose origin is within 1 mm of it).
 
 Checks (exit 1 when one fails; the board copy is written in any case):
 - every tab is at least EDGE_CLEARANCE_MM along the edge from each feature of the set for the
-  board (`edge_features`: EDGE_FEATURES for the R 23 board, EDGE_FEATURES_R58 for the R 29.25
-  board; the profile is inferred from the Edge.Cuts radius and any other radius is refused);
+  board (`edge_features`: EDGE_FEATURES for the R 29.25 board; the radius is read from Edge.Cuts
+  and any other radius is refused);
 - no capacitor pad (C<number>, both sides) is within --min-cap-mm of the tab cut on the board edge
   (flex cracking of MLCCs at depaneling; plan 08 section 4.5);
 - no pad of any other part is within --min-pad-mm of the tab cut (plan 08 section S: the mouse
@@ -53,16 +53,15 @@ from typing import Any
 # Features on the board edge that a tab must keep clear of: (name, mechanical azimuth in deg,
 # half-width in mm along the edge). The two housing models disagree on the hook azimuths (plan 08
 # R11), so both are listed. Sources:
-#   J1 tab: mech_outline V1_TAB_W 12 mm; its sides meet the R 23 circle at +-15.1 deg (6.1 mm).
+#   J1 receptacle: azimuth 0, courtyard half width 5.275 mm (mech_outline J1_COURT, rounded up
+#     to 5.3); the 46 mm board of before S6b had a J1 tab (V1_TAB_W 12 mm) and a button at 240
+#     degrees, both gone on the round board (the button is at the centre).
 #   notch: mech_outline NOTCH_AZ, NOTCH_R.
 #   hook/post 30, 150, 270: mech_outline POST_AZ, POST_TANG 4 mm.
 #   hook/post 60, 180, 300: mech/freecad/housing.py (snap hooks at 120 k + 60 deg, HOOK_W 4 mm)
 #     and housing_params POST_DEG (posts, POST_PAD_W 4 mm).
-#   button 240: mech_outline BTN_AZ, housing_params BTN_DEG and BTN_D 7 mm.
-# This is the set of the R 23 board (r46, the stored board-p1); the R 29.25 board has
-# EDGE_FEATURES_R58 below.
 EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
-    ("J1 tab", 0.0, 6.1),
+    ("J1 receptacle", 0.0, 5.3),
     ("notch", 90.0, 1.5),
     ("hook/post 30 (mech_outline)", 30.0, 2.0),
     ("hook/post 150 (mech_outline)", 150.0, 2.0),
@@ -70,18 +69,8 @@ EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
     ("hook/post 60 (housing.py)", 60.0, 2.0),
     ("hook/post 180 (housing.py)", 180.0, 2.0),
     ("hook/post 300 (housing.py)", 300.0, 2.0),
-    ("button 240", 240.0, 3.5),
 )
-# r58 (round 58.5 mm board, plan 08 section S): the J1 tab is gone, the receptacle sits on azimuth
-# 0 with the courtyard half width 5.275 mm (mech_outline J1_COURT, rounded up to 5.3) and the
-# button is at the centre of the board, not on the edge.
-EDGE_FEATURES_R58: tuple[tuple[str, float, float], ...] = tuple(
-    ("J1 receptacle", 0.0, 5.3) if name == "J1 tab" else (name, az, hw)
-    for name, az, hw in EDGE_FEATURES
-    if name != "button 240"
-)
-# The Edge.Cuts radius that selects each feature set (mech_outline PROFILES r_pcb).
-RADIUS_R46 = 23.0
+# The Edge.Cuts radius of the round board (mech_outline PROFILES r_pcb); another radius is refused.
 RADIUS_R58 = 29.25
 RADIUS_TOL_MM = 0.5
 # Assumption of this script: 2 mm keeps the nub that the mouse bites leave off a feature.
@@ -151,15 +140,10 @@ def board_circle(
 
 
 def edge_features(radius: float) -> tuple[tuple[str, float, float], ...]:
-    """Edge features for the board whose Edge.Cuts circle has `radius` (R 23: r46, R 29.25: r58)."""
-    if abs(radius - RADIUS_R46) <= RADIUS_TOL_MM:
-        return EDGE_FEATURES
+    """Edge features for the board whose Edge.Cuts circle has `radius` (R 29.25, round board)."""
     if abs(radius - RADIUS_R58) <= RADIUS_TOL_MM:
-        return EDGE_FEATURES_R58
-    raise ValueError(
-        f"board radius {radius:.3f} mm is neither {RADIUS_R46} nor {RADIUS_R58} mm: "
-        "no edge feature set"
-    )
+        return EDGE_FEATURES
+    raise ValueError(f"board radius {radius:.3f} mm is not {RADIUS_R58} mm: no edge feature set")
 
 
 def other_pads(

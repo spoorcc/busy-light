@@ -6,7 +6,7 @@ Pure Python, no KiCad import. It owns the reference naming (`cell_refs`), the da
 fixed courtyard pairs of U9 (`u9_courtyard_pairs`). `mech_outline` owns the geometry; this module
 imports it and never the reverse.
 
-Profiles: `r46` is the stored 46 mm board (D1 to D16, caps C8 to C23, one uniform ring); `r58` is
+Profile `r58` (the only one since S6b; the 46 mm r46 board is gone) is
 the round 58.5 mm board (ADR-0027): D1 to D16 arc A (24.5 to 155.5 degrees), D17 to D32 arc B
 (204.5 to 335.5), D33 to D36 the centre LEDs at 135, 225, 315 and 45 degrees; caps C8 to C23, C35
 to C50 and C51 to C54. Chain (r58): input, D17 to D32, across the J1 gap to D1, D1 to D16, D16 to
@@ -74,8 +74,6 @@ class CapPose(NamedTuple):
 def cell_refs(profile: str | None = None) -> list[Cell]:
     """All cells in reference order (D1 upwards)."""
     p = mo.prof(profile)
-    if not p.n_arc:
-        return [Cell(f"D{i + 1}", f"C{i + FIRST_CAP_ARC_A}", "arc", i) for i in range(p.n_ring)]
     n = p.n_arc
     cells = [Cell(f"D{i + 1}", f"C{i + FIRST_CAP_ARC_A}", "arc", i) for i in range(n)]
     cells += [Cell(f"D{n + i + 1}", f"C{i + FIRST_CAP_ARC_B}", "arc", n + i) for i in range(n)]
@@ -94,8 +92,6 @@ def chain_links(profile: str | None = None) -> list[Link]:
     """The data chain in chain order."""
     p = mo.prof(profile)
     leds = [c.led for c in cell_refs(profile)]
-    if not p.n_arc:
-        return _pairs(leds)
     n = p.n_arc
     arc_a, arc_b, centre = leds[:n], leds[n : 2 * n], leds[2 * n :]
     links = [Link("INPUT", arc_b[0], "input")]
@@ -108,18 +104,11 @@ def chain_links(profile: str | None = None) -> list[Link]:
 
 
 def chain_order(profile: str | None = None) -> list[Cell]:
-    """The cells in chain order: D1 to D16 (r46); D17 to D32, D1 to D16, D33 to D36 (r58)."""
+    """The cells in chain order: D17 to D32, D1 to D16, D33 to D36."""
     cells = cell_refs(profile)
     p = mo.prof(profile)
-    if not p.n_arc:
-        return cells
     n = p.n_arc
     return cells[n : 2 * n] + cells[:n] + cells[2 * n :]
-
-
-def _need_r58(profile: str | None, what: str) -> None:
-    if not mo.prof(profile).n_arc:
-        raise ValueError(f"{what} exists for the r58 profile only")
 
 
 def _cell_geometry(profile: str | None, idx: int) -> tuple[float, float]:
@@ -139,7 +128,7 @@ def led_court(profile: str | None, idx: int, grow_mm: float = 0.0) -> Poly:
 
 def _arc_group(profile: str | None, idx: int) -> int:
     n = mo.prof(profile).n_arc
-    return cell_refs(profile)[idx].pos // n if n else 0
+    return cell_refs(profile)[idx].pos // n
 
 
 def led_neighbours(profile: str | None, idx: int) -> list[int]:
@@ -188,7 +177,6 @@ def _cap_centre(
 
 def cap_centre_mm(profile: str | None, idx: int, pose: CapPose) -> Point:
     """Centre of the cap of LED idx at `pose` (mechanical mm); the courtyard is drawn around it."""
-    _need_r58(profile, "cap_centre_mm")
     return _cap_centre(profile, idx, pose, 0.0)[0]
 
 
@@ -239,7 +227,6 @@ def fixed_obstacles(
     the notch, the three hook keep-outs, the panel tab boxes, the U9 library courtyard and antenna
     strip, and SW1. The placer adds the caps already placed and J1.
     """
-    _need_r58(profile, "fixed_obstacles")
     p = mo.prof(profile)
     out: list[tuple[str, Poly, float]] = [
         (n, poly, LED_CAP_GAP) for n, poly in mo.wall_foot_keepouts(profile, edge_y=foot_edge_y)
@@ -292,7 +279,6 @@ def led_cap_candidates(
     `grow_mm` grows the LED and cap courtyards per side (perturbation test); `foot_edge_y` moves
     the foot keep-out edge.
     """
-    _need_r58(profile, "led_cap_candidates")
     p = mo.prof(profile)
     obstacles = fixed_obstacles(profile, foot_edge_y)
     n_slide = round(CAP_SLIDE_MAX_MM / CAP_SLIDE_STEP_MM)
@@ -382,7 +368,6 @@ def u9_courtyard_pairs(profile: str | None = None) -> list[tuple[str, str]]:
     Expected exactly D15, D16, D17 and D18: four pairs, against the waiver of 14 for
     `courtyards_overlap`, which is not extended.
     """
-    _need_r58(profile, "u9_courtyard_pairs")
     u9 = mo.u9_court_poly(profile)
     pairs = [
         (cell.led, "U9")

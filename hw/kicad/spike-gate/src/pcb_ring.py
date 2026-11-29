@@ -4,12 +4,12 @@
 Usage: python3 pcb_ring.py <placed.kicad_pcb> <out.kicad_pcb>   (the placement.json of the same stem sits next to the input)
 
 Each ring LED Dn (top) and its bypass capacitor (bottom, under it; with plan 08 P1 on the top beside it, linked on F.Cu
-without a via) form one cell; the cells and the data links come from led_cells (16 cells on r46, 36 on r58). The cell is the
+without a via) form one cell; the cells and the data links come from led_cells (36 cells). The cell is the
 same for all:
   +5V  LED pad 4  --track--  via  --track--  capacitor pad 1   (the via also meets the +5V plane In2)
   GND  LED pad 2  --track--  via  --track--  capacitor pad 2   (the via also meets the GND plane In1)
 and the data chain: DOUT (pad 1) of an LED on the top layer to DIN (pad 3) of the next one (the links of kind "laid" of
-led_cells.chain_links: r46 D1 to D16; r58 33 links, the three long ones are left to Freerouting), laid before the cells.
+led_cells.chain_links: 33 links, the three long ones are left to Freerouting), laid before the cells.
 The vias and tracks are found by the grid router of pcb_fix.py, restricted to the two outer layers, so that every cell
 keeps its clearances to its neighbours. Returns the list of cells that could not be completed (exit 1 when not empty).
 Pin numbers are those of the KiCad symbol LED:WS2812B-2020 (layout_full.LED_*).
@@ -39,13 +39,13 @@ def cells(profile=None):
 
 def laid_links(profile=None):
     """(source LED, destination LED) of the data links that the grid router lays, in laying order (led_cells.chain_links,
-    kind "laid": 15 on r46; on r58 arc B, arc A and the centre LEDs: 33)."""
+    kind "laid": arc B, arc A and the centre LEDs: 33)."""
     return [(k.src, k.dst) for k in led_cells.chain_links(profile) if k.kind == "laid"]
 
 
 def left_links(profile=None):
-    """(source, destination) of the data links that are not laid here and are left to Freerouting (r58: the input to D17, D32 to
-    D1 across the J1 gap and D16 to D33); none on r46."""
+    """(source, destination) of the data links that are not laid here and are left to Freerouting (the input to D17, D32 to
+    D1 across the J1 gap and D16 to D33)."""
     return [(k.src, k.dst) for k in led_cells.chain_links(profile) if k.kind != "laid"]
 
 
@@ -55,12 +55,10 @@ def cap_link_layer(board, ref):
     return "F.Cu" if board.FindFootprintByReference(ref).GetLayer() == pcbnew.F_Cu else "B.Cu"
 
 
-def build(src, dst, tab_r=None):
+def build(src, dst):
     R.require_profile(src, P.MO.P1_PROFILE)       # a board of the other profile is not read
     board = pcbnew.LoadBoard(src)
-    if tab_r is None:
-        tab_r = json.load(open(src.rsplit("/", 1)[0] + "/busy_light_spike.placement.json"))["tab_r"]
-    fx = F.Fixer(board, tab_r)
+    fx = F.Fixer(board)
     fx.only = ["F.Cu", "B.Cu"]
     failed, count = [], 0
     chain_w = R.TRACK if R.TRACK > 0.1 else CHAIN

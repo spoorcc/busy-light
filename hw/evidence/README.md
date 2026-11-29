@@ -188,7 +188,7 @@ The checker compares the pin table with the netlist (see "Run the checker").
 ```
 pip install --group dev          # pyyaml, jsonschema, pint, pytest, ruff, mypy (once)
 python3 -I scripts/check_part_evidence.py
-python3 -I scripts/check_part_evidence.py --netlist <path>/full.net
+python3 -I scripts/check_part_evidence.py --netlist <path>/full-r58.net
 ```
 
 Always run: schema validation; unique ids; id prefix equals `part.key`; document references; pint unit parse;

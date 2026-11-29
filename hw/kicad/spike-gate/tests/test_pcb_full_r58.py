@@ -34,7 +34,6 @@ except ImportError:  # venv python without KiCad
     pcbnew = None
 
 NET58 = netlist_path("r58")
-NET46 = netlist_path("r46")
 CX, CY = 40.0, 40.0
 
 
@@ -91,13 +90,6 @@ class Guards(unittest.TestCase):
         self.assertIn("P1=1", res.stderr)
 
     @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
-    def test_a_netlist_of_the_other_profile_is_refused(self):
-        with tempfile.TemporaryDirectory() as t:
-            res = run_build(NET46, t + "/a", {"P1_PROFILE": "r58", "P1": "1"})
-        self.assertNotEqual(res.returncode, 0)
-        self.assertIn("D17", res.stderr)
-
-    @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
     def test_the_cell_check_fires_on_a_netlist_without_d36_or_with_an_extra_led(self):
         comps, _ = pcb_full.read_netlist(str(NET58))
         pcb_full.check_cells(comps, "r58")                                   # the real netlist passes
@@ -117,7 +109,7 @@ class Guards(unittest.TestCase):
     def test_quantise_deg_keeps_three_decimals_and_the_range(self):
         self.assertEqual(pcb_full.quantise_deg(-56.766666666666666), 303.233)
         self.assertEqual(pcb_full.quantise_deg(360.0), 0.0)
-        self.assertEqual(pcb_full.quantise_deg(3.75), 3.75)             # the r46 angles are unchanged
+        self.assertEqual(pcb_full.quantise_deg(3.75), 3.75)             # multiples of 3.75 degrees are unchanged
         self.assertEqual(pcb_full.quantise_deg(90.0), 90.0)
         self.assertLessEqual(abs(pcb_full.quantise_deg(131.9666666667) - 131.9666666667), 0.0005 + 1e-12)
 
@@ -400,7 +392,7 @@ class R58Board(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "kicad-cli is not available")
     def test_bottom_paste_gerber_is_empty(self):
-        """HW-008 one-sided order at the file the shop gets (same check as tests/test_pcb_full.py::P1Board, which is r46 only):
+        """HW-008 one-sided order at the file the shop gets (same check as tests/test_pcb_full.py::P1Board, which is gone since S6b):
         the spares C4 and C32 are on the bottom with a paste override of -100 %, so the bottom paste Gerber has no flash and
         no draw (scripts/fab_check.py, check bottom_paste_empty); the top paste Gerber has some."""
         sys.path.insert(0, str(HERE.parents[2] / "scripts"))
