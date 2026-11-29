@@ -57,6 +57,137 @@ class VbusSplit(unittest.TestCase):
                     self.assertEqual(self.pin_net[(ref, pad)].lstrip("/"), net, (net, ref, pad))
 
 
+@unittest.skipIf(PC is None, "pcb_power_check needs pcbnew, numpy and scipy")
+class RingCases(unittest.TestCase):
+    """Plan 08 section S item 4: ring supply cases `<net>:<name>` for the active profile only. Each carries the whole ring current
+    (1.577 A, the highest HW-010 step limit) from U7 pin 6 to the VDD pad 4 of an end or centre LED, as a screening bound."""
+
+    KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
+
+    def test_the_cases_exist_for_r58_only(self):
+        self.assertEqual(PC.ring_cases("r46"), {})
+        self.assertEqual(PC.cases("r46"), PC.CASES)
+        self.assertEqual(sorted(PC.ring_cases("r58")), sorted(self.KEYS_R58))
+        self.assertEqual(sorted(PC.cases("r58")), sorted(list(PC.CASES) + self.KEYS_R58))
+
+    def test_each_case_runs_from_u7_pin_6_to_pad_4_of_its_led_with_the_whole_ring_current(self):
+        for key, (src, dst, amps, basis) in PC.ring_cases("r58").items():
+            self.assertEqual(src, ("U7", "6"))
+            self.assertEqual(dst, (key.split(":", 1)[1], "4"))
+            self.assertAlmostEqual(amps, 1.577)
+            self.assertIn("screening", basis)
+
+    def test_the_ring_current_is_the_highest_hw010_step_limit(self):
+        sys.path.insert(0, str(HERE.parent / "sim"))
+        import ilim_steps
+        self.assertAlmostEqual(PC.RING_CURRENT_A * 1000.0, ilim_steps.STEP3_MAX_MA)
+
+    def test_the_net_of_a_key_is_the_part_before_the_colon(self):
+        self.assertEqual(PC.case_net("+5V:D1"), "+5V")
+        self.assertEqual(PC.case_net("VBUS_IC"), "VBUS_IC")
+        for key in PC.cases("r58"):
+            self.assertIn(PC.case_net(key), PC.CASES)                       # the net has a width and a plane
+
+    def test_the_case_pads_are_on_the_plus_5v_net_of_the_r58_netlist(self):
+        comps, nets = pcb_full.read_netlist(str(netlist_path("r58")))
+        pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
+        for key, (src, dst, _a, _b) in PC.ring_cases("r58").items():
+            for ref, pad in (src, dst):
+                self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
+
+    # ---- synthetic boards: U7 pin 6 and D1 pad 4 on +5V, 20 mm apart
+    @staticmethod
+    def board(thin_track, plane):
+        import pcbnew
+        mm = pcbnew.FromMM
+        b = pcbnew.BOARD()
+        b.SetCopperLayerCount(4)
+        net = pcbnew.NETINFO_ITEM(b, "+5V")
+        b.Add(net)
+        for ref, num, x in (("U7", "6", 10.0), ("D1", "4", 30.0)):
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetReference(ref)
+            pad = pcbnew.PAD(fp)
+            pad.SetNumber(num)
+            pad.SetShape(pcbnew.PAD_SHAPE_RECT)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetLayerSet(pcbnew.PAD.SMDMask())
+            pad.SetSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+            pad.SetPosition(pcbnew.VECTOR2I(mm(x), mm(10.0)))
+            pad.SetNet(net)
+            fp.Add(pad)
+            b.Add(fp)
+        if thin_track:
+            tr = pcbnew.PCB_TRACK(b)
+            tr.SetStart(pcbnew.VECTOR2I(mm(10.0), mm(10.0)))
+            tr.SetEnd(pcbnew.VECTOR2I(mm(30.0), mm(10.0)))
+            tr.SetWidth(mm(0.1))
+            tr.SetLayer(pcbnew.F_Cu)
+            tr.SetNet(net)
+            b.Add(tr)
+        edge = pcbnew.PCB_SHAPE(b)
+        edge.SetShape(pcbnew.SHAPE_T_RECT)
+        edge.SetStart(pcbnew.VECTOR2I(mm(5.0), mm(5.0)))
+        edge.SetEnd(pcbnew.VECTOR2I(mm(35.0), mm(15.0)))
+        edge.SetLayer(pcbnew.Edge_Cuts)
+        b.Add(edge)
+        if plane:
+            for x in (10.0, 30.0):
+                via = pcbnew.PCB_VIA(b)
+                via.SetPosition(pcbnew.VECTOR2I(mm(x), mm(10.0)))
+                via.SetWidth(mm(0.6))
+                via.SetDrill(mm(0.3))
+                via.SetNet(net)
+                b.Add(via)
+            z = pcbnew.ZONE(b)
+            z.SetLayer(pcbnew.In2_Cu)
+            z.SetNet(net)
+            ol = z.Outline()
+            ol.NewOutline()
+            for x, y in ((6.0, 6.0), (34.0, 6.0), (34.0, 14.0), (6.0, 14.0)):
+                ol.Append(mm(x), mm(y))
+            b.Add(z)
+            pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+        return b
+
+    def result(self, board):
+        ras = PC.Raster(board)
+        layers = [board.GetLayerName(l) for l in board.GetEnabledLayers().CuStack()]
+        return PC.case_result(board, ras, layers, "+5V:D1", PC.ring_cases("r58")["+5V:D1"])
+
+    def test_a_ring_pad_joined_by_one_thin_track_is_over_the_50_mv_target(self):
+        res = self.result(self.board(thin_track=True, plane=False))
+        self.assertIs(res["within_50mv"], False, res)
+        self.assertGreater(res["drop_mv"], 50.0)
+        self.assertAlmostEqual(res["current_a"], 1.577)
+
+    def test_an_intact_plane_gives_a_short_path_under_the_target(self):
+        res = self.result(self.board(thin_track=False, plane=True))
+        self.assertIs(res["within_50mv"], True, res)
+        self.assertLess(res["drop_mv"], 50.0)
+
+    def test_a_ring_case_has_no_full_width_rule_and_is_not_a_failure_for_the_consumers(self):
+        """The plane carries the ring current and a stub carries one LED: full_width_path and min_path_width_mm are null (not
+        assessed). The consumers (fab_p1.sh, ci_hw.sh, pcb_pick.py) fail on `is False` only; the 50 mV target decides."""
+        res = self.result(self.board(thin_track=False, plane=True))
+        self.assertIsNone(res["full_width_path"])
+        self.assertIsNone(res["min_path_width_mm"])
+        self.assertIsNone(res["nominal_width_path"])
+
+    def test_the_result_of_a_plain_net_is_unchanged(self):
+        """A net case (`+5V`, not `+5V:D1`) keeps its full-width rule and its width record."""
+        b = self.board(thin_track=True, plane=False)
+        ras = PC.Raster(b)
+        layers = [b.GetLayerName(x) for x in b.GetEnabledLayers().CuStack()]
+        res = PC.case_result(b, ras, layers, "+5V", (("U7", "6"), ("D1", "4"), 1.0, "test"))
+        for key in ("resistance_mohm", "current_a", "drop_mv", "basis", "within_50mv", "full_width_path", "nominal_width_path",
+                    "min_path_width_mm"):
+            self.assertIn(key, res)
+        self.assertIs(res["full_width_path"], False)                      # 0.1 mm track is under 0.75 x 0.6 mm
+        self.assertAlmostEqual(res["min_path_width_mm"], 0.45)
+        self.assertIsNone(res["nominal_width_path"])                      # only the two input-path nets have it
+
+
 if __name__ == "__main__":
     unittest.main()
 

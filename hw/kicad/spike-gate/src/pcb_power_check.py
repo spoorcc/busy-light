@@ -48,6 +48,38 @@ CASES = {
 }
 
 
+# Ring supply cases (plan 08 section S item 4), r58 only: U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
+# whole ring current as a point-to-point screening bound (it overstates the drop of a distributed load by about a factor of 2); a case over
+# TARGET_V is reported as within_50mv false. The key is `<net>:<name>`: the part before the colon is the net (widths, planes).
+RING_CURRENT_A = 1.577            # highest HW-010 step limit (sim/ilim_steps.py STEP3_MAX_MA 1577 mA); not the 540 mA figure
+RING_BASIS = "ring current at the highest HW-010 step limit from U7 pin 6 to the VDD pad of %s; point-to-point screening bound"
+
+
+def case_net(key):
+    """Net of a case key: the part before the colon (`+5V:D1` is net +5V, `VBUS` is net VBUS)."""
+    return key.split(":", 1)[0]
+
+
+def ring_cases(profile=None):
+    """The ring cases of `profile` (None: the active one): none on r46, whose case set is unchanged (a case whose pad is absent gives
+    within_50mv null, which fab_p1.sh and ci_hw.sh count as a failure)."""
+    import led_cells  # noqa: PLC0415
+    import mech_outline  # noqa: PLC0415
+    n_arc = mech_outline.prof(profile).n_arc
+    if not n_arc:
+        return {}
+    cells = led_cells.cell_refs(profile)
+    arc = [c.led for c in cells if c.kind == "arc"]
+    ends = [led for i in range(0, len(arc), n_arc) for led in (arc[i], arc[i + n_arc - 1])]   # both ends of each arc
+    leds = ends + [c.led for c in cells if c.kind == "centre"]
+    return {"+5V:%s" % led: (("U7", "6"), (led, "4"), RING_CURRENT_A, RING_BASIS % led) for led in leds}
+
+
+def cases(profile=None):
+    """All cases of `profile`: the net cases and the ring cases."""
+    return {**CASES, **ring_cases(profile)}
+
+
 INPUT_PATH = ("VBUS", "VBUS_IC")      # J1 -> R22 -> U7 pin 1, in series (HW-017)
 JUMPER_MOHM = (10.0, 20.0)            # HW-017 [10] mohm; the candidate part has up to 20 mohm (fab_missing_lcsc.txt)
 INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to U7 pin 1 at 1.5 A, the link at [10] mohm
@@ -244,23 +276,34 @@ def plane_cuts(board, net, layer):
     return pieces, (1 - area / full) if full else None
 
 
-def main(path, out=None):
+def case_result(board, ras, layers, key, case):
+    """Result record of one case (key `<net>` or `<net>:<name>`, case tuple as in CASES)."""
     import pcb_rules  # noqa: PLC0415
+    net = case_net(key)
+    src, dst, amps, basis = case
+    ring = key != net             # a ring case: the plane carries the current and the stubs one LED, so no full-width rule applies
+    r = effective_resistance(board, ras, net, src, dst, layers)
+    rw = None if ring else effective_resistance(board, ras, net, src, dst, layers, min_path_width(net))
+    rn = effective_resistance(board, ras, net, src, dst, layers, pcb_rules.NET_WIDTH[net] - 0.001) if key in INPUT_PATH else None
+    return {"resistance_mohm": None if r is None else round(r * 1000, 2), "current_a": amps,
+            "drop_mv": None if r is None else round(r * amps * 1000, 1), "basis": basis,
+            "within_50mv": None if r is None else r * amps <= TARGET_V,
+            "full_width_path": None if rw is None else rw != float("inf"),
+            # the main path (VBUS, VBUS_IC) has copper tracks at least the net's width (0.6 mm) all the way: plan 08 R4 (e)
+            "nominal_width_path": None if key not in INPUT_PATH else (rn is not None and rn != float("inf")),
+            "min_path_width_mm": None if ring else round(min_path_width(net), 3)}
+
+
+def main(path, out=None):
+    import mech_outline  # noqa: PLC0415
+    import pcb_rules  # noqa: PLC0415
+    pcb_rules.require_profile(path, mech_outline.P1_PROFILE)
     board = pcbnew.LoadBoard(path)
     ras = Raster(board)
     layers = [board.GetLayerName(l) for l in board.GetEnabledLayers().CuStack()]
     res = {"nets": {}, "planes": {}}
-    for net, (src, dst, amps, basis) in CASES.items():
-        r = effective_resistance(board, ras, net, src, dst, layers)
-        rw = effective_resistance(board, ras, net, src, dst, layers, min_path_width(net))
-        rn = effective_resistance(board, ras, net, src, dst, layers, pcb_rules.NET_WIDTH[net] - 0.001) if net in INPUT_PATH else None
-        res["nets"][net] = {"resistance_mohm": None if r is None else round(r * 1000, 2), "current_a": amps,
-                            "drop_mv": None if r is None else round(r * amps * 1000, 1), "basis": basis,
-                            "within_50mv": None if r is None else r * amps <= TARGET_V,
-                            "full_width_path": None if rw is None else rw != float("inf"),
-                            # the main path (VBUS, VBUS_IC) has copper tracks at least the net's width (0.6 mm) all the way: plan 08 R4 (e)
-                            "nominal_width_path": None if net not in INPUT_PATH else (rn is not None and rn != float("inf")),
-                            "min_path_width_mm": round(min_path_width(net), 3)}
+    for key, case in cases().items():
+        res["nets"][key] = case_result(board, ras, layers, key, case)
     res["input_path"] = input_path(res["nets"])
     for net, layer in (("GND", "In1.Cu"), ("+5V", "In2.Cu")):
         c = plane_cuts(board, net, layer)
