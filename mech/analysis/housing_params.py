@@ -85,3 +85,24 @@ TOL_PCB_D = 0.15  # board outline
 TOL_PCB_T = 0.16
 TOL_PLACE = 0.30  # placement of parts
 NOZZLE = 0.4
+
+
+class HousingProfile:
+    """The numbers of `pcb_gap` for one board: outer and board diameter, wall, FDM tolerances (mm).
+
+    The module values are the 46 mm board of the generators. `PROFILE_R58` is the round 58.5 mm
+    board of plan 08 section S (ADR-0027): D_PCB = 2 x R_PCB and D_OUT = 2 x R_OUT of
+    `mech_outline` r58, a test ties them. The FreeCAD generators keep the module values until the
+    plan 05 revision; their output is not valid for r58.
+    """
+
+    def __init__(self, d_out: float, d_pcb: float, wall: float) -> None:
+        self.D_OUT = d_out
+        self.D_PCB = d_pcb
+        self.WALL = wall
+        self.TOL_FDM = TOL_FDM
+        self.TOL_PCB_D = TOL_PCB_D
+        self.TOL_PLACE = TOL_PLACE
+
+
+PROFILE_R58 = HousingProfile(d_out=65.5, d_pcb=58.5, wall=WALL)

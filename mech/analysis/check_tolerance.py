@@ -11,6 +11,7 @@ import math
 import sys
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import housing_params as p  # noqa: E402
@@ -27,12 +28,17 @@ def rss(vals: list[float]) -> float:
     return math.sqrt(sum(v * v for v in vals))
 
 
-def pcb_gap() -> dict[str, float]:
-    """Radial gap board edge to inner wall (MECH-009)."""
-    d_in = p.D_OUT - 2 * p.WALL
-    nom = (d_in - p.D_PCB) / 2.0
-    wc = (d_in - p.TOL_FDM - (p.D_PCB + p.TOL_PCB_D)) / 2.0 - p.TOL_PLACE
-    rs = nom - rss([p.TOL_FDM / 2, p.TOL_PCB_D / 2, p.TOL_PLACE])
+def pcb_gap(params: Any = p) -> dict[str, float]:
+    """Radial gap board edge to inner wall (MECH-009).
+
+    `params` carries D_OUT, WALL, D_PCB and the three tolerances: the module (46 mm board, the
+    default) or `housing_params.PROFILE_R58` (round 58.5 mm board, plan 08 section S). No other
+    check takes a profile.
+    """
+    d_in = params.D_OUT - 2 * params.WALL
+    nom = (d_in - params.D_PCB) / 2.0
+    wc = (d_in - params.TOL_FDM - (params.D_PCB + params.TOL_PCB_D)) / 2.0 - params.TOL_PLACE
+    rs = nom - rss([params.TOL_FDM / 2, params.TOL_PCB_D / 2, params.TOL_PLACE])
     return {"nominal": nom, "wc": wc, "rss": rs}
 
 
