@@ -1,6 +1,6 @@
 # Hand-off 2026-11-29: order readiness of the P1 board (plan 10, review RV-021)
 
-Branch `ccr-fff92b31-b7kqlu`, started from `main` at `34acb4a` (PR #16 merged). **Nothing is committed** (CLAUDE.md rule 14: commit only when asked). The working tree holds the changes listed below.
+Branch `ccr-fff92b31-b7kqlu`, started from `main` at `34acb4a` (PR #16 merged). Committed and pushed on request (the owner said "Commit and push"); draft PR #17 (https://github.com/spoorcc/busy-light/pull/17), head `ccr-fff92b31-b7kqlu`, base `main`.
 
 ## Result
 The stored round board is **not order ready**. The register is `docs/verification/reports/order-readiness-p1.md`; the review record is `docs/reviews/RV-021-p1-order-readiness-goldfish.md` (gate NO-GO, manufacturing NO-GO, layout NO-GO, schematic conditional GO). The live sourcing check is `docs/verification/reports/sourcing-check-2026-11-29.md`.
@@ -26,15 +26,32 @@ No requirement, ADR or deviation changed status. The owner has not read RV-021, 
 - Root `pytest`: 374 passed (run before RISK-055 and RISK-056 were added; traceability re-run after: 288 items, 0 errors). `ruff check`, `ruff format --check`, `mypy scripts`, `reuse lint`, `check_traceability.py` (286 items, 0 errors), `check_docs_style.py`: pass.
 - spike-gate suite in the KiCad container: first run 3 failed, 669 passed, 1 skipped (FREEROUTING_JAR not set); the 3 failures were stale expectations of the part swap (the old R21 MPN in `test_sourcing.py`, two netlist comparisons with the old `full-r58.net`); fixed, 39 affected tests green. Final full run after the last change: 672 passed, 1 skipped, exit 0.
 - Mechanical CI script with the FreeCAD 1.1.4 AppImage (CI sha256): exit 0, "PASS (analysis only)"; it checks the 53 mm housing.
-- Live sourcing: 4 blocking lines before the swaps, 1 after (U5). Four goldfish reports (about 95 KB) are in the session scratchpad only; their findings are in RV-021.
+- Live sourcing: 4 blocking lines before the swaps, 1 after (U5). The four raw goldfish reports are saved in `docs/reviews/RV-021-reports/`; their findings are in RV-021.
 
 ## Not done (and why)
 - No board revision (the owner decides RV-021's list first; a new placement and routing run follows).
 - No housing for 58.5 mm, no plan 09 revision (owner items; the generators still make 53 mm).
 - No bench, range, thermal, surge, ESD or EMC test; no JLCPCB DFM, price or CPL preview; no SPICE of the RV-021 fault cases; no firmware.
-- No commit, no PR, no tag, no release (owner actions).
+- No tag, no release (owner actions).
 
 ## Next
 1. The owner reads the register (section 4 lists the decisions in order).
 2. Commit when asked; then read the `fab-release` run of `main` to confirm the empty-asset fix.
 3. On the order day: `scripts/sourcing_check.py --boards 2`, U5, the O1 to O8 steps of the draft procedure.
+
+## Update, later the same day: state for the next session
+**Owner decisions** (eleven answers, `2026-11-29-owner-decisions-order-readiness.md`): revise the board before any order (plan 08 revision 8); the other answers fix its content (redundant R1 pull-up, U8 and C6 next to the module, 100 nF at the module pin and at U2, U3, U4, U10, 3V3 copper at least 3 mm from the antenna strip, two vias or more at the U7 output, test points for VBUS_IC, ILIM and a second GND, a stackup statement, U6 within about 3 to 4 mm of J1, Kelvin pads on R22, SW1 to the Omron B3U-1000P footprint, hook and post azimuths 30/150/270 unchanged), accepted risks (5.3 V LED rating, 255 degC reflow), ENIG, JLCPCB fits J1, U5 stock check on the order day. ADR-0026 is recorded as accepted for its working direction only.
+
+**Next, in this order (CLAUDE.md rules 0 and 1; nothing of it is started):**
+1. Draft plan 08 revision 8 from `docs/templates/plan.md`: exact netlist changes (parts, nets, values), placement rules that are new (U8 and C6 at U9 pin 3, no 3V3 copper within 3 mm of the strip, U6 within 3 to 4 mm of J1, bypass caps at the four gates), the B3U footprint (read `hw/evidence/parts/sw-b3u-1000p.yaml` and the live stock again with `scripts/sourcing_check.py`; the old LCSC number is in `docs/verification/reports/stock-check-button-switches.md`), tests for every code change, the checks to repeat (22 placement rules, strict ERC and DRC, power check, `fab_p1.sh`). Run the goldfish protocol (`egm-review`), one reviewer at a time or two at most: four in parallel hit the 5-hour account limit on 2026-11-29 and stopped.
+2. Draft the HW-010 amendment texts (supply-pin faults G1, ILIM shorts G8, step 1 against the advertisement G9, table and TC-210 refresh G10, redundant R1 pull-up G2), the DEV record for the Yageo RT drift (G6) and the new ADR that supersedes ADR-0020 (as-built rules, layer use, stackup chosen at the order, at least two real alternatives). The owner approves; the assistant never sets Approved or Accepted.
+3. After the owner approves the plan: generator and tests first, then a placement and routing run (`hw/kicad/spike-gate/run_best.sh`, needs the Freerouting 2.5.0 jar by sha256 from Maven Central and Java 25; not tried in this environment), all gates, a new order package, a new sourcing check, a new goldfish pass on the changed gate.
+4. Then the plan 05 revision (housing 65.5 mm from the board), the range test, the bench steps of `docs/verification/p1-bring-up-procedure.md`.
+
+**Environment recipe (the container is rebuilt on a new session; nothing below is in the repo):**
+- Docker daemon: `nohup dockerd > /tmp/dockerd.log 2>&1 &` (it was down after a worker restart). The KiCad image `kicad/kicad@sha256:3f4a01786dfb...` was already present; containers have no network by default.
+- KiKit and test packages for the container: `python3 -m pip install --target <dir> --require-hashes -r scripts/requirements-fab.txt -r scripts/requirements-fab-test.txt` on the host (Python 3.13, same ABI as the image), then `KC_PYTHONPATH=<dir> KC_MOUNT=<scratch> sh hw/kicad/spike-gate/run_in_kicad.sh ...`.
+- Order package: `KC_PYTHONPATH=<dir> KC_MOUNT=<scratch> sh hw/kicad/spike-gate/run_in_kicad.sh sh -c "git config --global --add safe.directory $PWD; scripts/fab_p1.sh hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb <empty out dir>"` (about 3 minutes). Spike-gate suite: `... sh -c "cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -p no:cacheprovider tests"` (about 4 minutes). Root suite: `PYTHONPATH=<dir> python3 -m pytest -q`.
+- FreeCAD for `scripts/ci_mech.sh`: the AppImage of `.github/workflows/ci.yml` (curl from GitHub releases works through the proxy; check its sha256), wrapped as a `freecad` script on PATH.
+- Shop pages: lcsc.com and jlcpcb.com part pages and ti.com datasheets are readable; `wmsc.lcsc.com` and the shop search pages are not. Apt over the container network does not work.
+- Always `cd /home/user/busy-light` first: the working directory moved into `hw/kicad/spike-gate` more than once.

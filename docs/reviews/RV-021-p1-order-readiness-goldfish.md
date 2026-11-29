@@ -2,7 +2,7 @@
 
 - **Subject:** the stored round 58.5 mm P1 board (`hw/kicad/spike-gate/board-p1/`, commit `34acb4a` plus the sourcing change of 2026-11-29) and its order package, before an order (plan 10; order steps O0 to O8 of plan 08 section 6; HW-008, HW-009, HW-010, HW-015, HW-016, HW-017).
 - **Type:** Design (hardware): gate safety, schematic, manufacturing and supply chain, layout, EMC and RF.
-- **Date:** 2026-11-29. **Reviewer(s):** four stateless goldfish subagents (EGM, skill `egm-review`), one lens each, no conversation context. They were given the paths of the artefacts and a lens, not an explanation. Reports (not committed: model output in the session scratchpad; the findings and their evidence are in the tables below).
+- **Date:** 2026-11-29. **Reviewer(s):** four stateless goldfish subagents (EGM, skill `egm-review`), one lens each, no conversation context. They were given the paths of the artefacts and a lens, not an explanation. Raw reports, unedited model output: `docs/reviews/RV-021-reports/` (gate-safety, schematic, manufacturing, layout-emc-rf); the findings and their evidence are in the tables below.
 - **Independent?** Independent of the author's context, **not** independent of the model family: no human reviewer took part. The owner has not read this record.
 - **What the reviewers ran:** netlist and schematic comparison (0 differences between schematic, netlist and board pads), datasheet reads of TI parts with `curl` and `pdftotext`, their own re-derivation of the ILIM steps and the hold-off, pcbnew in the KiCad container for the layout measurements, live reads of the LCSC and JLCPCB pages. **Not run by anyone:** bench test, SPICE of the faults, JLCPCB order page and DFM viewer, range test, thermal test, housing fit.
 
