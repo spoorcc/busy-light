@@ -66,6 +66,9 @@ The same findings appear in all five placements, so they come from the fixed par
 3. Checks of section 4: `P1_PROFILE=r58 P1=1 sh run_in_kicad.sh python3 src/pcb_layout_check.py <dir>/busy_light_spike.kicad_pcb --json <out>` and `kicad-cli pcb drc --format json --severity-all --refill-zones -o <out> <board>`.
 4. Timing of one seed: a scratch script set `pcb_full.SA_SEEDS = (k,)` and timed `pcb_place.place`; it is not in the repository (the numbers of section 2 are the record).
 
+## 7a. Addendum 2026-11-29 (S4): the placements are tied to the code state
+The S4 fix of `pcb_full.mm` (rounding to the nearest nanometre instead of truncating) changes coordinates by 1 nm, and the annealer is chaotic: with the final S4 code the first seed group at penalty 3000 gives clean placements with seeds 4, 17, **39** and 50 (this report: 4, 17, 34, 50) and the wire lengths differ. The tables above are correct for the code state `aa0fc34` they were made with. The routed result is in `docs/verification/reports/p1-routing-r58.md`.
+
 ## 8. Not done, not claimed
 - **The LED stand-in footprint is not compared with a vendor drawing.** No LED part is chosen (ADR-0004: "the part number is not fixed"; `hw/evidence/parts/ws2812b.yaml` holds the 5050 datasheet only), so there is no drawing of the 2020 part to compare with. The plan allows this when the +-0.1 mm perturbation test passes: `test_perturbation_of_courtyards_by_a_tenth_of_a_millimetre` passes in the container suite (r58: 647 passed). The ring placement is only as good as the stand-in.
 - Seed groups 2 and 3 and any placement beyond the first group were not run (the gate was met). No claim that these five are the best placements that exist: the annealer is a heuristic and the batches are 12 placements.
