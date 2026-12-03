@@ -258,6 +258,15 @@
 - **Automated:** no
 - **Evidence:** none yet
 
+### TC-218 Hardware quality gate
+
+- **Verifies:** HW-019
+- **Level:** Test (script), with an inspection step
+- **Procedure (drafted 2026-12-02, plan 12; not run on a released revision):** (1) Export the netlist: `kicad-cli sch export netlist --format kicadsexpr`. (2) Run `python3 -I scripts/hwq/gate.py` with every input of the call in `scripts/ci_hw.sh` and no `--only`. (3) Run `python3 -I scripts/hwq/drc_strict.py` on the board. (4) Store the text outputs of steps 2 and 3 and the JSON of step 2 next to the revision (its `inputs` and `tool_files` hold the SHA-256 of the board files, the policy, the thresholds, the strict rule file and the deviation register; the report of `drc_strict.py` is the raw KiCad report without hashes). (5) Read each waiver in the policy and its `DEV-nnn` entry. (6) Read the rendered schematic blocks and layer pictures against section 5 of `docs/standards/hw-quality-rules.md` (the review items no script checks); this step is not part of the pass criterion of HW-019, it is how a human catches what the proxies miss.
+- **Expected result / pass criteria:** see acceptance criteria of HW-019. TC-218 is not passed while `drc_strict.py` exits 2 with "rule file load not proven" (plan 12 step S6).
+- **Automated:** steps 1 to 3 run in `scripts/ci_hw.sh` (report-only until the owner decides plan 12 question 1); steps 5 and 6 are inspection
+- **Evidence:** none for a released revision; baseline on the stored P1 files: `docs/verification/reports/hw-quality-gate-baseline-2026-11-30.md`
+
 ### TC-309 PCB retention and reopening
 
 - **Verifies:** MECH-009

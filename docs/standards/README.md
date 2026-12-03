@@ -8,6 +8,7 @@ listed in `docs/standards/deviations.md`), with justification, risk assessment a
 |--------|----------|
 | Software (C / Zephyr) | [coding-sw.md](coding-sw.md) |
 | Hardware (KiCad / PCB) | [design-hw.md](design-hw.md) |
+| Hardware quality rules: schematic, routing, DRC settings (Draft, plan 12) | [hw-quality-rules.md](hw-quality-rules.md) |
 | Mechanical (FreeCAD) | [design-mech.md](design-mech.md) |
 | Documentation (ASD-STE100 based) | [writing.md](writing.md) |
 | Diagrams as code (PlantUML, Mermaid, WaveDrom) | [diagrams.md](diagrams.md) |

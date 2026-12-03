@@ -46,6 +46,12 @@ All commands run from `hw/kicad/spike-gate`.
 5. **Power check.** `python3 src/pcb_power_check.py <out dir>/best/final.kicad_pcb`: drops of the power paths and plane
    cuts. Compare the drops with the 50 mV analyst target of the report. The currents and the target are assumptions, not
    requirements; say so when you quote them. There is no pass/fail: report the numbers.
+5a. **Quality gate (plan 12, Draft).** From the repository root run the two commands of the `board-p1` branch of `scripts/ci_hw.sh`:
+   `python3 scripts/hwq/gate.py ...` (schematic, routing and settings rules; needs the netlist export of `kicad-cli sch export netlist`)
+   and `python3 scripts/hwq/drc_strict.py <board>` (strict rule file; needs `kicad-cli`). Report the status per rule and the counts.
+   A rule that is `NOT RUN` is not a pass. Do not change `scripts/hwq/thresholds.py`, the policy file, the strict rule file or
+   `known-open-violations.json` to get a pass, and do not add a waiver; ask the user. A clean `drc_strict.py` run is not evidence
+   until the canary step S6 of plan 12 is done.
 6. **Record.** Append a dated section to the report (copy the last batch table in the file, by position; keep its columns; name the batch `ringN` with the next free N), add a CHANGELOG
    entry, run `python3 -I scripts/check_traceability.py` from the repo root, and run the touched tests from `hw/kicad/spike-gate`:
    `../../../.venv/bin/python -m pytest tests/<file>` (the system python has no pytest). Count skipped tests as not run.

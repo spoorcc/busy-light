@@ -53,6 +53,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 "scripts/check_traceability.py" = ["PLR0912"]
 # Tests compare against literal fixture values and build page fixtures with many keywords.
 "scripts/tests/test_sourcing_check.py" = ["PLR2004", "PLR0913", "PLR0917"]
+# hwq tests: literal expected numbers, and synthetic schematic and board builders with many keywords.
+"scripts/tests/test_hwq_*.py" = ["PLR2004", "PLR0913", "PLR0917"]
+"scripts/tests/hwq_fixtures.py" = ["PLR0913", "PLR0917"]
 
 [tool.pytest.ini_options]
 testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]

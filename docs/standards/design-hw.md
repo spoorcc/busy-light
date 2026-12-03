@@ -45,8 +45,14 @@ IPC-7711/7721 (rework), IPC-D-356 (netlist test), IEC 62368-1 (safety), IEC 6100
 - Accessible connectors, socketed/ replaceable parts where justified, documented rework notes, no hidden single-use fasteners on the PCB.
 
 ## 7. Design process and quality gates
-- Schematic: hierarchical, ERC clean (zero unexplained warnings), net names meaningful, notes for non-obvious choices referencing `HW-nnn`/`ADR`.
+- Schematic: function blocks (a frame per block; the quality gate does not read hierarchical sheets yet and marks the SQ rules NOT RUN for a schematic that has one), ERC clean (zero unexplained warnings), net names meaningful, notes for non-obvious choices referencing `HW-nnn`/`ADR`.
+- Schematic quality gate (proposed; rules, numbers and checks in `docs/standards/hw-quality-rules.md`, run by `scripts/hwq/gate.py`):
+  - Every part has a `Function` field: one sentence that says why it exists. It is visible for protection, pull, series and do-not-populate parts. A part with no stated function is a candidate for removal.
+  - Every block has a title and a `Function:` note, at most 40 parts. Power names are visible on every rail except ground. A net with three or more pins has a name.
+  - A rail source pin is typed `power_out`; a `PWR_FLAG` is added only where no pin drives the rail. One pull resistor per node and rail. One ESD array per connector. Each protection part names its exposure. Debug pins stay free for test.
 - Layout: DRC clean with fab rules loaded; length/impedance rules where relevant; peer review of schematic **before** layout and of layout **before** release.
+- Layout quality gate (proposed; same standard): one track width per run except at pads, vias and short neck-downs; 45 degree routing; no hairpin corners; no split straight runs; matched USB pair; protection close to the connector; a recorded two-layer trial before a four-layer board.
+- Project settings (proposed; same standard): every DRC and ERC severity is `error`; minima are at or above the floors of the standard; the DRC also runs with the strict rule file `scripts/hwq/rules/strict.kicad_dru`.
 - Release package per revision `hw/fabrication/<rev>/`: Gerbers, drill, BOM, PnP, schematic PDF, ERC/DRC reports, STEP, assembly drawing, checksums.
 - Bring-up plan and first-article inspection recorded in `docs/verification/reports/`.
 - Libraries: project-local symbols/footprints in `hw/kicad/libs/`, each part with datasheet link, MPN, lifecycle fields.
@@ -54,3 +60,4 @@ IPC-7711/7721 (rework), IPC-D-356 (netlist test), IEC 62368-1 (safety), IEC 6100
 ## 8. Review checklist (use in `design-review`)
 DFT hooks present? Test coverage by TC? Fab limits respected? Footprints verified? Derating done? Protection at interfaces?
 Second sources? ERC/DRC clean? Revision/serial identifiable? Mechanical fit checked against STEP (see mechanical standard)?
+Quality gate output stored (`scripts/hwq/gate.py`, `drc_strict.py`)? Does every part state its function? Rendered blocks read as pictures, not only as files (standard `hw-quality-rules.md` section 5)?
