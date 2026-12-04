@@ -2,8 +2,9 @@
 
 - **Subject:** `docs/plans/13-no-hardware-current-gate.md` (Draft 1 reviewed; Draft 2 written from the findings) and, for Draft 2, `docs/plans/13-annex-requirement-drafts.md`.
 - **Type:** Design (removal of the hardware current gate, firmware brightness cap): comprehension, antagonistic and implementation readiness.
-- **Date:** 2026-12-03. **Reviewers:** one comprehension goldfish, three antagonistic goldfish (failure modes, safety and regulatory; hidden dependencies and integration; testability, auditability and consistency of records), one implementation-readiness goldfish on Draft 2 (section "Pass 3"). All are stateless AI subagents (EGM, skill `egm-review`) given the plan path and a lens only. They are **not independent of the author** and no human read the plan.
+- **Date:** 2026-12-03. **Reviewers:** one comprehension goldfish, three antagonistic goldfish (failure modes, safety and regulatory; hidden dependencies and integration; testability, auditability and consistency of records), one implementation-readiness goldfish on Draft 2 (section "Pass 3"), and one implementation-readiness goldfish on Draft 3 (section "Pass 5"). All are stateless AI subagents (EGM, skill `egm-review`) given the plan path and a lens only. They are **not independent of the author** and no human read the plan.
 - **Raw reports:** `docs/reviews/RV-024-reports/01-comprehension.md`, `02-antagonistic-failure-modes-safety-regulatory.md`, `03-antagonistic-integration-and-hidden-dependencies.md`, `04-antagonistic-testability-and-records.md` (unedited model output, header lines added). The readiness report is `05-implementation-readiness.md` (section "Pass 3").
+- **Draft 3 passes (addendum):** reports 06 to 09 in the same folder; section "Pass 4". The readiness pass on Draft 3 is report `10-readiness-draft3.md` (**NO-GO**); section "Pass 5".
 - **Reference keys:** C-n are the numbered items of report 01; S-n the rows of report 02; I-n the rows of report 03; T-Fn the findings of report 04.
 - **What the reviewers ran:** reading of the plan, the journal note, the requirements, ADRs, risks and generator; parsing of the stored netlist; `check_traceability.py` and `check_docs_style.py` (both clean on Draft 1); a scratch removal of the plan's parts from a copy of the netlist (report 04: `check_part_evidence` 0 to 20 errors, schematic against netlist 0 to 28 differences). **Not run by anyone:** KiCad, the generator (no `kiutils`), `west twister` (no Zephyr workspace, `ply` missing), any bench test, any datasheet re-read.
 
@@ -68,8 +69,108 @@ Raw report: `docs/reviews/RV-024-reports/05-implementation-readiness.md`. **Verd
 
 **No second readiness pass ran on the corrected text, so there is no GO verdict.** The corrected text is checked by `check_traceability.py --strict` (291 items, 0 errors, 0 warnings) and `check_docs_style.py` (no findings; it scans `docs/user/**` only, so it says nothing about the plan or the annex).
 
+## Pass 4: Draft 3 (comprehension, three antagonistic passes)
+- **Reports:** `06-comprehension-draft3.md` (18 points), `07-antagonistic-failure-modes-draft3.md` (F1 to F20), `08-antagonistic-testability-records-draft3.md` (T1 to T27), `09-antagonistic-integration-draft3.md` (I1 to I17). Raw, unedited subagent output with header lines. Keys below are `07-F1`, `08-T1`, `09-I1`.
+- **Text reviewed:** the working tree of 2026-12-04 after commit `a2567af` and the comprehension edits (those edits were not committed when the passes ran, and no hash was taken). The text of this record's resolutions is the later working tree; the owner's hash covers the commit that Q10 names. Reviewers are stateless AI subagents, **not independent of the author**; no human has read the plan.
+- **Counts:** report 06: 18 points, all resolved by text (step semantics, loop and read rule, init check, limiter configuration, no-budget return, Kconfig names, time-bound relation, option F detail, ADR-0030 timing, failure-table end state, bracket origin; point 15, what U5 supervises, is answered by ADR-0025: U5 times the hold-off from VBUS_IC). Reports 07 to 09: 64 findings (20 + 27 + 17), no Blocker in 08 and 09, one Blocker for Q10 in 07 (07-F1).
+- **Rejected or changed against the recommendation:** 08-T1 widening the bracket towards 1.8 A (rejected in pass 4; reopened in pass 5 as Q12, widening to [1.45] to [1.72] A is the recommendation); 07-F3 treating an unanswerable R1 as "trigger fired" (changed: outcome (c) stops the plan unless the owner decides in a dated note); 08-T4 largest-remainder rounding as the first choice (kept as the fallback); 07-F9 lowering the cap from the interrupt (changed to a latch that the budget getter reads, which gives the same effect without a driver call in an interrupt).
+- **Facts this record checked (not only relayed):** the U7 limits with the repository model (`ilim_steps.limits`, `tol_eff`): 1481 to 1684 mA at 0.1 % and 50 ppm/K, 1478 to 1687 mA with AT-class drift of 0.15 % (corrected in pass 5: the first run used 0.40 %, the whole stack, as drift and gave 1475 to 1691 mA), 1466 to 1701 mA with RT-class drift; the limiter figures (tripwire at about 1.008 mA dark current per LED for white and 1.054 mA for a single colour, corrected in pass 5 from 1.15 mA for white, level-mode scales 30, 18, 6 of 256) with integer arithmetic; the Zephyr tree facts of 09-I6; `check_traceability.py` (295 items, 0 errors) and `check_docs_style.py` (no findings) on the redraft. **Not run:** KiCad, the generator, twister, any bench test, any datasheet re-read, the USB-IF, Type-C and EN 62368-1 texts.
+- **Open after this pass:** Q11 (level display); a second readiness pass (GO or NO-GO) on the final text; the S0a reads (LED dark current and channel maximum, TPS2553 reverse current, USB-IF inrush); `regulatory-check`; the owner reading Draft 3.
+
+| Key | Severity | Fate | Where |
+|-----|----------|------|-------|
+| 07-F1 | Blocker for Q10 | Resolved by an owner question | SYS-032, SYS-002, SYS-018 added to the IDs touched; A.2a; Q11 (option A recommended); reference frame in section 4 and SW-011 (10). The owner's answer to Q11 is open |
+| 07-F2 | High | Resolved | event rule (shed edges count, back-off after one): plan section 4 rules, A.9, failure table, RISK-050 text. Panic, software and power-on resets stay uncaught, stated |
+| 07-F3 | High | Resolved | three outcomes of condition 3 (plan section 7); outcome (c) stops the plan unless the owner decides in a dated note; texts read are named |
+| 07-F4 | High | Resolved in part | S1 derives HW-014 at both corners, 100 uF not relaxed; HW-020 (3) pass value is bracketed; the USB-IF text is still unread (S0a) |
+| 07-F5 | High | Resolved | "owner's tolerance" removed; the 1.8 A is the assistant's reading, Q10 confirms; acceptance wording quotes [1.70] A and 3.4 times |
+| 07-F6 | High | Resolved in part | HW-020 (5) [1] h, (6) [10] min with part temperatures as a pass criterion, TC-213 step 4 rewritten, R2 and R3 extended; pass values are bracketed, nothing is measured |
+| 07-F7 | Medium | Resolved | class named (AT or MCT, drift 0.15 %), drift in criterion (1), margins recomputed with `ilim_steps.limits` (1478 to 1687 mA after the pass-5 correction), one maximum |
+| 07-F8 | Medium | Resolved | A.3 has one row per clause and criterion (25 rows); HW-021 (3), (4), (6), (7), (8); per-board R_ILIM1 in HW-020 (2); HW-020 (7) |
+| 07-F9 | Medium | Resolved in design, unverified | the budget getter follows the interrupt latch, loop bound [50] ms in SW-011 (11), measured in TC-109, fallback thread named; "lower the cap from an ISR" changed to latch plus getter (no driver call from an interrupt); the Type-C sink time is in R2 |
+| 07-F10 | Medium | Resolved | SW-011 (9), budget CI check, security NFR, R4 asks the ADR-0007 stage |
+| 07-F11 | Medium | Resolved | SW-011 (12) and the budget CI check in S2 |
+| 07-F12 | Medium | Resolved in part | measurement definitions in SYS-020 (1), TC-020 and plan section 6 (window, accuracy, reference load, scope on R22, forced Wi-Fi build); numbers bracketed |
+| 07-F13 | Medium | Resolved | "colour ratios stay" removed; hue report (k); minimum distinguishable scale from S1; the no-budget case is reported; margin on the dark current stated |
+| 07-F14 | Medium | Resolved in part | S0a reads the dark current and channel maximum before Q10, or states it unreadable; tripwire redefined (about 1.05 mA); the read has not been done |
+| 07-F15 | Medium | Resolved | rows added: cable, U2 or R23 or GPIO0, U10 stuck high, R_ILIM1 at assembly, crash, FAULT_N shed, CC IC temperature |
+| 07-F16 | Medium | Resolved | HIGH_LOCKED is "assumed, not evidenced"; TC-213 at HIGH_LOCKED before unattended use |
+| 07-F17 | Low | Resolved | port map: 9 Ported, 9 Changed, 2 Dropped; the old report does not carry over for timing |
+| 07-F18 | Low | Resolved | volatile single-writer counters, review item, host case with a call from an ops callback |
+| 07-F19 | Low | Resolved | RISK-057 to RISK-059 |
+| 07-F20 | Low | Resolved | count 295; R6 pointers by search; F10 closed by a dated note in S0b; ADRs get a status-line pointer only; the commit of the hash is named at the gate |
+| 08-T1 | High | Resolved, alternative rejected | as 07-F7; widening the bracket towards 1.8 A was rejected: it would change a number the owner chose without a decision, S1 reports the margins; pass 5 dropped the [1] % rule (the plan's own margins were below it) and Q12 asks the owner whether to keep or widen the bracket |
+| 08-T2 | High | Resolved in part | as 07-F14 |
+| 08-T3 | High | Resolved | tripwire at about 1.0 mA for white and 1.054 mA for a single colour (pass 5 corrected the white figure), the no-budget result also for a lit request that floors to dark, test (f); the product behaviour is a hand-off item, not designed |
+| 08-T4 | High | Resolved, alternative kept as fallback | as 07-F13; largest-remainder rounding is the fallback if the hue report is bad |
+| 08-T5 | High | Resolved | as 07-F1 |
+| 08-T6 | High | Resolved in part | as 07-F12 |
+| 08-T7 | High | Resolved | edge handler writes counter and retained flag from the interrupt; reclassified tests; RV32IMC has no atomic read-modify-write, so single-writer counters |
+| 08-T8 | High | Resolved | as 07-F8 |
+| 08-T9 | High | Resolved in part | TC-219 table (24 rows) and the TC-105 to TC-110 deltas are in annex B; the full procedures are S2 work |
+| 08-T10 | Medium | Resolved | microamps end to end |
+| 08-T11 | Medium | Resolved | structural CI check, release condition for the driver integration test |
+| 08-T12 | Medium | Resolved | 10 million random frames, one-LED exhaustive grid, 100 % statement and branch for the safety paths, named mutants |
+| 08-T13 | Medium | Resolved | init checks the chain, read rule with samples every pass, TC-109 under load |
+| 08-T14 | Medium | Resolved | the loop is a `k_msleep` loop |
+| 08-T15 | Medium | Resolved | `power_cap_set_inputs_valid`; one no-budget mechanism (return code); the consumer is a hand-off item |
+| 08-T16 | Medium | Resolved in part | bench step in TC-107, swap behaviour stated; retention not verified |
+| 08-T17 | Medium | Resolved in part | range, 70 degC, [1] h, statement split; the reverse-current value is still open until S0a |
+| 08-T18 | Medium | Resolved | as 07-F3 |
+| 08-T19 | Medium | Resolved | plan header corrected; this addendum |
+| 08-T20 | Medium | Resolved | failure row and TC-219 row 24 |
+| 08-T21 | Low | Resolved | as 07-F4 |
+| 08-T22 | Low | Resolved | A.6 rows (OUT2, non-compliant cable) |
+| 08-T23 | Low | Resolved | Superseded (Q10 confirms), RISK-057 to RISK-059, count 295 |
+| 08-T24 | Low | Resolved | no-connect flag per pin in S4 and a test |
+| 08-T25 | Low | Resolved | annex C lists hand-added files; TP9 dropped, TP7 stays, one-for-one swap conditional |
+| 08-T26 | Low | Resolved | "typical current, no spread margin" on the headline numbers; HIGH_LOCKED assumed |
+| 08-T27 | Low | Resolved | no test name in the SYS-020 statement, no symbol in SW-011 (6), non-LED assumption stated, HIGH host-only stated |
+| 09-I1 | High | Resolved by an owner question | as 07-F1 |
+| 09-I2 | High | Resolved | S4 names the 8 rules, the tables, 22 to about 14 and 31 to about 21 (arithmetic, S4 recounts) |
+| 09-I3 | High | Resolved | `fab_check.py` becomes per-profile tables, `r58` tables and the `r58` test stay |
+| 09-I4 | High | Resolved | as 07-F7; recomputed here: AT class 1478 to 1687 mA (corrected in pass 5), RT class 1466 to 1701 mA |
+| 09-I5 | Medium | Resolved | S4 is one change set with plan 11 S2, Docker and KiCad prerequisite, re-plan if plan 11 changes |
+| 09-I6 | Medium | Resolved | checked in the Zephyr tree here: `native_sim` has a GPIO emulator and a counter, no watchdog node, `hwinfo` only power-on and software; the ESP32 driver maps brown-out and watchdog; glue tests use fakes and per-test overlays |
+| 09-I7 | Medium | Resolved | the skill's trace rule is edited in S0b; annex C lists the files |
+| 09-I8 | Medium | Resolved | disposition paragraph of annex C: freeze at S4, delete at plan 11 S6 on the owner's word |
+| 09-I9 | Medium | Resolved | as 07-F2 |
+| 09-I10 | Medium | Resolved | plan 14 and plan 17 order in section 7; PWR_FLAGs and captions in S4 |
+| 09-I11 | Medium | Resolved | missing clauses added to A.7 and A.11, meaning of [X] stated |
+| 09-I12 | Medium | Resolved | `pcb_power_check.py` and its test in S1; HW-013 hung-firmware run reworded |
+| 09-I13 | Low | Resolved | header names the reviewed text; the hash covers a named commit |
+| 09-I14 | Low | Resolved | total nets 91 to 85, `unconnected-` nets 13 to 17 (reviewer count, S4 recounts) |
+| 09-I15 | Low | Resolved | README row and `readme_facts.py` move to S2 |
+| 09-I16 | Low | Resolved | status-line wording "Accepted (partly superseded by ADR-0030; survivors listed there)"; `readme_facts.py` rerun in S0b |
+| 09-I17 | Low | Resolved | the chain is latch [1] + loop bound [50] with the frame transmit inside it; the loop bound is in SW-011 (11) |
+
+## Pass 5: Draft 3 readiness (NO-GO)
+- **Report:** `10-readiness-draft3.md` (B1 to B6, N1 to N9; checks that passed are in its section C). Raw, unedited subagent output with header lines. Keys below are `10-Bn` and `10-Nn`. Stateless AI subagent, **not independent of the author**; no human has read the plan.
+- **Text reviewed:** the working tree of 2026-12-04 after commit `a2567af`, with reports 06 to 09 untracked. No hash was taken.
+- **Verdict:** NO-GO. Blockers B1 to B3 and B5 cannot be cleared by editing: the plan is not approved, the gate to Q10 is not met, Q11 is open and S4 depends on an unapproved plan. B4 and B6 and the defects N1 to N9 are handled below. **A second readiness pass on the corrected text has not run; there is no GO verdict.**
+- **Facts this record checked (not only relayed):** the white tripwire at 1.008 mA (10-N1, integer rules); the retained-flag rule of `gate_boot` (`gate.c` lines 77 to 78: `counted` needs the cause, GATE_OK_RB high and no flag), so an edge then a reset counts nothing (10-N2); the U7 limits with `ilim_steps.limits` and `tol_eff` over -40 to 105 degC: 1481 to 1684 mA (no drift), 1478 to 1687 mA (`vishay_mct_class025`, 0.15 %), 1466 to 1701 mA (RT, 1.0 %), 1461 to 1705 mA (1 %, 100 ppm/K); the default `T_RESISTOR_C` is -20 to 85 degC and `tol_eff` takes the largest excursion from 25 degC, so 60 K at the default and 80 K here (10-N3); the status words of SYS-001, SYS-002, SYS-018, SYS-020 and SYS-032 in `system.md` (10-N6); the status lines of the eight ADRs (all Accepted); `sw/app/boards/` holds only `.gitkeep`; the target build of `docs/verification/reports/sw-target-build-2026-11-18.md` used `esp32c3_devkitm` (10-N4). `check_traceability.py` (295 items, 0 errors, 0 warnings) and `check_docs_style.py` (no findings; it scans `docs/user/**` only) rerun after the fixes. **Not run:** KiCad, the generator, twister, any bench test, any datasheet or standards read.
+- **Open after this pass:** Q11 and Q12 (owner); ADR-0030; `regulatory-check` R1 to R6; the S0a datasheet and USB-IF reads (they need network access); a second readiness pass returning GO; the owner reading Draft 3; a named commit to hash (only when the owner says "commit").
+
+| Key | Severity | Fate | Where |
+|-----|----------|------|-------|
+| 10-B1 | Blocker | Open (process) | the owner approves plan and annex by file and SHA-256 (Q10); nothing under `sw/`, `hw/` or `mech/` changes before |
+| 10-B2 | Blocker | Open (process) | the gate to Q10 lists the six conditions; Q11 and Q12 are now named in it; ADR-0030, `regulatory-check`, the S0a reads and a GO pass are S0a work |
+| 10-B3 | Blocker | Open (owner) | Q11 recommends option A; the annex writes A marked "pending Q11" |
+| 10-B4 | High | Resolved by text, owner question added | the margins are 8 mA and 13 mA (0.6 % and 0.8 %), the "[1] %" rule is dropped because the plan's own figures broke it, Q12 asks to keep or widen the bracket (recommended: [1.45] to [1.72] A, margins 28 and 33 mA); the leakage sensitivity is a line of HW-020 criterion (1) |
+| 10-B5 | Blocker (S4) | Accepted as stated | the plan already orders S4 after S3 and plan 11; not an editing defect |
+| 10-B6 | High | Accepted as stated | the plan says twister and CI did not run; `pip install ply pyelftools` is in S2; S2 evidence comes from CI until then |
+| 10-N1 | Medium | Resolved | white goes all dark at about 1.008 mA, a single colour below 4 of 255 at 1.054 mA and all dark at 1.196 mA; plan 145 and 193, annex A.2, A.2a |
+| 10-N2 | Medium | Resolved | `shed_seq` (interrupt) and `shed_counted` (loop) in the store; boot and step count the difference; new host cases (edge above DEFAULT then reset, edge at DEFAULT then reset, power-on clears both); annex A.9 and TC-107 |
+| 10-N3 | Medium | Resolved | drift 0.15 % (soldering 0.05 % plus life 0.10 %), bracket 1478 to 1687 mA, design value about 1687 mA, `t_range` -40 to 105 degC stated with the 80 K excursion; plan 63, 210, annex A.4 |
+| 10-N4 | Medium | Resolved | `led_out.h` sketch, `power_cap_ctx` fields, `led_out_poll()` without a parameter, boards `native_sim` and `esp32c3_devkitm` with their overlays, test letter (f) only |
+| 10-N5 | Medium | Resolved | `scripts/check_led_choke_point.py` and its test, the test of `scripts/check_power_budgets.py`, each with failing trees; the S2 list and the CI row name them |
+| 10-N6 | Low | Resolved | SYS-002 and SYS-018 are Draft; plan header and annex A.2a |
+| 10-N7 | Low | Resolved | ADR-0030 supersedes four (ADR-0010, 0016, 0023, 0024; status-line pointer) and names four (ADR-0004, 0018, 0021, 0025; not edited); header, S0b and section 8 agree |
+| 10-N8 | Low | Resolved | SW-011 (3) and the `led_out` text say "when no reference frame is set" |
+| 10-N9 | Low | Open (owner) | the commit to hash is named when the owner asks for a commit; Q10 names it |
+
 ## What the review does not show
 - No reviewer ran KiCad, the generator, a firmware build or a bench test. The U7 bracket, the part and net counts and the brightness table are recomputed from repository data by the assistant and one reviewer, not measured.
 - The reviewers and the author are AI. The review is not independent evidence until the owner approves.
-- The owner's decisions are open: plan 13 questions 1 to 10, above all 1 (withdraw HW-010 knowingly), 2 (keep U5 and U10), 3 (reading of "+20 %") and 5 (cap policy).
+- The owner's decisions are open: plan 13 questions 1 to 12, above all 1 (withdraw HW-010 knowingly), 2 (keep U5 and U10), 3 (reading of "+20 %") and 5 (cap policy).
 - Nothing Approved was edited. No requirement, ADR, risk or code was changed, no commit was made, and `regulatory-check` was not run.
