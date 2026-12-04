@@ -100,6 +100,18 @@ claims:
   typ: 12
   unit: mA
   source: {page: 1, locator: Key Features, quote: 'Operating current per channel is 12 mA.'}
+- id: WS2812B-2020-V6.i_quiescent
+  parameter: Quiescent current Io, no signal transmission, RGB channels off
+  category: electrical
+  max: 1
+  unit: uA
+  notes: >-
+    Test conditions TA 25 degC, VDD 5 V (page 3). The row is for an LED that receives no data and has all channels off.
+    The datasheet gives no current for an LED that holds a frame (value 0 or not) while the string is powered, no
+    temperature figure, and no minimum or maximum for the channel current (12 mA is the only figure, a typical value).
+    ADR-0004 and plan 13 assumed about 1 mA per LED for the dark current; this row does not support or refute that
+    figure for a lit ring. Bench measurement (TC-219) decides.
+  source: {page: 3, locator: Electrical Parameters, quote: 'Quiescent Current Io —— — 1 uA No signal transmission; RGB channels are off'}
 - id: WS2812B-2020-V6.t0h
   parameter: Data code 0, high time
   category: timing

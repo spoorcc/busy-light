@@ -169,6 +169,10 @@ Raw report: `docs/reviews/RV-024-reports/05-implementation-readiness.md`. **Verd
 | 10-N8 | Low | Resolved | SW-011 (3) and the `led_out` text say "when no reference frame is set" |
 | 10-N9 | Low | Open (owner) | the commit to hash is named when the owner asks for a commit; Q10 names it |
 
+## Pass 6: S0a datasheet read (not a review pass)
+- **Done by the assistant, 2026-12-04:** the WS2812B-2020-V6 datasheet was downloaded from the URL in `hw/evidence/parts/ws2812b-2020-v6.yaml`; its SHA-256 equals the recorded `f40ae448...da49`. Result: quiescent current at most 1 uA per LED (page 3, no data, channels off, 25 degC, 5 V); no channel-current minimum or maximum; no temperature figure. Recorded as claim `WS2812B-2020-V6.i_quiescent` (unverified; quote checked against page 3 with `check_part_evidence.py`). Closes the read part of blocker 10-B2 (4); the dark current of a lit ring and the channel maximum stay open as bench items (plan 13 A7).
+- **Found on the way:** the existing claim `WS2812B-2020-V6.vil` fails the quote-on-page check (the quote omits the empty maximum cell of the table row). The check had never run for this file (no datasheets folder in CI). Not fixed here.
+
 ## What the review does not show
 - No reviewer ran KiCad, the generator, a firmware build or a bench test. The U7 bracket, the part and net counts and the brightness table are recomputed from repository data by the assistant and one reviewer, not measured.
 - The reviewers and the author are AI. The review is not independent evidence until the owner approves.
