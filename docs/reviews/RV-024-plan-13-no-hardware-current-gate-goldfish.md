@@ -2,9 +2,9 @@
 
 - **Subject:** `docs/plans/13-no-hardware-current-gate.md` (Draft 1 reviewed; Draft 2 written from the findings) and, for Draft 2, `docs/plans/13-annex-requirement-drafts.md`.
 - **Type:** Design (removal of the hardware current gate, firmware brightness cap): comprehension, antagonistic and implementation readiness.
-- **Date:** 2026-12-03. **Reviewers:** one comprehension goldfish, three antagonistic goldfish (failure modes, safety and regulatory; hidden dependencies and integration; testability, auditability and consistency of records), one implementation-readiness goldfish on Draft 2 (section "Pass 3"), and one implementation-readiness goldfish on Draft 3 (section "Pass 5"). All are stateless AI subagents (EGM, skill `egm-review`) given the plan path and a lens only. They are **not independent of the author** and no human read the plan.
+- **Date:** 2026-12-03. **Reviewers:** one comprehension goldfish, three antagonistic goldfish (failure modes, safety and regulatory; hidden dependencies and integration; testability, auditability and consistency of records), one implementation-readiness goldfish on Draft 2 (section "Pass 3"), one implementation-readiness goldfish on Draft 3 (section "Pass 5"), and a second one on the corrected Draft 3 (section "Pass 7"). All are stateless AI subagents (EGM, skill `egm-review`) given the plan path and a lens only. They are **not independent of the author** and no human read the plan.
 - **Raw reports:** `docs/reviews/RV-024-reports/01-comprehension.md`, `02-antagonistic-failure-modes-safety-regulatory.md`, `03-antagonistic-integration-and-hidden-dependencies.md`, `04-antagonistic-testability-and-records.md` (unedited model output, header lines added). The readiness report is `05-implementation-readiness.md` (section "Pass 3").
-- **Draft 3 passes (addendum):** reports 06 to 09 in the same folder; section "Pass 4". The readiness pass on Draft 3 is report `10-readiness-draft3.md` (**NO-GO**); section "Pass 5".
+- **Draft 3 passes (addendum):** reports 06 to 09 in the same folder; section "Pass 4". The readiness pass on Draft 3 is report `10-readiness-draft3.md` (**NO-GO**); section "Pass 5". The second readiness pass is report `11-readiness-draft3-pass2.md` (**NO-GO**); section "Pass 7".
 - **Reference keys:** C-n are the numbered items of report 01; S-n the rows of report 02; I-n the rows of report 03; T-Fn the findings of report 04.
 - **What the reviewers ran:** reading of the plan, the journal note, the requirements, ADRs, risks and generator; parsing of the stored netlist; `check_traceability.py` and `check_docs_style.py` (both clean on Draft 1); a scratch removal of the plan's parts from a copy of the netlist (report 04: `check_part_evidence` 0 to 20 errors, schematic against netlist 0 to 28 differences). **Not run by anyone:** KiCad, the generator (no `kiutils`), `west twister` (no Zephyr workspace, `ply` missing), any bench test, any datasheet re-read.
 
@@ -172,6 +172,30 @@ Raw report: `docs/reviews/RV-024-reports/05-implementation-readiness.md`. **Verd
 ## Pass 6: S0a datasheet read (not a review pass)
 - **Done by the assistant, 2026-12-04:** the WS2812B-2020-V6 datasheet was downloaded from the URL in `hw/evidence/parts/ws2812b-2020-v6.yaml`; its SHA-256 equals the recorded `f40ae448...da49`. Result: quiescent current at most 1 uA per LED (page 3, no data, channels off, 25 degC, 5 V); no channel-current minimum or maximum; no temperature figure. Recorded as claim `WS2812B-2020-V6.i_quiescent` (unverified; quote checked against page 3 with `check_part_evidence.py`). Closes the read part of blocker 10-B2 (4); the dark current of a lit ring and the channel maximum stay open as bench items (plan 13 A7).
 - **Found on the way:** the existing claim `WS2812B-2020-V6.vil` fails the quote-on-page check (the quote omits the empty maximum cell of the table row). The check had never run for this file (no datasheets folder in CI). Not fixed here.
+
+## Pass 7: second readiness pass on Draft 3 (NO-GO, text defects corrected)
+- **Report:** `11-readiness-draft3-pass2.md` (O1 to O5, T1 to T10; section C of the report lists what it checked and found correct). Raw, unedited subagent output with header lines. Keys below are `11-On` and `11-Tn`. Stateless AI subagent, **not independent of the author**; no human has read the plan.
+- **Text reviewed:** the working tree after commit `24b7477` (plan, annex, ADR-0030 Proposed, matrix section R1 to R6). No hash was taken.
+- **Verdict:** NO-GO. Owner blockers O1 to O5 cannot be cleared by editing. T1 to T10 were checked against the files by the assistant (all ten hold, T3 only in part) and corrected in the Draft texts. **A third readiness pass on the corrected text has not run; there is no GO verdict.**
+- **Facts this record checked (not only relayed):** plan line 8 and section 3 said ADR-0030 does not exist (it exists, Proposed); the annex TC-219 row still carried the first window [1.47] to [1.70] A; annex A.4 (4) and ADR-0030 still called the TPS2553 reverse-current figure unread although matrix F18 holds it; annex C asked for a note or an amendment in 14 ADRs, against `docs/process/README.md` ("ADRs are immutable once Accepted"); annex A.11 had a clause with no test; the S2 row had no MISRA statement; TC-108 has `Procedure: TBD`; `check_traceability.py` now reports 296 items. Not run: KiCad, generator, twister, bench, any standards or Type-C read.
+
+| Key | Severity (reviewer) | Fate | Where |
+|-----|---------------------|------|-------|
+| 11-O1 | Blocker | Open (owner) | approval of plan and annex by file and SHA-256 (Q10); do not hash before this record is read |
+| 11-O2 | Blocker | Open (owner) | R1 and R2 note (matrix, outcome (c)) |
+| 11-O3 | Blocker | Open (owner) | Type-C adjustment time against the [100] ms of A-5 (matrix F16, the figure is from memory) |
+| 11-O4 | Blocker | Open (owner) | U7 above its 1.5 A row at [1.72] A (matrix F17), R3 evidence |
+| 11-O5 | Medium | Open (owner) | re-hash of `tps2553.yaml` or keep the old hash with a note (matrix F18); ADR-0030 and annex A.4 now mark the TPS2553 figures unverified |
+| 11-T1 | High | Resolved | plan status line, section 3 heading and the S0a row say ADR-0030 exists and is Proposed |
+| 11-T2 | Low | Resolved | plan section 8: 296 items, 0 warnings |
+| 11-T3 | High | Resolved in part | the two sentences did not contradict each other (interrupt sets, boot clears); the gap was the steady-state clear. The step semantics now say who clears `supply_flag` (boot after use, step when the inputs are valid again), ported unchanged from `gate.c` lines 79, 80 and 208 to 210, with the port cases `_d_flag_not_counted_and_cleared` and `_g_stale_flag_cleared` |
+| 11-T4 | Medium | Resolved | annex TC-219 row: [1.45] to [1.72] A. The other copies of the first window are history notes of Q12 and stay |
+| 11-T5 | Medium | Resolved | annex A.4 (4) carries [1 uA] with its condition (6.5 V and 0 V, not 5.0 V) and the unequal SHA-256; ADR-0030 lines on "not known yet", item 4 of ADR-0010 and the evidence list say what was read and that the datasheet is silent on an open or shorted ILIM pin |
+| 11-T6 | Medium | Resolved | the unused-pin clause is verified by TC-109 (e) (readback on the `native_sim` GPIO emulator) |
+| 11-T7 | High | Resolved | annex C: ADRs get no edit except the status-line pointer on ADR-0010, 0016, 0023, 0024; S0a checks ADR-0009, 0012, 0017, 0019, 0020 and 0022 for a decision that depended on the gate (**not done yet**) |
+| 11-T8 | Low | Resolved | S2 row: no MISRA report, no MISRA claim |
+| 11-T9 | Low | Resolved | S1: the channel-current margin is a stated parameter until the TC-219 bench sample replaces it |
+| 11-T10 | Low | Resolved | S2 row: the TC-108 procedure is written before any SW-008 code |
 
 ## What the review does not show
 - No reviewer ran KiCad, the generator, a firmware build or a bench test. The U7 bracket, the part and net counts and the brightness table are recomputed from repository data by the assistant and one reviewer, not measured.

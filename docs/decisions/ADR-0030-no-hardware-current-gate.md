@@ -15,7 +15,7 @@ What the decision costs (numbers from plan 13 sections 3 and 4, not re-derived h
 - A firmware fault, a misclassifying CC IC (RISK-042) or a compromised image can draw that limit for as long as the source supplies it. Compliance-matrix F10 and ADR-0004 item 4 name exactly this case.
 - On a default source the LED budget is about 46 mA before dark current, so a solid full-white frame is 3.6 % of full white at best (plan 13 "Brightness consequence").
 
-Not known yet: whether a firmware-only cap is acceptable for the overcurrent and heating hazard (EN 62368-1), what a USB source tolerates in overdraw (USB-IF text), the LED dark current while lit, the TPS2553 behaviour with its ILIM pin open or shorted, and the TPS2553 reverse current. None of those texts or datasheet rows has been read for this ADR; plan 13 S0a does them.
+Not known yet: whether a firmware-only cap is acceptable for the overcurrent and heating hazard (EN 62368-1), what a USB source tolerates in overdraw (USB-IF text), and the LED dark current while lit (the WS2812B-2020-V6 row covers only an unlit string, plan 13 A7). The TPS2553 datasheet was read on 2026-12-04 in a copy whose SHA-256 differs from `hw/evidence/parts/tps2553.yaml` (compliance matrix F18): it says nothing about an open ILIM pin or ILIM shorted to GND; the reverse-voltage comparator trips at 95 to 190 mV and turns the switch off after 3 to 7 ms; IREV is at most 1 uA at VOUT 6.5 V and VIN 0 V (unverified until the owner decides on the hash). The EN 62368-1, USB-IF and Type-C texts have not been read for this ADR (plan 13 section 7, outcome (c)).
 
 ## Decision criteria
 | Criterion | Weight (1-5) | Source requirement |
@@ -89,7 +89,7 @@ The wording is plan 13 section 7 (answer 1), repeated here so the ADR carries it
 
 ### Partial supersession (lists drafted from the Decision sections of each ADR as read on 2026-12-04; the owner confirms each line; no ADR is marked wholly superseded and no Accepted ADR is edited except a status-line pointer on acceptance)
 **ADR-0010 (USB input current limit).**
-- Survives: item 3 auto-retry instead of latch-off (the TPS2553 auto-retry version stays) and the FAULT output to a processor input (through GATE_OK_RB on GPIO6); item 4 back-feed accepted (the TPS2553 reverse-current figure is still to be read, S0a); item 5 TPS25200 kept open as an alternative; item 6 no second footprint; the rule that the firmware raises the cap only after a stable CC reading and lowers it first on any change or error (now the budget of `power_cap`).
+- Survives: item 3 auto-retry instead of latch-off (the TPS2553 auto-retry version stays) and the FAULT output to a processor input (through GATE_OK_RB on GPIO6); item 4 back-feed accepted (the TPS2553 datasheet figure is IREV at most 1 uA at VOUT 6.5 V and VIN 0 V, unverified, matrix F18); item 5 TPS25200 kept open as an alternative; item 6 no second footprint; the rule that the firmware raises the cap only after a stable CC reading and lowers it first on any change or error (now the budget of `power_cap`).
 - Superseded: item 1 (EN and gate pull-downs, R1 = 46.4 kohm start limit of 506 to 623 mA) and item 2 (steps near 500, 900 and the top value); the open points on step count and hung firmware.
 
 **ADR-0016 (independent hardware gate for the high step), decision B and Amendment 2.**
@@ -119,7 +119,7 @@ The wording is plan 13 section 7 (answer 1), repeated here so the ADR carries it
 
 ## Verification and revisit
 - Verified by (all Draft, none run): TC-111 (host cases of `power_cap` and `led_out`), TC-219 (bench: limit bracket, U7 fault, short, dark current, cold start), TC-213 (thermal at HIGH_LOCKED before any unattended use on a raised source), TC-106 and TC-109 (reaction time and longest loop pass), HW-020 criteria 1 to 6.
-- Evidence missing today: no KiCad, Docker daemon or twister in the planning environment; EN 62368-1 and the USB-IF texts are not in the repository; the TPS2553 reverse-current figure and ILIM-pin fault behaviour are unread.
+- Evidence missing today: no KiCad, Docker daemon or twister in the planning environment; EN 62368-1 and the USB-IF texts are not in the repository; the TPS2553 datasheet copy that was read (2026-12-04) has a different SHA-256 from the evidence file and is silent on an open or shorted ILIM pin (matrix F18).
 - **Revisit (return to the owner) if:** the regulatory check ends as (b) or (c) of plan 13 section 7 (go to F); S1 puts the U7 limit outside the bracket in force; the LED dark current while lit is above about 1.0 mA per LED; TC-109 shows a loop pass above [50] ms; a bench reading puts any part above its rating at the U7 maximum; ADR-0007 stage 2 and 3 slip past the first unit that leaves the owner's control.
 
 ## Critical review notes
