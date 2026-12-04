@@ -2,8 +2,8 @@
 
 - **Status:** Draft 1 (assistant, 2026-12-04). Not approved. No goldfish review has run (`egm-review` not started). No human has read it.
 - **Date:** 2026-12-04  **Owner:** Ben Spoor (author: assistant)
-- **Area:** hw process and tooling. `scripts/hwq/` and docs first; two small changes under `hw/kicad/spike-gate/` (picker and store script) that need HW-020 Approved before they start (CLAUDE.md rule 1).
-- **Requirements addressed:** HW-020 (new, Draft, `docs/requirements/hw.md`). Read: HW-019 (Draft), HW-010 (Approved), HW-009.
+- **Area:** hw process and tooling. `scripts/hwq/` and docs first; two small changes under `hw/kicad/spike-gate/` (picker and store script) that need HW-023 Approved before they start (CLAUDE.md rule 1).
+- **Requirements addressed:** HW-023 (new, Draft, `docs/requirements/hw.md`). Read: HW-019 (Draft), HW-010 (Approved), HW-009.
 - **Decisions behind it:** owner message of 2026-12-04: a professional engineer sees sloppy routing at once, so a lint step after routing is missing; introduce deterministic, strict rules or inputs.
 - **Related:** plan 12 (the gate, Draft 2), `docs/verification/reports/hw-rule-candidates-2026-12-04.md` (research note, evidence for sections 1 and 4), `docs/standards/hw-quality-rules.md`, `docs/process/hw-generated-design-guardrails.md`.
 - **EGM review record:** none yet (RV-025 reserved).
@@ -44,7 +44,7 @@ Stored P1 board, measured 2026-12-04 with a scratch script (not in the repositor
 | **O3 Lint in the loop with a signed spec and a ratchet (recommended)** | Fewer bad boards are produced; strict where it can be (new revision zero); every number is in one signed file | Touches the picker and the store script; the spec needs the owner's time. |
 | **O4 Replace Freerouting for critical nets by scripted pre-routes** | Fixes the cause for the USB pair | Larger change to the generators; separate plan 15; not exclusive with O3. |
 
-ADR-0030 (Proposed, written after the goldfish review if the owner chooses O3) records the choice.
+ADR-0032 (Proposed, written after the goldfish review if the owner chooses O3) records the choice.
 
 ## 4. Technical plan
 **Rules** (statements go into `docs/standards/hw-quality-rules.md`, Draft 3; all read the board and the policy only):
@@ -91,7 +91,7 @@ Order of work. Nothing starts before S0.
 
 | Step | Work | Files |
 |------|------|-------|
-| S0 | Owner decides Q1 to Q6 and approves HW-020 and the spec table in writing (journal file with the SHA-256 of the policy). Run `regulatory-check`. | `docs/journal/YYYY-MM-DD-owner-decisions-route-lint.md` |
+| S0 | Owner decides Q1 to Q6 and approves HW-023 and the spec table in writing (journal file with the SHA-256 of the policy). Run `regulatory-check`. | `docs/journal/YYYY-MM-DD-owner-decisions-route-lint.md` |
 | S1 | Trace the unexplained widths (+5V 0.25, 0.45, 0.225, the 0.15 pieces) to the script that writes them; record in the baseline report. No fix in this plan. | `docs/verification/reports/route-lint-baseline-<date>.md` |
 | S2 | Tests first: synthetic boards for RQ-08 to RQ-15 and the failing cases below; then the code. | `scripts/tests/test_hwq_rules_pcb.py`, `test_hwq_route_lint.py`, `test_hwq_policy.py` |
 | S3 | Code: `scripts/hwq/pcb.py` (segment-to-segment distance helper), `rules_pcb.py` (`rq08_width_conformance` to `rq15_sidesteps`, added to `RULES`), `policy.py` (schema 2: `net_widths`, `layers`, `plane_layers`, `pair_rules`, `periodic_nets`, `probe_refs`, validated on load), `thresholds.py` (`pair_keepout_mm`, `periodic_keepout_mm`, `pair_min_corner_deg`, `pair_max_vias_per_leg`, `min_segment_width_factor`, `sidestep_mid_mm`, `sidestep_pad_reach_mm`), `route_lint.py` (new CLI: `--pcb`, `--policy`, `--ratchet`, `--out`; runs RQ-01 to RQ-15 only). | `scripts/hwq/*` |
@@ -134,12 +134,12 @@ Spec values proposed for the owner (from the generator constants and the researc
 - R3: TI keep-out and corner numbers are for GHz interfaces. They are conservative for 12 Mbit/s; the owner chooses them (Q3).
 - R4: The loader reads no zones and no arcs; return-path and rail-by-pour rules are not covered. The lint says so in its output.
 - R5: The measurements of section 1 come from a scratch script. S4 replaces them with a stored, tested baseline.
-- R6: S5 changes files under `hw/`. They start only after HW-020 is Approved.
+- R6: S5 changes files under `hw/`. They start only after HW-023 is Approved.
 - R7: RQ-13 can conflict with ADR-0020 (Proposed; "signals stay off the ground plane"); the stored board has signal track on In2.Cu (USB D+ 34 mm, D- 27 mm, GPIO20 and GPIO21 lines).
 - R8: Generator constants and the spec can drift; the consistency test fails when a constant changes, which makes the owner review the spec again.
 
 **Questions for the owner** (recommendation first):
-1. Approve HW-020 (Draft in `hw.md`)? Recommended: yes, after reading it.
+1. Approve HW-023 (Draft in `hw.md`)? Recommended: yes, after reading it.
 2. Approve the width table of section 5? It makes the branch width 0.2 of VBUS_IC and the GND stitch 0.25 official.
 3. USB full speed only, so that 0.76 mm and 135 degrees are conservative but kept? Recommended: keep.
 4. Rank position of the lint: after power-check FAIL, before tidiness (recommended: function first), or before power?
@@ -148,4 +148,4 @@ Spec values proposed for the owner (from the generator constants and the researc
 7. Which conventions of increment I3 become rules? Recommended: RQ-16 and RQ-17 now (tracks and pads only), PL-01 once the ring parts are listed, the rest stay review items.
 
 ## 8. Rollout, rollback and traceability
-IDs: HW-020 and TC-318 (new, Draft); rules RQ-08 to RQ-13; ADR-0030 (reserved, after review); RV-025 (reserved). Rollback: remove the lint step from `pcb_pick.py`, `store_p1.sh` and `ci_hw.sh`; the files under `scripts/hwq/` are additive and unused when no caller exists. No board, schematic or generator content changes.
+IDs: HW-023 and TC-318 (new, Draft); rules RQ-08 to RQ-13; ADR-0032 (reserved, after review); RV-025 (reserved). Rollback: remove the lint step from `pcb_pick.py`, `store_p1.sh` and `ci_hw.sh`; the files under `scripts/hwq/` are additive and unused when no caller exists. No board, schematic or generator content changes.

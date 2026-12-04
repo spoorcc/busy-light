@@ -7,7 +7,7 @@
 - **Decisions behind it:** owner messages of 2026-12-04: external review found a sloppy schematic (text overlapping, text missing); make the rules much stricter and enforce them with deterministic linting. Owner answers of 2026-12-04 (interview): geometry from the KiCad render in CI; blocking at zero now; scope = text and symbol overlap, missing text, sheet layout hygiene, ERC key lock; Value text may be hidden for listed classes.
 - **Related:** plan 12 (gate, Draft 2), plan 14 (route lint, Draft 1), `docs/verification/reports/hw-rule-candidates-2026-12-04.md` (candidate E1), `docs/standards/hw-quality-rules.md`, `docs/process/hw-generated-design-guardrails.md`.
 - **EGM review record:** none yet (RV-026 reserved; RV-025 is reserved for plan 14).
-- **Numbering note:** plan 15 is reserved for scripted pre-routing (plan 14, option O4). ADR-0031 is reserved here; ADR-0030 is reserved by plans 13 and 14 (clash, section 7 risk R9).
+- **Numbering note:** plan 15 is reserved for scripted pre-routing (plan 14, option O4). ADR-0031 is reserved here; ADR-0030 stays with plan 13 and plan 14 uses ADR-0032 (owner decision 2 of 2026-12-04, risk R9).
 
 ## 1. Problem definition
 An external review called the P1 schematic sloppy: texts overlap and texts are missing. The plan 12 gate already fires on the stored schematic (run 2026-12-04, `--only sch`: SQ-01 144, SQ-02 83, SQ-03 2, SQ-04 3, SQ-05 144, SQ-06 16, SQ-07 2, SQ-08 1, SQ-09 1, SQ-10 2; SQ-00 NOT RUN). It did not stop the review for three reasons:
@@ -120,7 +120,7 @@ SQ-01 to SQ-10 keep their text. SQ-14 does not replace SQ-02 (power symbol Value
 - **R6.** KiCad image bumps change the SVG. *Mitigation:* digest pinned; canary re-run on every change.
 - **R7.** The ERC key list is from KiCad `master`. *Mitigation:* S4 checks it against 10.0.6 in CI; the list is not used before.
 - **R8.** SQ-17 and DQ-01 double-report the four `warning` keys. Accepted; stated in the standard.
-- **R9.** ID clashes in the repository that this plan did not cause: HW-020 is used by plan 13's annex (current limit) and by `docs/requirements/hw.md` (route lint, plan 14); HW-021 by plan 13's annex; ADR-0030 is reserved by plans 13 and 14. This plan uses HW-022, TC-319, ADR-0031, RV-026 to stay clear. The owner resolves the clash.
+- **R9.** ID clash, resolved by the owner on 2026-12-04 (`docs/journal/2026-12-04-owner-decisions-open-decision-walkthrough.md`, decision 2): plan 13 keeps HW-020, HW-021 and ADR-0030; plan 14 uses HW-023 and ADR-0032. This plan uses HW-022, TC-319, ADR-0031 and RV-026 and is not affected.
 
 **Questions for the owner**
 1. Does "blocking at zero now" cover the `sch` group only (A7), with RQ and DQ staying report-only under `HWQ_BLOCKING`?
