@@ -34,6 +34,10 @@ after placing on the market *(verify per act; CRA: longer if support period is l
   row 02, the P1 order files come from a tagged CI release, not a committed `hw/fabrication/<rev>/` (owner answer 17), so
   the tag and manifest hashes must be recorded as the design baseline; row 07, no RoHS or REACH declaration exists for the
   parts, the bare PCB (HASL lead-free) or the solder; row 04, no EMC, ESD, safety or thermal test record exists for the input path.
+- **2026-12-04, plan 13 (no hardware current gate; Draft, not approved).** Regulatory check: `../compliance-matrix.md`, section
+  "Regulatory check of plan 13 Draft 3: no hardware current gate (2026-12-04)". No technical-file evidence was produced: the check
+  is a guidance record with open questions (R1 and R2 are outcome (c): EN 62368-1 and the USB Type-C text were not read), so every
+  row above stays `Open`. Row 03 (safety analyses) gets the U7 and connector figures only after TC-219 and the plan 14 width table.
 
 ## Completeness gate
 Before CE marking: every row `Complete`, each evidence file has a version/date/revision-under-test, and the traceability
