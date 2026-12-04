@@ -310,3 +310,15 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Should
 - **Status:** Draft (plan 14 proposes it; the owner approves)
 
+### HW-022 Schematic conforms to the strict schematic lint
+
+- **Statement:** The released schematic of each hardware revision after the owner approves this requirement shall pass the strict schematic lint (rules SQ-00b and SQ-11 to SQ-17 of `docs/standards/hw-quality-rules.md`, run by `scripts/hwq/gate.py --only sch --svg`) with no unwaived finding, a finding being waived only by an approved deviation.
+- **Rationale:** An external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) found overlapping and missing text in the schematic. The plan 12 gate estimates text boxes, ignores pin text and foreign symbols, has no missing-text rule, and runs report-only. The strict lint measures the picture that pinned KiCad renders and blocks CI at zero findings. Plan 16 proposes this text.
+- **Parent:** SYS-022, SYS-020 (the owner confirms; no Approved requirement is a complete parent)
+- **Acceptance criteria:** (1) `python3 -I scripts/hwq/gate.py --only sch --svg <render> ...` runs with the schematic, the SVG of the same schematic from the pinned KiCad image, the project file, the netlist and the approved policy, and exits 0 (no rule failed, no rule NOT RUN). (2) The JSON report holds the SHA-256 of the schematic, the SVG, the project file, the policy and the thresholds file, and the digest of the KiCad image. (3) The policy and thresholds are the ones the owner approved; their SHA-256 are in the journal file of the approval. (4) Every waiver names an Approved deviation that names the waived rule. (5) `scripts/ci_hw.sh` fails the job on exit 1 or 2 of this call. (6) Text and JSON output are stored next to the revision.
+- **Verification method:** Test
+- **Verified by:** TC-319
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (plan 16 proposes it; the owner approves)

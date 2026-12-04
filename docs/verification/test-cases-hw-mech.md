@@ -276,6 +276,15 @@
 - **Automated:** steps 1 to 3 (planned in `scripts/ci_hw.sh`); step 4 manual
 - **Evidence:** none; code and baseline do not exist yet
 
+### TC-319 Strict schematic lint
+
+- **Verifies:** HW-022
+- **Level:** Test (script)
+- **Procedure (drafted 2026-12-04, plan 16; not run):** (1) Run the unit tests of `svg_geom.py` and of rules SQ-00b and SQ-11 to SQ-17 (plan 16 section 6). (2) In the CI image, render the synthetic fixtures and the stored schematic with `kicad-cli sch export svg`; render twice and compare the SHA-256. (3) Run `python3 -I scripts/hwq/gate.py --only sch --svg ...` on the fixtures: each failing fixture gives its named finding, each passing fixture gives none. (4) Run it on the stored schematic and compare with the baseline report. (5) Store the outputs next to the revision.
+- **Expected result / pass criteria:** see acceptance criteria of HW-022
+- **Automated:** steps 1 to 4 (planned in `scripts/ci_hw.sh` and `ci.yml`); step 5 manual
+- **Evidence:** none; code and baseline do not exist yet
+
 ### TC-309 PCB retention and reopening
 
 - **Verifies:** MECH-009
