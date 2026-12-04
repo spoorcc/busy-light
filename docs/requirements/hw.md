@@ -297,3 +297,16 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Should
 - **Status:** Draft (plan 12 proposes it; the owner approves)
 
+### HW-020 Routed copper conforms to the routing spec
+
+- **Statement:** Each board of a hardware revision released after the owner approves this requirement shall pass the route lint (`scripts/hwq/route_lint.py`) against the routing spec of the quality policy, each finding being at or under the ratchet of the previous revision or waived by an approved deviation, and a new revision shall have no finding above zero.
+- **Rationale:** The P1 board passed the DRC while its routing was not tidy: rails change width inside a run, the USB pair runs close to other nets, and the router picks a winner without reading the quality rules. A lint after routing, with the allowed widths, layers and pair limits written in one owner-signed file, makes these defects visible before a board is picked or stored. Plan 14 proposes this text.
+- **Parent:** SYS-022, SYS-020 (the owner confirms; no Approved requirement is a complete parent)
+- **Acceptance criteria:** (1) `python3 -I scripts/hwq/route_lint.py` runs with the board, the policy and the ratchet of the revision and exits 0. (2) The JSON output holds the SHA-256 of the board, the policy, the thresholds file and the ratchet. (3) The policy is the one the owner approved; its SHA-256 is in the journal file of the approval. (4) The route picker and the store script refuse a board whose count for a rule is above the ratchet. (5) The text and JSON output are stored next to the revision.
+- **Verification method:** Test
+- **Verified by:** TC-318
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (plan 14 proposes it; the owner approves)
+

@@ -267,6 +267,15 @@
 - **Automated:** steps 1 to 3 run in `scripts/ci_hw.sh` (report-only until the owner decides plan 12 question 1); steps 5 and 6 are inspection
 - **Evidence:** none for a released revision; baseline on the stored P1 files: `docs/verification/reports/hw-quality-gate-baseline-2026-11-30.md`
 
+### TC-318 Route lint
+
+- **Verifies:** HW-020
+- **Level:** Test (script)
+- **Procedure (drafted 2026-12-04, plan 14; not run):** (1) Run the unit tests of rules RQ-08 to RQ-15, the spec loader, the generator-match test, the picker test and the store-script test (plan 14 section 6). (2) Run `python3 -I scripts/hwq/route_lint.py` on the board of the revision with its policy and ratchet. (3) Run the same command on a copy of the board with one rail width changed; the count must rise. (4) Store the outputs next to the revision.
+- **Expected result / pass criteria:** see acceptance criteria of HW-020
+- **Automated:** steps 1 to 3 (planned in `scripts/ci_hw.sh`); step 4 manual
+- **Evidence:** none; code and baseline do not exist yet
+
 ### TC-309 PCB retention and reopening
 
 - **Verifies:** MECH-009
