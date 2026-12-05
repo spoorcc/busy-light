@@ -195,7 +195,8 @@ BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U14": "TMUX1101", "U15": 
 
 LED_X0, LED_PITCH = 218.0, 22.86
 # Per profile (r58 only since S6b): paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
-SHEET = {"r58": {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}}
+_SHEET_R58 = {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}
+SHEET = {"r58": _SHEET_R58, "r58r8": dict(_SHEET_R58)}      # plan 11 S1: r58r8 is a copy until S2
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),

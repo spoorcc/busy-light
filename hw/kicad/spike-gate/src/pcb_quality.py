@@ -207,7 +207,7 @@ def placement_metrics(path: str) -> dict:
             "passives_in_rows": aligned_share([(v[0], v[1]) for v in passives.values()]),
             "parts_on_90deg": orthogonal_share(orient),
             "passive_to_partner_mm": mean_partner_distance(passives, pads),
-            "block_member_mm": mean_block_distance(pcb_rules.BLOCKS, pos),
+            "block_member_mm": mean_block_distance(pcb_rules.blocks(), pos),
             "like_parts_same_axis": same_orientation_share([v for v in kinds.values() if len(v) >= 2], rot)}
 
 

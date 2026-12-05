@@ -72,18 +72,18 @@ class RuleMisses(unittest.TestCase):
         nets = {"VBUS": [("J1", "A4"), ("J1", "B9"), ("TVS1", "1"), ("R22", "1")], "GND": [("J1", "A1")]}
         fixed_pins = {("J1", "A4"): (1.0, 2.0), ("J1", "B9"): (3.0, 4.0), ("J1", "A1"): (9.0, 9.0)}
         comps = {r: None for r in ("J1", "TVS1", "U6", "R22", "U7")}
-        rules = pcb_full.resolve_rules(pcb_full.INPUT_PATH_RULES, nets, fixed_pins, comps)
+        rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, comps)
         self.assertIn(("TVS1", ((1.0, 2.0), (3.0, 4.0)), 6.0), rules)
         self.assertIn(("R22", "U7", 6.0), rules)
         self.assertEqual(len(rules), 4)
-        self.assertEqual(pcb_full.resolve_rules(pcb_full.INPUT_PATH_RULES, nets, fixed_pins, {"J1": None}), [])
+        self.assertEqual(pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, {"J1": None}), [])
 
     def test_cc_protection_rules_resolve_to_the_j1_cc_pads(self):
         """ADR-0024 (owner decision 4, P3): the CC ESD diodes sit within 6 mm of the connector pad of their line."""
         nets = {"/CC1": [("J1", "A5"), ("TVS3", "1"), ("R24", "1")], "/CC2": [("J1", "B5"), ("TVS4", "1"), ("R25", "1")]}
         fixed_pins = {("J1", "A5"): (1.0, 2.0), ("J1", "B5"): (1.0, 4.5)}
         comps = {r: None for r in ("J1", "TVS3", "TVS4")}
-        rules = pcb_full.resolve_rules(pcb_full.INPUT_PATH_RULES, nets, fixed_pins, comps)
+        rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, comps)
         self.assertIn(("TVS3", ((1.0, 2.0),), 6.0), rules)
         self.assertIn(("TVS4", ((1.0, 4.5),), 6.0), rules)
         self.assertEqual(len(rules), 2)
@@ -93,7 +93,7 @@ class RuleMisses(unittest.TestCase):
         pcb_layout_check could not measure them (exit 2). Every "REF:NET" partner must name a net of the real netlist that
         has a pad of REF."""
         _, nets = pcb_full.read_netlist(NETLIST)
-        for a, b, _lim in pcb_full.INPUT_PATH_RULES:
+        for a, b, _lim in pcb_full.input_path_rules():
             if ":" not in b:
                 continue
             ref, net = b.split(":", 1)
@@ -104,12 +104,12 @@ class RuleMisses(unittest.TestCase):
         """Six rules (TVS1, U6, R22 to J1:VBUS, R22 to U7, TVS3, TVS4) must all reach the placer."""
         comps, nets = pcb_full.read_netlist(NETLIST)
         fixed = {(r, p): (1.0, 2.0) for r, p in sum((v for v in nets.values()), []) if r == "J1"}
-        rules = pcb_full.resolve_rules(pcb_full.INPUT_PATH_RULES, nets, fixed, comps)
-        self.assertEqual(len(rules), len(pcb_full.INPUT_PATH_RULES))
+        rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed, comps)
+        self.assertEqual(len(rules), len(pcb_full.input_path_rules()))
 
     def test_hw016_rule_keeps_the_spare_pads_within_10_mm(self):
         """7.0 mm part centres + 1.48 mm (U7 pad 6 from its origin) + 1.475 mm (1206 pad centre) <= 10 mm (HW-016)."""
-        lim = {(a, b): v for a, b, v in pcb_full.LAYOUT_RULES}
+        lim = {(a, b): v for a, b, v in pcb_full.layout_rules()}
         for ref in ("C4", "C32"):
             self.assertLessEqual(lim[(ref, "U7")] + 1.48 + 1.475, 10.0)
 
@@ -123,10 +123,10 @@ class PlacementWeights(unittest.TestCase):
         regulator = {"tie:C5-U8", "tie:C6-U8"}              # TLV757P: input capacitor at pin 1, output capacitor at pin 5
         paths = {"tie:J1A4-U7", "tie:J1B9-U7", "tie:C2-U7", "tie:U8-U9"}      # current paths of the power check
         spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at U7 pin 6
-        self.assertEqual(set(pcb_rules.PIN_TIES), bypass | regulator | paths | spares)
+        self.assertEqual(set(pcb_rules.pin_ties()), bypass | regulator | paths | spares)
         for name in spares:
-            self.assertEqual(pcb_rules.PIN_TIES[name][1], ("U7", "6"))
-        for name, (a, b, w) in pcb_rules.PIN_TIES.items():
+            self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", "6"))
+        for name, (a, b, w) in pcb_rules.pin_ties().items():
             if name in bypass:
                 self.assertEqual(b[1], "5")          # TMUX1101 pin 5 = VDD
             if name in regulator:
@@ -136,13 +136,13 @@ class PlacementWeights(unittest.TestCase):
 
     def test_blocks_and_twins_name_real_parts_of_the_same_kind(self):
         comps, _ = pcb_full.read_netlist(str(NETLIST))
-        anchors = {a for a, _, _ in pcb_rules.BLOCKS}
+        anchors = {a for a, _, _ in pcb_rules.blocks()}
         self.assertTrue(anchors <= set(comps), anchors - set(comps))
-        for a, m, rad in pcb_rules.BLOCKS:
+        for a, m, rad in pcb_rules.blocks():
             self.assertIn(m, comps, m)
             self.assertGreater(rad, 0.0)
             self.assertNotEqual(a, m)
-        self.assertEqual(len({(a, m) for a, m, _ in pcb_rules.BLOCKS}), len(pcb_rules.BLOCKS))     # no repeats
+        self.assertEqual(len({(a, m) for a, m, _ in pcb_rules.blocks()}), len(pcb_rules.blocks()))     # no repeats
         for a, b in pcb_rules.TWINS:
             self.assertEqual(comps[a][1], comps[b][1], (a, b))       # same footprint
 

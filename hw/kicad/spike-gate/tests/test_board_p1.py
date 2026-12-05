@@ -27,6 +27,7 @@ except ImportError:      # pragma: no cover
     pcbnew = None
 
 
+@pytest.mark.r58     # reads the stored r58 board (profile guard refuses it under r58r8); plan 11 S1, deleted at S6
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
 class BoardP1(unittest.TestCase):
     @classmethod

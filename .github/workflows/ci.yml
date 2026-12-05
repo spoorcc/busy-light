@@ -69,19 +69,32 @@ jobs:
         env: {HW_CI_OUT: hw-reports}
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
-      # Plan 08 section S: the suite runs under the only profile, r58 (the stored board-p1 is the 58.5 mm board; the r46 profile and its
-      # second run were deleted in S6b). `if: always()` so that the suite reports when ci_hw.sh fails.
-      - name: Spike-gate tests (hw/kicad/spike-gate/tests)
+      # Plan 11 S1 (ADR-0028): the suite runs twice until S6. Step 1 is the default profile r58 (the stored board-p1 is the
+      # 58.5 mm board) without the r58r8 tests; step 2 is P1_PROFILE=r58r8 (a command prefix, never exported) without the
+      # r58 tests. `if: always()` so that the suites report when ci_hw.sh fails. At S6 the default flips and step 2 is deleted.
+      - name: Spike-gate tests, profile r58 (hw/kicad/spike-gate/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-spike.txt
+          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58r8" tests) | tee pytest-spike.txt
           {
             echo "## Spike-gate tests, profile r58"
             echo "- $(tail -1 pytest-spike.txt)"
             echo "### Not run (skipped) and expected failures"
             grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Spike-gate tests, profile r58r8 (hw/kicad/spike-gate/tests)
+        if: always()
+        shell: bash
+        run: |
+          set -o pipefail
+          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net P1_PROFILE=r58r8 python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike-r58r8.txt
+          {
+            echo "## Spike-gate tests, profile r58r8"
+            echo "- $(tail -1 pytest-spike-r58r8.txt)"
+            echo "### Not run (skipped) and expected failures"
+            grep -h -E '^(SKIPPED|XFAIL)' pytest-spike-r58r8.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

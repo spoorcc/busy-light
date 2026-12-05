@@ -48,14 +48,15 @@ jobs:
         run: |
           set -o pipefail
           rc=0
-          # plan 08 section S: the spike-gate suite under the only profile, r58 (the r46 run was deleted in S6b)
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs tests) | tee pytest-spike.txt || rc=1
+          # plan 11 S1 (ADR-0028): the spike-gate suite per profile until S6 (default r58, then P1_PROFILE=r58r8 as a prefix)
+          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs -m "not r58r8" tests) | tee pytest-spike.txt || rc=1
+          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net P1_PROFILE=r58r8 python3 -m pytest -q -rs -m "not r58" tests) | tee pytest-spike-r58r8.txt || rc=1
           python3 -m pytest -q -rs hw/sim/scripts scripts/tests | tee pytest-sim-fab.txt || rc=1
           {
             echo "## Tests"
-            for f in pytest-spike.txt pytest-sim-fab.txt; do echo "- $f: $(tail -1 "$f")"; done
+            for f in pytest-spike.txt pytest-spike-r58r8.txt pytest-sim-fab.txt; do echo "- $f: $(tail -1 "$f")"; done
             echo "### Not run (skipped)"
-            grep -h '^SKIPPED' pytest-spike.txt pytest-sim-fab.txt | sed 's/^/- /' || echo "- none"
+            grep -h '^SKIPPED' pytest-spike.txt pytest-spike-r58r8.txt pytest-sim-fab.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
           exit $rc
   build:

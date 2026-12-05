@@ -53,6 +53,7 @@ class R58Profile(unittest.TestCase):
         with self.assertRaises(AttributeError):
             MO.PROFILES["r58"].r_pcb = 30.0
 
+    @pytest.mark.r58     # asserts the default profile name; plan 11 S1, deleted at S6
     def test_default_profile_is_r58_and_binds_the_module_constants(self):
         self.assertEqual(MO.P1_PROFILE, "r58")
         self.assertEqual((MO.R_PCB, MO.R_RING, MO.R_OUT, MO.N_LED), (29.25, 26.0, 32.75, 36))

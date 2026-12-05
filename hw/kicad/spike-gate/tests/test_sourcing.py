@@ -49,6 +49,13 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         f = sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")
         self.assertEqual(f, {"MPN": "TS5215A 160gf", "Manufacturer": "SHOU HAN", "LCSC": "C412369"})
 
+    def test_sw1_b3u_is_the_omron_switch(self):
+        # plan 11 C8 / ADR-0026: the value of the r58r8 SW1; the entry is keyed by value, so the TL3342 "Button" stays
+        f = sourcing.sourcing_fields("B3U-1000P", "Button_Switch_SMD:SW_SPST_B3U-1000P")
+        self.assertEqual(f, {"MPN": "B3U-1000P", "Manufacturer": "Omron", "LCSC": "C231329"})
+        self.assertIn("2026-11-29", sourcing.SOURCING["B3U-1000P"]["Evidence"])
+        self.assertEqual(sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")["LCSC"], "C412369")
+
     def test_u5_is_unchanged(self):
         f = sourcing.sourcing_fields("TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6")
         self.assertEqual(f["LCSC"], "C19653")

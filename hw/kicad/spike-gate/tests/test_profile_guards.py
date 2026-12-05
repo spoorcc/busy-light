@@ -58,10 +58,21 @@ class Guards(unittest.TestCase):
                 self.assertIn(board_profile, res.stderr, label)
                 self.assertIn(run_profile, res.stderr, label)
 
+    def test_an_r58_board_is_refused_under_r58r8_and_the_reverse(self):
+        """Plan 11 S1: the two profiles share geometry constants today, so only the name keeps their boards apart."""
+        for tool, make_args in TOOLS:
+            for board_profile, run_profile in (("r58", "r58r8"), ("r58r8", "r58")):
+                res = run_tool(tool, make_args, board_profile, run_profile)
+                label = "%s board %s run %s" % (tool, board_profile, run_profile)
+                self.assertNotEqual(res.returncode, 0, label)
+                self.assertIn("profile mismatch", res.stderr, label)
+                self.assertIn(board_profile, res.stderr, label)
+                self.assertIn(run_profile, res.stderr, label)
+
     def test_a_board_of_the_same_profile_gets_past_the_guard(self):
         """The placeholder board is not a board, so every tool stops later: with another message, not the profile one."""
         for tool, make_args in TOOLS:
-            for profile in ("r58",):
+            for profile in ("r58", "r58r8"):
                 res = run_tool(tool, make_args, profile, profile)
                 self.assertNotIn("profile mismatch", res.stderr, "%s %s" % (tool, profile))
 

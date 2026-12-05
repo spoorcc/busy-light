@@ -30,6 +30,7 @@ CAP_FP = FP_DIR / "Capacitor_SMD.pretty" / "C_0603_1608Metric.kicad_mod"
 SW_FP = FP_DIR / "Button_Switch_SMD.pretty" / "SW_SPST_TL3342.kicad_mod"
 J1_FP = CUSTOM / "USB_C_Receptacle_GCT_USB4085_edge.kicad_mod"
 U9_FP = CUSTOM / "ESP32-C3-MINI-1.kicad_mod"
+B3U_FP = FP_DIR / "Button_Switch_SMD.pretty" / "SW_SPST_B3U-1000P.kicad_mod"
 HAVE_LIB = LED_FP.exists() and CAP_FP.exists() and SW_FP.exists()
 TOL = 0.02
 R58 = "r58"
@@ -99,6 +100,17 @@ class LibraryConstants(unittest.TestCase):
         x0, y0, x1, y1 = _bbox(SW_FP.read_text(), "F.CrtYd")
         self.assertAlmostEqual(x1 - x0, MO.SW1_COURT_MM[0], delta=TOL)
         self.assertAlmostEqual(y1 - y0, MO.SW1_COURT_MM[1], delta=TOL)
+
+    @unittest.skipUnless(B3U_FP.exists(), "KiCad footprint library not present")
+    def test_b3u_courtyard_and_pads(self):
+        # plan 11 C8: the library file is the source of B3U_COURT_MM; pads 0.9 x 1.7 mm at x = +-1.7 mm (plan A7)
+        t = B3U_FP.read_text()
+        x0, y0, x1, y1 = _bbox(t, "F.CrtYd")
+        self.assertAlmostEqual(x1 - x0, MO.B3U_COURT_MM[0], delta=TOL)
+        self.assertAlmostEqual(y1 - y0, MO.B3U_COURT_MM[1], delta=TOL)
+        pads = _pads(t)
+        self.assertEqual(sorted(x for x, _, _, _ in pads), [-1.7, 1.7])
+        self.assertEqual({(w, h) for _, _, w, h in pads}, {(0.9, 1.7)})
 
 
 class StoredCustomFootprints(unittest.TestCase):

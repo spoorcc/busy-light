@@ -90,6 +90,33 @@ def u9_mod(stock_text: str) -> str:
     return _drop_blocks(_drop_blocks(t, "(zone"), "(model")
 
 
+KELVIN_STOCK = "R_1206_3216Metric"
+KELVIN_NAME = "R_1206_Kelvin"
+KELVIN_PAD_W, KELVIN_PAD_H, KELVIN_GAP = 1.125, 0.80, 0.15     # plan 11 C5: 2 * 0.80 + 0.15 = 1.75 mm, the library terminal
+KELVIN_X = 1.4625                                               # library pad centre, R_1206_3216Metric (not the 1.475 of an old comment)
+# R22 pins (plan 11 C5, HW-017): (symbol pin, footprint pad, net). Pads 1 and 2 carry the current (-Y side), 3 and 4 sense (+Y side).
+R22_KELVIN_PINS = (("1", "1", "VBUS"), ("2", "2", "VBUS_IC"), ("3", "3", "/VBUS_KS"), ("4", "4", "/VBUS_IC_KS"))
+
+
+def kelvin_pads() -> list[tuple[str, float, float, float, float]]:
+    """(number, x, y, width, height) in mm: 1 and 2 on -Y, 3 beside 1 and 4 beside 2 on +Y."""
+    dy = (KELVIN_GAP + KELVIN_PAD_H) / 2
+    return [("1", -KELVIN_X, -dy, KELVIN_PAD_W, KELVIN_PAD_H), ("2", KELVIN_X, -dy, KELVIN_PAD_W, KELVIN_PAD_H),
+            ("3", -KELVIN_X, dy, KELVIN_PAD_W, KELVIN_PAD_H), ("4", KELVIN_X, dy, KELVIN_PAD_W, KELVIN_PAD_H)]
+
+
+def kelvin_mod(stock_text: str) -> str:
+    """CUSTOM:R_1206_Kelvin: the stock R_1206_3216Metric footprint (courtyard, fab, silk, model) with each terminal land cut
+    along X into a current pad and a sense pad."""
+    t = stock_text.replace('"%s"' % KELVIN_STOCK, '"%s"' % KELVIN_NAME)
+    head = t.index('\t(pad "1"')
+    tail = t.index("\t(embedded_fonts")
+    pads_txt = "".join(
+        f'\t(pad "{n}" smd rect\n\t\t(at {x:g} {y:g})\n\t\t(size {w:g} {h:g})\n\t\t(layers "F.Cu" "F.Mask" "F.Paste")\n'
+        f'\t\t(uuid "{_id("kelvin" + n)}")\n\t)\n' for n, x, y, w, h in kelvin_pads())
+    return t[:head] + pads_txt + t[tail:]
+
+
 J1_STOCK = "USB_C_Receptacle_GCT_USB4085"
 J1_NAME = "USB_C_Receptacle_GCT_USB4085_edge"
 # the silk lines of the connector front (local coordinates): the front of the receptacle lies at the board edge of the tab,
@@ -128,7 +155,7 @@ def j1_mod(stock_text: str) -> str:
 
 
 def write_library(outdir, fp_root="/usr/share/kicad/footprints/") -> Path:
-    """Write <outdir>/CUSTOM.pretty/X2QFN-12_RWB.kicad_mod and ESP32-C3-MINI-1.kicad_mod; return the .pretty directory."""
+    """Write <outdir>/CUSTOM.pretty/X2QFN-12_RWB.kicad_mod, ESP32-C3-MINI-1, the J1 edge part and R_1206_Kelvin; return the .pretty directory."""
     pretty = Path(outdir) / f"{NICK}.pretty"
     pretty.mkdir(parents=True, exist_ok=True)
     (pretty / f"{NAME}.kicad_mod").write_text(kicad_mod(), encoding="utf-8")
@@ -138,4 +165,7 @@ def write_library(outdir, fp_root="/usr/share/kicad/footprints/") -> Path:
     j1 = Path(fp_root) / "Connector_USB.pretty" / f"{J1_STOCK}.kicad_mod"
     if j1.exists():
         (pretty / f"{J1_NAME}.kicad_mod").write_text(j1_mod(j1.read_text(encoding="utf-8")), encoding="utf-8")
+    kel = Path(fp_root) / "Resistor_SMD.pretty" / f"{KELVIN_STOCK}.kicad_mod"
+    if kel.exists():
+        (pretty / f"{KELVIN_NAME}.kicad_mod").write_text(kelvin_mod(kel.read_text(encoding="utf-8")), encoding="utf-8")
     return pretty

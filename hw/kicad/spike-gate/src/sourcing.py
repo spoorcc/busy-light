@@ -123,6 +123,14 @@ SOURCING.update(
             "0.20 +-0.10 mm, 6.4 mm terminal span, pad drawing 4.8 / 7.4 mm by 2.8 / 4.6 mm inside the stored TL3342 pads "
             "(centres +-3.15 x +-1.9 mm, 1.7 x 1.0 mm); placeholder until plan 09 chooses the button",
         },
+        "B3U-1000P": {
+            "MPN": "B3U-1000P",
+            "Manufacturer": "Omron",
+            "LCSC": "C231329",
+            "Evidence": "plan 11 C8 and ADR-0026 (SW1 of the r58r8 profile); LCSC and JLCPCB part pages read 2026-11-29 (stock "
+            "33,790 and 39,397, life cycle normal, extended, MPN equals the page title); hw/evidence/parts/sw-b3u-1000p.yaml; "
+            "re-check the stock on the order day",
+        },
     }
 )
 

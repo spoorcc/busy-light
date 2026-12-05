@@ -218,7 +218,7 @@ MODULE_ROT = 90               # antenna end towards -X (footprint antenna is at 
 SILK_EDGE_INSET = 0.3         # r58: silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
 MARGIN_EXT = 0.25             # extent = pads + this margin (stands in for the courtyard)
 # ADR-0016 proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board
-LAYOUT_RULES = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R19", "U15", 6.0),
+_LAYOUT_RULES_R58 = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R19", "U15", 6.0),
                 ("C24", "U14", 6.0), ("C25", "U15", 6.0),         # bypass capacitor at the switch supply pin
                 ("R_ILIM1", "U7", 15.0), ("R_ILIM2", "U7", 15.0), ("R_ILIM3", "U7", 15.0),
                 ("C1", "U5", 8.0),                                  # CT capacitor (ADR-0025: one 68 nF replaces the six 100 nF)
@@ -231,9 +231,23 @@ LAYOUT_RULES = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R
 # Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
 # U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py
 # (RV-016 row 12: not implemented in the placer for board-p1, all four missed).
-INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 8.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),
+_INPUT_PATH_RULES_R58 = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 8.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),
                     # ADR-0024 (owner decision 4, P3): the CC ESD diodes at the connector pads of CC1 and CC2
                     ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
+
+
+def layout_rules(profile=None):
+    """ADR-0016 proximity rules of `profile` (None: the active P1_PROFILE). Plan 11 S1: r58r8 is a copy of r58 until S2."""
+    pcb_rules._active(profile)
+    return _LAYOUT_RULES_R58
+
+
+def input_path_rules(profile=None):
+    """Plan 08 section 4.2 input-path rules of `profile` (None: the active P1_PROFILE). r58r8 is a copy of r58 until S2."""
+    pcb_rules._active(profile)
+    return _INPUT_PATH_RULES_R58
+
+
 PLACE_MARGIN = 0.27           # extents already include the courtyard; this only keeps rounding off the DRC line
 DNP_REFS_P1 = ("C4", "C32")   # HW-016 spare footprints: not assembled, not in the BOM (plan 08 RV-014 readiness B1)
 SA_ITERS = 160000
@@ -731,7 +745,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
             sa_nets[n] = lst
 
     weights = {n: w for n, w in pcb_rules.NET_WEIGHT.items() if n in sa_nets}
-    for tie, (a, b, w) in pcb_rules.PIN_TIES.items():      # bypass capacitor at the supply pin (pseudo-net, not on the board)
+    for tie, (a, b, w) in pcb_rules.pin_ties().items():      # bypass capacitor at the supply pin (pseudo-net, not on the board)
         if a[0] in comps and b[0] in comps:
             sa_nets[tie] = [a, b]
             weights[tie] = w
@@ -744,7 +758,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         return MO.movable_region_ok(x0, -y1, x1, -y0, side)
 
     # ADR-0016 proximity rules and the plan 08 input-path rules (RV-016 row 12)
-    rules = resolve_rules(tuple(LAYOUT_RULES) + tuple(INPUT_PATH_RULES), nets, fixed_pins, comps)
+    rules = resolve_rules(tuple(layout_rules()) + tuple(input_path_rules()), nets, fixed_pins, comps)
 
     def layout_rules_ok(st):
         return not rule_misses(st, rules)
@@ -752,7 +766,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
     state, seed, wl, ov = pcb_place.place(parts, sa_nets, fixed_pins, fixed_rects, region_ok,
                                           seeds=SA_SEEDS, iters=sa_iters or SA_ITERS, margin=PLACE_MARGIN,
                                           accept=layout_rules_ok, misses=lambda st: len(rule_misses(st, rules)), weights=weights, rules=rules,
-                                          blocks=[b for b in pcb_rules.BLOCKS if b[0] in comps and b[1] in comps],
+                                          blocks=[b for b in pcb_rules.blocks() if b[0] in comps and b[1] in comps],
                                           families=orientation_families(comps, fixed, STRICT_ICS)[0],
                                           strict_families=orientation_families(comps, fixed, STRICT_ICS)[1],
                                           rows=test_point_row(comps, fixed),
