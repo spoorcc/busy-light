@@ -4,7 +4,7 @@
 - **Type:** Design (removal of the hardware current gate, firmware brightness cap): comprehension, antagonistic and implementation readiness.
 - **Date:** 2026-12-03. **Reviewers:** one comprehension goldfish, three antagonistic goldfish (failure modes, safety and regulatory; hidden dependencies and integration; testability, auditability and consistency of records), one implementation-readiness goldfish on Draft 2 (section "Pass 3"), one implementation-readiness goldfish on Draft 3 (section "Pass 5"), and a second one on the corrected Draft 3 (section "Pass 7"). All are stateless AI subagents (EGM, skill `egm-review`) given the plan path and a lens only. They are **not independent of the author** and no human read the plan.
 - **Raw reports:** `docs/reviews/RV-024-reports/01-comprehension.md`, `02-antagonistic-failure-modes-safety-regulatory.md`, `03-antagonistic-integration-and-hidden-dependencies.md`, `04-antagonistic-testability-and-records.md` (unedited model output, header lines added). The readiness report is `05-implementation-readiness.md` (section "Pass 3").
-- **Draft 3 passes (addendum):** reports 06 to 09 in the same folder; section "Pass 4". The readiness pass on Draft 3 is report `10-readiness-draft3.md` (**NO-GO**); section "Pass 5". The second readiness pass is report `11-readiness-draft3-pass2.md` (**NO-GO**); section "Pass 7".
+- **Draft 3 passes (addendum):** reports 06 to 09 in the same folder; section "Pass 4". The readiness pass on Draft 3 is report `10-readiness-draft3.md` (**NO-GO**); section "Pass 5". The second readiness pass is report `11-readiness-draft3-pass2.md` (**NO-GO**); section "Pass 7". The third readiness pass is report `12-readiness-draft3-pass3.md` (**NO-GO**); section "Pass 8". The fourth readiness pass is report `13-readiness-draft3-pass4.md` (**NO-GO**); section "Pass 9".
 - **Reference keys:** C-n are the numbered items of report 01; S-n the rows of report 02; I-n the rows of report 03; T-Fn the findings of report 04.
 - **What the reviewers ran:** reading of the plan, the journal note, the requirements, ADRs, risks and generator; parsing of the stored netlist; `check_traceability.py` and `check_docs_style.py` (both clean on Draft 1); a scratch removal of the plan's parts from a copy of the netlist (report 04: `check_part_evidence` 0 to 20 errors, schematic against netlist 0 to 28 differences). **Not run by anyone:** KiCad, the generator (no `kiutils`), `west twister` (no Zephyr workspace, `ply` missing), any bench test, any datasheet re-read.
 
@@ -196,6 +196,97 @@ Raw report: `docs/reviews/RV-024-reports/05-implementation-readiness.md`. **Verd
 | 11-T8 | Low | Resolved | S2 row: no MISRA report, no MISRA claim |
 | 11-T9 | Low | Resolved | S1: the channel-current margin is a stated parameter until the TC-219 bench sample replaces it |
 | 11-T10 | Low | Resolved | S2 row: the TC-108 procedure is written before any SW-008 code |
+
+## Pass 8: third readiness pass on Draft 3 (NO-GO, partly corrected)
+- **Report:** `12-readiness-draft3-pass3.md` (owner items OB-1 to OB-10, text defects TD-1 to TD-18; its "what I verified" part lists what it found consistent). Raw output with header lines. Keys below are `12-OB-n` and `12-TD-n`. Stateless AI subagent (it stopped once on a rate limit and was resumed with the same task), **not independent of the author**; no human has read the plan.
+- **Text reviewed:** the working tree at commit `de82f49` (tree clean). SHA-256 of the plan `9cc559c3e280cde28cc3d9a78a2d2b35d0536038e0d2906acdae14f433c5f1b1` and of the annex `a25bed404dccd3a675bbca3a90a4360a9e7e161fe038c7cbe6d334b12038c507`, recomputed by the assistant and equal to the reviewer's. **The plan and the annex changed after this pass** (the corrections below), so neither hash is the one above.
+- **Verdict:** NO-GO. OB-1 to OB-4 are blockers that only the owner can clear (they repeat 11-O1 to 11-O4; OB-5 repeats 11-O5). **A fourth pass has not run; there is no GO verdict.**
+- **What the assistant checked against the repository (not only relayed):**
+  - 12-TD-1 holds. `gate.c` lines 77 and 78 give `counted = ... && gate_ok_first_read && !ctx->store.gate_flag`, so a reset with the flag set is not counted; lines 205 to 213 clear the flag when the gate is ok again. The plan said "a reset with the flag set and a cause that counts is one event". **Corrected** (plan, section 4).
+  - 12-TD-2 holds in part: `sw/app/tests/gate/src/main.c` asserts on `fk.sel2` and `fk.sel3` (lines 123 to 171 and elsewhere), which no longer exist. **Not checked:** which three cases the reviewer means, and so the new Ported and Changed counts. Open.
+  - 12-TD-3 holds in part: `led_driver.h` appears in the plan only at line 126 and not in the S2 file list. Whether the seam contradicts itself is a design choice. Open, owner or design decision.
+  - 12-TD-4 holds in part: annex C lists `ilim_steps.py` and its test for deletion at plan 11 S6, and HW-020 (1) names `ilim_steps.limits` and `tol_eff`; section 5 S4 says it stays as the `r58` model until then. `amendment2_numbers.py`, `pcb_power_check.py` and `fab_check.py` import it. Open.
+  - 12-TD-11 holds in part: `test_pcb_power_check.py` asserts `RING_CURRENT_A * 1000.0 == ilim_steps.STEP3_MAX_MA` (line 81). **Not run:** the power check on the stored board. Open.
+  - 12-TD-14 holds (plan section 6, `led_out` row, items (c) and (d)). **Corrected:** "with no reference set".
+  - 12-TD-15 holds for two items: Q12 said "Draft 4 writes W" while the status is Draft 3, and section 4 said "S0a checks the stock before the owner fixes the value" after the owner fixed 16.2 kohm. **Corrected.** The garbled header fragment, the "names no drift class" sentence and the ADR-0004 quote were **not checked**. Open.
+  - 12-TD-16 holds in part: the annex has a `Regulatory` field in two requirement statements (lines 73 and 79); SW-011 was not read for it. Open.
+  - 12-TD-17 holds in part: only the S0a row lists `CHANGELOG.md`. **Corrected** for S1, S2 and S4. The `pip install ply pyelftools` item was **not verified** (`scripts/ci_sw.sh` runs `west packages pip --install`; whether that installs `ply` and `pyelftools` was not read). The twister timeout item is open.
+  - 12-OB-7: `grep -rIl r58r8 sw hw scripts` finds only `scripts/tests/test_hwq_rules_dq.py`, so no generator code carries the profile today.
+  - **Not checked at all by the assistant:** 12-TD-5 to 12-TD-10, 12-TD-12, 12-TD-13, 12-TD-18 and 12-OB-5 to 12-OB-10 (the owner items stand as reported). Not run: KiCad, the generator, twister, bench, any standards or Type-C read.
+
+| Key | Severity (reviewer) | Fate | Where |
+|-----|---------------------|------|-------|
+| 12-OB-1 | Blocker | Open (owner) | approval of plan and annex by file and SHA-256 (Q10); same as 11-O1 |
+| 12-OB-2 | Blocker | Open (owner) | R1 and R2 note (matrix, outcome (c)); same as 11-O2 |
+| 12-OB-3 | Blocker | Open (owner) | Type-C sink-adjust time against the [100] ms of A-5 (matrix F16); same as 11-O3 |
+| 12-OB-4 | Blocker | Open (owner) | U7 above its 1.5 A row at [1.72] A (matrix F17); same as 11-O4 |
+| 12-OB-5 | Major | Open (owner) | TPS2553 evidence hash (matrix F18); same as 11-O5 |
+| 12-OB-6 | Major | Open (owner) | owner confirmations: answers 3, 6, 7, 9, the term Superseded, reading (ii), the ADR-0004 item 4 waiver, ADR-0030 status |
+| 12-OB-7 | Major | Open (owner) | S4 needs plan 11 (Draft 4, unapproved), KiCad in Docker and an order against plan 17 |
+| 12-OB-8 | Major | Open (owner) | 16.2 kohm, 0.1 %, at most 50 ppm/K part: no MPN, no stock (the session proxy refused `lcsc.com`, reviewer's statement) |
+| 12-OB-9 | Major | Open (owner) | evidence only a bench, a text or the owner can give (dark current of a lit ring, RTC retention, USB-IF inrush text, ADR-0007 stages): which must exist before S2 and which before a unit leaves the owner |
+| 12-OB-10 | Minor | Open (owner) | behaviours approved only with the annex: wobble above DEFAULT counts as an SW-007 event, HIGH_LOCKED placeholder, pull-downs on unused pins; list them in Q10 |
+| 12-TD-1 | Major | Resolved | plan section 4: a reset with the flag set is not counted; the step clears the flag when GATE_OK_RB reads high |
+| 12-TD-2 | Major | Corrected | reclassify the cases that assert `fk.sel2` as Changed, recount 9 / 9 / 2 in the plan header, section 6 and annex B |
+| 12-TD-3 | Major | Corrected (assistant's choice) | choose one `led_driver` seam, define what the choke-point script scans, add `led_driver.h` to the S2 files |
+| 12-TD-4 | Major | Corrected | keep `ilim_steps.py` as a shared model, or give `power_budget.py` its own copy with a test |
+| 12-TD-5 | Major | Corrected (Drafts written) | full Draft statements and criteria for SW-007 and SW-009, final SYS-001 text, a testable indication or no LED indication in SW-007 |
+| 12-TD-6 | Major | Corrected (assistant's choice) | SW-008: state that SW-005's six-read rule satisfies it, or write TC-108 and add the config fields |
+| 12-TD-7 | Major | Corrected (text; no build run) | host build of the glue without a watchdog node, a target-build step, the glue header and test seam |
+| 12-TD-8 | Major | Corrected | machine-readable approved-budgets file, CLI of both check scripts, mutation procedure |
+| 12-TD-9 | Major | Corrected (assistant's definitions) | define the temperature quantity and "rating", state the U7 excursion, add a thermal script to S1 |
+| 12-TD-10 | Major | Corrected (assistant's choice) | state per `power_edge` value what each edge touches, add host cases |
+| 12-TD-11 | Major | Corrected | name all affected `pcb_power_check` cases and tests, define the ampacity check, protect the frozen `r58` run |
+| 12-TD-12 | Minor | Corrected | SW-005 (1) [700] ms against a worst case of about 795 ms (reviewer arithmetic, not recomputed) |
+| 12-TD-13 | Minor | Corrected | A.6 rows for HW-014 (2) and (3), HW-015 wording, HW-017 criteria |
+| 12-TD-14 | Minor | Resolved | plan section 6, items (c) and (d): "with no reference set" |
+| 12-TD-15 | Minor | Corrected | two items corrected (Q12 wording, stale stock parenthesis); three items not checked, open |
+| 12-TD-16 | Minor | Corrected | split the two-"shall" statements or justify them, `Regulatory` field of SW-011 |
+| 12-TD-17 | Minor | Corrected | `CHANGELOG.md` added to S1, S2 and S4; `pip` item not verified; twister timeout open; HW-020 (7) has no S1 activity, open |
+| 12-TD-18 | Minor | Corrected (assistant's choice) | exact `power_cap_ctx`, fate of `unknown_count`, window and `cap_changed` rules, `power_cap_init` return type |
+
+**Follow-up of 2026-12-05 (the assistant corrects every text defect).** The fates "Corrected" above mean: the plan and annex now carry a text for the finding. They are **not** reviewed by a goldfish yet and they add claims that a fourth readiness pass has to attack: the SW-005 worst case of 794 ms and the bracket [800] ms (arithmetic of the assistant), the ampacity check and `u7_thermal.py` of S1, the link-time `led_driver_send` seam and its scan rule, the `power-budgets.json` schema and the two scripts' command lines, the full Draft statements and criteria of SW-007 and SW-009 and the SW-008 design (no new mechanism), and the per-edge rules. Facts the assistant checked while correcting: `gate.c` lines 77 and 78 and 205 to 213; the gate tests that assert on `fk.sel2` or `fk.sel3` are `test_tc107_a_backoff_blocks_raise`, `_b_three_resets_lock` and `_h_elapsed_time_survives_clock_restart` among the Ported cases (port map now 6 Ported, 12 Changed, 2 Dropped, total 20); HW-015 has no "step" wording; ADR-0004 item 4 ends "or a connector rating"; compliance-matrix F17 quotes TJ about 81 to 108 degC at 1.72 A and 35 degC ambient; `zephyr/scripts/requirements.txt` includes `requirements-base.txt` (`pyelftools`) and `requirements-build-test.txt` (`ply`), and `ci_sw.sh` runs `west packages pip --install`. Not run: any build, twister, KiCad, `ilim_steps` or the power check. Design choices that the owner has to confirm are listed in Q10 of the plan. Owner items 12-OB-1 to 12-OB-10 are untouched.
+
+## Pass 9: fourth readiness pass on Draft 3 (NO-GO, text defects mostly corrected)
+- **Report:** `13-readiness-draft3-pass4.md` (owner items OB-1 to OB-7, text defects TD-1 to TD-24). Raw output with header lines. Keys below are `13-OB-n` and `13-TD-n`. Stateless AI subagent, **not independent of the author**; no human has read the plan.
+- **Text reviewed:** the uncommitted working tree after the pass 8 corrections. SHA-256 of the plan `32b57f0de4d8aa8f6edef801e26b286c8d7cd30389cd0b200d2589e1e6d837ce`, of the annex `8f52bf10991bc2d330c0e7b25820940f130912002c3ae666ea0a7402322be03c`, taken by the assistant before the subagent started. Both files changed afterwards (the corrections below).
+- **Verdict:** NO-GO. The reviewer names the missing approval (13-OB-1) as the first reason and four text defects as the second. **A fifth pass has not run; there is no GO verdict.**
+- **Observation on the gate (for the owner):** the readiness question of the skill ("could you implement this exactly, without asking questions?") cannot return GO while the plan is not approved, so the Q10 gate "a second readiness pass returned GO" cannot be met by editing. Passes 8 and 9 found 18 and 24 text defects; part of pass 9 is due to the pass 8 corrections (13-TD-1, 13-TD-2, 13-TD-4, 13-TD-17, 13-TD-19 were introduced or left open by them). The owner decides what the Q10 gate means (for example: "no Blocker or Major text defect, owner items listed separately").
+- **What the assistant checked against the repository:** 13-TD-1 holds (annex lines 11 and 81 still said 1222 ms while A.7 (1) said 794 ms); 13-TD-4 holds (`zephyr/boards/espressif/esp32c3_devkitm/esp32c3_devkitm.dts` has `watchdog0 = &wdt0` at line 30 and `&wdt0` at line 89, so the plan's "the overlay defines watchdog0" was wrong); 13-TD-16 holds (plan section 3 said "at most 1.7 A"); 13-TD-17 holds (`docs/process/README.md` line 46 lists `Superseded` and `Withdrawn` without a rule for a replaced requirement); 13-TD-19 holds for the bold markers of Q10 and **does not hold** for annex C (the annex states the command: "Command (hardware, scripts, software) ... gives 51 files"); 13-TD-20 holds (status and date lines); 13-TD-7 holds (TC-001 line 5, TC-002 line 14 and TC-018 line 158 of `docs/verification/test-cases-system.md` exist and the annex has no row). **Not checked by the assistant:** 13-TD-2 (the reviewer's scratch simulation, 795 ms, is not repository evidence and was not rerun), 13-TD-3 and 13-TD-10 beyond the plan text, the `.rtc_noinit` claim (reviewer's reading of `default.ld`), 13-TD-5 (TC-107 (f) was not read), 13-TD-8, 13-TD-11, 13-TD-18, the thermal-shutdown figure of 13-TD-23, and 13-OB-3 (it counts "twelve" owner blockers; the pass 8 list has ten).
+
+| Key | Severity (reviewer) | Fate | Where |
+|-----|---------------------|------|-------|
+| 13-OB-1 | Blocker | Open (owner) | approval of plan and annex by file and SHA-256 (Q10) |
+| 13-OB-2 | Blocker | Open (owner) | R1 and R2 note (outcome (c)) |
+| 13-OB-3 | Blocker | Open (owner) | the ten owner items of pass 8 (12-OB-1 to 12-OB-10); the reviewer asks for the list in section 7 or Q10 so the owner answers once; not done |
+| 13-OB-4 | Blocker | Open (owner) | answers taken under the assistant's reading, the Type-C figure against the 100 ms reaction |
+| 13-OB-5 | Blocker | Open (owner) | waiver of ADR-0004 item 4 and compliance-matrix F10 |
+| 13-OB-6 | Major | Open (owner) | bench and purchase evidence: LED current, part stock (WS2812B V6, 16.2 kohm 0.1 % part), TPS2553 hash |
+| 13-OB-7 | Major | Open (owner) | S1 budget table must be approved before S2 has real numbers; S4 waits for the approved plan |
+| 13-TD-1 | Major | Corrected | annex lines 11 and 81: about 1.4 s, pointing to A.7 (1) |
+| 13-TD-2 | Major | Corrected in part | bracket [850] ms; S1 derives the bound by exhaustive search; TC-105 (k) uses the spacing pattern that the search finds; the reviewer's 795 ms is not rerun |
+| 13-TD-3 | Blocker | Corrected (assistant's choice) | `led_driver_stub.c` with `CONFIG_BUSY_LIGHT_LED_DRIVER_STUB`, S2 file list |
+| 13-TD-4 | Major | Corrected | the board already defines `watchdog0`; overlays and console settings are S2 deliverables with a build check each |
+| 13-TD-5 | Major | Corrected in part | fallback (b) row added; weakened LED indication added to Q10; the reviewer's "TC-107 (f)" not read, open |
+| 13-TD-6 | Blocker | Corrected (assistant's proposal) | palette of six colours, HSV hue difference, limit [15] degrees set by S1 |
+| 13-TD-7 | Major | Corrected | annex B paragraph and plan section 8 name TC-001, TC-002 and TC-018 per power level; procedures stay with the animation plan |
+| 13-TD-8 | Major | Open (re-scoped) | the plan now says the register texts are drafted in S0b; no register text is drafted here |
+| 13-TD-9 | Major | Corrected | `locked` and `supply_flag` in their own words, host case |
+| 13-TD-10 | Blocker | Corrected (assistant's choice) | `.rtc_noinit` variable, `CONFIG_GPIO_GET_CONFIG=y`, `native_sim` substitute; not checked against the linker script |
+| 13-TD-11 | Major | Corrected | port map: valid-magic helper for literal stores |
+| 13-TD-12 | Major | Corrected | A.4 (2): band by inverting `ilim_steps.limits`, rework or reject, `fab_check.py` scope |
+| 13-TD-13 | Major | Corrected | scan names the LED-strip entry points, a failing tree with `led_strip_update_rgb` |
+| 13-TD-14 | Major | Corrected | `report_sha256` compared, `mutants.json` as the data list |
+| 13-TD-15 | Major | Corrected | `ci.yml` and `pyproject.toml` in the S2 list, conditional on what CI already runs |
+| 13-TD-16 | Minor | Corrected | section 3 names the HW-020 maximum [1.72] A |
+| 13-TD-17 | Minor | Corrected | plan and annex say what the lifecycle lists |
+| 13-TD-18 | Minor | Open | HW-013 title and HW-003 row not compared with `hw.md` (the HW-013 title there is "Thermal limit in the closed housing at the top current step") |
+| 13-TD-19 | Minor | Corrected in part | Q10 bold markers fixed; the annex C command is already stated in annex C (rejected for that half) |
+| 13-TD-20 | Minor | Corrected | plan status and date lines |
+| 13-TD-21 | Minor | Corrected | HW-020 "Verified by" names criteria 1 and 7 |
+| 13-TD-22 | Minor | Corrected | TC-219 row 7: [25] degC room ambient; rating defined in A.4 Terms |
+| 13-TD-23 | Minor | Corrected | `u7_thermal.py` pass: at least [10] K below the shutdown threshold of `tps2553.yaml` |
+| 13-TD-24 | Minor | Corrected | section 4 says which model the U7 table uses |
 
 ## What the review does not show
 - No reviewer ran KiCad, the generator, a firmware build or a bench test. The U7 bracket, the part and net counts and the brightness table are recomputed from repository data by the assistant and one reviewer, not measured.
