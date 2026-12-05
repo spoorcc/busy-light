@@ -10,6 +10,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-001
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Run at every power level (DEFAULT, HIGH_LOCKED, HIGH) with the status frames of the product; the power-level axis is added when each procedure is written; a procedure that is still TBD stays a release condition and is not written in plan 13 (annex B).
 
 ### TC-002 Status model
 
@@ -19,6 +20,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-002
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Run at every power level (DEFAULT, HIGH_LOCKED, HIGH) with the status frames of the product; the power-level axis is added when each procedure is written; a procedure that is still TBD stays a release condition and is not written in plan 13 (annex B).
 
 ### TC-003 Push input
 
@@ -163,6 +165,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-018
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Run at every power level (DEFAULT, HIGH_LOCKED, HIGH) with the status frames of the product; the power-level axis is added when each procedure is written; a procedure that is still TBD stays a release condition and is not written in plan 13 (annex B).
 
 ### TC-019 Configuration persistence
 
@@ -181,6 +184,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-020
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** bench at each level with the measurement definitions of SYS-020 criterion (1): average over [1] s, forced 100 % Wi-Fi transmit, meter accuracy stated, scope on R22 for peaks, the raise time timed by a GPIO.
 
 ### TC-021 Unit cost
 
@@ -292,6 +296,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-032
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** per Q11 (A.2a).
 
 
 ### TC-033 Push liveness

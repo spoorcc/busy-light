@@ -49,6 +49,7 @@
 - **Automated:** TBD
 - **Evidence:** TBD
 - **Proposed procedure outline (Draft, 2026-11-05, owner decision; proposal P6 of `docs/verification/reports/analysis-sw005-holdoff-timing.md`; it belongs to the Proposed amendment of SW-005 and is not Approved; "Procedure: TBD" above stays until the owner approves the amendment):** Unit level with an injected clock and a fake GPIO: (a) 6 equal reads at 100 ms give the step at read 6; (b) a change at read 5 restarts the count; (c) HOLD_OK_RB low during the count restarts it; (d) a falling edge of HOLD_OK_RB sets the select outputs low and the next raise needs a new count; (e) a default reading never sets a select output; (f) the step arrives within 700 ms of the rising edge of HOLD_OK_RB with 5 ms of clock jitter; (g) [changed by the Proposed single-input amendment of SW-005] each unknown state gives step 1 and a logged count: EN2 high with select 2 low; EN3 high with select 3 low; EN2 and EN3 both high; HOLD_OK_RB low. Bench level, with TC-203: a scope on HOLD_OK_RB and on the select GPIO, a 1.5 A source, the limit step read from the input current; the time from VBUS applied to the raised step is recorded against the [2] s of SYS-020 (TC-020). Not run: no firmware exists.
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** cases (a) to (e) advance a fake clock by [100] ms per counted read and add a case with samples at every pass; (c) and (j) use GATE_OK_RB; (d) the edge sets the latch, the budget getter returns DEFAULT at once, the level is DEFAULT at the next step and the count restarts (no select output); (g) unknown states: GATE_OK_RB low and inputs not valid give DEFAULT (EN states removed); (h) CC_OK_1A5 high gives HIGH_LOCKED, HIGH only with `high_unlocked`; (i) a read period of [50] ms keeps the count at [6]; (k) worst case: the loop-pass spacing pattern that the S1 search finds (a repeated spacing of 49, 50 and 50 ms gives 794 ms) and constant spacings at every phase offset from 0 to 49 ms: the level is HIGH_LOCKED within [850] ms of the rising edge of GATE_OK_RB (A.7 (1)). Bench: scope on GATE_OK_RB and a GPIO that toggles when the cap changes
 
 ### TC-106 Reduce load before lowering the current step
 
@@ -59,6 +60,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-006
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** (a) the cap in force is DEFAULT at the next frame after the edge latch on a fake clock, chain latch [1] + loop bound [50] at most [100] ms; (b) the select-output order is dropped; (c) unchanged; (d) `power_cap_init` fails when `latch_ms + frame_ms` exceeds `reaction_ms`. Bench: scope on the CC pin and logic analyser on the LED data line: time from the CC edge to the first frame at the lower cap
 
 ### TC-107 Back-off after a brown-out reset
 
@@ -69,6 +71,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-007
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** add: a fall edge of GATE_OK_RB above DEFAULT counts as an event (back-off after one, lock after three, with no reset between); an edge above DEFAULT then a reset with no step in between (one event at boot, the reset not counted again); an edge at DEFAULT then a reset (no event); a torn store; a mismatched store counts one event and never locks. Bench step: the store survives a forced brown-out and clears on a power cycle
 
 ### TC-108 Tolerance of Power Delivery traffic and source changes
 
@@ -78,6 +81,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-008
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** "step" becomes "cap"; procedure (host, fake clock, `power_cap` suite): (a) CC_OK_1A5 toggles every [400] ms for [10] s with GATE_OK_RB high: the level is DEFAULT at every step; (b) it toggles every [600] ms: the level never exceeds HIGH_LOCKED and returns to DEFAULT at each falling edge; (c) a burst of [10] toggles at [50] ms spacing, then stable high: HIGH_LOCKED only after six equal counted reads; (d) the input does not settle for [5] s or more: the level is DEFAULT at every step. Bench (set-up to define in S2): a Power Delivery charger, a charger that toggles its advertisement and a cable with a wrong pull-up: the cap in force at the LED output never exceeds the one that the true advertised value allows
 
 ### TC-109 Follow the hardware gate state and shed load
 
@@ -89,6 +93,7 @@
 - **Automated:** TBD
 - **Evidence:** TBD
 - **Proposed procedure outline (Draft, 2026-11-05, owner decision; proposal P6 of `docs/verification/reports/analysis-sw005-holdoff-timing.md`; it belongs to the Proposed amendment of SW-009 and is not Approved; "Procedure: TBD" above stays until the owner approves the amendment):** Unit level: (a) edge interrupt to load shed within [X] ms of the falling edge of HOLD_OK_RB, EN2 or EN3, with [X] open until a rail hold-up is measured; (b) a falling edge shorter than the poll period is latched and not missed; (c) HOLD_OK_RB low with CC_OK inputs high gives the lowest step; (d) [changed by the Proposed amendment of SW-009, ADR-0018 option E] with the gate open, a fall of GATE_OK_RB caused by a limiter fault sheds the load within [X] ms and lowers the selects; (e) the readback code calls gpio_pin_configure with GPIO_INPUT only, and a readback before configuration is reported as invalid; (f) no test or run drives both select outputs; (g) a forced reset with HOLD_OK_RB low, and one with the retained flag set, do not increase the brown-out counter (SW-007). Inspection: the build configuration lists usb_serial as zephyr,console, uart0 disabled, CONFIG_SERIAL_ESP32_USB=y, CONFIG_UART_ESP32 not set, CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y (zephyr.dts and .config stored in docs/verification/). Bench, with TC-210: a forced VBUS dip of 10 us, 10 ms and 100 ms; record the time from the HOLD_OK_RB fall to the LED current and whether the MCU resets (recorded, not a pass criterion until [X] is set); read IO_MUX_GPIO20_REG and IO_MUX_GPIO21_REG after start-up (FUN_WPU and FUN_WPD 0, MCU_SEL 1); the log is visible on USB-C alone and no UART activity is seen on GPIO21 after the application starts; unplug the cable with 3V3 up and show that the firmware uses the lowest step. Not run: no firmware exists.
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** (a) the edge-to-shed time is checked against [100] ms (the chain), not [X] from hold-up; (d) a U7 limiter fault; (e) GPIO_INPUT only for GPIO0 and GPIO6, a read before configuration is invalid, and the four unused pins GPIO3, GPIO10, GPIO20 and GPIO21 read back as inputs with pull-down on the `native_sim` GPIO emulator (annex A.11); (f) dropped. Bench: dips of 10 us, 10 ms and 100 ms: time from the GATE_OK_RB fall to the first frame at DEFAULT, reset or not, 5 V and 3V3 fall times (a record); pad registers of GPIO0 and GPIO6; **the longest main-loop pass during a Wi-Fi scan, a TLS handshake and a flash write of an update, at most [50] ms**
 
 ### TC-110 Restart of a hung firmware returns the current limit to the lowest step
 

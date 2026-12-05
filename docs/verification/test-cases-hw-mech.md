@@ -155,6 +155,7 @@
 - **Evidence:** TBD
 - **Proposed procedure outline (Draft, 2026-11-05, owner decision; proposal P6 of `docs/verification/reports/analysis-sw005-holdoff-timing.md`; it belongs to the Proposed amendment of HW-010 and is not Approved; "Procedure: TBD" above stays until the owner approves the amendment):** Add to the points listed in the procedure above: (a) hold-off measured as the time from VBUS_IC passing [4.3] V to the rise of each enable output through [1.65] V, with a VBUS ramp of at most [10] ms, on at least [10] units or [10] repeats, against the window 203.2 to 553.2 ms of the capacitor set 6 x 100 nF C0G 5 % (owner choice 2026-11-06, HW-010 Proposed revision, table of current values; the set 220 + 220 + 100 + 68 nF gave 205.9 to 560.6 ms), and against the CC IC debounce (scope on the CC IC outputs at plug-in and at a source change; margin of at least [20] ms); (b) each limit step measured with an electronic load: step 1 at most 623 mA, step 2 within 850 to 1150 mA, step 3 within 1366 to 1577 mA (calculated: 504.2 to 616.6, 934.9 to 1091.7 and 1381.2 to 1566.6 mA), also at 70 C ambient if the setup allows (leakage of the select switches); (c) truth table of the exclusive steps: no input pattern turns Q2 and Q3 on together; (d) with a scope, VBUS_IC, +5V, 3V3 and the ILIM node (one high-impedance probe) at plug-in and at VBUS dropout, for each build: time with 3V3 below 0.5 V, peak of the ILIM node minus 3V3, and the limit error in that window (evidence for DEV-001 and RISK-045; fallback TS5A3166 if not acceptable); (e) ramp VBUS_IC slowly from 3.5 V to 5 V with a default-current source: no enable output rises; (f) VBUS_IC, +5V, 3V3 and FAULT_N during the unplug decay and with 5 V on TP1 only; (g) the VBUS dip of 10 us to 100 ms and the full-restart question (RISK-044). Not run: nothing was measured.
 - **Proposed addition to step 8 (Draft, 2026-11-29, plan 08 S6a; follows the HW-010 amendments of ADR-0024 and ADR-0025, which are for the owner to confirm; not Approved; not run):** fault rows to add, expected state written before the run: SENSE divider resistor R26 open (the threshold rises: the hold-off ends early or the gate never opens); R27 open (SENSE high: the gate opens early); FAULT_N forced low with the gate open (GATE_OK_RB falls, the step does not); GPIO6 driven high during the hold-off (the step stays low); GPIO0 driven high with a default-current source (the step stays low); VBUS_IC below 1 V with 3V3 up (HOLD_OK low, the step low); R6 open (HOLD_OK floats after the release; not covered); R8 open (FAULT_N floats; GATE_OK_RB undefined); U5 missing (the gate opens without a hold-off; not covered, RISK-047). Expected states are those of the amendment texts in HW-010; the stored board has R26, R27, R6, R8 and U5 placed (`docs/verification/reports/p1-board.md`).
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Superseded with HW-010 by TC-219: its fault rows move to TC-219 and no link to TC-210 remains in a requirement that is not history (annex B).
 
 ### TC-211 Orientation sensor
 
@@ -201,6 +202,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-013
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** step (4) is rewritten: "Cap-not-applied run: a test build sends full white at every level whatever the cap, on a source that does not limit, so that U7 limits at the HW-020 maximum; run for [10] min; every part at or below its rating (a pass criterion of HW-020 (6)); the margin is stated." The run at the top step comes first at HIGH_LOCKED; the result unlocks HIGH.
 
 ### TC-214 Bulk capacitance of the +5V rail
 
@@ -210,6 +212,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-014
 - **Automated:** partly (`hw/sim/scripts/test_bulk_cap_bounds.py` checks the bound arithmetic only)
 - **Evidence:** `docs/verification/reports/analysis-5v-bulk-capacitance.md` (bounds, draft); no bench data
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Bounds re-derived at both corners (annex A.6): the minimum limit for the FAULT deglitch and the source side for the plug-in inrush; the 100 uF is not relaxed.
 
 ### TC-215 Capacitance on VBUS before the current-limit switch
 
@@ -219,6 +222,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-015
 - **Automated:** no
 - **Evidence:** none yet
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Bounds re-derived at both corners (annex A.6): the source side (500 mA default, 10 uF rule) for the plug-in inrush; C24 and C25 are removed from the count.
 
 ### TC-216 Spare capacitor footprints on the +5V rail of the prototype
 
