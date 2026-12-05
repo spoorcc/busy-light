@@ -14,7 +14,7 @@ If the spike is replaced by a production board, review this skill again.
 All commands run from `hw/kicad/spike-gate`.
 
 ## Order of work
-0. **Trace.** The work must trace to an `Approved` requirement (HW-010 for the spike board; CLAUDE.md rule 1). If a
+0. **Trace.** The work must trace to an `Approved` requirement (HW-020 and HW-021 for the spike board; HW-010 is Superseded since 2026-12-05 and the stored board still has its gate until plan 13 S4; CLAUDE.md rule 1). If a
    change needs a new rule or decision, draft the requirement or ADR and ask the user. Cite the ID in the report
    and the CHANGELOG.
 1. **Inputs.** Footprints come from datasheets or manufacturer drawings (`src/custom_fp.py`); record the source in the
