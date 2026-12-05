@@ -267,6 +267,42 @@
 - **Automated:** steps 1 to 3 run in `scripts/ci_hw.sh` (report-only until the owner decides plan 12 question 1); steps 5 and 6 are inspection
 - **Evidence:** none for a released revision; baseline on the stored P1 files: `docs/verification/reports/hw-quality-gate-baseline-2026-11-30.md`
 
+### TC-219 Load switch limit, hold-off and supply-valid level on the P1 board
+
+- **Verifies:** HW-020, HW-021
+- **Level:** Bench (P1 board); not run, no hardware
+- **Procedure:** the table below; open values stay in brackets (plan 13 annex B)
+- **Expected result / pass criteria:** see acceptance criteria of HW-020 and HW-021
+- **Automated:** no (bench)
+- **Evidence:** none; no board exists
+
+| No | Row (criterion) | Stimulus and set-up | Expected result | Pass value |
+|----|-----------------|---------------------|-----------------|------------|
+| 1 | HW-020 (2) limit at 25 degC | three boards, source for at least 2 A, electronic load ramped on +5V until the switch limits | limit current | inside [1.45] to [1.72] A |
+| 2 | HW-020 (2) limit at 70 degC | one board in a chamber at 70 degC, as row 1 | limit current | inside the bracket |
+| 3 | HW-020 (2) R_ILIM1 per board | in-circuit resistance after reflow on every P1 board | resistance | inside the S1 band |
+| 4 | HW-020 (3) soft-start, plug-in | scope on VBUS_IC and +5V, plug-in on a source emulator limited to 500 mA | rise time recorded, peak current | peak at most [value from S1 and the USB-IF text] |
+| 5 | HW-020 (4) reverse current | +5V at 5.0 V, VBUS_IC at 0 V | reverse current, blocking delay recorded | at most [datasheet value] |
+| 6 | HW-020 (5) LED-supply short | short +5V after U7 to GND for [1] h | input current, thermal cycling, recovery after the short is removed | at most the bracket maximum; no damage; every part below its rating |
+| 7 | HW-020 (6) cap not applied | build that sends full white at every level whatever the cap, a source that does not limit, closed housing at [25] degC room ambient, [10] min | part temperatures logged | every part at or below its rating; CC IC ambient at most [70] degC |
+| 8 | HW-021 (1) level thresholds | CC held at 0.55 V and at 0.75 V | OUT1 level | default and "1.5 A or more"; nothing required from 0.61 to 0.70 V |
+| 9 | HW-021 (2) PORT open | reworked board | behaviour recorded | record |
+| 10 | HW-021 (3) hold-off | VBUS_IC ramp at most [10] ms; OUT1 forced low in the hold-off; loss of the IC supply | time from [4.3] V to GATE_OK_RB at [1.65] V | [200] to [600] ms, restarts after the loss, minimum exceeds the measured debounce by [20] ms |
+| 11 | HW-021 (4) IC unpowered, 3V3 up |  | level reads high, GATE_OK_RB low | cap DEFAULT |
+| 12 | HW-021 (4) OUT1 stuck low |  | reads "1.5 A" | not detectable: cap in force and input current recorded |
+| 13 | HW-021 (4) OUT1 stuck high |  | reads default | cap DEFAULT |
+| 14 | HW-021 (4) R1 open with R28; R1 and R28 open |  | OUT1 stays high; second case recorded | first: cap DEFAULT; second: record |
+| 15 | HW-021 (4) VBUS dip with 3V3 up | dips of 10 us, 10 ms and 100 ms | GATE_OK_RB falls | cap in force DEFAULT within [100] ms of the edge (logic analyser, GPIO in the loop) |
+| 16 | HW-021 (4) FAULT_N forced low |  | GATE_OK_RB falls, load shed, event counted | as row 15; event count plus one |
+| 17 | HW-021 (4) U5 chain | supervisor output stuck high and low; C1 open and short; IC supply 4.0 to 4.5 V; 3V3 absent with VBUS present; R26 open; R27 open | GATE_OK_RB and cap as in HW-010 criterion 7 | cap DEFAULT, or recorded where HW-010 recorded it |
+| 18 | HW-021 (4) U10 output stuck high | dip or FAULT_N low | no fall edge, no shed | recorded as not detected |
+| 19 | HW-021 (4) R6 or R8 open; U5 missing |  | not covered | recorded (RISK-047) |
+| 20 | HW-021 (5) power-on order | all orders of VBUS and 3V3 | both levels at or below the processor input rating | pass |
+| 21 | HW-021 (6) slow ramp and sag | VBUS_IC 3.5 to 5 V; sag to 4.2 V and to 4.4 V | GATE_OK_RB stays low | pass; M4 recorded |
+| 22 | HW-021 (7) advertisement change | Rp default to 1.5 A and back; cable wobble | cap DEFAULT on the edge; raise after six equal reads only | pass |
+| 23 | HW-021 (8) unplug decay | cable unplugged | VBUS_IC, +5V, 3V3 and FAULT_N decay | record |
+| 24 | RISK-043 CC IC temperature | board at 0 degC and at 70 degC ambient | level and GATE_OK_RB behaviour | record |
+
 ### TC-318 Route lint
 
 - **Verifies:** HW-023

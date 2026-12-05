@@ -99,3 +99,12 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-010
 - **Automated:** TBD
 - **Evidence:** TBD
+
+### TC-111 Output limiter and single output point of the LED frames
+
+- **Verifies:** SW-011
+- **Level:** Unit, property and boundary tests on the host and `native_sim`
+- **Procedure:** checks (a) to (k) of plan 13 section 6 and the structural checks of annex B: the `led_out` limiter checks of plan section 6 (a) to (k): one-LED exhaustive grid, coarse multi-LED grid, edge and random frames, unchanged if it fits, second pass changes nothing, no-budget cases, reference frame (growing arc and pulse), hue-error report, cap-change re-send, first frame dark, the budget interface of `power_cap`, and the structural checks (driver symbol only in `led_out.c`, budgets equal the approved table). The old suite's "20 of 20" does not carry over for time-based reads. The full procedure is written in S2 (`docs/plans/13-no-hardware-current-gate.md`).
+- **Expected result / pass criteria:** see acceptance criteria of SW-011
+- **Automated:** planned in S2 (twister suite `sw/app/tests/led_out`, `scripts/check_led_choke_point.py`, `scripts/check_power_budgets.py`)
+- **Evidence:** none; no code exists yet
