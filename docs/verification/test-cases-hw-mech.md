@@ -51,7 +51,7 @@
 
 - **Verifies:** HW-006
 - **Level:** Prototype
-- **Procedure:** TBD
+- **Procedure:** Approved (owner, 2026-12-05; not run). Part A, layout (no hardware): run `hw/kicad/spike-gate/tests/test_testpoints_rev8.py` on the finished board; for TP1 to TP12 it checks net, layer, pad size (at least [1.0] mm), exclusion from BOM and CPL, a reference text on the silkscreen, and a centre spacing of at least [2.5] mm. Part B, bench (unpowered): for each of TP8 to TP12 touch a probe to the pad and read continuity to its net (`VBUS_IC`, `CC_OK_1A5`, GND, `/VBUS_KS`, `/VBUS_IC_KS`); read each sense pad to its power pad within the shunt plus meter tolerance. Part C, bench (powered, one board from USB-C): program and run the self-test through the USB-C cable alone. The probe rule for the two R_ILIM1 pads is in the bring-up procedure.
 - **Expected result / pass criteria:** see acceptance criteria of HW-006
 - **Automated:** TBD
 - **Evidence:** TBD

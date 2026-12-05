@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
-NETLISTS = {"r58": DATA / "full-r58.net"}
+NETLISTS = {"r58": DATA / "full-r58.net", "r58r8": DATA / "full-r58r8.net"}
 
 
 def netlist_path(profile=None):
@@ -29,7 +29,7 @@ def build_env(profile=None):
 
         profile = mech_outline.P1_PROFILE
     old = os.environ.get("P1")
-    if profile == "r58":
+    if profile in ("r58", "r58r8"):
         os.environ["P1"] = "1"
     try:
         yield

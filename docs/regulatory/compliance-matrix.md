@@ -139,3 +139,25 @@ Findings (numbers continue the list above; the P1 prototype has no conformity du
 Open compliance questions for the owner: (1) R1 and R2: a named competent person or laboratory answers them, or you accept without an answer in a dated note in your own words (plan 13 section 7, outcome (c)); (2) is the Type-C `tSinkAdj` figure of about 60 ms right, and if so, do you keep 100 ms for A-5 (the assistant needs the text, or you can name a source for it); (3) HW-020 and the U7 limit above the 1.5 A recommended row of the TPS2553: accept the paper figures of F17 until TC-219, or ask for option F; (4) re-hash the TPS2553 evidence file (F18) or keep the old hash with a note.
 
 Checks behind this section: TPS2553 datasheet text extraction and `check_part_evidence.py` with that one PDF in a scratch folder (no quote error for `tps2553.yaml`; the SHA-256 error is F18; the errors for the other part files are the missing PDFs); arithmetic of F17 in a one-off script (RthJA, rDS(on) and current as stated, no board data). Not run: any read of EN 62368-1, the Type-C or PD text, the stock of a 16.2 kohm 0.1 % AT or MCT part (`lcsc.com` is refused by the session proxy), any measurement, thermal simulation, EMC or photobiological assessment, or any CRA or RED legal text.
+
+## Regulatory check of plan 11 Draft 5: board revision 8 (2026-12-05; assistant; drafts only, nothing built or measured)
+Inputs that change (`applicability.md`): none. Radio (ESP32-C3 module), power source (USB-C 5 V), connectivity, data, battery, markets and light output are unchanged; the LED count stays 36. The 3.3 V regulator (U8), its output capacitor C6 and a new 100 nF capacitor C55 move next to the module's 3V3 pin, and 3.3 V copper is kept at least [3] mm from the antenna strip. The conformity route does not change.
+
+| Rule | Touched by | Requirement / TC | Evidence | Status |
+|---|---|---|---|---|
+| RED Art. 3(2), Art. 3(1)(b) / EN 300 328, EN 301 489-17 *(verify)* | Regulator and 3.3 V copper next to the module and antenna strip (C2); more switching-free but closer supply copper; a `strip` copper check of [3] mm | HW-018 (Draft), HW-005, TC-205, SYS-038 | A layout check only (planned `copper_checks`); the bracketed limits are judgement values, no vendor figure was read; no range test, no conducted or radiated emission measurement | Open |
+| RED Art. 3(1)(b) / EN 301 489-1; ESD EN 61000-4-2 *(verify)* | ESD part U6 moves to within [4] mm of the VBUS pad of J1 (C4) | HW-018 (Draft), HW-003; F2 stays open | A placement rule only; no ESD test | Open (improves layout; F2 unchanged) |
+| EN 62368-1 *(verify)* | Kelvin split of the input shunt R22 (C5); a second via at the U7 output (C7); R28 as a second pull-up (C1) | HW-017 (amendment Draft), HW-018, HW-021 (4), TC-217, TC-219 | None; the via count is a design-rule count, not a current-capacity proof; R28 is a test condition only | Open |
+| RoHS Art. 4, REACH Art. 33 *(verify)* | New parts: R28, C55, C56, C59 (passive 0402), B3U-1000P switch (replaces TL3342), five test pads | HW-008 | No supplier declaration for the new parts or the switch (rows of `07-supplier-declarations/` stay open) | Open |
+| Labelling, stackup (ADR-0028) | Stackup statement and order condition; test points on the bottom | HW-008, ADR-0028 (Proposed) | None; the stackup identifier is not read yet | Open |
+| CRA, GDPR, WEEE, EN 62471 | Board layout only | -- | Not touched: firmware, interfaces, data and light output unchanged | No change |
+
+Findings (the P1 prototype has no conformity duty):
+- **F23 Medium.** HW-018 moves a regulator and 3.3 V copper close to the antenna module. The limits ([8], [6], [4] and [3] mm) are judgement values with no vendor source; the range test of SYS-038 and a pre-compliance scan decide, not the layout check. RISK-011 stays open.
+- **F24 Low.** The new test points are on the bottom and need the housing to leave probe access (plan 05); a pad is also a small antenna-side stub only if routed near the strip, which the `strip` check covers for 3.3 V copper alone.
+- **F25 Low.** No supplier RoHS or REACH declarations exist for R28, C55, C56, C59 or the B3U-1000P; they are added with the others at order time.
+- **F26 Info.** Plan 11 changes nothing in the Declaration of Conformity inputs; evidence produced by this check: this section only. No technical-file document is filed under `technical-file/` for revision 8.
+
+Checks behind this section: reading of plan 11 sections 5 and 6, HW-018 (Draft), ADR-0028 (Proposed), `applicability.md` and this matrix. Not run: any measurement, simulation, EMC, ESD, thermal or standards text. Legal references are marked *(verify)*. The product is not stated to be compliant.
+
+Open compliance questions for the owner: (1) do you want a pre-compliance scan of the revision 8 board next to the antenna before the range test; (2) does the housing leave probe access to the bottom test points (plan 05)?

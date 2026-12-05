@@ -213,8 +213,9 @@ def _polar_box(az: float, r0: float, r1: float, half: float) -> Poly:
     ]
 
 
-def _sw1_box() -> Poly:
-    hx, hy = mo.SW1_COURT_MM[0] / 2.0, mo.SW1_COURT_MM[1] / 2.0
+def _sw1_box(profile: str | None = None) -> Poly:
+    width, height = mo.prof(profile).sw1_court
+    hx, hy = width / 2.0, height / 2.0
     return mo.box_poly(-hx, -hy, hx, hy)
 
 
@@ -244,7 +245,7 @@ def fixed_obstacles(
     out += [(n, poly, LED_CAP_GAP) for n, poly in mo.panel_tab_keepouts(profile)]
     out.append(("u9_courtyard", mo.u9_court_poly(profile), LED_CAP_GAP))
     out.append(("u9_strip", mo.box_poly(*mo.antenna_strip(profile)), LED_CAP_GAP))
-    out.append(("sw1", _sw1_box(), LED_CAP_GAP))
+    out.append(("sw1", _sw1_box(profile), LED_CAP_GAP))
     return out
 
 
@@ -374,6 +375,6 @@ def u9_courtyard_pairs(profile: str | None = None) -> list[tuple[str, str]]:
         for idx, cell in enumerate(cell_refs(profile))
         if mo.poly_distance(led_court(profile, idx), u9) < OVERLAP_EPS
     ]
-    if mo.poly_distance(_sw1_box(), u9) < OVERLAP_EPS:
+    if mo.poly_distance(_sw1_box(profile), u9) < OVERLAP_EPS:
         pairs.append(("SW1", "U9"))
     return pairs

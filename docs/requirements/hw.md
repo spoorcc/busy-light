@@ -20,6 +20,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-11-29, in the working session; recorded by the assistant, `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; values in square brackets stay open until measured; the centre radius can change with plan 09 revision 10)
+- **Approved amendment (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`; drafted by the assistant 2026-12-05, plan 11 section 6, change C8; the Approved text above stays and the amendment governs where it differs):** in the amendment note, the parenthesis "the centre radius is the smallest that clears the switch courtyard" is replaced by "the centre radius is pinned at [6.4] mm; with the Omron B3U-1000P (ADR-0026) the smallest radius that clears the switch courtyard would be about 4.2 mm, and the four centre LED courtyards clear the B3U courtyard by at least 0.02 mm at 6.4 mm". The statement ([6.4] mm) is unchanged.
 
 ### HW-002 LED data drive
 
@@ -89,9 +90,10 @@ Process rules: `docs/process/README.md`.
 - **Category:** Testability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`)
 - **Proposed change (ADR-0024, for the owner to confirm):** add a test point for FAULT_N (TP7, bottom side; ADR-0018 condition 1), so that TC-210 can tell a limiter fault from the hold-off on the bench.
 - **Approved amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex; the text above stays and the amendment governs where it differs):** Notes changed by plan 13 (annex A.6): (1) HW-006 ties GPIO20 and GPIO21 to the readbacks: Changed (the pins are unconnected; the console rule stays (SW-009)).
+- **Approved amendment (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`; drafted by the assistant 2026-12-05, plan 11 section 6; the text above stays and the amendment governs where it differs):** (1) Statement: after "the reset and boot signals" add "and, on revision 8, for the input-side supply (VBUS_IC), the advertised-current signal (CC_OK_1A5), a second ground, and the two sense nets of the input shunt (TP8 to TP12)". (2) Rationale: the sentence "the two processor pins are used for the gate-enable readbacks of HW-010" is replaced by "the two processor pins are unconnected since plan 13 removed the gate (HW-010 Superseded)". (3) Acceptance criteria: the pad size, the label and a minimum centre spacing of [2.5] mm are checked on the finished board by `test_testpoints_rev8.py` (TC-206 part A); a missing label fails. (4) Status of the amendment follows the status of HW-006.
 
 ### HW-007 Button input
 
@@ -131,7 +133,8 @@ Process rules: `docs/process/README.md`.
 - **Category:** Auditability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`)
+- **Approved amendment (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`; drafted by the assistant 2026-12-05, plan 11 section 6; the text above stays and the amendment governs where it differs):** Acceptance criteria add: (3) the layout gate of `hw/kicad/spike-gate` reports the placement rules and, under profile `r58r8`, the copper checks `strip` and `vias` of HW-018, each as met or missed, and the gate fails when one is missed or missing; (4) the board file profile is named in the report, so that a result cannot be read for another revision.
 
 ### HW-010 Hardware current limit on the USB input
 
@@ -291,6 +294,20 @@ Process rules: `docs/process/README.md`.
 - **Approved amendment (owner, Ben Spoor, 2026-11-22, decisions 6 and 7 in the working session; recorded by the assistant, `docs/journal/2026-11-22-owner-decisions-p1-rework.md`):** "the HW-010 budget" (not defined in HW-010; RV-016 row 14) is replaced by: the voltage drop from the J1 VBUS pins to the TPS2553 input (U7 pin 1), the link included at its maximum resistance, is at most [100] mV at 1.5 A in the power check (`pcb_power_check.py` `input_path`). The fitted link is a 1206 low-ohm current-sense resistor of 2 to 5 mohm rated for at least [3] A (part to be chosen with datasheet evidence), so the [10] mohm criterion stays as approved; the 0 ohm jumper candidate CRCW12060000Z0EA (up to 20 mohm) is not used.
 - **Part (assistant, 2026-11-22, inside the approved amendment; the owner confirms):** TA-I Tech RLM12FTCMR005 (LCSC C316225, 125,869 at JLCPCB on 2026-11-22; 5 mohm, 1 %, 1 W, 50 ppm/degC, metal alloy, AEC-Q200; evidence `hw/evidence/parts/rlm12.yaml`, hash and quotes checked). Second source: Prosemi LMS12CF1P0R005 (C5121708, 5,130 in stock; LMS series datasheet seen, not entered). Worst case after assembly and 1000 h: 5 mohm x (1 + 1 % + 0.3 % TCR over 60 K + 0.5 % soldering + 1 % life) = 5.14 mohm, below the [10] mohm criterion; 11 mW at 1.5 A. Side benefit: a known shunt for the bench (7.5 mV at 1.5 A) to measure the TC-210 step windows. The footprint stays R_1206_3216Metric (the datasheet land pattern is larger; not a Kelvin connection). `scripts/fab_missing_lcsc.txt` no longer lists R22.
 - **Approved amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex; the text above stays and the amendment governs where it differs):** Notes changed by plan 13 (annex A.6): (1) HW-017 "at most [10] mohm at 1.5 A" and "[100] mV at 1.5 A in the power check" (amendment of 2026-11-22): Changed (both are evaluated at the HW-020 maximum [1.72] A; "within the HW-010 budget" becomes the drop limit of the S1 power check). (2) HW-012 and HW-017 name TC-210 or the gate parts (HW-017: "TC-210 results are unchanged"): Changed (links to TC-210 move to TC-219; no link to a withdrawn test case remains).
+
+### HW-018 Local supply and layout rules around the radio module and the connector
+
+- **Statement:** The 3.3 V regulator, its output capacitor and a 100 nF capacitor shall be within [8], [6] and [4] mm of the 3V3 pin of the radio module; no 3.3 V copper shall be within [3] mm of the antenna strip (HW-005); each of the logic ICs U2 and U10 shall have a 100 nF capacitor within [4] mm; the USB ESD part shall be within [4] mm of the VBUS pad of J1; and at least [2] vias shall join the +5V output pad of the current-limit switch to the +5V plane.
+- **Rationale:** RV-021 L1, L3, L4 and L8: on the stored board the regulator is 14.3 mm from the module pin, 3.3 V copper runs 0.61 mm from the antenna strip over 13 mm, one via carries the whole +5V output, and the ESD part is 9.7 mm from the connector by track. The limits in brackets are judgement values: no vendor figure was read (plan 11, section 5, C2). Plan 13 removes U3 and U4, so only U2 and U10 are named.
+- **Parent:** SYS-038, SYS-020 (the owner confirms; no Approved requirement is a complete parent)
+- **Acceptance criteria:** (1) `pcb_layout_check.py` on the board measures each limit (centre to nearest pad for the part rules) and reports every rule met. (2) The copper check `strip` reports no 3.3 V copper (track, via, pad or zone, on any layer, edge of copper) closer than the limit to the antenna strip. (3) The copper check `vias` counts at least the stated number of +5V vias from U7 pad 6 that lie on the main In2 +5V fill. The via count is a design-rule count, not a proof of current sharing. (4) `pcb_power_check.py` reports the far-load +3V3 cases for U2 and U10 (report only, no pass value). The bracketed numbers stay in brackets until the owner confirms them.
+- **Verification method:** Inspection, Analysis
+- **Verified by:** TC-205, TC-209
+- **Category:** Testability
+- **Regulatory:** RED (radio performance next to the antenna; evidence is the range test of SYS-038, not this requirement)
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`; values in square brackets stay working values until measured or confirmed)
+- **Approved amendment (owner, Ben Spoor, 2026-12-05, "Approve an prepare to clear"; recorded by the assistant, `docs/journal/2026-12-05-owner-approval-plan-11-s0-records.md`; drafted by the assistant 2026-12-05, plan 11 section 6, change C5; the Approved text above stays and the amendment governs where it differs):** the sentence "The footprint stays R_1206_3216Metric (the datasheet land pattern is larger; not a Kelvin connection)" is replaced by: "On revision 8 the footprint is `CUSTOM:R_1206_Kelvin` (K1): each terminal land of the KiCad 1206 land is split into a current pad and a sense pad with a gap of at least [0.15] mm, and the two sense pads go to the nets `/VBUS_KS` and `/VBUS_IC_KS` and to one test point each (TP11, TP12). The land follows the KiCad land, not the larger vendor land; the sense reading can differ from the datasheet condition by an unknown amount, so bring-up measures the shunt in circuit. If gate G-K1 or the first assembly shows that the split land is not accepted or does not join, the fallback K3 is plain test points without a Kelvin connection." The TC-217 text that names "its 1206 footprint" and `hw/evidence/parts/rlm12.yaml` follow at S1.
 
 ### HW-019 Hardware quality gate
 

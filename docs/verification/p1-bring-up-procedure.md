@@ -65,3 +65,10 @@ Equipment: adjustable source with Rp for default, 1.5 A and 3 A; electronic load
 
 ## 6. Record
 Keep one log per unit: serial number, release hash, every number above, the date, the person, and the equipment. Put the log in `docs/verification/reports/` and link it from TC-210. Do not write "verified" on any line that was not measured.
+
+## 7. Draft additions for revision 8 (assistant, 2026-12-05, plan 11 section 6 item 4; the owner approved the text on 2026-12-05; the file stays Draft as a whole; no step was run)
+These steps apply to a board of profile `r58r8` only. Sections 1 to 6 describe the stored board and plan 13 changes them in its own steps.
+1. **Test points.** Check continuity from TP8 to VBUS_IC, TP9 to CC_OK_1A5, TP10 to GND, TP11 to `/VBUS_KS` and TP12 to `/VBUS_IC_KS` (TC-206 part B). Do this with the power off.
+2. **Sense pads.** With the power off, measure resistance from each sense pad to its power pad. Expect the shunt plus meter tolerance. Record both. Stop if open.
+3. **R_ILIM1.** After reflow, measure R_ILIM1 in circuit on the two pads of R_ILIM1 (TC-219 row 3). There is no ILIM test point. Do this on a clean, dry board.
+4. **R28 open.** Remove R1 on one scratch board and check that OUT1 stays high through R28. Then remove R28 and record the result (TC-219 row 14).

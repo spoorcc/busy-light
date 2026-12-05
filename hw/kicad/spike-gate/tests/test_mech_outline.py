@@ -41,9 +41,9 @@ def _led_pad_polys(az, r):
 
 
 class R58Profile(unittest.TestCase):
-    def test_the_only_profile_is_r58(self):
-        """Since plan 08 S6b the 46 mm r46 profile is gone."""
-        self.assertEqual(set(MO.PROFILES), {"r58"})
+    def test_the_profiles_are_r58_and_r58r8(self):
+        """Since plan 08 S6b the 46 mm r46 profile is gone; plan 11 S1 adds r58r8 (see test_rev8_profile.py)."""
+        self.assertEqual(set(MO.PROFILES), {"r58", "r58r8"})
         p = MO.PROFILES["r58"]
         self.assertEqual((p.r_pcb, p.r_ring, p.r_out, p.t_wall), (29.25, 26.0, 32.75, 1.6))
         self.assertEqual((p.n_arc, p.n_ring, p.n_centre, p.n_led), (16, 32, 4, 36))

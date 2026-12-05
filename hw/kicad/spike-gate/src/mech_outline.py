@@ -21,7 +21,8 @@ Coordinates here are mechanical: mm, origin at the housing axis, azimuth 0 = +X,
 above (LED side up). `kicad_xy` converts to KiCad board coordinates (y down), seen from above.
 This module has no KiCad dependency, so the tests run with any Python.
 
-Profiles (plan 08 section S, ADR-0027): `PROFILES["r58"]` is the only profile since S6b (the 46 mm r46 board of before S6a is gone);
+Profiles (plan 08 section S, ADR-0027; plan 11): `PROFILES["r58"]` is the stored board; `PROFILES["r58r8"]` (plan 11 S1) is a copy of it
+with the Omron B3U-1000P courtyard for SW1 (the r46 board of before S6a is gone);
 `PROFILES["r58"]` is the round 58.5 mm successor (two arcs of 16 LEDs on R 26, 4 centre LEDs, no tab, no slot, module at the
 edge). `P1_PROFILE` (environment variable, default r58 since S6a) is read once at import and binds R_PCB, R_RING, R_OUT, T_WALL and
 N_LED; every function of the r58 geometry takes `profile=` (default: the active one), so r58 unit tests run in the normal
@@ -29,6 +30,7 @@ pytest call. The MECH table below is the housing key table of the spike (sources
 """
 from __future__ import annotations
 
+import dataclasses
 import math
 import os
 from dataclasses import dataclass
@@ -225,6 +227,7 @@ class Profile:
     wall_foot_r0: float
     cap_inward_max: float
     r_move_margin: float
+    sw1_court: tuple[float, float]   # SW1 courtyard width x height at the origin, rotation 0 (library file)
 
 
 def _centre_radius(sw1: tuple[float, float], gap: float) -> float:
@@ -243,11 +246,16 @@ def _module_offset_at_edge(r_pcb: float) -> float:
     return -math.sqrt(r_pcb ** 2 - (m("MOD_W") / 2.0) ** 2) + m("MOD_L") / 2.0
 
 
+# `centre_r` is the literal 6.4 mm of the Approved HW-001 statement (plan 11 C8 (a)), not the smallest radius that clears the switch:
+# with the B3U courtyard that rule would give 4.2 mm (`_centre_radius(B3U_COURT_MM, ...)`) and move four LEDs.
+B3U_COURT_MM = (4.8, 3.3)         # Button_Switch_SMD:SW_SPST_B3U-1000P F.CrtYd (library file; a container test compares)
+_R58 = Profile(r_pcb=29.25, r_ring=26.0, r_out=32.75, t_wall=1.6, n_arc=16, n_ring=32, n_centre=4, n_led=36,
+               arc_first_deg=24.5, arc_span_deg=131.0, centre_r=6.4,
+               mod_off=_module_offset_at_edge(29.25), wall_foot_width=1.2, wall_foot_clear=0.5, wall_foot_r0=22.5,
+               cap_inward_max=0.2, r_move_margin=0.35, sw1_court=SW1_COURT_MM)
 PROFILES: dict[str, Profile] = {
-    "r58": Profile(r_pcb=29.25, r_ring=26.0, r_out=32.75, t_wall=1.6, n_arc=16, n_ring=32, n_centre=4, n_led=36,
-                   arc_first_deg=24.5, arc_span_deg=131.0, centre_r=_centre_radius(SW1_COURT_MM, FOOT_LED_GAP_MM),
-                   mod_off=_module_offset_at_edge(29.25), wall_foot_width=1.2, wall_foot_clear=0.5, wall_foot_r0=22.5,
-                   cap_inward_max=0.2, r_move_margin=0.35),
+    "r58": _R58,
+    "r58r8": dataclasses.replace(_R58, sw1_court=B3U_COURT_MM),   # plan 11 revision 8: SW1 is the Omron B3U-1000P (ADR-0026)
 }
 
 
