@@ -57,6 +57,11 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 "scripts/tests/test_hwq_*.py" = ["PLR2004", "PLR0913", "PLR0917"]
 "scripts/tests/hwq_fixtures.py" = ["PLR0913", "PLR0917"]
 
+# Plan 13 S1 analysis tests: the expected values are hand calculations and plan or annex figures, written as literals.
+"hw/sim/scripts/test_power_budget.py" = ["PLR2004"]
+"hw/sim/scripts/test_u7_thermal.py" = ["PLR2004"]
+"hw/sim/scripts/test_ampacity.py" = ["PLR2004"]
+
 [tool.pytest.ini_options]
 testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
