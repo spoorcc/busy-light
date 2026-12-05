@@ -137,5 +137,35 @@ class LintStep(unittest.TestCase):
         self.assertLess(lint, pytest_step)
 
 
+class SoftwareJob(unittest.TestCase):
+    """Plan 13 S2: ci_sw.sh runs clang-tidy and coverage; a runner without clang-tidy would fail
+    the script (it reports NOT RUN as a failure), so the job installs it before the script runs."""
+
+    def setUp(self) -> None:
+        self.steps = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["software"]["steps"]
+        self.runs = [s.get("run", "") for s in self.steps]
+
+    def test_clang_tidy_installed_before_the_script(self) -> None:
+        script = next(i for i, r in enumerate(self.runs) if r.strip() == "scripts/ci_sw.sh")
+        installs = [
+            i for i, r in enumerate(self.runs) if "apt-get install" in r and "clang-tidy" in r
+        ]
+        self.assertTrue(installs, "no apt-get install of clang-tidy in the software job")
+        self.assertLess(installs[0], script)
+
+    def test_the_script_runs_the_checks_of_plan_13(self) -> None:
+        text = (ROOT / "scripts" / "ci_sw.sh").read_text(encoding="utf-8")
+        for needle in (
+            "check_led_choke_point.py",
+            "check_power_budgets.py",
+            "-Wall -Wextra",
+            "clang-tidy",
+            "--enable-coverage",
+            "--fail-under-branch 100",
+            "--enable-asan",
+        ):
+            self.assertIn(needle, text)
+
+
 if __name__ == "__main__":
     unittest.main()
