@@ -1,0 +1,11 @@
+--- a/sw/app/src/led_out.c
++++ b/sw/app/src/led_out.c
+@@ -30,7 +30,7 @@
+ /* est = ceil(sum / 255) in microamps. */
+ static uint32_t estimate_ua(uint32_t sum)
+ {
+-	return (sum / CH_FULL) + (((sum % CH_FULL) != 0U) ? 1U : 0U);
++	return sum / CH_FULL;
+ }
+ 
+ static bool fits(const struct led_out_config *cfg, const struct led_rgb *f, uint32_t s,

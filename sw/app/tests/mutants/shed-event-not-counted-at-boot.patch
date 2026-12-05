@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -146,7 +146,7 @@
+ 		bool reset_counts;
+ 
+ 		c->store = *retained;
+-		events = pending_shed_events(c, c->store.shed_seq);
++		events = 0U;
+ 		c->store.shed_counted = c->store.shed_seq;
+ 		flag = (c->store.supply_flag != 0U);
+ 		reset_counts = ((cause == POWER_RESET_BROWNOUT) || (cause == POWER_RESET_WATCHDOG)) &&

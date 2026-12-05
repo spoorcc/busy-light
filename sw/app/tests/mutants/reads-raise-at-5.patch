@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -251,7 +251,7 @@
+ static bool raise_allowed(const struct power_cap_ctx *c, bool cc_high)
+ {
+ 	return cc_high && (c->store.locked == 0U) && (c->store.backoff_remaining_s == 0U) &&
+-	       (c->equal_reads >= c->cfg.stable_reads);
++	       ((c->equal_reads + 1U) >= c->cfg.stable_reads);
+ }
+ 
+ void power_cap_step(struct power_cap_ctx *c, const struct power_cap_inputs *in, uint32_t now_ms)

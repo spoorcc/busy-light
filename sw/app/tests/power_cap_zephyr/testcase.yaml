@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: power_cap_zephyr
+  timeout: 120
+tests:
+  busy_light.power_cap_zephyr: {}

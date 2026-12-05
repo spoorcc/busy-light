@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0
+# One symbol per bracketed value of SW-005 to SW-011 (plan 13 S2). The budgets, the LED model and
+# the unlock flag are compiled into the signed image: no network input, web page, API, update
+# parameter or stored setting changes them (SW-011 criterion 9). scripts/check_power_budgets.py
+# fails if a default here differs from docs/verification/power-budgets.json.
+
+menu "busy-light power cap"
+
+config BUSY_LIGHT_READ_PERIOD_MS
+	int "Minimum time between two counted reads of CC_OK_1A5 (ms)"
+	default 100
+	help
+	  SW-005 [100].
+
+config BUSY_LIGHT_STABLE_READS
+	int "Equal counted reads before the cap is raised"
+	default 6
+	help
+	  SW-005 [6].
+
+config BUSY_LIGHT_REACTION_MS
+	int "Bound from the edge at the pin to the cap in force (ms)"
+	default 100
+	help
+	  SW-006 [100]. Checked at init against latch + frame, not a timer.
+
+config BUSY_LIGHT_LATCH_MS
+	int "Interrupt latency bound (ms)"
+	default 1
+	help
+	  SW-009 [1].
+
+config BUSY_LIGHT_FRAME_MS
+	int "Longest time between two frame sends (ms)"
+	default 50
+	help
+	  SW-011 criterion 11 [50]. Also the longest pause of the main loop.
+
+config BUSY_LIGHT_LOOP_MS
+	int "Sleep of the main loop between two passes (ms)"
+	default 20
+	help
+	  Typical pass spacing, below BUSY_LIGHT_FRAME_MS.
+
+config BUSY_LIGHT_WDT_TIMEOUT_MS
+	int "Hardware watchdog timeout (ms)"
+	default 8000
+	help
+	  SW-010 [8] s. The watchdog is fed only by the loop that runs the cap logic.
+
+config BUSY_LIGHT_BACKOFF_S
+	int "No raise after an event for this time (s)"
+	default 60
+	help
+	  SW-007 [60].
+
+config BUSY_LIGHT_EVENT_MAX
+	int "Events in the window that lock the cap at DEFAULT until power-up"
+	default 3
+	help
+	  SW-007 [3].
+
+config BUSY_LIGHT_EVENT_WINDOW_S
+	int "Event window (s)"
+	default 600
+	help
+	  SW-007 [600].
+
+config BUSY_LIGHT_BUDGET_DEFAULT_UA
+	int "LED budget at the DEFAULT level (uA)"
+	default 46400
+	help
+	  SW-011 criterion 1, owner-approved table of plan 13 S1.
+
+config BUSY_LIGHT_BUDGET_HIGH_LOCKED_UA
+	int "LED budget at the HIGH_LOCKED level (uA)"
+	default 396400
+	help
+	  SW-011 criterion 1. Assumed, not evidenced, until TC-213.
+
+config BUSY_LIGHT_BUDGET_HIGH_UA
+	int "LED budget at the HIGH level (uA)"
+	default 896400
+	help
+	  SW-011 criterion 1. HIGH has host evidence only until TC-213.
+
+config BUSY_LIGHT_HIGH_UNLOCKED
+	bool "Allow the HIGH level"
+	default n
+	help
+	  Stays n until TC-213 and a documented change of the table.
+
+config BUSY_LIGHT_LED_COUNT
+	int "Number of LEDs"
+	default 36
+
+config BUSY_LIGHT_LED_I_CH_UA_R
+	int "Red channel current at 255, with margin (uA)"
+	default 14400
+
+config BUSY_LIGHT_LED_I_CH_UA_G
+	int "Green channel current at 255, with margin (uA)"
+	default 14400
+
+config BUSY_LIGHT_LED_I_CH_UA_B
+	int "Blue channel current at 255, with margin (uA)"
+	default 14400
+
+config BUSY_LIGHT_LED_I_DARK_UA
+	int "Dark current of one LED, with margin (uA)"
+	default 1200
+
+config BUSY_LIGHT_LED_DRIVER_STUB
+	bool "Use the logged no-op LED driver"
+	default y
+	help
+	  The real driver (out of scope) sets this to n and supplies led_driver_send.
+
+endmenu

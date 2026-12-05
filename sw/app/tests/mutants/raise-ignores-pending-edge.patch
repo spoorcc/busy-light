@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -239,7 +239,7 @@
+ 	if (c->level != POWER_LEVEL_DEFAULT) {
+ 		return; /* only DEFAULT is raised from; the target is a configuration constant */
+ 	}
+-	if (edge_pending(c)) {
++	if ((edge_pending(c) && (c->cfg.read_period_ms == 0U))) {
+ 		return; /* an edge arrived during this step: no raise (SW-005, SW-006) */
+ 	}
+ 	/* above_default first: an interrupt in between counts a shed edge (the safe side) */

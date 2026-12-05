@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "mutants": [
+    {
+      "name": "floor-to-round",
+      "patch": "floor-to-round.patch",
+      "file": "sw/app/src/led_out.c",
+      "suite": "led_out",
+      "description": "The scaled channel is rounded to nearest instead of floored: the sent frame can exceed the budget."
+    },
+    {
+      "name": "fits-le-to-lt",
+      "patch": "fits-le-to-lt.patch",
+      "file": "sw/app/src/led_out.c",
+      "suite": "led_out",
+      "description": "The fit test is strict: a frame whose estimate equals the available current is limited."
+    },
+    {
+      "name": "estimate-ceil-to-floor",
+      "patch": "estimate-ceil-to-floor.patch",
+      "file": "sw/app/src/led_out.c",
+      "suite": "led_out",
+      "description": "The current estimate is rounded down instead of up: a frame can exceed the budget by under 1 uA."
+    },
+    {
+      "name": "reads-raise-at-5",
+      "patch": "reads-raise-at-5.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The cap is raised after 5 equal reads instead of 6."
+    },
+    {
+      "name": "reads-raise-at-7",
+      "patch": "reads-raise-at-7.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The cap is raised after 7 equal reads instead of 6."
+    },
+    {
+      "name": "edge-counter-ignored",
+      "patch": "edge-counter-ignored.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The step does not see the edge counters: an edge does not lower the level."
+    },
+    {
+      "name": "shed-event-not-counted",
+      "patch": "shed-event-not-counted.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "A shed edge seen by the step is not counted as an SW-007 event."
+    },
+    {
+      "name": "budget-ignores-pending-edge",
+      "patch": "budget-ignores-pending-edge.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The budget getter does not return DEFAULT while an edge is not yet handled."
+    },
+    {
+      "name": "raise-ignores-pending-edge",
+      "patch": "raise-ignores-pending-edge.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The raise does not check for an edge that arrived during the step."
+    },
+    {
+      "name": "shed-event-not-counted-at-boot",
+      "patch": "shed-event-not-counted-at-boot.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "A shed edge that the interrupt saw before a reset is not counted at the next boot."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/sw/app/src/led_out.c
++++ b/sw/app/src/led_out.c
+@@ -36,7 +36,7 @@
+ static bool fits(const struct led_out_config *cfg, const struct led_rgb *f, uint32_t s,
+ 		 uint32_t avail_ua)
+ {
+-	return estimate_ua(frame_sum(cfg, f, s)) <= avail_ua;
++	return estimate_ua(frame_sum(cfg, f, s)) < avail_ua;
+ }
+ 
+ /* The largest s in 0..255 for which the scaled frame fits. Scale 0 fits (est 0, avail above 0),

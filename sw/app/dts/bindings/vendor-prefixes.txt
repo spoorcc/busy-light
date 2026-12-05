@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Vendor prefixes of the application bindings (the edtlib check of twister rejects unknown ones).
+busy-light	busy-light project (application bindings)
