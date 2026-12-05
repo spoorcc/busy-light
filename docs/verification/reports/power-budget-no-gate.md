@@ -1,6 +1,7 @@
 # Analysis: power budgets of the no-gate design (plan 13 S1; HW-020, HW-014, HW-015, SW-011, SYS-020)
 
 - **Date:** 2026-12-05. **Author:** assistant. **Status:** Draft analysis. Nothing measured, nothing Approved changed, no requirement status set. The values in `docs/verification/power-budgets.json` are **Proposed**: the owner approves them (they are the bracketed values of SW-011), or changes them.
+- **Dated note (2026-12-05):** the owner approved the table as stored, accepted the U7 excursion (12-OB-4) and chose to widen the VBUS and VBUS_IC tracks in the plan 11 or 14 redraft (D0 to D4 of section 1; `docs/journal/2026-12-05-owner-approval-s1.md`). The SHA-256 values in that note are of the committed text at `9e47057`; this note and the `status` line of the JSON came after.
 - **Scripts and tests (all run in this session, `python3 -m pytest hw/sim/scripts`: 120 passed):** `hw/sim/scripts/power_budget.py` (35 tests), `u7_thermal.py` (11), `ampacity.py` (12), `bulk_cap_bounds.py` (changed, 12), `dc_bias_caps.py` (changed). Table: `python3 hw/sim/scripts/power_budget.py --write`; a test fails if the stored JSON differs from the model.
 - **Source labels:** DS datasheet figure in `hw/evidence/parts`; F17 and F18 compliance-matrix findings (datasheet copy with a different SHA-256, unverified); PLAN plan 13 or annex; ASSUME stated parameter that no source supports. Section 9 lists what was not run.
 

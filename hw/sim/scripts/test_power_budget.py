@@ -255,7 +255,9 @@ def test_stored_table_equals_the_model():
     assert stored == pb.budget_table()
 
 
-def test_stored_table_is_not_marked_approved_by_the_assistant():
-    assert "approved" not in json.loads(JSON_PATH.read_text())["status"].lower().replace(
-        "not approved", ""
-    )
+def test_stored_status_names_the_owner_approval_note_and_the_note_exists():
+    status = json.loads(JSON_PATH.read_text())["status"]
+    note = "docs/journal/2026-12-05-owner-approval-s1.md"
+    assert status.startswith("Approved (owner")
+    assert note in status
+    assert (JSON_PATH.parents[2] / note).is_file()

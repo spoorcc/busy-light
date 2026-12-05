@@ -325,9 +325,10 @@ def budget_table() -> dict:
     return {
         "schema": 1,
         "status": (
-            "Proposed by the assistant (plan 13 S1). Not approved: "
-            "the owner approves these values, "
-            "and the SW-011 brackets stay open until then."
+            "Approved (owner, Ben Spoor, 2026-12-05, "
+            "docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant). "
+            "HIGH_LOCKED, the dark current and the channel maximum stay assumptions "
+            "until TC-213 and TC-219."
         ),
         "traces": ["SYS-020", "SW-011", "HW-020", "plan 13 S1"],
         "generated_by": "hw/sim/scripts/power_budget.py --write",

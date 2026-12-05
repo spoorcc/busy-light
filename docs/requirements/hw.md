@@ -317,6 +317,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** EN 62368-1 *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, 2026-12-05: plan 13 and its annex approved, `docs/journal/2026-12-05-owner-approval-plan-13.md`; values in square brackets stay open until S1 and the bench; criteria verified by TC-219 (bench, not run) and the S1 report)
+- **Dated note (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-s1.md`):** (1) Analysis result of the S1 report: for R_ILIM1 16.2 kohm of the AT or MCT class the limit is 1478 to 1687 mA over -40 to 105 degC, 28.4 mA above the minimum and 33.2 mA below the maximum of the bracket [1450, 1720] mA. (2) Item 12-OB-4: the owner accepts the paper figures of compliance-matrix finding F17 (U7 above its recommended row at the limit; junction above the 10 K rule below shutdown at the limit maximum from about 52 degC ambient) for the fault case until TC-219 measures them; option F is not chosen. (3) The 0.6 mm tracks of VBUS and VBUS_IC are 0.035 mm under the IPC-2221 width for 1.72 A at a 10 K rise; the owner wants them widened in the plan 11 or plan 14 redraft (at least 0.65 mm); the criterion is not relaxed and no board file changed.
 
 ### HW-021 Advertised-current level and supply-valid readback
 
