@@ -1,6 +1,6 @@
 # ADR-0023: Simpler current-limit gate and smaller packages for one-sided placement
 
-- **Status:** Accepted for the decisions (by the owner, Ben Spoor, 2026-11-18, in the working session: decision 1 "Yes, R3 =
+- **Status:** Accepted (partly superseded by ADR-0030, 2026-12-05; survivors listed there) for the decisions (by the owner, Ben Spoor, 2026-11-18, in the working session: decision 1 "Yes, R3 =
   56.2 k", decision 2 "Yes, fault closes gate", decision 3 left to the assistant's recommendation; recorded by the assistant,
   `docs/journal/2026-11-18-simplification-owner-decisions.md`). The text below was written after the answers and has not been
   read by the owner; no goldfish review. Amends ADR-0016 (gate logic) and ADR-0018 (FAULT_N handling). Answers the

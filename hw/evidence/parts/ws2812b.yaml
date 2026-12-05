@@ -6,48 +6,12 @@ part:
   mpn: WS2812B
   manufacturer: Worldsemi (name not printed in the document; the PDF metadata author is 'kuohuai')
   description: Intelligent control LED, 5050 package, single-wire data
-  selection: chosen
+  selection: placeholder
   package:
     code: PLCC4-5050
     name: PLCC4 5.0 x 5.0 mm
     pin_count: 4
-  used_in:
-  - D1
-  - D2
-  - D3
-  - D4
-  - D5
-  - D6
-  - D7
-  - D8
-  - D9
-  - D10
-  - D11
-  - D12
-  - D13
-  - D14
-  - D15
-  - D16
-  - D17
-  - D18
-  - D19
-  - D20
-  - D21
-  - D22
-  - D23
-  - D24
-  - D25
-  - D26
-  - D27
-  - D28
-  - D29
-  - D30
-  - D31
-  - D32
-  - D33
-  - D34
-  - D35
-  - D36
+  used_in: []
   schematic_symbol: LED:WS2812B
 documents:
 - id: ws2812b-ds

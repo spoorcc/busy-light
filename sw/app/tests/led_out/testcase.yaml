@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: led_out
+tests:
+  busy_light.led_out:
+    # the exhaustive case (16.7 million frames at 16 budgets) and 10 million random frames;
+    # S2 measures the run time and sets this value
+    timeout: 600

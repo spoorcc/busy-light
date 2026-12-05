@@ -1,7 +1,7 @@
 # Guardrails for generated hardware designs
 
 Status: Draft (Proposed process rules). The owner (Ben Spoor) decides which rules block a merge.
-Nothing here is Approved. Traces: HW-009, HW-010, HW-012, ADR-0012 (Proposed), ADR-0016, ADR-0017, CLAUDE.md rules 1, 5, 6, 11 and 12.
+Nothing here is Approved. Traces: HW-009, HW-010, HW-012, HW-019 (Draft), ADR-0012 (Proposed), ADR-0016, ADR-0017, CLAUDE.md rules 1, 5, 6, 11 and 12.
 Source: web research of 2026-11-05 (`research-strict-drc-guardrails.md`, kept outside the repository; the sources are listed in section 7).
 
 **Why.** Schematics and boards of this project are written by scripts that AI agents write and run. A generated
@@ -88,15 +88,15 @@ Chip rules from the Espressif ESP32-C3 hardware guidelines [doc]: main 3.3 V tra
 
 | # | Gap | Status |
 |---|-----|--------|
-| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | open |
-| 2 | Spike minima are lax: annular ring 0.1 mm (fab minimum 0.15, recommended 0.25 for 2 layers), hole to hole 0.4 mm (fab 0.45), silk clearance 0.0 mm (fab 0.15) | open |
+| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | partly: a `.kicad_dru` exists for board-p1; severities and minima are now checked by DQ-01 to DQ-03 (plan 12, Draft; the stored board fails them) |
+| 2 | Spike minima are lax: annular ring 0.1 mm (fab minimum 0.15, recommended 0.25 for 2 layers), hole to hole 0.4 mm (fab 0.45), silk clearance 0.0 mm (fab 0.15) | open; DQ-02, DQ-03 and `strict.kicad_dru` now fail on it (plan 12) |
 | 3 | Spike ERC used `--severity-error` only; spike DRC had no `--exit-code-violations` and ended in `\| tail -2`, so a failure did not stop the script | **changed** in the spike scripts (section 5) |
 | 4 | `pcb_check.py` imports the generator module and its pad map, so it is not an independent check; there is no golden datasheet pin table | open |
-| 5 | No canary or negative tests for rules; no waiver list | waiver list for the spike added (section 5); canary tests open |
+| 5 | No canary or negative tests for rules; no waiver list | waiver list for the spike added (section 5); `scripts/hwq` has negative tests per rule (section 8); a KiCad canary for the strict rule file is open (plan 12 S6) |
 | 6 | The zone refill result is discarded | open |
 | 7 | `ci_hw.sh` skips the regeneration check when `hw/kicad/src/generate.py` is absent, and no `.kicad_*` file is committed today, so it prints `NOT RUN` | open |
 | 8 | CI container tag is not pinned by digest; the Freerouting jar is pinned by checksum in the report only | open |
-| 9 | No BOM-to-footprint check, no footprint dimension table, no rotation check, no fabrication-file reproducibility check, no decoupling or ESD distance measurement, no return-path check, no test-point or fiducial count, no DFM report step | open |
+| 9 | No BOM-to-footprint check, no footprint dimension table, no rotation check, no fabrication-file reproducibility check, no decoupling or ESD distance measurement, no return-path check, no test-point or fiducial count, no DFM report step | open; the ESD distance is measured by RQ-07 (plan 12); the rest is open |
 | 10 | No code-owner or protected-path policy for checker and rule files; no reviewer-agent protocol for generated boards | open |
 | 11 | 2 layers against 4 layers: controlled impedance only on four or more layers at JLCPCB; the PCB spike moved to 4 layers on routing evidence | decision (ADR) |
 
@@ -122,3 +122,20 @@ Primary pages read: KiCad 10 command-line reference and PCB editor manual (custo
 Secondary or snippet only: the kicad-druid project, the Hackaday language-model test, EDA Bench, PCBInnoBench, HWE-Bench, a vendor summary of aerospace PCB standards.
 
 Unverified, not to be written into a requirement before a check: the JSON key names of the severities in the project file; the exact syntax of most starter `.kicad_dru` rules (only six examples are verbatim from the manual); whether `kicad-cli` exits non-zero on a malformed rule file; whether `--schematic-parity` silently skips when no schematic is found; IPC-2221B and IPC-7351 table values; JLCPCB assembly rules for edge distance, spacing and via-in-pad; rotation conventions; KiBot diff and bill-of-materials viewer output; SKiDL ERC behaviour; NASA and ESA review checklists (none obtained); any published taxonomy of language-model errors in electronics design; whether USB full speed on the ESP32-C3 requires controlled 90 ohm impedance.
+
+## 8. Quality gate for tidiness and explanation (plan 12, Draft)
+
+The checks above ask whether a design is legal. After an external design review of the P1 board (2026-11-30; reviewer not named at
+the owner's request) the project added a gate that asks whether it is tidy and explained: `docs/standards/hw-quality-rules.md`
+(rules SQ for the schematic, RQ for routing, DQ for project settings and DRC) and `scripts/hwq/` (the checks).
+
+How the guardrail rules apply to it:
+- **Independent of the generator** (section 2): `scripts/hwq/` reads the `.kicad_*` files as text and imports nothing from `hw/kicad/spike-gate/` (a test checks the imports). It does not need KiCad.
+- **A check that can fail**: each rule has a passing and a failing synthetic input; the net model is compared with a KiCad netlist (node sets and names; SQ-00); a checker bug is reported as `NOT RUN`, never as a pass.
+- **No silent weakening**: thresholds sit in one file that a test compares with the standard; a waiver needs a `DEV-nnn` whose status is Approved or Accepted; unused waivers are listed; DQ-05 keeps the waiver ceilings of `known-open-violations.json` at or below the observed counts.
+- **Generator and checker do not change together**: plan 12 changes no generator, board, schematic or project file.
+
+Limits, stated plainly. Every threshold is a project choice, not a fabricator or standard limit. Some rules measure a proxy for what a
+reviewer sees (text overlap, hidden labels, width changes, angles); the rendered pictures still need a human (standard section 5).
+`strict.kicad_dru` is not proven to load in KiCad until a canary run (plan 12 S6), so a clean DQ-04 run is not evidence yet.
+The policy file `scripts/hwq/policy/*.json` is a protected path in practice only: no code-owner rule exists (gap 10).

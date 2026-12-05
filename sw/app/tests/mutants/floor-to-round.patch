@@ -1,0 +1,15 @@
+--- a/sw/app/src/led_out.c
++++ b/sw/app/src/led_out.c
+@@ -148,9 +148,9 @@
+ 		return LED_OUT_SENT;
+ 	}
+ 	for (uint16_t i = 0U; i < cfg->n_led; i++) {
+-		o->out[i].r = (uint8_t)(((uint32_t)req[i].r * s) / SCALE_STEPS);
+-		o->out[i].g = (uint8_t)(((uint32_t)req[i].g * s) / SCALE_STEPS);
+-		o->out[i].b = (uint8_t)(((uint32_t)req[i].b * s) / SCALE_STEPS);
++		o->out[i].r = (uint8_t)(((uint32_t)req[i].r * s + (SCALE_STEPS / 2U)) / SCALE_STEPS);
++		o->out[i].g = (uint8_t)(((uint32_t)req[i].g * s + (SCALE_STEPS / 2U)) / SCALE_STEPS);
++		o->out[i].b = (uint8_t)(((uint32_t)req[i].b * s + (SCALE_STEPS / 2U)) / SCALE_STEPS);
+ 		nonzero = nonzero || (o->out[i].r != 0U) || (o->out[i].g != 0U) ||
+ 			  (o->out[i].b != 0U);
+ 	}

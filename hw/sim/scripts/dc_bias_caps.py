@@ -59,7 +59,10 @@ def led_cap_count(profile: str | None = None) -> int:
 
 
 N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
-N_VBUS_BEHIND_R = 3  # C24, C25, C26 behind series resistors (HW-015 criterion 1)
+# stored board: C24, C25, C26 behind series resistors (HW-015 criterion 1); C24 and C25 go with
+# U14 and U15
+N_VBUS_BEHIND_R_R58 = 3
+N_VBUS_BEHIND_R = 1  # no-gate design (plan 13 S4): C26 only, behind R_SU1 and DZ1 at U1
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6
 LDO_NOMINAL_MIN, LDO_EFFECTIVE_MIN = bcb.C_MIN_LDO_NOMINAL, bcb.C_MIN_LDO_EFFECTIVE
@@ -85,9 +88,9 @@ def hw015_low(retention: float = RETENTION["C2"]) -> float:
     return c_low(CAPS["C2"][1], retention)
 
 
-def hw015_high() -> float:
-    """VBUS_IC at 0 V: C2 plus the three 100 nF behind resistors, without protection parts."""
-    return c_high(CAPS["C2"][1]) + N_VBUS_BEHIND_R * c_high(C_100N)
+def hw015_high(n_behind_r: int = N_VBUS_BEHIND_R) -> float:
+    """VBUS_IC at 0 V: C2 plus the 100 nF capacitors behind resistors, without protection parts."""
+    return c_high(CAPS["C2"][1]) + n_behind_r * c_high(C_100N)
 
 
 def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
@@ -125,23 +128,38 @@ def spare_nominal_max_at_0v() -> float:
 # above the I/O value
 # times 10: ASSUMPTION); TVS1: PESD5V0S1BA (owner choice 2026-11-09,
 # surge option S1), 45 pF maximum (datasheet text via search).
-PROTECTION = {"DZ1": 300e-12, "DZ14": 300e-12, "DZ15": 300e-12, "U6": 35e-12, "TVS1": 45e-12}
+PROTECTION_R58 = {
+    "DZ1": 300e-12,
+    "DZ14": 300e-12,
+    "DZ15": 300e-12,
+    "U6": 35e-12,
+    "TVS1": 45e-12,
+}  # the stored board
+PROTECTION = {
+    "DZ1": 300e-12,
+    "U6": 35e-12,
+    "TVS1": 45e-12,
+}  # no-gate design: DZ14 and DZ15 go with U14 and U15 (plan 13 S4)
 
 
-def protection_total() -> float:
-    return sum(PROTECTION.values())
+def protection_total(parts: dict[str, float] | None = None) -> float:
+    return sum((PROTECTION if parts is None else parts).values())
 
 
-def hw015_high_with_protection() -> float:
-    return hw015_high() + protection_total()
+def hw015_high_with_protection(
+    n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
+) -> float:
+    return hw015_high(n_behind_r) + protection_total(parts)
 
 
-def u6_vbus_break_even() -> float:
+def u6_vbus_break_even(
+    n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
+) -> float:
     """Capacitance of the USBLC6-2P6 VBUS pin that would use up the whole room on VBUS_IC at 0
     V (HW-015).
     The datasheet gives no VBUS-pin value (claim USBLC6-2P6.c_vbus is source-missing); this is
     the sensitivity."""
-    return USB_MAX - hw015_high() - (protection_total() - PROTECTION["U6"])
+    return USB_MAX - hw015_high(n_behind_r) - (protection_total(parts) - PROTECTION["U6"])
 
 
 def start_up_bound() -> float:

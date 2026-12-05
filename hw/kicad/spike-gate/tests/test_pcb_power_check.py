@@ -60,7 +60,7 @@ class VbusSplit(unittest.TestCase):
 @unittest.skipIf(PC is None, "pcb_power_check needs pcbnew, numpy and scipy")
 class RingCases(unittest.TestCase):
     """Plan 08 section S item 4: ring supply cases `<net>:<name>` for the active profile only. Each carries the whole ring current
-    (1.577 A, the highest HW-010 step limit) from U7 pin 6 to the VDD pad 4 of an end or centre LED, as a screening bound."""
+    (1.72 A, the HW-020 limit maximum) from U7 pin 6 to the VDD pad 4 of an end or centre LED, as a screening bound."""
 
     KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
 
@@ -72,13 +72,21 @@ class RingCases(unittest.TestCase):
         for key, (src, dst, amps, basis) in PC.ring_cases("r58").items():
             self.assertEqual(src, ("U7", "6"))
             self.assertEqual(dst, (key.split(":", 1)[1], "4"))
-            self.assertAlmostEqual(amps, 1.577)
+            self.assertAlmostEqual(amps, 1.72)
             self.assertIn("screening", basis)
+            self.assertIn("HW-020", basis)
 
-    def test_the_ring_current_is_the_highest_hw010_step_limit(self):
-        sys.path.insert(0, str(HERE.parent / "sim"))
-        import ilim_steps
-        self.assertAlmostEqual(PC.RING_CURRENT_A * 1000.0, ilim_steps.STEP3_MAX_MA)
+    def test_the_ring_current_is_the_hw020_limit_maximum_and_not_tied_to_a_gate_step(self):
+        sys.path.insert(0, str(HERE.parents[2] / "sim" / "scripts"))
+        import power_budget
+        self.assertAlmostEqual(PC.RING_CURRENT_A * 1000.0, power_budget.BRACKET_MA[1])
+        self.assertEqual(PC.HW020_MAX_A, PC.RING_CURRENT_A)
+
+    def test_the_input_cases_carry_the_hw020_maximum_and_say_so(self):
+        for net in ("VBUS", "VBUS_IC"):
+            self.assertAlmostEqual(PC.CASES[net][2], PC.HW020_MAX_A)
+            self.assertIn("HW-020", PC.CASES[net][3])
+            self.assertNotIn("HW-010", PC.CASES[net][3])
 
     def test_the_net_of_a_key_is_the_part_before_the_colon(self):
         self.assertEqual(PC.case_net("+5V:D1"), "+5V")
@@ -157,7 +165,7 @@ class RingCases(unittest.TestCase):
         res = self.result(self.board(thin_track=True, plane=False))
         self.assertIs(res["within_50mv"], False, res)
         self.assertGreater(res["drop_mv"], 50.0)
-        self.assertAlmostEqual(res["current_a"], 1.577)
+        self.assertAlmostEqual(res["current_a"], 1.72)
 
     def test_an_intact_plane_gives_a_short_path_under_the_target(self):
         res = self.result(self.board(thin_track=False, plane=True))

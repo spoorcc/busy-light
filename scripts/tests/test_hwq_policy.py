@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests of the policy file and of the stored P1 policy (plan 12, S2)."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from hwq import netlist, policy, sch
+from hwq_fixtures import policy_json, write
+
+ROOT = Path(__file__).resolve().parents[2]
+STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
+BOARD = ROOT / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_sch"
+NETLIST = ROOT / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58.net"
+
+
+def load_data(data: object) -> policy.Policy:
+    with tempfile.TemporaryDirectory() as tmp:
+        return policy.load_policy(write(Path(tmp) / "p.json", json.dumps(data)))
+
+
+class LoadTests(unittest.TestCase):
+    def test_valid_policy_loads(self) -> None:
+        p = load_data(policy_json())
+        self.assertEqual(p.layers.count, 4)
+        self.assertEqual(p.layers.board_profile, "r58")
+        self.assertEqual(p.mcu.ref, "U9")
+
+    def test_underscore_keys_are_comments(self) -> None:
+        self.assertEqual(load_data({"_comment": "x", **policy_json()}).board, "test")
+
+    def test_unknown_missing_and_wrong_schema_raise(self) -> None:
+        for bad in (
+            {**policy_json(), "surprise": 1},
+            {k: v for k, v in policy_json().items() if k != "rails"},
+            {**policy_json(), "schema": 2},
+            [1, 2],
+        ):
+            with self.assertRaises(policy.PolicyError):
+                load_data(bad)
+
+    def test_nested_key_errors_raise(self) -> None:
+        for key, nested in (("mcu", {"ref": "U9"}), ("layers", {"count": 4})):
+            with self.assertRaises(policy.PolicyError):
+                load_data({**policy_json(), key: nested})
+
+    def test_malformed_entry_raises(self) -> None:
+        with self.assertRaises(policy.PolicyError):
+            load_data({**policy_json(), "waivers": [{"rule": "RQ-01"}]})
+
+    def test_empty_lists_that_switch_a_rule_off_are_refused(self) -> None:
+        base = policy_json()
+        for bad in (
+            {**base, "rails": []},
+            {**base, "ground_nets": []},
+            {**base, "mcu": {**base["mcu"], "debug_pins": []}},  # type: ignore[dict-item]
+            {**base, "exposed_nets": [{"net": "BUTTON", "reason": ""}]},
+            {**base, "exposed_nets": [{"net": "BUTTON", "reason": "short"}]},
+        ):
+            with self.assertRaises(policy.PolicyError):
+                load_data(bad)
+
+    def test_an_exposed_net_with_a_written_reason_loads(self) -> None:
+        reason = "the user touches the disc that carries this net (plan 09)"
+        p = load_data({**policy_json(), "exposed_nets": [{"net": "BUTTON", "reason": reason}]})
+        self.assertEqual(p.exposed_nets, {"BUTTON": reason})
+
+    def test_a_leg_of_a_diff_pair_may_be_a_chain_of_nets(self) -> None:
+        pair = {"p": ["A", "B"], "n": "C"}
+        p = load_data({**policy_json(), "diff_pairs": [pair]})
+        self.assertEqual((p.diff_pairs[0].p, p.diff_pairs[0].n), (("A", "B"), ("C",)))
+        self.assertEqual(p.diff_pairs[0].where, "A+B/C")
+        with self.assertRaises(policy.PolicyError):
+            load_data({**policy_json(), "diff_pairs": [{"p": [], "n": "C"}]})
+
+    def test_unreadable_file_raises(self) -> None:
+        with self.assertRaises(policy.PolicyError):
+            policy.load_policy(Path("/nonexistent/policy.json"))
+
+    def test_waiver_entries_are_read(self) -> None:
+        w = {"rule": "SQ-07", "where": "EN/GND", "dev": "DEV-005", "reason": "why"}
+        p = load_data({**policy_json(), "waivers": [w]})
+        self.assertEqual((p.waivers[0].rule, p.waivers[0].dev), ("SQ-07", "DEV-005"))
+
+
+class StoredPolicyTests(unittest.TestCase):
+    def test_stored_policy_loads_and_has_no_waiver(self) -> None:
+        p = policy.load_policy(STORED)
+        self.assertEqual(p.waivers, [], "plan 12 adds no waiver; only the owner adds one")
+
+    def test_stored_policy_names_things_that_exist_in_the_stored_schematic(self) -> None:
+        self.assertTrue(BOARD.is_file() and NETLIST.is_file())  # a skip would hide a missing file
+        p = policy.load_policy(STORED)
+        s = sch.load(BOARD)
+        nets = sch.Nets(s)
+        symbols = {x.ref: x for x in s.symbols}
+        for ref in [*p.connectors, *p.protection_refs, p.mcu.ref]:
+            self.assertIn(ref, symbols, ref)
+        for src in p.rail_sources:
+            self.assertIn(src.pin, {pin.num for pin in symbols[src.ref].pins}, src)
+        names = {nets.name_of(n) for n in nets.nets()} | {
+            nets.name_of(n) for n in range(len(nets.nets()) + 400)
+        }
+        for net in [*p.rails, *p.ground_nets]:
+            self.assertIn(net, names, net)
+        mcu_pins = {pin.name.split()[0] for pin in symbols[p.mcu.ref].pins if pin.name.split()}
+        for pin_name in [*p.mcu.debug_pins, *p.mcu.strap_pins, *p.mcu.reserved_pins]:
+            self.assertIn(pin_name, mcu_pins, pin_name)
+        board_nets = netlist.load_netlist(NETLIST)
+        for pair in p.diff_pairs:
+            for n in (*pair.p, *pair.n):
+                self.assertTrue(any(k.lstrip("/") == n for k in board_nets), n)
+
+
+if __name__ == "__main__":
+    unittest.main()

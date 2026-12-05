@@ -48,6 +48,78 @@ class CiHwBoardP1(unittest.TestCase):
         self.assertIn('v.get("full_width_path") is False', self.block)
         self.assertIn("within_50mv", self.block)
 
+    def test_quality_gate_runs_after_the_power_check_on_board_p1_only(self) -> None:
+        """Plan 12: the hwq gate and the strict DRC are report-only steps of the board-p1 branch."""
+        block = self.block
+        branch = block.index('"$f" == hw/kicad/spike-gate/board-p1/*')
+        power = block.index("pcb_power_check.py")
+        gate = [ln for ln in block.splitlines() if "scripts/hwq/gate.py" in ln]
+        strict = [ln for ln in block.splitlines() if "scripts/hwq/drc_strict.py" in ln]
+        self.assertEqual((len(gate), len(strict)), (1, 1))
+        self.assertLess(branch, power)
+        self.assertLess(power, block.index("scripts/hwq/gate.py"))
+        self.assertLess(
+            block.index("scripts/hwq/gate.py"), block.index("scripts/hwq/drc_strict.py")
+        )
+        self.assertLess(block.index("export netlist"), block.index("scripts/hwq/gate.py"))
+        self.assertLess(block.index("scripts/hwq/drc_strict.py"), block.rindex("\n    fi"))
+        for flag in ("--netlist", "--drc-report", "--known-open", "--policy", "--dru", "--pro"):
+            self.assertIn(flag, block)
+
+    def test_quality_gate_is_report_only_unless_blocking_is_set(self) -> None:
+        """Plan 12 question 1 is open: the gate prints its result and keeps the exit code, and the
+        job fails only with HWQ_BLOCKING=1. Every step runs first (no `set -e` abort)."""
+        self.assertNotIn("HWQ_ADVISORY", self.text)
+        self.assertIn("hwq_total=0", self.text)
+        self.assertIn("gate_rc=0", self.block)
+        self.assertGreaterEqual(self.block.count("|| gate_rc=$?"), 1)
+        self.assertGreaterEqual(self.block.count("|| drc_rc=$?"), 1)
+        self.assertNotIn('exit "$hwq_rc"', self.block)  # the loop never exits on the gate
+        tail = self.text[self.text.index('echo "hw: reports in $OUT"') :]
+        self.assertIn('"${HWQ_BLOCKING:-0}" == 1', tail)
+        self.assertIn('exit "$hwq_total"', tail)
+        self.assertIn("REPORT-ONLY", tail)
+
+    def test_a_failed_netlist_export_does_not_abort_and_the_two_exit_codes_stay_apart(self) -> None:
+        """The export is the first live run of `kicad-cli sch export netlist`; under `set -e` an
+        unguarded failure would abort the script. A finding (1) must not be reported as exit 2."""
+        export = [ln for ln in self.block.splitlines() if "export netlist" in ln]
+        self.assertEqual(len(export), 1)
+        self.assertTrue(export[0].lstrip().startswith("if kicad-cli"), export[0])
+        self.assertIn("SQ-00 is NOT RUN", self.block)
+        self.assertIn("gate.py exit $gate_rc, drc_strict.py exit $drc_rc", self.block)
+        self.assertIn("hwq_worse", self.block)  # a finding outranks not run, no overwrite
+
+    def test_quality_gate_runs_the_full_rule_set(self) -> None:
+        """HW-019 acceptance: no `--only`, a netlist from this run, the DRC report of this run."""
+        gate_args = self.block[self.block.index("scripts/hwq/gate.py") :]
+        gate_args = gate_args[: gate_args.index("|| gate_rc=$?")]
+        self.assertNotIn("--only", gate_args)
+        self.assertIn("net_args", gate_args)
+        self.assertIn('--netlist "$OUT/', self.block)
+        self.assertIn("kicadsexpr", self.block)
+        self.assertIn('drc_report="$OUT/$(basename "$f").drc.json"', self.block)
+        for tool in ("gate.py", "drc_strict.py"):
+            self.assertIn(f"python3 -I scripts/hwq/{tool}", self.block)
+
+    def test_workflows_do_not_set_the_blocking_switch_before_the_owner_decides(self) -> None:
+        for wf in (SCRIPT.parent.parent / ".github" / "workflows").glob("*.yml"):
+            self.assertNotIn("HWQ_BLOCKING", wf.read_text(encoding="utf-8"), wf.name)
+
+    def test_quality_gate_inputs_exist(self) -> None:
+        root = SCRIPT.parent.parent
+        for rel in (
+            "scripts/hwq/gate.py",
+            "scripts/hwq/drc_strict.py",
+            "scripts/hwq/policy/busy-light-p1.json",
+            "scripts/hwq/rules/strict.kicad_dru",
+            "hw/kicad/spike-gate/known-open-violations.json",
+        ):
+            self.assertTrue((root / rel).is_file(), rel)
+            self.assertIn(
+                rel.split("/", 2)[-1] if rel.startswith("scripts/hwq/policy") else rel, self.text
+            )
+
     def test_ci_installs_the_power_check_packages(self) -> None:
         """The power check imports numpy and scipy; the kicad/kicad:10.0 image has neither, nor
         pip (checked 2026-11-20)."""

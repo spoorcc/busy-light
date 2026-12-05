@@ -37,22 +37,25 @@ def min_path_width(net):
     """Narrowest track (mm) that counts for the full-width path of a case net."""
     import pcb_rules  # noqa: PLC0415
     return WIDTH_SHARE * pcb_rules.NET_WIDTH[net]
+# Highest current that U7 may pass: the maximum of the HW-020 limit bracket, [1.72] A (owner answer Q12, 2026-12-04; plan 13 S1). It replaces the
+# HW-010 step limits of 1.5 A and 1.577 A, so this check is no longer tied to a gate step (`hw/sim/scripts/power_budget.py` BRACKET_MA).
+HW020_MAX_A = 1.72
 # net: (source (ref, pad or None for all pads of the ref), load (ref, pad), current A, basis)
 CASES = {
     # HW-017 (plan 08): the input path is split by the 0 ohm link R22; the two cases add up, plus R22's own resistance
     # (not known until a part is chosen, HW-017 [10] mohm)
-    "VBUS": (("J1", None), ("R22", "1"), 1.5, "J1 VBUS pins to the damping link R22; 1.5 A step limit, HW-010, HW-017"),
-    "VBUS_IC": (("R22", "2"), ("U7", "1"), 1.5, "R22 to the TPS2553 input; 1.5 A step limit, HW-010, HW-017"),
+    "VBUS": (("J1", None), ("R22", "1"), HW020_MAX_A, "J1 VBUS pins to the damping link R22; HW-020 limit maximum, HW-017"),
+    "VBUS_IC": (("R22", "2"), ("U7", "1"), HW020_MAX_A, "R22 to the TPS2553 input; HW-020 limit maximum, HW-017"),
     "+5V": (("U7", "6"), ("U8", "1"), 1.0, "TPS2553 output to the 3V3 regulator input; analyst assumption 1.0 A"),
     "+3V3": (("U8", "5"), ("U9", "3"), 0.5, "regulator output to the module; analyst assumption 0.5 A"),
 }
 
 
-# Ring supply cases (plan 08 section S item 4), r58 only: U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
+# Ring supply cases (plan 08 section S item 4, current changed by plan 13 S1), r58 only: U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
 # whole ring current as a point-to-point screening bound (it overstates the drop of a distributed load by about a factor of 2); a case over
 # TARGET_V is reported as within_50mv false. The key is `<net>:<name>`: the part before the colon is the net (widths, planes).
-RING_CURRENT_A = 1.577            # highest HW-010 step limit (sim/ilim_steps.py STEP3_MAX_MA 1577 mA); not the 540 mA figure
-RING_BASIS = "ring current at the highest HW-010 step limit from U7 pin 6 to the VDD pad of %s; point-to-point screening bound"
+RING_CURRENT_A = HW020_MAX_A      # the HW-020 limit maximum (power_budget.BRACKET_MA[1]); not the 540 mA figure
+RING_BASIS = "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of %s; point-to-point screening bound"
 
 
 def case_net(key):
@@ -79,7 +82,7 @@ def cases(profile=None):
 
 INPUT_PATH = ("VBUS", "VBUS_IC")      # J1 -> R22 -> U7 pin 1, in series (HW-017)
 JUMPER_MOHM = (10.0, 20.0)            # HW-017 [10] mohm; the candidate part has up to 20 mohm (fab_missing_lcsc.txt)
-INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to U7 pin 1 at 1.5 A, the link at [10] mohm
+INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to U7 pin 1, the link at [10] mohm (set at 1.5 A; the check now runs at HW020_MAX_A)
 
 
 def input_path(nets):

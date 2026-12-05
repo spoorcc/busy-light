@@ -26,6 +26,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** SYS-011, SYS-018, SYS-029, ARCH-003, ARCH-014
 - **Residual risk (after mitigation):** ADR-0004 item 5: accept and document by default; owner decides after the swap time is measured.
 - **Verified by:** TC-011, TC-029
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the frozen ring stays: the ring holds its last frame during a hang, a watchdog reset, the bootloader and an image swap, and the hold-last-frame time is the swap time. Plan 13 adds no new cause. The owner accepted the frozen ring for hangs and resets (A-6); the image swap stays open.
 - **Status:** Open
 
 ### RISK-003 Firmware fault exceeds the current budget
@@ -34,9 +35,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Limiter is firmware only; bug or corrupt frame
 - **Effect:** Brown-out, hot ring, overloaded USB source
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8
-- **Mitigated by:** SYS-020, ARCH-014, ARCH-001
+- **Mitigated by:** SYS-020, ARCH-014, ARCH-001, HW-020, HW-021, SW-011, ADR-0030
 - **Residual risk (after mitigation):** Hardware backstop is open (ADR-0004 item 4) and is decided after spike 7.5. Owner decision 2026-11-04: a higher current is allowed when the source advertises it (up to [1500] mA, SYS-020), so a limiter fault now overloads a source that advertises more: the backstop question is more important and the limiter budget must follow the CC reading with the safe default of [500] mA.
-- **Verified by:** TC-020
+- **Verified by:** TC-020, TC-111, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the hardware backstop is removed (ADR-0030; the owner waived the trigger of ADR-0004 item 4 on 2026-12-05). On a source that advertises 500 mA the only hardware limit is the fixed limit of U7, at most [1.72] A, 3.44 times the advertised value (HW-020). The firmware cap (SW-011) is the only protection against a firmware fault, a misclassifying CC IC (RISK-042) or a compromised image (RISK-057). The residual risk is higher than before and is accepted by the owner under regulatory outcome (c): no EN 62368-1 or USB Type-C text read, the product is not called compliant, HIGH stays locked until TC-213.
 - **Status:** Open
 
 ### RISK-004 Brown-out reset when Wi-Fi peak and LED peak coincide
@@ -276,9 +278,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** ADC error, Wi-Fi noise, tolerance of Rd or Rp (ADR-0009)
 - **Effect:** Overloaded source or cable
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8
-- **Mitigated by:** SYS-020, HW-003, ARCH-001, ARCH-014
+- **Mitigated by:** SYS-020, HW-003, ARCH-001, ARCH-014, SW-011, ADR-0030
 - **Residual risk (after mitigation):** Single threshold inside the gap between the bands, repeated reads, fallback to [500] mA; a hardware current limit is wanted by the owner (HW-010, ADR-0004 item 4): it starts at [500] mA and is raised by the firmware after the CC read. It covers a stopped firmware and a short circuit, **not** a firmware that misreads CC and raises the limit itself (RV-006 S1); an independent path from firmware faults is decided in ADR-0016; it does not cover a fault of the detection IC itself (RISK-042)
 - **Verified by:** TC-203, TC-020
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the hardware limit that started at [500] mA and was raised after the CC read (HW-010) is gone. A wrong CC read now has no bound below the fixed limit of U7 (HW-020). The firmware keeps the repeated reads, the DEFAULT cap on any change or error and the lock (SW-005, SW-007, SW-008).
 - **Status:** Open
 
 ### RISK-026 CC pin over-voltage damages the processor input
@@ -298,9 +301,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Tolerance of the current-limit switch and of the set resistor (ADR-0010, finding 2)
 - **Effect:** Overloaded source, or a false trip on a legitimate draw
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** HW-010, SYS-020, ADR-0010
+- **Mitigated by:** HW-010, SYS-020, ADR-0010, HW-020, ADR-0030
 - **Residual risk (after mitigation):** Band chosen by owner instruction 2026-11-04 (ADR-0010 open points 1 and 2): 506 to 623 mA at the first step with a 500 mA firmware budget; 1366 to 1577 mA at the top step with a 1350 mA firmware value. The limit can be up to about 5 % over a 1.5 A source rating in a fault; not assessed further. Owner confirmation, bench values (TC-210) and the thermal analysis are open
-- **Verified by:** TC-203, TC-020
+- **Verified by:** TC-203, TC-020, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the three-step limit band of HW-010 no longer exists. One fixed limit stays (HW-020, 16.2 kohm 0.1 % at most 50 ppm/K, bracket [1.45] to [1.72] A). The limit is far above a 500 mA source by design (owner decision, ADR-0030), so the risk of a limit band wider than the margin is replaced by RISK-003 and RISK-058. U7 at 1.72 A is above its recommended row (compliance-matrix F17); the owner accepts the paper figures until TC-219. The risk stays Open until S1 and TC-219.
 - **Status:** Open
 
 ### RISK-028 Peak above the limit collapses the 5 V rail
@@ -323,7 +327,8 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** HW-010, ADR-0010 (gate pull-downs, R1-only start state)
 - **Residual risk (after mitigation):** Not assessed; owner to accept or add a watchdog-driven drop to the lower step
 - **Verified by:** TC-020
-- **Status:** Open
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** closed by removal, not by a control. The select outputs, the select MOSFETs and the select AND cells go with plan 13 (HW-010 Superseded by HW-020 and HW-021), so a higher step cannot stay on. The stored schematic still has the select path until S4 stores the change. The remaining hazard (the cap stays high after a firmware fault) moves to RISK-003 and RISK-057.
+- **Status:** Closed by removal (plan 13, owner approval 2026-12-05; effective when S4 stores the schematic without the select path)
 
 ### RISK-030 Chosen current-limit switch unavailable or not recommended for new designs
 
@@ -463,9 +468,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** The IC thresholds fill the 90 mV gap between the bands (0.61 to 0.70 V); a fault in the IC or its output; the Type-C specification was not read (ADR-0016)
 - **Effect:** Overloaded source or cable; the hardware gate no longer protects (it is independent of firmware faults only)
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8
-- **Mitigated by:** HW-003, HW-010, ADR-0016
+- **Mitigated by:** HW-003, HW-010, ADR-0016, HW-021, SW-011, ADR-0030
 - **Residual risk (after mitigation):** Not assessed; band-edge and fault-injection tests are open; a diverse second opinion (ADC or comparator) is not part of ADR-0016; a start-up hold-off of at least [200] ms on the gate is required (HW-010) because the IC output level before its first debounce is not stated
-- **Verified by:** TC-203, TC-210
+- **Verified by:** TC-203, TC-210, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC is now the only sensor and no AND gate or select cross-checks it. A misread on a 500 mA source gives the HIGH_LOCKED budget, with no independent bound below the fixed limit of U7 (HW-020). The brown-out lock does not see a source that shuts off cleanly. The fault-injection rows of TC-210 are replaced by TC-219 (the rows that stay are listed there).
 - **Status:** Open
 
 ### RISK-043 CC detection IC temperature range, package or availability
@@ -474,9 +480,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Single candidate part (ADR-0016); conflicting range of the vendor and a distributor listing
 - **Effect:** Misreads at temperature, assembly yield loss, or a re-layout for another part
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** HW-003, ADR-0016 item 3 (checks before a part is fixed), SYS-021
+- **Mitigated by:** HW-003, ADR-0016 item 3 (checks before a part is fixed), SYS-021, HW-013, HW-021
 - **Residual risk (after mitigation):** TUSB321 chosen by the owner 2026-11-04; datasheet confirms 0 to 70 C, the prototype must record the IC ambient (HW-003) with PTN5150A as fallback; the older PTN5150 states -40 to +85 C and is a candidate second source (PTN5150A not read; `docs/verification/reports/cc-ic-datasheet-evidence.md`)
-- **Verified by:** Design review of the BOM at G2 of ADR-0012; TC-203
+- **Verified by:** Design review of the BOM at G2 of ADR-0012; TC-203, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the IC is now the only sensor, so its 0 to 70 degC range matters more. HW-013 keeps the IC ambient at most [70] degC, and TC-219 has a cold-start row. The part, package and stock questions are unchanged.
 - **Status:** Open
 
 ### RISK-044 Hold-off supervisor of the current-limit gate fails or is mis-set
@@ -485,9 +492,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** One extra part in the gate path (ADR-0016 spike, version 3); the delay is set by a capacitor (TPS3840: tD = 618937 x C + 50 us, datasheet constants); the datasheets do not state the discharge time of the delay capacitor or its leakage
 - **Effect:** An IC output glitch before its first debounce (RISK-042) can switch on the high current step for a source that advertises the default current
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8
-- **Mitigated by:** HW-010 (hold-off at least [200] ms, at most [600] ms), SW-005 (firmware waits for equal reads), `docs/verification/reports/datasheet-evidence-supervisor.md` on branch `spike/hw-gate` (candidate part TPS3840DL40; C0G or film capacitor at 5 % or better is needed for a 200 to 600 ms window)
+- **Mitigated by:** HW-010 (hold-off at least [200] ms, at most [600] ms), SW-005 (firmware waits for equal reads), `docs/verification/reports/datasheet-evidence-supervisor.md` on branch `spike/hw-gate` (candidate part TPS3840DL40; C0G or film capacitor at 5 % or better is needed for a 200 to 600 ms window), HW-021
 - **Residual risk (after mitigation):** Not assessed. Part not chosen (owner decision). Dip restart is not guaranteed by the datasheets and needs a bench or simulation check; a stuck-high output is a single fault that removes the hold-off, not covered by the gate itself; with the CC IC output pulled up to VBUS_IC, a supervisor stuck high is the only barrier left when VBUS is gone and 3V3 is still up (goldfish v3a H1); a dip to 4.1 to 4.4 V (between the supervisor threshold and the 4.5 V of the CC IC) gives no restart; faults of C1, R6 and the inverter are silent; the firmware cannot see the gate state (SW-009, Draft). Update 2026-11-22 (RV-016 row 8): after ADR-0023 the inverter and R6 are gone (R8 10 kohm to 3V3 pulls the node up); a supervisor that is missing or not soldered now leaves the gate open (RISK-047) Update 2026-11-29 (plan 08 S6a): the stored board carries the TPS3808G01DBVR (U5, ADR-0025) with R6, R26, R27, C33 and C34 inside their placement rules (22 of 22 rules measured and met, `docs/verification/reports/p1-board.md`); this is layout evidence only, the hold-off window, the dip restart and the stuck-high output are not measured (TC-210 not run).
-- **Verified by:** TC-210 (dip and repeated plug-in), TC-203
+- **Verified by:** TC-210 (dip and repeated plug-in), TC-203, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the supervisor U5 stays as the supply-valid qualifier of GATE_OK_RB (HW-021); it no longer holds off a hardware select. The hazard now is a stuck or mis-set U5 that lets the firmware count reads or raise the cap early. The firmware waits for equal counted reads (SW-005) and GATE_OK_RB must be high (SW-009). TC-219 rows cover the fault cases that stay.
 - **Status:** Open
 
 ### RISK-045 ILIM select switch signal pin above its supply rating while 3V3 is off
@@ -499,6 +507,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** the switch supply from VBUS_IC (owner decision 2026-11-07, `analysis-tmux1101-supply-from-vbus.md`, Proposed; removes the exceedance by the supply ordering, not yet shown on a bench), HW-010 (proposed amendment items (a) and (e)), DEV-001 (Proposed), the lowest step at power-up (switch off by the 100 kohm pull-down, SW-005), fallback part TS5A3166, ADR-0010, ADR-0016
 - **Residual risk (after mitigation):** Not assessed. ILIM pin voltage, the 3V3 ramp (regulator not chosen) and the TMUX1101 behaviour are unknown; no bench record exists. The scores are the author's judgement
 - **Verified by:** TC-210
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the TMUX1101 select switches U14 and U15 go with plan 13, so the hazard object goes. The risk stays Open until S4 stores the schematic without them; the owner or the author then closes it by removal.
 - **Status:** Open
 
 ### RISK-046 Hot-plug surge above the absolute maximum of parts on VBUS_IC and +5V on the prototype
@@ -510,6 +519,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** TVS1 PESD5V0S1BA, series resistor and 5.1 V zener at the TUSB321 and TMUX1101 supply pins (HW-010 amendment), the damping footprint HW-017, lab supply and short cable for the first plug-ins, measurement in TC-217
 - **Residual risk (after mitigation):** Not assessed. TPS2553, regulator and LEDs have no local protection; no measurement exists. The scores are the author's judgement
 - **Verified by:** TC-217
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the surge protection of U1 and the supply pins that stay is unchanged. The series resistor and 5.1 V zener at the TMUX1101 supply pins (DZ14, DZ15) go with the parts. The TPS2553, the regulator and the LEDs still have no local protection; TC-217 stays open.
 - **Status:** Open
 
 ### RISK-047 Gate fails open when the hold-off supervisor U5 is missing or not soldered (P1)
@@ -518,9 +528,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** ADR-0023 wires the TPS3840 RESET and the TPS2553 FAULT on one node with one pull-up (R8, 10 kohm to 3V3); without U5 the pull-up holds the node "OK"
 - **Effect:** A source that advertises the default current can be loaded above its limit at plug-in (RISK-042, RISK-044)
 - **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12
-- **Mitigated by:** HW-010 (hold-off), `scripts/fab_check.py` MUST_PLACE (an order package without U5 fails unless the owner waives it, 2026-11-22), RV-016 row 1, RV-017 rows 2 and 15 (open-drain output required)
+- **Mitigated by:** HW-010 (hold-off), `scripts/fab_check.py` MUST_PLACE (an order package without U5 fails unless the owner waives it, 2026-11-22), RV-016 row 1, RV-017 rows 2 and 15 (open-drain output required), HW-021
 - **Residual risk (after mitigation):** Not assessed. A hand-fitted U5 or an open joint is not checked by any test; a firmware plausibility check (GATE_OK_RB high much earlier than the hold-off) is proposed, not written
-- **Verified by:** TC-210 (to extend), bring-up inspection O7 (to rewrite)
+- **Verified by:** TC-210 (to extend), bring-up inspection O7 (to rewrite), TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** U5 stays (HW-021). A missing or open U5 now lets the firmware see GATE_OK_RB high too early; no hardware step follows. TC-219 row 19 records it as not covered. The firmware plausibility check stays proposed, not written.
 - **Status:** Open
 
 ### RISK-048 Firmware holds the current-limit gate open through GPIO6 (P1)
@@ -532,6 +543,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** ADR-0024 (Proposed; schematic drawn, board not yet re-placed): GPIO6 behind the AND gate U10, GPIO0 behind R23 (10 kohm), both off the gate input nets (`tests/test_gate_logic_full.py`); SW-009 proposal: GPIO0 and GPIO6 inputs only, register test
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-210 rows "GPIO6 and GPIO0 driven high" (to add)
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** with no hardware select, GPIO6 as an output no longer overrides a hardware gate, but it would still hide the supply-valid state and the limiter fault. SW-009 keeps GPIO0 and GPIO6 as inputs only (register test, criterion 5).
 - **Status:** Open
 
 ### RISK-049 Gate node reads "OK" with VBUS gone and 3V3 up (P1)
@@ -540,9 +552,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** ADR-0023 moved the pull-up from VBUS_IC (150 kohm) to 3V3 (10 kohm) against the rule derived in `datasheet-evidence-supervisor.md` (at least 134 kohm to VBUS for a valid low near VPOR)
 - **Effect:** The firmware may select a higher step while the source is unknown (warm re-plug, bench feed on TP1, a slowly discharging source)
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** ADR-0024 (Proposed; schematic drawn, board not yet re-placed): R6 150 kohm pull-up on VBUS_IC again, so HOLD_OK is low with VBUS gone (`test_gate_logic_full.py`, `sim/gate_rework_levels.py`: 2.04 V high level at 4.3 V); SW-009 rule on CC_OK
+- **Mitigated by:** ADR-0024 (Proposed; schematic drawn, board not yet re-placed): R6 150 kohm pull-up on VBUS_IC again, so HOLD_OK is low with VBUS gone (`test_gate_logic_full.py`, `sim/gate_rework_levels.py`: 2.04 V high level at 4.3 V); SW-009 rule on CC_OK, HW-021, ADR-0030
 - **Residual risk (after mitigation):** Not assessed. The TPS2553 UVLO minimum is not in the evidence
 - **Verified by:** TC-210 row "+5V on TP1 only, VBUS_IC below 1 V" (to add)
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** stays: with VBUS gone and 3V3 up, GATE_OK_RB can read high through R6 and the pull-ups of U10; the rule "CC_OK valid only while GATE_OK_RB is high" stays in SW-009. An unpowered IC reads "1.5 A or more"; U5 and U10 are the only cover (ADR-0030).
 - **Status:** Open
 
 ### RISK-050 Reset loop under a persistent overload after ADR-0023
@@ -551,9 +564,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** ADR-0023 decision 2 (FAULT closes the gate) together with the SW-007 counting rule; no analysis of the trip sequence
 - **Effect:** SYS-020 (Approved) "At a constant advertised value and a constant load the device does not reset" not met; repeated thermal stress of the TPS2553
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** ADR-0024 (Proposed): a limiter fault no longer closes the gate (FAULT_N goes to U10 only), so no hardware fall to step 1 and no reset loop from it; the TPS2553 trip behaviour at a persistent overload is still not simulated (TC-107, TC-210 case)
+- **Mitigated by:** ADR-0024 (Proposed): a limiter fault no longer closes the gate (FAULT_N goes to U10 only), so no hardware fall to step 1 and no reset loop from it; the TPS2553 trip behaviour at a persistent overload is still not simulated (TC-107, TC-210 case), SW-007, SW-011, HW-020
 - **Residual risk (after mitigation):** Not assessed
-- **Verified by:** TC-107 and TC-210 case "persistent overload at step 2" (to add)
+- **Verified by:** TC-107 and TC-210 case "persistent overload at step 2" (to add), TC-107, TC-219
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the reset loop is now a firmware loop: a limiter fault no longer closes a hardware gate. The lock of SW-007 counts brown-out resets, watchdog resets and a fall of GATE_OK_RB above DEFAULT. It does not catch a power-on reset (a source that shuts off cleanly clears the store), a panic, a software reset or a retention error. HW-020 criterion 5 runs the short on the LED supply for [1] h.
 - **Status:** Open
 
 ### RISK-051 Solder defects at the 0.4 mm-pitch TUSB321 (U1) with HASL finish (P1)
@@ -562,9 +576,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Owner answer 10 (HASL lead-free); uneven HASL surface on fine pitch; one top fiducial, none near U1
 - **Effect:** A board that does not detect the source current, or a CC_OK stuck high (gate independence lost, RV-017 row 13)
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** ENIG as the order-time fallback (plan 08 R2); visual and X-ray inspection at bring-up (to add to O7, TC-208)
+- **Mitigated by:** ENIG as the order-time fallback (plan 08 R2); visual and X-ray inspection at bring-up (to add to O7, TC-208), HW-021, SW-011
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-208, bring-up O7
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC stays the only sensor. A solder defect at U1 that sticks CC_OK_1A5 high gives the HIGH_LOCKED budget on a 500 mA source with no independent bound (RISK-003). GPIO6 and U1 keep their handle.
 - **Status:** Open
 
 ### RISK-052 Damping link R22 above the HW-017 resistance or not placed (P1)
@@ -586,6 +601,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 2  **Likelihood (1-5):** 4  **Initial risk:** 8
 - **Mitigated by:** order step O2 (the owner checks every BOM line, TC-208), `scripts/fab_missing_lcsc.txt`, `fab_check.py` (HW-008). 2026-11-22 (jlcpcb.com and lcsc.com readable from the work container): the FH ILIM resistors C667109 and C667119 had 0 stock (the BOM now names the Yageo RT parts of the approved HW-010 table, C326725 and C705784, `analysis-ilim-drift.md`); R22 has a part (C316225); U5 has no listing, replacement proposed in ADR-0025
 - **Residual risk (after mitigation):** Not assessed
+- **Update 2026-11-29 (plan 10):** the risk happened: the live read found the LED C965555 stop_product with 0 stock, R21 and SW1 with 0 stock and U5 with stock 1 of 2; three were replaced on the owner's answers (sourcing only), U5 waits for the order-day check; 26 of 37 types are extended; `scripts/sourcing_check.py` is the repeatable check (`docs/verification/reports/sourcing-check-2026-11-29.md`)
 - **Verified by:** TC-208 step 6, order step O2
 - **Status:** Open
 
@@ -598,4 +614,62 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** MECH-015 and TC-317 (coupons before the lid), the white wall faces and the per-LED gain table of ADR-0027, fallbacks C and D on the same board
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-317
+- **Status:** Open
+
+### RISK-055 Single latent faults of the current-limit gate raise the step-1 limit (RV-021)
+
+- **Hazard / failure mode:** With a default-current source the input limit is higher than the advertised current: a short of C24, C25, DZ14 or DZ15 holds a TMUX1101 supply at 0 V and its ILIM leakage adds about 7 uA (step 1 about 740 to 820 mA with one fault, about 1.0 to 1.19 A with both); an open R1 leaves the CC state undefined; a CT dip that only partly discharges the hold-off capacitor; a supervisor release below the TUSB321 minimum supply
+- **Cause:** The gate has no readback of the real limit; the datasheets give no behaviour for these states; the analyses assume an ILIM voltage of 1 V
+- **Effect:** A default-current source (500 mA) or a weak charger can be loaded beyond its rating; no unit can show it in the field
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Owner decision 2026-11-29 (answer 3):** document and measure; no design-out in the revision (`docs/journal/2026-11-29-owner-decisions-order-readiness.md`)
+- **Mitigated by:** HW-010 and its fault table (to extend, RV-021 G1, G2, G8, G9), the draft bring-up steps `docs/verification/p1-bring-up-procedure.md` section 4 (fault injection, dip and supply-band measurement, per-unit current check), a redundant R1 pull-up if the owner decides the board revision
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-210
+- **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the change C1 (R28, the redundant pull-up of R1) stays: with the gate gone R1 is the single point of failure of the only level signal. The latent faults of C24, C25, DZ14, DZ15 and the TMUX1101 leakage go with the parts. The CT dip and the supervisor-release items stay with U5 (HW-021).
+- **Status:** Open
+
+### RISK-056 The 5 V rail exceeds the LED maximum rating or the LED sees the wrong reflow profile (RV-021)
+
+- **Hazard / failure mode:** The WS2812B-2020-V6 has a 5.3 V maximum supply rating, a 245 degC reflow peak and moisture level 5a; the +5V net has no clamp and a USB-C source may give 5.5 V; the Economic PCBA line uses 255 +-5 degC; the LED has no live second source (the previous part is discontinued)
+- **Cause:** Part choice by stock after the first part was discontinued (2026-11-29); ADR-0021 chose to measure the hot-plug surge before adding protection
+- **Effect:** Dead or weak LEDs on the prototype, or a lifetime loss that shows late
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Owner decisions 2026-11-29 (answers 2 and 5):** the 5.3 V rating and the 255 degC reflow risk are accepted for the prototype; no clamp, no series part
+- **Mitigated by:** the owner's acceptance of the reflow risk in writing before the order (procedure O7), the bench surge measurement (ADR-0021), HW-014 (5.5 V test), the bake rule for moisture level 5a at the assembler
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-214
+- **Status:** Open
+
+### RISK-057 The firmware image is the only current limiter (update path, compromise)
+
+- **Hazard / failure mode:** A faulty, malicious or rolled-back firmware image sets a cap above the budget or removes the limiter, so the device draws up to the fixed limit of U7 (at most [1.72] A) from a source that advertises 500 mA
+- **Cause:** ADR-0030 removes the hardware current gate; the cap is a firmware function (SW-011); the update path (SYS-029) and secure boot (SYS-043) decide who can replace the image
+- **Effect:** Overloaded source, cable or connector; hot ring; brown-out loop
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Mitigated by:** SW-011, SW-007, SW-009, HW-020, SYS-029, SYS-043, ADR-0030
+- **Residual risk (after mitigation):** Not assessed. No independent bound exists below the U7 limit. The owner accepted this on 2026-12-05 with the conditions of ADR-0030. The signing and rollback rules are those of SYS-029 and SYS-043 (not yet verified)
+- **Verified by:** TC-111, TC-219
+- **Status:** Open
+
+### RISK-058 Limiter model error with no independent bound (per-channel current, dark current, margin)
+
+- **Hazard / failure mode:** The firmware estimates the LED current of a frame from a model; the model is lower than the real current (channel maximum above the assumed 12 mA, dark current of a lit ring, supply tolerance, temperature), so a frame that "fits" draws more than the budget
+- **Cause:** The model values are unverified (S1 working values, no bench measurement); no hardware measures the current; a sixteen-bit or sum error in the limiter is caught only by the tests of SW-011
+- **Effect:** A source that advertises 500 mA is loaded above its limit; over-temperature in the closed housing
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate; the owner assesses)
+- **Mitigated by:** SW-011, SYS-020, HW-020, HW-021, ADR-0030
+- **Residual risk (after mitigation):** Not assessed. The margin of [10] % and the budget table of S1 need the bench values (TC-219) and the owner's approval of the budget file; until then the values stay in square brackets
+- **Verified by:** TC-111, TC-219, TC-213
+- **Status:** Open
+
+### RISK-059 Dim default level, and colour or level distortion at low scale
+
+- **Hazard / failure mode:** On a source that advertises the default current the budget is low, so a bright frame is scaled down; the ring is too dim to read at 2 m, or the scale changes the colour or the fill level that the user sees
+- **Cause:** One cap for all frames (SW-011); eight-bit channel values scaled by one factor; owner answer Q11 of 2026-12-04 (option B for SYS-032)
+- **Effect:** The user misreads a status colour or a fill level; a pulse peak is flat at the top
+- **Severity (1-5):** 2  **Likelihood (1-5):** 4  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Mitigated by:** SW-011, SYS-001, SYS-032, SYS-002, SYS-018
+- **Residual risk (after mitigation):** Not assessed. The luminous intensity per power level is open until S1 and the spike 7.5 measurement; the colour test at 2 m uses the status frames at each power level (TC-001, TC-002, TC-018)
+- **Verified by:** TC-001, TC-032, TC-111
 - **Status:** Open

@@ -15,6 +15,11 @@ security, manufacturability and supply chain, strawman alternatives, scope creep
 
 For domain reviews also apply the checklist in `docs/standards/` (coding-sw s.3-5, design-hw s.8, design-mech s.8).
 
+For a schematic or PCB review also run the quality gate (`python3 scripts/hwq/gate.py`, the call is in `scripts/ci_hw.sh`) and
+read the output, then render the blocks and layers and read them as pictures: the gate checks proxies, not the picture. Apply
+the review items of `docs/standards/hw-quality-rules.md` section 5. Ask for each part: why is it here? A part with no stated
+`Function` and no reason you can find is a finding. A passing gate does not replace this review.
+
 Output a findings table (severity Critical/High/Medium/Low, finding, evidence, recommendation) and an
 outcome. For formal reviews write it to `docs/reviews/` from `docs/templates/review-record.md`.
 Do not soften findings; do not approve on behalf of the user.

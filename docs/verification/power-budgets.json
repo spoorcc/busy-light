@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "Approved (owner, Ben Spoor, 2026-12-05, docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant). HIGH_LOCKED, the dark current and the channel maximum stay assumptions until TC-213 and TC-219.",
+  "traces": [
+    "SYS-020",
+    "SW-011",
+    "HW-020",
+    "plan 13 S1"
+  ],
+  "generated_by": "hw/sim/scripts/power_budget.py --write",
+  "total_limit_ma": {
+    "DEFAULT": 500.0,
+    "HIGH_LOCKED": 850.0,
+    "HIGH": 1350.0
+  },
+  "non_led_load_ua": 453600,
+  "non_led_margin_ua": 75600,
+  "budget_ua": {
+    "DEFAULT": 46400,
+    "HIGH_LOCKED": 396400,
+    "HIGH": 896400
+  },
+  "led_model": {
+    "n_led": 36,
+    "i_ch_ua": [
+      14400,
+      14400,
+      14400
+    ],
+    "i_dark_ua": 1200,
+    "spread_margin_permille": 200,
+    "scale_steps": 256,
+    "hue_limit_deg": 5.0
+  },
+  "u7": {
+    "r_ilim1_kohm": 16.2,
+    "drift_class": "AT or MCT, 0.1 %, 50 ppm/K",
+    "t_range_c": [
+      -40.0,
+      105.0
+    ],
+    "min_ma": 1478.4,
+    "max_ma": 1686.8,
+    "bracket_ma": [
+      1450.0,
+      1720.0
+    ]
+  },
+  "sources": {
+    "i_ch_ua": "DS: 12 mA typical per channel (WS2812B-2020-V6.i_channel); ASSUME: margin",
+    "i_dark_ua": "ASSUME: 1 mA per LED (ADR-0004) with margin; DS: 1 uA max, unlit only",
+    "HIGH_LOCKED": "ASSUME: 850 mA total (old step-2 lower bound) until TC-213",
+    "non_led_load_ua": "PLAN A8: (350 + 28) mA x 1.2"
+  }
+}

@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -281,7 +281,7 @@
+ 	pending = pending_shed_events(c, shed);
+ 	if (shed != c->store.shed_counted) {
+ 		c->store.shed_counted = shed;
+-		add_events(c, pending);
++		(void)pending;
+ 		save(c);
+ 	}
+ 

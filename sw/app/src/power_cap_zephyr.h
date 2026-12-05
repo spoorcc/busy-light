@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Zephyr glue of power_cap and led_out (plan 13 S2; SW-005 to SW-011): the inputs GPIO0
+ * (CC_OK_1A5) and GPIO6 (GATE_OK_RB), their edge interrupts, the retained store, the reset
+ * cause, the watchdog, the main loop and the hookup of led_out to the driver. The logic is in
+ * power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in power_cap_hw.h.
+ */
+#ifndef BUSY_LIGHT_POWER_CAP_ZEPHYR_H
+#define BUSY_LIGHT_POWER_CAP_ZEPHYR_H
+
+#include "led_out.h"
+#include "power_cap.h"
+
+#define POWER_CAP_ZEPHYR_MAX_LED 64U
+
+/*
+ * Configures GPIO0 and GPIO6 as inputs (GPIO0 without a pull), GPIO3, GPIO10, GPIO20 and GPIO21 as
+ * inputs with the pull-down, reads the reset cause and the retained store, runs power_cap_boot,
+ * installs the falling-edge interrupts, starts the watchdog, marks the inputs valid and starts
+ * led_out (its first frame is all dark; the LED driver must be ready).
+ * Returns 0 or -errno. On an error the inputs stay invalid and the level stays DEFAULT.
+ */
+int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg);
+
+/*
+ * One pass of the main loop: reads the inputs, runs led_out_poll, power_cap_service (which feeds
+ * the watchdog) and led_out_poll again. A failed read counts as low, which gives DEFAULT.
+ */
+void power_cap_zephyr_pass(void);
+
+/* The main loop: a k_msleep loop, not a timer and not an interrupt (SW-010). Does not return. */
+void power_cap_zephyr_run(void);
+
+/* The output function for the animation firmware. */
+struct led_out_ctx *power_cap_zephyr_led_out(void);
+
+/* The cap logic state, read only (log, tests). */
+const struct power_cap_ctx *power_cap_zephyr_ctx(void);
+
+#endif /* BUSY_LIGHT_POWER_CAP_ZEPHYR_H */
