@@ -70,6 +70,14 @@ class BuildR58R8(unittest.TestCase):
         self.assertIs(strip["met"], True, strip)
         self.assertGreaterEqual(strip["measured"], 3.0)
 
+    def test_test_points_tp1_to_tp12_meet_the_checks_that_do_not_need_the_finisher(self):
+        """Net, layer, pad size and exclusion from BOM and CPL of TP1 to TP12 (plan 11 C6). The label (pcb_finish) and the
+        spacing (the placer, five spacing rules) are checked on the finished board at S5 (acceptance j)."""
+        import pcb_testpoints
+        exp = pcb_testpoints.expected_nets(netlist_path("r58r8"))
+        self.assertEqual(len(exp), 12)
+        self.assertEqual(pcb_testpoints.check(self.board, exp, min_spacing=0.0, require_label=False), [])
+
     def test_r22_is_the_four_pad_kelvin_footprint_on_the_four_nets(self):
         fp = self.fps["R22"]
         self.assertEqual(fp.GetFPID().GetLibItemName(), "R_1206_Kelvin")
