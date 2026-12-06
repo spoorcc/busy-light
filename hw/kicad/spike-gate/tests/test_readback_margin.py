@@ -2,6 +2,8 @@
 """N1 regression: the readback resistors must not lift an open gate output above the 2N7002 Vgs(th) min."""
 import sys
 import unittest
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -9,6 +11,9 @@ sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE.parent / "sim"))
 import layout_full  # noqa: E402
 import readback_margin as rm  # noqa: E402
+
+
+pytestmark = pytest.mark.r58     # tests the ADR-0016 gate and its readbacks, which `r58r8` does not have (plan 13)
 
 
 def P_VAL(ref):

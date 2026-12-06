@@ -19,6 +19,7 @@ import sys
 from kiutils.items.common import Position, TitleBlock
 from kiutils.items.schitems import SchematicSymbol, SymbolProjectInstance, SymbolProjectPath
 
+import custom_fp
 import layout_sch as L
 import led_cells as LC
 import lib_tables
@@ -105,10 +106,22 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
 }
 
 
+# Plan 13 S4 / plan 11 S2: the 20 parts of the ADR-0016 gate (two AND gates, two TMUX1101 switches, their resistors, bypass
+# capacitors, supply-pin protection and the two readbacks) are not drawn under `r58r8`. The stored `r58` sheet keeps them.
+GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
+              "R18", "R19", "R14", "R15", "C24", "C25")
+# `r58r8` additions: redundant CC pull-up (R28), local bypass of the module, U2 and U10, five test points, the Kelvin shunt.
+REV8_ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
+R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_KELVIN_PINS (plan 11 C5)
+REV8_TEST_POINTS = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
+                    ("TP12", "TP_KS_VBUS_IC"))
+
+
 def build_parts(profile=None):
     """The part table of a profile: the static table, the LED cells of `led_cells.cell_refs`, then the test points and the
     0402 parts (the insertion order is the drawing order)."""
-    parts = dict(_STATIC_PARTS)
+    rev8 = (MO.P1_PROFILE if profile is None else profile) == "r58r8"
+    parts = {k: v for k, v in _STATIC_PARTS.items() if not (rev8 and k in GATE_PARTS)}
     for cell in LC.cell_refs(profile):
         parts[cell.led] = (*LED, "WS2812B")
         parts[cell.cap] = (*C, "100n")
@@ -116,8 +129,17 @@ def build_parts(profile=None):
         parts[f"TP{i}"] = (*TP, n)
     parts["R16"] = (*R0402, "10k")
     parts["R17"] = (*R0402, "10k")
-    parts["R14"] = (*R0402, "100k")
-    parts["R15"] = (*R0402, "100k")
+    if rev8:
+        parts["R_ILIM1"] = (*R, REV8_ILIM1_VALUE)
+        parts["R22"] = (None, None, R22_KELVIN_FP, "5m 1% 1W")       # same MPN and value, four-pin footprint
+        parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)
+        for ref in ("C55", "C56", "C59"):
+            parts[ref] = (*C0402, "100n")                            # as C33 (plan 11 C3)
+        for ref, name in REV8_TEST_POINTS:
+            parts[ref] = (*TP, name)
+    else:
+        parts["R14"] = (*R0402, "100k")
+        parts["R15"] = (*R0402, "100k")
     return parts
 
 
@@ -193,10 +215,26 @@ BOXES = {
 BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U14": "TMUX1101", "U15": "TMUX1101", "U7": "TPS2553_BOX", "U8": "TLV75733P_DBV",
            "U9": "ESP32_C3_MINI_1"}
 
+
+def r22_kelvin_symbol():
+    """Box symbol of the four-pin R22 (plan 11 C5), pins from `custom_fp.R22_KELVIN_PINS` (pin number, pad number, net).
+    Current pins 1 and 2 on the upper row, the sense pins 3 and 4 below them, as the pads of R_1206_Kelvin are."""
+    side = {"1": ("left", 2.54), "3": ("left", -2.54), "2": ("right", 2.54), "4": ("right", -2.54)}
+    pins = [(pad, net.lstrip("/"), *side[num], "passive") for num, pad, net in custom_fp.R22_KELVIN_PINS]
+    return L.box_symbol("R_SHUNT_KELVIN", pins, half_w=5.08, half_h=5.08, ref="R")
+
+
+if MO.P1_PROFILE == "r58r8":     # a build handles one profile per process (see the module docstring)
+    for _ref in GATE_PARTS:
+        BOXES.pop(_ref, None)
+        BOX_LIB.pop(_ref, None)
+    BOXES["R22"] = r22_kelvin_symbol()
+    BOX_LIB["R22"] = "R_SHUNT_KELVIN"
+
 LED_X0, LED_PITCH = 218.0, 22.86
 # Per profile (r58 only since S6b): paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
 _SHEET_R58 = {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}
-SHEET = {"r58": _SHEET_R58, "r58r8": dict(_SHEET_R58)}      # plan 11 S1: r58r8 is a copy until S2
+SHEET = {"r58": _SHEET_R58, "r58r8": dict(_SHEET_R58)}      # same sheet and LED block; the gate area is left empty under r58r8
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
@@ -223,6 +261,19 @@ PLACE = {
     "R_SU15": (356.0, 143.0, 90), "DZ15": (372.0, 149.0, 270),
     "R22": (385.0, 143.0, 90),   # HW-017 damping link
 }
+# plan 11 S2: placements of the new r58r8 parts (assistant's choice; free sheet area, checked by ERC and the drawn-sheet tests)
+_PLACE_REV8 = {
+    "R28": (gx(88.9), 62.23, 0),                      # beside R1, same nets
+    "C55": (100.0, 182.0, 0),                         # above U9, +3V3 pad
+    "C56": (gx(118.11), 52.07, 0),                    # beside U2 (+3V3 pin 5)
+    "C59": (170.0, 220.0, 0),                         # above U10 (+3V3 pin 5)
+    "R22": (400.0, 150.0, 0),                         # Kelvin box symbol, current pins on the upper row
+}
+if MO.P1_PROFILE == "r58r8":
+    for _ref in GATE_PARTS:
+        PLACE.pop(_ref, None)
+    PLACE.update(_PLACE_REV8)
+    PLACE["R_ILIM1"] = (BUSX_FULL, 25.4, 180)
 TEXT = {
     "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U6": (6.0, 8.0, "left"),
     "U1": (-7.62, 20.5, "left"), "U5": (-5.08, 19.5, "left"), "U7": (-7.62, 17.0, "left"),
@@ -240,7 +291,7 @@ HIDE_VALUE = {ref for c in LC.cell_refs(MO.P1_PROFILE) for ref in (c.led, c.cap)
 for _cell in LC.cell_refs(MO.P1_PROFILE):
     TEXT[_cell.led] = (2.54, -10.5, "left")
     TEXT[_cell.cap] = (-1.9, -1.27, "right")
-for i in range(1, 8):
+for i in range(1, 13):
     TEXT[f"TP{i}"] = (1.5, 1.0, "left")
 for i in (5, 6):
     TEXT[f"TP{i}"] = (-2.5, -1.0, "right")
@@ -392,6 +443,7 @@ def build():
 
 
 def _build():
+    REV8 = MO.P1_PROFILE == "r58r8"
     s = Full()
     for ref in PLACE:
         s.put(ref)
@@ -408,8 +460,12 @@ def _build():
 
     # ------------------------------------------------------------ captions
     s.caption("USB-C input (HW-003)", 18, 12)
-    s.caption("CC detection and gate (ADR-0016): OUT1_N low = 1.5 A or more advertised", gx(38.1), 27.0)
-    s.caption("Gate: step enable = select AND CC OK AND hold-off done; step 3 = both switches on (ADR-0023, ADR-0024)", gx(128.27), 20.0)
+    if REV8:
+        s.caption("CC detection: OUT1_N low = 1.5 A or more advertised; R1 and R28 in parallel pull it to VBUS_IC (plan 11 C1)", gx(38.1), 27.0)
+        s.caption("Current limit: one resistor R_ILIM1 sets step 1 only; there is no gate (plan 13)", gx(128.27), 20.0)
+    else:
+        s.caption("CC detection and gate (ADR-0016): OUT1_N low = 1.5 A or more advertised", gx(38.1), 27.0)
+        s.caption("Gate: step enable = select AND CC OK AND hold-off done; step 3 = both switches on (ADR-0023, ADR-0024)", gx(128.27), 20.0)
     s.caption("Hold-off after VBUS returns (HW-010: 200 to 600 ms)", gx(38.1), 111.76)
     s.caption("Current limit: TPS2553 (ADR-0010 option A); pins per SLVS841G", 262, 8)
     s.caption("3.3 V regulator (part not chosen)", 305, 78)
@@ -515,72 +571,83 @@ def _build():
     # OUT2 is not used: no 3 A reading (owner decision 2026-11-07, OUT2 is not a clean 3 A signal); the pin is left open
     s.nc(P("U1", "8"))
 
-    # ------------------------------------------------------------ gates and ILIM switches
-    for g, rsel, ren, sw, rpd, cap, sel, en in (("U3", "R4", "R2", "U14", "R18", "C24", "SEL_STEP2_GPIO", "ILIM_STEP2_EN"),
-                                                ("U4", "R5", "R3", "U15", "R19", "C25", "SEL_STEP3_GPIO", "ILIM_STEP3_EN")):
-        a, b, c, yo = P(g, 1), P(g, 3), P(g, 6), P(g, 4)
-        okn = "CC_OK_1A5"   # ADR-0023: step 3 = both switches on, so no exclusivity term (U13 removed)
-        s.wire(a, (a[0] - 7.62, a[1]))
-        s.bind(okn, g, 1)
-        s.label(okn, a[0] - 7.62, a[1], 180)
-        s.wire(c, (c[0] - 7.62, c[1]))
-        s.bind("HOLD_OK", g, 6)
-        s.label("HOLD_OK", c[0] - 7.62, c[1], 180)
-        bs = P(rsel, 1)
-        s.wire(b, bs)
-        s.bind(sel, g, 3)
-        s.bind(sel, rsel, 1)
-        s.label(sel, *bs, 180)
-        s.pw("GND", (rsel, "2"), True)
-        s.pw("+3V3", (g, "5"), True)
-        s.pw("GND", (g, "2"), True)
-        # owner decision 2026-11-05 (a): the gate output drives SEL of a TMUX1101 (high = on); R2/R3 (10k) and the
-        # 100 kohm pull-down R18/R19 hang on the net, so an open gate output means switch off (step 1)
-        s.bind(en, g, 4)
-        s.bind(en, sw, 4)
-        s.wire(yo, P(sw, 4))
-        for r_ in (ren, rpd):
-            s.bind(en, r_, 1)
-            s.junction(*P(r_, 1))
-            s.pw("GND", (r_, "2"), True)
-        s.label(en, yo[0] + 2.54, yo[1])
-        # switch supply with 0.1 uF; S and GND pins to ground
-        vdd = P(sw, 5)
-        ty = P(cap, 1)[1]
-        vnet = f"VDD_{sw}"   # supply through R_SU14 / R_SU15 (surge protection)
-        s.bind(vnet, sw, 5)
-        s.bind(vnet, cap, 1)
-        s.wire(vdd, (vdd[0], ty), P(cap, 1))
-        s.junction(vdd[0], ty)
-        s.label(vnet, vdd[0], ty, 90)
-        s.pw("GND", (cap, "2"), True)
-        s.bind("GND", sw, 3)
-        s.bind("GND", sw, 2)
-        s.pw("GND", (sw, "3"), True)
-        s.wire(P(sw, 2), P(sw, 3))
-    # step 2: switch - 56.2 k - ILIM; step 3: switch - 27.7 k - ILIM (plan 08 trim T1; was 301 ohm + 27.4 k)
-    for sw, chain, tag in (("U14", ("R_ILIM2",), "ILIM_D_U14"), ("U15", ("R_ILIM3",), "ILIM_D_U15")):
-        prev, prev_pin = P(sw, 1), (sw, 1)
-        for k, rl in enumerate(chain):
-            (lo_pin, lo), (hi_pin, hi) = sorted((("1", P(rl, 1)), ("2", P(rl, 2))), key=lambda e: e[1][0])
-            net = tag if k == 0 else tag + "_MID"
-            s.bind(net, *prev_pin)
-            s.bind(net, rl, lo_pin)
-            s.wire(prev, lo)
-            prev, prev_pin = hi, (rl, hi_pin)
-        s.bind("ILIM", *prev_pin)
-        s.wire(prev, (BUSX_FULL, prev[1]))
-    # ILIM bus: both switched resistor chains meet on a vertical bus that runs up to the TPS2553 ILIM pin
-    y2, y3 = P("R_ILIM2", 1)[1], P("R_ILIM3", 1)[1]
-    il = P("U7", "5")
-    s.wire((BUSX_FULL, y3), (BUSX_FULL, il[1]), il)
-    s.junction(BUSX_FULL, y2)
-    s.bind("ILIM", "U7", 5)
-    s.label("ILIM", BUSX_FULL, il[1] + 5.08 * 2, 90)
-    s.bind("ILIM", "R_ILIM1", 1)
-    s.wire(P("R_ILIM1", 1), (BUSX_FULL, il[1]))
-    s.junction(BUSX_FULL, il[1])
-    s.pw("GND", ("R_ILIM1", "2"), True, 180)
+    if not REV8:
+        # ------------------------------------------------------------ gates and ILIM switches
+        for g, rsel, ren, sw, rpd, cap, sel, en in (("U3", "R4", "R2", "U14", "R18", "C24", "SEL_STEP2_GPIO", "ILIM_STEP2_EN"),
+                                                    ("U4", "R5", "R3", "U15", "R19", "C25", "SEL_STEP3_GPIO", "ILIM_STEP3_EN")):
+            a, b, c, yo = P(g, 1), P(g, 3), P(g, 6), P(g, 4)
+            okn = "CC_OK_1A5"   # ADR-0023: step 3 = both switches on, so no exclusivity term (U13 removed)
+            s.wire(a, (a[0] - 7.62, a[1]))
+            s.bind(okn, g, 1)
+            s.label(okn, a[0] - 7.62, a[1], 180)
+            s.wire(c, (c[0] - 7.62, c[1]))
+            s.bind("HOLD_OK", g, 6)
+            s.label("HOLD_OK", c[0] - 7.62, c[1], 180)
+            bs = P(rsel, 1)
+            s.wire(b, bs)
+            s.bind(sel, g, 3)
+            s.bind(sel, rsel, 1)
+            s.label(sel, *bs, 180)
+            s.pw("GND", (rsel, "2"), True)
+            s.pw("+3V3", (g, "5"), True)
+            s.pw("GND", (g, "2"), True)
+            # owner decision 2026-11-05 (a): the gate output drives SEL of a TMUX1101 (high = on); R2/R3 (10k) and the
+            # 100 kohm pull-down R18/R19 hang on the net, so an open gate output means switch off (step 1)
+            s.bind(en, g, 4)
+            s.bind(en, sw, 4)
+            s.wire(yo, P(sw, 4))
+            for r_ in (ren, rpd):
+                s.bind(en, r_, 1)
+                s.junction(*P(r_, 1))
+                s.pw("GND", (r_, "2"), True)
+            s.label(en, yo[0] + 2.54, yo[1])
+            # switch supply with 0.1 uF; S and GND pins to ground
+            vdd = P(sw, 5)
+            ty = P(cap, 1)[1]
+            vnet = f"VDD_{sw}"   # supply through R_SU14 / R_SU15 (surge protection)
+            s.bind(vnet, sw, 5)
+            s.bind(vnet, cap, 1)
+            s.wire(vdd, (vdd[0], ty), P(cap, 1))
+            s.junction(vdd[0], ty)
+            s.label(vnet, vdd[0], ty, 90)
+            s.pw("GND", (cap, "2"), True)
+            s.bind("GND", sw, 3)
+            s.bind("GND", sw, 2)
+            s.pw("GND", (sw, "3"), True)
+            s.wire(P(sw, 2), P(sw, 3))
+        # step 2: switch - 56.2 k - ILIM; step 3: switch - 27.7 k - ILIM (plan 08 trim T1; was 301 ohm + 27.4 k)
+        for sw, chain, tag in (("U14", ("R_ILIM2",), "ILIM_D_U14"), ("U15", ("R_ILIM3",), "ILIM_D_U15")):
+            prev, prev_pin = P(sw, 1), (sw, 1)
+            for k, rl in enumerate(chain):
+                (lo_pin, lo), (hi_pin, hi) = sorted((("1", P(rl, 1)), ("2", P(rl, 2))), key=lambda e: e[1][0])
+                net = tag if k == 0 else tag + "_MID"
+                s.bind(net, *prev_pin)
+                s.bind(net, rl, lo_pin)
+                s.wire(prev, lo)
+                prev, prev_pin = hi, (rl, hi_pin)
+            s.bind("ILIM", *prev_pin)
+            s.wire(prev, (BUSX_FULL, prev[1]))
+        # ILIM bus: both switched resistor chains meet on a vertical bus that runs up to the TPS2553 ILIM pin
+        y2, y3 = P("R_ILIM2", 1)[1], P("R_ILIM3", 1)[1]
+        il = P("U7", "5")
+        s.wire((BUSX_FULL, y3), (BUSX_FULL, il[1]), il)
+        s.junction(BUSX_FULL, y2)
+        s.bind("ILIM", "U7", 5)
+        s.label("ILIM", BUSX_FULL, il[1] + 5.08 * 2, 90)
+        s.bind("ILIM", "R_ILIM1", 1)
+        s.wire(P("R_ILIM1", 1), (BUSX_FULL, il[1]))
+        s.junction(BUSX_FULL, il[1])
+        s.pw("GND", ("R_ILIM1", "2"), True, 180)
+    else:
+        # plan 13: no switches. R_ILIM1 alone sets the TPS2553 limit (step 1); its second pad goes to GND
+        il = P("U7", "5")
+        s.bind("ILIM", "U7", 5)
+        s.bind("ILIM", "R_ILIM1", 1)
+        s.wire(il, (BUSX_FULL, il[1]), P("R_ILIM1", 1))
+        s.label("ILIM", BUSX_FULL, il[1] + 5.08 * 2, 90)
+        s.wire((BUSX_FULL, il[1]), (BUSX_FULL, il[1] + 5.08 * 2))
+        s.junction(BUSX_FULL, il[1])
+        s.pw("GND", ("R_ILIM1", "2"), True, 180)
 
     # ------------------------------------------------------------ hold-off supervisor (ADR-0025 option B)
     s.stub("VDD_U1", ("U5", "6"), 0, -5.08, 90)   # VDD from the protected TUSB321 supply node (6 V pin, ADR-0021)
@@ -678,6 +745,9 @@ def _build():
     for pin, net in (("GPIO3", "SEL_STEP2_GPIO"),
                      ("GPIO10", "SEL_STEP3_GPIO"), ("GPIO5", "BUTTON"),
                      ("GPIO6", "GATE_OK_RB"), ("GPIO7", "LED_DATA")):
+        if REV8 and pin in ("GPIO3", "GPIO10"):      # the step selects are gone with the gate: the pins stay free (no-connect flags)
+            s.nc(P("U9", pin))
+            continue
         s.stub(net, ("U9", pin), 5.08, 0, 0)
     # GPIO0 reads CC_OK_1A5 through R23 (owner decision 2 of 2026-11-22, ADR-0024): a GPIO0 driven high cannot hold the gate open
     a = P("U9", "GPIO0")
@@ -706,19 +776,23 @@ def _build():
     # because GPIO21 (U0TXD) is an output while the ROM prints boot messages;
     # 100k series with 10k pull-downs R2/R3 keeps an open gate output below the TMUX1101 SEL VIL max (and the old 2N7002 Vgs(th) min) (N1,
     # analysis-n1-n2-readback-backfeed.md); firmware must switch the internal pull-ups of GPIO20/21 off
-    for pin, net, rb, ref in (("GPIO20", "ILIM_STEP2_EN", "STEP2_EN_RB", "R14"),
-                              ("GPIO21", "ILIM_STEP3_EN", "STEP3_EN_RB", "R15")):
-        a = P("U9", pin)
-        s.bind(rb, "U9", pin)
-        PLACE[ref] = (44.0, a[1], 90)
-        s.put(ref)
-        near, far = sorted(("1", "2"), key=lambda k: -P(ref, k)[0])
-        s.bind(rb, ref, near)
-        s.wire(a, P(ref, near))
-        s.bind(net, ref, far)
-        e = (P(ref, far)[0] - 5.08, a[1])
-        s.wire(P(ref, far), e)
-        s.label(net, e[0], e[1], 180)
+    if not REV8:
+        for pin, net, rb, ref in (("GPIO20", "ILIM_STEP2_EN", "STEP2_EN_RB", "R14"),
+                                  ("GPIO21", "ILIM_STEP3_EN", "STEP3_EN_RB", "R15")):
+            a = P("U9", pin)
+            s.bind(rb, "U9", pin)
+            PLACE[ref] = (44.0, a[1], 90)
+            s.put(ref)
+            near, far = sorted(("1", "2"), key=lambda k: -P(ref, k)[0])
+            s.bind(rb, ref, near)
+            s.wire(a, P(ref, near))
+            s.bind(net, ref, far)
+            e = (P(ref, far)[0] - 5.08, a[1])
+            s.wire(P(ref, far), e)
+            s.label(net, e[0], e[1], 180)
+    else:
+        for pin in ("GPIO20", "GPIO21"):     # the readbacks are gone with the gate (GPIO20, GPIO21 stay free)
+            s.nc(P("U9", pin))
     # strapping pins GPIO2 and GPIO8 float by default (module datasheet Tables 4-1, 4-3): pull both
     # up (GPIO2 against glitches, GPIO8 = 1 for download boot; GPIO8 = 1 also leaves UART0 ROM
     # printing enabled while the eFuse default is unchanged)
@@ -783,9 +857,11 @@ def _build():
     s.pw("GND", ("U10", "3"), True)
 
     # ------------------------------------------------------------ supply-pin protection (HW-010 amendment)
-    s.caption("Supply pins with 6 V maximum (TUSB321, TMUX1101): series resistor, 100 nF, 5.1 V zener", 288, 132, 1.27)
+    s.caption("Supply pins with 6 V maximum (TUSB321" + ("" if REV8 else ", TMUX1101") + "): series resistor, 100 nF, 5.1 V zener", 288, 132, 1.27)
     for rs, dz, vnet, cap in (("R_SU1", "DZ1", "VDD_U1", "C26"), ("R_SU14", "DZ14", "VDD_U14", None),
                               ("R_SU15", "DZ15", "VDD_U15", None)):
+        if rs not in PARTS:          # r58r8: the supply pins of the two TMUX1101 are gone
+            continue
         s.pw("VBUS_IC", (rs, "1"), True)
         away = _away(s, rs, "2", "1")
         s.stub(vnet, (rs, "2"), *away, 0)
@@ -798,9 +874,46 @@ def _build():
             s.pw("GND", (cap, "2"), True)
 
     # ------------------------------------------------------------ HW-017 damping link (plan 08)
-    s.caption("HW-017: 0 ohm link, VBUS (connector, TVS1, U6) to VBUS_IC", 380, 132, 1.27)
-    s.pw("VBUS", ("R22", "1"), False)
-    s.pw("VBUS_IC", ("R22", "2"), False, 180)
+    if REV8:
+        s.caption("HW-017: Kelvin shunt, VBUS (connector, TVS1, U6) to VBUS_IC; pads 3 and 4 sense, one test point each (plan 11 C5)", 380, 132, 1.27)
+        s.pw("VBUS", ("R22", "1"), False)
+        s.pw("VBUS_IC", ("R22", "2"), False, 180)
+        for pin, net, tp, dx in (("3", "VBUS_KS", "TP11", -7.62), ("4", "VBUS_IC_KS", "TP12", 7.62)):
+            x, y = P("R22", pin)
+            s.bind(net, "R22", pin)
+            PLACE[tp] = (x + dx, y, 0)
+            s.put(tp)
+            s.wire((x, y), (x + dx, y))
+            s.bind(net, tp, 1)
+            s.label(net, x + dx / 2, y, 0 if dx > 0 else 180)
+    else:
+        s.caption("HW-017: 0 ohm link, VBUS (connector, TVS1, U6) to VBUS_IC", 380, 132, 1.27)
+        s.pw("VBUS", ("R22", "1"), False)
+        s.pw("VBUS_IC", ("R22", "2"), False, 180)
+
+    # ------------------------------------------------------------ r58r8 additions (plan 11 C1, C3, C6)
+    if REV8:
+        s.caption("R28 (100 k) is the redundant CC pull-up of R1; C55, C56, C59 are 100 nF bypass capacitors", 15, 168, 1.27)
+        # R28 beside R1: pin 1 on VBUS_IC, pin 2 on the CC_OUT1_N wire
+        s.pw("VBUS_IC", ("R28", "1"))
+        s.bind("CC_OUT1_N", "R28", 2)
+        s.j(("R28", "2"))
+        for cap, supply in (("C55", "U9 pad 3"), ("C56", "U2 pin 5"), ("C59", "U10 pin 5")):
+            s.pw("+3V3", (cap, "1"), True)
+            s.pw("GND", (cap, "2"), True)
+        # test points: TP8 VBUS_IC, TP9 CC_OK_1A5 (plan 13: the ILIM point is dropped), TP10 a second GND
+        for k, (net, tp) in enumerate((("VBUS_IC", "TP8"), ("GND", "TP10"))):
+            x, y = 400.0, 112.0 + 10.0 * k
+            s.pw(net, (x, y), True)
+            s.wire((x, y), (x + 7.62, y))
+            PLACE[tp] = (x + 7.62, y, 0)
+            s.put(tp)
+            s.bind(net, tp, 1)
+        x9, y9 = P("U2", "4")
+        PLACE["TP9"] = (x9 + 5.08 + 7.62, y9, 0)
+        s.put("TP9")
+        s.wire((x9 + 5.08, y9), (x9 + 5.08 + 7.62, y9))
+        s.bind("CC_OK_1A5", "TP9", 1)
 
     # ------------------------------------------------------------ LED data buffer
     a = P("U11", 2)

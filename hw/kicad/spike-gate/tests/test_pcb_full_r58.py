@@ -354,7 +354,8 @@ class R58Board(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_all_22_placement_rules_resolve(self):
-        self.assertEqual(self.info["rules_resolved"], len(pcb_full.layout_rules()) + len(pcb_full.input_path_rules()))
+        """The board is built under r58 whatever the profile of the test process (the r58r8 count of 21 is in test_pcb_r58r8.py)."""
+        self.assertEqual(self.info["rules_resolved"], len(pcb_full.layout_rules("r58")) + len(pcb_full.input_path_rules("r58")))
         self.assertEqual(self.info["rules_resolved"], 22)
 
     def test_the_board_is_one_sided_and_the_ring_nets_match_the_netlist(self):

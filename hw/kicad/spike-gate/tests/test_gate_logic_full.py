@@ -8,6 +8,8 @@ ideal logic model of the supply states. It is not a circuit simulation (no thres
 """
 import re
 import unittest
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -15,6 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from netlist_path import netlist_path  # noqa: E402
 
 NET = netlist_path()
+
+
+pytestmark = pytest.mark.r58     # tests the ADR-0016 gate and its readbacks, which `r58r8` does not have (plan 13)
 
 
 def load(path):

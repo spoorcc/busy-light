@@ -3,9 +3,13 @@
 
 import contextlib
 import os
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
+SRC = Path(__file__).resolve().parent.parent / "src"
+if str(SRC) not in sys.path:      # a test module may import this file before it has put src on the path (single-file runs)
+    sys.path.insert(0, str(SRC))
 NETLISTS = {"r58": DATA / "full-r58.net", "r58r8": DATA / "full-r58r8.net"}
 
 

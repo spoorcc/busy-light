@@ -124,10 +124,16 @@ _DRU_RULES = (
 
 
 # Footprints whose silkscreen findings the DRC ignores (DEV-006, proposed; owner decides).
-SILK_WAIVER_REFS = ("U9", "U2", "U4", "TVS2", "J1")
+SILK_WAIVER_REFS = ("U9", "U2", "U4", "TVS2", "J1")     # r58; silk_waiver_refs(profile) drops U4 under r58r8 (plan 13 S4)
 
 
-def write_dru(path, layers=4, silk_waiver=None):
+def silk_waiver_refs(profile=None):
+    """The silk waiver parts of `profile` (None: the active P1_PROFILE): U4 goes with the gate under r58r8."""
+    refs = SILK_WAIVER_REFS
+    return tuple(r for r in refs if r != "U4") if _active(profile) == "r58r8" else refs
+
+
+def write_dru(path, layers=4, silk_waiver=None, profile=None):
     """Write the KiCad custom rules file (`(version 1)` syntax): the same minimums as the project file, as named rules,
     so a violation names the rule. Deterministic: same input, same bytes. The silk waiver (DEV-006) is written only when
     `silk_waiver` is true or the environment variable SPIKE_SILK_WAIVER is 1; the owner did not approve it (2026-11-08),
@@ -140,7 +146,7 @@ def write_dru(path, layers=4, silk_waiver=None):
     for name, constraint, const in _DRU_RULES:
         lines.append('(rule "%s"' % name)
         lines.append("\t(constraint %s (min %gmm)))" % (constraint, g[const]))
-    cond = " || ".join("A.memberOfFootprint('%s')" % ref for ref in SILK_WAIVER_REFS)
+    cond = " || ".join("A.memberOfFootprint('%s')" % ref for ref in silk_waiver_refs(profile))
     if not silk_waiver:
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -216,20 +222,51 @@ def _active(profile):
     return _check_profile(_os.environ.get("P1_PROFILE", "r58") if profile is None else profile)
 
 
+# Plan 11 S2 = plan 13 S4, profile r58r8: the two switch bypass ties go with the gate; new bypass ties at the module (C55, pad 3 of
+# U9), U2 (C56, pin 5) and U10 (C59, pin 5), weight 4.0 as the other bypass ties (plan 11 C2, C3).
+_PIN_TIES_R58R8 = {k: v for k, v in _PIN_TIES_R58.items() if k not in ("tie:C24-U14", "tie:C25-U15")}
+_PIN_TIES_R58R8.update({"tie:C55-U9": (("C55", "1"), ("U9", "3"), 4.0), "tie:C56-U2": (("C56", "1"), ("U2", "5"), 4.0),
+                        "tie:C59-U10": (("C59", "1"), ("U10", "5"), 4.0)})
+_GATE_BLOCK_ANCHORS = ("U14", "U15")
+_GATE_BLOCK_MEMBERS = ("R_ILIM2", "R_ILIM3", "R4", "R5")
+_BLOCKS_R58R8 = tuple((a, m, r) for a, m, r in _BLOCKS_R58 if a not in _GATE_BLOCK_ANCHORS and m not in _GATE_BLOCK_MEMBERS) + (
+    ("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
+
+
 def pin_ties(profile=None):
-    """Pin ties of `profile` (None: the active P1_PROFILE). Plan 11 S1: r58r8 is a copy of r58 until S2 (ADR-0028)."""
-    _active(profile)
-    return dict(_PIN_TIES_R58)
+    """Pin ties of `profile` (None: the active P1_PROFILE), a copy."""
+    return dict(_PIN_TIES_R58R8 if _active(profile) == "r58r8" else _PIN_TIES_R58)
 
 
 def blocks(profile=None):
-    """Functional blocks of `profile` (None: the active P1_PROFILE). Plan 11 S1: r58r8 is a copy of r58 until S2."""
-    _active(profile)
-    return _BLOCKS_R58
+    """Functional blocks of `profile` (None: the active P1_PROFILE)."""
+    return _BLOCKS_R58R8 if _active(profile) == "r58r8" else _BLOCKS_R58
 
 
 # Twins: the parts of the two identical switch circuits. They take the same rotation and side, so the circuits look alike.
+# There are none under r58r8 (the switches are gone).
 TWINS = (("U14", "U15"), ("C24", "C25"), ("DZ14", "DZ15"), ("R_SU14", "R_SU15"), ("R2", "R3"), ("R18", "R19"))
+
+
+def twins(profile=None):
+    """Twin pairs of `profile` (None: the active P1_PROFILE)."""
+    return () if _active(profile) == "r58r8" else TWINS
+
+
+# Gate nets (r58 only): the weights and the star net of the ADR-0016 gate. Under r58r8 only the supply, hold-off and ILIM nets stay.
+_GATE_NETS = ("/ILIM_STEP2_EN", "/ILIM_STEP3_EN")
+
+
+def net_weight(profile=None):
+    """Placement net weights of `profile` (None: the active P1_PROFILE), a copy."""
+    if _active(profile) == "r58r8":
+        return {k: v for k, v in NET_WEIGHT.items() if k not in _GATE_NETS}
+    return dict(NET_WEIGHT)
+
+
+def star(profile=None):
+    """Star nets of `profile` (None: the active P1_PROFILE): none under r58r8."""
+    return {} if _active(profile) == "r58r8" else {"/ILIM_STEP3_EN": ("U15", "4")}
 
 
 # ---- post-route clean-up helpers (pure functions; used by pcb_dsn.py import and pcb_stitch.py; tested in test_pcb_rules)

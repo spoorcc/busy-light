@@ -41,7 +41,7 @@ from pcb_rules import NET_TRACK   # noqa: E402  (signal nets at the 0.4 mm pitch
 import pcb_rules                  # noqa: E402
 # Star nets: every pad is routed straight to the named pad, so the branch point is at that pad.
 # ADR-0016 layout rule: the step 3 switch control pin (U15 SEL) is the tap point of R3, R19 and the readback R15 (U13 removed, ADR-0023).
-STAR = {"/ILIM_STEP3_EN": ("U15", "4")}
+STAR = {"/ILIM_STEP3_EN": ("U15", "4")}      # r58 only; the net does not exist under r58r8, so the entry is never used there (pcb_rules.star)
 
 # ----------------------------------------------------------------------------- provisional substitutions
 # ref -> footprint (lib:name) used instead of the schematic's footprint field
@@ -236,16 +236,24 @@ _INPUT_PATH_RULES_R58 = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 8.0), ("R22
                     ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
 
 
+# Plan 11 S2 = plan 13 S4, profile r58r8: the eight rules that name removed gate parts go (R3/U15, R2/U14, R18/U14, R19/U15, C24/U14,
+# C25/U15, R_ILIM2/U7, R_ILIM3/U7); seven are new (plan 11 C2, C3, C5). The limits in [] are judgement values (plan 11 question 8).
+_GATE_RULE_REFS = ("R3", "R2", "R18", "R19", "C24", "C25", "R_ILIM2", "R_ILIM3")
+_LAYOUT_RULES_R58R8 = tuple(r for r in _LAYOUT_RULES_R58 if r[0] not in _GATE_RULE_REFS) + (
+    ("U8", "U9:+3V3", 8.0), ("C6", "U9:+3V3", 6.0), ("C55", "U9:+3V3", 4.0),     # 3V3 at the module pad (plan 11 C2)
+    ("C56", "U2", 4.0), ("C59", "U10", 4.0),                                      # local bypass (plan 11 C3), centre to centre
+    ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
+_INPUT_PATH_RULES_R58R8 = tuple(("U6", b, 4.0) if a == "U6" else (a, b, lim) for a, b, lim in _INPUT_PATH_RULES_R58)   # plan 11 C4
+
+
 def layout_rules(profile=None):
-    """ADR-0016 proximity rules of `profile` (None: the active P1_PROFILE). Plan 11 S1: r58r8 is a copy of r58 until S2."""
-    pcb_rules._active(profile)
-    return _LAYOUT_RULES_R58
+    """ADR-0016 proximity rules of `profile` (None: the active P1_PROFILE): r58 16 rules, r58r8 15."""
+    return _LAYOUT_RULES_R58R8 if pcb_rules._active(profile) == "r58r8" else _LAYOUT_RULES_R58
 
 
 def input_path_rules(profile=None):
-    """Plan 08 section 4.2 input-path rules of `profile` (None: the active P1_PROFILE). r58r8 is a copy of r58 until S2."""
-    pcb_rules._active(profile)
-    return _INPUT_PATH_RULES_R58
+    """Plan 08 section 4.2 input-path rules of `profile` (None: the active P1_PROFILE): 6 rules, U6 at [4.0] mm under r58r8."""
+    return _INPUT_PATH_RULES_R58R8 if pcb_rules._active(profile) == "r58r8" else _INPUT_PATH_RULES_R58
 
 
 PLACE_MARGIN = 0.27           # extents already include the courtyard; this only keeps rounding off the DRC line
@@ -744,7 +752,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
         if len(lst) >= 2:
             sa_nets[n] = lst
 
-    weights = {n: w for n, w in pcb_rules.NET_WEIGHT.items() if n in sa_nets}
+    weights = {n: w for n, w in pcb_rules.net_weight().items() if n in sa_nets}
     for tie, (a, b, w) in pcb_rules.pin_ties().items():      # bypass capacitor at the supply pin (pseudo-net, not on the board)
         if a[0] in comps and b[0] in comps:
             sa_nets[tie] = [a, b]
@@ -770,7 +778,7 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
                                           families=orientation_families(comps, fixed, STRICT_ICS)[0],
                                           strict_families=orientation_families(comps, fixed, STRICT_ICS)[1],
                                           rows=test_point_row(comps, fixed),
-                                          twins=[t for t in pcb_rules.TWINS if t[0] in comps and t[1] in comps])
+                                          twins=[t for t in pcb_rules.twins() if t[0] in comps and t[1] in comps])
     for ref, (x, y, rot, side) in sorted(state.items()):
         fp = fps[ref]
         fp.SetPosition(vec(0, 0))

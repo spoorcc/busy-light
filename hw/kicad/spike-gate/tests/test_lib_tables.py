@@ -125,7 +125,9 @@ class Full(unittest.TestCase):
 
     def test_custom_symbols_are_all_in_the_custom_library(self):
         lib = (self.dir / "busylight_gate.kicad_sym").read_text(encoding="utf-8")
-        for part in ("TMUX1101", "TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX"):
+        import mech_outline
+        extra = ("R_SHUNT_KELVIN",) if mech_outline.P1_PROFILE == "r58r8" else ("TMUX1101",)     # plan 11 C5; the switches go (plan 13)
+        for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
         self.assertNotIn('"busylight_gate:', lib)
 
@@ -151,7 +153,7 @@ class Pcb(unittest.TestCase):
         # r58 is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library findings
         # do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes on 69 parts)
         with build_env():
-            cls.p1 = netlist_path() == netlist_path("r58")
+            cls.p1 = netlist_path() in (netlist_path("r58"), netlist_path("r58r8"))
             cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1 if cls.p1 else None))
 
     @classmethod

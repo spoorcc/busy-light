@@ -241,7 +241,8 @@ class Dru(unittest.TestCase):
             self.assertNotIn("severity ignore", q.read_text())          # default: no waiver (DEV-006 not approved)
         self.assertIn('(rule "spike_silk_waiver"', text)
         self.assertIn("(severity ignore)", text)
-        for ref in R.SILK_WAIVER_REFS:
+        import mech_outline
+        for ref in R.silk_waiver_refs(mech_outline.P1_PROFILE):
             self.assertIn("memberOfFootprint('%s')" % ref, text)
         self.assertEqual(text.count("(severity ignore)"), 2)      # silk clearance and the J1 silk edge rule only
         self.assertNotIn("(severity ignore)\n\t(condition \"A.Layer == 'F.Cu'", text)

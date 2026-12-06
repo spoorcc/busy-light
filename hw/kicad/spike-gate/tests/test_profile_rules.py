@@ -49,15 +49,52 @@ class PerProfileRules(unittest.TestCase):
         self.assertEqual((len(pcb_full.layout_rules("r58")), len(pcb_full.input_path_rules("r58"))), (16, 6))
         self.assertEqual(len(pcb_layout_check.all_rules("r58")), 22)
 
-    def test_r58r8_lists_are_copies_of_r58_until_s2(self):
-        self.assertEqual(pcb_full.layout_rules("r58r8"), pcb_full.layout_rules("r58"))
-        self.assertEqual(pcb_full.input_path_rules("r58r8"), pcb_full.input_path_rules("r58"))
-        self.assertEqual(pcb_rules.pin_ties("r58r8"), pcb_rules.pin_ties("r58"))
-        self.assertEqual(pcb_rules.blocks("r58r8"), pcb_rules.blocks("r58"))
+    def test_r58r8_has_15_layout_and_6_input_path_rules(self):
+        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15, plus the 6 input-path rules = 21."""
+        self.assertEqual((len(pcb_full.layout_rules("r58r8")), len(pcb_full.input_path_rules("r58r8"))), (15, 6))
+        self.assertEqual(len(pcb_layout_check.all_rules("r58r8")), 21)
 
-    def test_every_profile_has_a_schematic_sheet_and_r58r8_is_a_copy_until_s2(self):
+    def test_r58r8_rules_name_no_gate_part_and_the_new_rules_exist(self):
+        gate = set(layout_full.GATE_PARTS)
+        for a, b, _ in pcb_layout_check.all_rules("r58r8"):
+            self.assertNotIn(a, gate)
+            self.assertNotIn(b.split(":")[0], gate)
+        rules = {(a, b): lim for a, b, lim in pcb_layout_check.all_rules("r58r8")}
+        for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C56", "U2"), 4.0),
+                         (("C59", "U10"), 4.0), (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U6", "J1:VBUS"), 4.0)):
+            self.assertEqual(rules.get(key), lim, key)
+
+    def test_r58_rules_are_not_changed_by_r58r8(self):
+        self.assertIn(("U6", "J1:VBUS", 8.0), pcb_full.input_path_rules("r58"))
+        self.assertIn(("R3", "U15", 6.0), pcb_full.layout_rules("r58"))
+
+    def test_r58r8_ties_blocks_twins_and_weights(self):
+        ties, blocks = pcb_rules.pin_ties("r58r8"), pcb_rules.blocks("r58r8")
+        self.assertNotIn("tie:C24-U14", ties)
+        self.assertNotIn("tie:C25-U15", ties)
+        self.assertEqual(ties["tie:C55-U9"], (("C55", "1"), ("U9", "3"), 4.0))
+        self.assertEqual(ties["tie:C56-U2"], (("C56", "1"), ("U2", "5"), 4.0))
+        self.assertEqual(ties["tie:C59-U10"], (("C59", "1"), ("U10", "5"), 4.0))
+        self.assertIn("tie:C24-U14", pcb_rules.pin_ties("r58"))
+        gate = set(layout_full.GATE_PARTS)
+        for anchor, member, _ in blocks:
+            self.assertNotIn(anchor, gate)
+            self.assertNotIn(member, gate)
+        self.assertIn(("U1", "R28", 7.0), blocks)
+        self.assertEqual(pcb_rules.twins("r58r8"), ())
+        self.assertEqual(pcb_rules.twins("r58"), pcb_rules.TWINS)
+        self.assertNotIn("/ILIM_STEP2_EN", pcb_rules.net_weight("r58r8"))
+        self.assertIn("/ILIM_STEP2_EN", pcb_rules.net_weight("r58"))
+        self.assertEqual(pcb_rules.star("r58r8"), {})
+        self.assertIn("/ILIM_STEP3_EN", pcb_rules.star("r58"))
+
+    def test_silk_waiver_drops_u4_under_r58r8_only(self):
+        self.assertNotIn("U4", pcb_rules.silk_waiver_refs("r58r8"))
+        self.assertIn("U4", pcb_rules.silk_waiver_refs("r58"))
+
+    def test_every_profile_has_a_schematic_sheet(self):
         self.assertEqual(set(layout_full.SHEET), set(MO.PROFILES))
-        self.assertEqual(layout_full.SHEET["r58r8"], layout_full.SHEET["r58"])
+        self.assertEqual(layout_full.SHEET["r58r8"], layout_full.SHEET["r58"])      # same A2 sheet and LED block
 
     def test_pin_ties_returns_a_copy(self):
         ties = pcb_rules.pin_ties("r58")
@@ -70,7 +107,7 @@ class PerProfileRules(unittest.TestCase):
         code = "import pcb_full; print(len(pcb_full.layout_rules()))"
         res = subprocess.run([sys.executable, "-c", code], env=env, cwd=str(HERE.parent / "src"),
                              capture_output=True, text=True, check=False)
-        self.assertEqual(res.stdout.strip(), "16", res.stderr)
+        self.assertEqual(res.stdout.strip(), "15", res.stderr)
 
 
 if __name__ == "__main__":

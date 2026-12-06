@@ -119,7 +119,8 @@ class PlacementWeights(unittest.TestCase):
 
     def test_rule_tables(self):
         self.assertGreater(pcb_rules.NET_WEIGHT["/ILIM_STEP3_EN"], 1.0)
-        bypass = {"tie:C24-U14", "tie:C25-U15"}
+        rev8 = pcb_full.MO.P1_PROFILE == "r58r8"
+        bypass = {"tie:C55-U9", "tie:C56-U2", "tie:C59-U10"} if rev8 else {"tie:C24-U14", "tie:C25-U15"}   # plan 11 S2: the switches are gone
         regulator = {"tie:C5-U8", "tie:C6-U8"}              # TLV757P: input capacitor at pin 1, output capacitor at pin 5
         paths = {"tie:J1A4-U7", "tie:J1B9-U7", "tie:C2-U7", "tie:U8-U9"}      # current paths of the power check
         spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at U7 pin 6
@@ -128,7 +129,8 @@ class PlacementWeights(unittest.TestCase):
             self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", "6"))
         for name, (a, b, w) in pcb_rules.pin_ties().items():
             if name in bypass:
-                self.assertEqual(b[1], "5")          # TMUX1101 pin 5 = VDD
+                # TMUX1101 pin 5 = VDD (r58); r58r8: U9 pad 3 = 3V3, U2 and U10 pin 5 = VCC
+                self.assertEqual(b[1], "3" if name == "tie:C55-U9" else "5")
             if name in regulator:
                 self.assertEqual((a[0], b[0]), (name[4:6], "U8"))
                 self.assertIn(b[1], ("1", "5"))
@@ -143,7 +145,7 @@ class PlacementWeights(unittest.TestCase):
             self.assertGreater(rad, 0.0)
             self.assertNotEqual(a, m)
         self.assertEqual(len({(a, m) for a, m, _ in pcb_rules.blocks()}), len(pcb_rules.blocks()))     # no repeats
-        for a, b in pcb_rules.TWINS:
+        for a, b in pcb_rules.twins():
             self.assertEqual(comps[a][1], comps[b][1], (a, b))       # same footprint
 
     def test_families_group_movable_parts_by_kind(self):
@@ -163,11 +165,15 @@ class PlacementWeights(unittest.TestCase):
         ics = pcb_full.ic_families(comps, fixed)
         self.assertTrue(ics)
         self.assertTrue(all(r.startswith("U") for f in ics for r in f))
-        self.assertTrue(any({"U14", "U15"} <= set(f) for f in ics))     # same footprint family (U11 joins it in SC-70, ADR-0023)
+        if pcb_full.MO.P1_PROFILE == "r58":
+            self.assertTrue(any({"U14", "U15"} <= set(f) for f in ics))     # same footprint family (U11 joins it in SC-70, ADR-0023)
+        else:
+            self.assertFalse([r for f in ics for r in f if r in ("U14", "U15")])
         self.assertTrue(all(len({comps[r][1] for r in f}) == 1 for f in ics))
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
-        self.assertEqual(len(row[0]), 7)                      # TP1 to TP7 (TP7 = FAULT_N, ADR-0024)
+        # r58: TP1 to TP7 (TP7 = FAULT_N, ADR-0024); r58r8: TP1 to TP12 (plan 11 C6)
+        self.assertEqual(len(row[0]), 12 if pcb_full.MO.P1_PROFILE == "r58r8" else 7)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 
     def test_strict_ic_rule_is_a_switch_and_ics_stay_in_the_soft_families_without_it(self):

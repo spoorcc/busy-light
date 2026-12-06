@@ -61,9 +61,9 @@ class NetlistPath(unittest.TestCase):
         self.assertEqual(p.name, "full-r58r8.net")
         self.assertTrue(p.exists())
 
-    def test_r58r8_netlist_is_a_copy_of_r58_until_s2(self):
-        """S2 regenerates it. This test must be deleted or changed in the S2 change set."""
-        self.assertEqual(NP.netlist_path("r58r8").read_bytes(), NP.netlist_path("r58").read_bytes())
+    def test_r58r8_netlist_is_no_longer_a_copy_of_r58(self):
+        """Plan 11 S2 regenerated it (counts in test_rev8_counts.py)."""
+        self.assertNotEqual(NP.netlist_path("r58r8").read_bytes(), NP.netlist_path("r58").read_bytes())
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 """Regression for sim/ilim_steps.py: TPS2553 limit steps against the HW-010 numbers (analysis-ilim-steps.md)."""
 import sys
 import unittest
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -174,6 +176,7 @@ class BothOnStep3(unittest.TestCase):
 
 
 class Generator(unittest.TestCase):
+    @pytest.mark.r58
     def test_generator_values_are_the_checked_set(self):
         P = layout_full.PARTS
         self.assertEqual((P["R_ILIM1"][-1], P["R_ILIM2"][-1], P["R_ILIM3"][-1]),
