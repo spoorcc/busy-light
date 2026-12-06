@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/o8n/full.kicad_sch")
-		(date "2026-12-06T08:20:26")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/full8b/full.kicad_sch")
+		(date "2026-12-06T09:50:37")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -7901,8 +7901,7 @@
 				(field
 					(name "Manufacturer") "Yageo")
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C728583")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7927,7 +7926,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C728583")
 			)
 			(property
 				(name "Sheetname")

@@ -68,16 +68,17 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         used |= {e.get("LCSC") for e in sourcing.SOURCING_BY_FP.values()}
         self.assertFalse(used & self.DEAD, used & self.DEAD)
 
-    def test_rev8_ilim_resistor_has_an_mpn_and_no_invented_shop_number(self):
-        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %. No LCSC page was seen (RV-024 OB-8)."""
+    def test_rev8_ilim_resistor_has_the_lcsc_number_and_says_what_was_not_seen(self):
+        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (JLCPCB page read 2026-12-06)."""
         e = sourcing.SOURCING["16.2k 0.1%"]
         self.assertEqual(e["MPN"], "RT0603BRD0716K2L")
         self.assertEqual(e["Manufacturer"], "Yageo")
-        self.assertEqual(e["LCSC"], "")  # owner item: stock and number are not confirmed
-        self.assertIn("2026-12-05", e["Evidence"])
-        self.assertIn("no LCSC", e["Evidence"])
+        self.assertEqual(e["LCSC"], "C728583")
+        self.assertIn("2026-12-06", e["Evidence"])
+        self.assertIn("Extended", e["Evidence"])
+        self.assertIn("stock not shown", e["Evidence"])       # no stock or price on either page: an open check, not a claim
         f = sourcing.sourcing_fields("16.2k 0.1%", "Resistor_SMD:R_0603_1608Metric")
-        self.assertEqual(f["MPN"], "RT0603BRD0716K2L")
+        self.assertEqual((f["MPN"], f["LCSC"]), ("RT0603BRD0716K2L", "C728583"))
 
     def test_the_new_entries_name_their_evidence(self):
         for value in ("WS2812B", "887k", "Button"):

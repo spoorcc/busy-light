@@ -183,10 +183,11 @@ SOURCING.update(
         "16.2k 0.1%": {   # R_ILIM1 under the profile r58r8 (plan 13 S4, HW-020, ADR-0030)
             "MPN": "RT0603BRD0716K2L",
             "Manufacturer": "Yageo",
-            "LCSC": "",
-            "Evidence": "Digi-Key product page and web search 2026-12-05: 0603 thin film 0.1 %, 25 ppm/K (RT series, same family as "
-            "47.0k and 56.2k above); no LCSC or JLCPCB listing of this exact part found, stock not confirmed "
-            "(RV-024 OB-8, open owner item; fab_check keeps R_ILIM1 a must-place part, so an order needs a number or an owner waiver)",
+            "LCSC": "C728583",
+            "Evidence": "JLCPCB part page C728583 read in full 2026-12-06: Yageo RT0603BRD0716K2L, 0603 thin film, 16.2 kohm 0.1 %, 25 ppm/K, "
+            "100 mW, Extended part (not Basic); LCSC page C728583 agrees (read through a model summary of its second half). "
+            "The stock is not shown on either page (stock not shown: no figure, no price); 5,140 in stock appears only in a search-result snippet of an LCSC alternatives table "
+            "(2026-12-06), so the stock is an open check before the order (RV-024 OB-8)",
         },
         "68n C0G 5% 50V": {   # C1, ADR-0025
             "MPN": "GRM3195C1H683JA05D",
