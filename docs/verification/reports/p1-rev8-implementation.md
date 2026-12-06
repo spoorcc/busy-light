@@ -62,3 +62,21 @@ All runs on the host, `PYTHONPATH=<pylib>`, one test file per process.
 | `scripts/hwq/policy/busy-light-p1-r58r8.json` (new, provisional, owner reads it; not wired into `ci_hw.sh`) | `scripts/tests/test_hwq_policy_r58r8.py`: 6 passed (red first: 4 failed, file missing). Equal to the stored policy except that VDD_U14 and VDD_U15 are gone and `board_profile` is `r58r8`; every ref, rail, source pin, MCU pin name and diff-pair net exists in `full-r58r8.net`. All other `test_hwq_*` files pass. |
 
 Not run: library parity of the Kelvin symbol and footprint pair; DRC of the Kelvin footprint on a full board; the container test suite; CI; `gate.py` with the new policy on an `r58r8` board (no such board exists before S6); `check_docs_style.py` and `readme-refresh` (no user text and no stored board changed).
+
+## S3 (plan 11 S3: new checks, placer band, test points), 2026-12-06
+
+Host runs, `PYTHONPATH=<pylib>`, one test file per process, under both `P1_PROFILE=r58` and `r58r8` unless stated. Red runs were seen first for `copper_checks`, the picker key, `MULTI_VIA`, the placer band, `BandSetup`, `pcb_testpoints` and the `fab_p1.sh` text test; `layout_gate.py` and its tests and `ReportCases` were written in one step (red run not observed).
+
+| Item | Result |
+| --- | --- |
+| `pcb_layout_check.copper_checks` (`strip` 3.0 mm, `vias` at least 2), `build_document`, exit codes | `test_pcb_layout_check.py` 32 passed. The stored `r58` board is red on both checks by a direct call (strip gap below 1.0 mm; one connected via at U7 pad 6) and still exits 0 at the default profile. A missing copper item counts in `missing` and gives exit 2. |
+| `pcb_pick` key `(unconnected, strict, hard, copper_failed, rule misses, power, tidy)`; `main` exit 0 needs indices 0 to 3 equal 0 | `test_pcb_pick.py` 17 passed. The old `main` test now mocks the measuring callables (its boards are text files). |
+| `MULTI_VIA` (`pcb_rules.multi_via`, `Stitcher.joined_vias`, `stitch_multi`, unconditional job for listed pads) | `test_pcb_check_stitch.py` 32 passed: two distinct vias for a pad without one, exactly one more for a pad with one, none for a pad with two, failure when no room, the CLI gives U7 pad 6 two vias under `r58r8` and one under `r58` with distinct uuids after `normalise_uuids`. |
+| Placer band (`Placer.band_rects`, `pcb_full.band_rects`, `band_pads`) | `test_pcb_place.py` 28 passed (pad edge 2.90 mm illegal, 3.05 mm and exactly 3.0 mm legal, both sides, rotation, no band under r58). The one-iteration `r58r8` build keeps `strip` met; that integration test is a smoke test, because one annealing iteration may not move a part near the strip anyway. |
+| `layout_gate.py` and `fab_p1.sh` labels ("placement rules", "copper checks") | `test_layout_gate.py` 10 passed; `test_fab_p1_script.py` 9 passed. `fab_p1.sh` itself was not run (needs the KiKit container flow). |
+| `pcb_power_check.report_cases` (U8 pin 5 to U2 and U10, key `report`), `trunk_length_mm` | `test_pcb_power_check.py` 27 passed; neither `fab_p1.sh` nor the picker reads `report` (a test with a failing report case). |
+| `pcb_testpoints.check` (net, B.Cu, pad at least 1.0 mm, BOM and CPL exclusion, B.SilkS label, spacing 2.5 mm) | `test_testpoints_rev8.py` 9 passed; on the one-iteration `r58r8` build TP1 to TP12 pass all but label and spacing (not yet checkable). |
+| `pcb_fix` keeps both U7 vias | `test_pcb_fix.py` 22 passed: a finding elsewhere removes no via; a finding that names one via removes only that one. This is a unit test of `ripup_clearance`, not a run of `pcb_fix auto` on a routed board. |
+
+Not done in S3: the router lever (plan 11: three mechanisms to try with the pinned Freerouting jar on a toy board). It is only needed if `strip` fails on a routed board, so it waits for the S5 result.
+Not run: the container suite and CI for these commits (CI results are in the pull request, not here), `fab_p1.sh`, DRC.

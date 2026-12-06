@@ -359,3 +359,62 @@ class CleanupWidths(unittest.TestCase):
             self.assertEqual(pcb_fix.width_for(net, None), pcb_rules.BRANCH_WIDTH)
         self.assertEqual(pcb_fix.width_for("/CC1", None), pcb_rules.NET_TRACK["/CC1"])
         self.assertEqual(pcb_fix.width_for("/LED_DATA", None), pcb_rules.TRACK)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class KeepsBothU7Vias(unittest.TestCase):
+    """Plan 11 S3, C7: RIPUP_KINDS removes a via only when a DRC finding names it, so the two vias of U7 pad 6 stay when the
+    finding is elsewhere, and the vias that no finding names stay when another finding removes a neighbour."""
+
+    @staticmethod
+    def build(tmp):
+        b = small_board()
+        cx, cy = pcb_full.CX, pcb_full.CY
+        net = b.FindNet("A")
+        for x in (cx - 4.0, cx + 4.0):                         # the two vias at the ends of the A net (the "U7 pad 6" pair)
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(pcb_full.vec(x, cy + 2.0))
+            v.SetWidth(pcb_full.mm(0.6))
+            v.SetDrill(pcb_full.mm(0.3))
+            v.SetNet(net)
+            b.Add(v)
+        t = pcbnew.PCB_TRACK(b)                                # a track of net B that the finding names
+        t.SetStart(pcb_full.vec(cx, cy - 5.0))
+        t.SetEnd(pcb_full.vec(cx + 3.0, cy - 5.0))
+        t.SetWidth(pcb_full.mm(0.2))
+        t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(b.FindNet("B"))
+        b.Add(t)
+        src = Path(tmp) / "b.kicad_pcb"
+        pcbnew.SaveBoard(str(src), b)
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        return src
+
+    @staticmethod
+    def vias(path):
+        b = pcbnew.LoadBoard(str(path))
+        tr = b.Tracks()
+        return sorted((round(pcbnew.ToMM(tr[i].GetPosition().x), 3), round(pcbnew.ToMM(tr[i].GetPosition().y), 3))
+                      for i in range(tr.size()) if tr[i].GetClass() == "PCB_VIA")
+
+    def test_a_clearance_finding_on_another_track_keeps_both_vias(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = self.build(t)
+            cx, cy = pcb_full.CX, pcb_full.CY
+            drc = Path(t) / "drc.json"
+            drc.write_text(json.dumps({"violations": [{"type": "clearance", "items": [
+                {"description": "Track [B] on F.Cu, length 3.0 mm", "pos": {"x": cx + 1.5, "y": cy - 5.0}}]}]}))
+            before = self.vias(src)
+            self.assertEqual(len(before), 2)
+            pcb_fix.ripup_clearance(str(src), str(drc), str(Path(t) / "out.kicad_pcb"))
+            self.assertEqual(self.vias(Path(t) / "out.kicad_pcb"), before)
+
+    def test_a_finding_that_names_one_via_removes_only_that_one(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = self.build(t)
+            cx, cy = pcb_full.CX, pcb_full.CY
+            drc = Path(t) / "drc.json"
+            drc.write_text(json.dumps({"violations": [{"type": "clearance", "items": [
+                {"description": "Via [A] on F.Cu - B.Cu", "pos": {"x": cx - 4.0, "y": cy + 2.0}}]}]}))
+            pcb_fix.ripup_clearance(str(src), str(drc), str(Path(t) / "out.kicad_pcb"))
+            self.assertEqual(self.vias(Path(t) / "out.kicad_pcb"), [(round(cx + 4.0, 3), round(cy + 2.0, 3))])
