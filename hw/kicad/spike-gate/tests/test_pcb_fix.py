@@ -418,3 +418,90 @@ class KeepsBothU7Vias(unittest.TestCase):
                 {"description": "Via [A] on F.Cu - B.Cu", "pos": {"x": cx - 4.0, "y": cy + 2.0}}]}]}))
             pcb_fix.ripup_clearance(str(src), str(drc), str(Path(t) / "out.kicad_pcb"))
             self.assertEqual(self.vias(Path(t) / "out.kicad_pcb"), [(round(cx + 4.0, 3), round(cy + 2.0, 3))])
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class LastPassTail(unittest.TestCase):
+    """Plan 11 S5: a short tail beyond a bend (a signal-net track with a free end, under 0.5 mm) is removed by the last pass, but
+    only when no connection is lost: the unconnected count must not rise, even when the total of the findings stays equal."""
+
+    @staticmethod
+    def build(tmp, tail_mm):
+        b = pcbnew.BOARD()
+        net = pcbnew.NETINFO_ITEM(b, "CC2")
+        b.Add(net)
+        cx, cy = pcb_full.CX, pcb_full.CY
+        for ref, x in (("L", cx - 4.0), ("R", cx + 4.0)):
+            f = pcbnew.FOOTPRINT(b)
+            f.SetReference(ref)
+            f.SetPosition(pcb_full.vec(x, cy))
+            p = pcbnew.PAD(f)
+            p.SetNumber("1")
+            p.SetShape(pcbnew.PAD_SHAPE_RECT)
+            p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            ls = pcbnew.LSET()
+            ls.AddLayer(pcbnew.F_Cu)
+            p.SetLayerSet(ls)
+            p.SetSize(pcb_full.vec(1.0, 1.0))
+            p.SetPosition(pcb_full.vec(x, cy))
+            p.SetNet(net)
+            f.Add(p)
+            b.Add(f)
+        for x0, y0, x1, y1 in ((cx - 4.0, cy, cx, cy), (cx, cy, cx + 4.0, cy), (cx, cy, cx, cy + tail_mm)):
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(pcb_full.vec(x0, y0))
+            t.SetEnd(pcb_full.vec(x1, y1))
+            t.SetWidth(pcb_full.mm(0.15))
+            t.SetLayer(pcbnew.F_Cu)
+            t.SetNet(net)
+            b.Add(t)
+        gnd = pcbnew.NETINFO_ITEM(b, "GND")
+        b.Add(gnd)
+        v = pcbnew.PCB_VIA(b)                    # a via of another net 0.25 mm beyond the free end: prune_stubs treats any via within
+        v.SetPosition(pcb_full.vec(cx + 0.2, cy + tail_mm + 0.15))     # 0.3 mm of an end as holding it, so the tail survives it
+        v.SetWidth(pcb_full.mm(0.6))
+        v.SetDrill(pcb_full.mm(0.3))
+        v.SetNet(gnd)
+        b.Add(v)
+        pcbnew.SaveBoard(str(Path(tmp) / "stitched.kicad_pcb"), b)
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        dang = {"violations": [{"type": "track_dangling", "severity": "warning", "items": [
+            {"description": "Track [CC2] on F.Cu, length %.4f mm" % tail_mm, "pos": {"x": cx, "y": cy + tail_mm}}]}],
+            "unconnected_items": []}
+        (Path(tmp) / "drc_stitched.json").write_text(json.dumps(dang))
+
+    @staticmethod
+    def hooks(tmp, after):
+        def aux(name):
+            for ext in ("kicad_pro", "kicad_dru", "kicad_sch", "placement.json"):
+                (Path(tmp) / ("%s.%s" % (name, ext))).write_text("x")
+
+        def drc(board, out):
+            Path(out).write_text(json.dumps(after))
+        return aux, drc
+
+    @staticmethod
+    def tracks(path):
+        b = pcbnew.LoadBoard(str(path))
+        tr = b.Tracks()
+        return len([tr[i] for i in range(tr.size()) if tr[i].GetClass() != "PCB_VIA"])
+
+    def test_a_tail_under_0_5_mm_is_removed_when_nothing_gets_lost(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.build(t, 0.295)
+            aux, drc = self.hooks(t, {"violations": [], "unconnected_items": []})
+            self.assertEqual(pcb_fix.last_pass(t, "stitched", aux, drc), "fixp")
+            self.assertEqual(self.tracks(Path(t) / "fixp.kicad_pcb"), 2)
+
+    def test_a_removal_that_costs_a_connection_is_refused_even_when_the_total_stays_equal(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.build(t, 0.295)
+            after = {"violations": [], "unconnected_items": [{"description": "Missing connection", "items": []}]}
+            aux, drc = self.hooks(t, after)
+            self.assertEqual(pcb_fix.last_pass(t, "stitched", aux, drc), "stitched")      # one dangling for one unconnected
+
+    def test_a_long_dangling_track_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.build(t, 0.6)
+            aux, drc = self.hooks(t, {"violations": [], "unconnected_items": []})
+            self.assertEqual(pcb_fix.last_pass(t, "stitched", aux, drc), "stitched")

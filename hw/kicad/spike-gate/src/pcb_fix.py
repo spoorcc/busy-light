@@ -604,9 +604,12 @@ def snap_to_vias(board, tol=0.06, near=None):
     return moved
 
 
+TAIL_MM = 0.5     # a track with a free end shorter than this (a tail beyond a bend) is removed by the last pass (plan 11 S5)
+
+
 def last_pass(folder, cur, aux, drc):
     """One more pass on the last board: remove stubs, dangling
-    vias, and tracks with a free end that are short (under 0.2 mm) or on a plane net (the plane carries the net). Kept only
+    vias, and tracks with a free end that are short (under TAIL_MM) or on a plane net (the plane carries the net). Kept only
     when the DRC findings of the kinds below did not rise. Returns the stem of the board to use."""
     kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
     js = "%s/drc_%s.json" % (folder, cur)
@@ -633,7 +636,7 @@ def last_pass(folder, cur, aux, drc):
                     continue
                 ends = [(mmf(t.GetStart().x), mmf(t.GetStart().y)), (mmf(t.GetEnd().x), mmf(t.GetEnd().y))]
                 if any(math.hypot(e[0] - it["pos"]["x"], e[1] - it["pos"]["y"]) < 0.05 for e in ends) and (
-                        k[1] in R.PLANE_NETS or mmf(t.GetLength()) < 0.2):
+                        k[1] in R.PLANE_NETS or mmf(t.GetLength()) < TAIL_MM):
                     _KEEP.append(t)
                     board.Remove(t)
                     n += 1
@@ -645,7 +648,11 @@ def last_pass(folder, cur, aux, drc):
     P.normalise_uuids("%s/fixp.kicad_pcb" % folder)
     aux("fixp")
     drc("%s/fixp.kicad_pcb" % folder, "%s/drc_fixp.json" % folder)
-    return "fixp" if count("%s/drc_fixp.json" % folder, kinds) <= count(js, kinds) else cur
+    # kept only when the findings did not rise AND no connection was lost: a dangling finding traded for an unconnected item
+    # leaves the total equal, and the track would have been a link (plan 11 S5)
+    ok = (count("%s/drc_fixp.json" % folder, kinds) <= count(js, kinds)
+          and count("%s/drc_fixp.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+    return "fixp" if ok else cur
 
 
 def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
