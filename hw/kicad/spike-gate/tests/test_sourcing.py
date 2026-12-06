@@ -5,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +68,17 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         used |= {e.get("LCSC") for e in sourcing.SOURCING_BY_FP.values()}
         self.assertFalse(used & self.DEAD, used & self.DEAD)
 
+    def test_rev8_ilim_resistor_has_an_mpn_and_no_invented_shop_number(self):
+        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %. No LCSC page was seen (RV-024 OB-8)."""
+        e = sourcing.SOURCING["16.2k 0.1%"]
+        self.assertEqual(e["MPN"], "RT0603BRD0716K2L")
+        self.assertEqual(e["Manufacturer"], "Yageo")
+        self.assertEqual(e["LCSC"], "")  # owner item: stock and number are not confirmed
+        self.assertIn("2026-12-05", e["Evidence"])
+        self.assertIn("no LCSC", e["Evidence"])
+        f = sourcing.sourcing_fields("16.2k 0.1%", "Resistor_SMD:R_0603_1608Metric")
+        self.assertEqual(f["MPN"], "RT0603BRD0716K2L")
+
     def test_the_new_entries_name_their_evidence(self):
         for value in ("WS2812B", "887k", "Button"):
             ev = sourcing.SOURCING[value]["Evidence"]
@@ -89,6 +102,7 @@ class SchematicFieldsTest(unittest.TestCase):
                 return {p.key: p for p in s.properties}
         self.fail("no symbol " + ref)
 
+    @pytest.mark.r58
     def test_listed_part_carries_fields(self):
         f = self.fields("U14")
         self.assertEqual(f["MPN"].value, "TMUX1101DCKR")
@@ -113,6 +127,7 @@ class SchematicFieldsTest(unittest.TestCase):
                          ("C5", "CL10A225KO8NNNC"), ("C6", "CL10A106KP8NNNC")):
             self.assertEqual(self.fields(ref)["MPN"].value, mpn, ref)
 
+    @pytest.mark.r58
     def test_passive_carries_fields(self):
         self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
         self.assertEqual(self.fields("R2")["MPN"].value, "0402WGF1002TCE")      # 10k in 0402

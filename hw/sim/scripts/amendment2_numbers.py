@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Reproduce the numbers of ADR-0016 Amendment 2 (HW-010) with the spike's own models.
+"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
+
+Reproduce the numbers of ADR-0016 Amendment 2 (HW-010) with the spike's own models.
 
 Why this script exists: the spike scripts `holdoff_cap.py` and `ilim_steps.py` hold the old E192
 resistor set and the old 220+220+100+68 nF capacitor set (hw/ content, locked by rule 1 until

@@ -180,6 +180,14 @@ SOURCING.update(
             "LCSC": "C855900",
             "Evidence": "LCSC page 2026-11-24: 430 in stock; JLCPCB page 768 (extended); thin film 0603 0.1 % 25 ppm (AT class, analysis-ilim-drift.md)",
         },
+        "16.2k 0.1%": {   # R_ILIM1 under the profile r58r8 (plan 13 S4, HW-020, ADR-0030)
+            "MPN": "RT0603BRD0716K2L",
+            "Manufacturer": "Yageo",
+            "LCSC": "",
+            "Evidence": "Digi-Key product page and web search 2026-12-05: 0603 thin film 0.1 %, 25 ppm/K (RT series, same family as "
+            "47.0k and 56.2k above); no LCSC or JLCPCB listing of this exact part found, stock not confirmed "
+            "(RV-024 OB-8, open owner item; fab_check keeps R_ILIM1 a must-place part, so an order needs a number or an owner waiver)",
+        },
         "68n C0G 5% 50V": {   # C1, ADR-0025
             "MPN": "GRM3195C1H683JA05D",
             "Manufacturer": "Murata Electronics",

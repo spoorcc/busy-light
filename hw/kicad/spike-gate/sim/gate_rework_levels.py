@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-"""ADR-0024 (owner decisions 1, 2, 4 of 2026-11-22): logic levels of the restored HOLD_OK pull-up, the GPIO0 series resistor
+"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
+
+ADR-0024 (owner decisions 1, 2, 4 of 2026-11-22): logic levels of the restored HOLD_OK pull-up, the GPIO0 series resistor
 and the CC series resistors. Analysis, not a measurement. Run: python3 -I gate_rework_levels.py
 
 Sources: SN74LVC1G08 SCES217AA (VIH 2 V and VIL 0.8 V at VCC 3 to 3.6 V, II +-5 uA, Ioff +-10 uA; the LVC1G11 is taken

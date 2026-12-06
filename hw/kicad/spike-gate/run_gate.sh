@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
+# HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
 # Generate the gate fragment and check it. Usage: run_gate.sh <python> <out dir>
 # The SKiDL schematic writer is not deterministic and sometimes drops a pin: regenerate until
 # the ERC and parity checks pass (at most 10 tries) and report how many tries it needed.

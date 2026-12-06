@@ -3,7 +3,7 @@
 
 Usage:
   fab_check.py <out dir> <board.kicad_pcb> [--allow-missing-lcsc REF,...]
-               [--missing-lcsc-file FILE] [--owner-waiver-file FILE]
+               [--missing-lcsc-file FILE] [--owner-waiver-file FILE] [--profile r58|r58r8]
   fab_check.py --compare <dir1> <dir2>
 
 Package files read from <out dir>: jlcpcb_bom.csv and jlcpcb_cpl.csv (`kikit fab jlcpcb
@@ -18,7 +18,7 @@ Checks (each failure is listed):
   4. Every CPL point is inside the panel outline (Edge.Cuts Gerber; same origin and y direction as
      the CPL).
   5. No excluded ref (see `exclusion_reason`) is in the BOM or the CPL.
-  6. R_ILIM1, R_ILIM2 and R_ILIM3 are in the BOM with exactly the values of `ILIM_VALUES`
+  6. The ILIM resistors of the profile are in the BOM with exactly the values of `ilim_values`
      (HW-010, ADR-0023; RV-016 row 28: a "0.1%" substring test let a wrong value pass).
   7. Every BOM line with an empty LCSC number is listed. It fails unless each of its refs is named
      by --allow-missing-lcsc or by the list file (one ref per line, then the reason; `#` starts a
@@ -69,6 +69,32 @@ MUST_PLACE = frozenset(
     {"U1", "U2", "R1", "U3", "U4", "U5", "C1", "R26", "R27", "R8", "U7"}
     | {"U14", "U15", "R_ILIM1", "R_ILIM2", "R_ILIM3", "R22"}
 )
+# Plan 13 S4 (ADR-0030): the profile r58r8 has no gate. U3, U4, U14, U15, R_ILIM2 and R_ILIM3 are
+# gone; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value equal to
+# layout_full.REV8_ILIM1_VALUE, a test keeps both equal). U5 stays (supply-valid chain). R28 is not
+# a must-place part. The r58 tables above stay until the stored board changes (S6).
+PROFILES = ("r58", "r58r8")
+ILIM_VALUES_R58R8 = {"R_ILIM1": "16.2k 0.1%"}
+MUST_PLACE_R58R8 = MUST_PLACE - {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
+
+
+def _check_profile(profile: str) -> None:
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}; expected one of {PROFILES}")
+
+
+def ilim_values(profile: str = "r58") -> dict[str, str]:
+    """Exact BOM value of every ILIM resistor of the profile."""
+    _check_profile(profile)
+    return ILIM_VALUES if profile == "r58" else ILIM_VALUES_R58R8
+
+
+def must_place(profile: str = "r58") -> frozenset[str]:
+    """Refs that fail the LCSC check even when listed, for the profile."""
+    _check_profile(profile)
+    return MUST_PLACE if profile == "r58" else MUST_PLACE_R58R8
+
+
 BOTTOM_PASTE = re.compile(r"(B_Paste|BPaste|\.gbp$)", re.IGNORECASE)
 TOP_LAYERS = ("T", "TOP")
 
@@ -391,6 +417,7 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
     allowed_missing: dict[str, str],
     owner_waivers: dict[str, str] | None = None,
     bottom_paste: str | None = None,
+    profile: str = "r58",
 ) -> tuple[list[Result], list[str]]:
     """All checks of the module docstring. Returns the results and the missing-LCSC report lines."""
     res: list[Result] = []
@@ -438,15 +465,17 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
         )
     )
 
+    ilim = ilim_values(profile)
+    must = must_place(profile)
     values = {r: line.value for line in bom for r in line.refs}
-    bad_ilim = [r for r in ILIM_REFS if values.get(r) != ILIM_VALUES[r]]
+    bad_ilim = [r for r, want in ilim.items() if values.get(r) != want]
     res.append(
         Result(
             "ilim_values",
             not bad_ilim,
             "; ".join(
-                f"{r}={values.get(r, 'not in the BOM')!r} (expected {ILIM_VALUES[r]!r})"
-                for r in ILIM_REFS
+                f"{r}={values.get(r, 'not in the BOM')!r} (expected {want!r})"
+                for r, want in ilim.items()
             ),
         )
     )
@@ -456,9 +485,9 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
     lines: list[str] = []
     not_allowed = []
     for r in missing:
-        if r in MUST_PLACE and r in waivers:
+        if r in must and r in waivers:
             lines.append(f"  {r}: must-place part, OWNER WAIVER ({waivers[r]})")
-        elif r in MUST_PLACE:
+        elif r in must:
             why = f"listed ({allowed_missing[r]}), but " if r in allowed_missing else ""
             lines.append(f"  {r}: {why}a must-place part (HW-010 gate or HW-017 path): NOT ALLOWED")
             not_allowed.append(r)
@@ -578,6 +607,7 @@ def _check_main(args: argparse.Namespace) -> int:
         allowed,
         waivers,
         bottom_paste_from_zip(out_dir / GERBER_ZIP),
+        args.profile,
     )
     print(
         f"fab_check: board {board}"
@@ -598,6 +628,7 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("--allow-missing-lcsc", default="", metavar="REF,...")
     p.add_argument("--missing-lcsc-file", default=None, metavar="FILE")
     p.add_argument("--owner-waiver-file", default=None, metavar="FILE")
+    p.add_argument("--profile", default="r58", choices=PROFILES)
     p.add_argument("--compare", nargs=2, metavar=("DIR1", "DIR2"))
     args = p.parse_args(argv)
     try:

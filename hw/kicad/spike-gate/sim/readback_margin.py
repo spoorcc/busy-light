@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-"""N1: worst-case voltage on ILIM_STEPn_EN when the gate output is open and the MCU readback pin
+"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
+
+N1: worst-case voltage on ILIM_STEPn_EN when the gate output is open and the MCU readback pin
 drives or pulls up the net, versus the 2N7002 Vgs(th). Analysis, not a measurement.
 Sources: ESP32-C3 datasheet Table 5-4 (VIH 0.75 VDD, VIL 0.25 VDD, VOH 0.8 VDD, RPU 45 kohm typ),
 TRM Table 5.12-1 (GPIO20 reset 3 = IE+WPU, GPIO21 reset 4 = OE+WPU); 2N7002 Vgs(th) from a
