@@ -13,9 +13,7 @@ part:
     code: DCK
     name: SC70-5
     pin_count: 5
-  used_in:
-  - U14
-  - U15
+  used_in: []
 documents:
 - id: tmux1101-ds
   title: TMUX1101, TMUX1102 Low-Leakage-Current, 1:1 SPST Switch

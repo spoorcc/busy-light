@@ -61,3 +61,18 @@ is `P1 0f999ea`, not "busy-light P1 ..." (the test accepts both forms with a com
 - No bench test (TC-208, TC-210, TC-216, TC-217), no housing fit, no antenna range test, no ESD or EMC test, no JLCPCB DFM upload, no price or live stock check, no thermal run.
 - Open owner items: HW-001 and HW-005 amendment texts (the stored board contradicts their old wording), SYS-001/028/032 texts, HW-010 amendment items (R26 and R27 fault rows are in the ADR-0025 amendment text and in the Draft TC-210 addition), LED current basis, hook and post azimuths (plan 05), antenna range test, ADR-0026, plan 09 gates O0 to O8. DEV-008 stays open. **Update, same day after this report:** the owner approved HW-001, HW-005, SYS-001, SYS-028 and SYS-032 and confirmed the HW-010 amendments (`docs/journal/2026-11-29-owner-decisions-requirement-texts.md`); open before an order: a goldfish review of the final gate text, TC-210 on a bench, the Yageo RT drift deviation record, the antenna range test, the LED current basis, hook and post azimuths, ADR-0026, plan 09 gates O0 to O8.
 - The README images were re-rendered from the stored board in S6c (package manifest hash equal to the stored board, `786e726e...7231`); the r46 code and tests were deleted in S6b (`p1-r46-removal.md`).
+
+## Revision 8 (plan 11 S6, 2026-12-06)
+
+The stored board is replaced by revision 8: 133 parts (the 20 gate parts removed, R28, C55, C56, C59 and TP8 to TP12 added, four-pad Kelvin R22,
+R_ILIM1 16.2 kohm, SW1 the Omron B3U-1000P at the centre, ADR-0028/ADR-0030). Placement seed 86, routing run 2 of batch e1; details, tool
+versions and the deviation (OpenJDK 27 instead of 25) are in `hw/kicad/spike-gate/board-p1/README.md`. Batches c1 to c3 (old button SW1) and
+d1 (B3U, no usable board) are not the stored board.
+
+Observed on the stored files (host KiCad 10.0.8): strict ERC 0 findings; strict DRC 5 tolerated findings (4 `courtyards_overlap`,
+1 `items_not_allowed`, DEV-004), 0 unconnected items; `pcb_fabcheck --no-via-in-pad` PASS (202 vias, 1528 tracks, 0 via in pad);
+`pcb_layout_check` 21 of 21 rules and 2 of 2 copper checks; `pcb_power_check` passes its gates (+3V3 5.7 mV, +5V 7.9 mV, VBUS 6.1 mV,
+VBUS_IC 6.6 mV; report only: +3V3:U2 53.3 mV over a 62 mm trunk, above the 50 mV target); `pcb_testpoints` PASS.
+Tests: `test_board_p1.py` 8 passed, 1 failed on this host (`test_panel_tabs_keep_3_mm_from_every_capacitor` needs KiKit, not installed here,
+and failed the same way before this change); `test_pcb_rules`, `test_pcb_layout_check`, `test_pcb_fabcheck`, `scripts/tests/test_hwq_pcb.py` pass.
+Not run: the order package (CI container job), KiKit panel, JLCPCB DFM check, bench tests, a stock and price check of R_ILIM1 and SW1.

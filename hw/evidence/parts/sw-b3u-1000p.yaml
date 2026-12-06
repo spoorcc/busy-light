@@ -13,7 +13,8 @@ part:
     code: B3U-1000P
     name: SW_SPST_B3U
     pin_count: 2
-  used_in: []
+  used_in:
+  - SW1
 documents:
 - id: b3u-ds
   title: B3U ultra-small tactile switch (Omron China catalogue, Chinese text, copy hosted by LCSC)

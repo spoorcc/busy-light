@@ -16,8 +16,6 @@ part:
     pin_count: 2
   used_in:
   - R_ILIM1
-  - R_ILIM2
-  - R_ILIM3
   schematic_symbol: Device:R
 documents:
 - id: yageo-rt-ds

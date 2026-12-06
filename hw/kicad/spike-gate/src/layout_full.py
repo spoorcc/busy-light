@@ -112,6 +112,7 @@ GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_I
               "R18", "R19", "R14", "R15", "C24", "C25")
 # `r58r8` additions: redundant CC pull-up (R28), local bypass of the module, U2 and U10, five test points, the Kelvin shunt.
 REV8_ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
+REV8_SW1 = ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P")      # plan 11 C8, ADR-0026; LCSC C231329
 R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_KELVIN_PINS (plan 11 C5)
 REV8_TEST_POINTS = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
                     ("TP12", "TP_KS_VBUS_IC"))
@@ -130,6 +131,7 @@ def build_parts(profile=None):
     parts["R16"] = (*R0402, "10k")
     parts["R17"] = (*R0402, "10k")
     if rev8:
+        parts["SW1"] = REV8_SW1                                      # the Omron B3U-1000P replaces the TL3342 placeholder
         parts["R_ILIM1"] = (*R, REV8_ILIM1_VALUE)
         parts["R22"] = (None, None, R22_KELVIN_FP, "5m 1% 1W")       # same MPN and value, four-pin footprint
         parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)

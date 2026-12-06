@@ -477,7 +477,9 @@ def test_parse_footprints_reads_the_footprint_of_each_component(tmp_path: Path) 
 
 
 STALE_USED_IN = ("Q2", "Q3", "U13", "D_Z1", "D_Z2", "D_Z3", "C27", "R7", "R13", "U12")
-R58_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58.net"
+STORED_NETLIST = (
+    Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58r8.net"
+)  # since plan 11 S6
 
 
 def committed_used_in() -> set[str]:
@@ -497,19 +499,19 @@ def test_committed_evidence_lists_the_r58_leds_and_capacitors() -> None:
     assert {f"C{i}" for i in (*range(8, 24), *range(35, 55))} <= refs
 
 
-def test_committed_evidence_checks_against_the_r58_netlist(
+def test_committed_evidence_checks_against_the_stored_netlist(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST))
     assert code == 0, out
 
 
-def test_the_r58_netlist_outside_the_footprint_rule_is_a_note(
+def test_the_stored_netlist_outside_the_footprint_rule_is_a_note(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST))
     assert code == 0
-    for ref in ("C24", "C25", "C26", "C32", "C33", "C34", "DZ1", "DZ14", "DZ15"):
+    for ref in ("C26", "C32", "C33", "C34", "DZ1", "R23", "TP7"):
         assert ref in out, ref
 
 
@@ -523,53 +525,15 @@ def test_committed_evidence_files_pass_the_schema_checks(
     assert code == 0, out
 
 
-# ------------------------------------------------------------------ profile r58r8 (plan 13 S4)
+# --------------------------------------------------------- profile r58r8 (plan 13 S4, plan 11 S6)
 REPO = Path(__file__).resolve().parents[1]
 REV8_NETLIST = REPO / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
-# The 20 gate parts that the profile r58r8 removes (layout_full.GATE_PARTS) and R_ILIM2/R_ILIM3 sit
-# in `used_in` lines that stay on r58 until plan 11 S6.
+# The 20 gate parts that the profile r58r8 removed (layout_full.GATE_PARTS).
+# Since plan 11 S6 no `used_in` names them.
 REV8_REMOVED = [
-    "U3",
-    "U4",
-    "U14",
-    "U15",
-    "DZ14",
-    "DZ15",
-    "R_SU14",
-    "R_SU15",
-    "R_ILIM2",
-    "R_ILIM3",
-    "R2",
-    "R3",
-    "R4",
-    "R5",
-    "R18",
-    "R19",
-    "R14",
-    "R15",
-    "C24",
-    "C25",
-]
-
-
-def copy_evidence_without(tmp_path: Path, refs: set[str]) -> Path:
-    """Copy hw/evidence/parts to a temp folder; drop `- REF` items from every `used_in` list."""
-    folder = tmp_path / "parts-copy"
-    folder.mkdir()
-    for src in sorted((REPO / "hw" / "evidence" / "parts").glob("*.yaml")):
-        out: list[str] = []
-        in_list = False
-        for line in src.read_text(encoding="utf-8").splitlines(keepends=True):
-            if line.strip() == "used_in:":
-                in_list = True
-            elif in_list and line.lstrip().startswith("- "):
-                if line.strip()[2:].strip() in refs:
-                    continue
-            else:
-                in_list = False
-            out.append(line)
-        (folder / src.name).write_text("".join(out), encoding="utf-8")
-    return folder
+    "U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3",
+    "R2", "R3", "R4", "R5", "R18", "R19", "R14", "R15", "C24", "C25",
+]  # fmt: skip
 
 
 def used_in_errors(out: str) -> set[str]:
@@ -580,25 +544,47 @@ def used_in_errors(out: str) -> set[str]:
     }
 
 
-def test_r58r8_netlist_names_only_the_removed_refs_as_stale_used_in(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """Stored evidence files keep the gate refs until S6: the r58r8 netlist rejects only those."""
-    folder = copy_evidence_without(tmp_path, set())
-    _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(REV8_NETLIST))
-    stale = used_in_errors(out)
-    assert stale
-    assert stale <= set(REV8_REMOVED), sorted(stale - set(REV8_REMOVED))
+def test_the_stored_evidence_names_no_gate_part() -> None:
+    assert not set(REV8_REMOVED) & committed_used_in()
 
 
-def test_r58r8_netlist_passes_the_used_in_check_once_the_removed_refs_are_dropped(
+def test_the_stored_evidence_names_the_new_parts_and_the_b3u() -> None:
+    refs = committed_used_in()
+    assert {
+        "R28",
+        "C55",
+        "C56",
+        "C59",
+        "TP8",
+        "TP9",
+        "TP10",
+        "TP11",
+        "TP12",
+        "SW1",
+        "R_ILIM1",
+    } <= refs
+    tl = yaml.safe_load((pe.PARTS_DIR / "sw-tl3342.yaml").read_text(encoding="utf-8"))
+    b3u = yaml.safe_load((pe.PARTS_DIR / "sw-b3u-1000p.yaml").read_text(encoding="utf-8"))
+    assert (tl["part"]["used_in"], b3u["part"]["used_in"]) == ([], ["SW1"])
+
+
+def test_the_stored_netlist_finds_no_stale_used_in(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    folder = copy_evidence_without(tmp_path, set(REV8_REMOVED))
-    _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(REV8_NETLIST))
+    _code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(REV8_NETLIST))
     assert used_in_errors(out) == set()
     assert "netlist full-r58r8.net: used_in checked" in out
-    # the stored evidence files themselves are not touched by this test
-    stored_file = REPO / "hw" / "evidence" / "parts" / "ilim-resistors.yaml"
-    stored = stored_file.read_text(encoding="utf-8")
-    assert "- R_ILIM2" in stored
+
+
+def test_a_gate_ref_put_back_into_a_copy_is_named_as_stale(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    folder = tmp_path / "parts-copy"
+    folder.mkdir()
+    for src in sorted(pe.PARTS_DIR.glob("*.yaml")):
+        text = src.read_text(encoding="utf-8")
+        if src.name == "tmux1101.yaml":
+            text = text.replace("  used_in: []\n", "  used_in:\n  - U14\n  - U15\n", 1)
+        (folder / src.name).write_text(text, encoding="utf-8")
+    _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(REV8_NETLIST))
+    assert used_in_errors(out) == {"U14", "U15"}

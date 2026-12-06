@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/full8b/full.kicad_sch")
-		(date "2026-12-06T09:50:37")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/full8c/full.kicad_sch")
+		(date "2026-12-06T10:54:40")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -8037,17 +8037,17 @@
 		)
 		(comp
 			(ref "SW1")
-			(value "Button")
-			(footprint "Button_Switch_SMD:SW_SPST_TL3342")
+			(value "B3U-1000P")
+			(footprint "Button_Switch_SMD:SW_SPST_B3U-1000P")
 			(fields
 				(field
-					(name "MPN") "TS5215A 160gf")
+					(name "MPN") "B3U-1000P")
 				(field
-					(name "Manufacturer") "SHOU HAN")
+					(name "Manufacturer") "Omron")
 				(field
-					(name "LCSC") "C412369")
+					(name "LCSC") "C231329")
 				(field
-					(name "Footprint") "Button_Switch_SMD:SW_SPST_TL3342")
+					(name "Footprint") "Button_Switch_SMD:SW_SPST_B3U-1000P")
 				(field
 					(name "Datasheet")
 				)
@@ -8062,15 +8062,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "TS5215A 160gf")
+				(value "B3U-1000P")
 			)
 			(property
 				(name "Manufacturer")
-				(value "SHOU HAN")
+				(value "Omron")
 			)
 			(property
 				(name "LCSC")
-				(value "C412369")
+				(value "C231329")
 			)
 			(property
 				(name "Sheetname")

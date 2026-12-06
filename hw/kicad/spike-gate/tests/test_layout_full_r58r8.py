@@ -141,6 +141,25 @@ class SheetR58R8(unittest.TestCase):
         self.assertEqual(layout_full.build_parts(R8)["R22"][2:], ("CUSTOM:R_1206_Kelvin", "5m 1% 1W"))
         self.assertEqual(layout_full.build_parts("r58")["R22"][2], "Resistor_SMD:R_1206_3216Metric")
 
+    # ---- SW1 is the Omron B3U-1000P (plan 11 C8, ADR-0026)
+    def test_sw1_is_the_b3u_under_r58r8_and_the_tl3342_under_r58(self):
+        import layout_full
+        sym_lib, sym, fp, value = layout_full.build_parts(R8)["SW1"]
+        self.assertEqual((sym_lib, sym, fp, value), ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P"))
+        self.assertEqual(layout_full.build_parts("r58")["SW1"][2:], ("Button_Switch_SMD:SW_SPST_TL3342", "Button"))
+
+    def test_sw1_netlist_part_is_the_b3u_with_two_pads_on_the_button_nets(self):
+        text = netlist_path(R8).read_text()
+        self.assertIn("SW_SPST_B3U-1000P", text)
+        self.assertNotIn("SW_SPST_TL3342", text)
+        self.assertEqual({p for (r, p) in self.pin_net if r == "SW1"}, {"1", "2"})
+        self.assertEqual(self.pin_net[("SW1", "2")], "GND")
+
+    def test_sw1_sourcing_fields_reach_the_sheet(self):
+        sw1 = next(s for s in self.sch.schematicSymbols if next(p.value for p in s.properties if p.key == "Reference") == "SW1")
+        fields = {p.key: p.value for p in sw1.properties}
+        self.assertEqual((fields["MPN"], fields["LCSC"]), ("B3U-1000P", "C231329"))
+
     # ---- MCU pins freed by the gate (owner decision 3: one-pin nets stay unnamed)
     def test_the_four_freed_gpio_pins_have_no_net_and_are_not_left_open(self):
         import layout_full

@@ -66,3 +66,8 @@ After the last code change (`scripts/fab_p1.sh` CI fix): `fab_p1.sh` exit 0 "all
 1. `python3 scripts/sourcing_check.py --bom <package>/bom_full.csv --boards 2` (network; cache with `--pages-dir`).
 2. `scripts/fab_p1.sh hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb <empty dir>` in the KiCad container (`hw/kicad/spike-gate/run_in_kicad.sh`; KiKit from `scripts/requirements-fab.txt`).
 3. Root `pytest`; the spike-gate suite in the container with `GATE_NET=tests/data/gate.net`.
+
+## 7. Status after revision 8 (2026-12-06)
+Rows 11, 12 and 17 changed: the stored board is revision 8 (133 parts, no hardware gate); SW1 is the Omron B3U-1000P at the centre (no longer the TS5215A placeholder);
+R_ILIM1 is 16.2 kohm 0.1 % with LCSC C728583 (Extended; stock and price **not read**). The order package of this board was not built on this host (no KiKit); the CI job `fab-release` builds it.
+Still open: the stock and price check of R_ILIM1 and SW1, goldfish review of the changed gate text, bench tests TC-210 and TC-219, regulatory items R1 and R2, housing fit, antenna range test, JLCPCB DFM check. The board is not an order candidate.

@@ -1,7 +1,7 @@
 {
  "cx": 40.0,
  "cy": 40.0,
- "hpwl_mm": 829.6,
+ "hpwl_mm": 786.0,
  "j1_mouth_r": 31.65,
  "largest_dim_mm": 65.5,
  "layout_rule_misses": [],
@@ -268,6 +268,6 @@
  "r_pcb": 29.25,
  "rules_resolved": 21,
  "sa_iters": 160000,
- "seed": 50,
+ "seed": 86,
  "tab_r": null
 }
