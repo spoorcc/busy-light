@@ -67,11 +67,12 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.pytest.ini_options]
 testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
-# Plan 11 S1 (ADR-0028): profile markers of the spike-gate suite. r58 = asserts stored-board (r58) facts, r58r8 = needs the
-# rev-8 constants; unmarked tests run under both profiles. Deleted together with the second CI step at S6.
+# Plan 11 S1 (ADR-0028), roles swapped at S6: the default profile is r58r8. r58 = asserts facts of the old r58 profile (run
+# with P1_PROFILE=r58), r58r8 = needs the revision-8 constants; unmarked tests run under both profiles. Deleted together with
+# the second CI step when the old profile is deleted.
 markers = [
-    "r58: asserts facts of the stored r58 board; deselected under P1_PROFILE=r58r8",
-    "r58r8: needs the revision-8 constants; deselected under the default profile",
+    "r58: asserts facts of the old r58 profile; deselected under the default profile r58r8",
+    "r58r8: needs the revision-8 constants; deselected under P1_PROFILE=r58",
 ]
 
 [tool.mypy]

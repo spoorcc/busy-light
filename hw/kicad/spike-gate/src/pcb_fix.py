@@ -655,6 +655,58 @@ def last_pass(folder, cur, aux, drc):
     return "fixp" if ok else cur
 
 
+def snap_ends_into_vias(board):
+    """Move a track end that lies inside the copper of a via of its own net (distance to the centre above 0.1 um and not above the
+    via radius) onto the via centre. KiCad counts such an end as connected; the board's own convention is an end within 0.05 mm
+    of its via (plan 11 S6). An end that sits on a pad of its net, or on another track of its net and layer, is left alone.
+    Returns the count of moved ends."""
+    tr = board.Tracks()
+    items = [tr[i] for i in range(tr.size())]
+    vias = [(it.GetNetname(), it.GetPosition(), mmf(pcbnew.Cast_to_PCB_VIA(it).GetWidth(pcbnew.F_Cu)) / 2.0)
+            for it in items if it.GetClass() == "PCB_VIA"]
+    pads = [(p.GetNetname(), mmf(p.GetBoundingBox().GetX()), mmf(p.GetBoundingBox().GetY()),
+             mmf(p.GetBoundingBox().GetRight()), mmf(p.GetBoundingBox().GetBottom()))
+            for f in board.GetFootprints() for p in f.Pads()]
+    tracks = [t for t in items if t.GetClass() == "PCB_TRACK"]
+    moved = 0
+    for t in tracks:
+        for get, put in ((t.GetStart, t.SetStart), (t.GetEnd, t.SetEnd)):
+            e = get()
+            ex, ey = mmf(e.x), mmf(e.y)
+            if any(n == t.GetNetname() and x0 - 0.01 <= ex <= x1 + 0.01 and y0 - 0.01 <= ey <= y1 + 0.01
+                   for n, x0, y0, x1, y1 in pads):
+                continue
+            if any(o is not t and o.GetNetname() == t.GetNetname() and o.GetLayer() == t.GetLayer() and any(
+                    math.hypot(mmf(q.x) - ex, mmf(q.y) - ey) < 0.01 for q in (o.GetStart(), o.GetEnd())) for o in tracks):
+                continue
+            for net, pos, rad in vias:
+                d = math.hypot(ex - mmf(pos.x), ey - mmf(pos.y))
+                if net == t.GetNetname() and 1e-4 < d <= rad:
+                    put(pos)
+                    moved += 1
+                    break
+    return moved
+
+
+def centre_ends(folder, cur, aux, drc):
+    """Cleanup step after `last_pass`: snap track ends inside a via of their net onto its centre (`snap_ends_into_vias`). The new
+    board `fixv` is kept only when the findings did not rise and no connection was lost; else (and when no end moves) `cur`
+    stays. Returns the stem of the board to use."""
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    js = "%s/drc_%s.json" % (folder, cur)
+    board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+    if not snap_ends_into_vias(board):
+        return cur
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard("%s/fixv.kicad_pcb" % folder, board)
+    P.normalise_uuids("%s/fixv.kicad_pcb" % folder)
+    aux("fixv")
+    drc("%s/fixv.kicad_pcb" % folder, "%s/drc_fixv.json" % folder)
+    ok = (count("%s/drc_fixv.json" % folder, kinds) <= count(js, kinds)
+          and count("%s/drc_fixv.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+    return "fixv" if ok else cur
+
+
 def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
     """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
     findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
@@ -690,6 +742,7 @@ def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
         drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
         cur = name
     cur = last_pass(folder, cur, aux, drc)
+    cur = centre_ends(folder, cur, aux, drc)
     print(json.dumps({"cleanup_final_board": cur}))
     return cur
 

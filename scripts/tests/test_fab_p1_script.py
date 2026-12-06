@@ -71,7 +71,7 @@ class FabP1Gates(unittest.TestCase):
     def test_the_profile_of_the_board_is_read_and_compared_with_p1_profile(self) -> None:
         """Plan 08 section S: a board of another profile than P1_PROFILE is refused first."""
         self.assertIn('pcb_rules.py" profile "$board"', self.text)
-        self.assertIn('"${P1_PROFILE:-r58}"', self.text)
+        self.assertIn('"${P1_PROFILE:-r58r8}"', self.text)
         self.assertIn("profile mismatch", self.text)
         # the check comes before the schematic is looked up: a wrong profile stops the script first
         self.assertLess(self.text.index("profile mismatch"), self.text.index('[[ -f "$sch" ]]'))
@@ -99,13 +99,18 @@ class FabP1Gates(unittest.TestCase):
             return res.returncode, res.stderr
 
     def test_a_board_of_the_other_profile_stops_the_script_with_exit_2(self) -> None:
-        for board_profile, run_profile in (("r46", None), ("r58", "r99"), (None, None)):
+        for board_profile, run_profile in (
+            ("r46", None),
+            ("r58", None),
+            ("r58r8", "r99"),
+            (None, None),
+        ):
             rc, err = self._run_on_placeholder(board_profile, run_profile)
             self.assertEqual(rc, 2, (board_profile, run_profile, err))
             self.assertIn("profile mismatch", err)
 
     def test_a_board_of_the_same_profile_gets_past_the_profile_check(self) -> None:
-        for board_profile, run_profile in (("r58", None), ("r58", "r58")):
+        for board_profile, run_profile in (("r58r8", None), ("r58r8", "r58r8"), ("r58", "r58")):
             rc, err = self._run_on_placeholder(board_profile, run_profile)
             self.assertNotIn("profile mismatch", err, (board_profile, run_profile))
             self.assertIn("schematic not found", err)

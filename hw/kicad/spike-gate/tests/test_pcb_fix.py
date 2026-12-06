@@ -505,3 +505,103 @@ class LastPassTail(unittest.TestCase):
             self.build(t, 0.6)
             aux, drc = self.hooks(t, {"violations": [], "unconnected_items": []})
             self.assertEqual(pcb_fix.last_pass(t, "stitched", aux, drc), "stitched")
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class EndsIntoVias(unittest.TestCase):
+    """Plan 11 S6: a track end inside the copper of a via of its own net (KiCad counts it as connected) is moved onto the via
+    centre, so that the board's own convention holds (an end sits within 0.05 mm of its via). Nothing else moves."""
+
+    @staticmethod
+    def board(end_dx, end_dy, via_net="A", track_net="A", with_pad=False):
+        b = pcbnew.BOARD()
+        nets = {n: pcbnew.NETINFO_ITEM(b, n) for n in ("A", "B")}
+        for n in nets.values():
+            b.Add(n)
+        cx, cy = pcb_full.CX, pcb_full.CY
+        v = pcbnew.PCB_VIA(b)
+        v.SetPosition(pcb_full.vec(cx, cy))
+        v.SetWidth(pcb_full.mm(0.6))
+        v.SetDrill(pcb_full.mm(0.3))
+        v.SetNet(nets[via_net])
+        b.Add(v)
+        t = pcbnew.PCB_TRACK(b)
+        t.SetStart(pcb_full.vec(cx + 5.0, cy))
+        t.SetEnd(pcb_full.vec(cx + end_dx, cy + end_dy))
+        t.SetWidth(pcb_full.mm(0.15))
+        t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(nets[track_net])
+        b.Add(t)
+        if with_pad:
+            f = pcbnew.FOOTPRINT(b)
+            f.SetReference("P")
+            p = pcbnew.PAD(f)
+            p.SetNumber("1")
+            p.SetShape(pcbnew.PAD_SHAPE_RECT)
+            p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            ls = pcbnew.LSET()
+            ls.AddLayer(pcbnew.F_Cu)
+            p.SetLayerSet(ls)
+            p.SetSize(pcb_full.vec(1.0, 1.0))
+            p.SetPosition(pcb_full.vec(cx + end_dx, cy + end_dy))
+            p.SetNet(nets[track_net])
+            f.Add(p)
+            b.Add(f)
+        return b
+
+    @staticmethod
+    def end_of(b):
+        tr = b.Tracks()
+        t = next(tr[i] for i in range(tr.size()) if tr[i].GetClass() != "PCB_VIA")
+        return round(pcbnew.ToMM(t.GetEnd().x) - pcb_full.CX, 3), round(pcbnew.ToMM(t.GetEnd().y) - pcb_full.CY, 3)
+
+    def test_an_end_inside_the_via_copper_moves_onto_the_centre(self):
+        b = self.board(0.05, 0.2115)                       # 0.217 mm from the centre, via radius 0.3
+        self.assertEqual(pcb_fix.snap_ends_into_vias(b), 1)
+        self.assertEqual(self.end_of(b), (0.0, 0.0))
+
+    def test_an_end_outside_the_via_copper_stays(self):
+        b = self.board(0.0, 0.45)
+        self.assertEqual(pcb_fix.snap_ends_into_vias(b), 0)
+        self.assertEqual(self.end_of(b), (0.0, 0.45))
+
+    def test_an_end_exactly_on_the_centre_is_not_counted(self):
+        self.assertEqual(pcb_fix.snap_ends_into_vias(self.board(0.0, 0.0)), 0)
+
+    def test_a_via_of_another_net_does_not_pull_the_end(self):
+        b = self.board(0.05, 0.2115, via_net="B")
+        self.assertEqual(pcb_fix.snap_ends_into_vias(b), 0)
+
+    def test_an_end_that_sits_on_a_pad_of_its_net_stays(self):
+        b = self.board(0.05, 0.2115, with_pad=True)
+        self.assertEqual(pcb_fix.snap_ends_into_vias(b), 0)
+        self.assertAlmostEqual(self.end_of(b)[0], 0.05, places=3)
+        self.assertAlmostEqual(self.end_of(b)[1], 0.2115, places=2)
+
+    @staticmethod
+    def folder(tmp, dx, dy):
+        b = EndsIntoVias.board(dx, dy)
+        pcbnew.SaveBoard(str(Path(tmp) / "stitched.kicad_pcb"), b)
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        (Path(tmp) / "drc_stitched.json").write_text(json.dumps({"violations": [], "unconnected_items": []}))
+
+    def test_the_cleanup_step_writes_a_new_board_when_an_end_moves_and_nothing_gets_worse(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.folder(t, 0.05, 0.2115)
+            aux, drc = LastPassTail.hooks(t, {"violations": [], "unconnected_items": []})
+            self.assertEqual(pcb_fix.centre_ends(t, "stitched", aux, drc), "fixv")
+            self.assertEqual(self.end_of(pcbnew.LoadBoard(str(Path(t) / "fixv.kicad_pcb"))), (0.0, 0.0))
+
+    def test_the_cleanup_step_keeps_the_board_when_the_findings_rise(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.folder(t, 0.05, 0.2115)
+            worse = {"violations": [{"type": "clearance", "items": []}], "unconnected_items": []}
+            aux, drc = LastPassTail.hooks(t, worse)
+            self.assertEqual(pcb_fix.centre_ends(t, "stitched", aux, drc), "stitched")
+
+    def test_the_cleanup_step_does_nothing_without_a_loose_end(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.folder(t, 0.0, 0.0)
+            aux, drc = LastPassTail.hooks(t, {"violations": [], "unconnected_items": []})
+            self.assertEqual(pcb_fix.centre_ends(t, "stitched", aux, drc), "stitched")
+            self.assertFalse((Path(t) / "fixv.kicad_pcb").exists())

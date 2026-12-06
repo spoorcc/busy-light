@@ -545,9 +545,9 @@ class PlacementProfile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             self.assertEqual(R.placement_profile(self.board_in(t, {"tab_r": 26.1})), "r46")
 
-    def test_the_stored_board_reads_as_r58(self):
+    def test_the_stored_board_reads_as_r58r8(self):
         stored = HERE.parent / "board-p1" / "busy_light_spike.kicad_pcb"
-        self.assertEqual(R.placement_profile(str(stored)), "r58")
+        self.assertEqual(R.placement_profile(str(stored)), "r58r8")
 
     def test_a_json_that_is_not_an_object_or_has_a_non_string_profile_raises(self):
         for doc in ([1, 2], {"profile": 58}, {"profile": ""}):

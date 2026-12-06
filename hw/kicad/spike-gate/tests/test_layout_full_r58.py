@@ -161,14 +161,14 @@ class LayoutR58(unittest.TestCase):
 
 
 @unittest.skipIf(Schematic is None or not HAVE_KICAD_CLI, "kiutils or kicad-cli is not available")
-class LayoutDefaultIsR58(unittest.TestCase):
-    """Plan 08 S6a: with P1_PROFILE unset the generator draws the r58 sheet (A2) and the netlist of tests/data/full-r58.net."""
+class LayoutDefaultIsR58R8(unittest.TestCase):
+    """Plan 11 S6: with P1_PROFILE unset the generator draws the r58r8 sheet (A2) and the netlist of tests/data/full-r58r8.net."""
 
-    def test_the_default_netlist_equals_the_stored_r58_netlist(self):
+    def test_the_default_netlist_equals_the_stored_r58r8_netlist(self):
         with tempfile.TemporaryDirectory() as d:
             sch, _ = build_sheet(None, d)
             net = export_netlist(sch, Path(d) / "kicad.net")
-            self.assertEqual(strip_design(net), strip_design(netlist_path("r58").read_text()))
+            self.assertEqual(strip_design(net), strip_design(netlist_path("r58r8").read_text()))
             self.assertEqual(Schematic.from_file(str(sch)).paper.paperSize, "A2")
 
 

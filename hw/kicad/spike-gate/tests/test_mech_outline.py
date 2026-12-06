@@ -53,9 +53,9 @@ class R58Profile(unittest.TestCase):
         with self.assertRaises(AttributeError):
             MO.PROFILES["r58"].r_pcb = 30.0
 
-    @pytest.mark.r58     # asserts the default profile name; plan 11 S1, deleted at S6
-    def test_default_profile_is_r58_and_binds_the_module_constants(self):
-        self.assertEqual(MO.P1_PROFILE, "r58")
+    @pytest.mark.r58r8     # asserts the default profile name; since plan 11 S6 the default is r58r8
+    def test_default_profile_is_r58r8_and_binds_the_module_constants(self):
+        self.assertEqual(MO.P1_PROFILE, "r58r8")
         self.assertEqual((MO.R_PCB, MO.R_RING, MO.R_OUT, MO.N_LED), (29.25, 26.0, 32.75, 36))
 
     def test_unknown_profile_name_raises(self):
@@ -468,10 +468,10 @@ class ProfileSwitch(unittest.TestCase):
         code = "import sys; sys.path.insert(0, %r); %s" % (self.SRC, code)         # -I ignores PYTHONPATH
         return subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
 
-    def test_unset_gives_r58(self):
-        """Plan 08 S6a: the default profile is r58 (the stored board-p1 is the 58.5 mm board)."""
+    def test_unset_gives_r58r8(self):
+        """Plan 11 S6: the default profile is r58r8 (the stored board-p1 is the revision-8 board, 58.5 mm)."""
         r = self._run({}, "import mech_outline as M; print(M.P1_PROFILE, M.R_PCB, M.R_OUT, M.N_LED)")
-        self.assertEqual(r.stdout.split(), ["r58", "29.25", "32.75", "36"], r.stderr)
+        self.assertEqual(r.stdout.split(), ["r58r8", "29.25", "32.75", "36"], r.stderr)
 
     def test_r46_is_not_a_profile_any_more(self):
         r = self._run({"P1_PROFILE": "r46"}, "import mech_outline")

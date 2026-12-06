@@ -28,10 +28,10 @@ die() { echo "fab_p1: $*" >&2; exit 2; }
 [[ -f "$1" && "$1" == *.kicad_pcb ]] || die "board not found: $1"
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # Profile of the board (plan 08 section S): pcb_full stamps it into the placement.json next to the board (none: r46, the 46 mm
-# board before S6a). A board of another profile than P1_PROFILE (default r58) is refused, so no gate reads it with the geometry of the other.
+# board before S6a). A board of another profile than P1_PROFILE (default r58r8) is refused, so no gate reads it with the geometry of the other.
 board_profile="$(python3 "$ROOT/hw/kicad/spike-gate/src/pcb_rules.py" profile "$board")" || die "cannot read the profile of $board"
-[[ "$board_profile" == "${P1_PROFILE:-r58}" ]] ||
-  die "profile mismatch: $board was built for $board_profile, this run is P1_PROFILE=${P1_PROFILE:-r58} (run it as P1_PROFILE=$board_profile scripts/fab_p1.sh ...)"
+[[ "$board_profile" == "${P1_PROFILE:-r58r8}" ]] ||
+  die "profile mismatch: $board was built for $board_profile, this run is P1_PROFILE=${P1_PROFILE:-r58r8} (run it as P1_PROFILE=$board_profile scripts/fab_p1.sh ...)"
 sch="${board%.kicad_pcb}.kicad_sch"
 [[ -f "$sch" ]] || die "schematic not found next to the board: $sch"
 if [[ -e "$2" && -n "$(ls -A "$2")" ]]; then die "out dir is not empty: $2"; fi
@@ -176,7 +176,7 @@ fi
 cp "$MISSING_LCSC" "$out/fab_missing_lcsc.txt"
 cp "$OWNER_WAIVERS" "$out/fab_owner_waivers.txt"
 if [[ -f "$out/jlcpcb_bom.csv" ]]; then
-  run "fab_check" "$out/fab_check.txt" python3 scripts/fab_check.py "$out" "$board_rel" \
+  run "fab_check" "$out/fab_check.txt" python3 scripts/fab_check.py "$out" "$board_rel" --profile "$board_profile" \
     --missing-lcsc-file "$(rel "$MISSING_LCSC")" --owner-waiver-file "$(rel "$OWNER_WAIVERS")" || true
 fi
 

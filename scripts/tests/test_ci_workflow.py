@@ -52,11 +52,11 @@ class HardwareJob(unittest.TestCase):
 
 
 class ProfileSteps(unittest.TestCase):
-    """Plan 11 S1 (revision switch, ADR-0028): the spike-gate suite runs twice, in ci.yml and in
-    fab-release.yml. Step 1 is the default profile r58 with `-m "not r58r8"`. Step 2 is
-    `P1_PROFILE=r58r8` as a command prefix (never exported) with `-m "not r58"`. The root pytest
+    """Plan 11 S6 (revision switch, ADR-0028): the spike-gate suite runs twice, in ci.yml and in
+    fab-release.yml. Step 1 is the default profile r58r8 with `-m "not r58"`. Step 2 is
+    `P1_PROFILE=r58` as a command prefix (never exported) with `-m "not r58r8"`. The root pytest
     of the python-tools job and the `hw/sim/scripts scripts/tests` run of fab-release.yml stay
-    one run without a marker. At S6 the default flips and the second step is deleted."""
+    one run without a marker. The second step is deleted with the old profile."""
 
     @staticmethod
     def spike_lines(runs: list[str]) -> list[str]:
@@ -67,12 +67,12 @@ class ProfileSteps(unittest.TestCase):
         lines = self.spike_lines(runs)
         self.assertEqual(len(lines), 2, lines)
         default = [ln for ln in lines if "P1_PROFILE" not in ln]
-        rev8 = [ln for ln in lines if "P1_PROFILE=r58r8 " in ln]
-        self.assertEqual((len(default), len(rev8)), (1, 1), lines)
-        self.assertIn('-m "not r58r8"', default[0])
-        self.assertIn('-m "not r58"', rev8[0])
-        self.assertNotIn('-m "not r58r8"', rev8[0])
-        self.assertIn("GATE_NET=tests/data/gate.net P1_PROFILE=r58r8 python3", rev8[0])
+        old = [ln for ln in lines if "P1_PROFILE=r58 " in ln]
+        self.assertEqual((len(default), len(old)), (1, 1), lines)
+        self.assertIn('-m "not r58"', default[0])
+        self.assertNotIn('-m "not r58r8"', default[0])
+        self.assertIn('-m "not r58r8"', old[0])
+        self.assertIn("GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3", old[0])
         for r in runs:
             self.assertNotIn("export P1_PROFILE", r)
 
@@ -103,7 +103,7 @@ class ProfileSteps(unittest.TestCase):
     def test_fab_release_summary_lists_the_logs(self) -> None:
         text = FAB.read_text(encoding="utf-8")
         self.assertIn("pytest-spike.txt", text)
-        self.assertIn("pytest-spike-r58r8.txt", text)
+        self.assertIn("pytest-spike-r58.txt", text)
 
     def test_the_root_pytest_is_one_run(self) -> None:
         steps = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["python-tools"]["steps"]

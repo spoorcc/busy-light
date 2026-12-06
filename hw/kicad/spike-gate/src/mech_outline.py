@@ -260,7 +260,7 @@ PROFILES: dict[str, Profile] = {
 
 
 def _read_profile() -> str:
-    name = os.environ.get("P1_PROFILE", "r58")
+    name = os.environ.get("P1_PROFILE", "r58r8")
     if name not in PROFILES:
         raise ValueError("P1_PROFILE=%r is not a profile: use one of %s" % (name, ", ".join(sorted(PROFILES))))
     return name

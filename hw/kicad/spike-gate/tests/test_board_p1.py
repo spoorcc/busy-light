@@ -27,7 +27,7 @@ except ImportError:      # pragma: no cover
     pcbnew = None
 
 
-@pytest.mark.r58     # reads the stored r58 board (profile guard refuses it under r58r8); plan 11 S1, deleted at S6
+@pytest.mark.r58r8     # reads the stored board, which is the r58r8 board since plan 11 S6
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
 class BoardP1(unittest.TestCase):
     @classmethod
@@ -44,13 +44,14 @@ class BoardP1(unittest.TestCase):
         self.assertIs(self.info["p1"], True)
         self.assertEqual(self.info["overlap_mm2"], 0.0)
 
-    def test_the_stored_board_is_the_r58_board(self):
-        """Plan 08 S6a: the stored board is the 58.5 mm board with 144 parts, 36 LEDs, no tab and no slot, stamped r58 (ADR-0027)."""
+    def test_the_stored_board_is_the_r58r8_board(self):
+        """Plan 11 S6: the stored board is the revision-8 board: 58.5 mm, 133 parts, 36 LEDs, no tab and no slot, stamped r58r8
+        (ADR-0027, ADR-0028)."""
         import pcb_rules
-        self.assertEqual(pcb_rules.placement_profile(str(BOARD)), "r58")
-        self.assertEqual((self.info["profile"], self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), ("r58", 29.25, 36, None))
+        self.assertEqual(pcb_rules.placement_profile(str(BOARD)), "r58r8")
+        self.assertEqual((self.info["profile"], self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), ("r58r8", 29.25, 36, None))
         parts = [r for r in self.fps if not r.startswith("FID")]
-        self.assertEqual(len(parts), 144)                          # the finisher adds the fiducials FID1 and up
+        self.assertEqual(len(parts), 133)                          # the finisher adds the fiducials FID1 and up
         radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in self.board.GetDrawings()
                  if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC}
         self.assertIn(29.25, radii)
@@ -77,8 +78,10 @@ class BoardP1(unittest.TestCase):
 
     def test_hw017_link_between_vbus_and_vbus_ic(self):
         f = self.fps["R22"]
-        self.assertEqual({p.GetNumber(): p.GetNetname() for p in f.Pads()}, {"1": "VBUS", "2": "VBUS_IC"})
-        self.assertEqual(str(f.GetFPID().GetLibItemName()), "R_1206_3216Metric")
+        # plan 11 C5: R22 is the four-pad Kelvin footprint; pads 3 and 4 are the sense pads (test points TP11, TP12)
+        self.assertEqual({p.GetNumber(): p.GetNetname() for p in f.Pads()},
+                         {"1": "VBUS", "2": "VBUS_IC", "3": "/VBUS_KS", "4": "/VBUS_IC_KS"})
+        self.assertEqual(str(f.GetFPID().GetLibItemName()), "R_1206_Kelvin")
         self.assertFalse(f.IsFlipped())
 
     def test_supply_drops_and_full_width_paths(self):

@@ -1,12 +1,12 @@
 {
- "created": "2026-11-29T11:24:58Z",
- "dsn_sha256": "24863f49d345a772f9dc4d0ace1c9f6ff7c7286dcb939bf65545b64498e7db32",
+ "created": "2026-12-06T09:13:54Z",
+ "dsn_sha256": "3f20c376a056e8650780e9048493d48fc66c6c62bccffae2a4d0036a2660ef4c",
  "fr_passes": 60,
  "fr_threads": 1,
- "jar_sha256": "7f8c62471f46ccd165bd0e1d20096404602d56d0480af2da59f31b8c5224a976",
- "java_version": "openjdk version \"25.0.5.0.3\" 2026-10-24",
+ "jar_sha256": "f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7",
+ "java_version": "openjdk version \"27.0.1.0.3\" 2026-10-24",
  "kicad_version": "10.0.8",
- "placed_board_sha256": "011caf3aede03f95eb4b259a5d46cc5e46725bc0348c469e59d7b4dc2e49d237",
+ "placed_board_sha256": "1883949103fa3b02304d63c5c477664d7c8ac25d1d9e01529061fb7dbc83aa72",
  "planes": "inner",
- "wall_time_s": 364.0
+ "wall_time_s": 265.0
 }

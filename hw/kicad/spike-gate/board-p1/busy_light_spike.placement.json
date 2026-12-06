@@ -1,7 +1,7 @@
 {
  "cx": 40.0,
  "cy": 40.0,
- "hpwl_mm": 1167.3,
+ "hpwl_mm": 829.6,
  "j1_mouth_r": 31.65,
  "largest_dim_mm": 65.5,
  "layout_rule_misses": [],
@@ -263,11 +263,11 @@
  "n_led": 36,
  "overlap_mm2": 0.0,
  "p1": true,
- "profile": "r58",
+ "profile": "r58r8",
  "r_move": 22.72,
  "r_pcb": 29.25,
- "rules_resolved": 22,
+ "rules_resolved": 21,
  "sa_iters": 160000,
- "seed": 39,
+ "seed": 50,
  "tab_r": null
 }

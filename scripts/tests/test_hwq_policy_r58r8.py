@@ -2,8 +2,8 @@
 """The quality-gate policy of the profile r58r8 (plan 13 S4, plan 12).
 
 Every name in it exists in the r58r8 netlist, and it names none of the gate nets that the profile
-removes. The file is provisional and owner-read. It is not wired into scripts/ci_hw.sh: the stored
-board stays r58 until plan 11 S6, so the gate keeps reading busy-light-p1.json."""
+removes. The file is provisional and owner-read. Since plan 11 S6 the stored board is the r58r8
+board and the gate (scripts/ci_hw.sh) reads this file."""
 
 import re
 import unittest
@@ -12,8 +12,7 @@ from pathlib import Path
 from hwq import netlist, policy
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1-r58r8.json"
-STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
 NET = ROOT / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
 
@@ -34,14 +33,6 @@ class R58R8PolicyTests(unittest.TestCase):
         p = policy.load_policy(POLICY)
         self.assertEqual(p.layers.board_profile, "r58r8")
         self.assertIn("PROVISIONAL", POLICY.read_text(encoding="utf-8"))
-
-    def test_it_keeps_the_stored_policy_except_the_removed_rails(self) -> None:
-        new, old = policy.load_policy(POLICY), policy.load_policy(STORED)
-        self.assertEqual(set(old.rails) - set(new.rails), REMOVED_NETS)
-        self.assertEqual(set(new.rails) - set(old.rails), set())
-        for field in ("ground_nets", "rail_sources", "connectors", "protection_refs", "diff_pairs"):
-            self.assertEqual(getattr(new, field), getattr(old, field), field)
-        self.assertEqual(new.mcu, old.mcu)
 
     def test_every_name_exists_in_the_r58r8_netlist(self) -> None:
         nets, refs, text = board()
@@ -65,10 +56,6 @@ class R58R8PolicyTests(unittest.TestCase):
     def test_the_removed_rails_are_not_in_the_netlist(self) -> None:
         nets, _refs, _text = board()
         self.assertEqual(REMOVED_NETS & set(nets), set())
-
-    def test_the_stored_policy_still_names_the_removed_rails(self) -> None:
-        """The stored r58 board keeps U14 and U15 until S6; its policy stays as it is until then."""
-        self.assertTrue(set(policy.load_policy(STORED).rails) >= REMOVED_NETS)
 
 
 if __name__ == "__main__":

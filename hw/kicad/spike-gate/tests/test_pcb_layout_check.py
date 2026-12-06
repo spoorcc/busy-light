@@ -317,27 +317,28 @@ class CopperDocument(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StoredBoard(unittest.TestCase):
-    """The red run: the stored r58 board, checked by a direct call (plan 11 section 7, "where the new board checks live")."""
+    """The stored board (the r58r8 board since plan 11 S6) passes both copper checks and every rule. Before S6 the same calls on the
+    old r58 board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
     PCB = Path(__file__).resolve().parent.parent / "board-p1" / "busy_light_spike.kicad_pcb"
 
     @classmethod
     def setUpClass(cls):
         cls.board = pcbnew.LoadBoard(str(cls.PCB))
 
-    def test_strip_is_red_on_the_stored_board(self):
+    def test_strip_is_green_on_the_stored_board(self):
         r = L.strip_check(self.board)
-        self.assertIs(r["met"], False)
-        self.assertLess(r["measured"], 1.0)          # plan: a 13.0 mm stretch at 0.61 mm
+        self.assertIs(r["met"], True)
+        self.assertGreaterEqual(r["measured"], 3.0)
 
-    def test_vias_is_red_on_the_stored_board(self):
+    def test_vias_is_green_on_the_stored_board(self):
         r = L.via_check(self.board)
-        self.assertEqual(r["measured"], 1)           # one connected via at U7 pad 6
-        self.assertIs(r["met"], False)
+        self.assertGreaterEqual(r["measured"], 2)    # two vias at U7 pad 6 on the main In2 fill
+        self.assertIs(r["met"], True)
 
-    def test_the_stored_board_at_the_default_profile_still_exits_0(self):
-        doc, code = L.build_document(self.board, L.all_rules("r58"), "r58")
-        self.assertNotIn("copper", doc)
-        self.assertEqual(code, 0, doc["missed"])
+    def test_the_stored_board_meets_the_21_rules_and_both_copper_checks(self):
+        doc, code = L.build_document(self.board, L.all_rules("r58r8"), "r58r8")
+        self.assertEqual(len(doc["rules"]), 21)
+        self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

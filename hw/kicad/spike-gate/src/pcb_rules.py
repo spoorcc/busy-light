@@ -218,8 +218,8 @@ def _check_profile(profile):
 
 
 def _active(profile):
-    """`profile` or, for None, the P1_PROFILE of this run (default r58), checked."""
-    return _check_profile(_os.environ.get("P1_PROFILE", "r58") if profile is None else profile)
+    """`profile` or, for None, the P1_PROFILE of this run (default r58r8 since plan 11 S6), checked."""
+    return _check_profile(_os.environ.get("P1_PROFILE", "r58r8") if profile is None else profile)
 
 
 # Plan 11 S2 = plan 13 S4, profile r58r8: the two switch bypass ties go with the gate; new bypass ties at the module (C55, pad 3 of

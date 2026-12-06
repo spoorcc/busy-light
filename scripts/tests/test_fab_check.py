@@ -311,6 +311,11 @@ def netlist_refs(path: Path) -> set[str]:
     return set(re.findall(r'\(comp\s+\(ref "?([^")\s]+)"?\)', comps))
 
 
+def test_the_default_profile_is_r58r8() -> None:
+    assert fc.ilim_values() == fc.ilim_values("r58r8")
+    assert fc.must_place() == fc.must_place("r58r8")
+
+
 def test_r58_tables_are_unchanged_by_the_profile_argument() -> None:
     """Plan 13 S4: the stored board keeps its three resistors and its must-place set until S6."""
     assert fc.ilim_values("r58") == fc.ILIM_VALUES
@@ -391,7 +396,9 @@ def test_must_place_parts_are_on_board_p1() -> None:
     if not p1.exists():
         pytest.skip("no board-p1")
     refs = {f.ref for f in fc.read_footprints(p1)}
-    assert sorted(fc.MUST_PLACE - refs) == []
+    assert (
+        sorted(fc.must_place() - refs) == []
+    )  # the stored board is the r58r8 board since plan 11 S6
 
 
 def test_bottom_paste_must_be_empty(tmp_path: Path) -> None:
@@ -504,18 +511,20 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     lst.write_text("U5 no number yet\n", encoding="utf-8")
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
-    assert fc.main([str(out), str(board), "--owner-waiver-file", str(waiver)]) == 0
+    assert (
+        fc.main([str(out), str(board), "--profile", "r58", "--owner-waiver-file", str(waiver)]) == 0
+    )
     assert "RESULT: PASS" in capsys.readouterr().out
-    assert fc.main([str(out), str(board), "--missing-lcsc-file", str(lst)]) == 1
-    assert fc.main([str(out), str(board), "--allow-missing-lcsc", "U5"]) == 1
-    assert fc.main([str(out), str(board)]) == 1
+    assert fc.main([str(out), str(board), "--profile", "r58", "--missing-lcsc-file", str(lst)]) == 1
+    assert fc.main([str(out), str(board), "--profile", "r58", "--allow-missing-lcsc", "U5"]) == 1
+    assert fc.main([str(out), str(board), "--profile", "r58"]) == 1
     assert "RESULT: FAIL (lcsc_numbers)" in capsys.readouterr().out
     (out / fc.CPL_FILE).unlink()
-    assert fc.main([str(out), str(board)]) == 2  # noqa: PLR2004
+    assert fc.main([str(out), str(board), "--profile", "r58"]) == 2  # noqa: PLR2004
     assert fc.main(["--compare", str(tmp_path / "pkg"), str(tmp_path / "nope")]) == 2  # noqa: PLR2004
 
 
-def test_cli_profile_option_defaults_to_r58_and_refuses_unknown(
+def test_cli_profile_option_defaults_to_r58r8_and_refuses_unknown(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     out = write_package(tmp_path / "pkg")
@@ -523,11 +532,12 @@ def test_cli_profile_option_defaults_to_r58_and_refuses_unknown(
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
     base = [str(out), str(board), "--owner-waiver-file", str(waiver)]
-    assert fc.main(base) == 0
     assert fc.main([*base, "--profile", "r58"]) == 0
-    # r58r8 expects one ILIM resistor of 16.2k: the r58 package fails the ilim_values check
-    assert fc.main([*base, "--profile", "r58r8"]) == 1
+    # the default is r58r8 since plan 11 S6: it expects one 16.2k ILIM resistor,
+    # so the r58 package fails ilim_values
+    assert fc.main(base) == 1
     assert "ilim_values" in capsys.readouterr().out
+    assert fc.main([*base, "--profile", "r58r8"]) == 1
     with pytest.raises(SystemExit):
         fc.main([*base, "--profile", "r59"])
 

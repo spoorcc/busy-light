@@ -83,13 +83,13 @@ def _check_profile(profile: str) -> None:
         raise ValueError(f"unknown profile {profile!r}; expected one of {PROFILES}")
 
 
-def ilim_values(profile: str = "r58") -> dict[str, str]:
+def ilim_values(profile: str = "r58r8") -> dict[str, str]:
     """Exact BOM value of every ILIM resistor of the profile."""
     _check_profile(profile)
     return ILIM_VALUES if profile == "r58" else ILIM_VALUES_R58R8
 
 
-def must_place(profile: str = "r58") -> frozenset[str]:
+def must_place(profile: str = "r58r8") -> frozenset[str]:
     """Refs that fail the LCSC check even when listed, for the profile."""
     _check_profile(profile)
     return MUST_PLACE if profile == "r58" else MUST_PLACE_R58R8
@@ -417,7 +417,7 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
     allowed_missing: dict[str, str],
     owner_waivers: dict[str, str] | None = None,
     bottom_paste: str | None = None,
-    profile: str = "r58",
+    profile: str = "r58r8",
 ) -> tuple[list[Result], list[str]]:
     """All checks of the module docstring. Returns the results and the missing-LCSC report lines."""
     res: list[Result] = []
@@ -628,7 +628,7 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("--allow-missing-lcsc", default="", metavar="REF,...")
     p.add_argument("--missing-lcsc-file", default=None, metavar="FILE")
     p.add_argument("--owner-waiver-file", default=None, metavar="FILE")
-    p.add_argument("--profile", default="r58", choices=PROFILES)
+    p.add_argument("--profile", default="r58r8", choices=PROFILES)
     p.add_argument("--compare", nargs=2, metavar=("DIR1", "DIR2"))
     args = p.parse_args(argv)
     try:
