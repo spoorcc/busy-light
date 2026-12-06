@@ -69,6 +69,50 @@ class Layout(unittest.TestCase):
         self.assertEqual(K.layout_misses(Path("/nonexistent/board.kicad_pcb")), 99)
 
 
+class Copper(unittest.TestCase):
+    """Plan 11 S3: copper_failed sits at index 3 of the key, after hard findings and before rule misses."""
+
+    def test_copper_failures_rank_after_hard_and_before_rule_misses_power_and_tidiness(self):
+        with tempfile.TemporaryDirectory() as t:
+            runs = [make(t, "r1", drc(0)), make(t, "r2", drc(0)), make(t, "r3", drc(0, clearance=1))]
+            copper = {"r1": 1, "r2": 0, "r3": 0}
+            miss = {"r1": 0, "r2": 3, "r3": 0}                # r2 misses three rules but has no copper failure
+            best, rows = K.pick(runs, gate=lambda b: 0, copper=lambda b: copper[b.parent.parent.name],
+                                layout=lambda b: miss[b.parent.parent.name], power=lambda b: 0, tidy=lambda b: (0,))
+            self.assertEqual(best.name, "r2")                 # r1 has a copper failure; r3 has a hard finding
+            self.assertEqual(dict(rows)[runs[1]], (0, 0, 0, 0, 3, 0, 0))   # unc, strict, hard, copper, rules, power, tidy
+            self.assertEqual(dict(rows)[runs[0]][3], 1)
+
+    def test_a_run_without_the_copper_callable_keeps_the_old_key(self):
+        with tempfile.TemporaryDirectory() as t:
+            runs = [make(t, "r1", drc(0))]
+            _, rows = K.pick(runs, gate=lambda b: 0, layout=lambda b: 0)
+            self.assertEqual(dict(rows)[runs[0]], (0, 0, 0, 0))
+
+    def test_copper_failed_from_reads_the_document(self):
+        self.assertEqual(K.copper_failed_from({"copper_failed": 2}), 2)
+        self.assertEqual(K.copper_failed_from({"rules": [], "missed": 0, "missing": 0}), 0)    # r58: no key, value 0
+
+    def test_copper_fails_is_99_when_unreadable(self):
+        self.assertEqual(K.copper_fails(Path("/nonexistent/board.kicad_pcb")), 99)
+
+    def test_main_exits_1_for_a_winner_with_a_copper_failure_and_prints_the_value(self):
+        from unittest import mock
+        import io
+        from contextlib import redirect_stdout
+        for copper, code in ((1, 1), (0, 0)):
+            with tempfile.TemporaryDirectory() as t, \
+                    mock.patch.object(K, "strict_fails", lambda b, **k: 0), mock.patch.object(K, "tidiness", lambda b: (0,)), \
+                    mock.patch.object(K, "power_fails", lambda b: 0), mock.patch.object(K, "layout_misses", lambda b: 0), \
+                    mock.patch.object(K, "copper_fails", lambda b, c=copper: c):
+                runs = [make(t, "r1", drc(0))]
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    rc = K.main(["x", t] + [str(r) for r in runs])
+                self.assertEqual(rc, code)
+                self.assertIn("copper checks %d" % copper, buf.getvalue())
+
+
 class Pick(unittest.TestCase):
     def test_score_counts_kinds(self):
         self.assertEqual(K.score(drc(2, clearance=1, courtyards_overlap=14, track_dangling=3)), (2, 1, 3))
@@ -82,7 +126,11 @@ class Pick(unittest.TestCase):
             self.assertIsNone(dict(rows)[runs[3]])
 
     def test_main_copies_winner_and_reports_success(self):
-        with tempfile.TemporaryDirectory() as t:
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t, \
+                mock.patch.object(K, "strict_fails", lambda b, **k: 0), mock.patch.object(K, "tidiness", lambda b: (0,)), \
+                mock.patch.object(K, "power_fails", lambda b: 0), mock.patch.object(K, "layout_misses", lambda b: 0), \
+                mock.patch.object(K, "copper_fails", lambda b: 0):      # the boards of this test are text files
             runs = [make(t, "r1", drc(3)), make(t, "r2", drc(0))]
             self.assertEqual(K.main(["x", t] + [str(r) for r in runs]), 0)
             self.assertEqual(Path(t, "best", "chosen_run.txt").read_text().strip(), "r2")

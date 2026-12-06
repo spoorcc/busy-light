@@ -7,8 +7,14 @@ without a message (board-p1: 5 of 15 `layout_rules()` and all 4 `input_path_rule
 the board file itself. A part position is the centre of the placer's part extent (`pcb_full.pad_extent_mm` with
 `MARGIN_EXT`), the same point the placer moves. A partner written "J1:VBUS" is the nearest pad centre of J1 on net VBUS.
 
+Copper checks (plan 11 S3, C2 and C7; only under the profile r58r8, where the document gets `copper` and `copper_failed`):
+`strip` (no +3V3 copper closer than 3.0 mm, edge of copper to the antenna strip, any layer) and `vias` (at least 2 +5V vias on the
+main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone). A missing item gives `met: null`, counts in `missing` and
+makes the exit code 2. Under r58 the document and the exit codes are unchanged.
+
 Usage: python3 pcb_layout_check.py <board.kicad_pcb> [--json <out>]
-Exit: 0 every rule met, 1 a rule missed, 2 usage error or a rule part missing from the board.
+Exit: 0 every rule and copper check met, 1 a rule missed or a copper check failed, 2 usage error or a rule part (or a copper
+item) missing from the board.
 """
 import json
 import math
@@ -61,15 +67,206 @@ def all_rules(profile=None):
     return tuple(pcb_full.layout_rules(profile)) + tuple(pcb_full.input_path_rules(profile))
 
 
+# ------------------------------------------------------------------------------------------------ copper checks
+STRIP_NET = "+3V3"
+STRIP_LIMIT_MM = 3.0
+VIA_MIN = 2
+_EPS = 1e-4        # mm: coordinates are integer nm, so an edge at exactly the limit must pass
+
+
+def rect_gap(a, b):
+    """Gap (mm) between two axis-aligned rectangles (x0, y0, x1, y1); 0 when they touch or overlap."""
+    dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+    return math.hypot(dx, dy)
+
+
+def _pt_seg_dist(p, a, b):
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    dx, dy = bx - ax, by - ay
+    n = dx * dx + dy * dy
+    t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / n))
+    return math.hypot(p[0] - (ax + t * dx), p[1] - (ay + t * dy))
+
+
+def _seg_cross(p1, p2, p3, p4):
+    def o(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    d1, d2, d3, d4 = o(p3, p4, p1), o(p3, p4, p2), o(p1, p2, p3), o(p1, p2, p4)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def seg_rect_gap(a, b, rect):
+    """Gap (mm) from the segment a-b (centre line) to the rectangle; 0 when it touches, starts in or crosses it."""
+    x0, y0, x1, y1 = rect
+    inside = lambda p: x0 <= p[0] <= x1 and y0 <= p[1] <= y1       # noqa: E731
+    if inside(a) or inside(b):
+        return 0.0
+    corners = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+    for i in range(4):
+        if _seg_cross(a, b, corners[i], corners[(i + 1) % 4]):
+            return 0.0
+    return min([_pt_seg_dist(c, a, b) for c in corners]
+               + [rect_gap((p[0], p[1], p[0], p[1]), rect) for p in (a, b)])
+
+
+def strip_rect():
+    """Antenna strip of the active profile in the board frame (x0, y0, x1, y1) mm (x = CX + mx, y = CY - my)."""
+    ax0, ay0, ax1, ay1 = pcb_full.MO.antenna_strip()
+    return (pcb_full.CX + ax0, pcb_full.CY - ay1, pcb_full.CX + ax1, pcb_full.CY - ay0)
+
+
+def _mm(v):
+    return pcbnew.ToMM(v)
+
+
+def _box_mm(b):
+    return (_mm(b.GetX()), _mm(b.GetY()), _mm(b.GetX() + b.GetWidth()), _mm(b.GetY() + b.GetHeight()))
+
+
+def _is_via(t):
+    return t.GetClass() == "PCB_VIA"
+
+
+def _via_dia(v):
+    try:
+        return _mm(v.GetWidth(pcbnew.F_Cu))
+    except TypeError:
+        return _mm(v.GetWidth())
+
+
+def strip_check(board, net=STRIP_NET, limit=STRIP_LIMIT_MM):
+    """Row of check `strip`: the smallest gap (mm) from any `net` copper edge on any layer to the antenna strip."""
+    strip = strip_rect()
+    gaps = []
+    for t in board.GetTracks():
+        if t.GetNetname() != net:
+            continue
+        if _is_via(t):
+            c = (_mm(t.GetPosition().x), _mm(t.GetPosition().y))
+            gaps.append(rect_gap((c[0], c[1], c[0], c[1]), strip) - _via_dia(t) / 2.0)
+        else:
+            pts = [(_mm(t.GetStart().x), _mm(t.GetStart().y))]
+            if t.GetClass() == "PCB_ARC":
+                pts.append((_mm(t.GetMid().x), _mm(t.GetMid().y)))
+            pts.append((_mm(t.GetEnd().x), _mm(t.GetEnd().y)))
+            w = _mm(t.GetWidth()) / 2.0
+            gaps += [seg_rect_gap(pts[i], pts[i + 1], strip) - w for i in range(len(pts) - 1)]
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            if pad.GetNetname() == net:
+                gaps.append(rect_gap(_box_mm(pad.GetBoundingBox()), strip))
+    for z in board.Zones():
+        if z.GetNetname() != net:
+            continue
+        ol = z.Outline()
+        for k in range(ol.OutlineCount()):
+            ch = ol.Outline(k)
+            pts = [(_mm(ch.CPoint(i).x), _mm(ch.CPoint(i).y)) for i in range(ch.PointCount())]
+            edges = [seg_rect_gap(pts[i], pts[(i + 1) % len(pts)], strip) for i in range(len(pts))]
+            cx, cy = (strip[0] + strip[2]) / 2.0, (strip[1] + strip[3]) / 2.0
+            gaps.append(0.0 if ch.PointInside(pcbnew.VECTOR2I(pcbnew.FromMM(cx), pcbnew.FromMM(cy))) else min(edges))
+    if not gaps:
+        return {"name": "strip", "limit": limit, "measured": None, "met": None}
+    g = min(gaps)
+    return {"name": "strip", "limit": limit, "measured": round(max(g, 0.0), 2), "met": g >= limit - _EPS}
+
+
+def _snap(p):
+    return (round(_mm(p.x) * 1000.0), round(_mm(p.y) * 1000.0))
+
+
+def _main_fill(board, net):
+    """(SHAPE_LINE_CHAIN outline, its holes) of the largest filled `net` polygon on In2, or None."""
+    best, best_area = None, -1.0
+    for z in board.Zones():
+        if z.GetNetname() != net or not z.IsOnLayer(pcbnew.In2_Cu):
+            continue
+        fp = z.GetFilledPolysList(pcbnew.In2_Cu)
+        for i in range(fp.OutlineCount()):
+            ch = fp.Outline(i)
+            area = abs(ch.Area())
+            if area > best_area:
+                best, best_area = (ch, [fp.Hole(i, j) for j in range(fp.HoleCount(i))]), area
+    return best
+
+
+def via_check(board, ref="U7", pad_num="6", limit=VIA_MIN):
+    """Row of check `vias`: +5V vias on the main In2 fill reached from the pad over F.Cu tracks of its net alone, without
+    crossing another pad."""
+    row = {"name": "vias", "limit": limit, "measured": None, "met": None}
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    start = next((p for p in fps[ref].Pads() if p.GetNumber() == pad_num), None) if ref in fps else None
+    if start is None or not start.GetNetname():
+        return row
+    net = start.GetNetname()
+    fill = _main_fill(board, net)
+    if fill is None:
+        return row
+    sbox = _box_mm(start.GetBoundingBox())
+    others = [_box_mm(p.GetBoundingBox()) for f in board.GetFootprints() for p in f.Pads() if p is not start and
+              not (f.GetReference() == ref and p.GetNumber() == pad_num)]
+    inside = lambda b, q: b[0] - 1e-6 <= q[0] <= b[2] + 1e-6 and b[1] - 1e-6 <= q[1] <= b[3] + 1e-6   # noqa: E731
+    tracks = [t for t in board.GetTracks() if not _is_via(t) and t.GetNetname() == net and t.GetLayer() == pcbnew.F_Cu]
+    ends = {}
+    for t in tracks:
+        ends.setdefault(_snap(t.GetStart()), []).append(t)
+        ends.setdefault(_snap(t.GetEnd()), []).append(t)
+    xy = lambda k: (k[0] / 1000.0, k[1] / 1000.0)                                                  # noqa: E731
+    reached = {k for k in ends if inside(sbox, xy(k))}
+    todo = list(reached)
+    while todo:
+        k = todo.pop()
+        for t in ends[k]:
+            for q in (_snap(t.GetStart()), _snap(t.GetEnd())):
+                if q in reached or any(inside(o, xy(q)) for o in others):
+                    continue
+                reached.add(q)
+                todo.append(q)
+    count = set()
+    chain, holes = fill
+    for v in board.GetTracks():
+        if not _is_via(v) or v.GetNetname() != net:
+            continue
+        k = _snap(v.GetPosition())
+        if k not in reached and not inside(sbox, xy(k)):
+            continue
+        if chain.PointInside(v.GetPosition()) and not any(h.PointInside(v.GetPosition()) for h in holes):
+            count.add(k)
+    row["measured"] = len(count)
+    row["met"] = len(count) >= limit
+    return row
+
+
+def copper_checks(board):
+    """The two copper checks of the profile r58r8, in a fixed order: `strip`, `vias`."""
+    return [strip_check(board), via_check(board)]
+
+
+def build_document(board, rules, profile):
+    """(document, exit code) of one board. `copper` and `copper_failed` appear only under r58r8; a missing copper item counts in
+    `missing`, so a missing item is exit 2 and a failed check is exit 1."""
+    rows = measure(board, rules)
+    missing = [r for r in rows if r["met"] is None]
+    missed = [r for r in rows if r["met"] is False]
+    doc = {"rules": rows, "missed": len(missed), "missing": len(missing)}
+    failed = 0
+    if profile == "r58r8":
+        copper = copper_checks(board)
+        failed = sum(1 for r in copper if r["met"] is False)
+        doc["missing"] += sum(1 for r in copper if r["met"] is None)
+        doc["copper"] = copper
+        doc["copper_failed"] = failed
+    return doc, (2 if doc["missing"] else (1 if doc["missed"] or failed else 0))
+
+
 def main(argv):
     if len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--json"):
         print(__doc__, file=sys.stderr)
         return 2
     pcb_full.pcb_rules.require_profile(argv[0], pcb_full.MO.P1_PROFILE)
-    rows = measure(pcbnew.LoadBoard(argv[0]), all_rules())
-    missing = [r for r in rows if r["met"] is None]
-    missed = [r for r in rows if r["met"] is False]
-    doc = {"rules": rows, "missed": len(missed), "missing": len(missing)}
+    doc, code = build_document(pcbnew.LoadBoard(argv[0]), all_rules(), pcb_full.MO.P1_PROFILE)
+    missed = [r for r in doc["rules"] if r["met"] is False]
     text = json.dumps(doc, indent=1)
     print(text)
     if len(argv) == 3:
@@ -78,7 +275,11 @@ def main(argv):
     for r in missed:
         print("MISSED %s to %s: %.2f mm (rule %.1f mm)" % (r["part"], r["partner"], r["distance_mm"], r["limit_mm"]),
               file=sys.stderr)
-    return 2 if missing else (1 if missed else 0)
+    for r in doc.get("copper", []):
+        if r["met"] is not True:
+            print("COPPER %s: %s (limit %s)" % (r["name"], "not measurable" if r["met"] is None else r["measured"], r["limit"]),
+                  file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":

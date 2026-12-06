@@ -278,6 +278,85 @@ class StitcherDogleg(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class MultiVia(unittest.TestCase):
+    """Plan 11 S3, C7: a listed pad (U7 pad 6, under r58r8) gets N distinct vias, also when it is connected already."""
+
+    def test_the_table_is_per_profile(self):
+        self.assertEqual(pcb_rules.multi_via("r58"), {})
+        self.assertEqual(pcb_rules.multi_via("r58r8"), {("U7", "6"): 2})
+
+    def stitcher(self, vias=(), ref="U7"):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        src = Path(self.t.name) / "b.kicad_pcb"
+        fixture_board(src, [(cx, cy)] * 5 + [(cx, cy)], ref)             # pad 6 is the last of six pads at one point
+        st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
+        for dx, dy in vias:                                              # vias that exist already, joined by a track
+            st.vias.append((cx + dx, cy + dy, pcb_stitch.VIA_D, "GND"))
+            st.segs.append((cx, cy, cx + dx, cy + dy, 0.3, "GND", "F.Cu"))
+        return st, cx, cy
+
+    def run_multi(self, st, cx, cy, n=2, ref="U7"):
+        from unittest import mock
+        with mock.patch.object(pcb_rules, "multi_via", lambda profile=None: {("U7", "6"): n}):
+            return st.stitch_pad(ref, "6", "GND", pcbnew.F_Cu, cx, cy)
+
+    def test_a_pad_without_a_via_gets_two_distinct_vias(self):
+        st, cx, cy = self.stitcher()
+        self.assertTrue(self.run_multi(st, cx, cy))
+        self.assertEqual(len(st.vias), 2)
+        self.assertNotEqual(st.vias[0][:2], st.vias[1][:2])
+        self.assertEqual(len(st.added), 2)
+
+    def test_a_pad_with_one_connected_via_gets_exactly_one_more(self):
+        """Red first: the plain flow reuses the connected via, adds nothing, and the pad keeps one via."""
+        st, cx, cy = self.stitcher(vias=[(1.0, 0.0)])
+        self.assertTrue(self.run_multi(st, cx, cy))
+        self.assertEqual(len(st.vias), 2)
+        self.assertEqual(len(st.added), 1)
+
+    def test_a_pad_with_two_connected_vias_gets_none(self):
+        st, cx, cy = self.stitcher(vias=[(1.0, 0.0), (-1.0, 0.0)])
+        self.assertTrue(self.run_multi(st, cx, cy))
+        self.assertEqual((len(st.vias), len(st.added)), (2, 0))
+
+    def test_a_via_that_no_track_joins_does_not_count(self):
+        st, cx, cy = self.stitcher()
+        st.vias.append((cx + 1.0, cy, pcb_stitch.VIA_D, "GND"))          # a via of the net, but no track to the pad
+        self.assertEqual(st.joined_vias(cx, cy, "GND", "F.Cu"), 0)
+
+    def test_a_pad_that_is_not_listed_keeps_the_single_via_flow(self):
+        st, cx, cy = self.stitcher(ref="U8")
+        self.assertTrue(self.run_multi(st, cx, cy, ref="U8"))
+        self.assertEqual(len(st.vias), 1)
+
+    def test_no_room_for_the_second_via_is_a_failure(self):
+        from unittest import mock
+        st, cx, cy = self.stitcher()
+        calls = []
+        real = st.via_ok
+
+        def one_only(x, y, net):
+            calls.append(1)
+            return real(x, y, net) and not any(math.hypot(x - v[0], y - v[1]) < 100 for v in st.vias)
+        with mock.patch.object(st, "via_ok", one_only):
+            self.assertFalse(self.run_multi(st, cx, cy))
+        self.assertIn(("U7", "6", "GND"), st.failed)
+        self.assertEqual(len(st.vias), 1)
+
+    def test_the_cli_gives_u7_pad_6_two_distinct_vias_under_r58r8_and_one_under_r58(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        pads = [(cx + dx, cy + dy) for dy in (-8.0, 8.0) for dx in (-14.0, 0.0, 14.0)]     # 14 mm apart: no via is shared
+        rc, rep, uuids = run_stitch_cli(pads, ref="U7", keep=lambda b: [str(b.Tracks()[i].m_Uuid.AsString())
+                                                                         for i in range(b.Tracks().size())
+                                                                         if b.Tracks()[i].GetClass() == "PCB_VIA"])
+        want = 7 if mech_outline.P1_PROFILE == "r58r8" else 6
+        self.assertEqual((rc, len(uuids), rep["failed"]), (0, want, []), rep)
+        self.assertEqual(len(set(uuids)), len(uuids))                    # distinct uuids after normalise_uuids
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StitcherReuseLimit(unittest.TestCase):
     """run_pcb.sh PRESTITCH=1 stitches before the router: a pad must not run a long track to a far via across copper that
     is not routed yet, so the reuse distance is limited there (--reuse-max)."""

@@ -3,9 +3,9 @@
 
 Usage: python3 pcb_pick.py <out dir> <run dir> [<run dir> ...]
 Each run dir holds a/final.kicad_pcb and a/drc_final.json (written by run_pcb.sh). The score of a run is
-(unconnected items, FAIL lines of the strict gate, hard findings, placement-rule misses (RV-019 G6), power nets over target, then the tidiness key of pcb_quality.py); the lowest wins, the first listed run on a tie. The files of the
-winner are copied to <out dir>/best/ and a table of all runs is printed. Exit 0 when the winner has no unconnected item
-and no hard finding, else 1.
+(unconnected items, FAIL lines of the strict gate, hard findings, failed copper checks (plan 11 S3; 0 under r58), placement-rule misses (RV-019 G6), power nets over target, then the tidiness key of pcb_quality.py); the lowest wins, the first listed run on a tie. The files of the
+winner are copied to <out dir>/best/ and a table of all runs is printed. Exit 0 when the winner has no unconnected item,
+no strict FAIL, no hard finding and no failed copper check, else 1.
 """
 from __future__ import annotations
 
@@ -56,30 +56,68 @@ def power_fails(board: Path) -> int:
     return n
 
 
-def layout_misses(board: Path) -> int:
-    """Placement rules missed or not measurable on one board (pcb_layout_check.py): a routed board that breaks a rule must not beat one
-    that meets it (RV-019 G6: the picker ignored the rules, and run_pcb.sh routes a placement that missed them); 99 when unreadable."""
+_DOC_CACHE: dict = {}
+
+
+def layout_doc(board: Path) -> dict | None:
+    """The JSON document of pcb_layout_check.py for one board (cached per file and modification time), or None."""
     import subprocess
     import tempfile
+    try:
+        key = (str(board), board.stat().st_mtime_ns)
+    except OSError:
+        key = (str(board), None)
+    if key in _DOC_CACHE:
+        return _DOC_CACHE[key]
+    doc = None
     with tempfile.TemporaryDirectory() as t:
         js = Path(t) / "rules.json"
         subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "pcb_layout_check.py"), str(board), "--json", str(js)],
                        capture_output=True, text=True, check=False)
         try:
-            d = json.loads(js.read_text(encoding="utf-8"))
-            return int(d["missed"]) + int(d["missing"])
-        except (OSError, ValueError, KeyError):
-            print("placement rules not measured for %s" % board, file=sys.stderr)
-            return 99
+            doc = json.loads(js.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            doc = None
+    _DOC_CACHE[key] = doc
+    return doc
 
 
-def pick(runs: list[Path], gate=None, tidy=None, power=None, layout=None) -> tuple[Path | None, list[tuple[Path, tuple[int, int, int] | None]]]:
+def layout_misses(board: Path) -> int:
+    """Placement rules missed or not measurable on one board (pcb_layout_check.py): a routed board that breaks a rule must not beat one
+    that meets it (RV-019 G6: the picker ignored the rules, and run_pcb.sh routes a placement that missed them); 99 when unreadable.
+    A missing copper item counts in `missing`."""
+    d = layout_doc(board)
+    try:
+        return int(d["missed"]) + int(d["missing"])
+    except (TypeError, KeyError, ValueError):
+        print("placement rules not measured for %s" % board, file=sys.stderr)
+        return 99
+
+
+def copper_failed_from(doc: dict) -> int:
+    """`copper_failed` of the document of pcb_layout_check.py; 0 when the key is absent (profile r58)."""
+    return int(doc.get("copper_failed", 0))
+
+
+def copper_fails(board: Path) -> int:
+    """Failed copper checks (`strip`, `vias`) of one board; 99 when the document is unreadable. Under r58 the value is 0."""
+    d = layout_doc(board)
+    try:
+        return copper_failed_from(d)
+    except (TypeError, AttributeError, ValueError):
+        print("copper checks not measured for %s" % board, file=sys.stderr)
+        return 99
+
+
+def pick(runs: list[Path], gate=None, tidy=None, power=None, layout=None, copper=None) -> tuple[Path | None, list[tuple[Path, tuple[int, int, int] | None]]]:
     rows = []
     for r in runs:
         f = r / "a" / "drc_final.json"
         sc = score(json.loads(f.read_text(encoding="utf-8"))) if f.exists() and (r / "a" / "final.kicad_pcb").exists() else None
         if sc is not None and gate is not None:                  # the strict gate decides between runs with the same open items
             sc = (sc[0], gate(r / "a" / "final.kicad_pcb"), sc[1])
+        if sc is not None and copper is not None:                # a failed copper check ranks after the hard findings (index 3)
+            sc = sc + (copper(r / "a" / "final.kicad_pcb"),)
         if sc is not None and layout is not None:                # a missed placement rule ranks after the gate and before the power nets
             sc = sc + (layout(r / "a" / "final.kicad_pcb"),)
         if sc is not None and power is not None:                 # a net over the drop target or without a path ranks after the gate
@@ -103,9 +141,9 @@ def tidiness(board: Path) -> tuple:
 
 def main(argv: list[str]) -> int:
     out, runs = Path(argv[1]), [Path(a) for a in argv[2:]]
-    best, rows = pick(runs, gate=strict_fails, tidy=tidiness, power=power_fails, layout=layout_misses)
+    best, rows = pick(runs, gate=strict_fails, tidy=tidiness, power=power_fails, layout=layout_misses, copper=copper_fails)
     for r, s in rows:
-        print("%-40s %s" % (r.name, "no result" if s is None else "unconnected %d, strict FAIL %d, hard %d, rule misses %d, power FAIL %d" % s[:5] + (", tidy %s" % (s[5:],) if len(s) > 5 else "")))
+        print("%-40s %s" % (r.name, "no result" if s is None else "unconnected %d, strict FAIL %d, hard %d, copper checks %d, rule misses %d, power FAIL %d" % s[:6] + (", tidy %s" % (s[6:],) if len(s) > 6 else "")))
     if best is None:
         print("no run finished")
         return 1
@@ -124,7 +162,7 @@ def main(argv: list[str]) -> int:
     (dst / "chosen_path.txt").write_text(str(best) + "\n", encoding="utf-8")        # the run folder as given: batches reuse run1 to run4
     s = dict(rows)[best]
     print("best:", best, "->", dst)
-    return 0 if s[0] == 0 and s[1] == 0 and s[2] == 0 else 1
+    return 0 if s[0] == 0 and s[1] == 0 and s[2] == 0 and s[3] == 0 else 1
 
 
 if __name__ == "__main__":

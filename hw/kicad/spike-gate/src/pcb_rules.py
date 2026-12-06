@@ -243,6 +243,16 @@ def blocks(profile=None):
     return _BLOCKS_R58R8 if _active(profile) == "r58r8" else _BLOCKS_R58
 
 
+# Pads that the stitcher gives N distinct vias, also when they are connected already (plan 11 S3, C7: U7 pad 6 is the +5V output
+# of the load switch; the stored r58 board keeps its single via).
+MULTI_VIA_R58R8 = {("U7", "6"): 2}
+
+
+def multi_via(profile=None):
+    """{(ref, pad): number of distinct vias} of `profile` (None: the active P1_PROFILE); empty under r58."""
+    return dict(MULTI_VIA_R58R8) if _active(profile) == "r58r8" else {}
+
+
 # Twins: the parts of the two identical switch circuits. They take the same rotation and side, so the circuits look alike.
 # There are none under r58r8 (the switches are gone).
 TWINS = (("U14", "U15"), ("C24", "C25"), ("DZ14", "DZ15"), ("R_SU14", "R_SU15"), ("R2", "R3"), ("R18", "R19"))

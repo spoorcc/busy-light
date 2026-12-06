@@ -158,14 +158,73 @@ class Stitcher:
         w = stitch_width(net)
         return (w,) if net in R.NET_WIDTH or R.TRACK >= w else (w, R.TRACK)
 
+    def joined_vias(self, cx, cy, net, lname):
+        """Number of distinct vias of `net` that a chain of tracks of `net` on `lname` joins to the pad at (cx, cy): the tracks
+        that start inside the pad box, then the tracks that start at their far ends (ends within 2 um)."""
+        key = lambda x, y: (round(x * 500.0), round(y * 500.0))                  # noqa: E731  2 um cells
+        box = next(((x0, y0, x1, y1) for x0, y0, x1, y1, n, lays in self.pads
+                    if n == net and lname in lays and x0 - 1e-6 <= cx <= x1 + 1e-6 and y0 - 1e-6 <= cy <= y1 + 1e-6),
+                   (cx, cy, cx, cy))
+        segs = [s for s in self.segs if s[5] == net and s[6] == lname]
+        reached, todo = set(), []
+        for a, b, c, d, w, n, lay in segs:
+            for x, y in ((a, b), (c, d)):
+                if box[0] - 1e-6 <= x <= box[2] + 1e-6 and box[1] - 1e-6 <= y <= box[3] + 1e-6 and key(x, y) not in reached:
+                    reached.add(key(x, y))
+                    todo.append((x, y))
+        while todo:
+            x, y = todo.pop()
+            for a, b, c, d, w, n, lay in segs:
+                if key(a, b) == key(x, y) or key(c, d) == key(x, y):
+                    for ex, ey in ((a, b), (c, d)):
+                        if key(ex, ey) not in reached:
+                            reached.add(key(ex, ey))
+                            todo.append((ex, ey))
+        return len({key(v[0], v[1]) for v in self.vias if v[3] == net and key(v[0], v[1]) in reached
+                    or (v[3] == net and box[0] <= v[0] <= box[2] and box[1] <= v[1] <= box[3])})
+
     def stitch_pad(self, ref, num, net, layer, cx, cy):
         """Connect one pad: a track to a via of the net within the reuse limit, else a new via beside the pad with a short
         track, else a track with one corner; each at the widths of `widths`. No via-in-pad (plan 08 section 4.3)."""
         lname = self.b.GetLayerName(layer)
+        need = R.multi_via().get((ref, num), 0)
+        if need:
+            return self.stitch_multi(ref, num, net, layer, lname, cx, cy, need)
         for w in self.widths(net):
             if self.stitch_at(ref, num, net, layer, lname, cx, cy, w):
                 return True
         self.failed.append((ref, num, net))
+        return False
+
+    def stitch_multi(self, ref, num, net, layer, lname, cx, cy, need):
+        """A listed pad (`pcb_rules.multi_via`): join it to a first via as for any pad when it has none, then add vias beside
+        it (the second branch of `stitch_at`; a reused via would not be a new one) until `need` distinct vias are joined. A pad
+        that cannot get them is a failure."""
+        have = self.joined_vias(cx, cy, net, lname)
+        if have == 0:
+            if not any(self.stitch_at(ref, num, net, layer, lname, cx, cy, w) for w in self.widths(net)):
+                self.failed.append((ref, num, net))
+                return False
+            have = self.joined_vias(cx, cy, net, lname)
+        extra = 0
+        while have < need:
+            extra += 1
+            if not any(self.stitch_new_via(ref, "%s:m%d" % (num, extra), net, layer, lname, cx, cy, w) for w in self.widths(net)):
+                self.failed.append((ref, num, net))
+                return False
+            have += 1
+        return True
+
+    def stitch_new_via(self, ref, num, net, layer, lname, cx, cy, w):
+        """Place one new via beside the pad with a short track (the second branch of `stitch_at`), never reusing a via."""
+        for d in DIST:
+            for a in ANG:
+                x, y = snap(cx + d * math.cos(math.radians(a))), snap(cy + d * math.sin(math.radians(a)))
+                if self.via_ok(x, y, net) and self.track_free((cx, cy), (x, y), w, net, lname):
+                    self.put_via(ref, num, net, x, y)
+                    self.add_track(ref, num, net, layer, (cx, cy), (x, y), w)
+                    self.added.append((ref, num, net, round(d, 2)))
+                    return True
         return False
 
     def stitch_at(self, ref, num, net, layer, lname, cx, cy, w):
@@ -327,6 +386,10 @@ def main(src, drc, dst, nets=R.PLANE_NET_ORDER, reuse_max=None):
     for key, val in vialess_island_pads(board, nets).items():      # islands that the DRC names by a track
         todo.setdefault(key, val)
     fps = {f.GetReference(): f for f in board.GetFootprints()}
+    for (ref, num) in R.multi_via():                             # listed pads are visited whether the DRC names them or not
+        for p in fps[ref].Pads() if ref in fps else ():
+            if p.GetNumber() == num and p.GetNetname():
+                todo.setdefault((ref, num), (p.GetNetname(), "F.Cu"))
     jobs = []
     for (ref, num), (net, lname) in sorted(todo.items()):
         for p in fps[ref].Pads():
