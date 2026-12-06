@@ -36,6 +36,50 @@ class Grid(unittest.TestCase):
             P.GRID = old
 
 
+class BandExclusion(unittest.TestCase):
+    """Plan 11 S3, C2: a +3V3 pad edge closer than 3.0 mm to the antenna strip is illegal on both sides.
+
+    The strip here is (0, 0, 10, 10) and the band (the strip grown by 3.0 mm) is (-3, -3, 13, 13), SA frame."""
+    BAND = [(-3.0, -3.0, 13.0, 13.0)]
+
+    def placer(self, band_pads, band_rects=BAND, sides="FB"):
+        parts = {"X": {"w": 2.0, "h": 2.0, "pads": {"1": (0.0, 0.0)}, "sides": sides}}
+        if band_pads is not None:
+            parts["X"]["band_pads"] = band_pads
+        return P.Placer(parts, {}, {}, [], lambda *a: True, band_rects=band_rects)
+
+    def test_pad_edge_at_2_90_mm_is_illegal_and_at_3_05_mm_is_legal(self):
+        pl = self.placer([(-0.5, -0.5, 0.5, 0.5)])
+        self.assertFalse(pl.legal("X", (-3.4, 5.0, 0, "F")))     # right pad edge at -2.9: gap 2.90 mm
+        self.assertTrue(pl.legal("X", (-3.55, 5.0, 0, "F")))     # right pad edge at -3.05: gap 3.05 mm
+        self.assertTrue(pl.legal("X", (-3.5, 5.0, 0, "F")))      # exactly 3.0 mm: legal
+
+    def test_the_same_holds_on_the_bottom_side_where_the_pad_is_mirrored(self):
+        pl = self.placer([(0.2, -0.5, 1.2, 0.5)])                # an off-centre pad: the mirror matters
+        self.assertFalse(pl.legal("X", (-4.0, 5.0, 0, "F")))     # pad spans -3.8 .. -2.8 on F
+        self.assertTrue(pl.legal("X", (-4.0, 5.0, 0, "B")))      # mirrored: -5.2 .. -4.2
+
+    def test_rotation_turns_the_pad_rectangle(self):
+        pl = self.placer([(0.2, -0.5, 1.2, 0.5)])
+        self.assertTrue(pl.legal("X", (-4.0, 5.0, 90, "F")))     # rot_xy(90): the pad moves to y +-, x span -4.5 .. -3.5
+        pl2 = self.placer([(0.2, -0.5, 1.2, 0.5)])
+        self.assertFalse(pl2.legal("X", (-1.5, 5.0, 180, "F")))  # rot 180: pad x span -2.7 .. -1.7, inside the band
+
+    def test_a_part_without_a_3v3_pad_is_not_restricted(self):
+        pl = self.placer(None)
+        self.assertTrue(pl.legal("X", (-1.0, 5.0, 0, "F")))      # on the strip's edge, but no +3V3 pad
+
+    def test_the_default_has_no_band(self):
+        pl = self.placer([(-0.5, -0.5, 0.5, 0.5)], band_rects=())
+        self.assertTrue(pl.legal("X", (-1.0, 5.0, 0, "F")))
+
+    def test_a_run_never_leaves_a_3v3_pad_in_the_band(self):
+        pl = self.placer([(-0.5, -0.5, 0.5, 0.5)])
+        pl.run(iters=3000)
+        x, y, rot, side = pl.state["X"]
+        self.assertTrue(pl.legal("X", pl.state["X"]), (x, y, rot, side))
+
+
 class OverlapPenaltyFloor(unittest.TestCase):
     def cost(self, pl, x, pen):
         st = (x, 0.0, 0, "F")

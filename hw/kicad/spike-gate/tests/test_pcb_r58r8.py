@@ -56,6 +56,20 @@ class BuildR58R8(unittest.TestCase):
         for new in ("R28", "C55", "C56", "C59", "TP8", "TP9", "TP10", "TP11", "TP12"):
             self.assertIn(new, refs)
 
+    def test_no_3v3_pad_comes_closer_than_3_mm_to_the_antenna_strip(self):
+        """Plan 11 C2: the placer's band exclusion. The copper check `strip` on the placed (not routed) board: every +3V3 pad,
+        top and bottom (TP2 included), keeps 3.0 mm from the strip. Measured by pcb_layout_check.py under r58r8."""
+        import subprocess
+        out = Path(self.tmp.name) / "p1"
+        js = Path(self.tmp.name) / "layout.json"
+        env = {**__import__("os").environ, "P1_PROFILE": "r58r8"}
+        subprocess.run([sys.executable, str(HERE.parent / "src" / "pcb_layout_check.py"),
+                        str(out / "busy_light_spike.kicad_pcb"), "--json", str(js)],
+                       capture_output=True, text=True, check=False, env=env)
+        strip = next(r for r in json.loads(js.read_text())["copper"] if r["name"] == "strip")
+        self.assertIs(strip["met"], True, strip)
+        self.assertGreaterEqual(strip["measured"], 3.0)
+
     def test_r22_is_the_four_pad_kelvin_footprint_on_the_four_nets(self):
         fp = self.fps["R22"]
         self.assertEqual(fp.GetFPID().GetLibItemName(), "R_1206_Kelvin")

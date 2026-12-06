@@ -52,8 +52,11 @@ def rot_xy(dx, dy, rot):
 
 class Placer:
     def __init__(self, parts, nets, fixed_pins, fixed_rects, region_ok, margin=0.3, seed=1, weights=None, rules=(),
-                 blocks=(), families=(), twins=(), strict_families=(), rows=()):
-        """parts: {ref: {'w','h','pads':{num:(dx,dy) from the rect centre}, 'sides':'FB'|'F'|'B'}}.
+                 blocks=(), families=(), twins=(), strict_families=(), rows=(), band_rects=()):
+        """parts: {ref: {'w','h','pads':{num:(dx,dy) from the rect centre}, 'sides':'FB'|'F'|'B',
+        'band_pads': [(dx0, dy0, dx1, dy1), ...] (optional: the pad rectangles that the band excludes)}}.
+        band_rects: rectangles (x0, y0, x1, y1) in this frame that no band pad may overlap, on either side (plan 11 S3:
+        the antenna strip grown by 3.0 mm; a +3V3 pad edge may not come closer than 3.0 mm to the strip).
         nets: {name: [(ref, pad)]}; fixed_pins: {(ref, pad): (x, y)}; fixed_rects: [(side, x0, y0, x1, y1)].
         region_ok(side, x0, y0, x1, y1) -> bool."""
         self.parts, self.nets, self.fixed_pins = parts, nets, fixed_pins
@@ -66,6 +69,7 @@ class Placer:
         self.twins = tuple(twins)       # pairs of refs that should match exactly
         self.strict_families = tuple(tuple(f) for f in strict_families)   # refs that match in rotation and side
         self.rows = tuple(tuple(r) for r in rows)         # refs that should line up with each other
+        self.band_rects = tuple(tuple(r) for r in band_rects)
         self.refs = sorted(parts)
         self.state = {}
         self.net_of = {}
@@ -126,9 +130,24 @@ class Placer:
                 tot += self.overlap(r, (x0, y0, x1, y1))
         return tot
 
+    def band_hit(self, ref, st):
+        """True when a band pad of the part overlaps a band rectangle in the state `st` (mirrored on the bottom side, then
+        rotated, as `pad_xy` does for a pad centre)."""
+        x, y, rot, side = st
+        for dx0, dy0, dx1, dy1 in self.parts[ref].get("band_pads", ()):
+            if side == "B":
+                dx0, dx1 = -dx1, -dx0
+            pts = [rot_xy(dx, dy, rot) for dx in (dx0, dx1) for dy in (dy0, dy1)]
+            r = (x + min(p[0] for p in pts), y + min(p[1] for p in pts), x + max(p[0] for p in pts),
+                 y + max(p[1] for p in pts))
+            if any(self.overlap(r, b) > 0.0 for b in self.band_rects):
+                return True
+        return False
+
     def legal(self, ref, st):
         r = self.rect(ref, st)
-        return st[3] in self.parts[ref].get("sides", "FB") and self.region_ok(st[3], *r)
+        return (st[3] in self.parts[ref].get("sides", "FB") and self.region_ok(st[3], *r)
+                and not (self.band_rects and self.band_hit(ref, st)))
 
     def cost_of(self, ref, st, pen):
         c = 0.0
@@ -225,7 +244,8 @@ class Placer:
 
 
 def place(parts, nets, fixed_pins, fixed_rects, region_ok, seeds=range(1, 9), iters=200000, margin=0.3, accept=None,
-          weights=None, rules=(), blocks=(), families=(), twins=(), strict_families=(), rows=(), misses=None):
+          weights=None, rules=(), blocks=(), families=(), twins=(), strict_families=(), rows=(), misses=None,
+          band_rects=()):
     """Run the annealer for successive seeds; return the first overlap-free result that accept(state) allows
     (else the best), with (state, seed, hpwl, overlap). The best is the one with the least overlap, then (when `misses`, a
     function state -> number of missed rules, is given) the fewest rule misses, then the shortest wire (RV-019 pass 3, S4)."""
@@ -233,7 +253,7 @@ def place(parts, nets, fixed_pins, fixed_rects, region_ok, seeds=range(1, 9), it
     for s in seeds:
         pl = Placer(parts, nets, fixed_pins, fixed_rects, region_ok, margin=margin, seed=s, weights=weights, rules=rules,
                     blocks=blocks, families=families, twins=twins,
-                    strict_families=strict_families, rows=rows)
+                    strict_families=strict_families, rows=rows, band_rects=band_rects)
         pl.run(iters=iters)
         ov, wl = pl.total_overlap(), pl.total_hpwl()
         key = (0.0 if ov < 1e-9 else ov, misses(pl.state) if misses else 0, wl)

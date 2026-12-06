@@ -338,3 +338,31 @@ class StoredBoard(unittest.TestCase):
         doc, code = L.build_document(self.board, L.all_rules("r58"), "r58")
         self.assertNotIn("copper", doc)
         self.assertEqual(code, 0, doc["missed"])
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class BandSetup(unittest.TestCase):
+    """pcb_full hands the placer the +3V3 band: the strip grown by 3.0 mm in the SA frame, and the +3V3 pad rectangles."""
+
+    def test_the_band_exists_only_under_r58r8(self):
+        self.assertEqual(pcb_full.band_rects("r58"), [])
+        (r,) = pcb_full.band_rects("r58r8")
+        ax0, ay0, ax1, ay1 = pcb_full.MO.antenna_strip("r58r8")
+        self.assertEqual(tuple(round(v, 6) for v in r),
+                         tuple(round(v, 6) for v in (ax0 - 3.0, -(ay1 + 3.0), ax1 + 3.0, -(ay0 - 3.0))))
+
+    def test_the_band_width_is_the_strip_limit_of_the_check(self):
+        self.assertEqual(pcb_full.BAND_MM, L.STRIP_LIMIT_MM)
+
+    def test_band_pads_are_the_net_pads_relative_to_the_extent_centre(self):
+        b = pcbnew.BOARD()
+        fp = add_part(b, "C55", [("1", 0.0, 0.0, "+3V3"), ("2", 2.0, 0.0, "GND")])
+        x0, y0, x1, y1 = pcb_full.pad_extent_mm(fp, pcb_full.MARGIN_EXT)
+        ox, oy = (x0 + x1) / 2, (y0 + y1) / 2
+        rects = pcb_full.band_pads(fp, ox, oy, {("C55", "1")})
+        self.assertEqual(len(rects), 1)
+        dx0, dy0, dx1, dy1 = rects[0]
+        self.assertAlmostEqual(dx0, -0.5 - ox, places=3)
+        self.assertAlmostEqual(dx1, 0.5 - ox, places=3)
+        self.assertAlmostEqual(dy1 - dy0, 1.0, places=3)
+        self.assertEqual(pcb_full.band_pads(fp, ox, oy, set()), [])

@@ -398,6 +398,33 @@ def court_poly_mm(fp):
     return rect_poly(*b)
 
 
+BAND_MM = 3.0           # no +3V3 copper closer than this to the antenna strip (check `strip`, plan 11 C2)
+BAND_NET = "+3V3"
+
+
+def band_rects(profile=None):
+    """Rectangles (x0, y0, x1, y1) in the SA frame (y down) that no +3V3 pad of a movable part may touch: the antenna strip grown
+    by BAND_MM, applied on both sides. Empty under r58 (the stored board is not changed before plan 11 S6)."""
+    prof = MO.P1_PROFILE if profile is None else profile
+    if prof != "r58r8":
+        return []
+    ax0, ay0, ax1, ay1 = MO.antenna_strip(prof)
+    return [(ax0 - BAND_MM, -(ay1 + BAND_MM), ax1 + BAND_MM, -(ay0 - BAND_MM))]
+
+
+def band_pads(fp, ox, oy, net_nodes):
+    """Pad rectangles (dx0, dy0, dx1, dy1) mm of the pads of `fp` that are in `net_nodes` ({(ref, pad number)}), relative to
+    the centre (ox, oy) of the part extent that the placer moves."""
+    ref = fp.GetReference()
+    out = []
+    for p in fp.Pads():
+        if (ref, p.GetNumber()) in net_nodes:
+            bb = p.GetBoundingBox()
+            out.append((pcbnew.ToMM(bb.GetX()) - ox, pcbnew.ToMM(bb.GetY()) - oy,
+                        pcbnew.ToMM(bb.GetRight()) - ox, pcbnew.ToMM(bb.GetBottom()) - oy))
+    return out
+
+
 def pad_extent_mm(fp, margin=0.0):
     """Pads plus margin, widened to the courtyard (plan 06 G1: DRC counts courtyard overlaps). U9 is excluded:
     its library courtyard is the antenna keep-out, which the board treats as rule areas."""
@@ -744,6 +771,10 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
             pads.setdefault(p.GetNumber(), (pcbnew.ToMM(p.GetPosition().x) - ox, pcbnew.ToMM(p.GetPosition().y) - oy))
         parts[ref] = {"w": x1 - x0 - 2 * MARGIN_EXT, "h": y1 - y0 - 2 * MARGIN_EXT, "pads": pads}
         parts[ref]["sides"] = part_sides(ref)
+        if band_rects():
+            bp = band_pads(fp, ox, oy, set(nets.get(BAND_NET, ())))
+            if bp:
+                parts[ref]["band_pads"] = bp
     sa_nets = {}
     for n, nodes in nets.items():
         if n == GND or n.startswith("unconnected-"):
@@ -778,7 +809,8 @@ def build(netlist, outdir, name="busy_light_spike", sa_iters=None, layers=2):
                                           families=orientation_families(comps, fixed, STRICT_ICS)[0],
                                           strict_families=orientation_families(comps, fixed, STRICT_ICS)[1],
                                           rows=test_point_row(comps, fixed),
-                                          twins=[t for t in pcb_rules.twins() if t[0] in comps and t[1] in comps])
+                                          twins=[t for t in pcb_rules.twins() if t[0] in comps and t[1] in comps],
+                                          band_rects=band_rects())
     for ref, (x, y, rot, side) in sorted(state.items()):
         fp = fps[ref]
         fp.SetPosition(vec(0, 0))

@@ -40,8 +40,16 @@ class FabP1Gates(unittest.TestCase):
     def test_placement_rules_are_a_gate(self) -> None:
         """RV-016 rows 11 and 12: board-p1 missed 9 placement rules and the order script passed."""
         self.assertIn('python3 "$LAYOUT" "$board_rel"', self.text)
-        self.assertIn('failed+=("placement rules")', self.text)
         self.assertIn("pcb_layout_check.py", self.text)
+        # plan 11 S3: the labels come from scripts/layout_gate.py (JSON in, labels out), so that
+        # a copper failure is "copper checks" and a missed rule stays "placement rules"
+        self.assertIn('python3 -I "$LAYOUT_GATE" < "$out/layout_rules.json"', self.text)
+        self.assertIn('failed+=("$label")', self.text)
+        self.assertNotIn('failed+=("placement rules")', self.text)
+
+    def test_a_layout_failure_without_a_label_still_fails_the_package(self) -> None:
+        """exit 1 of the checker and an empty label list (unreadable JSON) must not pass."""
+        self.assertIn('((n_labels > 0)) || failed+=("layout check")', self.text)
 
     def test_fab_check_gets_the_owner_waivers(self) -> None:
         """RV-016 row 1: a must-place part passes only with an owner waiver; the file ships in the

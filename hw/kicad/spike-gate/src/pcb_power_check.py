@@ -80,6 +80,79 @@ def cases(profile=None):
     return {**CASES, **ring_cases(profile)}
 
 
+# Report-only far-load cases of the +3V3 net (plan 11 S3, C2): with the module rule the stored case U8 pin 5 to U9 pin 3 shrinks
+# from about 23 mm to about 8 mm of trunk, so its drop falls without any whole-net improvement. These cases keep the far loads in
+# view (U2 and U10 are the +3V3 loads far from U8 by trunk length on the r58r8 netlist). They go to the JSON key `report`, never
+# to `nets`: neither fab_p1.sh nor pcb_pick.power_fails_from reads them. Under r58 there are none.
+REPORT_BASIS = "report only: regulator output to the +3V3 pad of %s, 0.5 A as the +3V3 case; not a gate"
+REPORT_LOADS = ("U2", "U10")
+
+
+def report_cases(profile=None):
+    """The report-only cases of `profile` (None: the active one); empty under r58. Key `<net>:<load ref>`."""
+    import mech_outline  # noqa: PLC0415
+    prof = mech_outline.P1_PROFILE if profile is None else profile
+    if prof != "r58r8":
+        return {}
+    amps = CASES["+3V3"][2]
+    return {"+3V3:%s" % ref: (("U8", "5"), (ref, "5"), amps, REPORT_BASIS % ref) for ref in REPORT_LOADS}
+
+
+def trunk_length_mm(board, net, src, dst):
+    """Length (mm) of the shortest path of `net` track and via segments between two pads, or None when no such path exists.
+    A track joins another at an end point on the same layer; a via joins every layer at its centre; a pad joins the track
+    ends inside its bounding box on its layers. Zones are not followed."""
+    import heapq  # noqa: PLC0415
+    key = lambda x, y: (round(mm(x) * 1000.0), round(mm(y) * 1000.0))                       # noqa: E731
+    adj = {}
+
+    def link(a, b, w):
+        adj.setdefault(a, []).append((b, w))
+        adj.setdefault(b, []).append((a, w))
+    tr = board.Tracks()
+    items = [tr[i] for i in range(tr.size())]
+    ends = []
+    for t in items:
+        if t.GetNetname() != net:
+            continue
+        if t.GetClass() == "PCB_VIA":
+            v = key(t.GetPosition().x, t.GetPosition().y)
+            for lid in board.GetEnabledLayers().CuStack():
+                link(("via",) + v, (lid,) + v, 0.0)
+        else:
+            a = (t.GetLayer(),) + key(t.GetStart().x, t.GetStart().y)
+            b = (t.GetLayer(),) + key(t.GetEnd().x, t.GetEnd().y)
+            link(a, b, mm(t.GetLength()))
+            ends += [a, b]
+    nodes = []
+    for tag, (ref, num) in (("src", src), ("dst", dst)):
+        node = (tag,)
+        nodes.append(node)
+        for f in board.GetFootprints():
+            if f.GetReference() != ref:
+                continue
+            for p in f.Pads():
+                if p.GetNumber() != num:
+                    continue
+                bb = p.GetBoundingBox()
+                x0, y0, x1, y1 = mm(bb.GetX()), mm(bb.GetY()), mm(bb.GetRight()), mm(bb.GetBottom())
+                for e in ends:
+                    if x0 - 1e-3 <= e[1] / 1000.0 <= x1 + 1e-3 and y0 - 1e-3 <= e[2] / 1000.0 <= y1 + 1e-3 and p.IsOnLayer(e[0]):
+                        link(node, e, 0.0)
+    dist, todo = {nodes[0]: 0.0}, [(0.0, nodes[0])]
+    while todo:
+        d, n = heapq.heappop(todo)
+        if d > dist.get(n, float("inf")):
+            continue
+        if n == nodes[1]:
+            return d
+        for m, w in adj.get(n, ()):
+            if d + w < dist.get(m, float("inf")):
+                dist[m] = d + w
+                heapq.heappush(todo, (d + w, m))
+    return None
+
+
 INPUT_PATH = ("VBUS", "VBUS_IC")      # J1 -> R22 -> U7 pin 1, in series (HW-017)
 JUMPER_MOHM = (10.0, 20.0)            # HW-017 [10] mohm; the candidate part has up to 20 mohm (fab_missing_lcsc.txt)
 INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to U7 pin 1, the link at [10] mohm (set at 1.5 A; the check now runs at HW020_MAX_A)
@@ -305,6 +378,12 @@ def main(path, out=None):
     for key, case in cases().items():
         res["nets"][key] = case_result(board, ras, layers, key, case)
     res["input_path"] = input_path(res["nets"])
+    rep = report_cases()
+    if rep:                                                      # report only: never read by fab_p1.sh or the picker
+        res["report"] = {}
+        for key, case in rep.items():
+            res["report"][key] = {**case_result(board, ras, layers, key, case),
+                                  "trunk_length_mm": trunk_length_mm(board, case_net(key), case[0], case[1])}
     for net, layer in (("GND", "In1.Cu"), ("+5V", "In2.Cu")):
         c = plane_cuts(board, net, layer)
         res["planes"][layer] = {"net": net, "pieces": None if c is None else c[0],

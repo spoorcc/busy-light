@@ -6,7 +6,7 @@
 # The schematic <board>.kicad_sch must be next to the board (strict ERC, assembly BOM fields, full BOM).
 # Every step runs even when an earlier one fails, so the package shows all findings. Exit codes: 0 every gate
 # passed; 1 a gate failed (strict ERC or DRC, pcb_fabcheck with no via in SMD pads, power check, placement rules,
-# panel tab check, fab_check); 2 a tool or an
+# copper checks (profile r58r8), panel tab check, fab_check); 2 a tool or an
 # input is missing, or the panel or the order files could not be made. The out dir must be empty or new.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,6 +14,7 @@ STRICT="$ROOT/hw/kicad/spike-gate/src/kicad_strict.py"
 FABCHECK="$ROOT/hw/kicad/spike-gate/src/pcb_fabcheck.py"
 POWER="$ROOT/hw/kicad/spike-gate/src/pcb_power_check.py"
 LAYOUT="$ROOT/hw/kicad/spike-gate/src/pcb_layout_check.py"
+LAYOUT_GATE="$ROOT/scripts/layout_gate.py"
 PRESET="$ROOT/scripts/panel_p1.json"
 MISSING_LCSC="$ROOT/scripts/fab_missing_lcsc.txt"
 # Owner waivers for must-place parts without an LCSC number (fab_check MUST_PLACE; RV-016 row 1). Only the owner adds lines.
@@ -106,7 +107,18 @@ echo "== placement rules"
 rc=0
 python3 "$LAYOUT" "$board_rel" --json "$out/layout_rules.json" >/dev/null || rc=$?
 ((rc == 2)) && die "placement rule check could not measure every rule (exit 2)"
-((rc == 0)) || { echo "   -> placement rules: exit $rc"; failed+=("placement rules"); }
+# Plan 11 S3: the labels come from layout_gate.py. A missed rule is "placement rules", a failed copper check (profile
+# r58r8) is "copper checks". Exit 1 with no label (unreadable JSON) still fails the package.
+if ((rc != 0)); then
+  n_labels=0
+  while IFS= read -r label; do
+    [[ -n "$label" ]] || continue
+    echo "   -> $label: layout check exit $rc"
+    failed+=("$label")
+    n_labels=$((n_labels + 1))
+  done < <(python3 -I "$LAYOUT_GATE" < "$out/layout_rules.json" || true)
+  ((n_labels > 0)) || failed+=("layout check")
+fi
 
 # 2. Panel: tab annotations on a copy of the board, then KiKit (scripts/panel_p1.json).
 mkdir -p "$work/tabbed" "$work/panel" "$work/fab"

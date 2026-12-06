@@ -4,6 +4,7 @@
 The cases must name pads that sit on the case's own net in the full-board netlist, otherwise the effective-resistance
 solver finds no path and every routing run gets the same "no path" failure in the picker.
 """
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,10 @@ try:
 except ImportError as e:     # pcbnew, numpy or scipy missing
     PC = None
     WHY = str(e)
+try:
+    import pcbnew
+except ImportError:
+    pcbnew = None
 
 NETLIST = netlist_path()
 
@@ -58,6 +63,111 @@ class VbusSplit(unittest.TestCase):
 
 
 @unittest.skipIf(PC is None, "pcb_power_check needs pcbnew, numpy and scipy")
+@unittest.skipIf(PC is None, "pcb_power_check needs pcbnew, numpy and scipy")
+class ReportCases(unittest.TestCase):
+    """Plan 11 S3, C2: report-only far-load +3V3 cases. The module case shrinks from 23.4 mm to about 8 mm with the new
+    placement, so its drop falls without a whole-net improvement; the far loads (U2, U10) keep the long trunk visible."""
+
+    def test_there_are_no_report_cases_under_r58(self):
+        self.assertEqual(PC.report_cases("r58"), {})
+
+    def test_the_r58r8_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
+        rc = PC.report_cases("r58r8")
+        self.assertEqual(sorted(rc), ["+3V3:U10", "+3V3:U2"])
+        for key, (src, dst, amps, basis) in rc.items():
+            self.assertEqual(src, ("U8", "5"))
+            self.assertEqual(dst, (key.split(":")[1], "5"))
+            self.assertEqual(amps, PC.CASES["+3V3"][2])         # 0.5 A as the stored +3V3 case
+            self.assertIn("report only", basis)
+
+    def test_the_report_pads_are_on_the_3v3_net_of_the_r58r8_netlist(self):
+        comps, nets = pcb_full.read_netlist(str(netlist_path("r58r8")))
+        pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
+        for key, (src, dst, _a, _b) in PC.report_cases("r58r8").items():
+            for ref, pad in (src, dst):
+                self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
+
+    def test_report_cases_are_not_in_the_cases_that_the_consumers_read(self):
+        self.assertFalse(set(PC.report_cases("r58r8")) & set(PC.cases("r58r8")))
+
+    def test_a_failing_report_case_fails_neither_consumer(self):
+        import pcb_pick
+        doc = {"nets": {"+3V3": {"within_50mv": True, "full_width_path": True}},
+               "report": {"+3V3:U2": {"within_50mv": False, "full_width_path": False}}}
+        self.assertEqual(pcb_pick.power_fails_from(json.dumps(doc)), 0)
+        script = (Path(__file__).resolve().parents[4] / "scripts" / "fab_p1.sh").read_text(encoding="utf-8")
+        self.assertIn('json.load(open(sys.argv[1], encoding="utf-8"))["nets"]', script)
+        self.assertNotIn("report", script.split("# Placement rules")[0].split("== power check")[1])
+
+
+@unittest.skipIf(PC is None or pcbnew is None, "pcb_power_check needs pcbnew, numpy and scipy")
+class TrunkLength(unittest.TestCase):
+    """The length in mm of the shortest path of +3V3 track and via segments between two pads."""
+
+    @staticmethod
+    def board(tracks, vias=(), pads=((0.0, 0.0), (10.0, 0.0))):
+        import pcbnew
+        mm = pcbnew.FromMM
+        b = pcbnew.BOARD()
+        b.SetCopperLayerCount(4)
+        net = pcbnew.NETINFO_ITEM(b, "+3V3")
+        b.Add(net)
+        for ref, (x, y) in zip(("A", "B"), pads, strict=True):
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetReference(ref)
+            pad = pcbnew.PAD(fp)
+            pad.SetNumber("1")
+            pad.SetShape(pcbnew.PAD_SHAPE_RECT)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetLayerSet(pcbnew.PAD.SMDMask())
+            pad.SetSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+            pad.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+            pad.SetNet(net)
+            fp.Add(pad)
+            b.Add(fp)
+        for x0, y0, x1, y1, layer in tracks:
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(pcbnew.VECTOR2I(mm(x0), mm(y0)))
+            t.SetEnd(pcbnew.VECTOR2I(mm(x1), mm(y1)))
+            t.SetWidth(mm(0.3))
+            t.SetLayer(layer)
+            t.SetNet(net)
+            b.Add(t)
+        for x, y in vias:
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+            v.SetWidth(mm(0.6))
+            v.SetDrill(mm(0.3))
+            v.SetNet(net)
+            b.Add(v)
+        return b
+
+    def test_two_tracks_in_series_add_up(self):
+        import pcbnew
+        b = self.board([(0, 0, 4, 0, pcbnew.F_Cu), (4, 0, 10, 0, pcbnew.F_Cu)])
+        self.assertAlmostEqual(PC.trunk_length_mm(b, "+3V3", ("A", "1"), ("B", "1")), 10.0, places=3)
+
+    def test_the_shortest_of_two_routes_counts(self):
+        import pcbnew
+        b = self.board([(0, 0, 10, 0, pcbnew.F_Cu), (0, 0, 0, 8, pcbnew.F_Cu), (0, 8, 10, 8, pcbnew.F_Cu),
+                        (10, 8, 10, 0, pcbnew.F_Cu)])
+        self.assertAlmostEqual(PC.trunk_length_mm(b, "+3V3", ("A", "1"), ("B", "1")), 10.0, places=3)
+
+    def test_a_via_joins_two_layers_without_length(self):
+        import pcbnew
+        b = self.board([(0, 0, 5, 0, pcbnew.F_Cu), (5, 0, 5, 3, pcbnew.B_Cu), (5, 3, 10, 0, pcbnew.F_Cu)],
+                       vias=[(5.0, 0.0), (5.0, 3.0)])      # the pads are SMD pads on F.Cu: the way down and up needs two vias
+        self.assertAlmostEqual(PC.trunk_length_mm(b, "+3V3", ("A", "1"), ("B", "1")), 5.0 + 3.0 + 34.0**0.5, places=3)
+
+    def test_tracks_on_two_layers_without_a_via_are_not_joined(self):
+        import pcbnew
+        b = self.board([(0, 0, 5, 0, pcbnew.F_Cu), (5, 0, 5, 3, pcbnew.B_Cu), (5, 3, 10, 0, pcbnew.F_Cu)])
+        self.assertIsNone(PC.trunk_length_mm(b, "+3V3", ("A", "1"), ("B", "1")))
+
+    def test_no_track_gives_none_not_zero(self):
+        self.assertIsNone(PC.trunk_length_mm(self.board([]), "+3V3", ("A", "1"), ("B", "1")))
+
+
 class RingCases(unittest.TestCase):
     """Plan 08 section S item 4: ring supply cases `<net>:<name>` for the active profile only. Each carries the whole ring current
     (1.72 A, the HW-020 limit maximum) from U7 pin 6 to the VDD pad 4 of an end or centre LED, as a screening bound."""
