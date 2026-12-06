@@ -81,7 +81,7 @@ claims:
   category: mechanical
   status: source-missing
   method: extracted
-  notes: Not machine-checked (graphic). Read 2026-12-05 on page 2 of the Chinese catalogue by two readers (the assistant and a second agent, independently): recommended land for B3U-1000P(M) outer span 4.2 +-0.1 mm, gap 2.6 +-0.1, pad height 1.7 +-0.1, pad length derived 0.8, plunger 1.5 dia. Library pads (0.9 x 1.7 at x = +-1.7) differ by exactly 0.1 mm in pad length, outer span and gap, 0 in height and centre; none above 0.1 mm. Not marked verified here (no owner-recorded verifier); see docs/verification/reports/p1-rev8-implementation.md.
+  notes: 'Not machine-checked (graphic). Read 2026-12-05 on page 2 of the Chinese catalogue by two readers (the assistant and a second agent, independently): recommended land for B3U-1000P(M) outer span 4.2 +-0.1 mm, gap 2.6 +-0.1, pad height 1.7 +-0.1, pad length derived 0.8, plunger 1.5 dia. Library pads (0.9 x 1.7 at x = +-1.7) differ by exactly 0.1 mm in pad length, outer span and gap, 0 in height and centre; none above 0.1 mm. Not marked verified here (no owner-recorded verifier); see docs/verification/reports/p1-rev8-implementation.md.'
 - id: SW-B3U-1000P.reflow_peak
   parameter: Reflow terminal temperature, peak limit (B3U series)
   category: thermal
