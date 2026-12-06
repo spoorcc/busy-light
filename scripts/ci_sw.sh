@@ -77,5 +77,5 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
 else
   echo "sw: unit tests NOT RUN - no testcase.yaml under sw/app/tests"
 fi
-echo "== sw: application build for native_sim"
-west build -b native_sim sw/app --pristine
+echo "== sw: application build for native_sim/native/64"
+west build -b native_sim/native/64 sw/app --pristine
