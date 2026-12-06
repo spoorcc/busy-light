@@ -528,9 +528,28 @@ REPO = Path(__file__).resolve().parents[1]
 REV8_NETLIST = REPO / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
 # The 20 gate parts that the profile r58r8 removes (layout_full.GATE_PARTS) and R_ILIM2/R_ILIM3 sit
 # in `used_in` lines that stay on r58 until plan 11 S6.
-REV8_REMOVED = (
-    "U3 U4 U14 U15 DZ14 DZ15 R_SU14 R_SU15 R_ILIM2 R_ILIM3 R2 R3 R4 R5 R18 R19 R14 R15 C24 C25"
-).split()
+REV8_REMOVED = [
+    "U3",
+    "U4",
+    "U14",
+    "U15",
+    "DZ14",
+    "DZ15",
+    "R_SU14",
+    "R_SU15",
+    "R_ILIM2",
+    "R_ILIM3",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R18",
+    "R19",
+    "R14",
+    "R15",
+    "C24",
+    "C25",
+]
 
 
 def copy_evidence_without(tmp_path: Path, refs: set[str]) -> Path:
@@ -564,7 +583,7 @@ def used_in_errors(out: str) -> set[str]:
 def test_r58r8_netlist_names_only_the_removed_refs_as_stale_used_in(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Stored evidence files keep the gate refs until S6: the r58r8 netlist rejects exactly those."""
+    """Stored evidence files keep the gate refs until S6: the r58r8 netlist rejects only those."""
     folder = copy_evidence_without(tmp_path, set())
     _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(REV8_NETLIST))
     stale = used_in_errors(out)
@@ -580,5 +599,6 @@ def test_r58r8_netlist_passes_the_used_in_check_once_the_removed_refs_are_droppe
     assert used_in_errors(out) == set()
     assert "netlist full-r58r8.net: used_in checked" in out
     # the stored evidence files themselves are not touched by this test
-    stored = (REPO / "hw" / "evidence" / "parts" / "ilim-resistors.yaml").read_text(encoding="utf-8")
+    stored_file = REPO / "hw" / "evidence" / "parts" / "ilim-resistors.yaml"
+    stored = stored_file.read_text(encoding="utf-8")
     assert "- R_ILIM2" in stored

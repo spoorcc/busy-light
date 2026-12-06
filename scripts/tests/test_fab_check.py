@@ -7,6 +7,7 @@ import csv
 import importlib.util
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 from types import ModuleType
@@ -300,12 +301,11 @@ def test_ilim_values_equal_the_generator_and_the_model() -> None:
 
 
 REV8_NET = SPIKE / "tests" / "data" / "full-r58r8.net"
+REV8_PARTS = 133
 GATE_PARTS_REV8_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
 
 
 def netlist_refs(path: Path) -> set[str]:
-    import re
-
     text = path.read_text(encoding="utf-8")
     comps = text.split("(components", 1)[1].split("(libparts", 1)[0]
     return set(re.findall(r'\(comp\s+\(ref "?([^")\s]+)"?\)', comps))
@@ -335,7 +335,7 @@ def test_r58r8_must_place_drops_exactly_the_removed_gate_parts() -> None:
 
 def test_r58r8_must_place_parts_are_in_the_r58r8_netlist() -> None:
     refs = netlist_refs(REV8_NET)
-    assert len(refs) == 133
+    assert len(refs) == REV8_PARTS
     assert sorted(fc.must_place("r58r8") - refs) == []
 
 
@@ -354,7 +354,7 @@ def test_r58r8_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
     res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts, profile="r58r8")
     assert res["ilim_values"].ok
     assert "R_ILIM2" not in res["ilim_values"].detail
-    # the same package fails under r58: R_ILIM1 has the wrong value and R_ILIM2 and R_ILIM3 are absent
+    # the same package fails under r58: R_ILIM1 has the wrong value, R_ILIM2 and R_ILIM3 are absent
     res, _ = check(tmp_path / "r58", bom=bom, cpl=cpl, parts=parts, profile="r58")
     assert not res["ilim_values"].ok
 

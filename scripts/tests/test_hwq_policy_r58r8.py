@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The quality-gate policy of the profile r58r8 (plan 13 S4, plan 12): every name in it exists in the
-r58r8 netlist, and it names none of the 10 gate nets that the profile removes.
+"""The quality-gate policy of the profile r58r8 (plan 13 S4, plan 12).
 
-The file is provisional and owner-read. It is not wired into scripts/ci_hw.sh: the stored board stays
-r58 until plan 11 S6, so the gate keeps reading busy-light-p1.json."""
+Every name in it exists in the r58r8 netlist, and it names none of the gate nets that the profile
+removes. The file is provisional and owner-read. It is not wired into scripts/ci_hw.sh: the stored
+board stays r58 until plan 11 S6, so the gate keeps reading busy-light-p1.json."""
 
 import re
 import unittest
@@ -67,8 +67,8 @@ class R58R8PolicyTests(unittest.TestCase):
         self.assertEqual(REMOVED_NETS & set(nets), set())
 
     def test_the_stored_policy_still_names_the_removed_rails(self) -> None:
-        """The stored r58 board keeps U14 and U15 until S6; its policy must not change before then."""
-        self.assertTrue(REMOVED_NETS <= set(policy.load_policy(STORED).rails))
+        """The stored r58 board keeps U14 and U15 until S6; its policy stays as it is until then."""
+        self.assertTrue(set(policy.load_policy(STORED).rails) >= REMOVED_NETS)
 
 
 if __name__ == "__main__":

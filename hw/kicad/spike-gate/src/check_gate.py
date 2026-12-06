@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
+"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate.
+Kept and tested against r58; the owner decides its deletion at plan 11 S6.
 
 Check a generated gate schematic: ERC errors = 0 and net parity with the SKiDL netlist.
 

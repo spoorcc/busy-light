@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/ctr/full.kicad_sch")
-		(date "2026-12-05T22:00:35")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/o8n/full.kicad_sch")
+		(date "2026-12-06T08:20:26")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -7897,11 +7897,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "RT0603BRD0716K2L")
 				(field
-					(name "Manufacturer")
-				)
+					(name "Manufacturer") "Yageo")
 				(field
 					(name "LCSC")
 				)
@@ -7921,11 +7919,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "RT0603BRD0716K2L")
 			)
 			(property
 				(name "Manufacturer")
-				(value "")
+				(value "Yageo")
 			)
 			(property
 				(name "LCSC")

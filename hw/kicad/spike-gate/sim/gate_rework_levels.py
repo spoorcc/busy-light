@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate. Kept and tested against r58; the owner decides its deletion at plan 11 S6.
+"""HISTORICAL (frozen 2026-12-06, plan 13 S4): describes the profile r58 gate.
+Kept and tested against r58; the owner decides its deletion at plan 11 S6.
 
 ADR-0024 (owner decisions 1, 2, 4 of 2026-11-22): logic levels of the restored HOLD_OK pull-up, the GPIO0 series resistor
 and the CC series resistors. Analysis, not a measurement. Run: python3 -I gate_rework_levels.py
