@@ -7,6 +7,8 @@
 - **Decisions used:** ADR-0026 (Accepted for the working direction: S2, Omron B3U-1000P at the board centre; disc, support and coupon gate open), ADR-0027 (Accepted: disc of about 11 mm radius, translucent, lit by 4 LEDs; construction A), plan 09 (Draft; sections 3.4, 4.1, 4.6, steps 3 and 5)
 - **EGM review record:** section 9 (one antagonistic and one readiness goldfish, 2026-12-07; no `docs/reviews/` record, see section 9)
 
+> **Note of 2026-12-07 (after revision 2; not a revision of the plan):** the generators now make the 65.5 mm housing of the stored r58r8 board (`housing_params.py`, `test_housing_r58.py`). A5 and the R2/R13 row no longer hold: `MOD_STANDIN_L` is the whole module (16.6 mm) and the board, J1 and the ring LEDs are stand-ins too. A2 holds with the hooks at 30, 150 and 270 degrees. Construction A (A4) is still not built. Same day, owner: "the stem to the bottom seems too weak and fragile": `PLUNGER_R` [2.0] mm (was [1.0]) with a cone of radius `PLUNGER_ROOT_R` [3.5] mm and height `PLUNGER_ROOT_H` [1.5] mm into the plate; section 4.4 still names the old value. The larger column shades the centre of the disc a little more (the actuator shadow is not modelled, ADR-0027).
+
 ## 1. Problem definition
 The stored board is revision 8 (`hw/kicad/spike-gate/board-p1/`): SW1 is an Omron B3U-1000P at the board centre (footprint
 `Button_Switch_SMD:SW_SPST_B3U-1000P` at (40, 40), rotation 0, front side; `SW1_POS_R58 = (0.0, 0.0)` in `src/pcb_full.py`).
