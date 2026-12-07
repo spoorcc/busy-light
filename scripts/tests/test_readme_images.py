@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """README images: every local image a README shows exists; the P1 images are committed and shown.
 
-The images are tool exports (diagrams-as-code rule 9). hw/kicad/spike-gate/render_p1_images.sh
+The images are tool exports (diagrams-as-code rule 9). hw/kicad/gen/render_p1_images.sh
 writes the P1 board and panel images into docs/verification/reports/images; the root README and
-board-p1/README.md show them. A renamed or missing file would leave a broken image on the project
+hw/kicad/v0/README.md show them. A renamed or missing file would leave a broken image on the project
 page without any other check failing."""
 
 import re
@@ -16,9 +16,9 @@ import readme_facts
 ROOT = Path(__file__).resolve().parents[2]
 READMES = [
     ROOT / "README.md",
-    ROOT / "hw/kicad/spike-gate/board-p1/README.md",
+    ROOT / "hw/kicad/v0/README.md",
 ]
-RENDER = ROOT / "hw/kicad/spike-gate/render_p1_images.sh"
+RENDER = ROOT / "hw/kicad/gen/render_p1_images.sh"
 IMAGES = ROOT / "docs/verification/reports/images"
 LINK = re.compile(
     r"""(?:src|href)="([^"]+)"|!\[[^\]]*\]\(([^)\s]+)\)|\]\(([^)\s]+\.(?:png|svg|jpg))\)"""
@@ -70,7 +70,7 @@ class ReadmeImages(unittest.TestCase):
         self.assertEqual(readme_facts.unused_images(ROOT), [])
 
     def test_board_p1_readme_shows_the_panel(self) -> None:
-        shown = {p.name for p in local_images(ROOT / "hw/kicad/spike-gate/board-p1/README.md")}
+        shown = {p.name for p in local_images(ROOT / "hw/kicad/v0/README.md")}
         self.assertIn("p1-panel-top3d.png", shown)
 
 

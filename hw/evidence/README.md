@@ -223,7 +223,7 @@ r_min_k, r_max_k = rilim.min, rilim.max                        # 15.0, 232.0 and
 `Quantity`). It refuses a claim whose status is not `verified`, and always refuses `source-missing`.
 A script that passes `allow_unverified=True` shall print the status next to the result.
 
-How the spike scripts (`hw/kicad/spike-gate/sim/` on branch `spike/hw-gate`) would use it. Nothing is changed there yet.
+How the spike scripts (`hw/kicad/sim/` on branch `spike/hw-gate`) would use it. Nothing is changed there yet.
 
 | Script | Constant now | Claim to load | Today |
 |--------|--------------|---------------|-------|

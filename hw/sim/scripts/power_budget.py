@@ -39,7 +39,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "hw" / "kicad" / "spike-gate" / "sim"))
+sys.path.insert(0, str(ROOT / "hw" / "kicad" / "sim"))
 # The unanchored `r58` model in ilim_steps stays as it is; this module only calls it.
 import ilim_steps  # noqa: E402
 

@@ -27,9 +27,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "kicad" / "spike-gate" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "kicad" / "gen"))
 import bulk_cap_bounds as bcb  # noqa: E402
-import led_cells  # noqa: E402  (hw/kicad/spike-gate/src: the LED references of both profiles)
+import led_cells  # noqa: E402  (hw/kicad/gen: the LED references of both profiles)
 
 TOL = 0.10  # K grade
 TEMP = 0.15  # X5R and X7R spread

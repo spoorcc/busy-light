@@ -1,5 +1,7 @@
 # 16 -- Strict schematic lint: rendered geometry, missing-text rules, layout hygiene, ERC key lock, blocking at zero (design doc)
 
+> **Path note of 2026-12-07 (plan 18 S2):** `hw/kicad/spike-gate/` moved: the board to `hw/kicad/v0/` (`busy_light_v0.*`), the generators and drivers to `hw/kicad/gen/`, the tests to `hw/kicad/tests/`, the models to `hw/kicad/sim/`. The old paths in this plan resolve through `hw/kicad/path-map.tsv`.
+
 - **Status:** Draft 1 (assistant, 2026-12-04). Not approved. No goldfish review has run (`egm-review` not started). No human has read it.
 - **Date:** 2026-12-04  **Owner:** Ben Spoor (author: assistant)
 - **Area:** hw process and tooling. `scripts/hwq/`, `scripts/ci_hw.sh`, `.github/workflows/ci.yml` and docs. No file under `hw/` changes (schematic fixes are plan 17, not drafted).

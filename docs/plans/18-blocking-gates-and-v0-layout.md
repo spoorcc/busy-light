@@ -237,7 +237,7 @@ S1 to S3 compare against it. When S5 item 4 has run (identity applied, library r
    - ERC/DRC/gate counts equal to those after S1.
    - pytest counts equal.
    - `reuse lint` passes.
-   - `git grep -lE 'spike-gate|busy_light_spike|board-p1'` returns only files in this allowed set:
+   - Path-like old names (the old folder, the old stem, `board-p1/` or `"board-p1"` as a path or string, `store_p1`) occur only in this allowed set (narrowed in S2 on 2026-12-07: prose such as "the first board-p1" names an earlier stage and is history, and a path inside `git show <commit>:` keeps its old path by definition; the DEV log `docs/standards/deviations.md` is a record and is added to the set):
      - the A2 historical folders;
      - the class (b) controlled texts;
      - `docs/plans/18-*` (this plan);

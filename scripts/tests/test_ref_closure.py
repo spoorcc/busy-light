@@ -2,7 +2,9 @@
 """Plan 18 S1: the reference closure sorts referring files by path and checks the path map."""
 
 import re
+from pathlib import Path
 
+import pytest
 import ref_closure
 
 
@@ -41,7 +43,7 @@ def test_a_directory_matches_its_path_not_a_longer_sibling_or_its_bare_name() ->
     assert not any(p.search("the board is round") for p in pats)
 
 
-def test_path_map_rows_and_prefix_match(tmp_path) -> None:
+def test_path_map_rows_and_prefix_match(tmp_path: Path) -> None:
     m = tmp_path / "map.tsv"
     m.write_text("# old\tnew\nhw/a/board/\tdeleted@abc123\nhw/a/src\thw/gen\n", encoding="utf-8")
     rows = ref_closure.load_path_map(m)
@@ -52,7 +54,9 @@ def test_path_map_rows_and_prefix_match(tmp_path) -> None:
     assert ref_closure.load_path_map(tmp_path / "missing.tsv") == []
 
 
-def test_main_flags_unmapped_controlled_text_and_unknown_types(monkeypatch, capsys) -> None:
+def test_main_flags_unmapped_controlled_text_and_unknown_types(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     hits = [
         ref_closure.Hit("a", "scripts/x.py", 3, "t.py"),
         ref_closure.Hit("b", "docs/requirements/hw.md", 9, "t.py"),

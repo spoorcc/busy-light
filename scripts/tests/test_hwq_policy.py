@@ -11,8 +11,8 @@ from hwq_fixtures import policy_json, write
 
 ROOT = Path(__file__).resolve().parents[2]
 STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
-BOARD = ROOT / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_sch"
-NETLIST = ROOT / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
+BOARD = ROOT / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_sch"
+NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
 
 
 def load_data(data: object) -> policy.Policy:

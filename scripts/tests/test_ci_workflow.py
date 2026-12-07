@@ -28,19 +28,19 @@ class PythonToolsJob(unittest.TestCase):
 
 
 class HardwareJob(unittest.TestCase):
-    """RV-016 row 26: pull requests run the spike-gate tests (board, placement rules, sourcing),
+    """RV-016 row 26: pull requests run the hardware tests (board, placement rules, sourcing),
     not only fab-release.yml on main."""
 
     def setUp(self) -> None:
         self.job = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["hardware"]
         self.runs = [s.get("run", "") for s in self.job["steps"]]
 
-    def test_spike_gate_suite_runs(self) -> None:
-        hit = [r for r in self.runs if "pytest" in r and "spike-gate" in r and " tests" in r]
+    def test_hardware_suite_runs(self) -> None:
+        hit = [r for r in self.runs if "pytest" in r and "cd hw/kicad &&" in r and " tests" in r]
         self.assertTrue(hit, self.runs)
 
     def test_ngspice_and_test_pins_installed_first(self) -> None:
-        suite = next(i for i, r in enumerate(self.runs) if "pytest" in r and "spike-gate" in r)
+        suite = next(i for i, r in enumerate(self.runs) if "pytest" in r and "cd hw/kicad &&" in r)
         inst = next(i for i, r in enumerate(self.runs) if "requirements-fab-test.txt" in r)
         self.assertIn("ngspice", self.runs[inst])
         self.assertLess(inst, suite)
@@ -52,7 +52,7 @@ class HardwareJob(unittest.TestCase):
 
 
 class ProfileSteps(unittest.TestCase):
-    """Plan 11 S6 (revision switch, ADR-0028): the spike-gate suite runs twice, in ci.yml and in
+    """Plan 11 S6 (revision switch, ADR-0028): the hardware suite runs twice, in ci.yml and in
     fab-release.yml. Step 1 is the default profile r58r8 with `-m "not r58"`. Step 2 is
     `P1_PROFILE=r58` as a command prefix (never exported) with `-m "not r58r8"`. The root pytest
     of the python-tools job and the `hw/sim/scripts scripts/tests` run of fab-release.yml stay
@@ -60,7 +60,9 @@ class ProfileSteps(unittest.TestCase):
 
     @staticmethod
     def spike_lines(runs: list[str]) -> list[str]:
-        lines = [ln for r in runs for ln in r.splitlines() if "pytest" in ln and "spike-gate" in ln]
+        lines = [
+            ln for r in runs for ln in r.splitlines() if "pytest" in ln and "cd hw/kicad &&" in ln
+        ]
         return [ln for ln in lines if re.search(r"\btests\)", ln) or " tests" in ln]
 
     def check_two_runs(self, runs: list[str]) -> None:
@@ -81,7 +83,7 @@ class ProfileSteps(unittest.TestCase):
         steps = [
             s
             for s in job["steps"]
-            if "pytest" in s.get("run", "") and "spike-gate" in s.get("run", "")
+            if "pytest" in s.get("run", "") and "cd hw/kicad &&" in s.get("run", "")
         ]
         self.assertEqual(len(steps), 2)
         for s in steps:
@@ -116,12 +118,12 @@ class ProfileSteps(unittest.TestCase):
         self.assertEqual(sorted(m.split(":")[0].strip() for m in markers), ["r58", "r58r8"])
 
     def test_no_retired_profile_marker_is_used(self) -> None:
-        for f in (ROOT / "hw" / "kicad" / "spike-gate" / "tests").glob("test_*.py"):
+        for f in (ROOT / "hw" / "kicad" / "tests").glob("test_*.py"):
             self.assertNotIn("pytest.mark.r46", f.read_text(encoding="utf-8"), f.name)
 
 
 class LintStep(unittest.TestCase):
-    """hw/kicad/spike-gate is in the ruff extend-exclude, so `ruff check .` and `mypy scripts` never
+    """hw/kicad/ is in the ruff extend-exclude, so `ruff check .` and `mypy scripts` never
     see led_cells.py: the python-tools job runs ruff and the strict mypy on it by path (plan 08
     section S items 2 and 6)."""
 
@@ -131,11 +133,11 @@ class LintStep(unittest.TestCase):
         self.text = "\n".join(self.runs)
 
     def test_ruff_and_mypy_run_on_led_cells_by_path(self) -> None:
-        self.assertIn("ruff check hw/kicad/spike-gate/src/led_cells.py", self.text)
-        self.assertIn("ruff format --check hw/kicad/spike-gate/src/led_cells.py", self.text)
+        self.assertIn("ruff check hw/kicad/gen/led_cells.py", self.text)
+        self.assertIn("ruff format --check hw/kicad/gen/led_cells.py", self.text)
         self.assertIn(
-            "MYPYPATH=hw/kicad/spike-gate/src mypy --strict --follow-imports=silent "
-            "hw/kicad/spike-gate/src/led_cells.py hw/sim/scripts/dc_bias_caps.py",
+            "MYPYPATH=hw/kicad/gen mypy --strict --follow-imports=silent "
+            "hw/kicad/gen/led_cells.py hw/sim/scripts/dc_bias_caps.py",
             self.text,
         )
 

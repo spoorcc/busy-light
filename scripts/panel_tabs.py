@@ -22,7 +22,7 @@ Substrate.tab):
 - plugin: own Python inside KiKit; more code to review than one footprint per tab.
 
 Geometry: mechanical azimuth (0 deg = +X, counter-clockwise seen from the top), as in
-hw/kicad/spike-gate/src/mech_outline.py; KiCad y points down. The board centre and radius come
+hw/kicad/gen/mech_outline.py; KiCad y points down. The board centre and radius come
 from the Edge.Cuts arcs with the largest radius. Each tab is vertical (perpendicular to the top
 and bottom rails of `railstb`): azimuths between 0 and 180 deg go to the top rail, the others to
 the bottom rail. The annotation origin is 0.5 mm outside the board bounding box (KiKit uses

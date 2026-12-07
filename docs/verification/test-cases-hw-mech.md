@@ -51,7 +51,7 @@
 
 - **Verifies:** HW-006
 - **Level:** Prototype
-- **Procedure:** Approved (owner, 2026-12-05; not run). Part A, layout (no hardware): run `hw/kicad/spike-gate/tests/test_testpoints_rev8.py` on the finished board; for TP1 to TP12 it checks net, layer, pad size (at least [1.0] mm), exclusion from BOM and CPL, a reference text on the silkscreen, and a centre spacing of at least [2.5] mm. Part B, bench (unpowered): for each of TP8 to TP12 touch a probe to the pad and read continuity to its net (`VBUS_IC`, `CC_OK_1A5`, GND, `/VBUS_KS`, `/VBUS_IC_KS`); read each sense pad to its power pad within the shunt plus meter tolerance. Part C, bench (powered, one board from USB-C): program and run the self-test through the USB-C cable alone. The probe rule for the two R_ILIM1 pads is in the bring-up procedure.
+- **Procedure:** Approved (owner, 2026-12-05; not run). Part A, layout (no hardware): run `hw/kicad/tests/test_testpoints_rev8.py` on the finished board; for TP1 to TP12 it checks net, layer, pad size (at least [1.0] mm), exclusion from BOM and CPL, a reference text on the silkscreen, and a centre spacing of at least [2.5] mm. Part B, bench (unpowered): for each of TP8 to TP12 touch a probe to the pad and read continuity to its net (`VBUS_IC`, `CC_OK_1A5`, GND, `/VBUS_KS`, `/VBUS_IC_KS`); read each sense pad to its power pad within the shunt plus meter tolerance. Part C, bench (powered, one board from USB-C): program and run the self-test through the USB-C cable alone. The probe rule for the two R_ILIM1 pads is in the bring-up procedure.
 - **Expected result / pass criteria:** see acceptance criteria of HW-006
 - **Automated:** TBD
 - **Evidence:** TBD
@@ -228,7 +228,7 @@
 
 - **Verifies:** HW-016
 - **Level:** Inspection
-- **Procedure (drafted 2026-11-17, plan 08):** run `tests/test_board_p1.py` in `hw/kicad/spike-gate` on the stored P1 board. It
+- **Procedure (drafted 2026-11-17, plan 08):** run `tests/test_board_p1.py` in `hw/kicad/` on the stored P1 board. It
   measures the distance from the pad centres of C4 and C32 to U7 pad 6, checks their nets (+5V, GND) and that both are
   do-not-populate in the BOM. Run the strict DRC on the same board.
 - **Expected result / pass criteria:** see acceptance criteria of HW-016 ([10] mm, owner 2026-11-17)

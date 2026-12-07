@@ -38,10 +38,11 @@ extend-exclude = [
     "zephyr",
     "bootloader",
     "tools",
-    # Spike code (ADR-0012 is Proposed): exploratory, not yet under the lint policy.
-    # 449 findings at consolidation (docs/verification/reports/consolidation-2026-11-05.md).
-    # Bring it under ruff before it is promoted out of spike-gate.
-    "hw/kicad/spike-gate",
+    # Generator code of hw/kicad (moved from the spike folder by plan 18 S2): not yet under the lint
+    # policy (3207 findings, plan 18 section 2). Plan 18 S3 brings it under ruff once it is approved.
+    "hw/kicad/gen",
+    "hw/kicad/tests",
+    "hw/kicad/sim",
 ]
 target-version = "py311"
 
@@ -65,7 +66,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 "hw/sim/scripts/test_ampacity.py" = ["PLR2004"]
 
 [tool.pytest.ini_options]
-testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]
+testpaths = ["scripts", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
 # Plan 11 S1 (ADR-0028), roles swapped at S6: the default profile is r58r8. r58 = asserts facts of the old r58 profile (run
 # with P1_PROFILE=r58), r58r8 = needs the revision-8 constants; unmarked tests run under both profiles. Deleted together with

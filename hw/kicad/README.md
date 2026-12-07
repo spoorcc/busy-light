@@ -1,13 +1,29 @@
 # hw/kicad
 
-KiCad design files and the scripts that generate and check them (ADR-0012). Plan 18 reorganises this folder for the v0 proof of
-concept: S1 deleted the obsolete material (below), and S2 moves the board and the generators to the v0 layout.
+KiCad design files of the v0 proof of concept and the scripts that generate and check them (ADR-0012). Plan 18 moved this
+folder out of the spike layout: S1 deleted the obsolete material, S2 moved the board and the generators.
 
 | Path | Contents |
 |------|----------|
-| `spike-gate/board-p1/` | The stored P1 board, revision 8 (round 58.5 mm, 36 LEDs). Moves to `v0/` in plan 18 S2. |
-| `spike-gate/src/`, `spike-gate/tests/`, `spike-gate/sim/`, `spike-gate/*.sh` | Generators, tests, board-level models and drivers. Move to `gen/`, `tests/`, `sim/` in plan 18 S2. |
+| `v0/` | The stored board: `busy_light_v0.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). Revision 8 of the P1 board: round 58.5 mm, 36 LEDs ([README](v0/README.md)). |
+| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_v0.sh`, `render_p1_images.sh`). |
+| `tests/` | Tests of the generators and of the stored board; `tests/data/` holds frozen fixtures (netlists, DRC reports, the 46 mm board of the plan 09 button analysis). |
+| `sim/` | Board-level models next to the generators that they import (U7 limit model `ilim_steps.py`, U5 hold-off, supervisor options, VDD_U1 clamp, power-up SPICE). |
 | `path-map.tsv` | Old path → new path, or `deleted@<commit>`. Old paths in controlled texts (requirements, ADRs, risk register) are not edited; they resolve through this map. |
+
+The DRC reports of the finishing passes of the stored board are in `docs/verification/reports/hw-v0-drc/` (HW-009).
+The profile name `r58r8` inside the tools names the board geometry; "v0" is the product revision. The second profile `r58`
+and the `P1_PROFILE` switch are still in the code (plan 18 S8, not yet approved).
+
+## Moved in plan 18 S2
+
+| Old | New |
+|-----|-----|
+| `spike-gate/board-p1/busy_light_spike.*` | `v0/busy_light_v0.*` (the `.kicad_pro` file names fixed by `scripts/hw_rename_project.py`, DEV-010) |
+| `spike-gate/board-p1/drc_pass{1,2,3}.json` | `docs/verification/reports/hw-v0-drc/` |
+| `spike-gate/known-open-violations.json` | `v0/known-open-violations.json` |
+| `spike-gate/src/`, `spike-gate/*.sh` | `gen/` (`store_p1.sh` is now `gen/store_v0.sh`) |
+| `spike-gate/tests/`, `spike-gate/sim/` | `tests/`, `sim/` |
 
 ## Deleted in plan 18 S1
 
@@ -15,14 +31,15 @@ Owner decision D3 of 2026-12-07 (`docs/journal/2026-12-07-plan-18-gates-and-v0.m
 and git history keeps it. The last commit that has every file below is **46b16a2**. Restore one with
 `git show 46b16a2:<path>`.
 
-| Deleted | Why |
+| Deleted (old paths) | Why |
 |---------|-----|
 | `spike-gate/board/` | The 46 mm spike board of 2026-11-18, replaced by the round 58.5 mm board (ADR-0027). |
 | `spike-gate/src/gen_gate.py`, `src/check_gate.py`, `run_gate.sh`, `run_layout.sh`, `run_writer.sh` | Generator, checker and drivers of the hardware current-gate fragment (ADR-0030: no hardware current gate). `tests/data/gate.net` stays as a fixture of `test_holdoff_cap.py` and `test_lib_tables.py`. |
 | `spike-gate/tests/test_gate_logic.py`, `test_gate_logic_full.py`, `test_frozen_gate_files.py` | Tests of the gate fragment and of the freeze rule of plan 13 annex C. |
 | `spike-gate/sim/readback_margin.py`, `gate_rework_levels.py`, `sw005_holdoff_timing.py` and their tests | Gate-only models, frozen by plan 13 annex C until "the owner's word" (D3). |
 | `hw/sim/scripts/amendment2_numbers.py`, `ilim_switch_leakage.py` and their tests | Gate-only models of the superseded HW-010 (same freeze). The write-up `hw/sim/analysis-ilim-switch-leakage.md` stays as a record. |
+| `spike-gate/render_readme_images.sh` and four `docs/verification/reports/images/spike-*.png` | They rendered and showed only the 46 mm board. |
 
-**Kept, against the first plan text:** `spike-gate/src/button_zone.py`, its test and `tests/data/board-p1-r46.kicad_pcb`. Plan 18
-listed them as a side-button analysis; they are the plan 09 zone search of the centre-button concepts, the analysis behind ADR-0026
-(Accepted). The owner decides their fate (journal of 2026-12-07).
+**Kept, against the first plan text:** `gen/button_zone.py`, `tests/test_button_zone.py` and `tests/data/board-p1-r46.kicad_pcb`.
+Plan 18 listed them as a side-button analysis; they are the plan 09 zone search of the centre-button concepts, the analysis
+behind ADR-0026 (Accepted). The owner decides their fate (journal of 2026-12-07).

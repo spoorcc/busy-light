@@ -2,6 +2,7 @@
 """Plan 18 S0: the golden-output recorder normalises old paths and compares records item by item."""
 
 import json
+from pathlib import Path
 
 import golden_hw
 
@@ -41,7 +42,7 @@ def test_pytest_summary_takes_the_last_count_line() -> None:
     assert golden_hw.pytest_summary("no summary") == ""
 
 
-def test_compare_mode_exit_codes(tmp_path) -> None:
+def test_compare_mode_exit_codes(tmp_path: Path) -> None:
     a = tmp_path / "a"
     b = tmp_path / "b"
     a.mkdir()
@@ -55,7 +56,7 @@ def test_compare_mode_exit_codes(tmp_path) -> None:
     assert golden_hw.main(["bogus"]) == usage_error
 
 
-def test_unordered_digest_ignores_item_order_and_uuids(tmp_path) -> None:
+def test_unordered_digest_ignores_item_order_and_uuids(tmp_path: Path) -> None:
     a = tmp_path / "a.kicad_pcb"
     b = tmp_path / "b.kicad_pcb"
     a.write_text('(x 1)\n(uuid "aaa")\n(y 2)\n', encoding="utf-8")

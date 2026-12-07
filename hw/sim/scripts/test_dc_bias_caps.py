@@ -124,7 +124,7 @@ def test_populated_5v_sum_for_the_r58_ring() -> None:
     assert d.spare_headroom("r58") == pytest.approx(80.0e-6, rel=0.002)
 
 
-def test_led_cells_is_imported_by_a_path_insert_of_the_spike_gate_sources():
+def test_led_cells_is_imported_by_a_path_insert_of_the_generator_sources():
     text = (Path(__file__).parent / "dc_bias_caps.py").read_text()
-    assert "hw/kicad/spike-gate/src" in text.replace("\\", "/") or "spike-gate" in text
+    assert '"kicad" / "gen"' in text
     assert d.led_cells.__name__ == "led_cells"

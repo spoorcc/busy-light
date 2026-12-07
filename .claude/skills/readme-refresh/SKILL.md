@@ -7,7 +7,7 @@ description: Bring the READMEs and their images (P1 board and panel renders, sch
 
 The READMEs only quote facts that exist elsewhere: requirements, ADRs, reviews, reports, board READMEs and check output.
 This skill gives the order of work and the lessons. The scripts are the source of truth for commands and file names:
-`scripts/readme_facts.py`, `hw/kicad/spike-gate/render_p1_images.sh`, `scripts/fab_p1.sh`, `mech/render_readme_images.sh`
+`scripts/readme_facts.py`, `hw/kicad/gen/render_p1_images.sh`, `scripts/fab_p1.sh`, `mech/render_readme_images.sh`
 and `scripts/build_diagrams.sh`. Images are tool exports (CLAUDE.md rule 9): never edit, crop or draw on them by hand,
 change the script instead. Rule 12 applies: the renders read the boards, nothing writes them.
 
@@ -21,21 +21,21 @@ All commands run from the repository root. Keep packages and temporary files in 
    (`*` marks a qualified status such as "Accepted for the prototype only": name the qualifier in the README), review
    records, plan statuses, host test cases per ztest suite, images that no page shows, and each README with the commits
    to its own folder since its last change. Board numbers (drops, vias, findings) come from
-   `hw/kicad/spike-gate/board-p1/README.md`, not from memory or a batch log.
+   `hw/kicad/v0/README.md`, not from memory or a batch log.
 3. **Images: decide what to re-render.** Find the commit of the current images and what changed after it:
    - P1: `h=$(git log -1 --format=%h -- docs/verification/reports/images/p1-*.png)`, then
-     `git log --oneline $h..HEAD -- hw/kicad/spike-gate/board-p1 scripts/panel_p1.json scripts/fab_p1.sh
-     hw/kicad/spike-gate/render_p1_images.sh`. Any commit: step 4.
+     `git log --oneline $h..HEAD -- hw/kicad/v0 scripts/panel_p1.json scripts/fab_p1.sh
+     hw/kicad/gen/render_p1_images.sh`. Any commit: step 4.
    - Housing views: the same with `housing-model-*.png` and `mech/freecad mech/analysis mech/render_readme_images.sh`.
      Run `scripts/ci_mech.sh` (writes the STEP files to `build/mech`), then
      `mech/render_readme_images.sh docs/verification/reports/images`. Needs FreeCAD, python3 with matplotlib and numpy.
    - Diagrams: when `docs/diagrams/` changed. Follow the write-diagrams skill (`scripts/build_diagrams.sh`).
-   - The 46 mm spike board (`hw/kicad/spike-gate/board/`) was deleted in plan 18 S1 (last commit with it: 46b16a2); it has no images to render.
+   - The 46 mm spike board (`hw/kicad/board/`) was deleted in plan 18 S1 (last commit with it: 46b16a2); it has no images to render.
    - A tool is missing: write NOT RUN for that image set in the report, keep the old images, and do not touch their
      captions' numbers.
 4. **P1 renders.** They need the order panel of the same board.
    - Build the package into a new scratch folder:
-     `scripts/fab_p1.sh hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb <scratch>/fab`. It needs KiCad 10
+     `scripts/fab_p1.sh hw/kicad/v0/busy_light_v0.kicad_pcb <scratch>/fab`. It needs KiCad 10
      (kicad-cli and pcbnew in the same `python3`) and `scripts/requirements-fab.txt` (KiKit 1.8.1, numpy, scipy).
    - Where KiCad is only in the `kicad/kicad:10.0` container (cloud sessions; the image has no pip): install the pins on
      the host into a folder, with a CPython of the image's minor version (3.13):
@@ -46,7 +46,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      Exit 2 (a tool or input missing, or no panel): stop and report it.
    - An older package is fine only if `inputs.board.sha256` in its `manifest.json` equals `sha256sum` of the stored
      board.
-   - Render: `sh hw/kicad/spike-gate/render_p1_images.sh hw/kicad/spike-gate/board-p1 <scratch>/fab/panel.kicad_pcb
+   - Render: `sh hw/kicad/gen/render_p1_images.sh hw/kicad/v0 <scratch>/fab/panel.kicad_pcb
      docs/verification/reports/images`. Needs kicad-cli, pdftoppm (poppler) and ImageMagick with DejaVu Sans; exit 2
      names a missing tool or input. About 4 minutes (three ray-traced renders); run it in the background.
    - With kicad-cli only in the container: a file `<scratch>/shim/kicad-cli` with `exec docker run --rm -u 0:0

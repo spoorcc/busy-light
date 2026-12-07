@@ -132,7 +132,7 @@ def test_light_edge_gate_of_the_58_mm_board_passes_with_the_mirror_wall():
 
 
 def test_light_edge_gate_has_no_margin_against_the_wall_face_position():
-    # Wall face at |y| 8.36 on the ring R 26.0 (computed in mech_outline, pinned by the spike-gate
+    # Wall face at |y| 8.36 on the ring R 26.0 (computed in mech_outline, pinned by the hw/kicad
     # test): the first LED is 2.6065 mm along the arc from the plane of the face. A face 0.01 mm
     # nearer to the gap axis (8.35) moves the first LED 0.0105 mm further and the gate fails
     # (0.8991): the pass is a pass without margin and is reported as that.

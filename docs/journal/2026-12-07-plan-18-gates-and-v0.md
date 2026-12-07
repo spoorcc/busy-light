@@ -60,3 +60,11 @@ Not asked: Q2 (erratum line in ADR-0016 and ADR-0027; the recommendation is appl
 
 ## Owner decision needed (recommendation first)
 - **`button_zone.py`, `test_button_zone.py`, `tests/data/board-p1-r46.kicad_pcb`:** plan 18 listed them as a side-button analysis to delete; they are the plan 09 zone search of the centre-button concepts, the analysis behind ADR-0026 (Accepted). Kept in S1. Keep them as the reproducible evidence of ADR-0026 (recommended), or delete them (the report `analysis-button-disc.md` stays).
+
+## S2 done (2026-12-07)
+- Moved per plan 18 section 4.1: `hw/kicad/v0/busy_light_v0.*`, `gen/`, `tests/`, `sim/`; DRC pass reports to `docs/verification/reports/hw-v0-drc/`; `.kicad_pro` file names by `scripts/hw_rename_project.py` (DEV-010, owner Q4).
+- `gen/store_v0.sh` keeps `README.md`, `identity.json`, `known-open-violations.json` and writes the DRC reports to the report folder (`DRC_REPORT_DIR`); every store test uses a temporary report folder, so a test run cannot overwrite the committed reports.
+- `fab-release.yml` fails without the board (test first: it failed against the old workflow).
+- Golden compare S1 -> S2: every item EQUAL, including the ERC/DRC/gate lines and the hardware test counts; the netlist export is byte-identical; the renamed project loads in pcbnew; `ci_mech.sh` numbers identical. Root pytest 853 -> 860 = the 7 new tests.
+- Found and fixed during S2: the generic path rewrite also changed paths inside `git show <commit>:<path>` references (they name a file at an old commit); restored. The plan's leftover rule was narrowed to path-like tokens (plan S2 item 5).
+- Found, not fixed: on this host mypy reports 3 pcbnew import errors in `scripts/panel_tabs.py` and `scripts/kelvin_coupon.py` (present before plan 18; CI has no KiCad and was green).

@@ -139,7 +139,7 @@ def test_button_chains_are_not_part_of_run() -> None:
 
 def load_mech_outline() -> ModuleType:
     """The board model of the spike (plan 08 section S), loaded by path."""
-    path = ROOT / "hw" / "kicad" / "spike-gate" / "src" / "mech_outline.py"
+    path = ROOT / "hw" / "kicad" / "gen" / "mech_outline.py"
     spec = importlib.util.spec_from_file_location("mech_outline", path)
     assert spec is not None
     assert spec.loader is not None

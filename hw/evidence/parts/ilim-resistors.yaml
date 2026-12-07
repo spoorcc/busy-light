@@ -2,7 +2,7 @@
 # Evidence for the drift of the 0.1 % ILIM resistors (R_ILIM1 to R_ILIM3; HW-010, owner decision 3 of 2026-11-22, RV-017 row 6).
 # Three thin-film series: Yageo RT (the in-stock parts named in the approved HW-010 table), Yageo AT (automotive) and Vishay MCT
 # (precision; not on the BOM). Copies hosted by LCSC, linked from the product pages of C705784 and C855900, read 2026-11-22.
-# Guaranteed test limits are used, not typical values. Used by hw/kicad/spike-gate/sim/ilim_steps.py DRIFT_SETS.
+# Guaranteed test limits are used, not typical values. Used by hw/kicad/sim/ilim_steps.py DRIFT_SETS.
 schema_version: 1
 part:
   key: ILIM-RESISTORS

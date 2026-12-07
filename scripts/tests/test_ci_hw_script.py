@@ -2,10 +2,11 @@
 """scripts/ci_hw.sh checks on the stored P1 board (plan 08 section 5 step 8; HW-008, HW-010).
 
 The script needs KiCad; the CI job `hardware` runs it on every push and pull request. These
-checks read its text. Plan 08 says ci_hw.sh runs pcb_fabcheck with --no-via-in-pad on board-p1/
-(owner answer 9); on 2026-11-20, when board-p1/ was first stored, it ran only the strict ERC and
-DRC. The power check (full-width path rule of 2026-11-19) ran only in the order script and in
-tests/test_board_p1.py, which CI runs on main only."""
+checks read its text. Plan 08 says ci_hw.sh runs pcb_fabcheck with --no-via-in-pad on the
+stored board (owner answer 9; now hw/kicad/v0); on 2026-11-20, when that board was first
+stored, it ran only the strict ERC and DRC. The power check (full-width path rule of
+2026-11-19) ran only in the order script and in tests/test_board_p1.py, which CI runs on main
+only."""
 
 import unittest
 from pathlib import Path
@@ -41,7 +42,7 @@ class CiHwBoardP1(unittest.TestCase):
         calls = [ln for ln in self.block.splitlines() if "pcb_fabcheck.py" in ln]
         self.assertEqual(len(calls), 1)
         self.assertIn("--no-via-in-pad", calls[0])
-        self.assertIn('"$f" == hw/kicad/spike-gate/board-p1/*', self.block)
+        self.assertIn('"$f" == hw/kicad/v0/*', self.block)
 
     def test_power_check_is_a_gate(self) -> None:
         self.assertIn("pcb_power_check.py", self.block)
@@ -51,7 +52,7 @@ class CiHwBoardP1(unittest.TestCase):
     def test_quality_gate_runs_after_the_power_check_on_board_p1_only(self) -> None:
         """Plan 12: the hwq gate and the strict DRC are report-only steps of the board-p1 branch."""
         block = self.block
-        branch = block.index('"$f" == hw/kicad/spike-gate/board-p1/*')
+        branch = block.index('"$f" == hw/kicad/v0/*')
         power = block.index("pcb_power_check.py")
         gate = [ln for ln in block.splitlines() if "scripts/hwq/gate.py" in ln]
         strict = [ln for ln in block.splitlines() if "scripts/hwq/drc_strict.py" in ln]
@@ -113,7 +114,7 @@ class CiHwBoardP1(unittest.TestCase):
             "scripts/hwq/drc_strict.py",
             "scripts/hwq/policy/busy-light-p1.json",
             "scripts/hwq/rules/strict.kicad_dru",
-            "hw/kicad/spike-gate/known-open-violations.json",
+            "hw/kicad/v0/known-open-violations.json",
         ):
             self.assertTrue((root / rel).is_file(), rel)
             self.assertIn(

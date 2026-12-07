@@ -55,7 +55,7 @@ class FabReleaseWorkflow(unittest.TestCase):
         self.assertIn("workflow_dispatch", on)
         # RV-016 row 27: the build path runs on pull requests too (never publish, see below)
         self.assertIn(".github/workflows/fab-release.yml", on["pull_request"]["paths"])
-        self.assertIn("hw/kicad/spike-gate/**", on["pull_request"]["paths"])
+        self.assertIn("hw/kicad/**", on["pull_request"]["paths"])
 
     def test_job_order(self) -> None:
         self.assertEqual(set(self.jobs), {"test", "build", "publish"})
@@ -215,13 +215,15 @@ class FabReleaseWorkflow(unittest.TestCase):
         for line in installs:
             self.assertIn("--ignore-installed", line)
 
-    def test_build_reports_not_run_without_a_board(self) -> None:
+    def test_build_fails_without_a_board(self) -> None:
+        """Plan 18 S2: a moved or missing board must not pass as NOT RUN with exit 0 (RV-027 B3)."""
         run = next(s["run"] for s in self.jobs["build"]["steps"] if s.get("id") == "pkg")
         self.assertIn("NOT RUN", run)
+        missing = run[run.index('if [[ ! -f "$BOARD" ]]') : run.index("fi\n")]
+        self.assertIn("exit 1", missing)
+        self.assertNotIn("exit 0", missing)
         self.assertIn('scripts/fab_p1.sh "$BOARD" p1-fab', run)
-        self.assertEqual(
-            self.doc["env"]["BOARD"], "hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb"
-        )
+        self.assertEqual(self.doc["env"]["BOARD"], "hw/kicad/v0/busy_light_v0.kicad_pcb")
 
 
 if __name__ == "__main__":

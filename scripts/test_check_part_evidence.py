@@ -478,7 +478,7 @@ def test_parse_footprints_reads_the_footprint_of_each_component(tmp_path: Path) 
 
 STALE_USED_IN = ("Q2", "Q3", "U13", "D_Z1", "D_Z2", "D_Z3", "C27", "R7", "R13", "U12")
 STORED_NETLIST = (
-    Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58r8.net"
+    Path(__file__).parent.parent / "hw/kicad/tests/data/full-r58r8.net"
 )  # since plan 11 S6
 
 
@@ -527,7 +527,7 @@ def test_committed_evidence_files_pass_the_schema_checks(
 
 # --------------------------------------------------------- profile r58r8 (plan 13 S4, plan 11 S6)
 REPO = Path(__file__).resolve().parents[1]
-REV8_NETLIST = REPO / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
+REV8_NETLIST = REPO / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
 # The 20 gate parts that the profile r58r8 removed (layout_full.GATE_PARTS).
 # Since plan 11 S6 no `used_in` names them.
 REV8_REMOVED = [

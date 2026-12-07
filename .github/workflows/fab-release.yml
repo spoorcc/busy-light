@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "hw/kicad/spike-gate/**"
+      - "hw/kicad/**"
       - "scripts/fab_*"
       - "scripts/panel_*"
       - "scripts/requirements-fab*.txt"
@@ -27,7 +27,7 @@ concurrency:
   group: fab-release-${{ github.ref }}
   cancel-in-progress: false
 env:
-  BOARD: hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb
+  BOARD: hw/kicad/v0/busy_light_v0.kicad_pcb
 # The container image is kicad/kicad:10.0 by digest (the image the local runs used, 2026-11-18); keep the three jobs equal.
 jobs:
   test:
@@ -48,9 +48,9 @@ jobs:
         run: |
           set -o pipefail
           rc=0
-          # plan 11 S6 (ADR-0028): the spike-gate suite per profile (default r58r8, then P1_PROFILE=r58 as a prefix until the old profile is deleted)
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs -m "not r58" tests) | tee pytest-spike.txt || rc=1
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rs -m "not r58r8" tests) | tee pytest-spike-r58.txt || rc=1
+          # plan 11 S6 (ADR-0028): the hardware suite (hw/kicad/tests) per profile (default r58r8, then P1_PROFILE=r58 as a prefix until the old profile is deleted)
+          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs -m "not r58" tests) | tee pytest-spike.txt || rc=1
+          (cd hw/kicad && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rs -m "not r58r8" tests) | tee pytest-spike-r58.txt || rc=1
           python3 -m pytest -q -rs hw/sim/scripts scripts/tests | tee pytest-sim-fab.txt || rc=1
           {
             echo "## Tests"
@@ -82,8 +82,8 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ ! -f "$BOARD" ]]; then
             echo "has_board=false" >> "$GITHUB_OUTPUT"
-            echo "## Order package: NOT RUN - no stored P1 board at $BOARD" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "## Order package: NOT RUN - no stored board at $BOARD (a failure: plan 18 S2)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
           echo "has_board=true" >> "$GITHUB_OUTPUT"
           rc=0

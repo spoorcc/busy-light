@@ -10,17 +10,17 @@
 # input is missing, or the panel or the order files could not be made. The out dir must be empty or new.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STRICT="$ROOT/hw/kicad/spike-gate/src/kicad_strict.py"
-FABCHECK="$ROOT/hw/kicad/spike-gate/src/pcb_fabcheck.py"
-POWER="$ROOT/hw/kicad/spike-gate/src/pcb_power_check.py"
-LAYOUT="$ROOT/hw/kicad/spike-gate/src/pcb_layout_check.py"
+STRICT="$ROOT/hw/kicad/gen/kicad_strict.py"
+FABCHECK="$ROOT/hw/kicad/gen/pcb_fabcheck.py"
+POWER="$ROOT/hw/kicad/gen/pcb_power_check.py"
+LAYOUT="$ROOT/hw/kicad/gen/pcb_layout_check.py"
 LAYOUT_GATE="$ROOT/scripts/layout_gate.py"
 PRESET="$ROOT/scripts/panel_p1.json"
 MISSING_LCSC="$ROOT/scripts/fab_missing_lcsc.txt"
 # Owner waivers for must-place parts without an LCSC number (fab_check MUST_PLACE; RV-016 row 1). Only the owner adds lines.
 OWNER_WAIVERS="$ROOT/scripts/fab_owner_waivers.txt"
 # Mechanical azimuths of the panel tabs (scripts/panel_tabs.py explains the choice and the checks).
-# P1: equal to hw/kicad/spike-gate/src/pcb_rules.py P1_TAB_AZIMUTHS (the placer keeps the LED capacitors away from these).
+# P1: equal to hw/kicad/gen/pcb_rules.py P1_TAB_AZIMUTHS (the placer keeps the LED capacitors away from these).
 TAB_AZIMUTHS="${TAB_AZIMUTHS:-105,217.5,285,330}"
 
 die() { echo "fab_p1: $*" >&2; exit 2; }
@@ -29,7 +29,7 @@ die() { echo "fab_p1: $*" >&2; exit 2; }
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # Profile of the board (plan 08 section S): pcb_full stamps it into the placement.json next to the board (none: r46, the 46 mm
 # board before S6a). A board of another profile than P1_PROFILE (default r58r8) is refused, so no gate reads it with the geometry of the other.
-board_profile="$(python3 "$ROOT/hw/kicad/spike-gate/src/pcb_rules.py" profile "$board")" || die "cannot read the profile of $board"
+board_profile="$(python3 "$ROOT/hw/kicad/gen/pcb_rules.py" profile "$board")" || die "cannot read the profile of $board"
 [[ "$board_profile" == "${P1_PROFILE:-r58r8}" ]] ||
   die "profile mismatch: $board was built for $board_profile, this run is P1_PROFILE=${P1_PROFILE:-r58r8} (run it as P1_PROFILE=$board_profile scripts/fab_p1.sh ...)"
 sch="${board%.kicad_pcb}.kicad_sch"

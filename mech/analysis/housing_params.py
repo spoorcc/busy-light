@@ -3,7 +3,7 @@
 
 Sized for the stored round 58.5 mm board (profile r58r8; ADR-0027: 65.5 mm housing; 2026-12-07,
 before that the generators made the 53 mm housing of the 46 mm board). Hooks and posts use the
-places that the board reserves (hw/kicad/spike-gate/src/mech_outline.py hook_keepouts and
+places that the board reserves (hw/kicad/gen/mech_outline.py hook_keepouts and
 post_keepouts). The centre button block follows ADR-0026 and ADR-0027 (plan 17). The ADR-0027
 construction A cap, inserts and light walls are not in these values yet.
 

@@ -148,7 +148,7 @@ def test_the_features_follow_the_edge_radius() -> None:
 
 
 def test_r58_features_match_the_housing_models() -> None:
-    mo = load("mech_outline", ROOT / "hw" / "kicad" / "spike-gate" / "src" / "mech_outline.py")
+    mo = load("mech_outline", ROOT / "hw" / "kicad" / "gen" / "mech_outline.py")
     hp = load("housing_params", ROOT / "mech" / "analysis" / "housing_params.py")
     feats = {name: (az, hw) for name, az, hw in pt.edge_features(29.25)}
     assert feats["J1 receptacle"][0] == 0.0
@@ -164,7 +164,7 @@ def test_r58_features_match_the_housing_models() -> None:
 
 
 def test_the_p1_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
-    rules = load("pcb_rules", ROOT / "hw" / "kicad" / "spike-gate" / "src" / "pcb_rules.py")
+    rules = load("pcb_rules", ROOT / "hw" / "kicad" / "gen" / "pcb_rules.py")
     assert rules.P1_TAB_AZIMUTHS == P1_TAB_AZIMUTHS
     assert (
         pt.DEFAULT_AZIMUTHS != P1_TAB_AZIMUTHS

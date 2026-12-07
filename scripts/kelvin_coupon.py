@@ -6,7 +6,7 @@ It is for the JLCPCB order preview.
 Usage: kelvin_coupon.py <outdir> [--fp-root DIR]
 Writes <outdir>/CUSTOM.pretty, <outdir>/kelvin_coupon.kicad_pcb, <outdir>/gerber/*,
 <outdir>/drc.json and drc.txt.
-Needs pcbnew and kicad-cli (run in the KiCad container: hw/kicad/spike-gate/run_in_kicad.sh).
+Needs pcbnew and kicad-cli (run in the KiCad container: hw/kicad/gen/run_in_kicad.sh).
 Built only through the pcbnew API (rule 12); a coupon, not a product board: never ordered as P1.
 The four pads sit on four nets, each led to a 1.5 mm test pad by a 0.3 mm track
 (current pads 0.6 mm), so the preview shows the real pad gap and the real mask web.
@@ -20,10 +20,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "hw" / "kicad" / "spike-gate" / "src"))
+sys.path.insert(0, str(HERE.parent / "hw" / "kicad" / "gen"))
 import custom_fp  # type: ignore[import-not-found,unused-ignore]  # noqa: E402
 
-PRO = HERE.parent / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_pro"
+PRO = HERE.parent / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_pro"
 
 BOARD_W, BOARD_H = 24.0, 16.0  # mm
 NETS = {
@@ -44,7 +44,7 @@ def build(outdir: Path, fp_root: str) -> Path:  # noqa: PLR0915 - one linear boa
     pretty = custom_fp.write_library(outdir, fp_root)
     brd = pcbnew.BOARD()
     brd.SetCopperLayerCount(2)
-    ds = brd.GetDesignSettings()  # the rules of the product board (board-p1 .kicad_pro)
+    ds = brd.GetDesignSettings()  # the rules of the product board (hw/kicad/v0 .kicad_pro)
     ds.m_MinClearance = mm(0.15)
     ds.m_CopperEdgeClearance = mm(0.3)
     ds.m_SolderMaskExpansion = 0

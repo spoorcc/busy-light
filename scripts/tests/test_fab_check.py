@@ -17,7 +17,7 @@ import fab_package as fp
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPIKE = ROOT / "hw" / "kicad" / "spike-gate"
+KICAD = ROOT / "hw" / "kicad"
 
 
 # ------------------------------------------------------------------------------------------ helpers
@@ -285,14 +285,14 @@ def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
 
 
 def test_ilim_values_equal_the_generator_and_the_model() -> None:
-    model = load("ilim_steps", SPIKE / "sim" / "ilim_steps.py").candidate_both_on()
+    model = load("ilim_steps", KICAD / "sim" / "ilim_steps.py").candidate_both_on()
     assert [fc.ILIM_VALUES[r] for r in fc.ILIM_REFS] == [f"{v:.1f}k 0.1%" for v in model]
-    text = (SPIKE / "src" / "layout_full.py").read_text(encoding="utf-8")
+    text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
     for ref, value in fc.ILIM_VALUES.items():
         assert f'"{ref}": (*R, "{value}")' in text, ref
 
 
-REV8_NET = SPIKE / "tests" / "data" / "full-r58r8.net"
+REV8_NET = KICAD / "tests" / "data" / "full-r58r8.net"
 REV8_PARTS = 133
 GATE_PARTS_REV8_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
 
@@ -318,7 +318,7 @@ def test_r58_tables_are_unchanged_by_the_profile_argument() -> None:
 def test_r58r8_has_one_ilim_resistor_with_the_generator_value() -> None:
     """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
     assert fc.ilim_values("r58r8") == {"R_ILIM1": "16.2k 0.1%"}
-    text = (SPIKE / "src" / "layout_full.py").read_text(encoding="utf-8")
+    text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
     assert 'REV8_ILIM1_VALUE = "16.2k 0.1%"' in text
 
 
@@ -384,9 +384,9 @@ def test_must_place_part_fails_even_when_listed(tmp_path: Path) -> None:
 
 
 def test_must_place_parts_are_on_board_p1() -> None:
-    p1 = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
+    p1 = KICAD / "v0" / "busy_light_v0.kicad_pcb"
     if not p1.exists():
-        pytest.skip("no board-p1")
+        pytest.skip("no v0 board")
     refs = {f.ref for f in fc.read_footprints(p1)}
     assert (
         sorted(fc.must_place() - refs) == []
@@ -434,9 +434,9 @@ def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
     # 2026-11-24: U5 left the list (ADR-0025: TPS3808G01DBVR, C19653), so the list is empty.
     assert set(listed) == set()
-    board = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
+    board = KICAD / "v0" / "busy_light_v0.kicad_pcb"
     values = {f.ref: f.value for f in fc.read_footprints(board)}
-    sourcing = load("sourcing", SPIKE / "src" / "sourcing.py").SOURCING
+    sourcing = load("sourcing", KICAD / "gen" / "sourcing.py").SOURCING
     assert sourcing["5m 1% 1W"]["LCSC"] == "C316225"  # R22 (HW-017 amendment 2026-11-22)
     for ref in listed:
         entry = sourcing[values[ref]]
@@ -549,9 +549,9 @@ def test_full_bom_keeps_the_dnp_spares_of_the_schematic(tmp_path: Path) -> None:
     """RV-016 row 16: kicad-cli 10 leaves symbols excluded from the BOM out, so the full BOM of
     board-p1 had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the header and two
     lines of its real output for the board-p1 schematic (2026-11-22)."""
-    sch = SPIKE / "board-p1" / "busy_light_spike.kicad_sch"
+    sch = KICAD / "v0" / "busy_light_v0.kicad_sch"
     if not sch.exists():
-        pytest.skip("no board-p1")
+        pytest.skip("no v0 board")
     src = tmp_path / "raw.csv"
     src.write_text(
         '"Refs","Value","Footprint","DNP","MPN","Manufacturer","LCSC","Qty"\n'

@@ -15,7 +15,7 @@ from hwq.policy import load_policy
 from hwq.thresholds import DEFAULT
 
 ROOT = Path(__file__).resolve().parents[2]
-SHEET = ROOT / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_sch"
+SHEET = ROOT / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_sch"
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
 
 

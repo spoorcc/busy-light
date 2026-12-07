@@ -11,7 +11,7 @@ from hwq.sexpr import UnsupportedConstructError
 from hwq_fixtures import PcbBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
-P1 = ROOT / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_pcb"
+P1 = ROOT / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_pcb"
 
 
 def _load(b: PcbBuilder) -> pcb.Board:

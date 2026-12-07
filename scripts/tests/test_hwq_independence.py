@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HWQ = ROOT / "scripts" / "hwq"
-GENERATORS = ROOT / "hw" / "kicad" / "spike-gate" / "src"
+GENERATORS = ROOT / "hw" / "kicad" / "gen"
 KICAD_MODULES = {"pcbnew", "eeschema", "kiutils"}
 
 
@@ -53,11 +53,9 @@ class IndependenceTests(unittest.TestCase):
 
     def test_no_hwq_file_puts_the_generator_folder_on_the_path(self) -> None:
         for f in sorted(HWQ.glob("*.py")):
-            self.assertNotIn(
-                "spike-gate",
-                f.read_text(encoding="utf-8").replace("`hw/kicad/spike-gate/`", ""),
-                f.name,
-            )
+            text = f.read_text(encoding="utf-8")
+            for folder in ("hw/kicad/gen", '"kicad" / "gen"', "spike" + "-gate"):
+                self.assertNotIn(folder, text, f.name)
 
 
 if __name__ == "__main__":

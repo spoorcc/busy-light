@@ -1,7 +1,7 @@
 # Hardware simulation and analysis
 
 - `spice/` -- ngspice netlists/models (with provenance and assumptions in a header comment). Empty: the power-up
-  netlist of the gate is in `hw/kicad/spike-gate/sim/powerup.cir`.
+  netlist of the gate is in `hw/kicad/sim/powerup.cir`.
 - `scripts/` -- Python analyses, each with a unit test (`test_<name>.py`). The default `pytest` run includes them
   (`pyproject.toml` testpaths, since 2026-11-21), so `ci.yml` runs them on every push and pull request. The surge tests
   need ngspice and skip without it; the `ci.yml` job installs it:
@@ -20,8 +20,8 @@
   `docs/verification/reports/analysis-*.md`.
 
 The gate analyses of the generated board (hold-off capacitor, current-limit steps, read-back margin, power-up) are in
-`hw/kicad/spike-gate/sim/`. The board checks (strict ERC and DRC, fab minimums, supply drops) are in
-`hw/kicad/spike-gate/src/` and run in `scripts/ci_hw.sh`.
+`hw/kicad/sim/`. The board checks (strict ERC and DRC, fab minimums, supply drops) are in
+`hw/kicad/gen/` and run in `scripts/ci_hw.sh`.
 
 Results are referenced by `TC-nnn` and archived per `docs/process/verification-strategy.md`. All analyses use vendor
 values that are not yet verified claims in `hw/evidence/` (HW-012, Draft).

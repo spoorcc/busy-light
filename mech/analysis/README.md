@@ -13,9 +13,9 @@ Tolerance stack-ups, interference checks (against KiCad STEP), FEM setups and re
 | `light_edge.py`, `test_light_edge.py` | Luminance at the end of an LED arc behind an absorbing or white light wall (ADR-0027, MECH-015 Approved; the light-edge gate of plan 08 runs on the round board, analysis only) |
 | `render_dump_mesh.py`, `render_views.py` | README views of the housing model (`mech/render_readme_images.sh`) |
 
-The S2 and S3 zone search of the centre button is `hw/kicad/spike-gate/src/button_zone.py` (tests in `hw/kicad/spike-gate/tests/test_button_zone.py`);
+The S2 and S3 zone search of the centre button is `hw/kicad/gen/button_zone.py` (tests in `hw/kicad/tests/test_button_zone.py`);
 it reads a frozen copy of the 46 mm board (`tests/data/board-p1-r46.kicad_pcb`) until plan 09 revision 10 repeats the search for the round board;
 results in `docs/verification/reports/analysis-button-disc.md`.
 
-Not done: an interference check of the P1 board (`hw/kicad/spike-gate/board-p1/`) against the housing, FEM, and any
+Not done: an interference check of the P1 board (`hw/kicad/v0/`) against the housing, FEM, and any
 print or fit test. All dimensions are working values, not measured.

@@ -88,7 +88,7 @@ Chip rules from the Espressif ESP32-C3 hardware guidelines [doc]: main 3.3 V tra
 
 | # | Gap | Status |
 |---|-----|--------|
-| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | partly: a `.kicad_dru` exists for board-p1; severities and minima are now checked by DQ-01 to DQ-03 (plan 12, Draft; the stored board fails them) |
+| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | partly: a `.kicad_dru` exists for the v0 board (`hw/kicad/v0`); severities and minima are now checked by DQ-01 to DQ-03 (plan 12, Draft; the stored board fails them) |
 | 2 | Spike minima are lax: annular ring 0.1 mm (fab minimum 0.15, recommended 0.25 for 2 layers), hole to hole 0.4 mm (fab 0.45), silk clearance 0.0 mm (fab 0.15) | open; DQ-02, DQ-03 and `strict.kicad_dru` now fail on it (plan 12) |
 | 3 | Spike ERC used `--severity-error` only; spike DRC had no `--exit-code-violations` and ended in `\| tail -2`, so a failure did not stop the script | **changed** in the spike scripts (section 5) |
 | 4 | `pcb_check.py` imports the generator module and its pad map, so it is not an independent check; there is no golden datasheet pin table | open |
@@ -102,7 +102,7 @@ Chip rules from the Espressif ESP32-C3 hardware guidelines [doc]: main 3.3 V tra
 
 ## 5. What changed in the spike scripts
 
-`hw/kicad/spike-gate/src/kicad_strict.py` runs `kicad-cli` with `--format json --severity-all --exit-code-violations` (DRC also `--schematic-parity --refill-zones`).
+`hw/kicad/gen/kicad_strict.py` runs `kicad-cli` with `--format json --severity-all --exit-code-violations` (DRC also `--schematic-parity --refill-zones`).
 Every warning, error, unconnected item and ignored check counts. Mode is chosen by `SPIKE_ALLOW_KNOWN_OPEN`:
 `0` (program default) fails on any finding; `1` (set by the spike `run_*.sh` scripts while the spike is open) tolerates only types that
 `known-open-violations.json` lists with a reason and a maximum count. A new type, or a count above the maximum, fails. The list is a waiver list and records the state of 2026-11-05; it is not a claim that these findings are acceptable.
@@ -130,7 +130,7 @@ the owner's request) the project added a gate that asks whether it is tidy and e
 (rules SQ for the schematic, RQ for routing, DQ for project settings and DRC) and `scripts/hwq/` (the checks).
 
 How the guardrail rules apply to it:
-- **Independent of the generator** (section 2): `scripts/hwq/` reads the `.kicad_*` files as text and imports nothing from `hw/kicad/spike-gate/` (a test checks the imports). It does not need KiCad.
+- **Independent of the generator** (section 2): `scripts/hwq/` reads the `.kicad_*` files as text and imports nothing from `hw/kicad/` (a test checks the imports). It does not need KiCad.
 - **A check that can fail**: each rule has a passing and a failing synthetic input; the net model is compared with a KiCad netlist (node sets and names; SQ-00); a checker bug is reported as `NOT RUN`, never as a pass.
 - **No silent weakening**: thresholds sit in one file that a test compares with the standard; a waiver needs a `DEV-nnn` whose status is Approved or Accepted; unused waivers are listed; DQ-05 keeps the waiver ceilings of `known-open-violations.json` at or below the observed counts.
 - **Generator and checker do not change together**: plan 12 changes no generator, board, schematic or project file.

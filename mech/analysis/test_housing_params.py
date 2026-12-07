@@ -22,7 +22,7 @@ def test_the_side_hole_is_gone() -> None:
 def test_switch_is_on_the_housing_axis() -> None:
     # board-p1 revision 8: SW1 at (40, 40) = board centre, SW1_POS_R58 = (0.0, 0.0) in pcb_full.py
     assert p.SW_XY == (0.0, 0.0)
-    src = (ROOT / "hw" / "kicad" / "spike-gate" / "src" / "pcb_full.py").read_text(encoding="utf-8")
+    src = (ROOT / "hw" / "kicad" / "gen" / "pcb_full.py").read_text(encoding="utf-8")
     assert "SW1_POS_R58 = (0.0, 0.0)" in src
 
 

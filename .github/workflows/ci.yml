@@ -45,13 +45,13 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy scripts
-      # hw/kicad/spike-gate is in the ruff extend-exclude, so the four steps above never see led_cells.py (plan 08 section S):
+      # hw/kicad/ is in the ruff extend-exclude, so the four steps above never see led_cells.py (plan 08 section S):
       # the five-parameter rule, the format and the strict mypy run on it by path.
-      - name: ruff and strict mypy on hw/kicad/spike-gate/src/led_cells.py (outside the exclude-based steps above)
+      - name: ruff and strict mypy on hw/kicad/gen/led_cells.py (outside the exclude-based steps above)
         run: |
-          ruff check hw/kicad/spike-gate/src/led_cells.py
-          ruff format --check hw/kicad/spike-gate/src/led_cells.py
-          MYPYPATH=hw/kicad/spike-gate/src mypy --strict --follow-imports=silent hw/kicad/spike-gate/src/led_cells.py hw/sim/scripts/dc_bias_caps.py
+          ruff check hw/kicad/gen/led_cells.py
+          ruff format --check hw/kicad/gen/led_cells.py
+          MYPYPATH=hw/kicad/gen mypy --strict --follow-imports=silent hw/kicad/gen/led_cells.py hw/sim/scripts/dc_bias_caps.py
       - run: pytest
   hardware:
     runs-on: ubuntu-24.04
@@ -61,7 +61,7 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Python packages of the P1 power check and the spike-gate tests (pinned with sha256), ngspice
+      - name: Python packages of the P1 power check and the hardware tests (pinned with sha256), ngspice
         run: |
           apt-get update && apt-get install -y --no-install-recommends python3-pip ngspice   # the image has no pip
           pip install --break-system-packages --ignore-installed --require-hashes -r scripts/requirements-fab.txt -r scripts/requirements-fab-test.txt
@@ -69,27 +69,27 @@ jobs:
         env: {HW_CI_OUT: hw-reports}
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
-      # Plan 11 S6 (ADR-0028): the default profile is r58r8 (the stored board-p1 is the revision-8 board). Step 1 is the default
+      # Plan 11 S6 (ADR-0028): the default profile is r58r8 (the stored v0 board is the revision-8 board). Step 1 is the default
       # profile without the r58 tests; step 2 is P1_PROFILE=r58 (a command prefix, never exported) without the r58r8 tests, kept
       # until the old profile is deleted. `if: always()` so that the suites report when ci_hw.sh fails.
-      - name: Spike-gate tests, profile r58r8, the default (hw/kicad/spike-gate/tests)
+      - name: Spike-gate tests, profile r58r8, the default (hw/kicad/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike.txt
+          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike.txt
           {
             echo "## Spike-gate tests, profile r58r8"
             echo "- $(tail -1 pytest-spike.txt)"
             echo "### Not run (skipped) and expected failures"
             grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Spike-gate tests, profile r58, the old profile (hw/kicad/spike-gate/tests)
+      - name: Spike-gate tests, profile r58, the old profile (hw/kicad/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad/spike-gate && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58r8" tests) | tee pytest-spike-r58.txt
+          (cd hw/kicad && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58r8" tests) | tee pytest-spike-r58.txt
           {
             echo "## Spike-gate tests, profile r58"
             echo "- $(tail -1 pytest-spike-r58.txt)"

@@ -13,7 +13,7 @@ from hwq import netlist, policy
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
-NET = ROOT / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
+NET = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
 
 

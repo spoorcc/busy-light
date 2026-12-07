@@ -10,8 +10,8 @@ from hwq.sexpr import SexprError, UnsupportedConstructError
 from hwq_fixtures import Field, SchBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
-P1 = ROOT / "hw" / "kicad" / "spike-gate" / "board-p1" / "busy_light_spike.kicad_sch"
-NETLIST = ROOT / "hw" / "kicad" / "spike-gate" / "tests" / "data" / "full-r58r8.net"
+P1 = ROOT / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_sch"
+NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
 
 
 def _load(b: SchBuilder) -> sch.Schematic:
