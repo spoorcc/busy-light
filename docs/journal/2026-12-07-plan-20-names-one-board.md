@@ -57,3 +57,9 @@ Continues `2026-12-07-handoff-plan-18-s0-s2.md`.
 | D24 | Q6: `p1-bring-up-procedure.md` | Keep the name; mark it as a historical draft |
 
 Next: plan 20 S0 (golden tool, `profile_scope.py`, s.9 text, plan 18 note, baseline record; the plan 20 documents go into the S0 commit).
+
+## Plan 20 S0 done (2026-12-07, commit 270d641, not pushed)
+- CI on 17b4da9 (the safe.directory fix): `ci` and `fab-release` both green.
+- S0: frozen golden tool, `profile_scope.py`, s.9 naming rule, plan 18 note. Baseline record `build/golden-20-s0` (47 items, none NOT RUN); a second record compares 47 of 47 EQUAL. Details in `docs/verification/reports/plan-20-refactor.md`.
+- Observation for the owner (no action taken): s.9 also names `docs/verification/releases/<version>.md`; by the same reasoning as the release folders it takes the tag as its name. The approved s.9 text names only the two folders.
+- Next: S1a (port the generic r58 tests to the board before any deletion).
