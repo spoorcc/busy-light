@@ -191,7 +191,7 @@ S1 proceeds only when `ref_closure.py` reports no hit outside these classes, and
 Order: S0 → S8. Each step is one commit (`refactor(hw): ...`, `ci: ...`, `docs: ...` with the IDs). It leaves the green jobs green and changes only the counts it names.
 
 ### S0 Golden outputs (before anything changes)
-New `scripts/golden_hw.sh record|compare <dir>` (with `scripts/tests/test_golden_hw_script.py`: the file list, and that `compare` exits 1 on one changed byte). At the commit before S1, `record build/golden` (build output, not committed; the `compare` summary goes into each commit message of S1 to S3) stores:
+New `scripts/golden_hw.py record|compare <dir>` (Python, for testable normalisation; with `scripts/tests/test_golden_hw.py`: normalisation, the pytest summary, and that `compare` exits 1 on one changed byte). At the commit before S1, `record build/golden` (build output, not committed; the `compare` summary goes into each commit message of S1 to S3) stores:
 - the SHA-256 of the stored `.kicad_sch`, `.kicad_pcb`, `.kicad_dru` and `.placement.json`;
 - `ci_hw.sh` ERC, DRC and gate counts;
 - pytest pass counts per suite;
@@ -200,7 +200,7 @@ New `scripts/golden_hw.sh record|compare <dir>` (with `scripts/tests/test_golden
 - `pcb_rules.write_dru`;
 - `pcb_finish`/`pcb_stitch` on the stored board.
 
-S1 to S3 compare against it. When S5 item 4 has run (identity applied, library renamed), the golden set is re-recorded right after that commit (`golden_hw.sh record build/golden-s5`), and S8 compares against the newest record. The re-record is listed in the S5 commit message with the reason. Where the project name appears inside an output, the compare replaces `busy_light_spike` with `busy_light_v0` first.
+S1 to S3 compare against it. When S5 item 4 has run (identity applied, library renamed), the golden set is re-recorded right after that commit (`golden_hw.py record build/golden-s5`), and S8 compares against the newest record. The re-record is listed in the S5 commit message with the reason. Where the project name appears inside an output, the compare replaces `busy_light_spike` with `busy_light_v0` first.
 
 ### S1 Delete obsolete material (before the move, so that no deleted file is a leftover of the move)
 1. Commit the pending `FREECAD_QT_QPA_PLATFORM` change first.
@@ -244,7 +244,7 @@ S1 to S3 compare against it. When S5 item 4 has run (identity applied, library r
      - `hw/kicad/path-map.tsv` and `hw/kicad/README.md`;
      - `tests/data/`.
 
-     `scripts/tests/test_s2_leftovers.py` (deleted again in S8) asserts this; it and `scripts/golden_hw.sh` build the pattern from parts so that they do not match themselves. (The link check exists only from S4; S4 verifies the class (b) texts through the path map.)
+     `scripts/tests/test_s2_leftovers.py` (deleted again in S8) asserts this; it and `scripts/golden_hw.py` build the pattern from parts so that they do not match themselves. (The link check exists only from S4; S4 verifies the class (b) texts through the path map.)
 
 ### S3 Python under the lint policy
 1. `pyproject.toml`: remove the `spike-gate` exclude; per-file ignores for `hw/kicad/tests/*` (`PLR2004`, `PLR0913`, `PLR0917`) as for the other test folders.
@@ -428,7 +428,7 @@ The readiness pass (NO-GO on Draft 2) was resolved in Draft 3:
 | CI test needs a file from S7 | `.github/ci-jobs.json` from S4; ADR-0033 refers to it. |
 | title-block writer | `hw/kicad/gen/identity.py` with three signatures; `layout_full.py` and `hw_set_identity.py` call it. |
 | parser refactor | `req_parse.parse_items` with a test; the traceability output must be equal. |
-| deliverables without a test | `golden_hw.sh`, `requirements-ci.txt`, `mutants.yml`, SDK pin, pre-commit hooks, mypy override: a test each (S0, S4, S6, S3). The path map is exercised by the link-check tests. |
+| deliverables without a test | `golden_hw.py`, `requirements-ci.txt`, `mutants.yml`, SDK pin, pre-commit hooks, mypy override: a test each (S0, S4, S6, S3). The path map is exercised by the link-check tests. |
 | `pyproject.toml` stale entries | `testpaths` in S2 (move); markers in S8. |
 | policy rename consumers | Listed in S5 item 2. |
 | ADR-0029 is Proposed | Wording in S7: nothing is superseded. |
