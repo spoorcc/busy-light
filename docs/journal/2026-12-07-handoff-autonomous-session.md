@@ -8,9 +8,11 @@ Supersedes `2026-12-07-handoff-legibility-readme.md` for "next". The owner asked
 - `c630cdf` U5 stock fallback: `docs/verification/reports/u5-tps3808e-assessment.md`, journal `2026-12-07-u5-stock-fallback.md`.
 - `dbb4ee1` centre button in the housing model (subagent): plan 17 Draft, MECH-010 to MECH-013 Draft, coupons, tolerance chains. Journal `2026-12-07-centre-button-mechanics.md`.
 - `09a7bba` README housing views and text (render scripts now draw the disc and the stop ring).
+- `6121dfe` fix(ci): license map lists `tps3808e.yaml`.
+- `4587720` U5 report corrected to the as-built 910 k divider (release up to 4.378 V); proposed amendment section in ADR-0025 (status unchanged).
 
 ## Observed (this host)
-Root `pytest` 830 passed; `ruff check .` and `ruff format --check .` clean; `reuse lint` compliant; traceability 314 items 0 errors; docs style clean. Spike-gate suite (default profile, with pcbnew): 784 passed, 1 failed (`test_panel_tabs_keep_3_mm_from_every_capacitor`, needs KiKit, known), 15 errors only because `GATE_NET` was not set (CI sets it). `scripts/ci_mech.sh` exit 0 with the wrapper. CI on the new commits: see the PR checks (result not known when this was written).
+Root `pytest` 830 passed; `ruff check .` and `ruff format --check .` clean; `reuse lint` compliant; traceability 314 items 0 errors; docs style clean. Spike-gate suite (default profile, with pcbnew): 784 passed, 1 failed (`test_panel_tabs_keep_3_mm_from_every_capacitor`, needs KiKit, known), 15 errors only because `GATE_NET` was not set (CI sets it). `scripts/ci_mech.sh` exit 0 with the wrapper. CI: `dbb4ee1` failed only `check_license_map.py` (new evidence file not listed), fixed in `6121dfe`; `ci` and `fab-release` passed on `6121dfe` (runs 47725364187, 47725364219) and on `4587720` (runs 47727668816, 47727668841).
 
 ## Open owner decisions (recommendation first)
 1. **U5 route:** swap to the TPS3808EG01DBVR (C33144197, 209 in stock; ADR-0025 amendment) / hand-fit the G01 under a waiver / wait for stock.
@@ -20,6 +22,5 @@ Root `pytest` 830 passed; `ruff check .` and `ruff format --check .` clean; `reu
 5. **HW-019** (Draft) approval, from the previous hand-off.
 
 ## Next (no owner input needed)
-- Watch CI on `09a7bba`.
 - A second reader for `hw/evidence/parts/tps3808e.yaml` (claims are AI-extracted, `unverified`).
 - `ci_mech.sh` warning: `QT_QPA_PLATFORM` has no effect on the FreeCAD AppImage (`FREECAD_QT_QPA_PLATFORM`); harmless on this host.
