@@ -76,3 +76,8 @@ Owner: "As a general rule don't have V8 or version naming in the files, rely on 
 | D8 | Plain names for the S2 board | `hw/kicad/board/busy_light.*`; `gen/store_board.sh`; DRC reports in `docs/verification/reports/hw-drc/` |
 | D9 | Older version names (p1, rev8, r58/r58r8) | Rename them in plan 18 part 2 (with the r58 profile removal of S8); only the S2 `v0` names now |
 Consequence for plan 18 S5: the revision in the title block and on the silkscreen comes from the git tag (`git describe`) at release, not from a revision field stored in a file.
+
+## Check-in: fab flow on the moved board (2026-12-07)
+- `scripts/fab_p1.sh hw/kicad/board/busy_light.kicad_pcb build/fab-check`: exit 0, "all gates passed" (strict ERC, strict DRC with the 5 tolerated findings, pcb_fabcheck PASS, power check, placement rules, panel tabs PASS, KiKit panel and JLCPCB files, fab_check RESULT: PASS). Panel 58.50 x 72.46 mm, 118 assembled refs, `jlcpcb_bom.csv` 34 lines: the same figures as the README states for the CI build before plan 18.
+- Deviation from CI: KiKit 1.8.1 was installed by version in a scratch venv; the hashed pins of `scripts/requirements-fab.txt` are for CPython 3.13 (the CI image), and this host runs 3.14, so the hashes do not match. Output not committed (build/).
+- The 5 commits of plan 18 (19325e3 to 3a3454a) are local only: the owner approved commits with "no push".
