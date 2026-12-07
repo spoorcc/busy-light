@@ -34,8 +34,7 @@ try:
 except ImportError:  # venv python without KiCad
     pcbnew = None
 
-pytestmark = pytest.mark.r58r8
-NET = netlist_path("r58r8")
+NET = netlist_path()
 CX, CY = 40.0, 40.0
 
 
@@ -79,18 +78,18 @@ class Helpers(unittest.TestCase):
     @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
     def test_the_cell_check_fires_on_a_netlist_without_d36_or_with_an_extra_led(self):
         comps, _ = pcb_full.read_netlist(str(NET))
-        pcb_full.check_cells(comps, "r58r8")                                 # the real netlist passes
+        pcb_full.check_cells(comps)                                 # the real netlist passes
         short = {r: v for r, v in comps.items() if r != "D36"}
         with self.assertRaises(ValueError) as cm:
-            pcb_full.check_cells(short, "r58r8")
+            pcb_full.check_cells(short)
         self.assertIn("D36", str(cm.exception))
         extra = dict(comps, D37=comps["D36"])
         with self.assertRaises(ValueError) as cm:
-            pcb_full.check_cells(extra, "r58r8")
+            pcb_full.check_cells(extra)
         self.assertIn("D37", str(cm.exception))
         nocap = {r: v for r, v in comps.items() if r != "C54"}
         with self.assertRaises(ValueError):
-            pcb_full.check_cells(nocap, "r58r8")
+            pcb_full.check_cells(nocap)
 
     @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
     def test_quantise_deg_keeps_three_decimals_and_the_range(self):
@@ -145,6 +144,8 @@ class Board(unittest.TestCase):
 
     # ---- stamp and outline
     def test_the_stamp_records_the_radius_and_the_counts(self):
+        self.assertNotIn("profile", self.info)      # plan 20 S2: no profile, no P1 switch
+        self.assertNotIn("p1", self.info)
         self.assertEqual(self.info["r_pcb"], 29.25)
         self.assertEqual((self.info["n_led"], self.info["n_cap"]), (36, 36))
         self.assertIsNone(self.info["tab_r"])
@@ -209,7 +210,7 @@ class Board(unittest.TestCase):
 
     def test_every_cap_is_at_its_assigned_pose_with_a_tangential_pad_axis(self):
         for idx, cell in enumerate(self.cells):
-            want = LC.cap_centre_mm(None, idx, self.assign[cell.led])
+            want = LC.cap_centre_mm(idx, self.assign[cell.led])
             got = self.pos(cell.cap)
             self.assertAlmostEqual(got[0], want[0], places=2, msg=cell.cap)
             self.assertAlmostEqual(got[1], want[1], places=2, msg=cell.cap)

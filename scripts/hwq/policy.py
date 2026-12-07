@@ -31,7 +31,7 @@ KEYS = {
     "waivers",
 }
 MCU_KEYS = {"ref", "debug_pins", "strap_pins", "reserved_pins"}
-LAYER_KEYS = {"count", "adr", "board_profile", "two_layer_evidence"}
+LAYER_KEYS = {"count", "adr", "board_file", "two_layer_evidence"}  # board_profile: gone (plan 20)
 MIN_REASON_LEN = 15
 
 
@@ -70,7 +70,7 @@ class Mcu:
 class Layers:
     count: int
     adr: str
-    board_profile: str
+    board_file: str  # repository path of the board the evidence must name (plan 20)
     two_layer_evidence: str | None
 
 
@@ -149,7 +149,7 @@ def load_policy(path: Path) -> Policy:
             layers=Layers(
                 count=int(data["layers"]["count"]),
                 adr=str(data["layers"]["adr"]),
-                board_profile=str(data["layers"]["board_profile"]),
+                board_file=str(data["layers"]["board_file"]),
                 two_layer_evidence=(
                     None
                     if data["layers"]["two_layer_evidence"] is None

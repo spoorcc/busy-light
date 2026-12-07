@@ -29,9 +29,9 @@ class R58R8PolicyTests(unittest.TestCase):
         p = policy.load_policy(POLICY)
         self.assertEqual(p.waivers, [], "only the owner adds a waiver")
 
-    def test_it_is_marked_provisional_and_profile_r58r8(self) -> None:
+    def test_it_is_marked_provisional_and_names_the_board_file(self) -> None:
         p = policy.load_policy(POLICY)
-        self.assertEqual(p.layers.board_profile, "r58r8")
+        self.assertEqual(p.layers.board_file, "hw/kicad/board/busy_light.kicad_pcb")
         self.assertIn("PROVISIONAL", POLICY.read_text(encoding="utf-8"))
 
     def test_every_name_exists_in_the_r58r8_netlist(self) -> None:

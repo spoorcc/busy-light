@@ -11,7 +11,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "gen"
@@ -92,7 +91,7 @@ def run_stitch_cli(pads, ref="T1", size=1.0, keep=None):
         src = t / "busy_light.kicad_pcb"
         fixture_board(src, pads, ref, size)
         (t / "busy_light.placement.json").write_text(json.dumps(
-                {"profile": mech_outline.P1_PROFILE, "tab_r": None}))
+                {"tab_r": None}))
         drc = t / "drc.json"
         drc.write_text(json.dumps({"unconnected_items": [
             entry("Pad %d [GND] of %s on F.Cu" % (i + 1, ref), "Track [GND] on F.Cu, length 1 mm") for i in range(len(pads))]}))
@@ -199,14 +198,14 @@ class StitcherEdgeR58(unittest.TestCase):
     def test_a_point_inside_the_circle_is_free_and_one_beyond_the_margin_is_not(self):
         st = self.bare()
         margin = pcb_rules.STITCH_EDGE_MARGIN
-        r = mech_outline.prof("r58r8").r_pcb
+        r = mech_outline.R_PCB
         self.assertTrue(self.at(st, 0.0, -(r - margin - 0.05)))
         self.assertFalse(self.at(st, 0.0, -(r - margin + 0.05)))
 
     def test_the_notch_circle_and_its_margin_are_not_free(self):
         st = self.bare()
         margin = pcb_rules.STITCH_EDGE_MARGIN
-        ncx, ncy = mech_outline.polar(mech_outline.prof("r58r8").r_pcb, mech_outline.m("NOTCH_AZ"))
+        ncx, ncy = mech_outline.polar(mech_outline.R_PCB, mech_outline.m("NOTCH_AZ"))
         nr = mech_outline.m("NOTCH_R")
         self.assertFalse(self.at(st, ncx, ncy))                                  # the notch centre
         self.assertFalse(self.at(st, ncx, ncy - (nr + margin - 0.05)))           # inside the margin ring
@@ -214,7 +213,7 @@ class StitcherEdgeR58(unittest.TestCase):
 
     def test_there_is_no_tab_and_no_slot_to_stitch_on(self):
         st = self.bare()
-        r = mech_outline.prof("r58r8").r_pcb
+        r = mech_outline.R_PCB
         self.assertFalse(self.at(st, r + 1.0, 0.0))                              # where the J1 tab of the 46 mm board was
         self.assertFalse(self.at(st, -(r + 1.0), 0.0))
 
@@ -282,7 +281,7 @@ class MultiVia(unittest.TestCase):
     """Plan 11 S3, C7: a listed pad (U7 pad 6, under r58r8) gets N distinct vias, also when it is connected already."""
 
     def test_the_table_of_the_board(self):
-        self.assertEqual(pcb_rules.multi_via("r58r8"), {("U7", "6"): 2})
+        self.assertEqual(pcb_rules.multi_via(), {("U7", "6"): 2})
 
     def stitcher(self, vias=(), ref="U7"):
         cx, cy = pcb_full.CX, pcb_full.CY
@@ -298,7 +297,7 @@ class MultiVia(unittest.TestCase):
 
     def run_multi(self, st, cx, cy, n=2, ref="U7"):
         from unittest import mock
-        with mock.patch.object(pcb_rules, "multi_via", lambda profile=None: {("U7", "6"): n}):
+        with mock.patch.object(pcb_rules, "multi_via", lambda : {("U7", "6"): n}):
             return st.stitch_pad(ref, "6", "GND", pcbnew.F_Cu, cx, cy)
 
     def test_a_pad_without_a_via_gets_two_distinct_vias(self):
@@ -350,7 +349,7 @@ class MultiVia(unittest.TestCase):
         rc, rep, uuids = run_stitch_cli(pads, ref="U7", keep=lambda b: [str(b.Tracks()[i].m_Uuid.AsString())
                                                                          for i in range(b.Tracks().size())
                                                                          if b.Tracks()[i].GetClass() == "PCB_VIA"])
-        want = 7 if mech_outline.P1_PROFILE == "r58r8" else 6
+        want = 7
         self.assertEqual((rc, len(uuids), rep["failed"]), (0, want, []), rep)
         self.assertEqual(len(set(uuids)), len(uuids))                    # distinct uuids after normalise_uuids
 

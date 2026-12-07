@@ -12,7 +12,7 @@ button hole of plan 05 is removed (superseded by ADR-0026). NOT modelled: the re
 bayonet, the disc support springs (open in ADR-0026), the construction A cap, inserts and light
 walls of ADR-0027 (the lid is one plate), the PCB itself (a board cylinder of the stored round
 58.5 mm board, J1, the whole module, the ring LEDs, the switch and the centre LEDs are stand-ins
-for the interference check). Sized for the r58r8 board since 2026-12-07 (65.5 mm housing).
+for the interference check). Sized for the round 58.5 mm board since 2026-12-07 (65.5 mm housing).
 Output goes to the build folder (not committed).
 """
 
@@ -150,8 +150,8 @@ def old_hole_probe():
     return rot_z(c, OLD_HOLE_DEG)
 
 
-RING_LED_R = 26.0  # mech_outline r58r8 r_ring
-ARC_STEP = 131.0 / 15  # mech_outline r58r8: arcs from 24.5 and 204.5 degrees, 131 degrees, 16 LEDs
+RING_LED_R = 26.0  # mech_outline R_RING
+ARC_STEP = 131.0 / 15  # mech_outline: arcs from 24.5 and 204.5 degrees, 131 degrees, 16 LEDs
 RING_LED_DEG = [a0 + ARC_STEP * k for a0 in (24.5, 204.5) for k in range(16)]
 RING_LED_SIZE = (2.2, 2.0)  # WS2812B-2020 body (hw/evidence/parts/ws2812b-2020-v6.yaml)
 

@@ -24,7 +24,7 @@ class LoadTests(unittest.TestCase):
     def test_valid_policy_loads(self) -> None:
         p = load_data(policy_json())
         self.assertEqual(p.layers.count, 4)
-        self.assertEqual(p.layers.board_profile, "r58")
+        self.assertEqual(p.layers.board_file, "hw/kicad/board/busy_light.kicad_pcb")
         self.assertEqual(p.mcu.ref, "U9")
 
     def test_underscore_keys_are_comments(self) -> None:
@@ -44,6 +44,15 @@ class LoadTests(unittest.TestCase):
         for key, nested in (("mcu", {"ref": "U9"}), ("layers", {"count": 4})):
             with self.assertRaises(policy.PolicyError):
                 load_data({**policy_json(), key: nested})
+
+    def test_the_old_board_profile_key_is_refused(self) -> None:
+        """Plan 20 S2: the layer key board_profile is gone; a policy that still has it fails."""
+        base = policy_json()["layers"]
+        assert isinstance(base, dict)
+        layers = {k: v for k, v in base.items() if k != "board_file"}
+        layers["board_profile"] = "r58r8"
+        with self.assertRaises(policy.PolicyError):
+            load_data({**policy_json(), "layers": layers})
 
     def test_malformed_entry_raises(self) -> None:
         with self.assertRaises(policy.PolicyError):

@@ -74,25 +74,21 @@ def ring_unevenness(points: list[tuple[float, float]]) -> float:
     return round(max(gaps) - min(gaps), 2)
 
 
-def led_cap_sets(profile: str | None = None) -> tuple[set[str], set[str]]:
-    """References of the ring and centre LEDs and of their bypass capacitors for `profile` (from led_cells.cell_refs)."""
-    if profile is not None and profile not in mech_outline.PROFILES:
-        raise ValueError("%r is not a profile" % profile)
-    cells = led_cells.cell_refs(profile)
+def led_cap_sets() -> tuple[set[str], set[str]]:
+    """References of the ring and centre LEDs and of their bypass capacitors of the board (from led_cells.cell_refs)."""
+    cells = led_cells.cell_refs()
     return {c.led for c in cells}, {c.cap for c in cells}
 
 
-def led_cap_layer(profile: str | None = None) -> str:
+def led_cap_layer() -> str:
     """Copper layer of the LED capacitors: the top (one-sided assembly)."""
-    mech_outline.prof(profile)
     return "F.Cu"
 
 
-def arc_groups(profile: str | None = None) -> list[list[str]]:
+def arc_groups() -> list[list[str]]:
     """LED references of each arc of the ring in chain direction (D1 to D16 and D17 to D32)."""
-    p = mech_outline.prof(profile)
-    arc = [c.led for c in led_cells.cell_refs(profile) if c.kind == "arc"]
-    return [arc[i:i + p.n_arc] for i in range(0, len(arc), p.n_arc)]
+    arc = [c.led for c in led_cells.cell_refs() if c.kind == "arc"]
+    return [arc[i:i + mech_outline.N_ARC] for i in range(0, len(arc), mech_outline.N_ARC)]
 
 
 def arc_unevenness(arcs: list[list[tuple[float, float]]], centre: tuple[float, float]) -> float:
@@ -168,9 +164,8 @@ def placement_metrics(path: str) -> dict:
     import json  # noqa: PLC0415
     import os  # noqa: PLC0415
     import pcb_rules  # noqa: PLC0415
-    profile = pcb_rules.placement_profile(path)
-    led_refs, cap_refs = led_cap_sets(profile)
-    cap_layer = led_cap_layer(profile)
+    led_refs, cap_refs = led_cap_sets()
+    cap_layer = led_cap_layer()
     leds, passives, pads, orient = [], {}, {}, []
     led_pos: dict[str, tuple[float, float]] = {}
     pos, rot, kinds = {}, {}, {}
@@ -196,8 +191,8 @@ def placement_metrics(path: str) -> dict:
         for i in range(len(pl)):
             q = pl[i].GetPosition()
             pads.setdefault(pl[i].GetNetname(), []).append((ref, q.x / NM_PER_MM, q.y / NM_PER_MM))
-    groups = arc_groups(profile)
-    if groups:                     # r58: two arcs and the centre LEDs; the centre of the board is in the placement.json
+    groups = arc_groups()
+    if groups:                     # two arcs and the centre LEDs; the centre of the board is in the placement.json
         with open(os.path.join(os.path.dirname(os.path.abspath(path)), pcb_rules.PLACEMENT_JSON), encoding="utf-8") as fh:
             info = json.load(fh)
         spread = arc_unevenness([[led_pos[r] for r in g if r in led_pos] for g in groups], (info["cx"], info["cy"]))

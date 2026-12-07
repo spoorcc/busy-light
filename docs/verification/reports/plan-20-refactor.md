@@ -142,3 +142,33 @@ Record `build/golden-20-s1b` (tree `93f62cb` plus S1b): 44 items, none NOT RUN, 
 - counts: `pytest.hw` 808 → 740 passed (808 − 75 + 7), 19 deselected → none; `pytest.root` 882 → 878 (− 7 + 3); `pytest.hw-r58` and `pytest.skips.hw-r58` exist only in S1a (the second step is gone).
 
 Ruff check and format clean on the repository; `mypy scripts`: only the known host-only import errors in `panel_tabs.py` and `kelvin_coupon.py`; strict mypy on `led_cells.py` and `dc_bias_caps.py` clean; check_traceability 0 errors; reuse lint and the license map pass. CI duration of the single hardware step: not measured (not pushed).
+
+## S2 Remove the profile machinery and the `P1` switch (2026-12-07)
+
+Method: a one-off AST rewrite (session scratchpad, not committed) dropped the board-profile parameter from the 89 functions that `scripts/profile_scope.py` listed and from their calls. A call lost a `profile=` keyword, or a positional argument only when its value was a profile expression (`"r58r8"`, `profile`, `BOARD`, `R8`, `*.P1_PROFILE`); 428 edits. A second pass replaced the record reads (`prof().r_ring`, `p.r_ring` after `p = prof()`) with the module constants of plan S2 item 2. The rest was edited by hand:
+- `mech_outline`: `Profile`, `PROFILES`, `_read_profile`, `P1_PROFILE` and `prof` are deleted. The board values are module constants (`R_PCB` ... `R_MOVE_MARGIN`, `MODULE_OFFSET_MM`; the SW1 courtyard is `B3U_COURT_MM`). `_refuse_p1_profile()` stops the import with exit 2 when `P1_PROFILE` is set (owner decision D20).
+- `pcb_rules`: `PROFILE_NAMES`, `_check_profile`, `_active`, `DEFAULT_PROFILE`, `placement_profile`, `require_profile` and the `profile` command are deleted; `PLACEMENT_JSON` stays (`pcb_quality` reads the board centre). Every `require_profile` call is gone (`pcb_finish`, `pcb_fix` ×3, `pcb_layout_check`, `pcb_power_check`, `pcb_ring`, `pcb_stitch`).
+- `pcb_full`: `p1_enabled` and the `P1=1` raise are deleted; `placement_info` has no `p1` and no `profile` key. `layout_full.SHEET` is one record.
+- `pcb_layout_check.build_document(board, rules, board_path=None)`: the copper checks run on every board (HW-009 amendment criterion 3), and the document names the board by `board`, `board_sha256` and `revision`, with `revision` falling back to `"unknown"` (criterion 4; owner decision D22).
+- `fab_check`: `_check_profile`, `PROFILES`, the `--profile` option and the `run_checks` parameter are deleted. `fab_p1.sh` reads no profile and passes no `--profile`. `run_in_kicad.sh` passes neither `P1`, `P1_PROFILE` nor `P1_DIAM`.
+- hwq (owner decision D23): `layers.board_profile` is now `layers.board_file`, and a policy with the old key is refused. DQ-06 looks for the board path as a whole token in the evidence. The policy file is edited: the key, the description, and a dated note in `_comment`. `policy_sha256` changed from `dcc50bd946684b1c35235d49ed6ecb5504cb47c0275fde061b6c9386a638767f` to `7c1d05170edf8d4e687d4b8d989e32c5cf0311b67a5140bdea4245146200a6c2`.
+- `housing_params.PROFILE_R58` is deleted (`HousingProfile` stays, plan F3); the mech tests check the module values.
+- The `r58r8` marker is gone (pyproject and every decorator). Deleted mechanism tests: `test_profile_guards.py`; the `PlacementProfile` class of `test_pcb_rules.py`; the profile tests of `test_fab_p1_script.py` and `test_fab_check.py`; the P1 switch test; the unknown-profile tests.
+- New tests: the refusal (`test_mech_outline.py::...::test_a_set_p1_profile_exits_2`); the board identity, the `unknown` fallback and copper on every board (`test_pcb_layout_check.py`); the old hwq key refused; the DQ-06 board-file token; no profile variable in the container (shown to fail on the old `run_in_kicad.sh`); the panel radius tied to `mech_outline.R_PCB` (owner decision D21; `test_panel_tabs.py`); `scripts/tests/test_profile_scope_repo.py` (the scope listing is empty).
+
+Found and fixed: calls that passed `None` as the profile positionally (`LC.cap_centre_mm(None, ...)`) were not rewritten, and the board build failed. An AST arity check of every call against the new signatures found these and the four unknown-profile tests. Its other hits were name collisions with unrelated functions of the same name.
+
+The stored `busy_light.placement.json` is not edited (plan F5); it keeps its `p1` and `profile` keys, which no tool reads.
+
+### S2 verification
+
+Record `build/golden-20-s2` (tree `b08ddad` plus S2): 44 items, none NOT RUN, every exit item 0. `profile_scope.py --expect-empty`: 0 functions, 0 reads.
+
+`golden_hw.py compare build/golden-20-s1b build/golden-20-s2 --id-map docs/verification/reports/plan-20/S2-ids.tsv`:
+- EQUAL: every other item. This covers the stored files, the schematic and intent, the placed board and `placement.json` (the tool strips `p1`/`profile`), the DRU, the finish pass, the power check, the rule tables, LED cells, the fab-check tables, `dc_bias`, `power_budget`, `ci_mech`, the fab package (BOM, CPL, `fab_check.txt`, panel) and the skips;
+- `ci_hw.lines`: DIFF, the expected one only. The DQ-06 line now reads "no stored two-layer trial for hw/kicad/board/busy_light.kicad_pcb" (was "... for profile r58r8"); the gate count stays 19 fail, 4 pass;
+- `layout_check.json`: DIFF, the expected one only. It gains `board`, `board_sha256` and `revision` (masked); the rule and copper rows are equal;
+- ids EQUAL through the map (47 lines: 13 renames, 30 removed, 7 added);
+- counts: `pytest.hw` 740 → 724 (− 23 + 7), `pytest.root` 878 → 874 (− 17 + 13).
+
+Ruff check and format clean; `mypy scripts`: only the known host-only import errors (`panel_tabs.py`, `kelvin_coupon.py`); strict mypy on `led_cells.py` and `dc_bias_caps.py` clean. Not run: CI (not pushed).

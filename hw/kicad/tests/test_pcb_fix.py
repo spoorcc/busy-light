@@ -10,7 +10,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gen"))
 
@@ -95,7 +94,7 @@ def small_board():
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class InsideMaskR58(unittest.TestCase):
     """Plan 08 section S item 3: under r58 the router mask is the circle minus the notch circle, as MO.inside_pcb says (no tab,
-    no slot). Needs the r58 module constants (P1_PROFILE=r58 at import)."""
+    no slot)."""
 
     @staticmethod
     def big_board():
@@ -118,7 +117,7 @@ class InsideMaskR58(unittest.TestCase):
             for iy in range(0, fx.ny, 3):
                 for ix in range(0, fx.nx, 3):
                     x, y = fx.x0 + ix * pcb_fix.RES - pcb_full.CX, pcb_full.CY - (fx.y0 + iy * pcb_fix.RES)
-                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, "r58r8")
+                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin)
             self.assertEqual(bad, 0, margin)
             self.assertTrue(np.count_nonzero(mask) > 100000)
 
@@ -387,7 +386,7 @@ class KeepsBothU7Vias(unittest.TestCase):
         b.Add(t)
         src = Path(tmp) / "b.kicad_pcb"
         pcbnew.SaveBoard(str(src), b)
-        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"tab_r": None}))
         return src
 
     @staticmethod
@@ -464,7 +463,7 @@ class LastPassTail(unittest.TestCase):
         v.SetNet(gnd)
         b.Add(v)
         pcbnew.SaveBoard(str(Path(tmp) / "stitched.kicad_pcb"), b)
-        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"tab_r": None}))
         dang = {"violations": [{"type": "track_dangling", "severity": "warning", "items": [
             {"description": "Track [CC2] on F.Cu, length %.4f mm" % tail_mm, "pos": {"x": cx, "y": cy + tail_mm}}]}],
             "unconnected_items": []}
@@ -582,7 +581,7 @@ class EndsIntoVias(unittest.TestCase):
     def folder(tmp, dx, dy):
         b = EndsIntoVias.board(dx, dy)
         pcbnew.SaveBoard(str(Path(tmp) / "stitched.kicad_pcb"), b)
-        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"profile": pcb_full.MO.P1_PROFILE, "tab_r": None}))
+        (Path(tmp) / pcb_rules.PLACEMENT_JSON).write_text(json.dumps({"tab_r": None}))
         (Path(tmp) / "drc_stitched.json").write_text(json.dumps({"violations": [], "unconnected_items": []}))
 
     def test_the_cleanup_step_writes_a_new_board_when_an_end_moves_and_nothing_gets_worse(self):

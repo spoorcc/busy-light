@@ -169,29 +169,48 @@ class Dq06Tests(unittest.TestCase):
                 layers={
                     "count": count,
                     "adr": "ADR-0020",
-                    "board_profile": "r58",
+                    "board_file": "hw/kicad/board/busy_light.kicad_pcb",
                     "two_layer_evidence": ev_path,
                 },
             )
             return [f.where for f in rules_dq.dq06_layer_evidence(board, policy, root)]
 
-    def test_four_layers_with_adr_and_trial_of_the_profile_pass(self) -> None:
-        self.assertEqual(self._case(4, 4, True, "two-layer trial of profile r58: result"), [])
+    def test_four_layers_with_adr_and_trial_of_the_board_pass(self) -> None:
+        self.assertEqual(
+            self._case(
+                4, 4, True, "two-layer trial of hw/kicad/board/busy_light.kicad_pcb: result"
+            ),
+            [],
+        )
 
-    def test_missing_trial_adr_or_profile_name_fail(self) -> None:
+    def test_missing_trial_adr_or_board_name_fail(self) -> None:
         self.assertEqual(self._case(4, 4, True, None), ["evidence"])
-        self.assertEqual(self._case(4, 4, False, "profile r58"), ["adr"])
+        self.assertEqual(self._case(4, 4, False, "hw/kicad/board/busy_light.kicad_pcb"), ["adr"])
         self.assertEqual(self._case(4, 4, True, "trial of the older spike board"), ["evidence"])
 
     def test_layer_count_must_equal_the_policy(self) -> None:
-        self.assertEqual(self._case(4, 2, True, "profile r58"), ["layers"])
+        self.assertEqual(self._case(4, 2, True, "hw/kicad/board/busy_light.kicad_pcb"), ["layers"])
 
-    def test_the_profile_name_must_be_a_whole_token(self) -> None:
-        self.assertEqual(self._case(4, 4, True, "profile r58r8: result"), ["evidence"])
-        self.assertEqual(self._case(4, 4, True, "profile r58, result"), [])
+    def test_the_board_file_must_be_a_whole_path(self) -> None:
+        """Plan 20: DQ-06 ties the evidence to the board file (the profile name is gone)."""
+        self.assertEqual(
+            self._case(4, 4, True, "hw/kicad/board/busy_light.kicad_pcb.bak: result"), ["evidence"]
+        )
+        self.assertEqual(
+            self._case(4, 4, True, "old/hw/kicad/board/busy_light.kicad_pcb: result"), ["evidence"]
+        )
+        self.assertEqual(
+            self._case(4, 4, True, "trial of hw/kicad/board/busy_light.kicad_pcb."), []
+        )
+        self.assertEqual(
+            self._case(4, 4, True, "trial of hw/kicad/board/busy_light.kicad_pcb, result"), []
+        )
 
     def test_evidence_outside_the_report_folder_fails(self) -> None:
-        self.assertEqual(self._case(4, 4, True, "profile r58", ev_dir="elsewhere"), ["evidence"])
+        self.assertEqual(
+            self._case(4, 4, True, "hw/kicad/board/busy_light.kicad_pcb", ev_dir="elsewhere"),
+            ["evidence"],
+        )
 
     def test_two_layers_need_no_trial(self) -> None:
         self.assertEqual(self._case(2, 2, True, None), [])

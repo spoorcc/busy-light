@@ -22,10 +22,10 @@ def rect_of(part, x, y, rot, margin=pcb_full.PLACE_MARGIN):
     return x - w / 2 - margin, y - h / 2 - margin, x + w / 2 + margin, y + h / 2 + margin
 
 
-def region_checker(u9_mask, profile):
+def region_checker(u9_mask):
     """`region_ok(x0, y0, x1, y1)` for side F in the SA frame, as `pcb_full.build.region_ok`."""
     def ok(x0, y0, x1, y1):
-        return not u9_mask.hits_rect(x0, y0, x1, y1) and MO.movable_region_ok(x0, -y1, x1, -y0, "F", profile)
+        return not u9_mask.hits_rect(x0, y0, x1, y1) and MO.movable_region_ok(x0, -y1, x1, -y0, "F")
     return ok
 
 
@@ -85,7 +85,7 @@ def joint_combinations(parts, state_lists):
     return total
 
 
-def stored_geometry(board, profile):
+def stored_geometry(board):
     """Parts and pads the room figures need, from a board file: ({ref: {'w','h'}}, u9_mask, {'+3V3': pads, 'VBUS': pads}).
     C55 does not exist before S2: it takes the extent of C33 (the 100 nF 0402 of the same table). Pads are SA-frame points of U9
     (net +3V3) and J1 (net VBUS). Footprints are copied by rotating to 0 on side F as the placer does."""
@@ -101,12 +101,12 @@ def stored_geometry(board, profile):
     def pads(ref, net):
         return [(pcbnew.ToMM(p.GetPosition().x) - pcb_full.CX, pcbnew.ToMM(p.GetPosition().y) - pcb_full.CY)
                 for p in fps[ref].Pads() if p.GetNetname() == net]
-    return parts, region_checker(pcb_full.u9_courtyard_mask(fps["U9"]), profile), {"+3V3": pads("U9", "+3V3"), "VBUS": pads("J1", "VBUS")}
+    return parts, region_checker(pcb_full.u9_courtyard_mask(fps["U9"])), {"+3V3": pads("U9", "+3V3"), "VBUS": pads("J1", "VBUS")}
 
 
-def report(board, profile):
+def report(board):
     """The figures of plan 11 C2 and C4 as a dict (areas in mm2, counts of grid centres, joint combinations)."""
-    parts, ok, pads = stored_geometry(board, profile)
+    parts, ok, pads = stored_geometry(board)
     out = {"area_mm2": {}, "centres": {}, "states": {}}
     cases = [("U8", "+3V3", 8.0), ("C6", "+3V3", 6.0), ("C55", "+3V3", 4.0), ("U6", "VBUS", 4.0)]
     lists = {}

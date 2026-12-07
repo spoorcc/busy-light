@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plan 11 S2 = plan 13 S4: the schematic generator under profile `r58r8` (no gate, R28, C55, C56, C59, TP8 to TP12, the Kelvin R22).
 
-The sheet is built in its own process with P1_PROFILE=r58r8 (`layout_full.PLACE` is mutated by a build), so the tests run under any
+The sheet is built in its own process (`layout_full.PLACE` is mutated by a build), so the tests run under any
 profile of the test process. Facts that the netlist can show are read from the stored `tests/data/full-r58r8.net`; the stored file
 is compared with a regenerated one when kicad-cli is present.
 """
@@ -11,7 +11,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
@@ -22,9 +21,7 @@ import led_cells as LC  # noqa: E402
 from sheet_build import (A2_MM, FRAME_MARGIN_MM, HAVE_KICAD_CLI, LED_DIN, LED_DOUT, LED_VDD, LED_VSS,  # noqa: E402
                          Schematic, build_sheet, export_netlist, strip_design)
 
-pytestmark = pytest.mark.r58r8
 
-R8 = "r58r8"
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
 GATE_NETS = ("ILIM_STEP2_EN", "ILIM_STEP3_EN", "SEL_STEP2_GPIO", "SEL_STEP3_GPIO", "VDD_U14", "VDD_U15", "ILIM_D_U14", "ILIM_D_U15",
@@ -52,11 +49,11 @@ class SheetR58R8(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.sch_path, cls.intent = build_sheet(R8, cls.tmp.name)
+        cls.sch_path, cls.intent = build_sheet(cls.tmp.name)
         cls.pin_net = {tuple(p): n for n, pins in cls.intent.items() for p in pins}
         cls.sch = Schematic.from_file(str(cls.sch_path))
         cls.refs = [next(p.value for p in s.properties if p.key == "Reference") for s in cls.sch.schematicSymbols]
-        cls.nets = netlist_nets(netlist_path(R8).read_text())
+        cls.nets = netlist_nets(netlist_path().read_text())
 
     @classmethod
     def tearDownClass(cls):
@@ -139,16 +136,16 @@ class SheetR58R8(unittest.TestCase):
 
     def test_r22_footprint_and_value(self):
         import layout_full
-        self.assertEqual(layout_full.build_parts(R8)["R22"][2:], ("CUSTOM:R_1206_Kelvin", "5m 1% 1W"))
+        self.assertEqual(layout_full.build_parts()["R22"][2:], ("CUSTOM:R_1206_Kelvin", "5m 1% 1W"))
 
     # ---- SW1 is the Omron B3U-1000P (plan 11 C8, ADR-0026)
     def test_sw1_is_the_b3u(self):
         import layout_full
-        sym_lib, sym, fp, value = layout_full.build_parts(R8)["SW1"]
+        sym_lib, sym, fp, value = layout_full.build_parts()["SW1"]
         self.assertEqual((sym_lib, sym, fp, value), ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P"))
 
     def test_sw1_netlist_part_is_the_b3u_with_two_pads_on_the_button_nets(self):
-        text = netlist_path(R8).read_text()
+        text = netlist_path().read_text()
         self.assertIn("SW_SPST_B3U-1000P", text)
         self.assertNotIn("SW_SPST_TL3342", text)
         self.assertEqual({p for (r, p) in self.pin_net if r == "SW1"}, {"1", "2"})
@@ -162,7 +159,7 @@ class SheetR58R8(unittest.TestCase):
     # ---- MCU pins freed by the gate (owner decision 3: one-pin nets stay unnamed)
     def test_the_four_freed_gpio_pins_have_no_net_and_are_not_left_open(self):
         import layout_full
-        text = netlist_path(R8).read_text()
+        text = netlist_path().read_text()
         for gpio in ("GPIO3", "GPIO10", "GPIO20", "GPIO21"):
             pad = layout_full.pads("U9", gpio)[0]
             self.assertNotIn(("U9", pad), self.pin_net, gpio)
@@ -268,14 +265,14 @@ class SheetR58R8(unittest.TestCase):
 
     # ---- stored netlist
     def test_counts_of_the_stored_netlist(self):
-        text = netlist_path(R8).read_text()
+        text = netlist_path().read_text()
         self.assertEqual(len(re.findall(r"\(comp\b", text)), 133)
         self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 70)
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
     def test_regenerated_netlist_equals_the_stored_one(self):
         net = export_netlist(self.sch_path, Path(self.tmp.name) / "kicad.net")
-        self.assertEqual(strip_design(net), strip_design(netlist_path(R8).read_text()))
+        self.assertEqual(strip_design(net), strip_design(netlist_path().read_text()))
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
     def test_strict_erc_has_no_error(self):
@@ -287,7 +284,7 @@ class SheetR58R8(unittest.TestCase):
 
     def test_two_builds_are_identical(self):
         with tempfile.TemporaryDirectory() as other:
-            sch2, _ = build_sheet(R8, other)
+            sch2, _ = build_sheet(other)
             self.assertEqual(self.sch_path.read_bytes(), sch2.read_bytes())
 
 

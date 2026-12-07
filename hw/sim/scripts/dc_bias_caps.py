@@ -53,9 +53,9 @@ C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
 RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
 
 
-def led_cap_count(profile: str | None = None) -> int:
+def led_cap_count() -> int:
     """LED bypass capacitors on +5V of a profile (None: the active one): 36 on r58."""
-    return len(led_cells.cell_refs(profile))
+    return len(led_cells.cell_refs())
 
 
 N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
@@ -95,14 +95,14 @@ def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
     return c_low(CAPS["C5"][1], retention)
 
 
-def hw014_sum_at_0v(profile: str | None = None) -> float:
+def hw014_sum_at_0v() -> float:
     """All populated +5V capacitors at 0 V bias, spares not included."""
-    n_led = led_cap_count(profile)
+    n_led = led_cap_count()
     return c_high(CAPS["C3"][1]) + c_high(CAPS["C5"][1]) + n_led * c_high(C_100N)
 
 
-def spare_headroom(profile: str | None = None) -> float:
-    return HW014_MAX - hw014_sum_at_0v(profile)
+def spare_headroom() -> float:
+    return HW014_MAX - hw014_sum_at_0v()
 
 
 def c_100n_low_5v() -> float:

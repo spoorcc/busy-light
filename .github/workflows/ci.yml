@@ -71,14 +71,14 @@ jobs:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
       # Plan 20 S1b: one board, one hardware test step (the old r58 profile and its second step are gone).
       # `if: always()` so that the suite reports when ci_hw.sh fails.
-      - name: Spike-gate tests, profile r58r8, the default (hw/kicad/tests)
+      - name: Hardware tests (hw/kicad/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
           (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-spike.txt
           {
-            echo "## Spike-gate tests, profile r58r8"
+            echo "## Hardware tests"
             echo "- $(tail -1 pytest-spike.txt)"
             echo "### Not run (skipped) and expected failures"
             grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"

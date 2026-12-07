@@ -22,15 +22,14 @@ above (LED side up). `kicad_xy` converts to KiCad board coordinates (y down), se
 This module has no KiCad dependency, so the tests run with any Python.
 
 The board (plan 08 section S, ADR-0027; plan 11): the round 58.5 mm board (two arcs of 16 LEDs on R 26, 4 centre LEDs, no tab,
-no slot, module at the edge) with the Omron B3U-1000P courtyard for SW1. `PROFILES` holds its one record until plan 20 S2;
-`P1_PROFILE` (environment variable, default and only value r58r8) is read once at import and binds R_PCB, R_RING, R_OUT, T_WALL and
-N_LED; the geometry functions take `profile=` (default: the active one) until plan 20 S2. The MECH table below is the housing key table of the spike (sources per line); the board values live in PROFILES.
+no slot, module at the edge) with the Omron B3U-1000P courtyard for SW1. The board values are module constants (R_PCB, R_RING,
+...); there is no profile. A set P1_PROFILE stops the import with exit 2 (plan 20, owner decision D20). The MECH table below is the housing key table of the spike (sources per line); the board values live in PROFILES.
 """
 from __future__ import annotations
 
 import math
 import os
-from dataclasses import dataclass
+import sys
 from typing import Any
 
 # ----------------------------------------------------------------------------- numbers and sources
@@ -203,29 +202,6 @@ def poly_distance(a: Poly, b: Poly) -> float:
     return best
 
 
-@dataclass(frozen=True)
-class Profile:
-    """Board geometry of one profile. Lengths in mm, angles in degrees."""
-    r_pcb: float
-    r_ring: float
-    r_out: float
-    t_wall: float
-    n_arc: int              # LEDs per arc
-    n_ring: int             # ring LEDs (two arcs)
-    n_centre: int
-    n_led: int
-    arc_first_deg: float
-    arc_span_deg: float
-    centre_r: float
-    mod_off: float
-    wall_foot_width: float
-    wall_foot_clear: float
-    wall_foot_r0: float
-    cap_inward_max: float
-    r_move_margin: float
-    sw1_court: tuple[float, float]   # SW1 courtyard width x height at the origin, rotation 0 (library file)
-
-
 def _centre_radius(sw1: tuple[float, float], gap: float) -> float:
     """Smallest radius on a 0.1 mm grid at which the four centre LED courtyards (45, 135, 225, 315 degrees) clear the SW1
     courtyard (at the origin, rotation 0) by `gap`."""
@@ -242,50 +218,47 @@ def _module_offset_at_edge(r_pcb: float) -> float:
     return -math.sqrt(r_pcb ** 2 - (m("MOD_W") / 2.0) ** 2) + m("MOD_L") / 2.0
 
 
-# `centre_r` is the literal 6.4 mm of the Approved HW-001 statement (plan 11 C8 (a)), not the smallest radius that clears the switch:
-# with the B3U courtyard that rule would give 4.2 mm (`_centre_radius(B3U_COURT_MM, ...)`) and move four LEDs.
 B3U_COURT_MM = (4.8, 3.3)         # Button_Switch_SMD:SW_SPST_B3U-1000P F.CrtYd (library file; a container test compares)
-# The board (one profile since plan 20 S1b; the record and the switch go in plan 20 S2). SW1 is the Omron B3U-1000P (plan 11 C8,
-# ADR-0026).
-PROFILES: dict[str, Profile] = {
-    "r58r8": Profile(r_pcb=29.25, r_ring=26.0, r_out=32.75, t_wall=1.6, n_arc=16, n_ring=32, n_centre=4, n_led=36,
-                     arc_first_deg=24.5, arc_span_deg=131.0, centre_r=6.4,
-                     mod_off=_module_offset_at_edge(29.25), wall_foot_width=1.2, wall_foot_clear=0.5, wall_foot_r0=22.5,
-                     cap_inward_max=0.2, r_move_margin=0.35, sw1_court=B3U_COURT_MM),
-}
 
 
-def _read_profile() -> str:
-    name = os.environ.get("P1_PROFILE", "r58r8")
-    if name not in PROFILES:
-        raise ValueError("P1_PROFILE=%r is not a profile: use one of %s" % (name, ", ".join(sorted(PROFILES))))
-    return name
+def _refuse_p1_profile() -> None:
+    """Plan 20 (owner decision D20): there is one board and no profile. An old command line that sets P1_PROFILE (for
+    example P1_PROFILE=r58 from a historical report) must not run silently on the board geometry."""
+    if "P1_PROFILE" in os.environ:
+        print("P1_PROFILE is no longer read (plan 20): there is one board; unset it", file=sys.stderr)
+        sys.exit(2)
 
 
-P1_PROFILE = _read_profile()
+_refuse_p1_profile()
 
-
-def prof(profile: str | None = None) -> Profile:
-    """The profile record of `profile` (None: the active P1_PROFILE)."""
-    name = P1_PROFILE if profile is None else profile
-    if name not in PROFILES:
-        raise ValueError("%r is not a profile: use one of %s" % (name, ", ".join(sorted(PROFILES))))
-    return PROFILES[name]
-
-
-R_PCB = prof().r_pcb
-R_RING = prof().r_ring
-N_LED = prof().n_led
-R_OUT = prof().r_out
-T_WALL = prof().t_wall
+# The board (plan 08 section S, ADR-0027; plan 11): lengths in mm, angles in degrees. SW1 is the Omron B3U-1000P
+# (plan 11 C8, ADR-0026): its courtyard is B3U_COURT_MM.
+R_PCB = 29.25
+R_RING = 26.0
+R_OUT = 32.75
+T_WALL = 1.6
+N_ARC = 16                  # LEDs per arc
+N_RING = 32                 # ring LEDs (two arcs)
+N_CENTRE = 4
+N_LED = 36
+ARC_FIRST_DEG = 24.5
+ARC_SPAN_DEG = 131.0
+# The literal 6.4 mm of the Approved HW-001 statement (plan 11 C8 (a)), not the smallest radius that clears the switch: with
+# the B3U courtyard that rule would give 4.2 mm (`_centre_radius(B3U_COURT_MM, ...)`) and move four LEDs.
+CENTRE_R = 6.4
+MODULE_OFFSET_MM = _module_offset_at_edge(R_PCB)
+WALL_FOOT_WIDTH = 1.2
+WALL_FOOT_CLEAR = 0.5
+WALL_FOOT_R0 = 22.5
+CAP_INWARD_MAX = 0.2
+R_MOVE_MARGIN = 0.35
 USB_MOUTH_R = m("V1_USB_R0") + m("USB_L")                  # 29.85, report 4.1: "R 22.5 to 29.85"
 
 
-def largest_dim_mm(mouth_r: float, profile: str | None = None) -> float:
+def largest_dim_mm(mouth_r: float) -> float:
     """Housing largest dimension in V1 for a receptacle mouth at radius mouth_r: end wall outer face plus R_OUT.
     The script gives 57.43 mm for mouth 29.85 (report 4.1); the limit is MAX_DIM_MECH001 = 66 mm (MECH-001, 2026-11-28)."""
-    p = prof(profile)
-    return (mouth_r - m("V1_MOUTH_IN") + p.t_wall) + p.r_out
+    return (mouth_r - m("V1_MOUTH_IN") + T_WALL) + R_OUT
 
 
 MAX_DIM_GUARD_MM = 0.2       # print tolerance kept below the MECH-001 limit (plan 06 D2 kept 0.2 mm below 60 mm)
@@ -293,9 +266,9 @@ MAX_DIM_SPIKE_MM = m("MAX_DIM_MECH001") - MAX_DIM_GUARD_MM   # generator guard: 
 LED_SIZE_MM = 2.0            # WS2812B-2020 stand-in (LED_WS2812B-2020_PLCC4_2.0x2.0mm), vendor drawing not checked
 
 
-def check_largest_dim(mouth_r, profile=None):
+def check_largest_dim(mouth_r):
     """Raise ValueError when the housing for a receptacle mouth at mouth_r is larger than MAX_DIM_SPIKE_MM."""
-    d = largest_dim_mm(mouth_r, profile)
+    d = largest_dim_mm(mouth_r)
     if d > MAX_DIM_SPIKE_MM:
         raise ValueError("largest dimension %.2f mm exceeds %.1f mm" % (d, MAX_DIM_SPIKE_MM))
     return d
@@ -306,18 +279,16 @@ def kicad_xy(mx, my, cx, cy):
     return cx + mx, cy - my
 
 
-def ring_azimuths(profile: str | None = None) -> list[float]:
+def ring_azimuths() -> list[float]:
     """Azimuths of the ring LEDs in reference order: D1 to D16 arc A, D17 to D32 arc B."""
-    p = prof(profile)
-    step = p.arc_span_deg / (p.n_arc - 1)
-    arc_a = [p.arc_first_deg + k * step for k in range(p.n_arc)]
+    step = ARC_SPAN_DEG / (N_ARC - 1)
+    arc_a = [ARC_FIRST_DEG + k * step for k in range(N_ARC)]
     return arc_a + [a + 180.0 for a in arc_a]
 
 
-def centre_positions(profile: str | None = None) -> list[tuple[float, float, float]]:
+def centre_positions() -> list[tuple[float, float, float]]:
     """(x, y, azimuth) of the centre LEDs D33 to D36 at 135, 225, 315 and 45 degrees on `centre_r`."""
-    p = prof(profile)
-    return [(*polar(p.centre_r, a), a) for a in (135.0, 225.0, 315.0, 45.0)]
+    return [(*polar(CENTRE_R, a), a) for a in (135.0, 225.0, 315.0, 45.0)]
 
 
 def led_rotation_deg(az):
@@ -327,11 +298,10 @@ def led_rotation_deg(az):
     return (az - 90.0) % 360.0
 
 
-def outline_segments(profile=None):
+def outline_segments():
     """Edge.Cuts outline as a list of ('arc', start, mid, end) in mechanical mm: the circle with the notch only (three arcs, none longer
     than 180 degrees: two halves of the circle and the notch; no tab, no slot)."""
-    p = prof(profile)
-    r, nr, naz = p.r_pcb, m("NOTCH_R"), m("NOTCH_AZ")
+    r, nr, naz = R_PCB, m("NOTCH_R"), m("NOTCH_AZ")
     d = math.degrees(math.acos(1.0 - nr ** 2 / (2.0 * r ** 2)))
     a1, a2 = naz - d, naz + d
     half = (a2 + a1 + 360.0) / 2.0                       # the circle outside the notch runs from a2 to a1 + 360: two arcs of 177 degrees,
@@ -340,61 +310,59 @@ def outline_segments(profile=None):
             ("arc", polar(r, a1), polar(r - nr, naz), polar(r, a2))]
 
 
-def inside_pcb(x, y, margin=0.0, profile=None):
+def inside_pcb(x, y, margin=0.0):
     """Point inside the PCB: the circle minus the notch circle (radius NOTCH_R + margin), at least `margin` from the edge."""
-    p = prof(profile)
-    ncx, ncy = polar(p.r_pcb, m("NOTCH_AZ"))
-    return math.hypot(x, y) <= p.r_pcb - margin and math.hypot(x - ncx, y - ncy) >= m("NOTCH_R") + margin
+    ncx, ncy = polar(R_PCB, m("NOTCH_AZ"))
+    return math.hypot(x, y) <= R_PCB - margin and math.hypot(x - ncx, y - ncy) >= m("NOTCH_R") + margin
 
 
-def r_post(profile: str | None = None) -> float:
+def r_post() -> float:
     """Post centre radius under the board edge: R_PCB - 2.0."""
-    return prof(profile).r_pcb - 2.0
+    return R_PCB - 2.0
 
 
-def hook_keepouts(profile: str | None = None) -> list[tuple[float, float, float, float]]:
+def hook_keepouts() -> list[tuple[float, float, float, float]]:
     """Top-side footprint keep-out under the three hook lugs: rectangles in polar frame (az, r0, r1, half
     tangential width) at the POST_AZ azimuths. Hook lug: R_PCB - HOOK_OVERLAP .. R_PCB + peg, 4 mm wide."""
-    r_pcb = prof(profile).r_pcb
+    r_pcb = R_PCB
     r0 = r_pcb - m("HOOK_OVERLAP")
     return [(az, r0, r_pcb + 0.5, m("POST_TANG") / 2.0) for az in m("POST_AZ")]
 
 
-def post_keepouts(profile: str | None = None) -> list[tuple[float, float, float, float]]:
+def post_keepouts() -> list[tuple[float, float, float, float]]:
     """Bottom-side keep-out (the base posts under the PCB edge): (az, r0, r1, half tangential width)."""
-    rp, w = r_post(profile), m("POST_RAD") / 2.0
+    rp, w = r_post(), m("POST_RAD") / 2.0
     return [(az, rp - w, rp + w, m("POST_TANG") / 2.0) for az in m("POST_AZ")]
 
 
-def module_rect(profile: str | None = None) -> tuple[float, float, float, float]:
+def module_rect() -> tuple[float, float, float, float]:
     """Module body on the top side: (x0, y0, x1, y1) mm mechanical, long axis along X, antenna end at -X."""
-    off, L, W = prof(profile).mod_off, m("MOD_L"), m("MOD_W")
+    off, L, W = MODULE_OFFSET_MM, m("MOD_L"), m("MOD_W")
     return (-L / 2 + off, -W / 2, L / 2 + off, W / 2)
 
 
-def antenna_strip(profile: str | None = None) -> tuple[float, float, float, float]:
+def antenna_strip() -> tuple[float, float, float, float]:
     """Antenna strip of the module (x0, y0, x1, y1): the part of the board under it must have no copper."""
-    x0, y0, x1, y1 = module_rect(profile)
+    x0, y0, x1, y1 = module_rect()
     return (x0, y0, x0 + m("MOD_ANT_L"), y1)
 
 
-def vendor_keepout_rect(profile: str | None = None) -> tuple[float, float, float, float]:
+def vendor_keepout_rect() -> tuple[float, float, float, float]:
     """Vendor recommendation: ANT_KEEPOUT mm beyond the module end in the antenna direction (not met, see report)."""
-    x0, y0, x1, y1 = module_rect(profile)
+    x0, y0, x1, y1 = module_rect()
     return (x0 - m("ANT_KEEPOUT"), y0, x0, y1)
 
 
 # ----------------------------------------------------------------------------- r58 geometry (plan 08 section S)
-def r_move(profile: str | None = None) -> float:
+def r_move() -> float:
     """Outer limit of the movable land: R_RING - LED half height - gap - cap courtyard - inward shift - margin (22.72 on r58)."""
-    p = prof(profile)
-    return p.r_ring - LED_COURT_MM[1] / 2.0 - FOOT_LED_GAP_MM - CAP_COURT_MM[1] - p.cap_inward_max - p.r_move_margin
+    return R_RING - LED_COURT_MM[1] / 2.0 - FOOT_LED_GAP_MM - CAP_COURT_MM[1] - CAP_INWARD_MAX - R_MOVE_MARGIN
 
 
-def u9_court_poly(profile: str | None = None) -> Poly:
+def u9_court_poly() -> Poly:
     """Library courtyard of U9 (a T shape: body part and antenna keep-out part) in mechanical mm, r58 placement: the F.Fab
     body is `module_rect`, the antenna end of the body is at the footprint axis U9_BODY_AXIS0."""
-    x0 = module_rect(profile)[0]
+    x0 = module_rect()[0]
 
     def x_of(axis: float) -> float:
         return x0 + (axis - U9_BODY_AXIS0)
@@ -406,25 +374,24 @@ def u9_court_poly(profile: str | None = None) -> Poly:
             (x_of(b1), hw), (x_of(b0), hw)]
 
 
-def j1_mouth_r(profile: str | None = None) -> float:
+def j1_mouth_r() -> float:
     """Radius of the F.Fab body front of J1 (the mouth): wall outer face - T_WALL + V1_MOUTH_IN (31.65 on r58)."""
-    p = prof(profile)
-    return p.r_out - p.t_wall + m("V1_MOUTH_IN")
+    return R_OUT - T_WALL + m("V1_MOUTH_IN")
 
 
-def j1_to_mech(fx: float, fy: float, profile: str | None = None) -> Point:
+def j1_to_mech(fx: float, fy: float) -> Point:
     """Footprint point of J1 (x lateral, y radial) to mechanical mm: the Fab front on `j1_mouth_r`, azimuth 0."""
-    return j1_mouth_r(profile) - J1_FAB_FRONT_Y + fy, fx - J1_AXIS_X
+    return j1_mouth_r() - J1_FAB_FRONT_Y + fy, fx - J1_AXIS_X
 
 
-def j1_courtyard_r_range(profile: str | None = None) -> tuple[float, float]:
-    base = j1_mouth_r(profile) - J1_FAB_FRONT_Y
+def j1_courtyard_r_range() -> tuple[float, float]:
+    base = j1_mouth_r() - J1_FAB_FRONT_Y
     return base + J1_COURT[2], base + J1_COURT[3]
 
 
-def j1_court_poly(profile: str | None = None) -> Poly:
+def j1_court_poly() -> Poly:
     """J1 courtyard (placed with the Fab front on `j1_mouth_r`, azimuth 0) in mechanical mm."""
-    r_lo, r_hi = j1_courtyard_r_range(profile)
+    r_lo, r_hi = j1_courtyard_r_range()
     hw = j1_courtyard_half_width()
     return box_poly(r_lo, -hw, r_hi, hw)
 
@@ -433,13 +400,13 @@ def j1_courtyard_half_width() -> float:
     return (J1_COURT[1] - J1_COURT[0]) / 2.0
 
 
-def j1_pad_row_r(profile: str | None = None) -> tuple[float, float]:
-    base = j1_mouth_r(profile) - J1_FAB_FRONT_Y
+def j1_pad_row_r() -> tuple[float, float]:
+    base = j1_mouth_r() - J1_FAB_FRONT_Y
     return base + J1_PAD_ROWS_Y[0], base + J1_PAD_ROWS_Y[1]
 
 
-def j1_pad_r_range(profile: str | None = None) -> tuple[float, float]:
-    base = j1_mouth_r(profile) - J1_FAB_FRONT_Y
+def j1_pad_r_range() -> tuple[float, float]:
+    base = j1_mouth_r() - J1_FAB_FRONT_Y
     return base + J1_PAD_Y[0], base + J1_PAD_Y[1]
 
 
@@ -460,31 +427,29 @@ def arc_sagitta(poly: Poly, radius: float) -> float:
     return best
 
 
-def wall_face_y_continuous(profile: str | None = None) -> float:
+def wall_face_y_continuous() -> float:
     """Largest |y| of the LED-side face of a wall foot whose keep-out (face + clearance) clears the courtyard of the end
     LED D1 by FOOT_LED_GAP_MM (the continuous solution, 8.3605 on r58)."""
-    p = prof(profile)
-    d1 = led_court_poly(ring_azimuths(profile)[0], p.r_ring)
-    return min(abs(q[1]) for q in d1) - p.wall_foot_clear - FOOT_LED_GAP_MM
+    d1 = led_court_poly(ring_azimuths()[0], R_RING)
+    return min(abs(q[1]) for q in d1) - WALL_FOOT_CLEAR - FOOT_LED_GAP_MM
 
 
-def wall_face_y(profile: str | None = None) -> float:
+def wall_face_y() -> float:
     """`wall_face_y_continuous` rounded down to 0.001 mm (8.360 on r58): the datum of the wall feet (the lit edge)."""
-    return math.floor(wall_face_y_continuous(profile) * 1000.0 + 1e-6) / 1000.0
+    return math.floor(wall_face_y_continuous() * 1000.0 + 1e-6) / 1000.0
 
 
-def wall_foot_keepouts(profile: str | None = None, edge_y: float | None = None) -> list[tuple[str, Poly]]:
+def wall_foot_keepouts(edge_y: float | None = None) -> list[tuple[str, Poly]]:
     """Top-side keep-out of the four wall feet along the gap axes (azimuth 0 and 180, both sides of the axis): the strip
     |y| from face - width - clearance to face + clearance, radially from the arc R wall_foot_r0 (inner end is an arc, not a
     straight edge) to the board edge. (name, polygon in mechanical mm), sagitta of the arcs at most 0.005 mm.
     `edge_y` (default face + clearance) moves the outer edge of the keep-out: it tests the other readings of the ADR figure."""
-    p = prof(profile)
-    face = wall_face_y(profile) if edge_y is None else edge_y - p.wall_foot_clear
-    y0, y1 = face - p.wall_foot_width - p.wall_foot_clear, face + p.wall_foot_clear
+    face = wall_face_y() if edge_y is None else edge_y - WALL_FOOT_CLEAR
+    y0, y1 = face - WALL_FOOT_WIDTH - WALL_FOOT_CLEAR, face + WALL_FOOT_CLEAR
     sag = 0.005
-    a_in0, a_in1 = math.asin(y0 / p.wall_foot_r0), math.asin(y1 / p.wall_foot_r0)
-    a_out0, a_out1 = math.asin(y0 / p.r_pcb), math.asin(y1 / p.r_pcb)
-    ring = _arc_points(p.wall_foot_r0, a_in0, a_in1, sag) + _arc_points(p.r_pcb, a_out1, a_out0, sag)
+    a_in0, a_in1 = math.asin(y0 / WALL_FOOT_R0), math.asin(y1 / WALL_FOOT_R0)
+    a_out0, a_out1 = math.asin(y0 / R_PCB), math.asin(y1 / R_PCB)
+    ring = _arc_points(WALL_FOOT_R0, a_in0, a_in1, sag) + _arc_points(R_PCB, a_out1, a_out0, sag)
     out = []
     for az, sx in (("0", 1.0), ("180", -1.0)):
         for side, sy in (("pos", 1.0), ("neg", -1.0)):
@@ -494,11 +459,11 @@ def wall_foot_keepouts(profile: str | None = None, edge_y: float | None = None) 
     return out
 
 
-def panel_tab_keepouts(profile: str | None = None) -> list[tuple[str, Poly]]:
+def panel_tab_keepouts() -> list[tuple[str, Poly]]:
     """Boxes around the panel tab cuts (pcb_rules P1_TAB_*), mechanical mm: tangential half width = half the tab width +
     P1_TAB_CAP_MM + margin, radially from R_PCB - (P1_TAB_CAP_MM + margin) to R_PCB + 1 mm. (name "tab_<azimuth>", polygon.)"""
     import pcb_rules
-    r_pcb = prof(profile).r_pcb
+    r_pcb = R_PCB
     margin = pcb_rules.P1_TAB_KEEPOUT_MARGIN
     half = pcb_rules.P1_TAB_WIDTH / 2.0 + pcb_rules.P1_TAB_CAP_MM + margin
     r0 = r_pcb - (pcb_rules.P1_TAB_CAP_MM + margin)
@@ -516,30 +481,29 @@ def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, 
     return a[2] > b[0] and a[0] < b[2] and a[3] > b[1] and a[1] < b[3]
 
 
-def movable_region_ok(x0: float, y0: float, x1: float, y1: float, side: str = "F", profile: str | None = None) -> bool:
+def movable_region_ok(x0: float, y0: float, x1: float, y1: float, side: str = "F") -> bool:
     """Region where movable parts may sit on the r58 board (mechanical mm, the rectangle x0..x1, y0..y1).
     Both sides: all corners within `r_move`, outside the antenna strip plus 0.3 mm. Side F also: outside r 12.2 (centre disc),
     the module plus 0.3 mm, the wall feet and the J1 block (J1 courtyard plus 0.3 mm on azimuth 0). Side B (the nine bottom
     parts TP1 to TP7, C4 and C32) has only the annulus and the strip. The notch, hook and tab keep-outs lie beyond `r_move`."""
-    p = prof(profile)
     box = (x0, y0, x1, y1)
-    sx0, sy0, sx1, sy1 = antenna_strip(profile)
+    sx0, sy0, sx1, sy1 = antenna_strip()
     if _boxes_overlap(box, (sx0 - 0.3, sy0 - 0.3, sx1 + 0.3, sy1 + 0.3)):
         return False
-    limit = r_move(profile)
+    limit = r_move()
     if any(math.hypot(px, py) > limit for px in (x0, x1) for py in (y0, y1)):
         return False
     if side == "B":
         return True
     if math.hypot(min(max(0.0, x0), x1), min(max(0.0, y0), y1)) < CENTRE_NO_PART_R:      # nearest point of the rectangle
         return False
-    mx0, my0, mx1, my1 = module_rect(profile)
+    mx0, my0, mx1, my1 = module_rect()
     if _boxes_overlap(box, (mx0 - 0.3, my0 - 0.3, mx1 + 0.3, my1 + 0.3)):
         return False
-    r_lo, r_hi = j1_courtyard_r_range(profile)
+    r_lo, r_hi = j1_courtyard_r_range()
     hw = j1_courtyard_half_width() + 0.3
     if _boxes_overlap(box, (r_lo - 0.3, -hw, r_hi + 0.3, hw)):
         return False
     rect = box_poly(x0, y0, x1, y1)
-    return all(poly_distance(rect, foot) > 0.0 for _, foot in wall_foot_keepouts(profile))
+    return all(poly_distance(rect, foot) > 0.0 for _, foot in wall_foot_keepouts())
 

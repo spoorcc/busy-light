@@ -173,7 +173,7 @@ class OnABoard(unittest.TestCase):
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
             pcbnew.SaveBoard(str(path), b)
-            (path.parent / "busy_light.placement.json").write_text(json.dumps({"profile": mech_outline.P1_PROFILE}))
+            (path.parent / "busy_light.placement.json").write_text(json.dumps({"tab_r": None}))
             res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False)
             self.assertEqual(res.returncode, 0, res.stderr[-500:])
             return pcbnew.LoadBoard(str(path))

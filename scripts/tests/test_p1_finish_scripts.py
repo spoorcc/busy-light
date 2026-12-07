@@ -407,5 +407,9 @@ def test_container_passes_the_rule_penalty_variable(tmp_path: Path) -> None:
     assert "PLACE_RULE_PEN" in run_container_with_java_link(tmp_path)
 
 
-def test_container_passes_the_profile_variable(tmp_path: Path) -> None:
-    assert "P1_PROFILE" in run_container_with_java_link(tmp_path)
+def test_container_passes_no_profile_or_p1_variable(tmp_path: Path) -> None:
+    """Plan 20 S2: one board, no profile and no P1 switch: the container gets neither."""
+    args = run_container_with_java_link(tmp_path)
+    assert "PLACE_RULE_PEN" in args  # the argument list is the one docker gets
+    for name in ("P1", "P1_PROFILE", "P1_DIAM"):
+        assert name not in args, name

@@ -4,6 +4,7 @@
 A small in-memory board with known part positions: a centre-to-centre rule, a rule to the nearest pad of a net on a fixed
 part ("J1:VBUS"), a miss, and a missing part."""
 import sys
+import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -276,13 +277,39 @@ class CopperDocument(unittest.TestCase):
         rows = L.copper_checks(pcbnew.BOARD())
         self.assertEqual([r["name"] for r in rows], ["strip", "vias"])
 
+    def test_the_document_names_the_board_file_its_hash_and_the_revision(self):
+        """HW-009 amendment criterion 4 (plan 20, owner decision D22): with no profile, the report names the board itself."""
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "b.kicad_pcb"
+            path.write_text("(kicad_pcb)\n", encoding="utf-8")
+            doc, _ = L.build_document(pcbnew.BOARD(), [], str(path))
+            self.assertEqual(doc["board"], str(path))                   # outside the repository: as given
+            self.assertEqual(doc["board_sha256"], hashlib.sha256(b"(kicad_pcb)\n").hexdigest())
+            self.assertTrue(doc["revision"])
+        stored = SRC.parent / "board" / "busy_light.kicad_pcb"
+        ident = L.board_identity(str(stored))
+        self.assertEqual(ident["board"], "hw/kicad/board/busy_light.kicad_pcb")
+        doc, _ = L.build_document(pcbnew.BOARD(), [])
+        self.assertEqual((doc["board"], doc["board_sha256"], doc["revision"]), (None, None, None))
+
+    def test_the_revision_falls_back_to_unknown_without_git(self):
+        with unittest.mock.patch("subprocess.run", side_effect=OSError("no git")):
+            self.assertEqual(L.revision(), "unknown")
+
+    def test_the_copper_checks_run_on_every_board(self):
+        """HW-009 amendment criterion 3: no profile switch decides any more whether the copper checks run."""
+        doc, _ = L.build_document(pcbnew.BOARD(), [])
+        self.assertEqual([r["name"] for r in doc["copper"]], ["strip", "vias"])
+        self.assertIn("copper_failed", doc)
+
     def test_r58r8_document_adds_copper_and_a_failed_count(self):
-        doc, _ = L.build_document(pcbnew.BOARD(), [], "r58r8")
+        doc, _ = L.build_document(pcbnew.BOARD(), [])
         self.assertEqual([r["name"] for r in doc["copper"]], ["strip", "vias"])
         self.assertEqual(doc["copper_failed"], 0)
 
     def test_a_missing_copper_item_is_exit_2_and_counts_as_missing(self):
-        doc, code = L.build_document(pcbnew.BOARD(), [], "r58r8")
+        doc, code = L.build_document(pcbnew.BOARD(), [])
         self.assertEqual((doc["missing"], code), (2, 2))
 
     def test_a_failed_copper_check_is_exit_1_and_counted_apart_from_the_rules(self):
@@ -294,7 +321,7 @@ class CopperDocument(unittest.TestCase):
         add_track(b, 30.0, 20.0, 32.0, 20.0, "+5V", 0.6)
         add_via(b, 32.0, 20.0, "+5V")
         pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-        doc, code = L.build_document(b, [], "r58r8")
+        doc, code = L.build_document(b, [])
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 2, 1))
 
     def test_a_missed_rule_alone_is_exit_1_on_the_board_profile(self):
@@ -303,9 +330,9 @@ class CopperDocument(unittest.TestCase):
         met = [{"name": "strip", "met": True, "measured": 3.8, "limit": 3.0},
                {"name": "vias", "met": True, "measured": 2, "limit": 2}]
         with unittest.mock.patch.object(L, "copper_checks", return_value=met):
-            doc, code = L.build_document(self.rules_board(), [("TVS1", "J1:VBUS", 5.0)], "r58r8")
+            doc, code = L.build_document(self.rules_board(), [("TVS1", "J1:VBUS", 5.0)])
             self.assertEqual((doc["missed"], doc["copper_failed"], code), (1, 0, 1))
-            doc, code = L.build_document(self.rules_board(), [("R99", "J1:VBUS", 5.0)], "r58r8")
+            doc, code = L.build_document(self.rules_board(), [("R99", "J1:VBUS", 5.0)])
             self.assertEqual((doc["missing"], code), (1, 2))
 
     @staticmethod
@@ -337,7 +364,7 @@ class StoredBoard(unittest.TestCase):
         self.assertIs(r["met"], True)
 
     def test_the_stored_board_meets_the_21_rules_and_both_copper_checks(self):
-        doc, code = L.build_document(self.board, L.all_rules("r58r8"), "r58r8")
+        doc, code = L.build_document(self.board, L.all_rules())
         self.assertEqual(len(doc["rules"]), 21)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 
@@ -347,8 +374,8 @@ class BandSetup(unittest.TestCase):
     """pcb_full hands the placer the +3V3 band: the strip grown by 3.0 mm in the SA frame, and the +3V3 pad rectangles."""
 
     def test_the_band_is_the_strip_grown_by_3_mm(self):
-        (r,) = pcb_full.band_rects("r58r8")
-        ax0, ay0, ax1, ay1 = pcb_full.MO.antenna_strip("r58r8")
+        (r,) = pcb_full.band_rects()
+        ax0, ay0, ax1, ay1 = pcb_full.MO.antenna_strip()
         self.assertEqual(tuple(round(v, 6) for v in r),
                          tuple(round(v, 6) for v in (ax0 - 3.0, -(ay1 + 3.0), ax1 + 3.0, -(ay0 - 3.0))))
 

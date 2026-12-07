@@ -33,7 +33,6 @@ U9_FP = CUSTOM / "ESP32-C3-MINI-1.kicad_mod"
 B3U_FP = FP_DIR / "Button_Switch_SMD.pretty" / "SW_SPST_B3U-1000P.kicad_mod"
 HAVE_LIB = LED_FP.exists() and CAP_FP.exists() and SW_FP.exists()
 TOL = 0.02
-BOARD = "r58r8"   # plan 20 S1a: the cell tests run on the board profile (the r58 record plus the SW1 courtyard)
 
 
 def _top_items(text):
@@ -174,8 +173,8 @@ class Readback(unittest.TestCase):
         fp.SetOrientationDegrees(rot)
         return pcb_full.court_poly_mm(fp)
 
-    def _led_poly(self, profile, idx):
-        r, az = LC._cell_geometry(profile, idx)
+    def _led_poly(self, idx):
+        r, az = LC._cell_geometry(idx)
         mx, my = MO.polar(r, az)
         return self._place(self.led, mx, my, MO.led_rotation_deg(az))
 
@@ -186,15 +185,15 @@ class Readback(unittest.TestCase):
 
     def test_every_candidate_clears_the_own_and_the_neighbour_leds_when_placed(self):
         """Plan 08 section S: the readback distances are at least LED_CAP_GAP - 0.01 mm for every cell and every candidate."""
-        cands = LC.led_cap_candidates(BOARD)
-        cells = LC.cell_refs(BOARD)
+        cands = LC.led_cap_candidates()
+        cells = LC.cell_refs()
         worst = math.inf
         count = 0
         for idx, cell in enumerate(cells):
-            led_polys = {j: self._led_poly(BOARD, j) for j in [idx, *LC.led_neighbours(BOARD, idx)]}
-            r, az = LC._cell_geometry(BOARD, idx)
+            led_polys = {j: self._led_poly(j) for j in [idx, *LC.led_neighbours(idx)]}
+            r, az = LC._cell_geometry(idx)
             for pose in cands[cell.led]:
-                (cx, cy), _ = LC._cap_centre(BOARD, idx, pose, 0.0)
+                (cx, cy), _ = LC._cap_centre(idx, pose, 0.0)
                 cap_poly = self._place(self.cap, cx, cy, MO.led_rotation_deg(az))
                 for j, lp in led_polys.items():
                     d = MO.poly_distance(cap_poly, lp)
@@ -205,12 +204,12 @@ class Readback(unittest.TestCase):
         self.assertGreater(count, 1500)
 
     def test_cap_pads_are_on_the_rule_positions(self):
-        az = MO.ring_azimuths(BOARD)[4]
+        az = MO.ring_azimuths()[4]
         pose = LC.CapPose("inside", 0.4, 0.05)
-        (cx, cy), _ = LC._cap_centre(BOARD, 4, pose, 0.0)
+        (cx, cy), _ = LC._cap_centre(4, pose, 0.0)
         self._place(self.cap, cx, cy, MO.led_rotation_deg(az))
         pads = sorted(((pcbnew.ToMM(p.GetPosition().x) - 100.0, 100.0 - pcbnew.ToMM(p.GetPosition().y)) for p in self.cap.Pads()))
-        want = sorted((sum(c[0] for c in poly) / 4.0, sum(c[1] for c in poly) / 4.0) for poly in LC.cap_pad_polys(BOARD, 4, pose))
+        want = sorted((sum(c[0] for c in poly) / 4.0, sum(c[1] for c in poly) / 4.0) for poly in LC.cap_pad_polys(4, pose))
         for got, exp in zip(pads, want):
             self.assertAlmostEqual(got[0], exp[0], delta=1e-4)
             self.assertAlmostEqual(got[1], exp[1], delta=1e-4)
@@ -220,7 +219,7 @@ class Readback(unittest.TestCase):
 class AgreesWithPcbFull(unittest.TestCase):
     def test_ring_cells_of_pcb_ring_are_the_cell_pairs(self):
         import pcb_ring
-        self.assertEqual(pcb_ring.cells("r58r8"), [(c.led, c.cap) for c in LC.cell_refs("r58r8")])
+        self.assertEqual(pcb_ring.cells(), [(c.led, c.cap) for c in LC.cell_refs()])
 
     def test_panel_tab_boxes_equal_the_ones_of_pcb_full_after_the_frame_change(self):
         want = dict(pcb_full.tab_keepouts())
@@ -285,7 +284,7 @@ def _court_or_pad_box(fp_text):
 
 
 STORED_NETLIST = HERE / "data" / "full-r58r8.net"
-RING_PARTS = {"J1", "U9", "SW1"} | {c.led for c in LC.cell_refs("r58r8")} | {c.cap for c in LC.cell_refs("r58r8")}
+RING_PARTS = {"J1", "U9", "SW1"} | {c.led for c in LC.cell_refs()} | {c.cap for c in LC.cell_refs()}
 # plan 08 section 4.2 input path (pcb_full.INPUT_PATH_RULES): part, J1 net or pin name, limit mm from the part centre
 J1_SIDE_RULES = (("TVS1", "VBUS", 6.0), ("U6", "VBUS", 8.0), ("R22", "VBUS", 8.0), ("TVS3", "CC1", 6.0), ("TVS4", "CC2", 6.0))
 
@@ -307,7 +306,7 @@ class LandAndJ1Side(unittest.TestCase):
             names = [pin for pin, net in self.j1_pins.items() if net == "VBUS"]
         else:
             names = [pin for pin, net in self.j1_pins.items() if net == "/" + net_or_pin]
-        return [MO.j1_to_mech(*self.j1_pad_xy[n], BOARD) for n in names]
+        return [MO.j1_to_mech(*self.j1_pad_xy[n]) for n in names]
 
     def _legal_area(self, ref, limit):
         x0, y0, x1, y1 = _pad_box(_footprint_file(self.comps[ref]).read_text())
@@ -316,11 +315,11 @@ class LandAndJ1Side(unittest.TestCase):
         self.assertTrue(targets, ref)
         step, n = self.STEP, 0
         x = 10.0
-        while x < MO.r_move(BOARD):
+        while x < MO.r_move():
             y = -12.0
             while y < 12.0:
                 near = min(math.hypot(x - tx, y - ty) for tx, ty in targets)
-                if near <= limit and MO.movable_region_ok(x - hx, y - hy, x + hx, y + hy, "F", BOARD):
+                if near <= limit and MO.movable_region_ok(x - hx, y - hy, x + hx, y + hy, "F"):
                     n += 1
                 y += step
             x += step
@@ -341,8 +340,8 @@ class LandAndJ1Side(unittest.TestCase):
         for ref in movable:
             x0, y0, x1, y1 = _court_or_pad_box(_footprint_file(self.comps[ref]).read_text())
             total += (x1 - x0) * (y1 - y0)
-        r1, r0 = MO.r_move(BOARD), MO.CENTRE_NO_PART_R
-        mx0, my0, mx1, my1 = MO.module_rect(BOARD)
+        r1, r0 = MO.r_move(), MO.CENTRE_NO_PART_R
+        mx0, my0, mx1, my1 = MO.module_rect()
         step, cells, x = 0.1, 0, -r1
         while x < r1:
             y = -r1

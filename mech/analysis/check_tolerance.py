@@ -33,9 +33,8 @@ def rss(vals: list[float]) -> float:
 def pcb_gap(params: Any = p) -> dict[str, float]:
     """Radial gap board edge to inner wall (MECH-009).
 
-    `params` carries D_OUT, WALL, D_PCB and the three tolerances: the module (the r58 board
-    since 2026-12-07, the default) or `housing_params.PROFILE_R58` (round 58.5 mm board,
-    plan 08 section S). No other check takes a profile.
+    `params` carries D_OUT, WALL, D_PCB and the three tolerances: the module (the board, the
+    default) or a `housing_params.HousingProfile`. No other check takes a profile.
     """
     d_in = params.D_OUT - 2 * params.WALL
     nom = (d_in - params.D_PCB) / 2.0

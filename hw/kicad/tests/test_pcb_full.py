@@ -15,7 +15,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
@@ -169,7 +168,7 @@ class PlacementWeights(unittest.TestCase):
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
         # TP1 to TP12 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6)
-        self.assertEqual(len(row[0]), 12 if pcb_full.MO.P1_PROFILE == "r58r8" else 7)
+        self.assertEqual(len(row[0]), 12)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 
     def test_strict_ic_rule_is_a_switch_and_ics_stay_in_the_soft_families_without_it(self):
@@ -213,12 +212,8 @@ class Stitch(unittest.TestCase):
 
 
 class P1Switch(unittest.TestCase):
-    """Plan 08 section 4.2 (HW-008): the P1 switch and the pure geometry of the LED capacitor search."""
-
-    def test_switch_is_read_from_the_environment_and_off_by_default(self):
-        self.assertFalse(pcb_full.p1_enabled({}))
-        self.assertFalse(pcb_full.p1_enabled({"P1": "0"}))
-        self.assertTrue(pcb_full.p1_enabled({"P1": "1"}))
+    """Plan 08 section 4.2 (HW-008): one-sided placement (always on since plan 20; the P1 switch is gone) and the pure
+    geometry of the LED capacitor search."""
 
     def test_sides_of_movable_parts(self):
         """One-sided assembly: test points and the do-not-populate spares on the bottom, every other part on the top."""

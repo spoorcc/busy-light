@@ -12,8 +12,7 @@ folder out of the spike layout: S1 deleted the obsolete material, S2 moved the b
 | `path-map.tsv` | Old path → new path, or `deleted@<commit>`. Old paths in controlled texts (requirements, ADRs, risk register) are not edited; they resolve through this map. |
 
 The DRC reports of the finishing passes of the stored board are in `docs/verification/reports/hw-drc/` (HW-009).
-The profile name `r58r8` inside the tools names the board geometry. The board has no version in its file names: its version is the git tag of a release (owner rule of 2026-12-07, single mainline). The second profile `r58`
-and the `P1_PROFILE` switch are still in the code (plan 18 S8, not yet approved).
+The tools hold one board and no profile (plan 20 S1b and S2): the old `r58` profile, the `P1_PROFILE` switch and the `P1` switch are gone, and a set `P1_PROFILE` stops the tools with exit 2. The board has no version in its file names: its version is the git tag of a release (owner rule of 2026-12-07, single mainline).
 
 ## Moved in plan 18 S2
 

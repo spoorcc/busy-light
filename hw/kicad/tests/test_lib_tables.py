@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(HERE))
-from netlist_path import build_env, netlist_path  # noqa: E402
+from netlist_path import netlist_path  # noqa: E402
 import lib_tables  # noqa: E402
 import layout_full  # noqa: E402
 import layout_sch  # noqa: E402
@@ -125,8 +125,7 @@ class Full(unittest.TestCase):
 
     def test_custom_symbols_are_all_in_the_custom_library(self):
         lib = (self.dir / "busylight_gate.kicad_sym").read_text(encoding="utf-8")
-        import mech_outline
-        extra = ("R_SHUNT_KELVIN",) if mech_outline.P1_PROFILE == "r58r8" else ("TMUX1101",)     # plan 11 C5; the switches go (plan 13)
+        extra = ("R_SHUNT_KELVIN",)     # plan 11 C5; the switches went with the gate (plan 13)
         for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
         self.assertNotIn('"busylight_gate:', lib)
@@ -150,11 +149,10 @@ class Pcb(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name) / "a"
-        # the board is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library
+        # one annealing iteration (the library tables and the library
         # findings do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes)
-        with build_env():
-            cls.p1 = True
-            cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1))
+        cls.p1 = True
+        cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1))
 
     @classmethod
     def tearDownClass(cls):

@@ -183,9 +183,6 @@ NM = 1e6
 def main(argv: list[str]) -> int:
     import pcbnew  # noqa: PLC0415
     global _measure
-    import mech_outline  # noqa: PLC0415
-    import pcb_rules  # noqa: PLC0415
-    pcb_rules.require_profile(argv[1], mech_outline.P1_PROFILE)
     b = pcbnew.LoadBoard(argv[1])
     # a later pass replaces the bottom texts of an earlier one: every board-level text on B.SilkS is this script's
     old_texts = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]

@@ -112,11 +112,11 @@ REV8_TEST_POINTS = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP
                     ("TP12", "TP_KS_VBUS_IC"))
 
 
-def build_parts(profile=None):
+def build_parts():
     """The part table of a profile: the static table, the LED cells of `led_cells.cell_refs`, then the test points and the
     0402 parts (the insertion order is the drawing order)."""
     parts = dict(_STATIC_PARTS)
-    for cell in LC.cell_refs(profile):
+    for cell in LC.cell_refs():
         parts[cell.led] = (*LED, "WS2812B")
         parts[cell.cap] = (*C, "100n")
     for i, n in enumerate(("TP_5V", "TP_3V3", "TP_GND", "TP_LED", "TP_EN", "TP_BOOT", "TP_FAULT"), 1):
@@ -131,7 +131,7 @@ def build_parts(profile=None):
     return parts
 
 
-PARTS = build_parts(MO.P1_PROFILE)
+PARTS = build_parts()
 
 S = L.SIZE
 # Pad numbers of the pins that the layout code names (the box symbols carry these numbers, so the schematic and the
@@ -226,8 +226,7 @@ BOX_LIB["U6"] = "USBLC6_2P6"
 LED_X0, LED_PITCH = 218.0, 20.32
 # Paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom). Legibility, no
 # white space: rows 33 mm apart (an LED with its GND symbol and the capacitor of the next row need 33 mm), pitch 20.32 mm.
-# Keyed by the profile until plan 20 S2.
-SHEET = {"r58r8": {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 256.0, 289.0)}}
+SHEET = {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 256.0, 289.0)}
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
@@ -295,15 +294,15 @@ TEXT.update(_TEXT_LEGIBLE)
 HIDE_NUMBERS = {"USB_C_Receptacle_USB2.0_16P", "R", "C", "D_TVS", "D_Zener", "TestPoint"}
 HIDE_NAMES = {"74LVC1G04", "D_Zener", "D_TVS", "TestPoint"}
 DNP = {"C4", "C32"}
-HIDE_VALUE = {ref for c in LC.cell_refs(MO.P1_PROFILE) for ref in (c.led, c.cap)}
-for _cell in LC.cell_refs(MO.P1_PROFILE):
+HIDE_VALUE = {ref for c in LC.cell_refs() for ref in (c.led, c.cap)}
+for _cell in LC.cell_refs():
     TEXT[_cell.led] = (2.54, -10.5, "left")
     TEXT[_cell.cap] = (-1.9, -1.27, "right")
 for i in range(1, 13):
     TEXT[f"TP{i}"] = (1.5, 1.0, "left")
 for i in (5, 6):
     TEXT[f"TP{i}"] = (-2.5, -1.0, "right")
-for _cell in LC.cell_refs(MO.P1_PROFILE):
+for _cell in LC.cell_refs():
     TEXT[_cell.cap] = (-2.5, -1.27, "right")   # the reference touched the pin number 1 of its capacitor (0.3 mm)
 TEXT["TP6"] = (1.5, 1.0, "left")       # the pull-up resistors R16 and R17 are to its left
 TEXT["TP11"] = (-1.5, 1.0, "right")    # left of its pad: to the right it sat under the label VBUS_KS
@@ -318,7 +317,7 @@ class Full(L.Sheet):
                 lib, part = L.NS_LIB, BOX_LIB[ref]
             comps.append({"ref": ref, "lib": lib, "part": part, "footprint": fp, "value": value})
         super().__init__(comps)
-        self.sch.paper.paperSize = SHEET[MO.P1_PROFILE]["paper"]
+        self.sch.paper.paperSize = SHEET["paper"]
         self.intent = {}
         self.flags = 0
 
@@ -475,8 +474,8 @@ def _build():
     s = Full()
     for ref in PLACE:
         s.put(ref)
-    sheet = SHEET[MO.P1_PROFILE]
-    led_chain = LC.chain_order(MO.P1_PROFILE)
+    sheet = SHEET
+    led_chain = LC.chain_order()
     for k, cell in enumerate(led_chain):
         row, col = divmod(k, sheet["per_row"])
         PLACE[cell.led] = (LED_X0 + col * LED_PITCH, sheet["rows"][row], 0)

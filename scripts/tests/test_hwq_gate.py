@@ -56,12 +56,13 @@ class GateCase(unittest.TestCase):
         (r / "docs" / "standards").mkdir(parents=True)
         self.deviations = write(r / "docs" / "standards" / "deviations.md", DEVIATIONS)
         (r / "docs" / "verification" / "reports").mkdir(parents=True)
-        (r / EVIDENCE).write_text("two-layer trial of profile r58", encoding="utf-8")
+        trial = "two-layer trial of hw/kicad/board/busy_light.kicad_pcb"
+        (r / EVIDENCE).write_text(trial, encoding="utf-8")
         self.policy_data = policy_json(
             layers={
                 "count": 4,
                 "adr": "ADR-0020",
-                "board_profile": "r58",
+                "board_file": "hw/kicad/board/busy_light.kicad_pcb",
                 "two_layer_evidence": EVIDENCE,
             }
         )

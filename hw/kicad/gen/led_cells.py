@@ -71,15 +71,14 @@ class CapPose(NamedTuple):
     inward_mm: float
 
 
-def cell_refs(profile: str | None = None) -> list[Cell]:
+def cell_refs() -> list[Cell]:
     """All cells in reference order (D1 upwards)."""
-    p = mo.prof(profile)
-    n = p.n_arc
+    n = mo.N_ARC
     cells = [Cell(f"D{i + 1}", f"C{i + FIRST_CAP_ARC_A}", "arc", i) for i in range(n)]
     cells += [Cell(f"D{n + i + 1}", f"C{i + FIRST_CAP_ARC_B}", "arc", n + i) for i in range(n)]
     cells += [
-        Cell(f"D{p.n_ring + i + 1}", f"C{i + FIRST_CAP_CENTRE}", "centre", i)
-        for i in range(p.n_centre)
+        Cell(f"D{mo.N_RING + i + 1}", f"C{i + FIRST_CAP_CENTRE}", "centre", i)
+        for i in range(mo.N_CENTRE)
     ]
     return cells
 
@@ -88,11 +87,10 @@ def _pairs(refs: list[str]) -> list[Link]:
     return [Link(a, b, "laid") for a, b in zip(refs, refs[1:], strict=False)]
 
 
-def chain_links(profile: str | None = None) -> list[Link]:
+def chain_links() -> list[Link]:
     """The data chain in chain order."""
-    p = mo.prof(profile)
-    leds = [c.led for c in cell_refs(profile)]
-    n = p.n_arc
+    leds = [c.led for c in cell_refs()]
+    n = mo.N_ARC
     arc_a, arc_b, centre = leds[:n], leds[n : 2 * n], leds[2 * n :]
     links = [Link("INPUT", arc_b[0], "input")]
     links += _pairs(arc_b)
@@ -103,40 +101,39 @@ def chain_links(profile: str | None = None) -> list[Link]:
     return links
 
 
-def chain_order(profile: str | None = None) -> list[Cell]:
+def chain_order() -> list[Cell]:
     """The cells in chain order: D17 to D32, D1 to D16, D33 to D36."""
-    cells = cell_refs(profile)
-    p = mo.prof(profile)
-    n = p.n_arc
+    cells = cell_refs()
+    n = mo.N_ARC
     return cells[n : 2 * n] + cells[:n] + cells[2 * n :]
 
 
-def _cell_geometry(profile: str | None, idx: int) -> tuple[float, float]:
+def _cell_geometry(idx: int) -> tuple[float, float]:
     """(radius, azimuth) of LED number idx; the cell list index selects ring or centre."""
-    cell = cell_refs(profile)[idx]
+    cell = cell_refs()[idx]
     if cell.kind == "arc":
-        return mo.prof(profile).r_ring, mo.ring_azimuths(profile)[cell.pos]
-    x, y, az = mo.centre_positions(profile)[cell.pos]
+        return mo.R_RING, mo.ring_azimuths()[cell.pos]
+    x, y, az = mo.centre_positions()[cell.pos]
     return math.hypot(x, y), az
 
 
-def led_court(profile: str | None, idx: int, grow_mm: float = 0.0) -> Poly:
+def led_court(idx: int, grow_mm: float = 0.0) -> Poly:
     """Courtyard of LED number idx (index into `cell_refs`), grown by grow_mm per side."""
-    r, az = _cell_geometry(profile, idx)
+    r, az = _cell_geometry(idx)
     return mo.led_court_poly(az, r, grow_mm)
 
 
-def _arc_group(profile: str | None, idx: int) -> int:
-    n = mo.prof(profile).n_arc
-    return cell_refs(profile)[idx].pos // n
+def _arc_group(idx: int) -> int:
+    n = mo.N_ARC
+    return cell_refs()[idx].pos // n
 
 
-def led_neighbours(profile: str | None, idx: int) -> list[int]:
+def led_neighbours(idx: int) -> list[int]:
     """Indices of the LEDs whose courtyards bound the cap band of LED idx.
 
     The next LEDs on the same arc, or the other centre LEDs.
     """
-    cells = cell_refs(profile)
+    cells = cell_refs()
     if cells[idx].kind == "centre":
         return [j for j, c in enumerate(cells) if c.kind == "centre" and j != idx]
     return [
@@ -144,19 +141,19 @@ def led_neighbours(profile: str | None, idx: int) -> list[int]:
         for j in (idx - 1, idx + 1)
         if 0 <= j < len(cells)
         and cells[j].kind == "arc"
-        and _arc_group(profile, j) == _arc_group(profile, idx)
+        and _arc_group(j) == _arc_group(idx)
     ]
 
 
 def cap_nominal_r(
-    profile: str | None, side: str, grow_mm: float = 0.0, r_led: float | None = None
+    side: str, grow_mm: float = 0.0, r_led: float | None = None
 ) -> float:
     """Nominal radius of a cap centre.
 
     LED courtyard half height + gap + cap courtyard half height from the LED centre: 24.00 inside
     and 28.00 outside for the ring LEDs at R 26.0. The courtyards may be grown (perturbation test).
     """
-    r = mo.prof(profile).r_ring if r_led is None else r_led
+    r = mo.R_RING if r_led is None else r_led
     d = mo.LED_COURT_MM[1] / 2.0 + grow_mm + LED_CAP_GAP + mo.CAP_COURT_MM[1] / 2.0 + grow_mm
     if side == "inside":
         return r - d
@@ -166,31 +163,31 @@ def cap_nominal_r(
 
 
 def _cap_centre(
-    profile: str | None, idx: int, pose: CapPose, grow_mm: float
+    idx: int, pose: CapPose, grow_mm: float
 ) -> tuple[Point, float]:
-    r, az = _cell_geometry(profile, idx)
-    r_cap = cap_nominal_r(profile, pose.side, grow_mm, r) - pose.inward_mm
+    r, az = _cell_geometry(idx)
+    r_cap = cap_nominal_r(pose.side, grow_mm, r) - pose.inward_mm
     cx, cy = mo.polar(r_cap, az)
     a = math.radians(az)
     return (cx - pose.slide_mm * math.sin(a), cy + pose.slide_mm * math.cos(a)), az
 
 
-def cap_centre_mm(profile: str | None, idx: int, pose: CapPose) -> Point:
+def cap_centre_mm(idx: int, pose: CapPose) -> Point:
     """Centre of the cap of LED idx at `pose` (mechanical mm); the courtyard is drawn around it."""
-    return _cap_centre(profile, idx, pose, 0.0)[0]
+    return _cap_centre(idx, pose, 0.0)[0]
 
 
-def cap_court_poly(profile: str | None, idx: int, pose: CapPose, grow_mm: float = 0.0) -> Poly:
+def cap_court_poly(idx: int, pose: CapPose, grow_mm: float = 0.0) -> Poly:
     """Courtyard of the cap of LED idx at `pose` (long axis tangential)."""
-    (cx, cy), az = _cap_centre(profile, idx, pose, grow_mm)
+    (cx, cy), az = _cap_centre(idx, pose, grow_mm)
     hx = mo.CAP_COURT_MM[0] / 2.0 + grow_mm
     hy = mo.CAP_COURT_MM[1] / 2.0 + grow_mm
     return mo.rect_poly(cx, cy, hx, hy, az - 90.0)
 
 
-def cap_pad_polys(profile: str | None, idx: int, pose: CapPose) -> list[Poly]:
+def cap_pad_polys(idx: int, pose: CapPose) -> list[Poly]:
     """The two pads of the cap of LED idx at `pose` (rectangles of the file size)."""
-    (cx, cy), az = _cap_centre(profile, idx, pose, 0.0)
+    (cx, cy), az = _cap_centre(idx, pose, 0.0)
     a = math.radians(az - 90.0)
     hx, hy = CAP_PAD_SIZE_MM[0] / 2.0, CAP_PAD_SIZE_MM[1] / 2.0
     return [
@@ -213,14 +210,14 @@ def _polar_box(az: float, r0: float, r1: float, half: float) -> Poly:
     ]
 
 
-def _sw1_box(profile: str | None = None) -> Poly:
-    width, height = mo.prof(profile).sw1_court
+def _sw1_box() -> Poly:
+    width, height = mo.B3U_COURT_MM
     hx, hy = width / 2.0, height / 2.0
     return mo.box_poly(-hx, -hy, hx, hy)
 
 
 def fixed_obstacles(
-    profile: str | None = None, foot_edge_y: float | None = None
+    foot_edge_y: float | None = None
 ) -> list[tuple[str, Poly, float]]:
     """Obstacles that do not depend on the placed board: (name, polygon, required gap in mm).
 
@@ -228,11 +225,10 @@ def fixed_obstacles(
     the notch, the three hook keep-outs, the panel tab boxes, the U9 library courtyard and antenna
     strip, and SW1. The placer adds the caps already placed and J1.
     """
-    p = mo.prof(profile)
     out: list[tuple[str, Poly, float]] = [
-        (n, poly, LED_CAP_GAP) for n, poly in mo.wall_foot_keepouts(profile, edge_y=foot_edge_y)
+        (n, poly, LED_CAP_GAP) for n, poly in mo.wall_foot_keepouts(edge_y=foot_edge_y)
     ]
-    ncx, ncy = mo.polar(p.r_pcb, float(mo.m("NOTCH_AZ")))
+    ncx, ncy = mo.polar(mo.R_PCB, float(mo.m("NOTCH_AZ")))
     # Circumscribed polygon: never smaller than the notch circle.
     nr = float(mo.m("NOTCH_R")) / math.cos(math.pi / NOTCH_POLY_SIDES)
     angles = [2.0 * math.pi * k / NOTCH_POLY_SIDES for k in range(NOTCH_POLY_SIDES)]
@@ -240,12 +236,12 @@ def fixed_obstacles(
     out.append(("notch", notch, mo.NOTCH_PART_GAP_MM))
     out += [
         (f"hook_{az:g}", _polar_box(az, r0, r1, half), LED_CAP_GAP)
-        for az, r0, r1, half in mo.hook_keepouts(profile)
+        for az, r0, r1, half in mo.hook_keepouts()
     ]
-    out += [(n, poly, LED_CAP_GAP) for n, poly in mo.panel_tab_keepouts(profile)]
-    out.append(("u9_courtyard", mo.u9_court_poly(profile), LED_CAP_GAP))
-    out.append(("u9_strip", mo.box_poly(*mo.antenna_strip(profile)), LED_CAP_GAP))
-    out.append(("sw1", _sw1_box(profile), LED_CAP_GAP))
+    out += [(n, poly, LED_CAP_GAP) for n, poly in mo.panel_tab_keepouts()]
+    out.append(("u9_courtyard", mo.u9_court_poly(), LED_CAP_GAP))
+    out.append(("u9_strip", mo.box_poly(*mo.antenna_strip()), LED_CAP_GAP))
+    out.append(("sw1", _sw1_box(), LED_CAP_GAP))
     return out
 
 
@@ -268,7 +264,7 @@ def _clear(a: Poly, b: Poly, gap: float) -> bool:
 
 
 def led_cap_candidates(
-    profile: str | None = None, grow_mm: float = 0.0, foot_edge_y: float | None = None
+    grow_mm: float = 0.0, foot_edge_y: float | None = None
 ) -> dict[str, list[CapPose]]:
     """Free positions of the bypass cap of every LED, keyed by LED reference (r58 only).
 
@@ -280,20 +276,19 @@ def led_cap_candidates(
     `grow_mm` grows the LED and cap courtyards per side (perturbation test); `foot_edge_y` moves
     the foot keep-out edge.
     """
-    p = mo.prof(profile)
-    obstacles = fixed_obstacles(profile, foot_edge_y)
+    obstacles = fixed_obstacles(foot_edge_y)
     n_slide = round(CAP_SLIDE_MAX_MM / CAP_SLIDE_STEP_MM)
-    n_inward = round(p.cap_inward_max / CAP_INWARD_STEP_MM)
+    n_inward = round(mo.CAP_INWARD_MAX / CAP_INWARD_STEP_MM)
     out: dict[str, list[CapPose]] = {}
-    for idx, cell in enumerate(cell_refs(profile)):
-        leds = [led_court(profile, j, grow_mm) for j in [idx, *led_neighbours(profile, idx)]]
+    for idx, cell in enumerate(cell_refs()):
+        leds = [led_court(j, grow_mm) for j in [idx, *led_neighbours(idx)]]
         poses: list[CapPose] = []
         for side in ("inside", "outside") if cell.kind == "arc" else ("outside",):
             for k in range(-n_slide, n_slide + 1):
                 slide = round(k * CAP_SLIDE_STEP_MM, 10)
                 for ik in range(n_inward + 1):
                     pose = CapPose(side, slide, round(ik * CAP_INWARD_STEP_MM, 10))
-                    poly = cap_court_poly(profile, idx, pose, grow_mm)
+                    poly = cap_court_poly(idx, pose, grow_mm)
                     if all(_clear(poly, led, LED_CAP_GAP) for led in leds):
                         if all(_clear(poly, ob, gap) for _, ob, gap in obstacles):
                             poses.append(pose)
@@ -306,15 +301,15 @@ def _pose_cost(pose: CapPose) -> float:
     return abs(pose.slide_mm) + 10.0 * pose.inward_mm + (0.5 if pose.side == "outside" else 0.0)
 
 
-def _groups(profile: str | None) -> list[list[int]]:
+def _groups() -> list[list[int]]:
     """Cell indices in runs of neighbouring caps: each arc, and each centre cell alone."""
     groups: list[list[int]] = []
-    for idx, cell in enumerate(cell_refs(profile)):
+    for idx, cell in enumerate(cell_refs()):
         same_arc = (
             cell.kind == "arc"
             and bool(groups)
-            and cell_refs(profile)[groups[-1][0]].kind == "arc"
-            and _arc_group(profile, groups[-1][0]) == _arc_group(profile, idx)
+            and cell_refs()[groups[-1][0]].kind == "arc"
+            and _arc_group(groups[-1][0]) == _arc_group(idx)
         )
         if same_arc:
             groups[-1].append(idx)
@@ -323,18 +318,18 @@ def _groups(profile: str | None) -> list[list[int]]:
     return groups
 
 
-def cap_assignment(profile: str | None = None, grow_mm: float = 0.0) -> dict[str, CapPose]:
+def cap_assignment(grow_mm: float = 0.0) -> dict[str, CapPose]:
     """One pose per LED such that neighbouring caps clear each other by LED_CAP_GAP.
 
     The assignment has the lowest total cost (small slide, small inward shift, inside before
     outside): a dynamic programme along each arc. Raises ValueError when an arc has none.
     """
-    cands = led_cap_candidates(profile, grow_mm)
-    cells = cell_refs(profile)
+    cands = led_cap_candidates(grow_mm)
+    cells = cell_refs()
     chosen: dict[str, CapPose] = {}
-    for group in _groups(profile):
+    for group in _groups():
         poses = {i: cands[cells[i].led] for i in group}
-        polys = {i: [cap_court_poly(profile, i, q, grow_mm) for q in poses[i]] for i in group}
+        polys = {i: [cap_court_poly(i, q, grow_mm) for q in poses[i]] for i in group}
         best: list[list[tuple[float, int]]] = []
         for step, i in enumerate(group):
             row: list[tuple[float, int]] = []
@@ -363,18 +358,18 @@ def cap_assignment(profile: str | None = None, grow_mm: float = 0.0) -> dict[str
     return chosen
 
 
-def u9_courtyard_pairs(profile: str | None = None) -> list[tuple[str, str]]:
+def u9_courtyard_pairs() -> list[tuple[str, str]]:
     """Fixed parts whose courtyards overlap the U9 library courtyard (the LEDs and SW1).
 
     Expected exactly D15, D16, D17 and D18: four pairs, against the waiver of 14 for
     `courtyards_overlap`, which is not extended.
     """
-    u9 = mo.u9_court_poly(profile)
+    u9 = mo.u9_court_poly()
     pairs = [
         (cell.led, "U9")
-        for idx, cell in enumerate(cell_refs(profile))
-        if mo.poly_distance(led_court(profile, idx), u9) < OVERLAP_EPS
+        for idx, cell in enumerate(cell_refs())
+        if mo.poly_distance(led_court(idx), u9) < OVERLAP_EPS
     ]
-    if mo.poly_distance(_sw1_box(profile), u9) < OVERLAP_EPS:
+    if mo.poly_distance(_sw1_box(), u9) < OVERLAP_EPS:
         pairs.append(("SW1", "U9"))
     return pairs

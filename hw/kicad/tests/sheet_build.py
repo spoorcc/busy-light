@@ -26,11 +26,9 @@ FRAME_MARGIN_MM = 10.0
 LED_DOUT, LED_VSS, LED_DIN, LED_VDD = "1", "2", "3", "4"      # pins of the KiCad symbol LED:WS2812B-2020
 
 
-def build_sheet(profile, out_dir):
-    """Run layout_full.py (for `profile`, None: the default) in its own process; returns (schematic path, intent dict)."""
+def build_sheet(out_dir):
+    """Run layout_full.py in its own process; returns (schematic path, intent dict)."""
     env = {k: v for k, v in os.environ.items() if k != "P1_PROFILE"}
-    if profile:
-        env["P1_PROFILE"] = profile
     sch, intent = Path(out_dir) / "full.kicad_sch", Path(out_dir) / "intent.json"
     r = subprocess.run([sys.executable, str(SRC / "layout_full.py"), str(sch), str(intent)], env=env,
                        capture_output=True, text=True, cwd=str(HERE.parent))

@@ -21,8 +21,6 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
 
-# The environment of the board until plan 20 S2 removes the profile and the P1 switch.
-BOARD_ENV = {"P1_PROFILE": "r58r8", "P1": "1"}
 
 
 def run_build(netlist, out, env_extra, sa_iters=1, layers=4):
@@ -39,7 +37,7 @@ def build() -> Path:
     tmp = tempfile.TemporaryDirectory(prefix="board-build-")
     atexit.register(tmp.cleanup)
     out = Path(tmp.name) / "board"
-    res = run_build(netlist_path("r58r8"), out, BOARD_ENV)
+    res = run_build(netlist_path(), out, {})
     if res.returncode:
         raise RuntimeError("board build failed:\n" + res.stderr[-3000:])
     return out

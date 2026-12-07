@@ -68,11 +68,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.pytest.ini_options]
 testpaths = ["scripts", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
-# Plan 20 S1b: the old r58 profile and its marker are gone. r58r8 marks tests that read the board through the active
-# profile; the marker goes with the profile switch in plan 20 S2.
-markers = [
-    "r58r8: reads the board through the active profile (removed in plan 20 S2)",
-]
 
 [tool.mypy]
 strict = true

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Run a command in the KiCad 10 container (pcbnew, kicad-cli) with the host's Java 25 for Freerouting (plan 08 step R1 and R3; RV-019 G18).
 # Usage: run_in_kicad.sh <command and arguments>      e.g.  sh run_in_kicad.sh sh run_full.sh python3 /tmp/fullP3
-#        FREEROUTING_JAR=/path/freerouting-2.5.0.jar PCB_PYTHON=python3 P1=1 ... sh run_in_kicad.sh sh run_best.sh /tmp/fullP3 /tmp/c1 4
+#        FREEROUTING_JAR=/path/freerouting-2.5.0.jar PCB_PYTHON=python3 ... sh run_in_kicad.sh sh run_best.sh /tmp/fullP3 /tmp/c1 4
 # The image is the one of .github/workflows/fab-release.yml (by digest). Mounted: the repository, the Java directory (KC_JAVA_HOME, default
 # the Debian Java 25 path, with the /etc directories its config symlinks point to) and the folder of FREEROUTING_JAR; the work folders you name must be under the repository or under KC_MOUNT.
 # Extra Python packages that the image lacks (KiKit, PyYAML, kiutils: scripts/requirements-fab*.txt) go to a folder given in KC_PYTHONPATH.
@@ -25,5 +25,5 @@ done
 exec docker run --rm -i -u 0:0 -e HOME=/tmp/kc-home -e PYTHONPATH="${KC_PYTHONPATH:-}" -e PATH="$JAVA/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
   -e FREEROUTING_JAR -e PCB_PYTHON -e SPIKE_ALLOW_KNOWN_OPEN -e SEED_OFFSET -e KEYFIRST -e FR_THREADS -e FR_PASSES -e PLACE_GRID -e PLACE_ANT_KEEPOUT \
   -e PLACE_BLOCKS -e PLACE_RULE_PEN -e PLACE_ORIENT -e PLACE_ROWS -e PLACE_STRICT -e PLACE_SEED_START -e GATE_NET -e RING -e OUTER_ONLY -e CLEANUP -e SPIKE_PROFILE \
-  -e P1 -e P1_PROFILE -e P1_DIAM -e PRESTITCH -e PRESTITCH_REUSE -e REPASS -e BOARD_ID $MOUNTS -w "$(pwd)" "$IMAGE" \
+  -e PRESTITCH -e PRESTITCH_REUSE -e REPASS -e BOARD_ID $MOUNTS -w "$(pwd)" "$IMAGE" \
   sh -c 'mkdir -p "$HOME"; exec "$@"' sh "$@"          # HOME must exist for git config (RV-019 pass 3, S1)

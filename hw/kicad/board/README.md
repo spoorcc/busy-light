@@ -19,11 +19,12 @@ Copper layers: [`p1-pcb-layers.png`](../../../docs/verification/reports/images/p
 [`4`](../../../docs/verification/reports/images/p1-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_p1_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
 
 ## How it was made
-- Schematic and netlist: `../gen/run_full.sh` with the default profile `r58r8` (generator after plan 11 S2): 133 parts, 70 named nets, strict
+- Schematic and netlist: `../gen/run_full.sh` (generator after plan 11 S2; then run with the default profile `r58r8`, which plan 20 removed: the generator has one board): 133 parts, 70 named nets, strict
   ERC 0 findings, 70 intended nets equal to the 70 drawn nets, two builds identical (`../tests/data/full-r58r8.net`).
 - Placement and routing: `../gen/run_best.sh <netlist dir> <out> 4` in the KiCad container with `P1_PROFILE=r58r8 P1=1 PLACE_RULE_PEN=3000
   PLACE_GRID=1.0 PLACE_ANT_KEEPOUT=1 PLACE_BLOCKS=3 PLACE_ORIENT=1.5 KEYFIRST=1 PRESTITCH=1 FR_THREADS=1 SPIKE_ALLOW_KNOWN_OPEN=0
-  SEED_OFFSET=64`, 4 layers, planes `inner`. Chosen by `pcb_pick.py`: run 2 (placement seed 86, HPWL 786.0 mm, overlap 0.0 mm2,
+  SEED_OFFSET=64`, 4 layers, planes `inner` (the run as made; since plan 20 the tools read neither `P1_PROFILE` nor `P1`, and a set
+  `P1_PROFILE` stops them). Chosen by `pcb_pick.py`: run 2 (placement seed 86, HPWL 786.0 mm, overlap 0.0 mm2,
   0 unconnected items, 0 strict FAIL lines, 0 hard findings, 0 copper-check failures, 0 rule misses, 0 power FAIL); the other three runs
   of e1 had 1 to 3 unconnected items or failed a check. Batch d1 (seed offset 0, same netlist) gave no usable board: best 1 unconnected
   item (VBUS at U6 pad 5) that `pcb_fix.py auto` could not route (runs 1, 2 and 3 tried; run 4 not). Earlier batches c1 to c3 used the
@@ -56,7 +57,7 @@ Copper layers: [`p1-pcb-layers.png`](../../../docs/verification/reports/images/p
 - Sides: every assembled part on the top; on the bottom TP1 to TP12, the DNP spares C4 and C32, FID4 to FID6. Bottom paste layer empty
   (not re-measured: the order package is built by the CI job).
 - Order package `scripts/fab_p1.sh` (profile r58r8, the default): **not run on this host** (no KiKit); the pinned container job of
-  `.github/workflows/fab-release.yml` builds it. `fab_check.py --profile r58r8` expects one ILIM resistor of 16.2k and no gate refs.
+  `.github/workflows/fab-release.yml` builds it. `fab_check.py` expects one ILIM resistor of 16.2k and no gate refs.
 - `../tests/test_board_p1.py` and the suites: see the report, section "Revision 8".
 
 ## Open (owner)

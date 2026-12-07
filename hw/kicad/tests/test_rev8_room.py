@@ -64,7 +64,7 @@ class StoredBoardRoom(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.fig = R.report(pcbnew.LoadBoard(str(BOARD)), "r58r8")
+        cls.fig = R.report(pcbnew.LoadBoard(str(BOARD)))
 
     def test_areas_pinned(self):
         for ref, want in {"U8": 13.4, "C6": 13.3, "C55": 6.4, "U6": 11.5}.items():
@@ -82,5 +82,5 @@ class StoredBoardRoom(unittest.TestCase):
         self.assertEqual(self.fig["joint_module_rules"], 488)
 
     def test_two_runs_are_equal(self):
-        self.assertEqual(R.report(pcbnew.LoadBoard(str(BOARD)), "r58r8"), self.fig)
+        self.assertEqual(R.report(pcbnew.LoadBoard(str(BOARD))), self.fig)
 

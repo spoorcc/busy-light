@@ -37,7 +37,6 @@ NET_TRACK = {"/CC1": 0.15, "/CC2": 0.15}   # nets at the 0.4 mm pitch pads of U1
 
 import os as _os
 
-PROFILE_NAMES = ("r58r8",)     # keys of mech_outline.PROFILES (one board since plan 20 S1b; the switch goes in S2)
 # EXPERIMENT (2026-11-08, not a decision; ADR draft pending the owner): SPIKE_PROFILE=fine uses 0.1 mm track and clearance and
 # 0.5/0.2 mm vias. Basis: JLCPCB capability page, multilayer column, read 2026-11-08 (https://jlcpcb.com/capabilities/pcb-capabilities):
 # track and space 0.09 mm (1 oz), via hole 0.15 mm and via diameter 0.25 mm minimum, annular ring recommended 0.20 and
@@ -127,13 +126,12 @@ _DRU_RULES = (
 SILK_WAIVER_REFS = ("U9", "U2", "TVS2", "J1")     # U4 went with the gate (plan 13 S4)
 
 
-def silk_waiver_refs(profile=None):
-    """The silk waiver parts of `profile` (None: the active P1_PROFILE)."""
-    _active(profile)
+def silk_waiver_refs():
+    """The silk waiver parts of the board."""
     return SILK_WAIVER_REFS
 
 
-def write_dru(path, layers=4, silk_waiver=None, profile=None):
+def write_dru(path, layers=4, silk_waiver=None):
     """Write the KiCad custom rules file (`(version 1)` syntax): the same minimums as the project file, as named rules,
     so a violation names the rule. Deterministic: same input, same bytes. The silk waiver (DEV-006) is written only when
     `silk_waiver` is true or the environment variable SPIKE_SILK_WAIVER is 1; the owner did not approve it (2026-11-08),
@@ -146,7 +144,7 @@ def write_dru(path, layers=4, silk_waiver=None, profile=None):
     for name, constraint, const in _DRU_RULES:
         lines.append('(rule "%s"' % name)
         lines.append("\t(constraint %s (min %gmm)))" % (constraint, g[const]))
-    cond = " || ".join("A.memberOfFootprint('%s')" % ref for ref in silk_waiver_refs(profile))
+    cond = " || ".join("A.memberOfFootprint('%s')" % ref for ref in silk_waiver_refs())
     if not silk_waiver:
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -214,26 +212,13 @@ _BLOCKS = tuple((anchor, m, rad) for anchor, rad, members in (
 ) for m in members) + (("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
 
 
-def _check_profile(profile):
-    if profile not in PROFILE_NAMES:
-        raise ValueError("%r is not a profile: use one of %s" % (profile, ", ".join(PROFILE_NAMES)))
-    return profile
-
-
-def _active(profile):
-    """`profile` or, for None, the P1_PROFILE of this run (default r58r8), checked."""
-    return _check_profile(_os.environ.get("P1_PROFILE", "r58r8") if profile is None else profile)
-
-
-def pin_ties(profile=None):
-    """Pin ties of the board, a copy (`profile`: checked until plan 20 S2)."""
-    _active(profile)
+def pin_ties():
+    """Pin ties of the board, a copy."""
     return dict(_PIN_TIES)
 
 
-def blocks(profile=None):
-    """Functional blocks of the board (`profile`: checked until plan 20 S2)."""
-    _active(profile)
+def blocks():
+    """Functional blocks of the board."""
     return _BLOCKS
 
 
@@ -242,27 +227,23 @@ def blocks(profile=None):
 MULTI_VIA = {("U7", "6"): 2}
 
 
-def multi_via(profile=None):
-    """{(ref, pad): number of distinct vias} of the board (`profile`: checked until plan 20 S2)."""
-    _active(profile)
+def multi_via():
+    """{(ref, pad): number of distinct vias} of the board."""
     return dict(MULTI_VIA)
 
 
-def twins(profile=None):
+def twins():
     """Twin pairs of the board: none (the two switch circuits went with the gate, plan 13 S4)."""
-    _active(profile)
     return ()
 
 
-def net_weight(profile=None):
-    """Placement net weights of the board, a copy (`profile`: checked until plan 20 S2)."""
-    _active(profile)
+def net_weight():
+    """Placement net weights of the board, a copy."""
     return dict(NET_WEIGHT)
 
 
-def star(profile=None):
+def star():
     """Star nets of the board: none (the ILIM_STEP3_EN star went with the gate)."""
-    _active(profile)
     return {}
 
 
@@ -400,44 +381,5 @@ def layers_allowed(net: str, layers):
     return list(layers) if IN1_SIGNALS else [L for L in layers if L in NOT_IN1_LAYERS]
 
 
-# ---- board profile (plan 08 section S): pcb_full writes it into busy_light.placement.json, every later tool reads it
+# ---- the placement record that pcb_full writes next to the board (pcb_quality reads the board centre from it)
 PLACEMENT_JSON = "busy_light.placement.json"
-DEFAULT_PROFILE = "r46"          # a board without the key is a 46 mm board of before S6a (no longer a profile: every tool refuses it); the stored board has the key
-
-
-def placement_profile(board_path):
-    """Profile name ("r46", "r58") of the board at `board_path`, read from the placement.json in the directory of the board
-    (the fixed name that pcb_ring, pcb_fix and pcb_stitch read; run_pcb.sh and run_finish.sh copy it next to final.kicad_pcb).
-    A missing file or a missing "profile" key reads as DEFAULT_PROFILE; a file that is not a JSON object or a profile that is
-    not a non-empty string raises ValueError."""
-    import json as _json
-    import os as _os2
-    path = _os2.path.join(_os2.path.dirname(_os2.path.abspath(board_path)), PLACEMENT_JSON)
-    if not _os2.path.exists(path):
-        return DEFAULT_PROFILE
-    with open(path, encoding="utf-8") as fh:
-        doc = _json.load(fh)
-    if not isinstance(doc, dict):
-        raise ValueError("%s is not a JSON object" % path)
-    if "profile" not in doc:
-        return DEFAULT_PROFILE
-    name = doc["profile"]
-    if not isinstance(name, str) or not name:
-        raise ValueError("%s: profile must be a non-empty string, got %r" % (path, name))
-    return name
-
-
-def require_profile(board_path, active):
-    """Exit (non-zero, message with both names) when the board was built for another profile than `active` (P1_PROFILE of
-    the running tool): a tool must not read the geometry of one board with the constants of the other."""
-    found = placement_profile(board_path)
-    if found != active:
-        raise SystemExit("profile mismatch: %s was built for profile %s, this run is P1_PROFILE=%s" % (board_path, found, active))
-
-
-if __name__ == "__main__":
-    import sys as _sys
-    if len(_sys.argv) == 3 and _sys.argv[1] == "profile":
-        print(placement_profile(_sys.argv[2]))
-    else:
-        _sys.exit("usage: pcb_rules.py profile <board.kicad_pcb>")

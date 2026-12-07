@@ -380,7 +380,6 @@ def run_of(seg, same, stop):
 
 
 def ripup_clearance(src, drc, dst):
-    R.require_profile(src, MO.P1_PROFILE)
     """Remove the whole track run (up to junctions, vias and pads) of one track for each `clearance` finding, so that
     `main` routes the connection again by its own rules. Prefers the net that is not GND. Returns the count of segments."""
     board = pcbnew.LoadBoard(src)
@@ -711,7 +710,6 @@ def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
     """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
     findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
     returns the stem of the last board. Stops when no clearance finding and no unconnected item is left."""
-    R.require_profile("%s/%s.kicad_pcb" % (folder, stem), MO.P1_PROFILE)
     import shutil
     import subprocess
     here = __file__.rsplit("/", 1)[0]
@@ -770,7 +768,6 @@ def width_for(net, refs):
 
 
 def main(src, drc, dst):
-    R.require_profile(src, MO.P1_PROFILE)
     board = pcbnew.LoadBoard(src)
     rep = json.load(open(drc, encoding="utf-8"))
     fx = Fixer(board)

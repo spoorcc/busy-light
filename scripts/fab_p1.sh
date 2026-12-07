@@ -6,7 +6,7 @@
 # The schematic <board>.kicad_sch must be next to the board (strict ERC, assembly BOM fields, full BOM).
 # Every step runs even when an earlier one fails, so the package shows all findings. Exit codes: 0 every gate
 # passed; 1 a gate failed (strict ERC or DRC, pcb_fabcheck with no via in SMD pads, power check, placement rules,
-# copper checks (profile r58r8), panel tab check, fab_check); 2 a tool or an
+# copper checks, panel tab check, fab_check); 2 a tool or an
 # input is missing, or the panel or the order files could not be made. The out dir must be empty or new.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,11 +27,7 @@ die() { echo "fab_p1: $*" >&2; exit 2; }
 (($# == 2)) || die "usage: scripts/fab_p1.sh <board.kicad_pcb> <out dir>"
 [[ -f "$1" && "$1" == *.kicad_pcb ]] || die "board not found: $1"
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
-# Profile of the board (plan 08 section S): pcb_full stamps it into the placement.json next to the board (none: r46, the 46 mm
-# board before S6a). A board of another profile than P1_PROFILE (default r58r8) is refused, so no gate reads it with the geometry of the other.
-board_profile="$(python3 "$ROOT/hw/kicad/gen/pcb_rules.py" profile "$board")" || die "cannot read the profile of $board"
-[[ "$board_profile" == "${P1_PROFILE:-r58r8}" ]] ||
-  die "profile mismatch: $board was built for $board_profile, this run is P1_PROFILE=${P1_PROFILE:-r58r8} (run it as P1_PROFILE=$board_profile scripts/fab_p1.sh ...)"
+# One board, no profile (plan 20): a board of another outline is refused by the panel step (panel_tabs.py radius check).
 sch="${board%.kicad_pcb}.kicad_sch"
 [[ -f "$sch" ]] || die "schematic not found next to the board: $sch"
 if [[ -e "$2" && -n "$(ls -A "$2")" ]]; then die "out dir is not empty: $2"; fi
@@ -107,8 +103,8 @@ echo "== placement rules"
 rc=0
 python3 "$LAYOUT" "$board_rel" --json "$out/layout_rules.json" >/dev/null || rc=$?
 ((rc == 2)) && die "placement rule check could not measure every rule (exit 2)"
-# Plan 11 S3: the labels come from layout_gate.py. A missed rule is "placement rules", a failed copper check (profile
-# r58r8) is "copper checks". Exit 1 with no label (unreadable JSON) still fails the package.
+# Plan 11 S3: the labels come from layout_gate.py. A missed rule is "placement rules", a failed copper check is
+# "copper checks". Exit 1 with no label (unreadable JSON) still fails the package.
 if ((rc != 0)); then
   n_labels=0
   while IFS= read -r label; do
@@ -176,7 +172,7 @@ fi
 cp "$MISSING_LCSC" "$out/fab_missing_lcsc.txt"
 cp "$OWNER_WAIVERS" "$out/fab_owner_waivers.txt"
 if [[ -f "$out/jlcpcb_bom.csv" ]]; then
-  run "fab_check" "$out/fab_check.txt" python3 scripts/fab_check.py "$out" "$board_rel" --profile "$board_profile" \
+  run "fab_check" "$out/fab_check.txt" python3 scripts/fab_check.py "$out" "$board_rel" \
     --missing-lcsc-file "$(rel "$MISSING_LCSC")" --owner-waiver-file "$(rel "$OWNER_WAIVERS")" || true
 fi
 

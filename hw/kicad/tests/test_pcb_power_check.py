@@ -69,7 +69,7 @@ class ReportCases(unittest.TestCase):
     placement, so its drop falls without a whole-net improvement; the far loads (U2, U10) keep the long trunk visible."""
 
     def test_the_r58r8_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
-        rc = PC.report_cases("r58r8")
+        rc = PC.report_cases()
         self.assertEqual(sorted(rc), ["+3V3:U10", "+3V3:U2"])
         for key, (src, dst, amps, basis) in rc.items():
             self.assertEqual(src, ("U8", "5"))
@@ -78,14 +78,14 @@ class ReportCases(unittest.TestCase):
             self.assertIn("report only", basis)
 
     def test_the_report_pads_are_on_the_3v3_net_of_the_r58r8_netlist(self):
-        comps, nets = pcb_full.read_netlist(str(netlist_path("r58r8")))
+        comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
-        for key, (src, dst, _a, _b) in PC.report_cases("r58r8").items():
+        for key, (src, dst, _a, _b) in PC.report_cases().items():
             for ref, pad in (src, dst):
                 self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
 
     def test_report_cases_are_not_in_the_cases_that_the_consumers_read(self):
-        self.assertFalse(set(PC.report_cases("r58r8")) & set(PC.cases("r58r8")))
+        self.assertFalse(set(PC.report_cases()) & set(PC.cases()))
 
     def test_a_failing_report_case_fails_neither_consumer(self):
         import pcb_pick
@@ -172,11 +172,11 @@ class RingCases(unittest.TestCase):
     KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
 
     def test_the_ring_cases_are_added_to_the_net_cases(self):
-        self.assertEqual(sorted(PC.ring_cases("r58r8")), sorted(self.KEYS_R58))
-        self.assertEqual(sorted(PC.cases("r58r8")), sorted(list(PC.CASES) + self.KEYS_R58))
+        self.assertEqual(sorted(PC.ring_cases()), sorted(self.KEYS_R58))
+        self.assertEqual(sorted(PC.cases()), sorted(list(PC.CASES) + self.KEYS_R58))
 
     def test_each_case_runs_from_u7_pin_6_to_pad_4_of_its_led_with_the_whole_ring_current(self):
-        for key, (src, dst, amps, basis) in PC.ring_cases("r58r8").items():
+        for key, (src, dst, amps, basis) in PC.ring_cases().items():
             self.assertEqual(src, ("U7", "6"))
             self.assertEqual(dst, (key.split(":", 1)[1], "4"))
             self.assertAlmostEqual(amps, 1.72)
@@ -198,13 +198,13 @@ class RingCases(unittest.TestCase):
     def test_the_net_of_a_key_is_the_part_before_the_colon(self):
         self.assertEqual(PC.case_net("+5V:D1"), "+5V")
         self.assertEqual(PC.case_net("VBUS_IC"), "VBUS_IC")
-        for key in PC.cases("r58r8"):
+        for key in PC.cases():
             self.assertIn(PC.case_net(key), PC.CASES)                       # the net has a width and a plane
 
     def test_the_case_pads_are_on_the_plus_5v_net_of_the_r58_netlist(self):
-        comps, nets = pcb_full.read_netlist(str(netlist_path("r58r8")))
+        comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
-        for key, (src, dst, _a, _b) in PC.ring_cases("r58r8").items():
+        for key, (src, dst, _a, _b) in PC.ring_cases().items():
             for ref, pad in (src, dst):
                 self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
 
@@ -266,7 +266,7 @@ class RingCases(unittest.TestCase):
     def result(self, board):
         ras = PC.Raster(board)
         layers = [board.GetLayerName(l) for l in board.GetEnabledLayers().CuStack()]
-        return PC.case_result(board, ras, layers, "+5V:D1", PC.ring_cases("r58r8")["+5V:D1"])
+        return PC.case_result(board, ras, layers, "+5V:D1", PC.ring_cases()["+5V:D1"])
 
     def test_a_ring_pad_joined_by_one_thin_track_is_over_the_50_mv_target(self):
         res = self.result(self.board(thin_track=True, plane=False))

@@ -102,7 +102,7 @@ class ProfileCells(unittest.TestCase):
     """Plan 08 section S item 3: the LED and capacitor references and the capacitor side come from the profile."""
 
     def test_led_and_cap_sets_follow_cell_refs(self):
-        leds58, caps58 = Q.led_cap_sets("r58r8")
+        leds58, caps58 = Q.led_cap_sets()
         self.assertEqual((len(leds58), len(caps58)), (36, 36))
         for ref in ("D17", "D36", "C35", "C50", "C51", "C54"):
             self.assertIn(ref, leds58 | caps58)
@@ -110,11 +110,7 @@ class ProfileCells(unittest.TestCase):
         self.assertNotIn("C32", caps58)
 
     def test_the_cap_layer_is_the_top(self):
-        self.assertEqual(Q.led_cap_layer("r58r8"), "F.Cu")
-
-    def test_an_unknown_profile_raises(self):
-        with self.assertRaises(ValueError):
-            Q.led_cap_sets("r99")
+        self.assertEqual(Q.led_cap_layer(), "F.Cu")
 
 
 class ArcSpread(unittest.TestCase):
@@ -145,8 +141,8 @@ class ArcSpread(unittest.TestCase):
         self.assertEqual(Q.arc_unevenness([self.arc(0.0, 5.0, 2)], (0.0, 0.0)), 0.0)
 
     def test_the_arcs_of_a_profile_are_the_two_runs_of_sixteen(self):
-        self.assertEqual([len(g) for g in Q.arc_groups("r58r8")], [16, 16])
-        self.assertEqual(Q.arc_groups("r58r8")[1][0], "D17")
+        self.assertEqual([len(g) for g in Q.arc_groups()], [16, 16])
+        self.assertEqual(Q.arc_groups()[1][0], "D17")
 
 
 if __name__ == "__main__":

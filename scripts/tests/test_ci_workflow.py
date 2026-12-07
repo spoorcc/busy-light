@@ -105,16 +105,15 @@ class ProfileSteps(unittest.TestCase):
         runs = [s.get("run", "") for s in steps]
         self.assertEqual([r for r in runs if "pytest" in r], ["pytest"])
 
-    def test_the_one_profile_marker_is_registered_and_no_other(self) -> None:
+    def test_no_profile_marker_is_registered(self) -> None:
+        """Plan 20 S2: one board, so no profile marker (r46, r58 and r58r8 are gone)."""
         cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        markers = cfg["tool"]["pytest"]["ini_options"]["markers"]
-        self.assertEqual(sorted(m.split(":")[0].strip() for m in markers), ["r58r8"])
+        self.assertNotIn("markers", cfg["tool"]["pytest"]["ini_options"])
 
     def test_no_retired_profile_marker_is_used(self) -> None:
         for f in (ROOT / "hw" / "kicad" / "tests").glob("test_*.py"):
             text = f.read_text(encoding="utf-8")
-            self.assertNotIn("pytest.mark.r46", text, f.name)
-            self.assertIsNone(re.search(r"pytest\.mark\.r58(?!r8)", text), f.name)  # plan 20 S1b
+            self.assertIsNone(re.search(r"pytest\.mark\.r(46|58)", text), f.name)
 
 
 class LintStep(unittest.TestCase):

@@ -9,7 +9,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
@@ -28,22 +27,22 @@ class Cells(unittest.TestCase):
     """The cell list and the data links of pcb_ring come from led_cells (plan 08 section S item 3), for both profiles."""
 
     def test_cells_are_the_led_and_cap_pairs_of_cell_refs(self):
-        r58 = pcb_ring.cells("r58r8")
+        r58 = pcb_ring.cells()
         self.assertEqual(len(r58), 36)
         self.assertEqual((r58[0], r58[16], r58[31], r58[32], r58[35]),
                          (("D1", "C8"), ("D17", "C35"), ("D32", "C50"), ("D33", "C51"), ("D36", "C54")))
 
     def test_r58_lays_33_links_and_leaves_three_to_freerouting(self):
-        laid = pcb_ring.laid_links("r58r8")
+        laid = pcb_ring.laid_links()
         self.assertEqual(len(laid), 33)
         self.assertEqual(laid[0], ("D17", "D18"))                  # arc B first: the chain starts at the input
         self.assertIn(("D33", "D34"), laid)
-        self.assertEqual(sorted(pcb_ring.left_links("r58r8")), sorted([("INPUT", "D17"), ("D32", "D1"), ("D16", "D33")]))
+        self.assertEqual(sorted(pcb_ring.left_links()), sorted([("INPUT", "D17"), ("D32", "D1"), ("D16", "D33")]))
         self.assertEqual(len({a for a, _ in laid} | {b for _, b in laid}), 36 - 0)   # every LED is on a laid link
 
     def test_the_default_profile_is_the_active_one(self):
         import mech_outline
-        self.assertEqual(pcb_ring.cells(), pcb_ring.cells(mech_outline.P1_PROFILE))
+        self.assertEqual(pcb_ring.cells(), pcb_ring.cells())
         self.assertEqual([c.led for c in led_cells.cell_refs()], [d for d, _ in pcb_ring.cells()])
 
 
@@ -52,17 +51,8 @@ class RingR58(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        import os
         cls.tmp = tempfile.TemporaryDirectory()
-        old = os.environ.get("P1")
-        os.environ["P1"] = "1"
-        try:
-            cls.pcb = pcb_full.build(str(netlist_path("r58r8")), cls.tmp.name + "/a", sa_iters=1, layers=4)
-        finally:
-            if old is None:
-                os.environ.pop("P1")
-            else:
-                os.environ["P1"] = old
+        cls.pcb = pcb_full.build(str(netlist_path()), cls.tmp.name + "/a", sa_iters=1, layers=4)
         cls.out = cls.tmp.name + "/a/ring.kicad_pcb"
         from unittest import mock
         cls.order = []
@@ -101,7 +91,7 @@ class RingR58(unittest.TestCase):
     def test_every_laid_link_exists_as_copper_on_its_net(self):
         tr = self.board.Tracks()
         track_nets = {tr[i].GetNetname() for i in range(tr.size())}
-        for src, dst in pcb_ring.laid_links("r58r8"):
+        for src, dst in pcb_ring.laid_links():
             fd = self.board.FindFootprintByReference(src)
             net = {p.GetNumber(): p.GetNetname() for p in fd.Pads()}[pcb_ring.LED_DOUT]
             self.assertIn(net, track_nets, "%s to %s" % (src, dst))

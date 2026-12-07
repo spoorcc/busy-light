@@ -130,18 +130,18 @@ def dq06_layer_evidence(board: Board, policy: Policy, root: Path) -> list[Findin
                 Finding(
                     "DQ-06",
                     "evidence",
-                    f"no stored two-layer trial for profile {policy.layers.board_profile}",
+                    f"no stored two-layer trial for {policy.layers.board_file}",
                 )
             )
         elif not re.search(
-            rf"(?<![A-Za-z0-9_]){re.escape(policy.layers.board_profile)}(?![A-Za-z0-9_])",
+            rf"(?<![\w/.-]){re.escape(policy.layers.board_file)}(?![\w/-]|\.\w)",
             (root / ev).read_text(encoding="utf-8"),
         ):
             out.append(
                 Finding(
                     "DQ-06",
                     "evidence",
-                    f"{ev} does not mention profile {policy.layers.board_profile}",
+                    f"{ev} does not name the board {policy.layers.board_file}",
                 )
             )
     return out

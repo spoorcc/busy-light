@@ -7,17 +7,19 @@ without a message (board-p1: 5 of 15 `layout_rules()` and all 4 `input_path_rule
 the board file itself. A part position is the centre of the placer's part extent (`pcb_full.pad_extent_mm` with
 `MARGIN_EXT`), the same point the placer moves. A partner written "J1:VBUS" is the nearest pad centre of J1 on net VBUS.
 
-Copper checks (plan 11 S3, C2 and C7; only under the profile r58r8, where the document gets `copper` and `copper_failed`):
-`strip` (no +3V3 copper closer than 3.0 mm, edge of copper to the antenna strip, any layer) and `vias` (at least 2 +5V vias on the
-main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone). A missing item gives `met: null`, counts in `missing` and
-makes the exit code 2. Under r58 the document and the exit codes are unchanged.
+Copper checks (plan 11 S3, C2 and C7; HW-009 amendment criterion 3; every board, the document gets `copper` and
+`copper_failed`): `strip` (no +3V3 copper closer than 3.0 mm, edge of copper to the antenna strip, any layer) and `vias` (at least
+2 +5V vias on the main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone). A missing item gives `met: null`, counts in
+`missing` and makes the exit code 2. The document names the board: `board`, `board_sha256`, `revision` (criterion 4; plan 20).
 
 Usage: python3 pcb_layout_check.py <board.kicad_pcb> [--json <out>]
 Exit: 0 every rule and copper check met, 1 a rule missed or a copper check failed, 2 usage error or a rule part (or a copper
 item) missing from the board.
 """
+import hashlib
 import json
 import math
+import os
 import sys
 
 import pcbnew
@@ -62,9 +64,9 @@ def measure(board, rules):
     return out
 
 
-def all_rules(profile=None):
-    """Layout and input-path rules of `profile` (None: the active P1_PROFILE)."""
-    return tuple(pcb_full.layout_rules(profile)) + tuple(pcb_full.input_path_rules(profile))
+def all_rules():
+    """Layout and input-path rules of the board."""
+    return tuple(pcb_full.layout_rules()) + tuple(pcb_full.input_path_rules())
 
 
 # ------------------------------------------------------------------------------------------------ copper checks
@@ -239,24 +241,48 @@ def via_check(board, ref="U7", pad_num="6", limit=VIA_MIN):
 
 
 def copper_checks(board):
-    """The two copper checks of the profile r58r8, in a fixed order: `strip`, `vias`."""
+    """The two copper checks of the board (HW-009 amendment criterion 3), in a fixed order: `strip`, `vias`."""
     return [strip_check(board), via_check(board)]
 
 
-def build_document(board, rules, profile):
-    """(document, exit code) of one board. `copper` and `copper_failed` appear only under r58r8; a missing copper item counts in
-    `missing`, so a missing item is exit 2 and a failed check is exit 1."""
+def revision():
+    """`git describe --always --dirty` of the repository, or "unknown" when git fails (as pcb_finish.board_id; the CI hardware
+    job runs as root on a checkout git may refuse)."""
+    import subprocess  # noqa: PLC0415
+    try:
+        return subprocess.run(["git", "describe", "--always", "--dirty"], capture_output=True, text=True, check=True,
+                              cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip() or "unknown"
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def board_identity(board_path):
+    """`board` (path relative to the repository, else as given), `board_sha256` and `revision` of the board file (HW-009
+    amendment criterion 4: the report names the board, so that a result cannot be read for another revision; plan 20, owner
+    decision D22). All three are None when `board_path` is None (an in-memory board of a unit test)."""
+    if board_path is None:
+        return {"board": None, "board_sha256": None, "revision": None}
+    path = os.path.abspath(board_path)
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+    rel = os.path.relpath(path, root) if path.startswith(root + os.sep) else board_path
+    with open(path, "rb") as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    return {"board": rel, "board_sha256": sha, "revision": revision()}
+
+
+def build_document(board, rules, board_path=None):
+    """(document, exit code) of one board. The copper checks run on every board (`copper`, `copper_failed`); a missing copper
+    item counts in `missing`, so a missing item is exit 2 and a failed check is exit 1. `board`, `board_sha256` and `revision`
+    name the board (`board_identity`)."""
     rows = measure(board, rules)
     missing = [r for r in rows if r["met"] is None]
     missed = [r for r in rows if r["met"] is False]
-    doc = {"rules": rows, "missed": len(missed), "missing": len(missing)}
-    failed = 0
-    if profile == "r58r8":
-        copper = copper_checks(board)
-        failed = sum(1 for r in copper if r["met"] is False)
-        doc["missing"] += sum(1 for r in copper if r["met"] is None)
-        doc["copper"] = copper
-        doc["copper_failed"] = failed
+    doc = {**board_identity(board_path), "rules": rows, "missed": len(missed), "missing": len(missing)}
+    copper = copper_checks(board)
+    failed = sum(1 for r in copper if r["met"] is False)
+    doc["missing"] += sum(1 for r in copper if r["met"] is None)
+    doc["copper"] = copper
+    doc["copper_failed"] = failed
     return doc, (2 if doc["missing"] else (1 if doc["missed"] or failed else 0))
 
 
@@ -264,8 +290,7 @@ def main(argv):
     if len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--json"):
         print(__doc__, file=sys.stderr)
         return 2
-    pcb_full.pcb_rules.require_profile(argv[0], pcb_full.MO.P1_PROFILE)
-    doc, code = build_document(pcbnew.LoadBoard(argv[0]), all_rules(), pcb_full.MO.P1_PROFILE)
+    doc, code = build_document(pcbnew.LoadBoard(argv[0]), all_rules(), argv[0])
     missed = [r for r in doc["rules"] if r["met"] is False]
     text = json.dumps(doc, indent=1)
     print(text)

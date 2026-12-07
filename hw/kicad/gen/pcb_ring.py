@@ -32,21 +32,21 @@ LED_VDD, LED_VSS, LED_DOUT, LED_DIN = "4", "2", "1", "3"
 CAP_5V, CAP_GND = "1", "2"
 
 
-def cells(profile=None):
+def cells():
     """(LED, capacitor) references of every cell of `profile` (None: the active one), from led_cells.cell_refs."""
-    return [(c.led, c.cap) for c in led_cells.cell_refs(profile)]
+    return [(c.led, c.cap) for c in led_cells.cell_refs()]
 
 
-def laid_links(profile=None):
+def laid_links():
     """(source LED, destination LED) of the data links that the grid router lays, in laying order (led_cells.chain_links,
     kind "laid": arc B, arc A and the centre LEDs: 33)."""
-    return [(k.src, k.dst) for k in led_cells.chain_links(profile) if k.kind == "laid"]
+    return [(k.src, k.dst) for k in led_cells.chain_links() if k.kind == "laid"]
 
 
-def left_links(profile=None):
+def left_links():
     """(source, destination) of the data links that are not laid here and are left to Freerouting (the input to D17, D32 to
     D1 across the J1 gap and D16 to D33)."""
-    return [(k.src, k.dst) for k in led_cells.chain_links(profile) if k.kind != "laid"]
+    return [(k.src, k.dst) for k in led_cells.chain_links() if k.kind != "laid"]
 
 
 def cap_link_layer(board, ref):
@@ -56,7 +56,6 @@ def cap_link_layer(board, ref):
 
 
 def build(src, dst):
-    R.require_profile(src, P.MO.P1_PROFILE)       # a board of the other profile is not read
     board = pcbnew.LoadBoard(src)
     fx = F.Fixer(board)
     fx.only = ["F.Cu", "B.Cu"]

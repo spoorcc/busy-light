@@ -20,16 +20,14 @@ J1_MIN_SIDE_ROOM = 2.0  # mm, window edge to the J1 shell on each side (the plug
 
 def test_generators_use_the_r58_board_and_housing() -> None:
     mo = load_mech_outline()
-    r8 = mo.prof("r58r8")
-    assert (2 * r8.r_pcb, 2 * r8.r_out, r8.t_wall) == (p.D_PCB, p.D_OUT, p.WALL)
-    assert (p.D_PCB, p.D_OUT) == (p.PROFILE_R58.D_PCB, p.PROFILE_R58.D_OUT)
+    assert (2 * mo.R_PCB, 2 * mo.R_OUT, mo.T_WALL) == (p.D_PCB, p.D_OUT, p.WALL)
 
 
 def test_posts_sit_in_the_bottom_keepouts_of_the_board() -> None:
     mo = load_mech_outline()
     assert tuple(p.POST_DEG) == tuple(mo.m("POST_AZ"))  # 30, 150, 270: off the antenna and J1
-    assert pytest.approx(mo.r_post("r58r8")) == p.POST_R  # R_PCB - 2.0 = 27.25
-    for az, r0, r1, half in mo.post_keepouts("r58r8"):
+    assert pytest.approx(mo.r_post()) == p.POST_R  # R_PCB - 2.0 = 27.25
+    for az, r0, r1, half in mo.post_keepouts():
         assert az in p.POST_DEG
         assert r0 - 1e-9 <= p.POST_R - p.POST_PAD_R / 2
         assert r1 + 1e-9 >= p.POST_R + p.POST_PAD_R / 2
@@ -39,8 +37,8 @@ def test_posts_sit_in_the_bottom_keepouts_of_the_board() -> None:
 def test_hooks_sit_in_the_top_keepouts_of_the_board() -> None:
     mo = load_mech_outline()
     assert tuple(p.HOOK_DEG) == tuple(mo.m("POST_AZ"))
-    assert pytest.approx(mo.prof("r58r8").r_pcb) == p.HOOK_R
-    for az, r0, _r1, half in mo.hook_keepouts("r58r8"):
+    assert pytest.approx(mo.R_PCB) == p.HOOK_R
+    for az, r0, _r1, half in mo.hook_keepouts():
         assert az in p.HOOK_DEG
         assert r0 - 1e-9 <= p.HOOK_R - p.HOOK_LIP  # the lip stays inside the keep-out strip
         assert half + 1e-9 >= p.HOOK_W / 2
@@ -48,7 +46,7 @@ def test_hooks_sit_in_the_top_keepouts_of_the_board() -> None:
 
 def test_module_standin_is_the_whole_module_at_the_board_edge() -> None:
     mo = load_mech_outline()
-    x0, y0, x1, y1 = mo.module_rect("r58r8")  # antenna end at -X
+    x0, y0, x1, y1 = mo.module_rect()  # antenna end at -X
     assert pytest.approx(-x1, abs=0.05) == p.MOD_INNER_R
     assert pytest.approx(x1 - x0) == p.MOD_STANDIN_L
     assert pytest.approx((y1 - y0) / 2) == p.MOD_HALF_W

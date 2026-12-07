@@ -63,21 +63,21 @@ def case_net(key):
     return key.split(":", 1)[0]
 
 
-def ring_cases(profile=None):
+def ring_cases():
     """The ring cases of `profile` (None: the active one): U7 pin 6 to pad 4 of both ends of each arc and of every centre LED."""
     import led_cells  # noqa: PLC0415
     import mech_outline  # noqa: PLC0415
-    n_arc = mech_outline.prof(profile).n_arc
-    cells = led_cells.cell_refs(profile)
+    n_arc = mech_outline.N_ARC
+    cells = led_cells.cell_refs()
     arc = [c.led for c in cells if c.kind == "arc"]
     ends = [led for i in range(0, len(arc), n_arc) for led in (arc[i], arc[i + n_arc - 1])]   # both ends of each arc
     leds = ends + [c.led for c in cells if c.kind == "centre"]
     return {"+5V:%s" % led: (("U7", "6"), (led, "4"), RING_CURRENT_A, RING_BASIS % led) for led in leds}
 
 
-def cases(profile=None):
+def cases():
     """All cases of `profile`: the net cases and the ring cases."""
-    return {**CASES, **ring_cases(profile)}
+    return {**CASES, **ring_cases()}
 
 
 # Report-only far-load cases of the +3V3 net (plan 11 S3, C2): with the module rule the stored case U8 pin 5 to U9 pin 3 shrinks
@@ -88,7 +88,7 @@ REPORT_BASIS = "report only: regulator output to the +3V3 pad of %s, 0.5 A as th
 REPORT_LOADS = ("U2", "U10")
 
 
-def report_cases(profile=None):
+def report_cases():
     """The report-only cases of the board (`profile`: unused until plan 20 S2). Key `<net>:<load ref>`."""
     amps = CASES["+3V3"][2]
     return {"+3V3:%s" % ref: (("U8", "5"), (ref, "5"), amps, REPORT_BASIS % ref) for ref in REPORT_LOADS}
@@ -364,9 +364,6 @@ def case_result(board, ras, layers, key, case):
 
 
 def main(path, out=None):
-    import mech_outline  # noqa: PLC0415
-    import pcb_rules  # noqa: PLC0415
-    pcb_rules.require_profile(path, mech_outline.P1_PROFILE)
     board = pcbnew.LoadBoard(path)
     ras = Raster(board)
     layers = [board.GetLayerName(l) for l in board.GetEnabledLayers().CuStack()]

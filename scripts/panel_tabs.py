@@ -70,7 +70,8 @@ EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
     ("hook/post 180 (housing.py)", 180.0, 2.0),
     ("hook/post 300 (housing.py)", 300.0, 2.0),
 )
-# The Edge.Cuts radius of the round board (mech_outline PROFILES r_pcb); another radius is refused.
+# The Edge.Cuts radius of the round board (mech_outline.R_PCB; a test keeps the two equal);
+# another radius is refused.
 RADIUS_R58 = 29.25
 RADIUS_TOL_MM = 0.5
 # Assumption of this script: 2 mm keeps the nub that the mouse bites leave off a feature.

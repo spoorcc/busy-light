@@ -242,3 +242,12 @@ def test_capacitors_are_not_checked_twice() -> None:
         "R1": [(0, 0, 1, 1)],
         "D17": [(2, 2, 3, 3)],
     }
+
+
+def test_the_board_radius_is_the_mech_outline_radius() -> None:
+    """Plan 20 (owner decision D21): with the profile gone, the radius check of the panel step is
+    the name-free wrong-board check of the fab flow; its constant must be the board's."""
+    mo = load("mech_outline", ROOT / "hw" / "kicad" / "gen" / "mech_outline.py")
+    assert mo.R_PCB == pt.RADIUS_R58
+    with pytest.raises(ValueError, match="radius"):
+        pt.edge_features(23.0)  # the 46 mm fixture board (tests/data/board-p1-r46.kicad_pcb)

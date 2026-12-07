@@ -11,13 +11,11 @@ import sys
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
 
-pytestmark = pytest.mark.r58r8
 
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
@@ -26,8 +24,8 @@ GONE_NETS = ("ILIM_STEP2_EN", "ILIM_STEP3_EN", "SEL_STEP2_GPIO", "SEL_STEP3_GPIO
 NEW_NETS = ("/VBUS_KS", "/VBUS_IC_KS")
 
 
-def _read(profile):
-    text = netlist_path(profile).read_text()
+def _read():
+    text = netlist_path().read_text()
     refs = re.findall(r'\(comp \(ref "([^"]+)"\)', text) or re.findall(r'\(comp\s*\(ref\s+"?([^")\s]+)"?\)', text)
     named = {n for n in re.findall(r'\(name "([^"]*)"\)', text[text.index("(nets"):]) if not n.startswith("unconnected-")}
     return refs, named
@@ -36,7 +34,7 @@ def _read(profile):
 class Rev8Counts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.refs, cls.named = _read("r58r8")
+        cls.refs, cls.named = _read()
 
     def test_part_count(self):
         self.assertEqual(len(self.refs), 133)

@@ -3,7 +3,6 @@
 import sys
 import unittest
 
-import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

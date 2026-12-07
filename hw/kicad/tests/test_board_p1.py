@@ -14,7 +14,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -27,7 +26,6 @@ except ImportError:      # pragma: no cover
     pcbnew = None
 
 
-@pytest.mark.r58r8     # reads the stored board, which is the r58r8 board since plan 11 S6
 @unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
 class BoardP1(unittest.TestCase):
     @classmethod
@@ -47,9 +45,7 @@ class BoardP1(unittest.TestCase):
     def test_the_stored_board_is_the_r58r8_board(self):
         """Plan 11 S6: the stored board is the revision-8 board: 58.5 mm, 133 parts, 36 LEDs, no tab and no slot, stamped r58r8
         (ADR-0027, ADR-0028)."""
-        import pcb_rules
-        self.assertEqual(pcb_rules.placement_profile(str(BOARD)), "r58r8")
-        self.assertEqual((self.info["profile"], self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), ("r58r8", 29.25, 36, None))
+        self.assertEqual((self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), (29.25, 36, None))
         parts = [r for r in self.fps if not r.startswith("FID")]
         self.assertEqual(len(parts), 133)                          # the finisher adds the fiducials FID1 and up
         radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in self.board.GetDrawings()
@@ -126,7 +122,7 @@ class BoardP1(unittest.TestCase):
             report = json.loads(out.read_text(encoding="utf-8"))
         pairs = [kicad_strict.item_refs(v) for v in report.get("violations", []) if v["type"] == "courtyards_overlap"]
         self.assertTrue(all("U9" in p and len(p) == 2 for p in pairs), pairs)
-        expected = {led for led, _ in led_cells.u9_courtyard_pairs("r58r8")}
+        expected = {led for led, _ in led_cells.u9_courtyard_pairs()}
         self.assertEqual(expected, {"D15", "D16", "D17", "D18"})
         self.assertEqual(sorted(r for p in pairs for r in p - {"U9"}), sorted(expected))
 

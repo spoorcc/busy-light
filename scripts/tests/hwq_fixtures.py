@@ -291,7 +291,7 @@ def policy_json(**over: object) -> dict[str, object]:
         "layers": {
             "count": 4,
             "adr": "ADR-0020",
-            "board_profile": "r58",
+            "board_file": "hw/kicad/board/busy_light.kicad_pcb",
             "two_layer_evidence": None,
         },
         "waivers": [],

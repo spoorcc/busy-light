@@ -12,7 +12,6 @@ import sys
 import tempfile
 import unittest
 
-import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -244,7 +243,7 @@ class Dru(unittest.TestCase):
         self.assertIn('(rule "spike_silk_waiver"', text)
         self.assertIn("(severity ignore)", text)
         import mech_outline
-        for ref in R.silk_waiver_refs(mech_outline.P1_PROFILE):
+        for ref in R.silk_waiver_refs():
             self.assertIn("memberOfFootprint('%s')" % ref, text)
         self.assertEqual(text.count("(severity ignore)"), 2)      # silk clearance and the J1 silk edge rule only
         self.assertNotIn("(severity ignore)\n\t(condition \"A.Layer == 'F.Cu'", text)
@@ -526,55 +525,6 @@ class ReadSegments(unittest.TestCase):
         self.assertEqual(R.read_segments(arc + self.TEXT.split("\t(segment", 1)[0]), [])
 
 
-class PlacementProfile(unittest.TestCase):
-    """Plan 08 section S, item 3: the profile of a board is read from the placement.json next to it (fixed name, as
-    pcb_ring, pcb_fix and pcb_stitch read it); a missing file or key reads as r46, the profile of a board before S6a."""
-
-    def board_in(self, tmp, doc=None, name="final.kicad_pcb"):
-        board = Path(tmp) / name
-        board.write_text("(kicad_pcb)\n", encoding="utf-8")
-        if doc is not None:
-            (Path(tmp) / "busy_light.placement.json").write_text(json.dumps(doc), encoding="utf-8")
-        return str(board)
-
-    def test_profile_is_read_from_the_fixed_json_name_whatever_the_board_stem(self):
-        with tempfile.TemporaryDirectory() as t:
-            self.assertEqual(R.placement_profile(self.board_in(t, {"profile": "r58", "tab_r": None})), "r58")
-
-    def test_missing_file_or_missing_key_reads_as_r46(self):
-        with tempfile.TemporaryDirectory() as t:
-            self.assertEqual(R.placement_profile(self.board_in(t)), "r46")
-        with tempfile.TemporaryDirectory() as t:
-            self.assertEqual(R.placement_profile(self.board_in(t, {"tab_r": 26.1})), "r46")
-
-    def test_the_stored_board_reads_as_r58r8(self):
-        stored = HERE.parent / "board" / "busy_light.kicad_pcb"
-        self.assertEqual(R.placement_profile(str(stored)), "r58r8")
-
-    def test_a_json_that_is_not_an_object_or_has_a_non_string_profile_raises(self):
-        for doc in ([1, 2], {"profile": 58}, {"profile": ""}):
-            with tempfile.TemporaryDirectory() as t, self.assertRaises(ValueError):
-                R.placement_profile(self.board_in(t, doc))
-
-    def test_require_profile_passes_on_a_match_and_exits_with_both_names_on_a_mismatch(self):
-        with tempfile.TemporaryDirectory() as t:
-            board = self.board_in(t, {"profile": "r58"})
-            R.require_profile(board, "r58")
-            with self.assertRaises(SystemExit) as cm:
-                R.require_profile(board, "r46")
-        self.assertIn("r58", str(cm.exception))
-        self.assertIn("r46", str(cm.exception))
-        self.assertNotEqual(cm.exception.code, 0)
-
-    def test_command_line_prints_the_profile(self):
-        with tempfile.TemporaryDirectory() as t:
-            board = self.board_in(t, {"profile": "r58"})
-            res = subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_rules.py"), "profile", board],
-                                 capture_output=True, text=True, check=False)
-        self.assertEqual((res.returncode, res.stdout.strip()), (0, "r58"))
-
-
-@pytest.mark.r58r8
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class BoardRuleTables(unittest.TestCase):
     """Plan 20 S1a: the board content of test_profile_rules.py (plan 11 S2 = plan 13 S4), without profile arguments."""

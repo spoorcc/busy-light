@@ -6,7 +6,6 @@ import sys
 import tempfile
 import unittest
 
-import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -117,7 +116,6 @@ class SchematicFieldsTest(unittest.TestCase):
         self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29
         self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4")
 
-    @pytest.mark.r58r8
     def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
         """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""
         f = self.fields("R_ILIM1")

@@ -1,7 +1,7 @@
 {
-  "_comment": "Policy of the P1 board for the quality gate (plan 12), profile r58r8 since plan 11 S6 (the stored board is the revision-8 board). PROVISIONAL: the assistant wrote it from the previous policy and the r58r8 netlist (the rails VDD_U14 and VDD_U15 went with U14 and U15); it is not independent evidence until the owner has read and approved it. An assistant does not edit it to get a pass. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
+  "_comment": "Policy of the board for the quality gate (plan 12). Edited by the assistant on 2026-12-07 with the owner's authorisation (plan 20, decision D23): the layer key board_profile is now board_file, the board description names no profile. PROVISIONAL: the assistant wrote it from the previous policy and the r58r8 netlist (the rails VDD_U14 and VDD_U15 went with U14 and U15); it is not independent evidence until the owner has read and approved it. An assistant does not edit it to get a pass. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
   "schema": 1,
-  "board": "busy-light P1 round 58.5 mm, profile r58r8 (plan 11 S6)",
+  "board": "busy-light round 58.5 mm board (plan 08 section S, plan 11, plan 13)",
   "ground_nets": [
     "GND"
   ],
@@ -67,7 +67,7 @@
     "count": 4,
     "adr": "ADR-0020",
     "two_layer_evidence": null,
-    "board_profile": "r58r8"
+    "board_file": "hw/kicad/board/busy_light.kicad_pcb"
   },
   "waivers": []
 }

@@ -149,36 +149,26 @@ def load_mech_outline() -> ModuleType:
     return mod
 
 
-def test_profile_r58_is_tied_to_the_board_model() -> None:
+def test_the_module_values_are_the_board_model() -> None:
     """Plan 08 section S item 6: the round 58.5 mm board and its housing use one set of numbers."""
     mo = load_mech_outline()
-    r58 = mo.prof("r58r8")  # plan 20 S1a: the board profile (same radius, outline and wall)
-    assert 2 * r58.r_pcb == p.PROFILE_R58.D_PCB
-    assert 2 * r58.r_out == p.PROFILE_R58.D_OUT
-    assert r58.t_wall == p.PROFILE_R58.WALL
-    got = (p.PROFILE_R58.D_PCB, p.PROFILE_R58.D_OUT, p.PROFILE_R58.WALL)
-    assert got == (58.5, 65.5, 1.6)
-    largest = mo.largest_dim_mm(mo.j1_mouth_r("r58r8"), "r58r8")
+    assert (2 * mo.R_PCB, 2 * mo.R_OUT, mo.T_WALL) == (p.D_PCB, p.D_OUT, p.WALL)
+    assert (p.D_PCB, p.D_OUT, p.WALL) == (58.5, 65.5, 1.6)
+    largest = mo.largest_dim_mm(mo.j1_mouth_r())
     assert largest <= mo.m("MAX_DIM_MECH001")  # MECH-001 66 mm
 
 
-def test_profile_r58_carries_the_tolerances_of_the_module() -> None:
-    for name in ("TOL_FDM", "TOL_PCB_D", "TOL_PLACE"):
-        assert getattr(p.PROFILE_R58, name) == getattr(p, name), name
-
-
-def test_pcb_gap_of_the_r58_board_is_1_9_mm_nominal() -> None:
-    g = ct.pcb_gap(params=p.PROFILE_R58)
-    assert g["nominal"] == pytest.approx(1.90)
+def test_pcb_gap_of_the_board_is_1_9_mm_nominal() -> None:
+    g = ct.pcb_gap()
+    assert g["nominal"] == pytest.approx(1.90)  # (65.5 - 3.2 - 58.5) / 2
     # the worst case is recorded, not judged: (62.3 - 0.3 - (58.5 + 0.15)) / 2 - 0.3 = 1.375 mm
     assert g["wc"] == pytest.approx(1.375)
     assert g["wc"] < g["rss"] < g["nominal"]
 
 
-def test_pcb_gap_default_is_the_r58_housing() -> None:
-    # since 2026-12-07 the generators use the r58 board (test_housing_r58.py)
-    assert ct.pcb_gap() == ct.pcb_gap(params=p.PROFILE_R58)
-    assert ct.pcb_gap()["nominal"] == pytest.approx(1.9)  # (65.5 - 3.2 - 58.5) / 2
+def test_pcb_gap_takes_a_housing_profile() -> None:
+    other = p.HousingProfile(d_out=65.5, d_pcb=58.5, wall=p.WALL)
+    assert ct.pcb_gap(params=other) == ct.pcb_gap()
 
 
 # Centre button in the lid (plan 17, informational like the chains above)

@@ -11,7 +11,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
@@ -24,7 +23,6 @@ try:
 except ImportError:
     pcbnew = None
 
-pytestmark = pytest.mark.r58r8
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
@@ -41,8 +39,10 @@ class BuildR58R8(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_the_stamp_names_the_profile_and_21_rules_resolve(self):
-        self.assertEqual(self.info["profile"], "r58r8")
+    def test_the_stamp_has_no_profile_and_21_rules_resolve(self):
+        """Plan 20 S2: pcb_full writes no "profile" and no "p1" key."""
+        self.assertNotIn("profile", self.info)
+        self.assertNotIn("p1", self.info)
         self.assertEqual(self.info["rules_resolved"], 21)
 
     def test_the_board_holds_the_133_netlist_parts_and_no_gate_part(self):
@@ -59,7 +59,7 @@ class BuildR58R8(unittest.TestCase):
         import subprocess
         out = self.out
         js = Path(self.tmp.name) / "layout.json"
-        env = {**__import__("os").environ, "P1_PROFILE": "r58r8"}
+        env = {k: v for k, v in __import__("os").environ.items() if k != "P1_PROFILE"}
         subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_layout_check.py"),
                         str(out / "busy_light.kicad_pcb"), "--json", str(js)],
                        capture_output=True, text=True, check=False, env=env)
@@ -71,7 +71,7 @@ class BuildR58R8(unittest.TestCase):
         """Net, layer, pad size and exclusion from BOM and CPL of TP1 to TP12 (plan 11 C6). The label (pcb_finish) and the
         spacing (the placer, five spacing rules) are checked on the finished board at S5 (acceptance j)."""
         import pcb_testpoints
-        exp = pcb_testpoints.expected_nets(netlist_path("r58r8"))
+        exp = pcb_testpoints.expected_nets(netlist_path())
         self.assertEqual(len(exp), 12)
         self.assertEqual(pcb_testpoints.check(self.board, exp, min_spacing=0.0, require_label=False), [])
 

@@ -125,7 +125,6 @@ def check(  # noqa: PLR0913, PLR0917 - mirrors run_checks
     allowed: dict[str, str] | None = None,
     waivers: dict[str, str] | None = None,
     bottom_paste: str | None = None,
-    profile: str = "r58r8",
 ) -> tuple[dict[str, fc.Result], list[str]]:
     out = write_package(tmp_path / "pkg", bom, cpl)
     board = write_board(tmp_path / "b.kicad_pcb", parts)
@@ -137,7 +136,6 @@ def check(  # noqa: PLR0913, PLR0917 - mirrors run_checks
         {"U5": "listed"} if allowed is None else allowed,
         {"U5": "owner hand-fits it (test)"} if waivers is None else waivers,
         bottom_paste,
-        profile,
     )
     return {r.name: r for r in results}, lines
 
@@ -293,20 +291,15 @@ def netlist_refs(path: Path) -> set[str]:
     return set(re.findall(r'\(comp\s+\(ref "?([^")\s]+)"?\)', comps))
 
 
-def test_the_default_profile_is_r58r8() -> None:
-    assert fc.ilim_values() == fc.ilim_values("r58r8")
-    assert fc.must_place() == fc.must_place("r58r8")
-
-
 def test_r58r8_has_one_ilim_resistor_with_the_generator_value() -> None:
     """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
-    assert fc.ilim_values("r58r8") == {"R_ILIM1": "16.2k 0.1%"}
+    assert fc.ilim_values() == {"R_ILIM1": "16.2k 0.1%"}
     text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
     assert 'REV8_ILIM1_VALUE = "16.2k 0.1%"' in text
 
 
 def test_r58r8_must_place_drops_exactly_the_removed_gate_parts() -> None:
-    rev8 = fc.must_place("r58r8")
+    rev8 = fc.must_place()
     assert rev8.isdisjoint(GATE_PARTS_REV8_REMOVED)  # plan 20 S1b: the r58 table is gone
     assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= rev8
     assert "R28" not in rev8  # a missed R28 is a risk to the supply-valid chain, not a power loss
@@ -315,14 +308,7 @@ def test_r58r8_must_place_drops_exactly_the_removed_gate_parts() -> None:
 def test_r58r8_must_place_parts_are_in_the_r58r8_netlist() -> None:
     refs = netlist_refs(REV8_NET)
     assert len(refs) == REV8_PARTS
-    assert sorted(fc.must_place("r58r8") - refs) == []
-
-
-def test_unknown_profile_is_refused() -> None:
-    with pytest.raises(ValueError, match="r59"):
-        fc.must_place("r59")
-    with pytest.raises(ValueError, match="r59"):
-        fc.ilim_values("r59")
+    assert sorted(fc.must_place() - refs) == []
 
 
 def test_r58r8_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
@@ -330,7 +316,7 @@ def test_r58r8_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
     bom = [("16.2k 0.1%", "R_ILIM1", "R_0603", "C000001") if r[1] == "R_ILIM1" else r for r in bom]
     cpl = [r for r in CPL_ROWS if r[0] not in ("R_ILIM2", "R_ILIM3")]
     parts = [p for p in PARTS if not any(f'"{r}"' in p for r in ("R_ILIM2", "R_ILIM3"))]
-    res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts, profile="r58r8")
+    res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts)
     assert res["ilim_values"].ok
     assert "R_ILIM2" not in res["ilim_values"].detail
 
@@ -481,38 +467,15 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     lst.write_text("U5 no number yet\n", encoding="utf-8")
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
-    assert (
-        fc.main([str(out), str(board), "--profile", "r58r8", "--owner-waiver-file", str(waiver)])
-        == 0
-    )
+    assert fc.main([str(out), str(board), "--owner-waiver-file", str(waiver)]) == 0
     assert "RESULT: PASS" in capsys.readouterr().out
-    assert (
-        fc.main([str(out), str(board), "--profile", "r58r8", "--missing-lcsc-file", str(lst)]) == 1
-    )
-    assert fc.main([str(out), str(board), "--profile", "r58r8", "--allow-missing-lcsc", "U5"]) == 1
-    assert fc.main([str(out), str(board), "--profile", "r58r8"]) == 1
+    assert fc.main([str(out), str(board), "--missing-lcsc-file", str(lst)]) == 1
+    assert fc.main([str(out), str(board), "--allow-missing-lcsc", "U5"]) == 1
+    assert fc.main([str(out), str(board)]) == 1
     assert "RESULT: FAIL (lcsc_numbers)" in capsys.readouterr().out
     (out / fc.CPL_FILE).unlink()
-    assert fc.main([str(out), str(board), "--profile", "r58r8"]) == 2  # noqa: PLR2004
+    assert fc.main([str(out), str(board)]) == 2  # noqa: PLR2004
     assert fc.main(["--compare", str(tmp_path / "pkg"), str(tmp_path / "nope")]) == 2  # noqa: PLR2004
-
-
-def test_cli_profile_option_defaults_to_r58r8_and_refuses_unknown(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    out = write_package(tmp_path / "pkg")
-    board = write_board(tmp_path / "b.kicad_pcb")
-    waiver = tmp_path / "waiver.txt"
-    waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
-    base = [str(out), str(board), "--owner-waiver-file", str(waiver)]
-    # the package is the board's: the default (r58r8) and r58r8 pass; r58 is no profile
-    # since plan 20 S1b (the option goes in plan 20 S2)
-    assert fc.main(base) == 0
-    assert fc.main([*base, "--profile", "r58r8"]) == 0
-    with pytest.raises(SystemExit):
-        fc.main([*base, "--profile", "r58"])
-    with pytest.raises(SystemExit):
-        fc.main([*base, "--profile", "r59"])
 
 
 # ----------------------------------------------------------------------------------- fab_package.py

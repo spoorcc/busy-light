@@ -16,13 +16,7 @@ class NetlistLoader(unittest.TestCase):
     def test_the_path_of_the_board(self):
         from netlist_path import netlist_path
         data = HERE / "data"
-        self.assertEqual(netlist_path("r58r8"), data / "full-r58r8.net")
-        self.assertEqual(netlist_path(), netlist_path(MO.P1_PROFILE))
-
-    def test_unknown_profile_raises(self):
-        from netlist_path import netlist_path
-        with self.assertRaises(ValueError):
-            netlist_path("r99")
+        self.assertEqual(netlist_path(), data / "full-r58r8.net")
 
     def test_the_four_consumers_read_the_netlist_through_the_loader(self):
         tests = HERE

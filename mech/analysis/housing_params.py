@@ -177,11 +177,9 @@ NOZZLE = 0.4
 
 
 class HousingProfile:
-    """The numbers of `pcb_gap` for one board: outer and board diameter, wall, FDM tolerances (mm).
-
-    `PROFILE_R58` is the round 58.5 mm board of plan 08 section S (ADR-0027): D_PCB = 2 x R_PCB
-    and D_OUT = 2 x R_OUT of `mech_outline` r58, a test ties them. Since 2026-12-07 the module
-    values are the same board (test_housing_r58.py).
+    """The numbers of `pcb_gap` for another board than the module values: outer and board
+    diameter, wall, FDM tolerances (mm). The module values are the board (test_housing_r58.py
+    ties them to `mech_outline`); the record of the old r58 board went in plan 20 S2.
     """
 
     def __init__(self, d_out: float, d_pcb: float, wall: float) -> None:
@@ -191,6 +189,3 @@ class HousingProfile:
         self.TOL_FDM = TOL_FDM
         self.TOL_PCB_D = TOL_PCB_D
         self.TOL_PLACE = TOL_PLACE
-
-
-PROFILE_R58 = HousingProfile(d_out=65.5, d_pcb=58.5, wall=WALL)

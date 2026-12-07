@@ -238,15 +238,13 @@ _INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 4.0), ("R22", "
                      ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
 
 
-def layout_rules(profile=None):
-    """Proximity rules of the board, 15 (`profile`: checked until plan 20 S2)."""
-    pcb_rules._active(profile)
+def layout_rules():
+    """Proximity rules of the board, 15."""
     return _LAYOUT_RULES
 
 
-def input_path_rules(profile=None):
-    """Plan 08 section 4.2 input-path rules of the board, 6 (`profile`: checked until plan 20 S2)."""
-    pcb_rules._active(profile)
+def input_path_rules():
+    """Plan 08 section 4.2 input-path rules of the board, 6."""
     return _INPUT_PATH_RULES
 
 
@@ -291,11 +289,6 @@ def resolve_rules(rules, nets, fixed_pins, comps):
         elif a in comps and b in comps:
             out.append((a, b, lim))
     return out
-
-
-def p1_enabled(env=None):
-    """Plan 08 switch P1 (environment, read at build time): one-sided assembly, every assembled part on F.Cu."""
-    return (os.environ if env is None else env).get("P1", "0") == "1"
 
 
 def part_sides(ref):
@@ -397,10 +390,10 @@ BAND_MM = 3.0           # no +3V3 copper closer than this to the antenna strip (
 BAND_NET = "+3V3"
 
 
-def band_rects(profile=None):
+def band_rects():
     """Rectangles (x0, y0, x1, y1) in the SA frame (y down) that no +3V3 pad of a movable part may touch: the antenna strip grown
     by BAND_MM, applied on both sides (plan 11 C2)."""
-    ax0, ay0, ax1, ay1 = MO.antenna_strip(profile)
+    ax0, ay0, ax1, ay1 = MO.antenna_strip()
     return [(ax0 - BAND_MM, -(ay1 + BAND_MM), ax1 + BAND_MM, -(ay0 - BAND_MM))]
 
 
@@ -458,16 +451,16 @@ def cell_pose(cell):
     return (*MO.polar(MO.R_RING, az), az)
 
 
-def check_cells(comps, profile):
-    """Raise ValueError unless the LEDs of the netlist (references D<number>) are exactly the LEDs of led_cells.cell_refs(profile)
-    and every capacitor of a cell is in the netlist: a netlist of another profile or a lost cell must not give a board."""
-    want = {c.led for c in LC.cell_refs(profile)}
+def check_cells(comps):
+    """Raise ValueError unless the LEDs of the netlist (references D<number>) are exactly the LEDs of led_cells.cell_refs()
+    and every capacitor of a cell is in the netlist: a netlist of another board or a lost cell must not give a board."""
+    want = {c.led for c in LC.cell_refs()}
     have = {r for r in comps if re.fullmatch(r"D\d+", r)}
     lost, extra = sorted(want - have, key=lambda r: int(r[1:])), sorted(have - want, key=lambda r: int(r[1:]))
-    caps = sorted((c.cap for c in LC.cell_refs(profile) if c.cap not in comps), key=lambda r: int(r[1:]))
+    caps = sorted((c.cap for c in LC.cell_refs() if c.cap not in comps), key=lambda r: int(r[1:]))
     if lost or extra or caps:
-        raise ValueError("netlist and profile %s disagree: LEDs missing %s, LEDs not in the profile %s, capacitors missing %s"
-                         % (profile, lost, extra, caps))
+        raise ValueError("netlist and board disagree: LEDs missing %s, LEDs not on the board %s, capacitors missing %s"
+                         % (lost, extra, caps))
 
 
 def fab_bbox_mm(fp):
@@ -524,7 +517,7 @@ def place_led_cap_pose(d, c, cell, pose):
     LED pad 4, GND: capacitor pad 2 to LED pad 2). Leaves c at the pose and returns (cost mm, rotation)."""
     _, _, az = cell_pose(cell)
     idx = LC.cell_refs().index(cell)
-    cx, cy = K(*LC.cap_centre_mm(None, idx, pose))
+    cx, cy = K(*LC.cap_centre_mm(idx, pose))
     radial = (math.cos(math.radians(az)), -math.sin(math.radians(az)))      # KiCad axes (y down)
     rot = MO.led_rotation_deg(az)
     lpad = {q.GetNumber(): (pcbnew.ToMM(q.GetPosition().x), pcbnew.ToMM(q.GetPosition().y)) for q in d.Pads()}
@@ -603,11 +596,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     custom_fp.write_library(outdir)
     derive_u9_footprint(outdir)
     comps, nets = read_netlist(netlist)
-    p1 = p1_enabled()
-    profile = MO.P1_PROFILE
-    if not p1:
-        raise ValueError("the board is one-sided only: build it with P1=1 (the two-sided path of the spike board is gone since S6b)")
-    check_cells(comps, profile)
+    check_cells(comps)
     r_move = MO.r_move()
     board = pcbnew.BOARD()
     board.SetCopperLayerCount(layers)
@@ -808,9 +797,9 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
         fp.SetPosition(vec(0, 0))
         orient(fp, rot, side)
         centre_at(fp, CX + x, CY + y)
-    placement_info = {"seed": seed, "hpwl_mm": round(wl, 1), "overlap_mm2": round(ov, 3), "p1": p1, "r_move": round(r_move, 3),
+    placement_info = {"seed": seed, "hpwl_mm": round(wl, 1), "overlap_mm2": round(ov, 3), "r_move": round(r_move, 3),
                       "layout_rule_misses": rule_misses(state, rules), "rules_resolved": len(rules),
-                      "profile": profile, "r_pcb": MO.R_PCB,
+                      "r_pcb": MO.R_PCB,
                       "n_led": len(LC.cell_refs()), "n_cap": len({c.cap for c in LC.cell_refs()})}
     for a, b, lim, d in placement_info["layout_rule_misses"]:      # RV-016 row 11: the placer keeps its best seed anyway
         print("PLACEMENT RULE MISSED: %s to %s %.2f mm (rule %.1f mm)" % (a, b, d, lim), file=sys.stderr)
