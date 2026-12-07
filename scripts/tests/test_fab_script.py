@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""scripts/fab_p1.sh gates (plan 08 sections 4.3 and 4.6; HW-008, HW-010).
+"""scripts/fab.sh gates (plan 08 sections 4.3 and 4.6; HW-008, HW-010).
 
 The script needs KiCad and KiKit; it runs end to end in the fab-release workflow. These checks
 read its text: the no-via-in-pad flag of owner answer 9 and the power-check gate (batch p1b7,
@@ -9,10 +9,10 @@ order script)."""
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "fab_p1.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "fab.sh"
 
 
-class FabP1Gates(unittest.TestCase):
+class FabGates(unittest.TestCase):
     text: str
 
     @classmethod
@@ -34,7 +34,7 @@ class FabP1Gates(unittest.TestCase):
         self.assertIn('if not ip["within_budget"]:', self.text)
 
     def test_placement_rules_are_a_gate(self) -> None:
-        """RV-016 rows 11 and 12: board-p1 missed 9 placement rules and the order script passed."""
+        """RV-016 rows 11 and 12: the first stored board missed 9 rules; the order script passed."""
         self.assertIn('python3 "$LAYOUT" "$board_rel"', self.text)
         self.assertIn("pcb_layout_check.py", self.text)
         # plan 11 S3: the labels come from scripts/layout_gate.py (JSON in, labels out), so that

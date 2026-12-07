@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Legal room for the revision 8 proximity rules (plan 11 C2 and C4, S1 test, S4 report; HW-018).
+"""Legal room for the plan 11 proximity rules (plan 11 C2 and C4, S1 test, S4 report; HW-018).
 
 A part is legal at a centre when the placer would accept it: its rectangle (pad extent plus `MARGIN_EXT`, grown by
 `PLACE_MARGIN` on every side, as `pcb_place.Placer.rect`) passes `pcb_full`'s `region_ok` (module, strip, J1 block, wall feet, U9 courtyard).

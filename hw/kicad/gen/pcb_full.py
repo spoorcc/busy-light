@@ -139,8 +139,8 @@ def derive_u9_footprint(outdir):
     normalise_uuids(mod)
 
 
-def u9_pose_r58(fp):
-    """Pose of U9 on the r58 board: the F.Fab body (line centres) on `module_rect`, antenna end towards -X (plan 08 section S)."""
+def u9_pose(fp):
+    """Pose of U9 on the board: the F.Fab body (line centres) on `module_rect`, antenna end towards -X (plan 08 section S)."""
     fp.SetPosition(vec(0, 0))
     orient(fp, MODULE_ROT, "F")
     mx0, my0, mx1, my1 = MO.module_rect()
@@ -151,9 +151,9 @@ def u9_pose_r58(fp):
 
 def trim_u9_silk(fp):
     """Cut every F.Silkscreen line of the footprint to the disc R_PCB - SILK_EDGE_INSET around the board centre, as the
-    module sits on the r58 board; a line that lies wholly outside is removed. The footprint is moved to its board pose for
+    module sits on the board; a line that lies wholly outside is removed. The footprint is moved to its board pose for
     the cut and back to the origin afterwards, so the saved library footprint is in its own frame."""
-    u9_pose_r58(fp)
+    u9_pose(fp)
     r = MO.R_PCB - SILK_EDGE_INSET
     gone = []
     for g in list(fp.GraphicalItems()):
@@ -213,9 +213,9 @@ import mech_outline as MO   # noqa: E402
 import pcb_place            # noqa: E402
 from led_cells import LED_CAP_GAP   # noqa: E402,F401  (courtyard gap that counts as clear; defined in led_cells.py since plan 08 S1)
 
-SW1_POS_R58 = (0.0, 0.0)      # SW1 at the centre of the board (its pose is plan 09 revision 10)
+SW1_POS = (0.0, 0.0)      # SW1 at the centre of the board (its pose is plan 09 revision 10)
 MODULE_ROT = 90               # antenna end towards -X (footprint antenna is at the top, rotation 90 turns it left)
-SILK_EDGE_INSET = 0.3         # r58: silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
+SILK_EDGE_INSET = 0.3         # silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
 MARGIN_EXT = 0.25             # extent = pads + this margin (stands in for the courtyard)
 # Proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board. The order is the
 # placer's input order: keep it. Plan 11 S2 = plan 13 S4 removed the eight rules that named gate parts; the limits in [] are
@@ -250,7 +250,7 @@ def input_path_rules():
 
 
 PLACE_MARGIN = 0.27           # extents already include the courtyard; this only keeps rounding off the DRC line
-DNP_REFS_P1 = ("C4", "C32")   # HW-016 spare footprints: not assembled, not in the BOM (plan 08 RV-014 readiness B1)
+DNP_REFS = ("C4", "C32")   # HW-016 spare footprints: not assembled, not in the BOM (plan 08 RV-014 readiness B1)
 SA_ITERS = 160000
 STRICT_ICS = os.environ.get("PLACE_STRICT", "0") == "1"      # ring13: ICs of one kind match in rotation and side (no gain, off)
 _SEED0 = int(os.environ.get("PLACE_SEED_START", "1"))    # run_best.sh gives every run its own placement seeds
@@ -295,7 +295,7 @@ def part_sides(ref):
     """Side a movable part takes (one-sided assembly, HW-008): test points and the do-not-populate spares of HW-016 on the bottom
     (the spares are not assembled, so the assembly stays one-sided; the top around U7 has no room within [10] mm, batch p1b3 and
     the placement check of 2026-11-18), every other part on the top."""
-    if ref.startswith("TP") or ref in DNP_REFS_P1:
+    if ref.startswith("TP") or ref in DNP_REFS:
         return "B"
     return "F"
 
@@ -429,10 +429,10 @@ def centre_at(fp, cx, cy, margin=MARGIN_EXT):
 
 def quantise_deg(angle):
     """`angle` in degrees rounded to 0.001 and taken modulo 360. KiCad keeps the angle of a footprint with full precision in memory
-    and writes about eight decimals: a footprint placed at an angle with more digits (the 8.7333 degree ring step of r58) is rotated
+    and writes about eight decimals: a footprint placed at an angle with more digits (the 8.7333 degree ring step of the board) is rotated
     by a slightly different angle after saving and loading, its pads then differ by 1 nm from the library copy and the DRC reports
     lib_footprint_mismatch (clean-room test of 2026-11-28: 54 of 400 footprints at random angles, none after this rounding).
-    The error of at most 0.0005 degree moves a pad 1 mm from the footprint centre by 9 nm. Multiples of 3.75 degrees (r46) are exact."""
+    The error of at most 0.0005 degree moves a pad 1 mm from the footprint centre by 9 nm. Multiples of 3.75 degrees (the 46 mm board) are exact."""
     return round(angle, 3) % 360.0
 
 
@@ -501,17 +501,17 @@ def corner_points(az, r0, r1, half_w):
 
 
 def tab_keepouts():
-    """P1 (plan 08 section 4.5): one box per panel tab of pcb_rules.P1_TAB_AZIMUTHS, around the tab cut on the board edge:
-    tangential half width = half the tab width + P1_TAB_CAP_MM + margin, radial from R_PCB - (P1_TAB_CAP_MM + margin) to
+    """Plan 08 section 4.5: one box per panel tab of pcb_rules.TAB_AZIMUTHS, around the tab cut on the board edge:
+    tangential half width = half the tab width + TAB_CAP_MM + margin, radial from R_PCB - (TAB_CAP_MM + margin) to
     R_PCB + 1 mm. An LED capacitor whose courtyard meets a box takes the other side of its LED. (name, polygon KiCad mm)."""
-    m = pcb_rules.P1_TAB_KEEPOUT_MARGIN
-    hw_ = pcb_rules.P1_TAB_WIDTH / 2 + pcb_rules.P1_TAB_CAP_MM + m
-    r0 = MO.R_PCB - (pcb_rules.P1_TAB_CAP_MM + m)
-    return [("tab_%g" % az, corner_points(az, r0, MO.R_PCB + 1.0, hw_)) for az in pcb_rules.P1_TAB_AZIMUTHS]
+    m = pcb_rules.TAB_KEEPOUT_MARGIN
+    hw_ = pcb_rules.TAB_WIDTH / 2 + pcb_rules.TAB_CAP_MM + m
+    r0 = MO.R_PCB - (pcb_rules.TAB_CAP_MM + m)
+    return [("tab_%g" % az, corner_points(az, r0, MO.R_PCB + 1.0, hw_)) for az in pcb_rules.TAB_AZIMUTHS]
 
 
 def place_led_cap_pose(d, c, cell, pose):
-    """Plan 08 section S (r58): put the capacitor c of the LED d at `pose` (led_cells.CapPose, found by led_cells.cap_assignment
+    """Plan 08 section S: put the capacitor c of the LED d at `pose` (led_cells.CapPose, found by led_cells.cap_assignment
     from led_cap_candidates: inside or outside the LED, tangential slide, inward shift), long axis tangential. Of the
     rotations whose pad axis is tangential the one with the shortest equal-net pad distance wins (+5V: capacitor pad 1 to
     LED pad 4, GND: capacitor pad 2 to LED pad 2). Leaves c at the pose and returns (cost mm, rotation)."""
@@ -567,7 +567,7 @@ def add_rule_area(board, name, layers, pts, tracks=True, vias=True, pours=True, 
 
 class CourtyardMask:
     """Raster (step mm) of a footprint's front courtyard in the SA frame (origin at CX, CY, KiCad axes). Owner decision
-    2026-11-18 (ADR-0023): with P1 the full U9 library courtyard, antenna keep-out included, is an obstacle for movable parts."""
+    2026-11-18 (ADR-0023): with one-sided placement the full U9 library courtyard, antenna keep-out included, is an obstacle for movable parts."""
 
     def __init__(self, poly, step=0.25):
         self.step = step
@@ -684,7 +684,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     mouth_r = fab_front_mm(j1) - CX                  # measured on the placed footprint (the largest dimension is computed from it)
     note_fixed("J1", "F", 0.3)
     fixed_rects.append(("B",) + tuple(v - c for v, c in zip(pad_extent_mm(j1, 0.3), (CX, CY, CX, CY))))
-    # ---- P1 (plan 08 section 4.2): LED bypass capacitors on the top side beside their LED; obstacles are every LED
+    # ---- one-sided placement (plan 08 section 4.2): LED bypass capacitors on the top side beside their LED; obstacles are every LED
     # courtyard, J1 (courtyard and its fixed extent), the hook keep-outs and the capacitors placed before
     led_caps = {}
     # every cap at its pose of led_cells.cap_assignment (obstacles that do not depend on the board are in
@@ -711,7 +711,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     # the pad area is not centred in the module body, so the pads are centred on the strip end plus half their length
     # the datum is the F.Fab body (16.6 x 13.2, line centres) on module_rect, so the two outer corners touch the circle;
     # the pad area then starts 1.1 mm beyond the end of the strip
-    u9_pose_r58(u9)
+    u9_pose(u9)
     note_fixed("U9", "F", 0.0)
     # module body as a top-side obstacle
     kx0, ky0 = K(mx0, my1)
@@ -729,7 +729,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     sw = fps["SW1"]
     sw.SetPosition(vec(0, 0))
     orient(sw, 0, "F")
-    sx, sy = K(*MO.polar(*SW1_POS_R58))
+    sx, sy = K(*MO.polar(*SW1_POS))
     centre_at(sw, sx, sy)
     note_fixed("SW1", "F")
 
@@ -804,7 +804,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     for a, b, lim, d in placement_info["layout_rule_misses"]:      # RV-016 row 11: the placer keeps its best seed anyway
         print("PLACEMENT RULE MISSED: %s to %s %.2f mm (rule %.1f mm)" % (a, b, d, lim), file=sys.stderr)
     placement_info["led_caps"] = led_caps
-    set_p1_fields(fps, comps)
+    set_sourcing_fields(fps, comps)
 
     # ---- outline: the circle with the notch (three arcs)
     for i, seg in enumerate(MO.outline_segments()):
@@ -863,7 +863,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     return pcb
 
 
-def set_p1_fields(fps, comps):
+def set_sourcing_fields(fps, comps):
     """Plan 08 RV-014 readiness B1 (HW-008, HW-016): the sourcing fields MPN, Manufacturer and LCSC of every part
     (sourcing.sourcing_fields of its value, the same table the schematic generator uses) on its footprint, hidden on the
     Fab layer of its side; C4 and C32 are do-not-populate and excluded from the BOM, and they get no solder paste, so the
@@ -877,7 +877,7 @@ def set_p1_fields(fps, comps):
             fld = fp.GetField(k)
             fld.SetVisible(False)                   # a new field is visible on the silkscreen by default
             fld.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
-    for ref in DNP_REFS_P1:
+    for ref in DNP_REFS:
         if ref in fps:
             fps[ref].SetDNP(True)
             fps[ref].SetExcludedFromBOM(True)

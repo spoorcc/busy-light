@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Markdown notes of a P1 order package (plan 08 section 4.5, RV-014 readiness B2, RV-016 row 1): the fab_check result,
+# Markdown notes of a Order package (plan 08 section 4.5, RV-014 readiness B2, RV-016 row 1): the fab_check result,
 # the parts without an LCSC number and the owner waivers for must-place parts, read from the package itself.
 #   scripts/fab_release_notes.sh <package dir> <label>
 set -euo pipefail

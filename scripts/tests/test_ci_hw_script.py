@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""scripts/ci_hw.sh checks on the stored P1 board (plan 08 section 5 step 8; HW-008, HW-010).
+"""scripts/ci_hw.sh checks on the stored board (plan 08 section 5 step 8; HW-008, HW-010).
 
 The script needs KiCad; the CI job `hardware` runs it on every push and pull request. These
 checks read its text. Plan 08 says ci_hw.sh runs pcb_fabcheck with --no-via-in-pad on the
 stored board (owner answer 9; now hw/kicad/board); on 2026-11-20, when that board was first
 stored, it ran only the strict ERC and DRC. The power check (full-width path rule of
-2026-11-19) ran only in the order script and in tests/test_board_p1.py, which CI runs on main
+2026-11-19) ran only in the order script and in tests/test_stored_board.py, which CI runs on main
 only."""
 
 import unittest
@@ -16,7 +16,7 @@ import yaml
 SCRIPT = Path(__file__).resolve().parents[1] / "ci_hw.sh"
 
 
-class CiHwBoardP1(unittest.TestCase):
+class CiHwBoard(unittest.TestCase):
     text: str
     block: str
 
@@ -27,7 +27,7 @@ class CiHwBoardP1(unittest.TestCase):
         cls.block = cls.text[start : cls.text.index("\ndone\n", start)]
 
     def test_frozen_analysis_inputs_under_tests_data_are_not_stored_boards(self) -> None:
-        """Plan 08 S6a: tests/data/board-p1-r46.kicad_pcb is the 46 mm board kept for the plan 09
+        """Plan 08 S6a: tests/data/board-46mm.kicad_pcb is the 46 mm board kept for the plan 09
         button analysis. CI run 46263839912 found it as a stored board and its strict DRC failed
         (815 findings): the glob over hw/kicad must drop test data."""
         glob = self.text.index("pcb=(hw/kicad/**/*.kicad_pcb)")
@@ -49,8 +49,8 @@ class CiHwBoardP1(unittest.TestCase):
         self.assertIn('v.get("full_width_path") is False', self.block)
         self.assertIn("within_50mv", self.block)
 
-    def test_quality_gate_runs_after_the_power_check_on_board_p1_only(self) -> None:
-        """Plan 12: the hwq gate and the strict DRC are report-only steps of the board-p1 branch."""
+    def test_quality_gate_runs_after_the_power_check_on_the_board_only(self) -> None:
+        """Plan 12: the hwq gate and the strict DRC are report-only steps of the stored board."""
         block = self.block
         branch = block.index('"$f" == hw/kicad/board/*')
         power = block.index("pcb_power_check.py")
@@ -112,7 +112,7 @@ class CiHwBoardP1(unittest.TestCase):
         for rel in (
             "scripts/hwq/gate.py",
             "scripts/hwq/drc_strict.py",
-            "scripts/hwq/policy/busy-light-p1.json",
+            "scripts/hwq/policy/busy-light.json",
             "scripts/hwq/rules/strict.kicad_dru",
             "hw/kicad/board/known-open-violations.json",
         ):

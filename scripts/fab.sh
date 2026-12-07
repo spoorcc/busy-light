@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the P1 order package from a board (plan 08 sections 4.5 and 4.6; HW-008, HW-009).
-#   scripts/fab_p1.sh <board.kicad_pcb> <out dir>
+# Build the Order package from a board (plan 08 sections 4.5 and 4.6; HW-008, HW-009).
+#   scripts/fab.sh <board.kicad_pcb> <out dir>
 # Needs: kicad-cli and KiCad's Python (pcbnew) 10.0.x, KiKit 1.8.1, numpy and scipy (scripts/requirements-fab.txt), git.
 # The schematic <board>.kicad_sch must be next to the board (strict ERC, assembly BOM fields, full BOM).
 # Every step runs even when an earlier one fails, so the package shows all findings. Exit codes: 0 every gate
@@ -15,16 +15,16 @@ FABCHECK="$ROOT/hw/kicad/gen/pcb_fabcheck.py"
 POWER="$ROOT/hw/kicad/gen/pcb_power_check.py"
 LAYOUT="$ROOT/hw/kicad/gen/pcb_layout_check.py"
 LAYOUT_GATE="$ROOT/scripts/layout_gate.py"
-PRESET="$ROOT/scripts/panel_p1.json"
+PRESET="$ROOT/scripts/panel.json"
 MISSING_LCSC="$ROOT/scripts/fab_missing_lcsc.txt"
 # Owner waivers for must-place parts without an LCSC number (fab_check MUST_PLACE; RV-016 row 1). Only the owner adds lines.
 OWNER_WAIVERS="$ROOT/scripts/fab_owner_waivers.txt"
 # Mechanical azimuths of the panel tabs (scripts/panel_tabs.py explains the choice and the checks).
-# P1: equal to hw/kicad/gen/pcb_rules.py P1_TAB_AZIMUTHS (the placer keeps the LED capacitors away from these).
+# Equal to hw/kicad/gen/pcb_rules.py TAB_AZIMUTHS (the placer keeps the LED capacitors away from these).
 TAB_AZIMUTHS="${TAB_AZIMUTHS:-105,217.5,285,330}"
 
-die() { echo "fab_p1: $*" >&2; exit 2; }
-(($# == 2)) || die "usage: scripts/fab_p1.sh <board.kicad_pcb> <out dir>"
+die() { echo "fab: $*" >&2; exit 2; }
+(($# == 2)) || die "usage: scripts/fab.sh <board.kicad_pcb> <out dir>"
 [[ -f "$1" && "$1" == *.kicad_pcb ]] || die "board not found: $1"
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # One board, no profile (plan 20): a board of another outline is refused by the panel step (panel_tabs.py radius check).
@@ -63,7 +63,7 @@ kikit() { python3 -m kikit.ui "$@" 2>&1 | grep -v -e 'Debug: Adding duplicate im
 kicad_version="$(kicad-cli version)"
 kikit_version="$(python3 -c 'import kikit; print(kikit.__version__)')"
 git_describe="$(git describe --always --dirty)"
-echo "fab_p1: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe"
+echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe"
 
 # 1. Strict gate of the board (profile and waivers as in scripts/ci_hw.sh) and the fabricator minimums.
 run "strict ERC" "$out/erc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" erc "$sch_rel" full --out "$out/erc.json" || true
@@ -116,7 +116,7 @@ if ((rc != 0)); then
   ((n_labels > 0)) || failed+=("layout check")
 fi
 
-# 2. Panel: tab annotations on a copy of the board, then KiKit (scripts/panel_p1.json).
+# 2. Panel: tab annotations on a copy of the board, then KiKit (scripts/panel.json).
 mkdir -p "$work/tabbed" "$work/panel" "$work/fab"
 for ext in kicad_pro kicad_dru; do
   if [[ -f "${board%.kicad_pcb}.$ext" ]]; then cp "${board%.kicad_pcb}.$ext" "$work/tabbed/"; fi
@@ -128,7 +128,7 @@ python3 scripts/panel_tabs.py "$board_rel" "$work/tabbed/$stem.kicad_pcb" --azim
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["verdict"]); [print("  " + f) for f in d["failures"]]' \
   "$out/panel_tabs.json" || rc=2
 ((rc == 0)) || { echo "   -> panel tabs: exit $rc"; failed+=("panel tabs"); }
-cp "$PRESET" "$out/panel_p1.json"
+cp "$PRESET" "$out/panel.json"
 if run "kikit panelize" "$work/panelize.log" kikit panelize -p "$PRESET" "$work/tabbed/$stem.kicad_pcb" "$work/panel/panel.kicad_pcb"; then
   cp "$work/panel/panel.kicad_pcb" "$out/panel.kicad_pcb"
   # Size of the panel (plan 08 section S: about 58.5 x 72.5 mm for the round 58.5 mm board; read here, not asserted).
@@ -182,7 +182,7 @@ python3 scripts/fab_package.py manifest "$out" --git-describe "$git_describe" \
   --input "board=$board_rel" --input "schematic=$sch_rel" --input "panel_json=$(rel "$PRESET")" \
   --input "missing_lcsc_list=$(rel "$MISSING_LCSC")" --input "owner_waivers=$(rel "$OWNER_WAIVERS")"
 
-echo "== fab_p1 summary: package in $out"
+echo "== fab summary: package in $out"
 if ((${#blocked[@]})); then
   echo "NOT MADE: ${blocked[*]}"
   exit 2

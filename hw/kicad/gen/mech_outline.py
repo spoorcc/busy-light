@@ -221,7 +221,7 @@ def _module_offset_at_edge(r_pcb: float) -> float:
 B3U_COURT_MM = (4.8, 3.3)         # Button_Switch_SMD:SW_SPST_B3U-1000P F.CrtYd (library file; a container test compares)
 
 
-def _refuse_p1_profile() -> None:
+def _refuse_profile_variable() -> None:
     """Plan 20 (owner decision D20): there is one board and no profile. An old command line that sets P1_PROFILE (for
     example P1_PROFILE=r58 from a historical report) must not run silently on the board geometry."""
     if "P1_PROFILE" in os.environ:
@@ -229,7 +229,7 @@ def _refuse_p1_profile() -> None:
         sys.exit(2)
 
 
-_refuse_p1_profile()
+_refuse_profile_variable()
 
 # The board (plan 08 section S, ADR-0027; plan 11): lengths in mm, angles in degrees. SW1 is the Omron B3U-1000P
 # (plan 11 C8, ADR-0026): its courtyard is B3U_COURT_MM.
@@ -353,14 +353,14 @@ def vendor_keepout_rect() -> tuple[float, float, float, float]:
     return (x0 - m("ANT_KEEPOUT"), y0, x0, y1)
 
 
-# ----------------------------------------------------------------------------- r58 geometry (plan 08 section S)
+# ----------------------------------------------------------------------------- board geometry (plan 08 section S)
 def r_move() -> float:
-    """Outer limit of the movable land: R_RING - LED half height - gap - cap courtyard - inward shift - margin (22.72 on r58)."""
+    """Outer limit of the movable land: R_RING - LED half height - gap - cap courtyard - inward shift - margin (22.72 on the board)."""
     return R_RING - LED_COURT_MM[1] / 2.0 - FOOT_LED_GAP_MM - CAP_COURT_MM[1] - CAP_INWARD_MAX - R_MOVE_MARGIN
 
 
 def u9_court_poly() -> Poly:
-    """Library courtyard of U9 (a T shape: body part and antenna keep-out part) in mechanical mm, r58 placement: the F.Fab
+    """Library courtyard of U9 (a T shape: body part and antenna keep-out part) in mechanical mm, board placement: the F.Fab
     body is `module_rect`, the antenna end of the body is at the footprint axis U9_BODY_AXIS0."""
     x0 = module_rect()[0]
 
@@ -375,7 +375,7 @@ def u9_court_poly() -> Poly:
 
 
 def j1_mouth_r() -> float:
-    """Radius of the F.Fab body front of J1 (the mouth): wall outer face - T_WALL + V1_MOUTH_IN (31.65 on r58)."""
+    """Radius of the F.Fab body front of J1 (the mouth): wall outer face - T_WALL + V1_MOUTH_IN (31.65 on the board)."""
     return R_OUT - T_WALL + m("V1_MOUTH_IN")
 
 
@@ -429,13 +429,13 @@ def arc_sagitta(poly: Poly, radius: float) -> float:
 
 def wall_face_y_continuous() -> float:
     """Largest |y| of the LED-side face of a wall foot whose keep-out (face + clearance) clears the courtyard of the end
-    LED D1 by FOOT_LED_GAP_MM (the continuous solution, 8.3605 on r58)."""
+    LED D1 by FOOT_LED_GAP_MM (the continuous solution, 8.3605 on the board)."""
     d1 = led_court_poly(ring_azimuths()[0], R_RING)
     return min(abs(q[1]) for q in d1) - WALL_FOOT_CLEAR - FOOT_LED_GAP_MM
 
 
 def wall_face_y() -> float:
-    """`wall_face_y_continuous` rounded down to 0.001 mm (8.360 on r58): the datum of the wall feet (the lit edge)."""
+    """`wall_face_y_continuous` rounded down to 0.001 mm (8.360 on the board): the datum of the wall feet (the lit edge)."""
     return math.floor(wall_face_y_continuous() * 1000.0 + 1e-6) / 1000.0
 
 
@@ -460,15 +460,15 @@ def wall_foot_keepouts(edge_y: float | None = None) -> list[tuple[str, Poly]]:
 
 
 def panel_tab_keepouts() -> list[tuple[str, Poly]]:
-    """Boxes around the panel tab cuts (pcb_rules P1_TAB_*), mechanical mm: tangential half width = half the tab width +
-    P1_TAB_CAP_MM + margin, radially from R_PCB - (P1_TAB_CAP_MM + margin) to R_PCB + 1 mm. (name "tab_<azimuth>", polygon.)"""
+    """Boxes around the panel tab cuts (pcb_rules TAB_*), mechanical mm: tangential half width = half the tab width +
+    TAB_CAP_MM + margin, radially from R_PCB - (TAB_CAP_MM + margin) to R_PCB + 1 mm. (name "tab_<azimuth>", polygon.)"""
     import pcb_rules
     r_pcb = R_PCB
-    margin = pcb_rules.P1_TAB_KEEPOUT_MARGIN
-    half = pcb_rules.P1_TAB_WIDTH / 2.0 + pcb_rules.P1_TAB_CAP_MM + margin
-    r0 = r_pcb - (pcb_rules.P1_TAB_CAP_MM + margin)
+    margin = pcb_rules.TAB_KEEPOUT_MARGIN
+    half = pcb_rules.TAB_WIDTH / 2.0 + pcb_rules.TAB_CAP_MM + margin
+    r0 = r_pcb - (pcb_rules.TAB_CAP_MM + margin)
     out = []
-    for az in pcb_rules.P1_TAB_AZIMUTHS:
+    for az in pcb_rules.TAB_AZIMUTHS:
         a = math.radians(az)
         pts = []
         for r, t in ((r0, -half), (r_pcb + 1.0, -half), (r_pcb + 1.0, half), (r0, half)):
@@ -482,7 +482,7 @@ def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, 
 
 
 def movable_region_ok(x0: float, y0: float, x1: float, y1: float, side: str = "F") -> bool:
-    """Region where movable parts may sit on the r58 board (mechanical mm, the rectangle x0..x1, y0..y1).
+    """Region where movable parts may sit on the board (mechanical mm, the rectangle x0..x1, y0..y1).
     Both sides: all corners within `r_move`, outside the antenna strip plus 0.3 mm. Side F also: outside r 12.2 (centre disc),
     the module plus 0.3 mm, the wall feet and the J1 block (J1 courtyard plus 0.3 mm on azimuth 0). Side B (the nine bottom
     parts TP1 to TP7, C4 and C32) has only the annulus and the strip. The notch, hook and tab keep-outs lie beyond `r_move`."""

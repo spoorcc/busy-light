@@ -61,7 +61,7 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Python packages of the P1 power check and the hardware tests (pinned with sha256), ngspice
+      - name: Python packages of the power check and the hardware tests (pinned with sha256), ngspice
         run: |
           apt-get update && apt-get install -y --no-install-recommends python3-pip ngspice   # the image has no pip
           pip install --break-system-packages --ignore-installed --require-hashes -r scripts/requirements-fab.txt -r scripts/requirements-fab-test.txt
@@ -69,19 +69,19 @@ jobs:
         env: {HW_CI_OUT: hw-reports}
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
-      # Plan 20 S1b: one board, one hardware test step (the old r58 profile and its second step are gone).
+      # Plan 20 S1b: one board, one hardware test step (the old profile and its second step are gone).
       # `if: always()` so that the suite reports when ci_hw.sh fails.
       - name: Hardware tests (hw/kicad/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-spike.txt
+          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-hw.txt
           {
             echo "## Hardware tests"
-            echo "- $(tail -1 pytest-spike.txt)"
+            echo "- $(tail -1 pytest-hw.txt)"
             echo "### Not run (skipped) and expected failures"
-            grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"
+            grep -h -E '^(SKIPPED|XFAIL)' pytest-hw.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

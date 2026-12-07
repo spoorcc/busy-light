@@ -11,7 +11,7 @@ from hwq.sexpr import UnsupportedConstructError
 from hwq_fixtures import PcbBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
-P1 = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_pcb"
+STORED_PCB = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_pcb"
 
 
 def _load(b: PcbBuilder) -> pcb.Board:
@@ -121,8 +121,8 @@ class DanglingTests(unittest.TestCase):
 class StoredBoardTests(unittest.TestCase):
     def test_no_dangling_track_ends(self) -> None:
         """Pad and via positions agree with the track ends of the stored board (0 dangling)."""
-        self.assertTrue(P1.is_file(), "stored P1 board is missing")  # a skip would hide it
-        board = pcb.load(P1)
+        self.assertTrue(STORED_PCB.is_file(), "stored board is missing")  # a skip would hide it
+        board = pcb.load(STORED_PCB)
         self.assertGreater(len(board.segments), 1000)
         self.assertEqual(dangling_ends(board), [])
 

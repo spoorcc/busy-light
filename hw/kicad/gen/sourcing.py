@@ -127,7 +127,7 @@ SOURCING.update(
             "MPN": "B3U-1000P",
             "Manufacturer": "Omron",
             "LCSC": "C231329",
-            "Evidence": "plan 11 C8 and ADR-0026 (SW1 of the r58r8 profile); LCSC and JLCPCB part pages read 2026-11-29 (stock "
+            "Evidence": "plan 11 C8 and ADR-0026 (SW1 of the board); LCSC and JLCPCB part pages read 2026-11-29 (stock "
             "33,790 and 39,397, life cycle normal, extended, MPN equals the page title); hw/evidence/parts/sw-b3u-1000p.yaml; "
             "re-check the stock on the order day",
         },
@@ -180,7 +180,7 @@ SOURCING.update(
             "LCSC": "C855900",
             "Evidence": "LCSC page 2026-11-24: 430 in stock; JLCPCB page 768 (extended); thin film 0603 0.1 % 25 ppm (AT class, analysis-ilim-drift.md)",
         },
-        "16.2k 0.1%": {   # R_ILIM1 under the profile r58r8 (plan 13 S4, HW-020, ADR-0030)
+        "16.2k 0.1%": {   # R_ILIM1 of the board (plan 13 S4, HW-020, ADR-0030)
             "MPN": "RT0603BRD0716K2L",
             "Manufacturer": "Yageo",
             "LCSC": "C728583",

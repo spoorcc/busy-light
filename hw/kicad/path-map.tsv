@@ -1,4 +1,4 @@
-# Path map of hw/kicad (plan 18). One row per old path prefix: old<TAB>new path, or deleted@<last commit with the file>.
+# Path map of the repository (plan 18, plan 20). One row per old path prefix: old<TAB>new path, or deleted@<last commit with the file>.
 # Read by scripts/ref_closure.py (and, from plan 18 S4, by the link check): old paths in controlled texts stay valid through it.
 hw/kicad/spike-gate/board/	deleted@46b16a2
 hw/kicad/spike-gate/src/gen_gate.py	deleted@46b16a2
@@ -35,7 +35,7 @@ hw/kicad/spike-gate/board-p1/drc_pass3.json	docs/verification/reports/hw-drc/drc
 hw/kicad/spike-gate/board-p1	hw/kicad/board
 hw/kicad/spike-gate/known-open-violations.json	hw/kicad/board/known-open-violations.json
 hw/kicad/spike-gate/store_p1.sh	hw/kicad/gen/store_board.sh
-hw/kicad/spike-gate/render_p1_images.sh	hw/kicad/gen/render_p1_images.sh
+hw/kicad/spike-gate/render_p1_images.sh	hw/kicad/gen/render_board_readme_images.sh
 hw/kicad/spike-gate/run_best.sh	hw/kicad/gen/run_best.sh
 hw/kicad/spike-gate/run_finish.sh	hw/kicad/gen/run_finish.sh
 hw/kicad/spike-gate/run_full.sh	hw/kicad/gen/run_full.sh
@@ -54,3 +54,53 @@ hw/kicad/v0/busy_light_v0.placement.json	hw/kicad/board/busy_light.placement.jso
 hw/kicad/v0	hw/kicad/board
 hw/kicad/gen/store_v0.sh	hw/kicad/gen/store_board.sh
 docs/verification/reports/hw-v0-drc	docs/verification/reports/hw-drc
+# plan 20 S1b and S2: deleted (the sha is the last commit with the file)
+hw/kicad/tests/test_pcb_full_r58.py	deleted@93f62cb
+hw/kicad/tests/test_layout_full_r58.py	deleted@93f62cb
+hw/kicad/tests/test_profile_rules.py	deleted@93f62cb
+hw/kicad/tests/test_rev8_profile.py	deleted@93f62cb
+hw/kicad/tests/data/full-r58.net	deleted@93f62cb
+hw/kicad/tests/test_profile_guards.py	deleted@b08ddad
+hw/kicad/spike-gate/tests/test_pcb_full_r58.py	deleted@93f62cb
+hw/kicad/spike-gate/tests/test_layout_full_r58.py	deleted@93f62cb
+hw/kicad/spike-gate/tests/test_profile_rules.py	deleted@93f62cb
+hw/kicad/spike-gate/tests/test_rev8_profile.py	deleted@93f62cb
+hw/kicad/spike-gate/tests/data/full-r58.net	deleted@93f62cb
+hw/kicad/spike-gate/tests/test_profile_guards.py	deleted@b08ddad
+# plan 20 S3: renamed (no version label in names; process s.9)
+scripts/fab_p1.sh	scripts/fab.sh
+scripts/panel_p1.json	scripts/panel.json
+scripts/hwq/policy/busy-light-p1.json	scripts/hwq/policy/busy-light.json
+scripts/tests/test_fab_p1_script.py	scripts/tests/test_fab_script.py
+scripts/tests/test_hwq_policy_r58r8.py	scripts/tests/test_hwq_policy_board.py
+scripts/tests/test_p1_finish_scripts.py	scripts/tests/test_finish_scripts.py
+hw/kicad/gen/render_p1_images.sh	hw/kicad/gen/render_board_readme_images.sh
+hw/kicad/gen/rev8_room.py	hw/kicad/gen/proximity_room.py
+hw/kicad/tests/test_rev8_room.py	hw/kicad/tests/test_proximity_room.py
+hw/kicad/tests/test_board_p1.py	hw/kicad/tests/test_stored_board.py
+hw/kicad/tests/test_rev8_counts.py	hw/kicad/tests/test_board_counts.py
+hw/kicad/tests/test_testpoints_rev8.py	hw/kicad/tests/test_testpoints.py
+hw/kicad/tests/test_pcb_r58r8.py	hw/kicad/tests/test_pcb_board.py
+hw/kicad/tests/test_layout_full_r58r8.py	hw/kicad/tests/test_layout_full_board.py
+hw/kicad/tests/test_netlist_profiles.py	hw/kicad/tests/test_netlist_source.py
+hw/kicad/tests/data/full-r58r8.net	hw/kicad/tests/data/board.net
+hw/kicad/tests/data/board-p1-r46.kicad_pcb	hw/kicad/tests/data/board-46mm.kicad_pcb
+mech/analysis/test_housing_r58.py	mech/analysis/test_housing_board.py
+docs/verification/reports/images/p1-panel-top3d.png	docs/verification/reports/images/board-panel-top3d.png
+docs/verification/reports/images/p1-pcb-bottom3d.png	docs/verification/reports/images/board-pcb-bottom3d.png
+docs/verification/reports/images/p1-pcb-layers.png	docs/verification/reports/images/board-pcb-layers.png
+docs/verification/reports/images/p1-pcb-top3d.png	docs/verification/reports/images/board-pcb-top3d.png
+docs/verification/reports/images/p1-schematic-1-input.png	docs/verification/reports/images/board-schematic-1-input.png
+docs/verification/reports/images/p1-schematic-2-power.png	docs/verification/reports/images/board-schematic-2-power.png
+docs/verification/reports/images/p1-schematic-3-module.png	docs/verification/reports/images/board-schematic-3-module.png
+docs/verification/reports/images/p1-schematic-4-leds.png	docs/verification/reports/images/board-schematic-4-leds.png
+hw/kicad/spike-gate/src/rev8_room.py	hw/kicad/gen/proximity_room.py
+hw/kicad/spike-gate/tests/test_rev8_room.py	hw/kicad/tests/test_proximity_room.py
+hw/kicad/spike-gate/tests/test_board_p1.py	hw/kicad/tests/test_stored_board.py
+hw/kicad/spike-gate/tests/test_rev8_counts.py	hw/kicad/tests/test_board_counts.py
+hw/kicad/spike-gate/tests/test_testpoints_rev8.py	hw/kicad/tests/test_testpoints.py
+hw/kicad/spike-gate/tests/test_pcb_r58r8.py	hw/kicad/tests/test_pcb_board.py
+hw/kicad/spike-gate/tests/test_layout_full_r58r8.py	hw/kicad/tests/test_layout_full_board.py
+hw/kicad/spike-gate/tests/test_netlist_profiles.py	hw/kicad/tests/test_netlist_source.py
+hw/kicad/spike-gate/tests/data/full-r58r8.net	hw/kicad/tests/data/board.net
+hw/kicad/spike-gate/tests/data/board-p1-r46.kicad_pcb	hw/kicad/tests/data/board-46mm.kicad_pcb

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The quality-gate policy of the profile r58r8 (plan 13 S4, plan 12).
+"""The quality-gate policy of the board (plan 13 S4, plan 12).
 
-Every name in it exists in the r58r8 netlist, and it names none of the gate nets that the profile
-removes. The file is provisional and owner-read. Since plan 11 S6 the stored board is the r58r8
+Every name in it exists in the board netlist, and it names none of the gate nets that the profile
+removes. The file is provisional and owner-read. Since plan 11 S6 the stored board is the plan 11
 board and the gate (scripts/ci_hw.sh) reads this file."""
 
 import re
@@ -12,8 +12,8 @@ from pathlib import Path
 from hwq import netlist, policy
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
-NET = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+NET = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
 
 
@@ -23,7 +23,7 @@ def board() -> tuple[dict[str, frozenset[tuple[str, str]]], set[str], str]:
     return nets, refs, NET.read_text(encoding="utf-8")
 
 
-class R58R8PolicyTests(unittest.TestCase):
+class BoardPolicyTests(unittest.TestCase):
     def test_file_exists_and_loads_without_waiver(self) -> None:
         self.assertTrue(POLICY.is_file())
         p = policy.load_policy(POLICY)
@@ -34,7 +34,7 @@ class R58R8PolicyTests(unittest.TestCase):
         self.assertEqual(p.layers.board_file, "hw/kicad/board/busy_light.kicad_pcb")
         self.assertIn("PROVISIONAL", POLICY.read_text(encoding="utf-8"))
 
-    def test_every_name_exists_in_the_r58r8_netlist(self) -> None:
+    def test_every_name_exists_in_the_netlist(self) -> None:
         nets, refs, text = board()
         p = policy.load_policy(POLICY)
         for ref in [*p.connectors, *p.protection_refs, p.mcu.ref]:

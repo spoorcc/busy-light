@@ -43,7 +43,7 @@ class VbusSplit(unittest.TestCase):
         self.assertEqual(PC.CASES["VBUS"][2], PC.CASES["VBUS_IC"][2])          # the same current flows through both
 
     def test_input_path_sum_with_the_jumper(self):
-        """RV-016 row 14: board-p1 numbers of 2026-11-20 (VBUS 23.9 mV, VBUS_IC 44.1 mV at 1.5 A)."""
+        """RV-016 row 14: numbers of the first stored board of 2026-11-20 (VBUS 23.9 mV, VBUS_IC 44.1 mV at 1.5 A)."""
         doc = PC.input_path({"VBUS": {"drop_mv": 23.9, "current_a": 1.5}, "VBUS_IC": {"drop_mv": 44.1, "current_a": 1.5}})
         self.assertEqual(doc["copper_drop_mv"], 68.0)
         self.assertEqual(doc["drop_with_r22_10_mohm_mv"], 83.0)
@@ -68,7 +68,7 @@ class ReportCases(unittest.TestCase):
     """Plan 11 S3, C2: report-only far-load +3V3 cases. The module case shrinks from 23.4 mm to about 8 mm with the new
     placement, so its drop falls without a whole-net improvement; the far loads (U2, U10) keep the long trunk visible."""
 
-    def test_the_r58r8_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
+    def test_the_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
         rc = PC.report_cases()
         self.assertEqual(sorted(rc), ["+3V3:U10", "+3V3:U2"])
         for key, (src, dst, amps, basis) in rc.items():
@@ -77,7 +77,7 @@ class ReportCases(unittest.TestCase):
             self.assertEqual(amps, PC.CASES["+3V3"][2])         # 0.5 A as the stored +3V3 case
             self.assertIn("report only", basis)
 
-    def test_the_report_pads_are_on_the_3v3_net_of_the_r58r8_netlist(self):
+    def test_the_report_pads_are_on_the_3v3_net_of_the_netlist(self):
         comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
         for key, (src, dst, _a, _b) in PC.report_cases().items():
@@ -92,7 +92,7 @@ class ReportCases(unittest.TestCase):
         doc = {"nets": {"+3V3": {"within_50mv": True, "full_width_path": True}},
                "report": {"+3V3:U2": {"within_50mv": False, "full_width_path": False}}}
         self.assertEqual(pcb_pick.power_fails_from(json.dumps(doc)), 0)
-        script = (Path(__file__).resolve().parents[3] / "scripts" / "fab_p1.sh").read_text(encoding="utf-8")
+        script = (Path(__file__).resolve().parents[3] / "scripts" / "fab.sh").read_text(encoding="utf-8")
         self.assertIn('json.load(open(sys.argv[1], encoding="utf-8"))["nets"]', script)
         self.assertNotIn("report", script.split("# Placement rules")[0].split("== power check")[1])
 
@@ -169,11 +169,11 @@ class RingCases(unittest.TestCase):
     """Plan 08 section S item 4: ring supply cases `<net>:<name>` for the active profile only. Each carries the whole ring current
     (1.72 A, the HW-020 limit maximum) from U7 pin 6 to the VDD pad 4 of an end or centre LED, as a screening bound."""
 
-    KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
+    RING_KEYS = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
 
     def test_the_ring_cases_are_added_to_the_net_cases(self):
-        self.assertEqual(sorted(PC.ring_cases()), sorted(self.KEYS_R58))
-        self.assertEqual(sorted(PC.cases()), sorted(list(PC.CASES) + self.KEYS_R58))
+        self.assertEqual(sorted(PC.ring_cases()), sorted(self.RING_KEYS))
+        self.assertEqual(sorted(PC.cases()), sorted(list(PC.CASES) + self.RING_KEYS))
 
     def test_each_case_runs_from_u7_pin_6_to_pad_4_of_its_led_with_the_whole_ring_current(self):
         for key, (src, dst, amps, basis) in PC.ring_cases().items():
@@ -201,7 +201,7 @@ class RingCases(unittest.TestCase):
         for key in PC.cases():
             self.assertIn(PC.case_net(key), PC.CASES)                       # the net has a width and a plane
 
-    def test_the_case_pads_are_on_the_plus_5v_net_of_the_r58_netlist(self):
+    def test_the_case_pads_are_on_the_plus_5v_net_of_the_netlist(self):
         comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
         for key, (src, dst, _a, _b) in PC.ring_cases().items():
@@ -281,7 +281,7 @@ class RingCases(unittest.TestCase):
 
     def test_a_ring_case_has_no_full_width_rule_and_is_not_a_failure_for_the_consumers(self):
         """The plane carries the ring current and a stub carries one LED: full_width_path and min_path_width_mm are null (not
-        assessed). The consumers (fab_p1.sh, ci_hw.sh, pcb_pick.py) fail on `is False` only; the 50 mV target decides."""
+        assessed). The consumers (fab.sh, ci_hw.sh, pcb_pick.py) fail on `is False` only; the 50 mV target decides."""
         res = self.result(self.board(thin_track=False, plane=True))
         self.assertIsNone(res["full_width_path"])
         self.assertIsNone(res["min_path_width_mm"])

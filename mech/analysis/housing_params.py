@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Working dimensions of the housing, concept B (MECH-001, 004, 006, 007, 009; ADR-0011, ADR-0014).
 
-Sized for the stored round 58.5 mm board (profile r58r8; ADR-0027: 65.5 mm housing; 2026-12-07,
+Sized for the stored round 58.5 mm board (ADR-0027: 65.5 mm housing; 2026-12-07,
 before that the generators made the 53 mm housing of the 46 mm board). Hooks and posts use the
 places that the board reserves (hw/kicad/gen/mech_outline.py hook_keepouts and
 post_keepouts). The centre button block follows ADR-0026 and ADR-0027 (plan 17). The ADR-0027
@@ -11,14 +11,14 @@ One source for the FreeCAD generator and the checks. All values are working valu
 in square brackets in docs/requirements/mech.md. Units: mm.
 """
 
-# Outer shape (MECH-001: at most 66 mm; mech_outline r58r8 r_out 32.75)
+# Outer shape (MECH-001: at most 66 mm; mech_outline R_OUT 32.75)
 D_OUT = 65.5
 WALL = 1.6
 FLOOR = 2.0
 LID_T = 1.2
 H_JOINT = 14.0  # lid joint height above the base outer face
 
-# Board (mech_outline r58r8 r_pcb 29.25) and Z chain
+# Board (mech_outline R_PCB 29.25) and Z chain
 D_PCB = 58.5
 T_PCB = 1.6
 Z_PCB_BOT = 5.0
@@ -84,7 +84,7 @@ POST_DEG = (30.0, 150.0, 270.0)  # none at the USB-C azimuth 0 or on the antenna
 Z_PCB_TOP = Z_PCB_BOT + T_PCB  # 6.6
 Z_LID_BOT = Z_PCB_TOP + H_LED + D_LED  # 15.25, the lid underside (= the spigot top)
 Z_LID_TOP = Z_LID_BOT + LID_T  # 16.45
-# Switch SW1, B3U-1000P (hw/evidence/parts/sw-b3u-1000p.yaml; board-p1 rev 8: (40, 40), rotation 0)
+# Switch SW1, B3U-1000P (hw/evidence/parts/sw-b3u-1000p.yaml; stored board: (40, 40), rotation 0)
 SW_XY = (0.0, 0.0)
 SW_BODY_X = 3.0
 SW_BODY_Y = 2.5
@@ -178,8 +178,8 @@ NOZZLE = 0.4
 
 class HousingProfile:
     """The numbers of `pcb_gap` for another board than the module values: outer and board
-    diameter, wall, FDM tolerances (mm). The module values are the board (test_housing_r58.py
-    ties them to `mech_outline`); the record of the old r58 board went in plan 20 S2.
+    diameter, wall, FDM tolerances (mm). The module values are the board (test_housing_board.py
+    ties them to `mech_outline`); the record of the old board went in plan 20 S2.
     """
 
     def __init__(self, d_out: float, d_pcb: float, wall: float) -> None:

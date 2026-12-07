@@ -113,7 +113,7 @@ def stop_ring():
 
 
 def board_standins():
-    """Switch body and actuator, inner end of the module, the four centre LEDs (board-p1 rev 8)."""
+    """Switch body and actuator, inner end of the module, the four centre LEDs (stored board)."""
     sx, sy = p.SW_XY
     body = Part.makeBox(
         p.SW_BODY_X,

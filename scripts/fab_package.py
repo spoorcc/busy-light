@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Helpers of scripts/fab_p1.sh for the P1 order package (plan 08 section 4.5; HW-008, HW-009).
+"""Helpers of scripts/fab.sh for the Order package (plan 08 section 4.5; HW-008, HW-009).
 
 Usage:
   fab_package.py ignore-refs <board.kicad_pcb>
@@ -142,7 +142,7 @@ def manifest(
         }
     return {
         "schema": 1,
-        "description": "P1 order package (plan 08 section 4.5); made by scripts/fab_p1.sh",
+        "description": "Order package (plan 08 section 4.5); made by scripts/fab.sh",
         "git_describe": git_describe,
         "tools": dict(sorted(tools.items())),
         "inputs": {

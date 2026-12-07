@@ -5,8 +5,8 @@ folder out of the spike layout: S1 deleted the obsolete material, S2 moved the b
 
 | Path | Contents |
 |------|----------|
-| `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). Revision 8 of the P1 board: round 58.5 mm, 36 LEDs ([README](board/README.md)). |
-| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_board.sh`, `render_p1_images.sh`). |
+| `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). The board of plan 11: round 58.5 mm, 36 LEDs ([README](board/README.md)). |
+| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_board.sh`, `render_board_readme_images.sh`). |
 | `tests/` | Tests of the generators and of the stored board; `tests/data/` holds frozen fixtures (netlists, DRC reports, the 46 mm board of the plan 09 button analysis). |
 | `sim/` | Board-level models next to the generators that they import (U7 limit model `ilim_steps.py`, U5 hold-off, supervisor options, VDD_U1 clamp, power-up SPICE). |
 | `path-map.tsv` | Old path → new path, or `deleted@<commit>`. Old paths in controlled texts (requirements, ADRs, risk register) are not edited; they resolve through this map. |
@@ -41,6 +41,6 @@ and git history keeps it. The last commit that has every file below is **46b16a2
 | `hw/sim/scripts/amendment2_numbers.py`, `ilim_switch_leakage.py` and their tests | Gate-only models of the superseded HW-010 (same freeze). The write-up `hw/sim/analysis-ilim-switch-leakage.md` stays as a record. |
 | `spike-gate/render_readme_images.sh` and four `docs/verification/reports/images/spike-*.png` | They rendered and showed only the 46 mm board. |
 
-**Kept, against the first plan text:** `gen/button_zone.py`, `tests/test_button_zone.py` and `tests/data/board-p1-r46.kicad_pcb`.
+**Kept, against the first plan text:** `gen/button_zone.py`, `tests/test_button_zone.py` and `tests/data/board-46mm.kicad_pcb`.
 Plan 18 listed them as a side-button analysis; they are the plan 09 zone search of the centre-button concepts, the analysis
 behind ADR-0026 (Accepted). The owner decides their fate (journal of 2026-12-07).

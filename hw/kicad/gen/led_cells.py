@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""LED cells of the P1 board: references, data chain and the capacitor rule (plan 08 section S).
+"""LED cells of the board: references, data chain and the capacitor rule (plan 08 section S).
 
 Pure Python, no KiCad import. It owns the reference naming (`cell_refs`), the data chain
 (`chain_links`), the bypass capacitor candidates of every LED (`led_cap_candidates`) and the
 fixed courtyard pairs of U9 (`u9_courtyard_pairs`). `mech_outline` owns the geometry; this module
 imports it and never the reverse.
 
-Profile `r58` (the only one since S6b; the 46 mm r46 board is gone) is
+The board (the 46 mm board of before S6b is gone) is
 the round 58.5 mm board (ADR-0027): D1 to D16 arc A (24.5 to 155.5 degrees), D17 to D32 arc B
 (204.5 to 335.5), D33 to D36 the centre LEDs at 135, 225, 315 and 45 degrees; caps C8 to C23, C35
-to C50 and C51 to C54. Chain (r58): input, D17 to D32, across the J1 gap to D1, D1 to D16, D16 to
+to C50 and C51 to C54. Chain: input, D17 to D32, across the J1 gap to D1, D1 to D16, D16 to
 D33, D33 to D36 (D36 has no link).
 
 Geometry in the mechanical frame (mm, azimuth 0 = +X, counter-clockwise). Courtyards are the file
@@ -266,7 +266,7 @@ def _clear(a: Poly, b: Poly, gap: float) -> bool:
 def led_cap_candidates(
     grow_mm: float = 0.0, foot_edge_y: float | None = None
 ) -> dict[str, list[CapPose]]:
-    """Free positions of the bypass cap of every LED, keyed by LED reference (r58 only).
+    """Free positions of the bypass cap of every LED, keyed by LED reference.
 
     For each side (inside, outside; centre cells: outside only) and each tangential slide of
     -CAP_SLIDE_MAX_MM to +CAP_SLIDE_MAX_MM (0.05 mm steps) the cap radius is the nominal one

@@ -303,7 +303,7 @@ class CopperDocument(unittest.TestCase):
         self.assertEqual([r["name"] for r in doc["copper"]], ["strip", "vias"])
         self.assertIn("copper_failed", doc)
 
-    def test_r58r8_document_adds_copper_and_a_failed_count(self):
+    def test_the_document_adds_copper_and_a_failed_count(self):
         doc, _ = L.build_document(pcbnew.BOARD(), [])
         self.assertEqual([r["name"] for r in doc["copper"]], ["strip", "vias"])
         self.assertEqual(doc["copper_failed"], 0)
@@ -325,7 +325,7 @@ class CopperDocument(unittest.TestCase):
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 2, 1))
 
     def test_a_missed_rule_alone_is_exit_1_on_the_board_profile(self):
-        """Plan 20 S1a port of the r58 test above: on the board the copper checks always run, so the exit-code arithmetic of a
+        """Plan 20 S1a port of the old-profile test: on the board the copper checks always run, so the exit-code arithmetic of a
         missed or missing rule is shown with both copper checks met (copper_checks replaced by two met rows)."""
         met = [{"name": "strip", "met": True, "measured": 3.8, "limit": 3.0},
                {"name": "vias", "met": True, "measured": 2, "limit": 2}]
@@ -345,8 +345,8 @@ class CopperDocument(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StoredBoard(unittest.TestCase):
-    """The stored board (the r58r8 board since plan 11 S6) passes both copper checks and every rule. Before S6 the same calls on the
-    old r58 board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
+    """The stored board (the board since plan 11 S6) passes both copper checks and every rule. Before S6 the same calls on the
+    old board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
     PCB = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
 
     @classmethod

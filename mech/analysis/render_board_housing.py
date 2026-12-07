@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Exploded render of the housing model with the stored P1 board (illustration, not a fit test).
+"""Exploded render of the housing model with the stored board (illustration, not a fit test).
 
 Inputs: <mesh.json> of render_dump_mesh.py (housing parts), <board.glb> of
 `kicad-cli pcb export glb` with the origin at the board centre (mech/render_board_images.sh),

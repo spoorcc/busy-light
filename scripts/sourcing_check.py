@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Live sourcing check of the P1 BOM (HW-008; plan 10, order step O2).
+"""Live sourcing check of the board BOM (HW-008; plan 10, order step O2).
 
-Reads the full BOM of an order package (`bom_full.csv` of scripts/fab_p1.sh), fetches the public
+Reads the full BOM of an order package (`bom_full.csv` of scripts/fab.sh), fetches the public
 part page of every LCSC number from lcsc.com and jlcpcb.com, and compares it with the BOM line:
 the manufacturer part number, the life-cycle state, the stock against the need of the order, the
 basic or extended class and the price step. It never invents a value: a page that cannot be read

@@ -54,7 +54,7 @@ RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 
 
 
 def led_cap_count() -> int:
-    """LED bypass capacitors on +5V of a profile (None: the active one): 36 on r58."""
+    """LED bypass capacitors on +5V of the board: 36."""
     return len(led_cells.cell_refs())
 
 

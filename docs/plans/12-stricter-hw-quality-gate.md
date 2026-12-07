@@ -1,6 +1,7 @@
 # 12 -- Stricter hardware quality gate: schematic, routing and DRC settings (design doc)
 
 > **Path note of 2026-12-07 (plan 18 S2):** `hw/kicad/spike-gate/` moved: the board to `hw/kicad/v0/` (`busy_light_v0.*`), the generators and drivers to `hw/kicad/gen/`, the tests to `hw/kicad/tests/`, the models to `hw/kicad/sim/`. The old paths in this plan resolve through `hw/kicad/path-map.tsv`.
+> **Names (note of 2026-12-07, plan 20):** see the plan 20 rename map (`docs/plans/20-version-free-names-one-board.md`, S3 item 2) and `hw/kicad/path-map.tsv`; the profile `r58r8` and the `P1` switch are gone.
 
 - **Status:** Draft 2 (assistant, 2026-12-02; Draft 1 of 2026-11-30 was revised after RV-023). Not approved. No human has read it.
 - **Date:** 2026-11-30, revised 2026-12-02  **Owner:** Ben Spoor (author: assistant)

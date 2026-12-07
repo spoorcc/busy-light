@@ -185,20 +185,20 @@ _PIN_TIES = {
     "tie:C59-U10": (("C59", "1"), ("U10", "5"), 4.0),
 }
 
-# P1 panel tabs (plan 08 sections 4.5 and S; scripts/fab_p1.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths on the
-# board edge. The same four serve both boards. r46 (R 23, 16 LEDs): in gaps between two ring LEDs whose capacitors both face away
+# Panel tabs (plan 08 sections 4.5 and S; scripts/fab.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths on the
+# board edge. The same four served the 46 mm board (R 23, 16 LEDs): in gaps between two ring LEDs whose capacitors both face away
 # from the tab, clear of the J1 tab, the notch, the hooks and the button; 105 deg is the only such gap on the top rail side.
-# r58 (R 29.25, split ring): the gaps to the nearest feature on the edge are 4.2 mm (285 deg to the hook at 300 deg of the
+# The board (R 29.25, split ring): the gaps to the nearest feature on the edge are 4.2 mm (285 deg to the hook at 300 deg of the
 # housing generator; 15 deg away), 4.7 mm (105 deg to the notch), 8.5 mm (330 deg to the J1 receptacle) and 15.6 mm (217.5 deg
 # to the hook at 180 deg), all at least panel_tabs.EDGE_CLEARANCE_MM (tested in scripts/tests/test_panel_tabs.py). Computed at
-# plan time and not yet read on a placed r58 board: the inside LED capacitors at least 4.4 mm from a cut (rule P1_TAB_CAP_MM) and
-# the nearest LED pad about 2.3 mm (panel_tabs --min-pad-mm 1.0 checks it on the board). The P1 placer keeps every LED
-# capacitor courtyard out of a box around each tab cut (P1_TAB_CAP_MM plus a margin), so the 3 mm MLCC-to-tab rule holds
-# (r46 batch p1b3: best 2.42 mm without this).
-P1_TAB_AZIMUTHS = (105.0, 217.5, 285.0, 330.0)
-P1_TAB_WIDTH = 3.0
-P1_TAB_CAP_MM = 3.0
-P1_TAB_KEEPOUT_MARGIN = 0.3
+# plan time and not yet read on a placed board: the inside LED capacitors at least 4.4 mm from a cut (rule TAB_CAP_MM) and
+# the nearest LED pad about 2.3 mm (panel_tabs --min-pad-mm 1.0 checks it on the board). The one-sided placer keeps every LED
+# capacitor courtyard out of a box around each tab cut (TAB_CAP_MM plus a margin), so the 3 mm MLCC-to-tab rule holds
+# (46 mm board, batch p1b3: best 2.42 mm without this).
+TAB_AZIMUTHS = (105.0, 217.5, 285.0, 330.0)
+TAB_WIDTH = 3.0
+TAB_CAP_MM = 3.0
+TAB_KEEPOUT_MARGIN = 0.3
 
 # Functional blocks (layout experiment 2026-11-08, ring12): (anchor, member, radius mm). A member sits within the radius of the
 # anchor part, so each circuit reads as one group. The weight is PLACE_BLOCKS in pcb_place.py (0 = off). The radii are a first

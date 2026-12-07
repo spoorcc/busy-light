@@ -15,8 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 CENTRE = (40.0, 40.0, 23.0)  # a synthetic circle: R 23 around (40, 40) in KiCad mm (geometry)
 BBOX_Y = (17.0, 63.0)
-R58 = (40.0, 40.0, 29.25)  # the round 58.5 mm board
-BBOX_Y_R58 = (10.75, 69.25)
+BOARD_CIRCLE = (40.0, 40.0, 29.25)  # the round 58.5 mm board
+BBOX_Y_BOARD = (10.75, 69.25)
 
 
 def load(name: str, path: Path) -> ModuleType:
@@ -85,8 +85,8 @@ def test_edge_gap_along_the_circle() -> None:
 
 
 def test_default_azimuths_clear_every_edge_feature() -> None:
-    tabs = [pt.make_tab(R58, az, 3.0, BBOX_Y_R58) for az in pt.DEFAULT_AZIMUTHS]
-    report, fails = pt.check_tabs(tabs, R58[2], {}, 3.0)
+    tabs = [pt.make_tab(BOARD_CIRCLE, az, 3.0, BBOX_Y_BOARD) for az in pt.DEFAULT_AZIMUTHS]
+    report, fails = pt.check_tabs(tabs, BOARD_CIRCLE[2], {}, 3.0)
     assert fails == []
     assert all(e["nearest_edge_feature"]["gap_mm"] >= pt.EDGE_CLEARANCE_MM for e in report)
 
@@ -96,21 +96,23 @@ def test_tab_at_a_housing_hook_fails() -> None:
         (60.0, "hook/post 60 (housing.py)"),
         (30.0, "hook/post 30"),
     ):
-        _, fails = pt.check_tabs([pt.make_tab(R58, az, 3.0, BBOX_Y_R58)], R58[2], {}, 3.0)
+        _, fails = pt.check_tabs(
+            [pt.make_tab(BOARD_CIRCLE, az, 3.0, BBOX_Y_BOARD)], BOARD_CIRCLE[2], {}, 3.0
+        )
         assert any(name in f for f in fails), (az, fails)
 
 
 def test_capacitor_near_the_tab_cut_fails() -> None:
     # at 90 deg the cut is the top of the circle: a pad right below its middle has a known distance
-    t = pt.make_tab(R58, 90.0, 3.0, BBOX_Y_R58)
+    t = pt.make_tab(BOARD_CIRCLE, 90.0, 3.0, BBOX_Y_BOARD)
     x, y = t.cut[len(t.cut) // 2]
     near = {"C10": [(x - 0.4, y + 1.0, x + 0.4, y + 1.8)]}  # pad 1.0 mm inside the edge
     far = {"C11": [(x - 0.4, y + 5.0, x + 0.4, y + 5.8)]}
-    _, fails = pt.check_tabs([t], R58[2], near | far, 3.0)
+    _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], near | far, 3.0)
     assert [f for f in fails if "capacitor" in f] == [
         "tab 90 deg: capacitor C10 at 1.00 mm (< 3.0 mm)"
     ]
-    report, fails = pt.check_tabs([t], R58[2], far, 3.0)
+    report, fails = pt.check_tabs([t], BOARD_CIRCLE[2], far, 3.0)
     assert [f for f in fails if "capacitor" in f] == []
     assert report[0]["nearest_capacitors"] == [{"ref": "C11", "mm": 5.0}]
 
@@ -121,12 +123,12 @@ def test_box_distance() -> None:
 
 
 # ---- the round 58.5 mm board (plan 08 section S item 5): the features follow the Edge.Cuts radius
-P1_TAB_AZIMUTHS = (
+TAB_AZIMUTHS = (
     105.0,
     217.5,
     285.0,
     330.0,
-)  # pcb_rules.P1_TAB_AZIMUTHS (a test below keeps the two equal)
+)  # pcb_rules.TAB_AZIMUTHS (a test below keeps the two equal)
 
 
 def feature_names(features: tuple[tuple[str, float, float], ...]) -> list[str]:
@@ -134,11 +136,11 @@ def feature_names(features: tuple[tuple[str, float, float], ...]) -> list[str]:
 
 
 def test_the_features_follow_the_edge_radius() -> None:
-    r58 = pt.edge_features(29.25)
-    assert r58 is pt.EDGE_FEATURES
-    assert "J1 receptacle" in feature_names(r58)
-    assert "J1 tab" not in feature_names(r58)
-    assert "button 240" not in feature_names(r58)
+    features = pt.edge_features(29.25)
+    assert features is pt.EDGE_FEATURES
+    assert "J1 receptacle" in feature_names(features)
+    assert "J1 tab" not in feature_names(features)
+    assert "button 240" not in feature_names(features)
     with pytest.raises(ValueError, match="radius"):
         pt.edge_features(23.0)  # the 46 mm board of before S6b has no feature set any more
     with pytest.raises(ValueError, match="radius"):
@@ -147,7 +149,7 @@ def test_the_features_follow_the_edge_radius() -> None:
         pt.edge_features(0.0)
 
 
-def test_r58_features_match_the_housing_models() -> None:
+def test_the_features_match_the_housing_models() -> None:
     mo = load("mech_outline", ROOT / "hw" / "kicad" / "gen" / "mech_outline.py")
     hp = load("housing_params", ROOT / "mech" / "analysis" / "housing_params.py")
     feats = {name: (az, hw) for name, az, hw in pt.edge_features(29.25)}
@@ -163,17 +165,17 @@ def test_r58_features_match_the_housing_models() -> None:
     assert len(feats) == len(pt.EDGE_FEATURES)
 
 
-def test_the_p1_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
+def test_the_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
     rules = load("pcb_rules", ROOT / "hw" / "kicad" / "gen" / "pcb_rules.py")
-    assert rules.P1_TAB_AZIMUTHS == P1_TAB_AZIMUTHS
+    assert rules.TAB_AZIMUTHS == TAB_AZIMUTHS
     assert (
-        pt.DEFAULT_AZIMUTHS != P1_TAB_AZIMUTHS
-    )  # the script default stays; fab_p1.sh passes the P1 list
+        pt.DEFAULT_AZIMUTHS != TAB_AZIMUTHS
+    )  # the script default stays; fab.sh passes the board list
 
 
-def test_the_p1_tab_azimuths_clear_every_r58_feature_by_the_computed_gaps() -> None:
-    tabs = [pt.make_tab(R58, az, 3.0, BBOX_Y_R58) for az in P1_TAB_AZIMUTHS]
-    report, fails = pt.check_tabs(tabs, R58[2], {})
+def test_the_tab_azimuths_clear_every_feature_by_the_computed_gaps() -> None:
+    tabs = [pt.make_tab(BOARD_CIRCLE, az, 3.0, BBOX_Y_BOARD) for az in TAB_AZIMUTHS]
+    report, fails = pt.check_tabs(tabs, BOARD_CIRCLE[2], {})
     assert fails == []
     gaps = {e["azimuth"]: e["nearest_edge_feature"]["gap_mm"] for e in report}
     # plan 08 section S: 285 to the hook at 300 (housing.py) 4.2, 105 to the notch 4.7,
@@ -188,8 +190,8 @@ def test_the_p1_tab_azimuths_clear_every_r58_feature_by_the_computed_gaps() -> N
 
 
 def test_the_button_azimuth_is_free_on_the_round_board() -> None:
-    t = pt.make_tab(R58, 240.0, 3.0, BBOX_Y_R58)
-    _, fails = pt.check_tabs([t], R58[2], {})
+    t = pt.make_tab(BOARD_CIRCLE, 240.0, 3.0, BBOX_Y_BOARD)
+    _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {})
     assert not any("button" in f for f in fails)
 
 
@@ -209,28 +211,28 @@ def test_min_pad_default_is_one_millimetre() -> None:
 
 
 def test_a_pad_of_any_part_near_the_tab_cut_fails() -> None:
-    t = pt.make_tab(R58, 90.0, 3.0, BBOX_Y_R58)
+    t = pt.make_tab(BOARD_CIRCLE, 90.0, 3.0, BBOX_Y_BOARD)
     x, y = t.cut[len(t.cut) // 2]
     near = {"U3": [(x - 0.4, y + 0.5, x + 0.4, y + 1.0)]}  # 0.5 mm from the cut
     ok = {"R9": [(x - 0.4, y + 1.5, x + 0.4, y + 2.0)]}  # 1.5 mm from the cut
-    _, fails = pt.check_tabs([t], R58[2], {}, 3.0, pt.PadRule(near | ok, 1.0))
+    _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {}, 3.0, pt.PadRule(near | ok, 1.0))
     assert [f for f in fails if "pad" in f] == [
         "tab 90 deg: pad of U3 at 0.50 mm (< 1.0 mm)"
     ]  # the notch is at 90 deg too
-    _, fails = pt.check_tabs([t], R58[2], {}, 3.0, pt.PadRule(ok, 1.0))
+    _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {}, 3.0, pt.PadRule(ok, 1.0))
     assert [f for f in fails if "pad" in f] == []
-    _, fails = pt.check_tabs([t], R58[2], {}, 3.0, pt.PadRule(near, 0.4))
+    _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {}, 3.0, pt.PadRule(near, 0.4))
     assert [f for f in fails if "pad" in f] == []  # the limit is the argument
 
 
 def test_the_pad_check_is_off_without_a_rule_and_the_report_lists_the_nearest_pads() -> None:
-    t = pt.make_tab(R58, 90.0, 3.0, BBOX_Y_R58)
+    t = pt.make_tab(BOARD_CIRCLE, 90.0, 3.0, BBOX_Y_BOARD)
     x, y = t.cut[len(t.cut) // 2]
     near = {"U3": [(x - 0.4, y + 0.5, x + 0.4, y + 1.0)]}
-    report, fails = pt.check_tabs([t], R58[2], {})
+    report, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {})
     assert [f for f in fails if "pad" in f] == []
     assert "nearest_pads" not in report[0]
-    report, fails = pt.check_tabs([t], R58[2], {}, 3.0, pt.PadRule(near, 1.0))
+    report, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {}, 3.0, pt.PadRule(near, 1.0))
     assert report[0]["nearest_pads"] == [{"ref": "U3", "mm": 0.5}]
 
 
@@ -248,6 +250,6 @@ def test_the_board_radius_is_the_mech_outline_radius() -> None:
     """Plan 20 (owner decision D21): with the profile gone, the radius check of the panel step is
     the name-free wrong-board check of the fab flow; its constant must be the board's."""
     mo = load("mech_outline", ROOT / "hw" / "kicad" / "gen" / "mech_outline.py")
-    assert mo.R_PCB == pt.RADIUS_R58
+    assert mo.R_PCB == pt.BOARD_RADIUS_MM
     with pytest.raises(ValueError, match="radius"):
-        pt.edge_features(23.0)  # the 46 mm fixture board (tests/data/board-p1-r46.kicad_pcb)
+        pt.edge_features(23.0)  # the 46 mm fixture board (tests/data/board-46mm.kicad_pcb)

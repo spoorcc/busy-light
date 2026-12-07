@@ -51,7 +51,7 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         self.assertEqual(f, {"MPN": "TS5215A 160gf", "Manufacturer": "SHOU HAN", "LCSC": "C412369"})
 
     def test_sw1_b3u_is_the_omron_switch(self):
-        # plan 11 C8 / ADR-0026: the value of the r58r8 SW1; the entry is keyed by value, so the TL3342 "Button" stays
+        # plan 11 C8 / ADR-0026: the value of the board's SW1; the entry is keyed by value, so the TL3342 "Button" stays
         f = sourcing.sourcing_fields("B3U-1000P", "Button_Switch_SMD:SW_SPST_B3U-1000P")
         self.assertEqual(f, {"MPN": "B3U-1000P", "Manufacturer": "Omron", "LCSC": "C231329"})
         self.assertIn("2026-11-29", sourcing.SOURCING["B3U-1000P"]["Evidence"])
@@ -67,7 +67,7 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         used |= {e.get("LCSC") for e in sourcing.SOURCING_BY_FP.values()}
         self.assertFalse(used & self.DEAD, used & self.DEAD)
 
-    def test_rev8_ilim_resistor_has_the_lcsc_number_and_says_what_was_not_seen(self):
+    def test_the_ilim_resistor_has_the_lcsc_number_and_says_what_was_not_seen(self):
         """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (JLCPCB page read 2026-12-06)."""
         e = sourcing.SOURCING["16.2k 0.1%"]
         self.assertEqual(e["MPN"], "RT0603BRD0716K2L")

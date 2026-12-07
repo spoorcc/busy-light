@@ -217,7 +217,7 @@ class Dq06Tests(unittest.TestCase):
 
 
 class StoredBoardTests(unittest.TestCase):
-    """Invariants of the stored P1 project files. The live finding counts are in the dated baseline
+    """Invariants of the stored project files. The live finding counts are in the dated baseline
     report, not here: a board revision that fixes a finding must not turn a test red."""
 
     def test_the_stored_files_exist(self) -> None:

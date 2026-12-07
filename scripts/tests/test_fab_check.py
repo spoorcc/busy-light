@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the P1 order-package checks (scripts/fab_check.py and fab_package.py; plan 08 4.5)."""
+"""Tests of the order-package checks (scripts/fab_check.py and fab_package.py; plan 08 4.5)."""
 
 from __future__ import annotations
 
@@ -280,9 +280,9 @@ def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
         assert f"R_ILIM1={wrong!r} (expected '16.2k 0.1%')" in res["ilim_values"].detail
 
 
-REV8_NET = KICAD / "tests" / "data" / "full-r58r8.net"
-REV8_PARTS = 133
-GATE_PARTS_REV8_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
+BOARD_NET = KICAD / "tests" / "data" / "board.net"
+BOARD_PARTS = 133
+GATE_PARTS_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
 
 
 def netlist_refs(path: Path) -> set[str]:
@@ -291,27 +291,27 @@ def netlist_refs(path: Path) -> set[str]:
     return set(re.findall(r'\(comp\s+\(ref "?([^")\s]+)"?\)', comps))
 
 
-def test_r58r8_has_one_ilim_resistor_with_the_generator_value() -> None:
+def test_one_ilim_resistor_with_the_generator_value() -> None:
     """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
     assert fc.ilim_values() == {"R_ILIM1": "16.2k 0.1%"}
     text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
-    assert 'REV8_ILIM1_VALUE = "16.2k 0.1%"' in text
+    assert 'ILIM1_VALUE = "16.2k 0.1%"' in text
 
 
-def test_r58r8_must_place_drops_exactly_the_removed_gate_parts() -> None:
-    rev8 = fc.must_place()
-    assert rev8.isdisjoint(GATE_PARTS_REV8_REMOVED)  # plan 20 S1b: the r58 table is gone
-    assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= rev8
-    assert "R28" not in rev8  # a missed R28 is a risk to the supply-valid chain, not a power loss
+def test_must_place_has_no_removed_gate_part() -> None:
+    must = fc.must_place()
+    assert must.isdisjoint(GATE_PARTS_REMOVED)  # plan 20 S1b: the old table is gone
+    assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= must
+    assert "R28" not in must  # a missed R28 is a risk to the supply-valid chain, not a power loss
 
 
-def test_r58r8_must_place_parts_are_in_the_r58r8_netlist() -> None:
-    refs = netlist_refs(REV8_NET)
-    assert len(refs) == REV8_PARTS
+def test_must_place_parts_are_in_the_netlist() -> None:
+    refs = netlist_refs(BOARD_NET)
+    assert len(refs) == BOARD_PARTS
     assert sorted(fc.must_place() - refs) == []
 
 
-def test_r58r8_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
+def test_the_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
     bom = [r for r in BOM_ROWS if r[1] not in ("R_ILIM2", "R_ILIM3")]
     bom = [("16.2k 0.1%", "R_ILIM1", "R_0603", "C000001") if r[1] == "R_ILIM1" else r for r in bom]
     cpl = [r for r in CPL_ROWS if r[0] not in ("R_ILIM2", "R_ILIM3")]
@@ -348,14 +348,12 @@ def test_must_place_part_fails_even_when_listed(tmp_path: Path) -> None:
     assert {"U5", "R22", "R8", "U7", "R_ILIM1", "C1"} <= fc.MUST_PLACE
 
 
-def test_must_place_parts_are_on_board_p1() -> None:
+def test_must_place_parts_are_on_the_stored_board() -> None:
     p1 = KICAD / "board" / "busy_light.kicad_pcb"
     if not p1.exists():
         pytest.skip("no stored board")
     refs = {f.ref for f in fc.read_footprints(p1)}
-    assert (
-        sorted(fc.must_place() - refs) == []
-    )  # the stored board is the r58r8 board since plan 11 S6
+    assert sorted(fc.must_place() - refs) == []  # the stored board is the board since plan 11 S6
 
 
 def test_bottom_paste_must_be_empty(tmp_path: Path) -> None:
@@ -391,9 +389,9 @@ def test_missing_list_format(tmp_path: Path) -> None:
 def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     """Every listed ref is on the board, and its value has an MPN but no LCSC number in sourcing.py.
 
-    A number added there makes this test ask for the list update. The board is board-p1 when it
-    exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005, C316225); U5 on
-    2026-11-24 (ADR-0025).
+    A number added there makes this test ask for the list update. The board is the stored board
+    when it exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005,
+    C316225); U5 on 2026-11-24 (ADR-0025).
     """
     listed = fc.read_missing_list(ROOT / "scripts" / "fab_missing_lcsc.txt")
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
@@ -492,8 +490,8 @@ def test_full_bom_gets_the_library_column(tmp_path: Path) -> None:
 
 def test_full_bom_keeps_the_dnp_spares_of_the_schematic(tmp_path: Path) -> None:
     """RV-016 row 16: kicad-cli 10 leaves symbols excluded from the BOM out, so the full BOM of
-    board-p1 had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the header and two
-    lines of its real output for the board-p1 schematic (2026-11-22)."""
+    the first stored board had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the
+    header and two lines of its real output for the stored schematic of 2026-11-22."""
     sch = KICAD / "board" / "busy_light.kicad_sch"
     if not sch.exists():
         pytest.skip("no stored board")
@@ -543,7 +541,7 @@ def test_panel_preset_has_the_decided_values() -> None:
     """Plan 08 4.5: 1 x 1 board, 5 mm rails top and bottom, annotation tabs with mouse bites, three
     fiducials, JLC tooling holes (size and mask of KiKit's jlcTooling preset), fixed ids so that the
     output is reproducible."""
-    preset = json.loads((ROOT / "scripts" / "panel_p1.json").read_text(encoding="utf-8"))
+    preset = json.loads((ROOT / "scripts" / "panel.json").read_text(encoding="utf-8"))
     assert (preset["layout"]["rows"], preset["layout"]["cols"]) == (1, 1)
     assert preset["framing"] == {"type": "railstb", "width": "5mm", "vspace": "2mm"}
     assert preset["tabs"]["type"] == "annotation"

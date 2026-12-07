@@ -3,7 +3,7 @@
 
 Pin position: the library pin (px, py) has y up; `mirror x` negates py, `mirror y` negates px; the
 result is rotated by the symbol rotation (counter-clockwise, degrees) and placed at
-(X + rx, Y - ry). The net model reproduces the KiCad netlist of the stored P1 schematic (78 of 78
+(X + rx, Y - ry). The net model reproduces the KiCad netlist of the stored schematic (78 of 78
 node sets); `scripts/tests/test_hwq_sch.py` keeps that comparison.
 """
 

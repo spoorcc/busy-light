@@ -3,7 +3,7 @@
 
 Usage: python3 pcb_pick.py <out dir> <run dir> [<run dir> ...]
 Each run dir holds a/final.kicad_pcb and a/drc_final.json (written by run_pcb.sh). The score of a run is
-(unconnected items, FAIL lines of the strict gate, hard findings, failed copper checks (plan 11 S3; 0 under r58), placement-rule misses (RV-019 G6), power nets over target, then the tidiness key of pcb_quality.py); the lowest wins, the first listed run on a tie. The files of the
+(unconnected items, FAIL lines of the strict gate, hard findings, failed copper checks (plan 11 S3), placement-rule misses (RV-019 G6), power nets over target, then the tidiness key of pcb_quality.py); the lowest wins, the first listed run on a tie. The files of the
 winner are copied to <out dir>/best/ and a table of all runs is printed. Exit 0 when the winner has no unconnected item,
 no strict FAIL, no hard finding and no failed copper check, else 1.
 """
@@ -95,12 +95,12 @@ def layout_misses(board: Path) -> int:
 
 
 def copper_failed_from(doc: dict) -> int:
-    """`copper_failed` of the document of pcb_layout_check.py; 0 when the key is absent (profile r58)."""
+    """`copper_failed` of the document of pcb_layout_check.py; 0 when the key is absent (a document of before plan 20)."""
     return int(doc.get("copper_failed", 0))
 
 
 def copper_fails(board: Path) -> int:
-    """Failed copper checks (`strip`, `vias`) of one board; 99 when the document is unreadable. Under r58 the value is 0."""
+    """Failed copper checks (`strip`, `vias`) of one board; 99 when the document is unreadable."""
     d = layout_doc(board)
     try:
         return copper_failed_from(d)

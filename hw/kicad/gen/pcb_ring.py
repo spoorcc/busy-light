@@ -3,7 +3,7 @@
 
 Usage: python3 pcb_ring.py <placed.kicad_pcb> <out.kicad_pcb>   (the placement.json of the same stem sits next to the input)
 
-Each ring LED Dn (top) and its bypass capacitor (bottom, under it; with plan 08 P1 on the top beside it, linked on F.Cu
+Each ring LED Dn (top) and its bypass capacitor (bottom, under it; with one-sided placement (plan 08) on the top beside it, linked on F.Cu
 without a via) form one cell; the cells and the data links come from led_cells (36 cells). The cell is the
 same for all:
   +5V  LED pad 4  --track--  via  --track--  capacitor pad 1   (the via also meets the +5V plane In2)
@@ -50,7 +50,7 @@ def left_links():
 
 
 def cap_link_layer(board, ref):
-    """Copper layer of the capacitor end of a cell link: the capacitor's own side (plan 08 P1: F.Cu to F.Cu, no via;
+    """Copper layer of the capacitor end of a cell link: the capacitor's own side (plan 08 one-sided placement: F.Cu to F.Cu, no via;
     the two-sided board: B.Cu, through a via)."""
     return "F.Cu" if board.FindFootprintByReference(ref).GetLayer() == pcbnew.F_Cu else "B.Cu"
 

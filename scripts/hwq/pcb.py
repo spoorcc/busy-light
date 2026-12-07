@@ -2,7 +2,7 @@
 """Board reader for `.kicad_pcb` files (plan 12, S1): tracks, vias, footprints and pads as text.
 
 Pad centre: footprint (x, y) plus (px cos t + py sin t, -px sin t + py cos t), t the footprint
-rotation. The stored P1 board has
+rotation. The stored board has
 no track end that misses a pad, a via or another track under this transform
 (`tests/test_hwq_pcb.py`).
 """

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Requirement checks on the stored P1 board `hw/kicad/board/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
+"""Requirement checks on the stored board `hw/kicad/board/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
 
-These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
-check and the power check in `scripts/fab_p1.sh` (the power check since 2026-11-19); this file holds the checks that no gate
+These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab.sh`, the fab
+check and the power check in `scripts/fab.sh` (the power check since 2026-11-19); this file holds the checks that no gate
 makes (sides, the spare footprints at the TPS2553 output, the damping link nets, the panel tab clearance) and runs the power
 check too, so the spike test suite fails on a thin supply path. Skipped without pcbnew or without the board."""
 import json
@@ -26,8 +26,8 @@ except ImportError:      # pragma: no cover
     pcbnew = None
 
 
-@unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
-class BoardP1(unittest.TestCase):
+@unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or the stored board missing")
+class StoredBoard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.board = pcbnew.LoadBoard(str(BOARD))
@@ -38,12 +38,12 @@ class BoardP1(unittest.TestCase):
         p = [q for q in self.fps[ref].Pads() if q.GetNumber() == num][0]
         return pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
 
-    def test_built_with_the_p1_switch(self):
+    def test_built_one_sided_with_no_overlap(self):
         self.assertIs(self.info["p1"], True)
         self.assertEqual(self.info["overlap_mm2"], 0.0)
 
-    def test_the_stored_board_is_the_r58r8_board(self):
-        """Plan 11 S6: the stored board is the revision-8 board: 58.5 mm, 133 parts, 36 LEDs, no tab and no slot, stamped r58r8
+    def test_the_stored_board_record(self):
+        """Plan 11 S6: the stored board is the plan 11 board: 58.5 mm, 133 parts, 36 LEDs, no tab and no slot
         (ADR-0027, ADR-0028)."""
         self.assertEqual((self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), (29.25, 36, None))
         parts = [r for r in self.fps if not r.startswith("FID")]
@@ -62,7 +62,7 @@ class BoardP1(unittest.TestCase):
 
     def test_hw016_spares_at_the_tps2553_output(self):
         """HW-016 acceptance: two 1206 footprints on +5V and GND, do-not-populate and out of the BOM, every pad centre within
-        [10] mm of U7 pin 6. Batch p1b3 (the first board-p1) failed this with C4 at 24.8 mm."""
+        [10] mm of U7 pin 6. Batch p1b3 (the first stored board) failed this with C4 at 24.8 mm."""
         pin6 = self.pad("U7", "6")
         for ref in ("C4", "C32"):
             f = self.fps[ref]
@@ -94,12 +94,12 @@ class BoardP1(unittest.TestCase):
         self.assertIs(ip["within_budget"], True, ip)              # HW-017: J1 to U7 <= 100 mV at 1.5 A, R22 at 10 mohm
 
     def test_panel_tabs_keep_3_mm_from_every_capacitor(self):
-        """Plan 08 section 4.5: scripts/panel_tabs.py with the P1 tab azimuths (the order script default) passes."""
+        """Plan 08 section 4.5: scripts/panel_tabs.py with the tab azimuths (the order script default) passes."""
         import pcb_rules
-        az = ",".join("%g" % a for a in pcb_rules.P1_TAB_AZIMUTHS)
+        az = ",".join("%g" % a for a in pcb_rules.TAB_AZIMUTHS)
         with tempfile.TemporaryDirectory() as t:
             res = subprocess.run([sys.executable, str(ROOT / "scripts" / "panel_tabs.py"), str(BOARD), t + "/tabs.kicad_pcb",
-                                  "--azimuths", az, "--min-cap-mm", str(pcb_rules.P1_TAB_CAP_MM)],
+                                  "--azimuths", az, "--min-cap-mm", str(pcb_rules.TAB_CAP_MM)],
                                  capture_output=True, text=True, check=False)
         doc = json.loads(res.stdout[res.stdout.index("{"):])
         self.assertEqual((res.returncode, doc["failures"]), (0, []))
@@ -112,7 +112,7 @@ class BoardP1(unittest.TestCase):
 
     def test_known_u9_courtyard_overlaps_only(self):
         """The strict DRC tolerates 14 courtyard overlaps with U9 (DEV-004) and checks only that U9 takes part. The library
-        courtyard of U9 (a T shape, owner decision 2026-11-28) meets exactly the four LEDs D15 to D18 on the r58 board, the set that
+        courtyard of U9 (a T shape, owner decision 2026-11-28) meets exactly the four LEDs D15 to D18 on the board, the set that
         `led_cells.u9_courtyard_pairs` predicts from the geometry alone; a movable part in the courtyard must fail (RV-016 row 20)."""
         import kicad_strict
         import led_cells
@@ -128,7 +128,7 @@ class BoardP1(unittest.TestCase):
 
     def test_placement_rules_met(self):
         """Plan 08 section 4.3 placement gate: every ADR-0016 proximity rule and every input-path rule of section 4.2 met
-        (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the r58 board meets all 22."""
+        (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the board meets all 22."""
         import pcb_layout_check
         missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.all_rules()) if r["met"] is not True]
         self.assertEqual(missed, [])

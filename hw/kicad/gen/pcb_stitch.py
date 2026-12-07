@@ -284,7 +284,7 @@ def unconnected_pads(drc_path, nets):
 def vialess_island_pads(board, nets):
     """One pad per copper island of the plane nets that holds an SMD pad but no via and no through-hole pad, as
     {(ref, number): (net, copper layer name)}. Such an island cannot reach the plane of its net. The DRC names an unconnected
-    island by one item only, and that item can be a track: the r58 ring joins LED pad 4 and the capacitor pad 1 of a cell on F.Cu
+    island by one item only, and that item can be a track: the ring joins LED pad 4 and the capacitor pad 1 of a cell on F.Cu
     without a via, KiCad then reports the pair (track, pad of the next cell), and `unconnected_pads` reads pads only, so the island
     never got its via (plan 08 S4, batch c2: three +5V islands stayed open). An island is the pads, tracks and vias of one net
     joined end to end on a shared layer (ends within 1.5 um); a via joins all layers."""

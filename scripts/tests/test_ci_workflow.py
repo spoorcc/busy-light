@@ -97,8 +97,8 @@ class ProfileSteps(unittest.TestCase):
 
     def test_fab_release_summary_lists_the_logs(self) -> None:
         text = FAB.read_text(encoding="utf-8")
-        self.assertIn("pytest-spike.txt", text)
-        self.assertNotIn("pytest-spike-r58.txt", text)
+        self.assertIn("pytest-hw.txt", text)
+        self.assertNotIn("pytest-hw-r58.txt", text)
 
     def test_the_root_pytest_is_one_run(self) -> None:
         steps = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["python-tools"]["steps"]

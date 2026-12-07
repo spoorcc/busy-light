@@ -27,12 +27,12 @@ class Cells(unittest.TestCase):
     """The cell list and the data links of pcb_ring come from led_cells (plan 08 section S item 3), for both profiles."""
 
     def test_cells_are_the_led_and_cap_pairs_of_cell_refs(self):
-        r58 = pcb_ring.cells()
-        self.assertEqual(len(r58), 36)
-        self.assertEqual((r58[0], r58[16], r58[31], r58[32], r58[35]),
+        cells = pcb_ring.cells()
+        self.assertEqual(len(cells), 36)
+        self.assertEqual((cells[0], cells[16], cells[31], cells[32], cells[35]),
                          (("D1", "C8"), ("D17", "C35"), ("D32", "C50"), ("D33", "C51"), ("D36", "C54")))
 
-    def test_r58_lays_33_links_and_leaves_three_to_freerouting(self):
+    def test_lays_33_links_and_leaves_three_to_freerouting(self):
         laid = pcb_ring.laid_links()
         self.assertEqual(len(laid), 33)
         self.assertEqual(laid[0], ("D17", "D18"))                  # arc B first: the chain starts at the input
@@ -46,8 +46,8 @@ class Cells(unittest.TestCase):
         self.assertEqual([c.led for c in led_cells.cell_refs()], [d for d, _ in pcb_ring.cells()])
 
 
-class RingR58(unittest.TestCase):
-    """The ring cells of the r58 board: 33 data links laid, 72 stubs, nothing failed. Needs the r58 module constants."""
+class Ring(unittest.TestCase):
+    """The ring cells of the board: 33 data links laid, 72 stubs, nothing failed. Needs the module constants."""
 
     @classmethod
     def setUpClass(cls):
@@ -145,7 +145,7 @@ class RingR58(unittest.TestCase):
         return out
 
     def test_the_stitcher_gives_every_plane_pad_island_a_via(self):
-        """Plan 08 S4 (batch c2: three +5V islands, LED pad 4 with its capacitor pad 1 at D1/C8, D17/C35 and D23/C41, stayed open): the r58
+        """Plan 08 S4 (batch c2: three +5V islands, LED pad 4 with its capacitor pad 1 at D1/C8, D17/C35 and D23/C41, stayed open): the board
         ring joins the two pads of a cell on F.Cu without a via, and the DRC names such an island by a track, not a pad, so the stitcher
         (which read pads only) never gave it a via. After the stitcher every +5V and GND island that holds a ring-cell pad has a via."""
         import pcb_stitch

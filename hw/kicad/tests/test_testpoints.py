@@ -122,8 +122,8 @@ class Check(unittest.TestCase):
         self.assertIn("TP2", fails[0])
         self.assertIn("2.5", fails[0])
 
-    def test_the_expected_nets_of_the_r58r8_netlist_cover_tp1_to_tp12(self):
-        exp = T.expected_nets(HERE / "data" / "full-r58r8.net")
+    def test_the_expected_nets_of_the_netlist_cover_tp1_to_tp12(self):
+        exp = T.expected_nets(HERE / "data" / "board.net")
         self.assertEqual(sorted(exp, key=lambda r: int(r[2:])), ["TP%d" % i for i in range(1, 13)])
         self.assertEqual((exp["TP8"], exp["TP9"], exp["TP10"], exp["TP11"], exp["TP12"]),
                          ("VBUS_IC", "/CC_OK_1A5", "GND", "/VBUS_KS", "/VBUS_IC_KS"))

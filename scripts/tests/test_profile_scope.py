@@ -55,7 +55,9 @@ def test_the_other_meanings_and_the_refusal_are_exempt() -> None:
     assert ps.exempt(f3)
     (other,) = ps.scan_source("hw/kicad/gen/pcb_full.py", src)
     assert not ps.exempt(other)
-    refusal = "import os\ndef _refuse_p1_profile():\n    return os.environ.get('P1_PROFILE')\n"
+    refusal = (
+        "import os\ndef _refuse_profile_variable():\n    return os.environ.get('P1_PROFILE')\n"
+    )
     (read,) = ps.scan_source("hw/kicad/gen/mech_outline.py", refusal)
     assert ps.exempt(read)
     (tool,) = ps.scan_source("scripts/golden_hw.py", "X = {'P1': '1'}\n")

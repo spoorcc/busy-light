@@ -61,7 +61,7 @@ if [ -n "$FREEROUTING_JAR" ]; then
     for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/ring_locked.$e"; done
     BASE="$A/ring_locked.kicad_pcb"
   fi
-  if [ "${PRESTITCH:-0}" = 1 ]; then  # fan-out first (P1 batch of 2026-11-18): the plane pads get their via before the router runs, locked
+  if [ "${PRESTITCH:-0}" = 1 ]; then  # fan-out first (batch of 2026-11-18): the plane pads get their via before the router runs, locked
     "$PY" "$HERE/kicad_strict.py" drc "$BASE" "placed-${LAYERS}l" --out "$A/drc_prestitch_in.json" > /dev/null 2>&1 || true
     "$PY" "$HERE/pcb_stitch.py" "$BASE" "$A/drc_prestitch_in.json" "$A/prestitch.kicad_pcb" --reuse-max="${PRESTITCH_REUSE:-1.6}" 2>&1 \
       | filter | grep -E '^\{' || echo "pre-route stitch: report missing"

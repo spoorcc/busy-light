@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Centre button zone geometry of plan 09 (pure Python, reads the stored board-p1 text; MECH-004, MECH-003)."""
+"""Centre button zone geometry of plan 09 (pure Python, reads the stored board text; MECH-004, MECH-003)."""
 import io
 import math
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gen"))
 import button_zone as bz  # noqa: E402
 import mech_outline as MO  # noqa: E402
 
-PCB = bz.BOARD_P1.read_text(encoding="utf-8")
+PCB = bz.BOARD_46MM.read_text(encoding="utf-8")
 LEDS = bz.led_squares()
 
 

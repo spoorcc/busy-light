@@ -1,6 +1,7 @@
 # 14 -- Route-lint stage: a signed routing spec, a deterministic post-route lint, and a picker and store gate (design doc)
 
 > **Path note of 2026-12-07 (plan 18 S2):** `hw/kicad/spike-gate/` moved: the board to `hw/kicad/v0/` (`busy_light_v0.*`), the generators and drivers to `hw/kicad/gen/`, the tests to `hw/kicad/tests/`, the models to `hw/kicad/sim/`. The old paths in this plan resolve through `hw/kicad/path-map.tsv`.
+> **Names (note of 2026-12-07, plan 20):** see the plan 20 rename map (`docs/plans/20-version-free-names-one-board.md`, S3 item 2) and `hw/kicad/path-map.tsv`; the profile `r58r8` and the `P1` switch are gone.
 
 - **Status:** Draft 1 (assistant, 2026-12-04). Not approved. No goldfish review has run (`egm-review` not started). No human has read it.
 - **Date:** 2026-12-04  **Owner:** Ben Spoor (author: assistant)

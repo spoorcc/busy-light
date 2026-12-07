@@ -127,7 +127,7 @@ class PlacementWeights(unittest.TestCase):
             self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", "6"))
         for name, (a, b, w) in pcb_rules.pin_ties().items():
             if name in bypass:
-                # TMUX1101 pin 5 = VDD (r58); r58r8: U9 pad 3 = 3V3, U2 and U10 pin 5 = VCC
+                # U9 pad 3 = 3V3, U2 and U10 pin 5 = VCC
                 self.assertEqual(b[1], "3" if name == "tie:C55-U9" else "5")
             if name in regulator:
                 self.assertEqual((a[0], b[0]), (name[4:6], "U8"))
@@ -211,8 +211,8 @@ class Stitch(unittest.TestCase):
         self.assertEqual(got, {("U11", "3"): ("GND", "F.Cu"), ("C8", "1"): ("+5V", "B.Cu")})
 
 
-class P1Switch(unittest.TestCase):
-    """Plan 08 section 4.2 (HW-008): one-sided placement (always on since plan 20; the P1 switch is gone) and the pure
+class OneSided(unittest.TestCase):
+    """Plan 08 section 4.2 (HW-008): one-sided placement (always on since plan 20; the one-sided switch is gone) and the pure
     geometry of the LED capacitor search."""
 
     def test_sides_of_movable_parts(self):

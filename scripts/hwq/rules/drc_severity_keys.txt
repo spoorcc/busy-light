@@ -1,5 +1,5 @@
 # DRC rule keys that the project file must state (plan 12, DQ-01). Names are those that KiCad 10.0.8 wrote
-# into the stored P1 project file. An absent key falls back to a KiCad default that the gate cannot see.
+# into the stored project file. An absent key falls back to a KiCad default that the gate cannot see.
 annular_width
 clearance
 connection_width

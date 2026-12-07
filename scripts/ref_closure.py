@@ -34,7 +34,16 @@ HISTORICAL = (
     "CHANGELOG.md",
     "hw/sim/analysis-*.md",
 )
-CONTROLLED = ("docs/requirements/*", "docs/decisions/*", "docs/risk/*")
+CONTROLLED = (
+    "docs/requirements/*",
+    "docs/decisions/*",
+    "docs/risk/*",
+    # plan 20 S3: the other texts that a refactor does not edit (approved procedures, records)
+    "docs/verification/test-cases-*.md",
+    "docs/standards/*",
+    "docs/regulatory/*",
+    "docs/process/*",
+)
 CODE_SUFFIXES = (".py", ".sh", ".yml", ".toml")
 TEXT_SUFFIXES = (".md", ".yaml", ".txt", ".json")
 

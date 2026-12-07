@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the P1 finishing and store scripts (plan 08 R3, R5; RV-019 G3). No KiCad needed."""
+"""Tests of the finishing and store scripts (plan 08 R3, R5; RV-019 G3). No KiCad needed."""
 
 import importlib.util
 import json
@@ -281,7 +281,7 @@ def test_finish_succeeds_with_the_fakes_and_without_a_prl_file(tmp_path: Path) -
 
 
 def test_finish_stores_the_footprint_library_the_board_was_built_with(tmp_path: Path) -> None:
-    """Plan 08 S4: an r58 board has its own derived U9 footprint (silkscreen cut to the
+    """Plan 08 S4: the board has its own derived U9 footprint (silkscreen cut to the
     round edge) in `<a dir>/CUSTOM.pretty`. The library copy of the netlist directory
     differs, so the strict DRC of the finished board reported lib_footprint_mismatch for
     U9. The finished folder takes the library of the run; the netlist directory's one is
@@ -407,8 +407,8 @@ def test_container_passes_the_rule_penalty_variable(tmp_path: Path) -> None:
     assert "PLACE_RULE_PEN" in run_container_with_java_link(tmp_path)
 
 
-def test_container_passes_no_profile_or_p1_variable(tmp_path: Path) -> None:
-    """Plan 20 S2: one board, no profile and no P1 switch: the container gets neither."""
+def test_container_passes_no_profile_variable(tmp_path: Path) -> None:
+    """Plan 20 S2: one board, no profile and no one-sided switch: the container gets neither."""
     args = run_container_with_java_link(tmp_path)
     assert "PLACE_RULE_PEN" in args  # the argument list is the one docker gets
     for name in ("P1", "P1_PROFILE", "P1_DIAM"):

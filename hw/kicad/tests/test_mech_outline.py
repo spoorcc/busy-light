@@ -28,7 +28,7 @@ class Placer(unittest.TestCase):
 
 
 
-# ----------------------------------------------------------------------------- r58 profile (plan 08 section S, S1)
+# ----------------------------------------------------------------------------- board geometry (plan 08 section S, S1)
 # Numbers marked "computed" in the plan were calculated with a throw-away script from the library footprints;
 # every value below is a test value and wins over the plan text (the S1 closing commit lists the differences).
 GEOM_TOL = 1e-6
@@ -38,7 +38,7 @@ def _led_pad_polys(az, r):
     return [MO.rect_poly(*MO.polar_in_frame(az, r, dx, dy), hx=0.35, hy=0.35, rot=az - 90.0) for dx, dy in MO.LED_PADS_MM]
 
 
-class R58Profile(unittest.TestCase):
+class BoardGeometry(unittest.TestCase):
     def test_the_board_constants(self):
         """One board, no profile (plan 20): the board values are module constants (plan 08 section S, ADR-0027)."""
         self.assertEqual((MO.R_PCB, MO.R_RING, MO.R_OUT, MO.T_WALL), (29.25, 26.0, 32.75, 1.6))
@@ -46,13 +46,13 @@ class R58Profile(unittest.TestCase):
         self.assertEqual((MO.ARC_FIRST_DEG, MO.ARC_SPAN_DEG), (24.5, 131.0))
         self.assertFalse(hasattr(MO, "PROFILES") or hasattr(MO, "P1_PROFILE") or hasattr(MO, "prof"))
 
-    def test_the_r46_helpers_of_the_old_board_are_gone(self):
+    def test_the_helpers_of_the_46_mm_board_are_gone(self):
         for name in ("led_azimuths", "led_cap_shift_mm", "slot_rect", "slot_segments", "in_slot", "tab_half_intersection",
                      "region_rect_ok", "R_MOVE_P1"):
             self.assertFalse(hasattr(MO, name), name)
 
 
-class R58Ring(unittest.TestCase):
+class Ring(unittest.TestCase):
     def test_arc_azimuths(self):
         az = MO.ring_azimuths()
         self.assertEqual(len(az), 32)
@@ -110,7 +110,7 @@ class R58Ring(unittest.TestCase):
         self.assertEqual(MO.LED_PADS_MM, ((-0.915, -0.55), (-0.915, 0.55), (0.915, 0.55), (0.915, -0.55)))
 
 
-class R58Module(unittest.TestCase):
+class Module(unittest.TestCase):
     def test_module_offset_is_derived_from_the_circle(self):
         want = -math.sqrt(29.25 ** 2 - (MO.m("MOD_W") / 2.0) ** 2) + MO.m("MOD_L") / 2.0
         self.assertAlmostEqual(MO.MODULE_OFFSET_MM, want, places=9)
@@ -177,7 +177,7 @@ class R58Module(unittest.TestCase):
         self.assertAlmostEqual(MO.R_OUT - MO.T_WALL + x0, 2.654, places=3)       # along the axis at the module end
 
 
-class R58Feet(unittest.TestCase):
+class Feet(unittest.TestCase):
     def test_four_feet_with_arc_inner_end(self):
         feet = MO.wall_foot_keepouts()
         self.assertEqual(len(feet), 4)
@@ -243,7 +243,7 @@ class R58Feet(unittest.TestCase):
         self.assertAlmostEqual(ratio, 0.9007, delta=0.0006)
 
 
-class R58Outline(unittest.TestCase):
+class Outline(unittest.TestCase):
     def test_notch_is_in_the_middle_of_arc_a(self):
         az = MO.ring_azimuths()
         self.assertAlmostEqual((az[7] + az[8]) / 2.0, MO.m("NOTCH_AZ"), places=9)
@@ -317,7 +317,7 @@ class R58Outline(unittest.TestCase):
             self.assertAlmostEqual(max(tang), 1.5 + 3.0 + 0.3, places=9)
 
 
-class R58Housing(unittest.TestCase):
+class Housing(unittest.TestCase):
     def test_j1_mouth_and_largest_dimension(self):
         self.assertAlmostEqual(MO.j1_mouth_r(), 31.65, places=9)
         self.assertAlmostEqual(MO.largest_dim_mm(MO.j1_mouth_r()), 65.5, places=9)
@@ -372,7 +372,7 @@ def _j1_pad_boxes():
     return [tuple(float(v) for v in m) for m in re.findall(r'\(pad "\w+" \w+ \w+\s+\(at ([-\d.]+) ([-\d.]+)[^)]*\)\s+\(size ([-\d.]+) ([-\d.]+)\)', txt)]
 
 
-class R58Land(unittest.TestCase):
+class Land(unittest.TestCase):
     def test_r_move_is_derived_from_the_ring(self):
         want = 26.0 - 1.25 - 0.02 - 1.46 - 0.2 - 0.35
         self.assertAlmostEqual(MO.r_move(), want, places=9)
@@ -454,7 +454,7 @@ class ProfileSwitch(unittest.TestCase):
         r = self._run({}, "import mech_outline as M; print(M.R_PCB, M.R_OUT, M.N_LED)")
         self.assertEqual(r.stdout.split(), ["29.25", "32.75", "36"], r.stderr)
 
-    def test_a_set_p1_profile_exits_2(self):
+    def test_a_set_profile_variable_exits_2(self):
         """Plan 20 (owner decision D20): any value of P1_PROFILE, an old one (r58, r46), the board's name or an empty one,
         stops the import with exit 2 and a message, so an old command line cannot run silently on the board geometry."""
         for value in ("r58", "r46", "r58r8", ""):
@@ -496,7 +496,7 @@ if __name__ == "__main__":
 
 
 class BoardCentre(unittest.TestCase):
-    """Plan 20 S1a: the board facts of test_rev8_profile.py (plan 11 S1, C8; ADR-0026)."""
+    """Plan 20 S1a: the board facts of the deleted plan 11 S1 profile test (C8; ADR-0026)."""
 
     B3U_COURT = (4.8, 3.3)  # Button_Switch_SMD:SW_SPST_B3U-1000P F.CrtYd, library file (plan 11 C8)
 

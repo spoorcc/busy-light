@@ -1,16 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Export the README images of the stored P1 board and of its KiKit panel (plan 08; HW-008).
-# Usage: render_p1_images.sh <board dir> <panel.kicad_pcb> <out dir>
+# Export the README images of the stored board and of its KiKit panel (plan 08; HW-008).
+# Usage: render_board_readme_images.sh <board dir> <panel.kicad_pcb> <out dir>
 #   <board dir>         hw/kicad/board (busy_light.kicad_pcb, .kicad_sch and .kicad_pro)
-#   <panel.kicad_pcb>   the panel of the order package: scripts/fab_p1.sh <board> <package dir> writes it
-# Writes p1-schematic-1-input.png to p1-schematic-4-leds.png (four crops of the sheet), p1-pcb-layers.png, p1-pcb-top3d.png,
-# p1-pcb-bottom3d.png and p1-panel-top3d.png.
+#   <panel.kicad_pcb>   the panel of the order package: scripts/fab.sh <board> <package dir> writes it
+# Writes board-schematic-1-input.png to board-schematic-4-leds.png (four crops of the sheet), board-pcb-layers.png, board-pcb-top3d.png,
+# board-pcb-bottom3d.png and board-panel-top3d.png.
 # Needs kicad-cli (KiCad 10), pdftoppm (poppler) and ImageMagick (convert, montage) with the DejaVu Sans font.
 # Images are tool exports; nothing is edited by hand. The 3D views have no component models for most parts and
 # are not a fit check. Each 3D render takes about one minute.
 set -eu
-[ $# -eq 3 ] || { echo "usage: render_p1_images.sh <board dir> <panel.kicad_pcb> <out dir>" >&2; exit 2; }
+[ $# -eq 3 ] || { echo "usage: render_board_readme_images.sh <board dir> <panel.kicad_pcb> <out dir>" >&2; exit 2; }
 IN=$1; PANEL=$2; OUT=$3
 PCB="$IN/busy_light.kicad_pcb"; SCH="$IN/busy_light.kicad_sch"
 for f in "$PCB" "$SCH" "$PANEL"; do [ -f "$f" ] || { echo "not found: $f" >&2; exit 2; }; done
@@ -22,7 +22,7 @@ FONT="-font DejaVu-Sans"
 
 # Schematic: one A2 sheet, cut in four (input and power blocks above, MCU, button and LEDs below). ImageMagick 7 prints
 # "x,y: (v)  #HEX ...", so the grey value is field 3 (the earlier field 4 never matched and the cut fell back to 55 %,
-# through the first LED row; found 2026-12-06 on revision 8).
+# through the first LED row; found 2026-12-06 on plan 11).
 kicad-cli sch export pdf --exclude-drawing-sheet --no-background-color --exclude-pdf-property-popups \
   --exclude-pdf-metadata \
   -o "$T/sch.pdf" "$SCH" >/dev/null
@@ -68,8 +68,8 @@ crop4() { # crop4 <image> <x> <left name> <right name>
   convert "$1" -crop "${2}x${HH}+0+0" +repage -trim +repage -bordercolor white -border 20 -strip "$OUT/$3"
   convert "$1" -crop "$((WW - $2))x${HH}+$2+0" +repage -trim +repage -bordercolor white -border 20 -strip "$OUT/$4"
 }
-crop4 "$T/sch_top.png" "$XT" "p1-schematic-1-input.png" "p1-schematic-2-power.png"
-crop4 "$T/sch_bottom.png" "$XB" "p1-schematic-3-module.png" "p1-schematic-4-leds.png"
+crop4 "$T/sch_top.png" "$XT" "board-schematic-1-input.png" "board-schematic-2-power.png"
+crop4 "$T/sch_bottom.png" "$XB" "board-schematic-3-module.png" "board-schematic-4-leds.png"
 
 # Copper layers, each with the board outline, seen from the top; KiCad's default layer colours; 2 x 2 tiles.
 kicad-cli pcb export pdf --mode-separate --layers F.Cu,In1.Cu,In2.Cu,B.Cu --common-layers Edge.Cuts \
@@ -83,7 +83,7 @@ for l in F_Cu:F.Cu In1_Cu:"In1.Cu (GND plane)" In2_Cu:"In2.Cu (+5V plane)" B_Cu:
 done
 montage "$T/F_Cu.l.png" "$T/In1_Cu.l.png" "$T/In2_Cu.l.png" "$T/B_Cu.l.png" -tile 2x2 -geometry +10+10 \
   -background white "$T/layers.png"
-convert "$T/layers.png" -resize 2000x -strip "$OUT/p1-pcb-layers.png"
+convert "$T/layers.png" -resize 2000x -strip "$OUT/board-pcb-layers.png"
 
 # 3D views (raytraced), on white.
 render() { # render <board> <side> <out>
@@ -91,9 +91,9 @@ render() { # render <board> <side> <out>
     -o "$T/r.png" "$1" >/dev/null
   convert "$T/r.png" -background white -flatten -trim +repage -bordercolor white -border 20 -resize 1400x -strip "$3"
 }
-render "$PCB" top "$OUT/p1-pcb-top3d.png"
-render "$PCB" bottom "$OUT/p1-pcb-bottom3d.png"
-render "$PANEL" top "$OUT/p1-panel-top3d.png"
-ls -l "$OUT"/p1-schematic-1-input.png "$OUT"/p1-schematic-2-power.png "$OUT"/p1-schematic-3-module.png \
-  "$OUT"/p1-schematic-4-leds.png "$OUT"/p1-pcb-layers.png \
-  "$OUT"/p1-pcb-top3d.png "$OUT"/p1-pcb-bottom3d.png "$OUT"/p1-panel-top3d.png
+render "$PCB" top "$OUT/board-pcb-top3d.png"
+render "$PCB" bottom "$OUT/board-pcb-bottom3d.png"
+render "$PANEL" top "$OUT/board-panel-top3d.png"
+ls -l "$OUT"/board-schematic-1-input.png "$OUT"/board-schematic-2-power.png "$OUT"/board-schematic-3-module.png \
+  "$OUT"/board-schematic-4-leds.png "$OUT"/board-pcb-layers.png \
+  "$OUT"/board-pcb-top3d.png "$OUT"/board-pcb-bottom3d.png "$OUT"/board-panel-top3d.png

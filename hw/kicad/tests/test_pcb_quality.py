@@ -114,7 +114,7 @@ class ProfileCells(unittest.TestCase):
 
 
 class ArcSpread(unittest.TestCase):
-    """The ring of r58 is two arcs: the gap spread is taken inside each arc, the gaps across the J1 and module gaps do not count."""
+    """The ring of the board is two arcs: the gap spread is taken inside each arc, the gaps across the J1 and module gaps do not count."""
 
     @staticmethod
     def arc(first, step, n, r=26.0):

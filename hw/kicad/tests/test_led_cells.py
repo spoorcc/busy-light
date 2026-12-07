@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""LED cells of the P1 board: references, data chain, capacitor candidates (plan 08 section S, S1; pure Python, no KiCad)."""
+"""LED cells of the board: references, data chain, capacitor candidates (plan 08 section S, S1; pure Python, no KiCad)."""
 import ast
 import math
 import sys
@@ -15,14 +15,14 @@ FIXED_PAIRS = [("D15", "U9"), ("D16", "U9"), ("D17", "U9"), ("D18", "U9")]
 
 
 class Refs(unittest.TestCase):
-    def test_r58_has_36_cells_with_unique_references(self):
+    def test_has_36_cells_with_unique_references(self):
         cells = LC.cell_refs()
         self.assertEqual(len(cells), 36)
         self.assertEqual(len({c.led for c in cells}), 36)
         self.assertEqual(len({c.cap for c in cells}), 36)
         self.assertEqual([c.led for c in cells], ["D%d" % i for i in range(1, 37)])
 
-    def test_r58_references_follow_the_geometry(self):
+    def test_references_follow_the_geometry(self):
         cells = LC.cell_refs()
         self.assertEqual([c.cap for c in cells[:16]], ["C%d" % i for i in range(8, 24)])       # arc A: C8 to C23
         self.assertEqual([c.cap for c in cells[16:32]], ["C%d" % i for i in range(35, 51)])      # arc B: C35 to C50
@@ -32,7 +32,7 @@ class Refs(unittest.TestCase):
         self.assertEqual([c.pos for c in cells[:32]], list(range(32)))        # index into ring_azimuths
         self.assertEqual([c.pos for c in cells[32:]], [0, 1, 2, 3])           # index into centre_positions
 
-    def test_r58_positions_index_the_geometry_lists(self):
+    def test_positions_index_the_geometry_lists(self):
         self.assertEqual(len(MO.ring_azimuths()), sum(c.kind == "arc" for c in LC.cell_refs()))
         self.assertEqual(len(MO.centre_positions()), sum(c.kind == "centre" for c in LC.cell_refs()))
 
@@ -43,7 +43,7 @@ class Refs(unittest.TestCase):
 
 
 class Chain(unittest.TestCase):
-    def test_r58_chain_order(self):
+    def test_chain_order(self):
         links = LC.chain_links()
         self.assertEqual(len(links), 36)
         self.assertEqual(links[0], LC.Link("INPUT", "D17", "input"))
@@ -61,7 +61,7 @@ class Chain(unittest.TestCase):
         self.assertEqual(order[1:], [lk.dst for lk in LC.chain_links()][1:])
         self.assertEqual(order[0], LC.chain_links()[0].dst)
 
-    def test_r58_link_kinds(self):
+    def test_link_kinds(self):
         kinds = [lk.kind for lk in LC.chain_links()]
         self.assertEqual(kinds.count("laid"), 33)
         self.assertEqual(kinds.count("long"), 2)
@@ -73,7 +73,7 @@ class Chain(unittest.TestCase):
         self.assertIn(("D1", "D2"), laid)
         self.assertIn(("D35", "D36"), laid)
 
-    def test_r58_every_led_is_a_destination_once_and_d36_is_the_end(self):
+    def test_every_led_is_a_destination_once_and_d36_is_the_end(self):
         links = LC.chain_links()
         self.assertEqual(sorted(lk.dst for lk in links), sorted("D%d" % i for i in range(1, 37)))
         sources = [lk.src for lk in links if lk.src != "INPUT"]

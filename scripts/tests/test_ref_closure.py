@@ -25,6 +25,17 @@ def test_classes_by_path() -> None:
     assert ref_closure.classify("hw/kicad/x/board.kicad_pcb") == "?"
 
 
+def test_the_texts_a_refactor_does_not_edit_are_controlled() -> None:
+    """Plan 20 S3: approved test procedures, standards, regulatory and process texts are class b."""
+    for path in (
+        "docs/verification/test-cases-hw-mech.md",
+        "docs/standards/deviations.md",
+        "docs/regulatory/compliance-matrix.md",
+        "docs/process/README.md",
+    ):
+        assert ref_closure.classify(path) == "b", path
+
+
 def test_patterns_find_path_name_and_import() -> None:
     pats = [re.compile(p) for p in ref_closure.patterns("hw/k/src/gen_gate.py")]
     assert any(p.search("see hw/k/src/gen_gate.py line 3") for p in pats)

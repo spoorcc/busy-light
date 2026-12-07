@@ -2,13 +2,13 @@
 """Labels of the failed gates in the document of pcb_layout_check.py (plan 11 S3; HW-018).
 
 Usage: python3 -I scripts/layout_gate.py < layout_rules.json
-Prints one label per line and exits 0; exits 2 when the input is not a JSON object. `fab_p1.sh`
+Prints one label per line and exits 0; exits 2 when the input is not a JSON object. `fab.sh`
 appends each label to its list of failed gates.
 
 "placement rules": a rule is missed or a rule part is missing. "copper checks": a copper check of
-the profile r58r8 failed (`copper_failed`; the key is absent under r58). A missing copper item
-counts in `missing`, so it is a placement-rule label as well; the checker exits 2 for it and
-`fab_p1.sh` stops before it reads the labels.
+the board failed (`copper_failed`; the key is absent in a document of before plan 20). A
+missing copper item counts in `missing`, so it is a placement-rule label as well; the checker
+exits 2 for it and `fab.sh` stops before it reads the labels.
 """
 
 from __future__ import annotations

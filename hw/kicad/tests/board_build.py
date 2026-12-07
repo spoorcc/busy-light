@@ -4,7 +4,7 @@
 The board is built in its own process from the stored netlist with one annealing iteration: the
 poses of the fixed parts, the outline, the pour and the stamp are tested, not the placement of the
 movable parts. `build()` returns the output folder; the folder is removed when the process exits.
-`run_build` (moved here from test_pcb_full_r58.py) builds any netlist into any folder.
+`run_build` (moved here in plan 20 S1a) builds any netlist into any folder.
 """
 
 import atexit

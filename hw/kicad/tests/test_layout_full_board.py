@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 11 S2 = plan 13 S4: the schematic generator under profile `r58r8` (no gate, R28, C55, C56, C59, TP8 to TP12, the Kelvin R22).
+"""Plan 11 S2 = plan 13 S4: the schematic generator for the board (no gate, R28, C55, C56, C59, TP8 to TP12, the Kelvin R22).
 
 The sheet is built in its own process (`layout_full.PLACE` is mutated by a build), so the tests run under any
-profile of the test process. Facts that the netlist can show are read from the stored `tests/data/full-r58r8.net`; the stored file
+profile of the test process. Facts that the netlist can show are read from the stored `tests/data/board.net`; the stored file
 is compared with a regenerated one when kicad-cli is present.
 """
 import re
@@ -45,7 +45,7 @@ def joined(pins_a, pins_b, removed):
 
 
 @unittest.skipIf(Schematic is None, "kiutils is not available")
-class SheetR58R8(unittest.TestCase):
+class Sheet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
@@ -86,7 +86,7 @@ class SheetR58R8(unittest.TestCase):
         self.assertEqual({k for k, v in self.pin_net.items() if v == "ILIM"}, {("U7", "5"), ("R_ILIM1", "1")})
         self.assertEqual(self.pin_net[("R_ILIM1", "2")], "GND")
         import layout_full
-        self.assertEqual(layout_full.REV8_ILIM1_VALUE, "16.2k 0.1%")
+        self.assertEqual(layout_full.ILIM1_VALUE, "16.2k 0.1%")
 
     # ---- R28 (plan 11 C1)
     def test_r28_parallels_r1_and_either_one_alone_keeps_the_pull_up(self):
@@ -188,7 +188,7 @@ class SheetR58R8(unittest.TestCase):
         self.assertIn(("U2", "4"), members)
         self.assertIn(("TP9", "1"), members)
 
-    # ---- plan 20 S1a: ported from test_layout_full_r58.py (the LED chain is the same 36-LED chain on the board)
+    # ---- plan 20 S1a: ported from the old-profile sheet tests (the LED chain is the same 36-LED chain on the board)
     def test_there_are_36_leds_and_36_led_capacitors(self):
         refs = [r for r in self.refs if not r.startswith("#")]
         self.assertEqual(sum(1 for r in refs if re.fullmatch(r"D\d+", r)), 36)          # SYS-001: 32 ring and 4 centre LEDs
@@ -236,7 +236,7 @@ class SheetR58R8(unittest.TestCase):
         names = {n for n in self.intent if n.startswith("LED_ROW")}
         self.assertEqual(names, {"LED_ROW2", "LED_ROW3", "LED_ROW4"})
 
-    # ---- plan 20 S1a: ported from the r58 tests of test_layout_full.py (the parts that stay on the board)
+    # ---- plan 20 S1a: ported from the old-profile tests of test_layout_full.py (the parts that stay on the board)
     def test_u8_regulates_5v_to_3v3_and_r_ilim1_is_on_ilim(self):
         self.assertEqual(self.pin_net[("U8", "1")], "+5V")
         self.assertEqual(self.pin_net[("U8", "5")], "+3V3")

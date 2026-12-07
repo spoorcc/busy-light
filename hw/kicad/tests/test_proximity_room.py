@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Legal room for the revision 8 proximity rules (plan 11 S1 test, C2 and C4; HW-018).
+"""Legal room for the plan 11 proximity rules (plan 11 S1 test, C2 and C4; HW-018).
 
 Synthetic cases first (they can fail: a closed region, a pinned area, the overlap rule), then the stored board geometry: the
 figures are pinned (1 mm2, step 0.1 mm) and the floors of plan 11 fail the test when a part has no legal centre on the 1.0 mm
@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 BOARD = HERE.parent / "board" / "busy_light.kicad_pcb"
 sys.path.insert(0, str(HERE.parent / "gen"))
 
-import rev8_room as R   # noqa: E402  (pure Python, needs mech_outline and pcb_full, which import pcbnew)
+import proximity_room as R   # noqa: E402  (pure Python, needs mech_outline and pcb_full, which import pcbnew)
 
 try:
     import pcbnew
@@ -56,9 +56,9 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(R.joint_combinations([PART, PART], [near, [(1.0, 0.0, 0), (5.0, 0.0, 0)]]), 1)
 
 
-@unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or board-p1 missing")
+@unittest.skipIf(pcbnew is None or not BOARD.exists(), "pcbnew or the stored board missing")
 class StoredBoardRoom(unittest.TestCase):
-    """Part extents and fixed pads of the stored board; the keep-outs of profile r58r8 (the module, strip and J1 block are
+    """Part extents and fixed pads of the stored board; the keep-outs of the board (the module, strip and J1 block are
     the same in both profiles). Measured 2026-12-05 (host KiCad 10.0.8); the reviewer's 15 / 15 / 6 / 9 centres (plan 11 C2) are
     met within one centre for U8 (14 here: not reproduced exactly)."""
 

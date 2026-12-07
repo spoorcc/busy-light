@@ -4,7 +4,7 @@
 Usage: python3 pcb_sourcing.py <board.kicad_pcb> <schematic.kicad_sch>      (needs pcbnew; rewrites the board; no copper change)
 The schematic is the source (its fields come from `sourcing.py` through the generator). A stored board keeps the fields it was
 built with, so a number found later (plan 08 order step O2, `scripts/fab_missing_lcsc.txt`) reaches the order files only through
-this script. A new field is hidden on the Fab layer of the part's side, as `pcb_full.set_p1_fields` does. Prints the changes as
+this script. A new field is hidden on the Fab layer of the part's side, as `pcb_full.set_sourcing_fields` does. Prints the changes as
 JSON. HW-008, HW-009.
 """
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check a JLCPCB order package made from the P1 panel (plan 08 section 4.5; HW-008, HW-009).
+"""Check a JLCPCB order package made from the board panel (plan 08 section 4.5; HW-008, HW-009).
 
 Usage:
   fab_check.py <out dir> <board.kicad_pcb> [--allow-missing-lcsc REF,...]
@@ -57,7 +57,7 @@ BOM_FILE = "jlcpcb_bom.csv"
 CPL_FILE = "jlcpcb_cpl.csv"
 GERBER_ZIP = "gerbers.zip"
 # Plan 13 S4 (ADR-0030): no gate; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value
-# equal to layout_full.REV8_ILIM1_VALUE, a test keeps both equal).
+# equal to layout_full.ILIM1_VALUE, a test keeps both equal).
 ILIM_VALUES = {"R_ILIM1": "16.2k 0.1%"}
 # Parts whose absence leaves the board without its supply-valid chain, its current limit or power:
 # the CC IC and its inverter and pull-up, the supervisor and its delay capacitor and SENSE divider,

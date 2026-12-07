@@ -170,8 +170,8 @@ class Pcb(unittest.TestCase):
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(out), str(self.pcb)],
                        capture_output=True, check=False)
         viol = [v for v in json.loads(out.read_text())["violations"] if v["type"] in LIB_CLASSES]
-        # No footprint may differ from its library copy, the do-not-populate spares C4 and C32 of a one-sided build (P1=1, always
-        # the case under r58) included: they have no solder paste through a footprint-level paste override, which the parity
+        # No footprint may differ from its library copy, the do-not-populate spares C4 and C32 of a one-sided build (always
+        # the case) included: they have no solder paste through a footprint-level paste override, which the parity
         # check ignores (HW-008, RV-016 row 17; plan 08 section S, C4/C32 decision). No waiver, no allowed ref.
         self.assertEqual([(v["type"], i["description"]) for v in viol for i in v["items"]], [])
 

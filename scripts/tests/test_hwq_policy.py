@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the policy file and of the stored P1 policy (plan 12, S2)."""
+"""Tests of the policy file and of the stored policy (plan 12, S2)."""
 
 import json
 import tempfile
@@ -10,9 +10,9 @@ from hwq import netlist, policy, sch
 from hwq_fixtures import policy_json, write
 
 ROOT = Path(__file__).resolve().parents[2]
-STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light-p1.json"
+STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
 BOARD = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
-NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
+NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 
 
 def load_data(data: object) -> policy.Policy:

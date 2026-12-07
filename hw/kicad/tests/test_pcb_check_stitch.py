@@ -181,10 +181,10 @@ class StitcherNoViaInPad(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
-class StitcherEdgeR58(unittest.TestCase):
-    """Plan 08 section S item 3: under r58 the stitcher's edge test is the circle minus the notch (no tab, no slot). A bare
+class StitcherEdge(unittest.TestCase):
+    """Plan 08 section S item 3: on the board the stitcher's edge test is the circle minus the notch (no tab, no slot). A bare
     Stitcher without copper isolates that test: `free` is true only inside the outline, `STITCH_EDGE_MARGIN` from the edge and
-    from the notch. Needs the r58 module constants."""
+    from the notch. Needs the module constants."""
 
     @staticmethod
     def bare():
@@ -224,7 +224,7 @@ if __name__ == "__main__":
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StitcherDogleg(unittest.TestCase):
-    """P1 batch of 2026-11-18: on the one-sided board the router boxed plane pads in, so every straight track from the pad
+    """batch of 2026-11-18: on the one-sided board the router boxed plane pads in, so every straight track from the pad
     to a via spot was blocked (U11 pad 5 among them). The stitcher now tries one corner before it gives up."""
 
     def stitcher(self, t):
@@ -278,7 +278,7 @@ class StitcherDogleg(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class MultiVia(unittest.TestCase):
-    """Plan 11 S3, C7: a listed pad (U7 pad 6, under r58r8) gets N distinct vias, also when it is connected already."""
+    """Plan 11 S3, C7: a listed pad (U7 pad 6, on the board) gets N distinct vias, also when it is connected already."""
 
     def test_the_table_of_the_board(self):
         self.assertEqual(pcb_rules.multi_via(), {("U7", "6"): 2})
@@ -343,7 +343,7 @@ class MultiVia(unittest.TestCase):
         self.assertIn(("U7", "6", "GND"), st.failed)
         self.assertEqual(len(st.vias), 1)
 
-    def test_the_cli_gives_u7_pad_6_two_distinct_vias_under_r58r8_and_one_under_r58(self):
+    def test_the_cli_gives_u7_pad_6_two_distinct_vias(self):
         cx, cy = pcb_full.CX, pcb_full.CY
         pads = [(cx + dx, cy + dy) for dy in (-8.0, 8.0) for dx in (-14.0, 0.0, 14.0)]     # 14 mm apart: no via is shared
         rc, rep, uuids = run_stitch_cli(pads, ref="U7", keep=lambda b: [str(b.Tracks()[i].m_Uuid.AsString())

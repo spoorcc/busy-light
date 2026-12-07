@@ -161,7 +161,7 @@ def board_parts():
     come from button_geometry.board_standins)."""
     j1 = Part.makeBox(
         31.7 - 22.5, 2 * p.J1_HALF_W, 3.2, V(22.5, -p.J1_HALF_W, p.Z_PCB_BOT + 1.8)
-    )  # kicad-cli glb of board-p1: x 22.5 to 31.7, 1.8 to 5.0 above the board underside
+    )  # kicad-cli glb of the stored board: x 22.5 to 31.7, 1.8 to 5.0 above the board underside
     out = {"J1": j1}
     w, d = RING_LED_SIZE
     for k, az in enumerate(RING_LED_DEG):

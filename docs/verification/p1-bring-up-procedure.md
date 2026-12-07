@@ -1,5 +1,7 @@
 # P1 order-day checks, first power-up and gate bench steps (draft procedure)
 
+> **Historical draft (note of 2026-12-07, plan 20, owner decision D24):** this procedure describes the hardware gate that plan 13 removed (U14, U15, R_ILIM2, R_ILIM3). It keeps its name as a record; it is not the bring-up procedure of the current board.
+
 - **Status:** Draft (assistant, 2026-11-29; the owner has not read or approved it; **no step was run**: no board exists).
 - **Traces:** HW-010, HW-014, HW-015, HW-017, TC-210 (draft replacement steps, section 4), TC-213, RISK-044, ADR-0021, ADR-0024, ADR-0025, ADR-0027; review RV-021 findings G1 to G13, S2, S5, S7, M4 to M6.
 - **Why this file exists:** review RV-021 (finding G10) found that HW-010 and the owner-approved TC-210 procedure describe an older gate (TPS3840, six 100 nF capacitors, a NOR gate). The steps in section 4 describe the stored gate (U5 TPS3808G01DBVR, C1 68 nF, R_ILIM1 47.0 k, R_ILIM2 56.2 k, R_ILIM3 54.9 k, U14 and U15 TMUX1101). They do not replace TC-210 until the owner approves them.

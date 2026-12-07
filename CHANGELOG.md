@@ -10,6 +10,7 @@ Hardware and mechanical revisions are named in the entries (for example "hardwar
 
 ## [Unreleased]
 
+- Changed: no version labels in live names (2026-12-07, plan 20 S3; process s.9 naming rule): `scripts/fab_p1.sh` is `scripts/fab.sh`, the hwq policy is `busy-light.json`, the stored netlist fixture is `tests/data/board.net`, the README images are `board-*.png`, CI artefacts are `fab-package` and `fab-notes`, and identifiers and test names carry no P1, rev8 or r58 label; old paths resolve through `hw/kicad/path-map.tsv`. New lint `scripts/check_version_names.py` (rules VN-00 to VN-05, allow list with reasons) with a repository test; `scripts/tests/test_s2_leftovers.py` is replaced by it.
 - Removed: the board-profile machinery and the `P1` switch (2026-12-07, plan 20 S2): one board, no `profile=` parameters, no `P1_PROFILE` (a set `P1_PROFILE` stops the tools with exit 2), no `P1=1`, no `fab_check --profile`, no `require_profile` guard (the panel radius check of `panel_tabs.py` refuses another board). The layout-check report names the board (path, SHA-256, `git describe`) and always runs the copper checks; the hwq policy key `board_profile` is `board_file`. Golden outputs unchanged except the DQ-06 message and the new report fields (`docs/verification/reports/plan-20-refactor.md`).
 - Removed: the old `r58` board profile (2026-12-07, plan 20 S1b): the generators, checks and fab tables hold the board's values only, `tests/data/full-r58.net` and the r58-only tests are deleted, and CI runs the hardware suite once (the `P1_PROFILE=r58` step and the `r58` marker are gone). `P1_PROFILE=r58` now fails. Golden outputs unchanged (`docs/verification/reports/plan-20-refactor.md`).
 - Changed: hardware tests ported to the board before the old `r58` profile is deleted (2026-12-07, plan 20 S1a): the generic geometry, sheet, rule-table, sourcing and fab-check tests of the old-profile files now run on the board; new helpers `hw/kicad/tests/board_build.py` (one shared board build) and `sheet_build.py`. Dispositions in `docs/verification/reports/plan-20-refactor.md`.
@@ -235,7 +236,7 @@ Hardware and mechanical revisions are named in the entries (for example "hardwar
 - P1 placement (plan 08, HW-016, HW-008): the do-not-populate spares C4 and C32 go on the bottom side (not assembled, so the
   assembly stays one-sided) in 1206 again, held within 7.5 mm of U7 by a hard layout rule and pin ties (batch p1b3 put C4 24.8 mm
   from U7 pin 6, against HW-016's [10] mm); the LED capacitors keep out of boxes around four panel tabs at 105, 217.5, 285 and
-  330 deg (`pcb_rules.P1_TAB_AZIMUTHS`, new `scripts/fab_p1.sh` default), so the 3 mm capacitor-to-tab rule can hold (it could
+  330 deg (`pcb_rules.TAB_AZIMUTHS`, new `scripts/fab_p1.sh` default), so the 3 mm capacitor-to-tab rule can hold (it could
   not before: best 2.42 mm). `run_meta.json` records the real router thread count. `scripts/ci_hw.sh` gates `board-p1/` with
   the strict wrapper. New `src/pcb_sourcing.py` copies sourcing fields from the schematic to a stored board.
 - Sourcing: U6 USBLC6-2P6 has LCSC C15999 (web search 2026-11-18); `scripts/fab_missing_lcsc.txt` now lists only R22 (candidate

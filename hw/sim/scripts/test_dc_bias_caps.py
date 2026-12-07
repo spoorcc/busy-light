@@ -56,7 +56,7 @@ def test_c5_fails_below_its_break_even_retention():
 
 
 def test_populated_5v_sum_and_spare_headroom():
-    # default profile r58 since plan 08 S6a: (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF
+    # the board: (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF
     assert d.hw014_sum_at_0v() == pytest.approx(19.99e-6, rel=0.002)
     assert d.spare_headroom() == pytest.approx(80.0e-6, rel=0.002)
 
@@ -72,7 +72,7 @@ def test_100n_x7r_keeps_its_value_at_5v():
 
 
 def test_spare_nominal_room_follows_the_headroom():
-    # 80.0 uF / 1.265 = 63.2 uF nominal for C4 and C32 together (default profile r58)
+    # 80.0 uF / 1.265 = 63.2 uF nominal for C4 and C32 together (the board)
     assert d.spare_nominal_max_at_0v() == pytest.approx(63.25e-6, rel=0.005)
     assert d.spare_nominal_max_at_0v() * d.HIGH == pytest.approx(d.spare_headroom())
 
@@ -90,15 +90,15 @@ def test_u6_vbus_pin_capacitance_would_need_to_be_microfarads_to_matter():
     assert d.u6_vbus_break_even() / d.PROTECTION["U6"] > VBUS_PIN_SENSITIVITY_FACTOR
 
 
-R58_LED_CAPS = 36  # C8 to C23, C35 to C50, C51 to C54
+BOARD_LED_CAPS = 36  # C8 to C23, C35 to C50, C51 to C54
 
 
 def test_led_capacitor_count_of_the_board() -> None:
-    assert d.led_cap_count() == R58_LED_CAPS
+    assert d.led_cap_count() == BOARD_LED_CAPS
     assert d.led_cap_count() == d.N_LED_CAPS
 
 
-def test_populated_5v_sum_for_the_r58_ring() -> None:
+def test_populated_5v_sum_for_the_ring() -> None:
     # (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF; headroom 100 - 19.99 = 80.0 uF
     # plan 20 S1a: the board profile
     assert d.hw014_sum_at_0v() == pytest.approx(19.99e-6, rel=0.002)

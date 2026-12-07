@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""`pcb_full` and the tools after it on the board (plan 20 S1a: the generic tests of test_pcb_full_r58.py, ported).
+"""`pcb_full` and the tools after it on the board (plan 20 S1a: the generic tests of the deleted old-profile build test, ported).
 
 The board is built once per session from the stored netlist with one annealing iteration (`board_build.build`): the
 placement of the movable parts is not judged here; the poses of the fixed parts (36 LEDs, 36 capacitors, J1, U9, SW1),
 the outline, the pour and the stamp are. The expected values come from `mech_outline`, `led_cells` and the pinned
-constants of the original tests (plan 08 section S); the board geometry is the old r58 geometry plus the SW1 courtyard of
+constants of the original tests (plan 08 section S); the board geometry is the old board geometry plus the SW1 courtyard of
 the Omron B3U-1000P (`mech_outline.py:258`, ADR-0026), so no expected value changed. Container tests (pcbnew).
-Marked r58r8 until plan 20 S2: the in-process helpers read the active profile.
 """
 import json
 import math
@@ -144,7 +143,7 @@ class Board(unittest.TestCase):
 
     # ---- stamp and outline
     def test_the_stamp_records_the_radius_and_the_counts(self):
-        self.assertNotIn("profile", self.info)      # plan 20 S2: no profile, no P1 switch
+        self.assertNotIn("profile", self.info)      # plan 20 S2: no profile, no one-sided switch
         self.assertNotIn("p1", self.info)
         self.assertEqual(self.info["r_pcb"], 29.25)
         self.assertEqual((self.info["n_led"], self.info["n_cap"]), (36, 36))
@@ -169,7 +168,7 @@ class Board(unittest.TestCase):
         self.assertEqual(len({(round(x, 3), round(y, 3)) for x, y in ends}), 3)      # three shared end points: a closed loop
 
     def test_kikit_reads_the_outline_as_a_valid_polygon_of_the_right_area(self):
-        """Plan 08 S4: `fab_p1.sh` panelizes with KiKit, which stopped with a TopologyException on an outline of two arcs (one of 354
+        """Plan 08 S4: `fab.sh` panelizes with KiKit, which stopped with a TopologyException on an outline of two arcs (one of 354
         degrees). A valid polygon of the disc minus the notch is smaller than the disc by the notch (about 3.5 mm2) and by the
         chords that replace the arcs (about 2 mm2)."""
         pytest.importorskip("kikit")
@@ -336,8 +335,8 @@ class Board(unittest.TestCase):
 
     def test_the_board_is_one_sided(self):
         """HW-008: every assembled part on the top; test points and the do-not-populate spares on the bottom. The part count of
-        the board (133 netlist parts) is asserted in test_pcb_r58r8.py."""
-        bottom = lambda r: r.startswith("TP") or r in pcb_full.DNP_REFS_P1      # noqa: E731
+        the board (133 netlist parts) is asserted in test_pcb_board.py."""
+        bottom = lambda r: r.startswith("TP") or r in pcb_full.DNP_REFS      # noqa: E731
         bad = [r for r, f in self.fps.items() if f.GetLayer() != (pcbnew.B_Cu if bottom(r) else pcbnew.F_Cu)]
         self.assertEqual(bad, [])
 

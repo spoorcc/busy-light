@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The generators make the housing of the stored round 58.5 mm board (profile r58r8).
+"""The generators make the housing of the stored round 58.5 mm board.
 
 MECH-001 (largest dimension at most 66 mm), MECH-009 (snap hooks on the board edge), MECH-004
 (USB-C window); ADR-0027 (round 58.5 mm board in a 65.5 mm housing). The board model reserves the
@@ -18,7 +18,7 @@ from test_check_tolerance import load_mech_outline  # noqa: E402
 J1_MIN_SIDE_ROOM = 2.0  # mm, window edge to the J1 shell on each side (the plug overmold is wider)
 
 
-def test_generators_use_the_r58_board_and_housing() -> None:
+def test_generators_use_the_board_and_housing() -> None:
     mo = load_mech_outline()
     assert (2 * mo.R_PCB, 2 * mo.R_OUT, mo.T_WALL) == (p.D_PCB, p.D_OUT, p.WALL)
 

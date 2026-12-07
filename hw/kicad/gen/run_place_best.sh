@@ -3,7 +3,7 @@
 # Placements only, no router (plan 08 R2a; RV-019 pass 3, S4): N placements in parallel with the seed groups of run_best.sh, then a
 # table of their placement-rule misses. A placement with a miss is not routed (plan 08 R2). Needs pcbnew (the KiCad container).
 # Usage: run_place_best.sh <dir written by run_full.sh> <out dir> [runs, default 4] [layers, default 4]
-# Env: as run_pcb.sh and pcb_full.py (P1, PLACE_*, SEED_OFFSET, PLACE_RULE_PEN); PCB_PYTHON (default python3).
+# Env: as run_pcb.sh and pcb_full.py (PLACE_*, SEED_OFFSET, PLACE_RULE_PEN); PCB_PYTHON (default python3).
 # Each placement is in <out dir>/placeI/ (the dir that run_pcb.sh would call a/). Exit 0 when at least one has no overlap and no miss.
 IN=$1; OUT=$2; N=${3:-4}; LAYERS=${4:-4}
 HERE=$(cd "$(dirname "$0")" && pwd)

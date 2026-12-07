@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Helpers that build and read the full-board schematic in tests (plan 20 S1a; moved from test_layout_full_r58.py).
+"""Helpers that build and read the full-board schematic in tests (plan 20 S1a; moved from the deleted old-profile test).
 
 `build_sheet` runs layout_full.py in its own process (`layout_full.PLACE` is mutated by a build, so one process builds
 one sheet). Needs KiCad's Python package kiutils and, for the netlist export, kicad-cli.

@@ -51,7 +51,7 @@ CASES = {
 }
 
 
-# Ring supply cases (plan 08 section S item 4, current changed by plan 13 S1), r58 only: U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
+# Ring supply cases (plan 08 section S item 4, current changed by plan 13 S1): U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
 # whole ring current as a point-to-point screening bound (it overstates the drop of a distributed load by about a factor of 2); a case over
 # TARGET_V is reported as within_50mv false. The key is `<net>:<name>`: the part before the colon is the net (widths, planes).
 RING_CURRENT_A = HW020_MAX_A      # the HW-020 limit maximum (power_budget.BRACKET_MA[1]); not the 540 mA figure
@@ -82,8 +82,8 @@ def cases():
 
 # Report-only far-load cases of the +3V3 net (plan 11 S3, C2): with the module rule the stored case U8 pin 5 to U9 pin 3 shrinks
 # from about 23 mm to about 8 mm of trunk, so its drop falls without any whole-net improvement. These cases keep the far loads in
-# view (U2 and U10 are the +3V3 loads far from U8 by trunk length on the r58r8 netlist). They go to the JSON key `report`, never
-# to `nets`: neither fab_p1.sh nor pcb_pick.power_fails_from reads them. Under r58 there are none.
+# view (U2 and U10 are the +3V3 loads far from U8 by trunk length on the board netlist). They go to the JSON key `report`, never
+# to `nets`: neither fab.sh nor pcb_pick.power_fails_from reads them.
 REPORT_BASIS = "report only: regulator output to the +3V3 pad of %s, 0.5 A as the +3V3 case; not a gate"
 REPORT_LOADS = ("U2", "U10")
 
@@ -372,7 +372,7 @@ def main(path, out=None):
         res["nets"][key] = case_result(board, ras, layers, key, case)
     res["input_path"] = input_path(res["nets"])
     rep = report_cases()
-    if rep:                                                      # report only: never read by fab_p1.sh or the picker
+    if rep:                                                      # report only: never read by fab.sh or the picker
         res["report"] = {}
         for key, case in rep.items():
             res["report"][key] = {**case_result(board, ras, layers, key, case),

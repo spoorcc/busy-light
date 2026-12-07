@@ -70,7 +70,7 @@ PY
       drc_report="$OUT/$(basename "$f").drc.json"
       [[ -f "$drc_report" ]] || drc_report="$(printf '%s\n' docs/verification/reports/hw-drc/drc_pass*.json | sort -V | tail -1)"   # HW-009 reports (plan 18 S2)
       gate_rc=0
-      python3 -I scripts/hwq/gate.py --policy scripts/hwq/policy/busy-light-p1.json \
+      python3 -I scripts/hwq/gate.py --policy scripts/hwq/policy/busy-light.json \
         --sch "$stem.kicad_sch" --pcb "$f" --pro "$stem.kicad_pro" --dru "$stem.kicad_dru" \
         ${net_args[@]+"${net_args[@]}"} --known-open hw/kicad/board/known-open-violations.json \
         --drc-profile stitched-4l --drc-report "$drc_report" --out "$OUT/$(basename "$f").hwq.json" || gate_rc=$?

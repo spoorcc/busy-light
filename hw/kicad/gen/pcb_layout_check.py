@@ -3,7 +3,7 @@
 HW-003, HW-016, HW-017).
 
 The placer keeps its best seed when no seed meets the rules (`pcb_place.place`), so a rule miss could reach a stored board
-without a message (board-p1: 5 of 15 `layout_rules()` and all 4 `input_path_rules()` missed). This check measures the rules on
+without a message (the first stored board: 5 of 15 `layout_rules()` and all 4 `input_path_rules()` missed). This check measures the rules on
 the board file itself. A part position is the centre of the placer's part extent (`pcb_full.pad_extent_mm` with
 `MARGIN_EXT`), the same point the placer moves. A partner written "J1:VBUS" is the nearest pad centre of J1 on net VBUS.
 

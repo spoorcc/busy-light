@@ -123,13 +123,13 @@ class TrimT1(unittest.TestCase):
 
     def test_value_is_e192(self):
         self.assertIn(2.77, il.E192_M)
-        self.assertEqual(il.candidate_p1(), (47.0, 56.2, 27.7))
+        self.assertEqual(il.candidate_trim_t1(), (47.0, 56.2, 27.7))
 
     def test_windows_stay_inside_hw010(self):
         kw = dict(leak_a=il.TMUX_LEAK_A, rds_max=il.TMUX_RDS_ON_MAX_OHM)
-        mg = il.margins(*il.candidate_p1(), il.TOL_01PCT, **kw)
+        mg = il.margins(*il.candidate_trim_t1(), il.TOL_01PCT, **kw)
         self.assertTrue(all(v > 0 for v in mg.values()), mg)
-        w = il.step_windows(*il.candidate_p1(), il.TOL_01PCT, **kw)
+        w = il.step_windows(*il.candidate_trim_t1(), il.TOL_01PCT, **kw)
         self.assertGreaterEqual(w["3"][0], il.STEP3_MIN_MA)
         self.assertLessEqual(w["3"][1], il.STEP3_MAX_MA)
         self.assertGreaterEqual(w["2"][0], il.STEP2_BAND_MA[0])
@@ -138,7 +138,7 @@ class TrimT1(unittest.TestCase):
     def test_margins_within_0p1_ma_of_the_series_pair(self):
         kw = dict(leak_a=il.TMUX_LEAK_A, rds_max=il.TMUX_RDS_ON_MAX_OHM)
         old = il.margins(*il.candidate_c(), il.TOL_01PCT, **kw)
-        new = il.margins(*il.candidate_p1(), il.TOL_01PCT, **kw)
+        new = il.margins(*il.candidate_trim_t1(), il.TOL_01PCT, **kw)
         for k in old:
             self.assertLessEqual(abs(new[k] - old[k]), 0.1, k)   # within 0.1 mA in both directions (plan 08 4.1)
 
@@ -168,7 +168,7 @@ class BothOnStep3(unittest.TestCase):
 
     def test_the_old_over_limit_state_is_gone(self):
         # exclusive design: both switches on gave 1817 to 2020 mA (only the NOR gate prevented it)
-        old = il.three_steps(*il.candidate_p1(), il.TOL_01PCT, **self.KW)["both"]
+        old = il.three_steps(*il.candidate_trim_t1(), il.TOL_01PCT, **self.KW)["both"]
         self.assertGreater(old[2], il.STEP3_MAX_MA)
         new = il.both_on_windows(*il.candidate_both_on(), il.TOL_01PCT, **self.KW)
         self.assertLessEqual(max(v[1] for v in new.values()), il.STEP3_MAX_MA)

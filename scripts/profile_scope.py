@@ -39,8 +39,8 @@ F3_FUNCTIONS = frozenset(
 # The refusal of a set P1_PROFILE and its test (plan 20 S2 item 2, owner decision D20).
 REFUSAL = frozenset(
     {
-        ("hw/kicad/gen/mech_outline.py", "_refuse_p1_profile"),
-        ("hw/kicad/tests/test_mech_outline.py", "test_a_set_p1_profile_exits_2"),
+        ("hw/kicad/gen/mech_outline.py", "_refuse_profile_variable"),
+        ("hw/kicad/tests/test_mech_outline.py", "test_a_set_profile_variable_exits_2"),
     }
 )
 TOOL_FILES = frozenset(

@@ -196,7 +196,7 @@ def candidate_c():
     return 47.0, 56.2, round(sum(R3_PARTS_K), 6)
 
 
-def candidate_p1():
+def candidate_trim_t1():
     """Plan 08 trim T1 (2026-11-17): one E192 0.1 % part, 27.7 k, replaces the 27.4 k + 301 ohm series pair."""
     return 47.0, 56.2, 27.7
 

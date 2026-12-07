@@ -2,7 +2,7 @@
 """LED cells against the library footprints and through pcbnew (plan 08 section S, S1).
 
 The constants of mech_outline and led_cells are the file coordinates of the library footprints: these tests read the
-files (the KiCad library of the container, the stored CUSTOM.pretty of board-p1) and, with pcbnew, place the footprints
+files (the KiCad library of the container, the stored CUSTOM.pretty of the board) and, with pcbnew, place the footprints
 for every candidate of the cap rule and measure the courtyard distances. Without the KiCad library or pcbnew the
 tests that need them are skipped; the container of the hardware job runs all of them.
 """
@@ -283,7 +283,7 @@ def _court_or_pad_box(fp_text):
         return _pad_box(fp_text)
 
 
-STORED_NETLIST = HERE / "data" / "full-r58r8.net"
+STORED_NETLIST = HERE / "data" / "board.net"
 RING_PARTS = {"J1", "U9", "SW1"} | {c.led for c in LC.cell_refs()} | {c.cap for c in LC.cell_refs()}
 # plan 08 section 4.2 input path (pcb_full.INPUT_PATH_RULES): part, J1 net or pin name, limit mm from the part centre
 J1_SIDE_RULES = (("TVS1", "VBUS", 6.0), ("U6", "VBUS", 8.0), ("R22", "VBUS", 8.0), ("TVS3", "CC1", 6.0), ("TVS4", "CC2", 6.0))
@@ -335,7 +335,7 @@ class LandAndJ1Side(unittest.TestCase):
 
     def test_movable_part_courtyards_against_the_land(self):
         movable = [r for r in self.comps if r not in RING_PARTS]
-        self.assertEqual(len(movable), 133 - 36 - 36 - 3)    # the 133 netlist parts of the board (test_layout_full_r58r8) minus the ring parts
+        self.assertEqual(len(movable), 133 - 36 - 36 - 3)    # the 133 netlist parts of the board (test_layout_full_board.py) minus the ring parts
         total = 0.0
         for ref in movable:
             x0, y0, x1, y1 = _court_or_pad_box(_footprint_file(self.comps[ref]).read_text())

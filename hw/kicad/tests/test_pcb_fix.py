@@ -92,8 +92,8 @@ def small_board():
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
-class InsideMaskR58(unittest.TestCase):
-    """Plan 08 section S item 3: under r58 the router mask is the circle minus the notch circle, as MO.inside_pcb says (no tab,
+class InsideMask(unittest.TestCase):
+    """Plan 08 section S item 3: on the board the router mask is the circle minus the notch circle, as MO.inside_pcb says (no tab,
     no slot)."""
 
     @staticmethod

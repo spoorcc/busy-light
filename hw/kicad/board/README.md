@@ -1,6 +1,6 @@
-# P1 board result: revision 8, round 58.5 mm, one side (plan 11 S6, ADR-0028; stored 2026-12-06)
+# board result: plan 11, round 58.5 mm, one side (plan 11 S6, ADR-0028; stored 2026-12-06)
 
-The routed and finished 4-layer P1 board, revision 8, round 58.5 mm, 36 LEDs (two arcs of 16 on a ring of 52 mm, four under the
+The routed and finished 4-layer board, plan 11, round 58.5 mm, 36 LEDs (two arcs of 16 on a ring of 52 mm, four under the
 centre button), the ESP32-C3 module at the edge with its antenna end on the circle, every assembled part on the top side. The
 no-hardware-gate design of plan 13: the 20 gate parts are gone. Placement seed 86 (the best of 16 seeds of one run, 160000 iterations
 each), routing run 2 of batch e1 (2026-12-06; the same netlist with the button SW1 changed to the Omron B3U-1000P). Freerouting 2.5.0 is not deterministic, so this is one run, not a recipe. Script
@@ -10,17 +10,17 @@ candidate** (see Open). The result report is `docs/verification/reports/p1-board
 ## Images
 | Top (3D render) | Bottom (3D render) | Order panel (3D render) |
 |---|---|---|
-| <img src="../../../docs/verification/reports/images/p1-pcb-top3d.png" alt="P1 board from the top: ring LEDs in two arcs, four LEDs around the centre switch, ESP32-C3 module at the left edge, USB-C receptacle at the right edge" width="260"> | <img src="../../../docs/verification/reports/images/p1-pcb-bottom3d.png" alt="P1 board from the bottom, mirrored: test points TP1 to TP7, spares C4 and C32, three fiducials, identification text" width="260"> | <img src="../../../docs/verification/reports/images/p1-panel-top3d.png" alt="P1 board in the KiKit panel with two rails and four mouse-bite tabs" width="240"> |
+| <img src="../../../docs/verification/reports/images/board-pcb-top3d.png" alt="board from the top: ring LEDs in two arcs, four LEDs around the centre switch, ESP32-C3 module at the left edge, USB-C receptacle at the right edge" width="260"> | <img src="../../../docs/verification/reports/images/board-pcb-bottom3d.png" alt="board from the bottom, mirrored: test points TP1 to TP7, spares C4 and C32, three fiducials, identification text" width="260"> | <img src="../../../docs/verification/reports/images/board-panel-top3d.png" alt="board in the KiKit panel with two rails and four mouse-bite tabs" width="240"> |
 
-Copper layers: [`p1-pcb-layers.png`](../../../docs/verification/reports/images/p1-pcb-layers.png); schematic in four images:
-[`1`](../../../docs/verification/reports/images/p1-schematic-1-input.png),
-[`2`](../../../docs/verification/reports/images/p1-schematic-2-power.png),
-[`3`](../../../docs/verification/reports/images/p1-schematic-3-module.png) and
-[`4`](../../../docs/verification/reports/images/p1-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_p1_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
+Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/images/board-pcb-layers.png); schematic in four images:
+[`1`](../../../docs/verification/reports/images/board-schematic-1-input.png),
+[`2`](../../../docs/verification/reports/images/board-schematic-2-power.png),
+[`3`](../../../docs/verification/reports/images/board-schematic-3-module.png) and
+[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_board_readme_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
 
 ## How it was made
-- Schematic and netlist: `../gen/run_full.sh` (generator after plan 11 S2; then run with the default profile `r58r8`, which plan 20 removed: the generator has one board): 133 parts, 70 named nets, strict
-  ERC 0 findings, 70 intended nets equal to the 70 drawn nets, two builds identical (`../tests/data/full-r58r8.net`).
+- Schematic and netlist: `../gen/run_full.sh` (generator after plan 11 S2; then run with the default board profile, which plan 20 removed: the generator has one board): 133 parts, 70 named nets, strict
+  ERC 0 findings, 70 intended nets equal to the 70 drawn nets, two builds identical (`../tests/data/board.net`).
 - Placement and routing: `../gen/run_best.sh <netlist dir> <out> 4` in the KiCad container with `P1_PROFILE=r58r8 P1=1 PLACE_RULE_PEN=3000
   PLACE_GRID=1.0 PLACE_ANT_KEEPOUT=1 PLACE_BLOCKS=3 PLACE_ORIENT=1.5 KEYFIRST=1 PRESTITCH=1 FR_THREADS=1 SPIKE_ALLOW_KNOWN_OPEN=0
   SEED_OFFSET=64`, 4 layers, planes `inner` (the run as made; since plan 20 the tools read neither `P1_PROFILE` nor `P1`, and a set
@@ -56,9 +56,9 @@ Copper layers: [`p1-pcb-layers.png`](../../../docs/verification/reports/images/p
   at least 2.5 mm apart.
 - Sides: every assembled part on the top; on the bottom TP1 to TP12, the DNP spares C4 and C32, FID4 to FID6. Bottom paste layer empty
   (not re-measured: the order package is built by the CI job).
-- Order package `scripts/fab_p1.sh` (profile r58r8, the default): **not run on this host** (no KiKit); the pinned container job of
+- Order package `scripts/fab.sh`: **not run on this host** (no KiKit); the pinned container job of
   `.github/workflows/fab-release.yml` builds it. `fab_check.py` expects one ILIM resistor of 16.2k and no gate refs.
-- `../tests/test_board_p1.py` and the suites: see the report, section "Revision 8".
+- `../tests/test_stored_board.py` and the suites: see the report, section "Revision 8".
 
 ## Open (owner)
 - Not an order candidate before the owner items: the stock and price of R_ILIM1 (Extended part, number C728583, stock not shown on the
@@ -70,7 +70,7 @@ Copper layers: [`p1-pcb-layers.png`](../../../docs/verification/reports/images/p
   are the assistant's judgement values, not Approved numbers; `+3V3:U2` has a 62 mm trunk (53.3 mV at 0.5 A, report only, above the 50 mV target); the LED stand-in
   footprint is not compared with a vendor drawing; the Kelvin footprint R_1206_Kelvin and the symbol `R_SHUNT_KELVIN` are the assistant's
   choice (the library parity run is not done). The HWQ quality gate (report only, plan 12) lists findings on this board as it did on the
-  previous one (DQ-06: no stored two-layer trial for profile r58r8).
+  previous one (DQ-06: no stored two-layer trial for the board).
 - The previous board (revision 5.8, 144 parts) is in git history (`git show 275bef2~1:hw/kicad/spike-gate/board-p1/...`), as are the
   46 mm board of before 2026-11-29 (`git show 0f999ea:hw/kicad/spike-gate/board-p1/...`) and the frozen analysis input
-  `../tests/data/board-p1-r46.kicad_pcb` of the plan 09 button analysis (`../gen/button_zone.py`).
+  `../tests/data/board-46mm.kicad_pcb` of the plan 09 button analysis (`../gen/button_zone.py`).

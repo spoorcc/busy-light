@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "hw" / "kicad" / "sim"))
-# The unanchored `r58` model in ilim_steps stays as it is; this module only calls it.
+# The unanchored model in ilim_steps stays as it is; this module only calls it.
 import ilim_steps  # noqa: E402
 
 JSON_PATH = ROOT / "docs" / "verification" / "power-budgets.json"

@@ -172,3 +172,31 @@ Record `build/golden-20-s2` (tree `b08ddad` plus S2): 44 items, none NOT RUN, ev
 - counts: `pytest.hw` 740 → 724 (− 23 + 7), `pytest.root` 878 → 874 (− 17 + 13).
 
 Ruff check and format clean; `mypy scripts`: only the known host-only import errors (`panel_tabs.py`, `kelvin_coupon.py`); strict mypy on `led_cells.py` and `dc_bias_caps.py` clean. Not run: CI (not pushed).
+
+## S3 Rename and lint (2026-12-07)
+
+1. Test first: `scripts/check_version_names.py`, `scripts/version_names.toml`, `scripts/version-names-allow.txt`, and `scripts/tests/test_check_version_names.py` (44 tests). On the S2 tree the lint found **680 findings** (VN-01 24, VN-02 364, VN-03 52, VN-04 229, VN-05 11). Deviation from section 4.2: the lint's own rule file and allow list are outside its content scope, not allow-listed, because they hold the labels by design.
+2. Renamed per the S3 table (26 files, `git mv`; the eight images `p1-*.png` → `board-*.png`), with `hw/kicad/path-map.tsv` rows. The map header now reads "Path map of the repository"; row 38 points straight to `render_board_readme_images.sh`; the old `spike-gate` paths of renamed files have one-step rows; the S1b and S2 deletions have `deleted@` rows.
+3. `scripts/ref_closure.py` class (b) now also covers `docs/verification/test-cases-*.md`, `docs/standards/*`, `docs/regulatory/*` and `docs/process/*` (test added). The closure run on every old path leaves 9 class (b) hits, all resolved by the map (`ADR-0023`, `hw.md:96,280`, `deviations.md:74,104`, `test-cases-hw-mech.md:54,73,231,243`). Class (a) and (c) hits were fixed in 40 files; only the frozen golden tool and its test keep old names. `fab-release.yml` path globs are `scripts/fab*` and `scripts/panel*` (asserted). CI artefacts: `fab-package`, `fab-notes`, `pytest-hw.txt`.
+4. Identifiers (one rename table checked for collisions): for example `P1_TAB_*` → `TAB_*`, `DNP_REFS_P1` → `DNP_REFS`, `set_p1_fields` → `set_sourcing_fields`, `candidate_p1` → `candidate_trim_t1`, `REV8_*` → plain names, `RADIUS_R58` → `BOARD_RADIUS_MM`, `SW1_POS_R58` → `SW1_POS`, the `R58*` test classes → plain names, and `_refuse_p1_profile` → `_refuse_profile_variable`. 37 test functions renamed. Prose: a phrase table, then hand edits. Found and fixed: `BOARD_P1` meant the 46 mm board in `button_zone.py` but the stored board folder in `test_pcb_sourcing.py` (`BOARD_DIR` there); `test_readme_images.py` still looked for `p1-*.png` names in the render script (its regex is not a lint finding).
+5. `scripts/tests/test_s2_leftovers.py` deleted (VN-05 covers it); `scripts/tests/test_version_names_repo.py` asserts 0 findings. The allow list has 24 entries, each with a reason. They cover the frozen golden tool, the scope tool and their tests, the refused variable `P1_PROFILE`, the board text `busy-light P1` (D15), the plunger placeholder P1 of plan 17 (F4), a test net `P1`, the plan 18 path table, links to historical reports, the bring-up procedure (Q6), and tests that assert old names are gone.
+6. Draft plans 12, 14, 16 and 17 have a dated note line; `docs/verification/p1-bring-up-procedure.md` has a historical-draft note (Q6). The s.9 naming rule went in with S0.
+
+Lint on the S3 tree: **0 findings**.
+
+### S3 verification
+
+Record `build/golden-20-s3` (tree `bc2f1aa` plus S3): 44 items, none NOT RUN, every exit item 0. The fab items were made by the renamed `scripts/fab.sh`.
+
+`golden_hw.py compare build/golden-20-s2 build/golden-20-s3 --id-map docs/verification/reports/plan-20/S3-ids.tsv`:
+- EQUAL: every item except the root count. This covers the stored files, the schematic and intent, the placed board, the DRU, the finish pass, the layout and power checks, the rule tables, LED cells, the fab-check tables, `dc_bias`, `power_budget`, `ci_mech`, the fab package (BOM, CPL, `fab_check.txt`, panel) and `ci_hw.lines`. The policy name maps through `NORMALISE`;
+- ids EQUAL through the map (220 renames from the file, class and function renames; 2 removed, `test_s2_leftovers.py`; 25 added);
+- `pytest.hw` 724 → 724; `pytest.root` 874 → 918 (+44 lint tests, +1 repository lint test, +1 ref_closure test, −2 leftover tests).
+
+Known limitation of the frozen golden tool, found here: `collected_ids` drops a parametrized id that contains a space (for example `test_vn02_finds_p1_as_the_board_stage[the P1 board]`), so 22 of the 44 lint test ids are not in the id items. The count items still carry them, and the arithmetic above includes them. The tool stays frozen until plan 20 ends; a later change may fix it.
+
+Ruff check and format clean; `mypy scripts`: only the known host-only import errors; strict mypy on `led_cells.py` and `dc_bias_caps.py` clean; `check_version_names.py` 0 findings; `profile_scope.py --expect-empty` 0; check_traceability 0 errors; reuse lint, license map and docs style pass. Not run: CI (not pushed), the firmware build (no `west`), actionlint (not installed).
+
+## Result
+
+Plan 20 S0 to S3 are done. The tools hold one board with no profile and no `P1` switch. Live names carry no version label, and `check_version_names.py` with `test_version_names_repo.py` keeps it that way. Every golden comparison was EQUAL except the expected and listed differences: the DQ-06 message, the new layout-check fields, and the test-id and count changes, each accounted for by a committed map.

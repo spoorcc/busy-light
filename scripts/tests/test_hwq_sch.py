@@ -10,8 +10,8 @@ from hwq.sexpr import SexprError, UnsupportedConstructError
 from hwq_fixtures import Field, SchBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
-P1 = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
-NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "full-r58r8.net"
+STORED_SCH = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
+NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 
 
 def _load(b: SchBuilder) -> sch.Schematic:
@@ -200,13 +200,13 @@ class NetTests(unittest.TestCase):
 
 class StoredBoardTests(unittest.TestCase):
     def test_nets_equal_kicad_netlist(self) -> None:
-        """The model rebuilds the nets of the stored P1 schematic, names included.
+        """The model rebuilds the nets of the stored schematic, names included.
 
         The comparison is the invariant; the number of nets is not pinned (a revision changes it).
         A missing file fails here: a skip in CI is a test that did not run.
         """
-        self.assertTrue(P1.is_file() and NETLIST.is_file())
-        s = sch.load(P1)
+        self.assertTrue(STORED_SCH.is_file() and NETLIST.is_file())
+        s = sch.load(STORED_SCH)
         n = sch.Nets(s)
         theirs = netlist.load_netlist(NETLIST)
         self.assertEqual(netlist.compare(n, theirs), [])

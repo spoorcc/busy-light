@@ -18,7 +18,7 @@ def test_a_clean_document_has_no_label() -> None:
     assert lg.labels({"rules": [], "missed": 0, "missing": 0}) == []
 
 
-def test_a_clean_r58r8_document_has_no_label() -> None:
+def test_a_clean_document_with_copper_has_no_label() -> None:
     doc = {"rules": [], "missed": 0, "missing": 0, "copper": [], "copper_failed": 0}
     assert lg.labels(doc) == []
 
@@ -41,7 +41,7 @@ def test_both_failures_give_both_labels_in_a_fixed_order() -> None:
     assert lg.labels(doc) == ["placement rules", "copper checks"]
 
 
-def test_a_document_without_the_r58_copper_key_is_read_as_zero() -> None:
+def test_a_document_without_the_copper_key_is_read_as_zero() -> None:
     assert lg.labels({"missed": 0, "missing": 0}) == []
 
 

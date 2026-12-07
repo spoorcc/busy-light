@@ -91,7 +91,7 @@ class Copper(unittest.TestCase):
 
     def test_copper_failed_from_reads_the_document(self):
         self.assertEqual(K.copper_failed_from({"copper_failed": 2}), 2)
-        self.assertEqual(K.copper_failed_from({"rules": [], "missed": 0, "missing": 0}), 0)    # r58: no key, value 0
+        self.assertEqual(K.copper_failed_from({"rules": [], "missed": 0, "missing": 0}), 0)    # a document of before plan 20: no key, value 0
 
     def test_copper_fails_is_99_when_unreadable(self):
         self.assertEqual(K.copper_fails(Path("/nonexistent/board.kicad_pcb")), 99)

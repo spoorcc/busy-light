@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# Version labels that live names must not carry (process s.9 naming rule; plan 20 section 4.2).
+# Read by scripts/check_version_names.py. Each pattern is compiled on its own (Python `re`).
+# The lint covers these listed labels only: a new label is added here when it is first seen.
+
+[[rule]]
+id = "VN-02"
+label = "P1 as the board stage"
+patterns = [
+  '(?<![A-Z0-9])P1(?![0-9a-z])',
+  '(?<![A-Za-z0-9])p1(?=[_-][a-z])',
+  '(?<=[a-z][_-])p1(?![A-Za-z0-9])',
+]
+
+[[rule]]
+id = "VN-03"
+label = "revision label"
+patterns = [
+  '(?i)(?<![a-z0-9])rev ?8(?![0-9])',
+  '(?i)(?<![a-z0-9])revision[- ]8(?![0-9]|\.[0-9])',
+]
+
+[[rule]]
+id = "VN-04"
+label = "profile name"
+patterns = [
+  '(?<![A-Z0-9])R(58|46)(R8)?(?![0-9a-z])',
+  '(?<![A-Za-z0-9])r(58|46)(r8)?(?![0-9a-z])',
+]
+
+[[rule]]
+id = "VN-05"
+label = "name of the plan 18 S2 layout"
+patterns = [
+  'hw/kicad/v0',
+  'busy_light_v0',
+  'store_v0',
+  'hw-v0-drc',
+  'spike-gate',
+  'busy_light_spike',
+  'store_p1',
+]

@@ -63,8 +63,8 @@ TP = ("Connector", "TestPoint", "TestPoint:TestPoint_Pad_D1.5mm")
 LED_DOUT, LED_VSS, LED_DIN, LED_VDD = "1", "2", "3", "4"
 LED = ("LED", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")   # 2020 package per ADR-0004; the part number is still open
 
-REV8_ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
-REV8_SW1 = ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P")      # plan 11 C8, ADR-0026; LCSC C231329
+ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
+SW1_PART = ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P")      # plan 11 C8, ADR-0026; LCSC C231329
 R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_KELVIN_PINS (plan 11 C5)
 
 _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
@@ -73,7 +73,7 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "U1": (None, None, "CUSTOM:X2QFN-12_RWB", "TUSB321"),   # generated footprint, no X2QFN footprint in the KiCad libraries
     "R21": (*R, "887k"), "R1": (*R0402, "100k"),
     "U2": (*G04, "74LVC1G04"),
-    "R_ILIM1": (*R, REV8_ILIM1_VALUE),     # plan 13: step 1 only, the single ILIM resistor of the no-gate design (HW-020)
+    "R_ILIM1": (*R, ILIM1_VALUE),     # plan 13: step 1 only, the single ILIM resistor of the no-gate design (HW-020)
     "U5": (None, None, "Package_TO_SOT_SMD:SOT-23-6", "TPS3808G01"),   # ADR-0025 option B (owner decision 2026-11-24)
     "R26": (*R0402, "910k 1%"), "R27": (*R0402, "100k"),   # SENSE divider from VBUS_IC: 910 k / 100 k (931 k is not stocked, see ADR-0025)
     "R6": (*R0402, "100k"),   # HOLD_OK pull-up to VDD_U1 (ADR-0024, ADR-0025; owner 2026-11-24: 100 k, high level 2.77 V at the 4.399 V release maximum, RV-019 G9)
@@ -90,10 +90,10 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "C5": (*C, "2.2u 16V X5R"), "C6": (*C, "10u 10V X5R"),
     "U9": (None, None, "CUSTOM:ESP32-C3-MINI-1", "ESP32-C3-MINI-1"),    # no such footprint in the KiCad libraries; pcb_full.derive_u9_footprint writes it
     "R9": (*R0402, "10k"), "C7": (*C0402, "1u"),
-    "SW1": REV8_SW1,     # the Omron B3U-1000P (plan 11 C8, ADR-0026)
+    "SW1": SW1_PART,     # the Omron B3U-1000P (plan 11 C8, ADR-0026)
     "R12": (*R0402, "1k"), "TVS2": (*TVS, "ESD diode"),
     "U11": (*AHCT125, "74AHCT1G125"),
-    "R10": (*R0402, "330"), "R11": (*R0402, "10k"), "C4": (*C1206, "DNP spare"), "C32": (*C1206, "DNP spare"),   # HW-016: two spare 1206 footprints on +5V (P1: bottom side, not fitted)
+    "R10": (*R0402, "330"), "R11": (*R0402, "10k"), "C4": (*C1206, "DNP spare"), "C32": (*C1206, "DNP spare"),   # HW-016: two spare 1206 footprints on +5V (bottom side, not fitted)
     "R22": (None, None, R22_KELVIN_FP, "5m 1% 1W"),   # HW-017: 5 mohm current-sense link VBUS -> VBUS_IC, four-pin Kelvin footprint (plan 11 C5)
    
     # supply-pin protection (HW-010 amendment, owner 2026-11-07): series resistor, 100 nF and 5.1 V zener per 6 V pin
@@ -108,7 +108,7 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
 # Plan 11 additions: redundant CC pull-up (R28), local bypass of the module, U2 and U10, five test points, the Kelvin shunt.
-REV8_TEST_POINTS = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
+TEST_POINTS_PLAN11 = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
                     ("TP12", "TP_KS_VBUS_IC"))
 
 
@@ -126,7 +126,7 @@ def build_parts():
     parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)
     for ref in ("C55", "C56", "C59"):
         parts[ref] = (*C0402, "100n")                            # as C33 (plan 11 C3)
-    for ref, name in REV8_TEST_POINTS:
+    for ref, name in TEST_POINTS_PLAN11:
         parts[ref] = (*TP, name)
     return parts
 
@@ -246,7 +246,7 @@ PLACE = {
     "R22": (385.0, 143.0, 90),   # HW-017 damping link
 }
 # plan 11 S2: placements of the new parts (assistant's choice; free sheet area, checked by ERC and the drawn-sheet tests)
-_PLACE_REV8 = {
+_PLACE_PLAN11 = {
     "R28": (gx(88.9), 62.23, 0),                      # beside R1, same nets
     "C55": (100.0, 182.0, 0),                         # above U9, +3V3 pad
     "C56": (gx(118.11), 52.07, 0),                    # beside U2 (+3V3 pin 5)
@@ -261,7 +261,7 @@ _PLACE_LEGIBLE = {"U6": (68, 112, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104
                   # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)
                   "U8": (335.0, 86.0, 0), "C5": (317.0, 89.81, 0), "C6": (353.0, 89.81, 0),
                   "R_SU1": (290.0, 129.0, 90), "C26": (306.0, 135.0, 0), "DZ1": (316.0, 135.0, 270), "R22": (416.0, 88.0, 0)}   # the spares below the LED block: at 205 mm C32 sat under D17 and its +5V arrow on the GND symbol of D17
-PLACE.update(_PLACE_REV8)
+PLACE.update(_PLACE_PLAN11)
 PLACE.update(_PLACE_LEGIBLE)
 TEXT = {
     "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U6": (6.0, 8.0, "left"),
@@ -371,7 +371,7 @@ class Full(L.Sheet):
             for p in self.syms[-1].properties:
                 if p.key in ("Reference", "Value"):
                     p.position.angle = (-rot) % 360
-        if ref in DNP:                  # HW-016: spare footprints, not fitted and not in the BOM (DRC parity with the P1 footprint)
+        if ref in DNP:                  # HW-016: spare footprints, not fitted and not in the BOM (DRC parity with the footprint)
             self.syms[-1].dnp = True
             self.syms[-1].inBom = False
         sym = self.syms[-1]             # hidden BOM fields from the sourcing table (empty when the part has no recorded source)

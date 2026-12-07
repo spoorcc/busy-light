@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 11 S2 = plan 13 S4: a one-iteration `pcb_full.build` of the `r58r8` netlist reads the new tables.
+"""Plan 11 S2 = plan 13 S4: a one-iteration `pcb_full.build` of the board netlist reads the new tables.
 
 Not a placement result (one annealing iteration, no routing): it shows that the generator takes the 133-part netlist, resolves the
 21 placement rules and puts the new parts on the board. The measured rules, DRC and the finished board are S5 (plan 11).
@@ -26,7 +26,7 @@ except ImportError:
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
-class BuildR58R8(unittest.TestCase):
+class Build(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
@@ -55,7 +55,7 @@ class BuildR58R8(unittest.TestCase):
 
     def test_no_3v3_pad_comes_closer_than_3_mm_to_the_antenna_strip(self):
         """Plan 11 C2: the placer's band exclusion. The copper check `strip` on the placed (not routed) board: every +3V3 pad,
-        top and bottom (TP2 included), keeps 3.0 mm from the strip. Measured by pcb_layout_check.py under r58r8."""
+        top and bottom (TP2 included), keeps 3.0 mm from the strip. Measured by pcb_layout_check.py on the board."""
         import subprocess
         out = self.out
         js = Path(self.tmp.name) / "layout.json"

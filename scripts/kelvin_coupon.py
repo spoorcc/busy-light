@@ -7,7 +7,8 @@ Usage: kelvin_coupon.py <outdir> [--fp-root DIR]
 Writes <outdir>/CUSTOM.pretty, <outdir>/kelvin_coupon.kicad_pcb, <outdir>/gerber/*,
 <outdir>/drc.json and drc.txt.
 Needs pcbnew and kicad-cli (run in the KiCad container: hw/kicad/gen/run_in_kicad.sh).
-Built only through the pcbnew API (rule 12); a coupon, not a product board: never ordered as P1.
+Built only through the pcbnew API (rule 12); a coupon, not a product board: never ordered
+as the board.
 The four pads sit on four nets, each led to a 1.5 mm test pad by a 0.3 mm track
 (current pads 0.6 mm), so the preview shows the real pad gap and the real mask web.
 """
