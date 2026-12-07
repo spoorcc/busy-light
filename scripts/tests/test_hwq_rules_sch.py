@@ -237,8 +237,9 @@ class Sq06Tests(unittest.TestCase):
         self.assertEqual(run(rules_sch.sq06_legibility, b), [])
 
     def test_text_of_a_turned_part_is_read_relative_to_the_part(self) -> None:
-        # KiCad stores the field angle relative to the symbol: a part turned by 90 degrees with fields at 270 draws its text
-        # horizontally. Read as absolute, Reference and Value (2.54 mm apart) were two vertical boxes on top of each other.
+        # KiCad stores the field angle relative to the symbol: a part turned by 90 degrees with
+        # fields at 270 draws its text horizontally. Read as absolute, Reference and Value
+        # (2.54 mm apart) were two vertical boxes on top of each other.
         b = SchBuilder()
         b.symbol(
             "Device:R",
@@ -256,8 +257,9 @@ class Sq06Tests(unittest.TestCase):
         self.assertEqual(run(rules_sch.sq06_legibility, b), [])
 
     def test_text_that_crosses_a_wire_fails_and_text_beside_it_passes(self) -> None:
-        # The check that the rendered sheet needed: a caption or a value that runs over a wire is hard to read, the text
-        # against text rule did not see it (C5 of the stored sheet, 2026-12-07).
+        # The check that the rendered sheet needed: a caption or a value that runs over a wire
+        # is hard to read, the text against text rule did not see it (C5 of the stored sheet,
+        # 2026-12-07).
         b = SchBuilder()
         b.note("A long caption over a wire", 10, 10)
         b.wire(15, 5, 15, 15)

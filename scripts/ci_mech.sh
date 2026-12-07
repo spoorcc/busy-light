@@ -13,7 +13,8 @@ command -v freecad >/dev/null || { echo "ERROR: freecad not found" >&2; exit 2; 
 export QT_QPA_PLATFORM=offscreen
 for f in "${gen[@]}"; do
   echo "== generate $f"
-  echo "exec(open('$f').read())" | timeout 600 freecad -c
+  # freecad -c exits 0 even when the script raises: the wrapper exits 1 on any exception.
+  echo "exec(open('scripts/mech_run_generator.py').read())" | MECH_GEN="$f" timeout 600 freecad -c
 done
 if ((${#chk[@]})); then
   for f in "${chk[@]}"; do echo "== check $f"; python3 -I "$f"; done

@@ -59,9 +59,10 @@ class StandardAgainstCode(unittest.TestCase):
         self.assertEqual(mapped - fields, set())
 
     def test_the_character_width_covers_the_measured_kicad_stroke_font(self) -> None:
-        # Measured 2026-12-07 on the PDF export of the stored sheet (pdftotext word boxes): captions of 1.8 mm height take 0.78 of
-        # the height per character on average, 1.27 mm value texts up to 0.94. At 0.6 a long note that ran into the value of C2
-        # was not reported (the sheet had about 170 overlapping word pairs against 11 findings of SQ-06).
+        # Measured 2026-12-07 on the PDF export of the stored sheet (pdftotext word boxes):
+        # captions of 1.8 mm height take 0.78 of the height per character on average, 1.27 mm
+        # value texts up to 0.94. At 0.6 a long note that ran into the value of C2 was not
+        # reported (the sheet had about 170 overlapping word pairs against 11 findings of SQ-06).
         self.assertGreaterEqual(DEFAULT.char_width_factor, 0.78)
 
     def test_the_acute_tolerance_is_the_one_the_standard_states(self) -> None:

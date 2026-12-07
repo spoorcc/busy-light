@@ -94,7 +94,11 @@ class PerProfileRules(unittest.TestCase):
 
     def test_every_profile_has_a_schematic_sheet(self):
         self.assertEqual(set(layout_full.SHEET), set(MO.PROFILES))
-        self.assertEqual(layout_full.SHEET["r58r8"], layout_full.SHEET["r58"])      # same A2 sheet and LED block
+        r8, r58 = layout_full.SHEET["r58r8"], layout_full.SHEET["r58"]
+        self.assertEqual((r8["paper"], r8["per_row"]), (r58["paper"], r58["per_row"]))  # same A2 sheet, 9 per row
+        # 2026-12-07 legibility (r58r8 only, the r58 output stays byte-identical): LED rows 33 mm apart instead of 42 mm
+        self.assertEqual(r58["rows"], (190.0, 232.0, 274.0, 316.0))
+        self.assertEqual(r8["rows"], (190.0, 223.0, 256.0, 289.0))
 
     def test_pin_ties_returns_a_copy(self):
         ties = pcb_rules.pin_ties("r58")
