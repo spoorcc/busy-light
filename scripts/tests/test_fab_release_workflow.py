@@ -57,6 +57,19 @@ class FabReleaseWorkflow(unittest.TestCase):
         self.assertIn(".github/workflows/fab-release.yml", on["pull_request"]["paths"])
         self.assertIn("hw/kicad/**", on["pull_request"]["paths"])
 
+    def test_container_jobs_mark_the_checkout_safe_before_git_or_tests(self) -> None:
+        # The container runs as root on a checkout owned by the runner user, so git refuses the tree
+        # (exit 128, "dubious ownership") until safe.directory is set. The test job runs
+        # scripts/tests, which call `git ls-files` (first seen in run 47822689328, 2026-12-07).
+        for name in ("test", "build"):
+            runs = [s.get("run", "") for s in self.jobs[name]["steps"]]
+            first_use = next(
+                i for i, r in enumerate(runs) if "pytest" in r or "git " in r or "fab_p1.sh" in r
+            )
+            safe = [i for i, r in enumerate(runs) if "safe.directory" in r]
+            self.assertTrue(safe, f"job {name} never sets safe.directory")
+            self.assertLessEqual(safe[0], first_use, f"job {name} sets safe.directory too late")
+
     def test_job_order(self) -> None:
         self.assertEqual(set(self.jobs), {"test", "build", "publish"})
         self.assertEqual(self.jobs["build"]["needs"], "test")

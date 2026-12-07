@@ -243,6 +243,7 @@ Hardware and mechanical revisions are named in the entries (for example "hardwar
 - Hardware spike PCB placement: soft ties pull the VBUS_IC and +3V3 current paths together (weights 1.5 and 3.0; in one 12-run batch two boards pass the strict gate and all power drops are under the 50 mV assumption); clean-up re-routes `connection_width` findings (HW-010).
 
 ### Fixed
+- fab-release `test` job (plan 18 S2 regression, run 47822689328): git refused the checkout in the root container, so `scripts/tests/test_s2_leftovers.py` failed on `git ls-files`. The job now sets `safe.directory` first; `test_fab_release_workflow.py` asserts it for both container jobs.
 - ADR-0026 lost its criteria, alternatives and comparison sections in the revision 8 commit (`7064a1f`) through a slicing error in an edit script; restored in full with the revision 9 content (plan 09 revision 9, RV-018 note).
 - CI regressions of the follow-up commit f7850ce: `scripts/check_license_map.py` now lists the evidence files `ilim-resistors.yaml`, `rlm12.yaml` and `tps3808g01.yaml` (the check failed for them), and a docstring in `scripts/tests/test_fab_check.py` is wrapped to the line limit (two E501 findings and a format finding). `ruff check .`, `ruff format --check .`, `check_license_map.py` and the root pytest (197 passed) pass.
 - `scripts/requirements-fab.txt` now pins scipy (moved from `requirements-fab-test.txt`): the power check of
