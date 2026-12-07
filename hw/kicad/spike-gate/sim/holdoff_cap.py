@@ -75,3 +75,17 @@ def tps3808_window(c_nf, tol, temp=None):
     tf = temp_frac() if temp is None else temp
     typ = lambda c: c / 175.0 + 0.5e-3   # noqa: E731
     return typ(c_nf * (1 - tol - tf)) * TPS3808_RATIO[0], typ(c_nf * (1 + tol + tf)) * TPS3808_RATIO[1]
+
+
+# ---- U5 stock fallback (2026-12-07): TPS3808EG01, TI SNVSCE0B (revised January 2024), section 6.6. The only capacitor row
+# with a minimum and a maximum is CT = 130 pF: 0.75 / 1.25 / 1.75 ms (+-40 %); the 150 nF row has a typical value only.
+# Equation 1 and figure 8-4 (c) are the same as the TPS3808G01: Delay (s) = CT (nF) / 175 + 0.5e-3.
+# Assumption (as for the TPS3808G01): the ratios of the 130 pF row hold at 68 nF. Not a datasheet statement for 68 nF.
+TPS3808E_RATIO = (0.75 / 1.25, 1.75 / 1.25)
+
+
+def tps3808e_window(c_nf, tol, temp=None):
+    """(td_min, td_max) in seconds for one C0G capacitor of c_nf nF with tolerance tol on the TPS3808E CT pin."""
+    tf = temp_frac() if temp is None else temp
+    typ = lambda c: c / 175.0 + 0.5e-3   # noqa: E731
+    return typ(c_nf * (1 - tol - tf)) * TPS3808E_RATIO[0], typ(c_nf * (1 + tol + tf)) * TPS3808E_RATIO[1]

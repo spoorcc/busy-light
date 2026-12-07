@@ -81,3 +81,23 @@ class Tps3808Option(unittest.TestCase):
         self.assertLess(hc.tps3808_window(56.0, 0.05)[0], hc.T_MIN)     # too short at the minimum
         self.assertGreater(hc.tps3808_window(82.0, 0.05)[1], hc.T_MAX)  # too long at the maximum
         self.assertGreater(hc.tps3808_window(100.0, 0.05)[1], hc.T_MAX)  # the 100 nF part on the BOM does not fit alone
+
+
+class Tps3808eOption(unittest.TestCase):
+    """U5 stock fallback (2026-12-07): TPS3808EG01 (SNVSCE0B, hw/evidence/parts/tps3808e.yaml) with the same 68 nF on CT.
+    The only toleranced capacitor row is CT = 130 pF (0.75 / 1.25 / 1.75 ms); its ratios are applied to 68 nF (assumption)."""
+
+    def test_ratios_from_the_130pf_row(self):
+        self.assertAlmostEqual(hc.TPS3808E_RATIO[0], 0.6, places=6)
+        self.assertAlmostEqual(hc.TPS3808E_RATIO[1], 1.4, places=6)
+
+    def test_68nf_fits_the_window(self):
+        a, b = hc.tps3808e_window(68.0, 0.05)
+        self.assertAlmostEqual(a * 1e3, 221.1, delta=0.2)
+        self.assertAlmostEqual(b * 1e3, 573.5, delta=0.2)
+        self.assertGreater(a, hc.T_MIN)
+        self.assertLess(b, hc.T_MAX)
+
+    def test_neighbouring_values_do_not(self):
+        self.assertLess(hc.tps3808e_window(56.0, 0.05)[0], hc.T_MIN)
+        self.assertGreater(hc.tps3808e_window(82.0, 0.05)[1], hc.T_MAX)
