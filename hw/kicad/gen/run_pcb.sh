@@ -34,31 +34,31 @@ case "$PLANES" in none|inner|B|F|FB) ;; *) echo "planes: not one of none, inner,
 if [ "$PLANES" = inner ] && [ "$LAYERS" != 4 ]; then echo "planes inner needs 4 layers"; exit 1; fi
 
 rm -rf "$OUT/a" "$OUT/b"
-"$PY" "$HERE/pcb_full.py" "$NET" "$OUT/a" busy_light_v0 "$LAYERS" 2>&1 | filter
-"$PY" "$HERE/pcb_full.py" "$NET" "$OUT/b" busy_light_v0 "$LAYERS" 2>&1 | filter
-cmp "$OUT/a/busy_light_v0.kicad_pcb" "$OUT/b/busy_light_v0.kicad_pcb" \
+"$PY" "$HERE/pcb_full.py" "$NET" "$OUT/a" busy_light "$LAYERS" 2>&1 | filter
+"$PY" "$HERE/pcb_full.py" "$NET" "$OUT/b" busy_light "$LAYERS" 2>&1 | filter
+cmp "$OUT/a/busy_light.kicad_pcb" "$OUT/b/busy_light.kicad_pcb" \
   && echo "placement build: identical" || { echo "placement build: DIFFERENT"; exit 1; }
-cmp "$OUT/a/busy_light_v0.kicad_pro" "$OUT/b/busy_light_v0.kicad_pro"
+cmp "$OUT/a/busy_light.kicad_pro" "$OUT/b/busy_light.kicad_pro"
 rm -rf "$OUT/b"
-cp -f "$IN/full.kicad_sch" "$OUT/a/busy_light_v0.kicad_sch"
+cp -f "$IN/full.kicad_sch" "$OUT/a/busy_light.kicad_sch"
 
 # Strict DRC (no `| tail`): a finding that is not in known-open-violations.json fails the script.
 # SPIKE_ALLOW_KNOWN_OPEN=0 (plan 06 T8): the waiver list is ignored except the `strict_allow` key of the profile.
 PLACED_RC=0      # a failing strict DRC step does not stop the run: all numbers of the run must exist; the exit code says it failed
 export SPIKE_ALLOW_KNOWN_OPEN=${SPIKE_ALLOW_KNOWN_OPEN:-1}
-"$PY" "$HERE/kicad_strict.py" drc "$OUT/a/busy_light_v0.kicad_pcb" "placed-${LAYERS}l" --out "$OUT/a/drc_placed.json" || PLACED_RC=1
+"$PY" "$HERE/kicad_strict.py" drc "$OUT/a/busy_light.kicad_pcb" "placed-${LAYERS}l" --out "$OUT/a/drc_placed.json" || PLACED_RC=1
 
 STATUS=$PLACED_RC
 if [ -n "$FREEROUTING_JAR" ]; then
   A="$OUT/a"
-  PLACED_SHA=$(sha256sum "$A/busy_light_v0.kicad_pcb" | cut -d' ' -f1)
+  PLACED_SHA=$(sha256sum "$A/busy_light.kicad_pcb" | cut -d' ' -f1)
   T0=$(date +%s)
-  BASE="$A/busy_light_v0.kicad_pcb"
+  BASE="$A/busy_light.kicad_pcb"
   if [ "${RING:-1}" = 1 ]; then       # the LED ring cells are generated and locked, not routed (src/pcb_ring.py)
     "$PY" "$HERE/pcb_ring.py" "$BASE" "$A/ring.kicad_pcb" 2>&1 | filter || echo "ring cells: some links failed"
-    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light_v0.$e" "$A/ring.$e"; done
+    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/ring.$e"; done
     "$PY" "$HERE/pcb_dsn.py" lock "$A/ring.kicad_pcb" "$A/ring_locked.kicad_pcb" 2>&1 | filter
-    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light_v0.$e" "$A/ring_locked.$e"; done
+    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/ring_locked.$e"; done
     BASE="$A/ring_locked.kicad_pcb"
   fi
   if [ "${PRESTITCH:-0}" = 1 ]; then  # fan-out first (P1 batch of 2026-11-18): the plane pads get their via before the router runs, locked
@@ -66,7 +66,7 @@ if [ -n "$FREEROUTING_JAR" ]; then
     "$PY" "$HERE/pcb_stitch.py" "$BASE" "$A/drc_prestitch_in.json" "$A/prestitch.kicad_pcb" --reuse-max="${PRESTITCH_REUSE:-1.6}" 2>&1 \
       | filter | grep -E '^\{' || echo "pre-route stitch: report missing"
     "$PY" "$HERE/pcb_dsn.py" lock "$A/prestitch.kicad_pcb" "$A/prestitch_locked.kicad_pcb" 2>&1 | filter
-    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light_v0.$e" "$A/prestitch_locked.$e"; done
+    for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/prestitch_locked.$e"; done
     BASE="$A/prestitch_locked.kicad_pcb"
   fi
   if [ "${KEYFIRST:-0}" = 1 ]; then
@@ -77,8 +77,8 @@ if [ -n "$FREEROUTING_JAR" ]; then
     grep -E "Auto-routing stage completed" "$A/freerouting_s1.log" | tail -1 | cut -c1-300
     "$PY" "$HERE/pcb_dsn.py" import "$BASE" "$A/s1.ses" "$A/stage1.kicad_pcb" 2>&1 | filter
     "$PY" "$HERE/pcb_dsn.py" lock "$A/stage1.kicad_pcb" "$A/stage1_locked.kicad_pcb" 2>&1 | filter
-    \cp -f "$A/busy_light_v0.kicad_pro" "$A/stage1_locked.kicad_pro"
-    \cp -f "$A/busy_light_v0.kicad_dru" "$A/stage1_locked.kicad_dru"
+    \cp -f "$A/busy_light.kicad_pro" "$A/stage1_locked.kicad_pro"
+    \cp -f "$A/busy_light.kicad_dru" "$A/stage1_locked.kicad_dru"
     BASE="$A/stage1_locked.kicad_pcb"
   fi
   # all remaining nets (stage 2, or the only stage with KEYFIRST=0); locked stage-1 tracks stay
@@ -94,8 +94,8 @@ if [ -n "$FREEROUTING_JAR" ]; then
   grep -E "Auto-routing stage completed" "$A/freerouting.log" | tail -1 | cut -c1-300
   "$PY" "$HERE/pcb_dsn.py" import "$BASE" "$A/b.ses" "$A/routed_locked.kicad_pcb" 2>&1 | filter
   "$PY" "$HERE/pcb_dsn.py" unlock "$A/routed_locked.kicad_pcb" "$A/routed.kicad_pcb" 2>&1 | filter
-  \cp -f "$A/busy_light_v0.kicad_pro" "$A/routed.kicad_pro"
-  \cp -f "$A/busy_light_v0.kicad_dru" "$A/routed.kicad_dru"
+  \cp -f "$A/busy_light.kicad_pro" "$A/routed.kicad_pro"
+  \cp -f "$A/busy_light.kicad_dru" "$A/routed.kicad_dru"
   \cp -f "$IN/full.kicad_sch" "$A/routed.kicad_sch"
   # every strict DRC step runs; a failing step sets STATUS so that all numbers of the run exist
   "$PY" "$HERE/kicad_strict.py" drc "$A/routed.kicad_pcb" "routed-${LAYERS}l" --out "$A/drc_routed.json" || STATUS=1
@@ -116,7 +116,7 @@ PYEOF
   \cp -f "$A/routed.kicad_pro" "$A/stitched.kicad_pro"
   \cp -f "$A/routed.kicad_dru" "$A/stitched.kicad_dru"
   \cp -f "$A/routed.kicad_sch" "$A/stitched.kicad_sch"
-  \cp -f "$A/busy_light_v0.placement.json" "$A/stitched.placement.json"
+  \cp -f "$A/busy_light.placement.json" "$A/stitched.placement.json"
   "$PY" "$HERE/kicad_strict.py" drc "$A/stitched.kicad_pcb" "stitched-${LAYERS}l" --out "$A/drc_stitched.json" || STATUS=1
   echo "M2 unconnected (stitched board, all nets): $("$PY" "$HERE/pcb_check.py" m2 "$A/drc_stitched.json")"
   if [ "${CLEANUP:-1}" = 1 ]; then

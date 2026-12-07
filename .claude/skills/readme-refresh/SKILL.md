@@ -21,10 +21,10 @@ All commands run from the repository root. Keep packages and temporary files in 
    (`*` marks a qualified status such as "Accepted for the prototype only": name the qualifier in the README), review
    records, plan statuses, host test cases per ztest suite, images that no page shows, and each README with the commits
    to its own folder since its last change. Board numbers (drops, vias, findings) come from
-   `hw/kicad/v0/README.md`, not from memory or a batch log.
+   `hw/kicad/board/README.md`, not from memory or a batch log.
 3. **Images: decide what to re-render.** Find the commit of the current images and what changed after it:
    - P1: `h=$(git log -1 --format=%h -- docs/verification/reports/images/p1-*.png)`, then
-     `git log --oneline $h..HEAD -- hw/kicad/v0 scripts/panel_p1.json scripts/fab_p1.sh
+     `git log --oneline $h..HEAD -- hw/kicad/board scripts/panel_p1.json scripts/fab_p1.sh
      hw/kicad/gen/render_p1_images.sh`. Any commit: step 4.
    - Housing views: the same with `housing-model-*.png` and `mech/freecad mech/analysis mech/render_readme_images.sh`.
      Run `scripts/ci_mech.sh` (writes the STEP files to `build/mech`), then
@@ -35,7 +35,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      captions' numbers.
 4. **P1 renders.** They need the order panel of the same board.
    - Build the package into a new scratch folder:
-     `scripts/fab_p1.sh hw/kicad/v0/busy_light_v0.kicad_pcb <scratch>/fab`. It needs KiCad 10
+     `scripts/fab_p1.sh hw/kicad/board/busy_light.kicad_pcb <scratch>/fab`. It needs KiCad 10
      (kicad-cli and pcbnew in the same `python3`) and `scripts/requirements-fab.txt` (KiKit 1.8.1, numpy, scipy).
    - Where KiCad is only in the `kicad/kicad:10.0` container (cloud sessions; the image has no pip): install the pins on
      the host into a folder, with a CPython of the image's minor version (3.13):
@@ -46,7 +46,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      Exit 2 (a tool or input missing, or no panel): stop and report it.
    - An older package is fine only if `inputs.board.sha256` in its `manifest.json` equals `sha256sum` of the stored
      board.
-   - Render: `sh hw/kicad/gen/render_p1_images.sh hw/kicad/v0 <scratch>/fab/panel.kicad_pcb
+   - Render: `sh hw/kicad/gen/render_p1_images.sh hw/kicad/board <scratch>/fab/panel.kicad_pcb
      docs/verification/reports/images`. Needs kicad-cli, pdftoppm (poppler) and ImageMagick with DejaVu Sans; exit 2
      names a missing tool or input. About 4 minutes (three ray-traced renders); run it in the background.
    - With kicad-cli only in the container: a file `<scratch>/shim/kicad-cli` with `exec docker run --rm -u 0:0

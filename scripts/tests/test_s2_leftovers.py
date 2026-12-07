@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plan 18 S2: after the move, path-like old names occur only where they are allowed.
 
+The old names include the version-named S2 names, renamed the same day (owner rule: no version
+naming in files, decision D8).
+
 Path-like means the old folder, the old project stem, the old board folder as a path or a string
 literal, and the old store script. Prose that names an earlier stage ("the first board-p1",
 "board-p1 numbers of 2026-11-20") is history, not a path, and is not matched. A path inside
@@ -23,6 +26,10 @@ OLD = re.compile(
             "board-p1" + "/",
             '"board-p1' + '"',
             "store_" + "p1",
+            "hw/kicad/" + "v0",
+            "busy_light_" + "v0",
+            "store_" + "v0",
+            "hw-" + "v0-drc",
         )
     )
 )

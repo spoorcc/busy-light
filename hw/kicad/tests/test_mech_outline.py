@@ -385,7 +385,7 @@ class R58Housing(unittest.TestCase):
 def _j1_pad_boxes():
     """(x, y, w, h) of the pads of the stored J1 footprint (footprint frame, mm)."""
     import re
-    path = Path(__file__).resolve().parent.parent / "v0" / "CUSTOM.pretty" / "USB_C_Receptacle_GCT_USB4085_edge.kicad_mod"
+    path = Path(__file__).resolve().parent.parent / "board" / "CUSTOM.pretty" / "USB_C_Receptacle_GCT_USB4085_edge.kicad_mod"
     txt = path.read_text()
     return [tuple(float(v) for v in m) for m in re.findall(r'\(pad "\w+" \w+ \w+\s+\(at ([-\d.]+) ([-\d.]+)[^)]*\)\s+\(size ([-\d.]+) ([-\d.]+)\)', txt)]
 

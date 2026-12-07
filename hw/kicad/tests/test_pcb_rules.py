@@ -532,7 +532,7 @@ class PlacementProfile(unittest.TestCase):
         board = Path(tmp) / name
         board.write_text("(kicad_pcb)\n", encoding="utf-8")
         if doc is not None:
-            (Path(tmp) / "busy_light_v0.placement.json").write_text(json.dumps(doc), encoding="utf-8")
+            (Path(tmp) / "busy_light.placement.json").write_text(json.dumps(doc), encoding="utf-8")
         return str(board)
 
     def test_profile_is_read_from_the_fixed_json_name_whatever_the_board_stem(self):
@@ -546,7 +546,7 @@ class PlacementProfile(unittest.TestCase):
             self.assertEqual(R.placement_profile(self.board_in(t, {"tab_r": 26.1})), "r46")
 
     def test_the_stored_board_reads_as_r58r8(self):
-        stored = HERE.parent / "v0" / "busy_light_v0.kicad_pcb"
+        stored = HERE.parent / "board" / "busy_light.kicad_pcb"
         self.assertEqual(R.placement_profile(str(stored)), "r58r8")
 
     def test_a_json_that_is_not_an_object_or_has_a_non_string_profile_raises(self):

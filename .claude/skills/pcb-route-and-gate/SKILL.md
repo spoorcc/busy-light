@@ -46,7 +46,7 @@ All commands run from `hw/kicad/`.
 5. **Power check.** `python3 src/pcb_power_check.py <out dir>/best/final.kicad_pcb`: drops of the power paths and plane
    cuts. Compare the drops with the 50 mV analyst target of the report. The currents and the target are assumptions, not
    requirements; say so when you quote them. There is no pass/fail: report the numbers.
-5a. **Quality gate (plan 12, Draft).** From the repository root run the two commands of the v0 board branch of `scripts/ci_hw.sh`:
+5a. **Quality gate (plan 12, Draft).** From the repository root run the two commands of the stored-board branch of `scripts/ci_hw.sh`:
    `python3 scripts/hwq/gate.py ...` (schematic, routing and settings rules; needs the netlist export of `kicad-cli sch export netlist`)
    and `python3 scripts/hwq/drc_strict.py <board>` (strict rule file; needs `kicad-cli`). Report the status per rule and the counts.
    A rule that is `NOT RUN` is not a pass. Do not change `scripts/hwq/thresholds.py`, the policy file, the strict rule file or

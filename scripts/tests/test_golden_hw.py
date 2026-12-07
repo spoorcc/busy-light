@@ -12,13 +12,13 @@ def test_normalise_maps_the_old_paths_and_the_old_stem() -> None:
     stem = "busy_light_" + "spike"
     text = f"hw/kicad/{spike}/board-p1/{stem}.kicad_pcb hw/kicad/{spike}/src/x.py"
     text += f" hw/kicad/{spike}/tests/a.py"
-    want = "hw/kicad/v0/busy_light_v0.kicad_pcb hw/kicad/gen/x.py hw/kicad/tests/a.py"
+    want = "hw/kicad/board/busy_light.kicad_pcb hw/kicad/gen/x.py hw/kicad/tests/a.py"
     assert golden_hw.normalise(text) == want
 
 
 def test_the_same_output_under_both_layouts_has_one_digest() -> None:
     old = "(title busy_light_" + "spike) hw/kicad/" + "spike-gate/src/pcb_full.py"
-    new = "(title busy_light_v0) hw/kicad/gen/pcb_full.py"
+    new = "(title busy_light) hw/kicad/gen/pcb_full.py"
     assert golden_hw.digest_text(old) == golden_hw.digest_text(new)
 
 
@@ -64,3 +64,8 @@ def test_unordered_digest_ignores_item_order_and_uuids(tmp_path: Path) -> None:
     assert golden_hw.digest_unordered(a) == golden_hw.digest_unordered(b)
     b.write_text("(y 3)\n(x 1)\n", encoding="utf-8")
     assert golden_hw.digest_unordered(a) != golden_hw.digest_unordered(b)
+
+
+def test_the_s2_names_map_to_the_plain_names() -> None:
+    s2 = "hw/kicad/" + "v0/busy_light_" + "v0.kicad_pro"
+    assert golden_hw.normalise(s2) == "hw/kicad/board/busy_light.kicad_pro"

@@ -24,7 +24,7 @@ except ImportError:  # python without KiCad
     pcbnew = None
 
 FP_DIR = Path("/usr/share/kicad/footprints")
-CUSTOM = HERE.parent / "v0" / "CUSTOM.pretty"
+CUSTOM = HERE.parent / "board" / "CUSTOM.pretty"
 LED_FP = FP_DIR / "LED_SMD.pretty" / "LED_WS2812B-2020_PLCC4_2.0x2.0mm.kicad_mod"
 CAP_FP = FP_DIR / "Capacitor_SMD.pretty" / "C_0603_1608Metric.kicad_mod"
 SW_FP = FP_DIR / "Button_Switch_SMD.pretty" / "SW_SPST_TL3342.kicad_mod"

@@ -36,9 +36,9 @@ class BuildR58R8(unittest.TestCase):
         res = run_build(netlist_path("r58r8"), out, {"P1_PROFILE": "r58r8", "P1": "1"})
         if res.returncode:
             raise RuntimeError("r58r8 build failed:\n" + res.stderr[-3000:])
-        cls.board = pcbnew.LoadBoard(out + "/busy_light_v0.kicad_pcb")
+        cls.board = pcbnew.LoadBoard(out + "/busy_light.kicad_pcb")
         cls.fps = {f.GetReference(): f for f in cls.board.GetFootprints()}
-        cls.info = json.loads(Path(out, "busy_light_v0.placement.json").read_text())
+        cls.info = json.loads(Path(out, "busy_light.placement.json").read_text())
 
     @classmethod
     def tearDownClass(cls):
@@ -64,7 +64,7 @@ class BuildR58R8(unittest.TestCase):
         js = Path(self.tmp.name) / "layout.json"
         env = {**__import__("os").environ, "P1_PROFILE": "r58r8"}
         subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_layout_check.py"),
-                        str(out / "busy_light_v0.kicad_pcb"), "--json", str(js)],
+                        str(out / "busy_light.kicad_pcb"), "--json", str(js)],
                        capture_output=True, text=True, check=False, env=env)
         strip = next(r for r in json.loads(js.read_text())["copper"] if r["name"] == "strip")
         self.assertIs(strip["met"], True, strip)

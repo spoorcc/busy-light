@@ -319,7 +319,7 @@ class CopperDocument(unittest.TestCase):
 class StoredBoard(unittest.TestCase):
     """The stored board (the r58r8 board since plan 11 S6) passes both copper checks and every rule. Before S6 the same calls on the
     old r58 board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
-    PCB = Path(__file__).resolve().parent.parent / "v0" / "busy_light_v0.kicad_pcb"
+    PCB = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
 
     @classmethod
     def setUpClass(cls):

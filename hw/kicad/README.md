@@ -1,28 +1,30 @@
 # hw/kicad
 
-KiCad design files of the v0 proof of concept and the scripts that generate and check them (ADR-0012). Plan 18 moved this
+KiCad design files of the proof of concept and the scripts that generate and check them (ADR-0012). Plan 18 moved this
 folder out of the spike layout: S1 deleted the obsolete material, S2 moved the board and the generators.
 
 | Path | Contents |
 |------|----------|
-| `v0/` | The stored board: `busy_light_v0.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). Revision 8 of the P1 board: round 58.5 mm, 36 LEDs ([README](v0/README.md)). |
-| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_v0.sh`, `render_p1_images.sh`). |
+| `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). Revision 8 of the P1 board: round 58.5 mm, 36 LEDs ([README](board/README.md)). |
+| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_board.sh`, `render_p1_images.sh`). |
 | `tests/` | Tests of the generators and of the stored board; `tests/data/` holds frozen fixtures (netlists, DRC reports, the 46 mm board of the plan 09 button analysis). |
 | `sim/` | Board-level models next to the generators that they import (U7 limit model `ilim_steps.py`, U5 hold-off, supervisor options, VDD_U1 clamp, power-up SPICE). |
 | `path-map.tsv` | Old path → new path, or `deleted@<commit>`. Old paths in controlled texts (requirements, ADRs, risk register) are not edited; they resolve through this map. |
 
-The DRC reports of the finishing passes of the stored board are in `docs/verification/reports/hw-v0-drc/` (HW-009).
-The profile name `r58r8` inside the tools names the board geometry; "v0" is the product revision. The second profile `r58`
+The DRC reports of the finishing passes of the stored board are in `docs/verification/reports/hw-drc/` (HW-009).
+The profile name `r58r8` inside the tools names the board geometry. The board has no version in its file names: its version is the git tag of a release (owner rule of 2026-12-07, single mainline). The second profile `r58`
 and the `P1_PROFILE` switch are still in the code (plan 18 S8, not yet approved).
 
 ## Moved in plan 18 S2
 
+The same day the board folder and file names lost their version (`v0`), by the owner rule "no version naming in the files" (decision D8); the table shows the final names.
+
 | Old | New |
 |-----|-----|
-| `spike-gate/board-p1/busy_light_spike.*` | `v0/busy_light_v0.*` (the `.kicad_pro` file names fixed by `scripts/hw_rename_project.py`, DEV-010) |
-| `spike-gate/board-p1/drc_pass{1,2,3}.json` | `docs/verification/reports/hw-v0-drc/` |
-| `spike-gate/known-open-violations.json` | `v0/known-open-violations.json` |
-| `spike-gate/src/`, `spike-gate/*.sh` | `gen/` (`store_p1.sh` is now `gen/store_v0.sh`) |
+| `spike-gate/board-p1/busy_light_spike.*` | `board/busy_light.*` (the `.kicad_pro` file names fixed by `scripts/hw_rename_project.py`, DEV-010) |
+| `spike-gate/board-p1/drc_pass{1,2,3}.json` | `docs/verification/reports/hw-drc/` |
+| `spike-gate/known-open-violations.json` | `board/known-open-violations.json` |
+| `spike-gate/src/`, `spike-gate/*.sh` | `gen/` (`store_p1.sh` is now `gen/store_board.sh`) |
 | `spike-gate/tests/`, `spike-gate/sim/` | `tests/`, `sim/` |
 
 ## Deleted in plan 18 S1

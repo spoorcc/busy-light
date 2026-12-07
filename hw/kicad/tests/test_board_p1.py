@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Requirement checks on the stored P1 board `hw/kicad/v0/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
+"""Requirement checks on the stored P1 board `hw/kicad/board/` (plan 08 section 5; HW-008, HW-016, HW-017; TC-216, TC-217 board part).
 
 These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab_p1.sh`, the fab
 check and the power check in `scripts/fab_p1.sh` (the power check since 2026-11-19); this file holds the checks that no gate
@@ -18,7 +18,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-BOARD = HERE.parent / "v0" / "busy_light_v0.kicad_pcb"
+BOARD = HERE.parent / "board" / "busy_light.kicad_pcb"
 sys.path.insert(0, str(HERE.parent / "gen"))
 
 try:

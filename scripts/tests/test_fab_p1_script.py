@@ -83,7 +83,7 @@ class FabP1Gates(unittest.TestCase):
             board = Path(t) / "b.kicad_pcb"
             board.write_text("(kicad_pcb)\n", encoding="utf-8")
             if board_profile is not None:
-                (Path(t) / "busy_light_v0.placement.json").write_text(
+                (Path(t) / "busy_light.placement.json").write_text(
                     json.dumps({"profile": board_profile}), encoding="utf-8"
                 )
             env = {k: v for k, v in os.environ.items() if k != "P1_PROFILE"}

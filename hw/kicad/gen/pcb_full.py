@@ -6,7 +6,7 @@ so the outline and the LED field are provisional). The board file is written onl
 (KiCad pcbnew Python API); it is never edited by hand.
 
 Usage: python3 pcb_full.py <netlist.net> <out dir> [name] [layers 2|4]
-  writes <out dir>/<name>.kicad_pcb (default name busy_light_v0) and <name>.kicad_pro
+  writes <out dir>/<name>.kicad_pcb (default name busy_light) and <name>.kicad_pro
 
 The netlist comes from `kicad-cli sch export netlist` on the output of run_full.sh, so every ref, value
 and net is the schematic's. Where the schematic names a footprint that the system KiCad libraries do not
@@ -604,7 +604,7 @@ def u9_courtyard_mask(fp):
     return CourtyardMask(fp.GetCourtyard(pcbnew.F_CrtYd))
 
 
-def build(netlist, outdir, name="busy_light_v0", sa_iters=None, layers=2):
+def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
     global CUSTOM_DIR
     os.makedirs(outdir, exist_ok=True)
     CUSTOM_DIR = os.path.abspath(outdir)
@@ -974,5 +974,5 @@ def write_project(path, name):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    out = build(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or ["busy_light_v0"]), layers=int(sys.argv[4]) if len(sys.argv) > 4 else 2)
+    out = build(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or ["busy_light"]), layers=int(sys.argv[4]) if len(sys.argv) > 4 else 2)
     print("wrote", out)

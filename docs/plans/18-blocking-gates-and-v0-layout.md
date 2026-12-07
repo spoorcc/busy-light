@@ -7,6 +7,14 @@
 - **Decisions used:** ADR-0027 (Accepted: the round 58.5 mm board replaces the 46 mm board); ADR-0026 (Accepted: the button is at the board centre); ADR-0030 (Accepted: no hardware current gate); plan 13 annex C (gate-only files are frozen and deleted "on the owner's word"; the owner's answer D3 below is that word). New **ADR-0033** "All quality gates block" (ADR-0031 and ADR-0032 are reserved by plans 16 and 14).
 - **EGM review record:** RV-028
 
+> **Amendment of 2026-12-07 after S2 (owner rule and decisions D8, D9, journal of the same day):** no version naming in files;
+> versions are git tags; one mainline. The S2 names are replaced: `hw/kicad/v0/busy_light_v0.*` is now `hw/kicad/board/busy_light.*`,
+> `gen/store_v0.sh` is `gen/store_board.sh`, the DRC reports are in `docs/verification/reports/hw-drc/`. Wherever this plan says
+> `v0/`, `busy_light_v0` or "revision `v0.8`", read the plain names. In S5, `identity.json` holds no revision: ID-01 and ID-02
+> compare the title block and the silkscreen text with the git tag of the release (`git describe`), written by
+> `hw_set_identity.py` at release time. The older version names (`p1`, `rev8`, `r58`/`r58r8` in about 20 files) are renamed in
+> plan 18 part 2, together with S8 (D9).
+
 ## 1. Problem definition
 
 RV-027 found defects late that a check could have found early:

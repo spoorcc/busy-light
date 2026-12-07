@@ -144,10 +144,10 @@ class R58Board(unittest.TestCase):
         res = run_build(NET58, cls.out, {"P1_PROFILE": "r58", "P1": "1"})
         if res.returncode:
             raise RuntimeError("r58 build failed:\n" + res.stderr[-3000:])
-        cls.pcb = cls.out + "/busy_light_v0.kicad_pcb"
+        cls.pcb = cls.out + "/busy_light.kicad_pcb"
         cls.board = pcbnew.LoadBoard(cls.pcb)
         cls.fps = {f.GetReference(): f for f in cls.board.GetFootprints()}
-        cls.info = json.loads(Path(cls.out, "busy_light_v0.placement.json").read_text())
+        cls.info = json.loads(Path(cls.out, "busy_light.placement.json").read_text())
         cls.cells = LC.cell_refs("r58")
         cls.assign = LC.cap_assignment("r58")
 

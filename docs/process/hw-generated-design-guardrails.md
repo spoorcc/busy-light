@@ -88,7 +88,7 @@ Chip rules from the Espressif ESP32-C3 hardware guidelines [doc]: main 3.3 V tra
 
 | # | Gap | Status |
 |---|-----|--------|
-| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | partly: a `.kicad_dru` exists for the v0 board (`hw/kicad/v0`); severities and minima are now checked by DQ-01 to DQ-03 (plan 12, Draft; the stored board fails them) |
+| 1 | No `.kicad_dru` and no committed project severity policy; the project file is written by Python with numeric minima only | partly: a `.kicad_dru` exists for the v0 board (`hw/kicad/board`); severities and minima are now checked by DQ-01 to DQ-03 (plan 12, Draft; the stored board fails them) |
 | 2 | Spike minima are lax: annular ring 0.1 mm (fab minimum 0.15, recommended 0.25 for 2 layers), hole to hole 0.4 mm (fab 0.45), silk clearance 0.0 mm (fab 0.15) | open; DQ-02, DQ-03 and `strict.kicad_dru` now fail on it (plan 12) |
 | 3 | Spike ERC used `--severity-error` only; spike DRC had no `--exit-code-violations` and ended in `\| tail -2`, so a failure did not stop the script | **changed** in the spike scripts (section 5) |
 | 4 | `pcb_check.py` imports the generator module and its pad map, so it is not an independent check; there is no golden datasheet pin table | open |

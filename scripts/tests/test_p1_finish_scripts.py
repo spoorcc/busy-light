@@ -16,15 +16,15 @@ ROOT = Path(__file__).resolve().parents[2]
 KICAD = ROOT / "hw" / "kicad"
 GEN = KICAD / "gen"
 FINISH = GEN / "run_finish.sh"
-STORE = GEN / "store_v0.sh"
+STORE = GEN / "store_board.sh"
 CONTAINER = GEN / "run_in_kicad.sh"
 BOARD_FILES = (
-    "busy_light_v0.kicad_pcb",
-    "busy_light_v0.kicad_pro",
-    "busy_light_v0.kicad_dru",
-    "busy_light_v0.kicad_prl",
-    "busy_light_v0.kicad_sch",
-    "busy_light_v0.placement.json",
+    "busy_light.kicad_pcb",
+    "busy_light.kicad_pro",
+    "busy_light.kicad_dru",
+    "busy_light.kicad_prl",
+    "busy_light.kicad_sch",
+    "busy_light.placement.json",
     "run_meta.json",
     "fp-lib-table",
     "sym-lib-table",
@@ -126,7 +126,7 @@ def make_work(root: Path, repass: bool) -> Path:
 def test_store_replaces_the_board_keeps_the_readme_and_renames_the_drc_reports(
     tmp_path: Path,
 ) -> None:
-    target = tmp_path / "v0"
+    target = tmp_path / "board"
     target.mkdir()
     (target / "README.md").write_text("keep", encoding="utf-8")
     (target / "old.txt").write_text("old", encoding="utf-8")
@@ -144,26 +144,26 @@ def test_store_replaces_the_board_keeps_the_readme_and_renames_the_drc_reports(
     assert not (target / "repass_meta.json").exists()  # a stale second-pass record must not survive
     assert not (target / "CUSTOM.pretty" / "gone.kicad_mod").exists()
     assert (target / "CUSTOM.pretty" / "fp.kicad_mod").read_text(encoding="utf-8") == "new fp"
-    assert (target / "busy_light_v0.kicad_pcb").read_text(
+    assert (target / "busy_light.kicad_pcb").read_text(
         encoding="utf-8"
-    ) == "new busy_light_v0.kicad_pcb"
+    ) == "new busy_light.kicad_pcb"
     # HW-009, plan 18 S2: the DRC reports go to the report folder, not into the board folder
     assert json.loads((reports / "drc_pass3.json").read_text(encoding="utf-8")) == {"pass": 3}
     assert not (target / "drc_pass3.json").exists()
 
 
 def test_store_keeps_the_identity_and_the_waiver_list(tmp_path: Path) -> None:
-    """Plan 18 S2: a store must not wipe the v0 files that the finishing run does not make."""
-    target = tmp_path / "v0"
+    """Plan 18 S2: a store must not wipe the board files that the finishing run does not make."""
+    target = tmp_path / "board"
     target.mkdir()
-    (target / "identity.json").write_text('{"revision": "v0.8"}', encoding="utf-8")
+    (target / "identity.json").write_text('{"title": "busy-light"}', encoding="utf-8")
     (target / "known-open-violations.json").write_text("{}", encoding="utf-8")
     res = run(
         ["sh", str(STORE), str(make_work(tmp_path, repass=False)), str(target)],
         DRC_REPORT_DIR=str(tmp_path / "reports"),
     )
     assert res.returncode == 0, res.stdout + res.stderr
-    assert (target / "identity.json").read_text(encoding="utf-8") == '{"revision": "v0.8"}'
+    assert (target / "identity.json").read_text(encoding="utf-8") == '{"title": "busy-light"}'
     assert (target / "known-open-violations.json").exists()
 
 
@@ -193,8 +193,8 @@ def test_store_refuses_an_incomplete_work_dir_and_changes_nothing(tmp_path: Path
 
 def test_store_default_target_is_the_v0_folder() -> None:
     text = STORE.read_text(encoding="utf-8")
-    assert "$ROOT/hw/kicad/v0" in text
-    assert "docs/verification/reports/hw-v0-drc" in text
+    assert "$ROOT/hw/kicad/board" in text
+    assert "docs/verification/reports/hw-drc" in text
     assert shutil.which("sh")
 
 
@@ -235,7 +235,7 @@ def make_run(root: Path, *, prl: bool = True, first_pass_kept: bool = False) -> 
     (a / "repass").mkdir(parents=True)
     for f in ("pcb", "pro", "dru") + (("prl",) if prl else ()):
         (a / f"final.kicad_{f}").write_text("x", encoding="utf-8")
-    (a / "busy_light_v0.placement.json").write_text("{}", encoding="utf-8")
+    (a / "busy_light.placement.json").write_text("{}", encoding="utf-8")
     (a / "run_meta.json").write_text("{}", encoding="utf-8")
     (a / "repass" / "run_meta.json").write_text("{}", encoding="utf-8")
     if first_pass_kept:
@@ -277,7 +277,7 @@ def test_finish_succeeds_with_the_fakes_and_without_a_prl_file(tmp_path: Path) -
     res = finish(tmp_path, finish_rc=0, drc_rc=0, prl=False)
     assert res.returncode == 0, res.stdout + res.stderr
     assert "finished board in" in res.stdout
-    assert not (tmp_path / "w" / "busy_light_v0.kicad_prl").exists()
+    assert not (tmp_path / "w" / "busy_light.kicad_prl").exists()
 
 
 def test_finish_stores_the_footprint_library_the_board_was_built_with(tmp_path: Path) -> None:
@@ -320,7 +320,7 @@ def test_finish_copies_the_second_pass_record_only_when_that_pass_was_taken(tmp_
 
 def test_store_does_not_need_a_prl_file(tmp_path: Path) -> None:
     w = make_work(tmp_path, repass=False)
-    (w / "busy_light_v0.kicad_prl").unlink()
+    (w / "busy_light.kicad_prl").unlink()
     target = tmp_path / "t"
     res = run(["sh", str(STORE), str(w), str(target)], DRC_REPORT_DIR=str(tmp_path / "reports"))
     assert res.returncode == 0, res.stdout + res.stderr

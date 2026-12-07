@@ -6,7 +6,7 @@ Usage:
   python3 scripts/golden_hw.py compare <dir_a> <dir_b>  EQUAL/DIFF per item; exit 1 on any DIFF
 
 Needs pcbnew (KiCad 10) in the Python that runs it, and the hw and dev dependency groups.
-The tree layout is detected: the spike layout or the v0 layout (hw/kicad/gen, v0, tests).
+The tree layout is detected (the spike layout, or hw/kicad/gen with the board folder).
 Text outputs are normalised (old paths and the old project stem map to the new ones) before
 hashing, so the same output under both layouts hashes the same.
 Exit codes: 0 equal or recorded, 1 a difference, 2 usage or a step that did not run.
@@ -31,11 +31,13 @@ ROOT = Path(__file__).resolve().parents[1]
 _SPIKE = "spike" + "-gate"
 _OLD_STEM = "busy_light_" + "spike"
 NORMALISE: tuple[tuple[str, str], ...] = (
-    (f"hw/kicad/{_SPIKE}/board-p1", "hw/kicad/v0"),
+    (f"hw/kicad/{_SPIKE}/board-p1", "hw/kicad/board"),
     (f"hw/kicad/{_SPIKE}/src", "hw/kicad/gen"),
     (f"hw/kicad/{_SPIKE}/sim", "hw/kicad/sim"),
     (f"hw/kicad/{_SPIKE}/", "hw/kicad/"),
-    (_OLD_STEM, "busy_light_v0"),
+    ("hw/kicad/" + "v0", "hw/kicad/board"),
+    (_OLD_STEM, "busy_light"),
+    ("busy_light_" + "v0", "busy_light"),
 )
 RECORD_ARGS = 2
 COMPARE_ARGS = 3
@@ -89,17 +91,17 @@ class Layout:
 
 
 def detect_layout(root: Path = ROOT) -> Layout:
+    """The spike layout, the S2 layout (board folder named after a version) or the plain layout."""
     old = root / "hw" / "kicad" / _SPIKE
     if (old / "src").is_dir():
         return Layout(
             old / "src", old / "tests", old / "board-p1", _OLD_STEM, old / "tests" / "data"
         )
     new = root / "hw" / "kicad"
-    if (new / "gen").is_dir():
-        return Layout(
-            new / "gen", new / "tests", new / "v0", "busy_light_v0", new / "tests" / "data"
-        )
-    raise SystemExit("golden_hw: neither the spike nor the v0 layout found")
+    for folder, stem in (("board", "busy_light"), ("v" + "0", "busy_light_" + "v0")):
+        if (new / "gen").is_dir() and (new / folder).is_dir():
+            return Layout(new / "gen", new / "tests", new / folder, stem, new / "tests" / "data")
+    raise SystemExit("golden_hw: no known hw/kicad layout found")
 
 
 def compare(a: dict[str, str], b: dict[str, str]) -> list[str]:

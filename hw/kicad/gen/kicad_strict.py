@@ -30,7 +30,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ALLOW_FILE = Path(__file__).resolve().parent.parent / "v0" / "known-open-violations.json"
+ALLOW_FILE = Path(__file__).resolve().parent.parent / "board" / "known-open-violations.json"
 VIOLATION_EXIT = 5  # kicad-cli exit code with --exit-code-violations
 
 

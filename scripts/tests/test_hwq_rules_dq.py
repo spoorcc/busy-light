@@ -14,9 +14,9 @@ from hwq.thresholds import DEFAULT
 from hwq_fixtures import PcbBuilder, make_policy, write
 
 ROOT = Path(__file__).resolve().parents[2]
-BOARD_DIR = ROOT / "hw" / "kicad" / "v0"
-PRO = BOARD_DIR / "busy_light_v0.kicad_pro"
-DRU = BOARD_DIR / "busy_light_v0.kicad_dru"
+BOARD_DIR = ROOT / "hw" / "kicad" / "board"
+PRO = BOARD_DIR / "busy_light.kicad_pro"
+DRU = BOARD_DIR / "busy_light.kicad_dru"
 STRICT = ROOT / "scripts" / "hwq" / "rules" / "strict.kicad_dru"
 
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Export the README images of the stored P1 board and of its KiKit panel (plan 08; HW-008).
 # Usage: render_p1_images.sh <board dir> <panel.kicad_pcb> <out dir>
-#   <board dir>         hw/kicad/v0 (busy_light_v0.kicad_pcb, .kicad_sch and .kicad_pro)
+#   <board dir>         hw/kicad/board (busy_light.kicad_pcb, .kicad_sch and .kicad_pro)
 #   <panel.kicad_pcb>   the panel of the order package: scripts/fab_p1.sh <board> <package dir> writes it
 # Writes p1-schematic-1-input.png to p1-schematic-4-leds.png (four crops of the sheet), p1-pcb-layers.png, p1-pcb-top3d.png,
 # p1-pcb-bottom3d.png and p1-panel-top3d.png.
@@ -12,7 +12,7 @@
 set -eu
 [ $# -eq 3 ] || { echo "usage: render_p1_images.sh <board dir> <panel.kicad_pcb> <out dir>" >&2; exit 2; }
 IN=$1; PANEL=$2; OUT=$3
-PCB="$IN/busy_light_v0.kicad_pcb"; SCH="$IN/busy_light_v0.kicad_sch"
+PCB="$IN/busy_light.kicad_pcb"; SCH="$IN/busy_light.kicad_sch"
 for f in "$PCB" "$SCH" "$PANEL"; do [ -f "$f" ] || { echo "not found: $f" >&2; exit 2; }; done
 for t in kicad-cli pdftoppm convert montage; do command -v "$t" >/dev/null || { echo "$t not found" >&2; exit 2; }; done
 T=$(mktemp -d)
@@ -76,7 +76,7 @@ kicad-cli pcb export pdf --mode-separate --layers F.Cu,In1.Cu,In2.Cu,B.Cu --comm
   -o "$T/layers" "$PCB" >/dev/null
 for l in F_Cu:F.Cu In1_Cu:"In1.Cu (GND plane)" In2_Cu:"In2.Cu (+5V plane)" B_Cu:"B.Cu (seen from the top)"; do
   f=${l%%:*}; label=${l#*:}
-  pdftoppm -r 600 -png -singlefile "$T/layers/busy_light_v0-$f.pdf" "$T/$f"
+  pdftoppm -r 600 -png -singlefile "$T/layers/busy_light-$f.pdf" "$T/$f"
   # shellcheck disable=SC2086
   convert "$T/$f.png" -trim +repage -bordercolor white -border 30 -gravity north -background white -splice 0x70 \
     $FONT -pointsize 44 -fill '#222222' -annotate +0+18 "$label" "$T/$f.l.png"

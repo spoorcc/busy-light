@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
-BOARD = HERE.parent / "v0" / "busy_light_v0.kicad_pcb"
+BOARD = HERE.parent / "board" / "busy_light.kicad_pcb"
 sys.path.insert(0, str(HERE.parent / "gen"))
 
 import rev8_room as R   # noqa: E402  (pure Python, needs mech_outline and pcb_full, which import pcbnew)

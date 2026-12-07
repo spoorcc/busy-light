@@ -17,14 +17,14 @@ sch=(hw/kicad/**/*.kicad_sch); pcb=(hw/kicad/**/*.kicad_pcb)
 keep() { local f; for f in "$@"; do [[ "$f" == */tests/data/* ]] || printf '%s\n' "$f"; done; }
 mapfile -t sch < <(keep "${sch[@]}"); mapfile -t pcb < <(keep "${pcb[@]}")
 ((${#sch[@]} + ${#pcb[@]})) || { echo "hw: NOT RUN - no .kicad_sch or .kicad_pcb file in hw/kicad"; exit 0; }
-# The generated board (hw/kicad/v0) has known, waived findings: the antenna keep-out overlaps (DEV-004,
+# The generated board (hw/kicad/board) has known, waived findings: the antenna keep-out overlaps (DEV-004,
 # ADR-0003). Its checks go through the strict wrapper, which fails on every
-# finding outside the waiver list (hw/kicad/v0/known-open-violations.json). Every other file keeps the raw check.
+# finding outside the waiver list (hw/kicad/board/known-open-violations.json). Every other file keeps the raw check.
 hwq_total=0   # worst exit code of the plan 12 quality gate over all boards; used after the last step
 # A finding (1) outranks a step that did not run (2); otherwise the larger code wins (standard hw-quality-rules.md section 6).
 hwq_worse() { if (($1 == 1 || $2 == 1)); then echo 1; else echo $(($1 > $2 ? $1 : $2)); fi; }
 STRICT=hw/kicad/gen/kicad_strict.py
-is_product_board() { [[ "$1" == hw/kicad/v0/* ]]; }   # the stored v0 board (plan 18 S2)
+is_product_board() { [[ "$1" == hw/kicad/board/* ]]; }   # the stored board (plan 18 S2)
 for f in "${sch[@]}"; do
   echo "== ERC $f"
   if is_product_board "$f"; then
@@ -38,7 +38,7 @@ for f in "${pcb[@]}"; do
   echo "== DRC $f"
   if is_product_board "$f"; then
     SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$f" stitched-4l --out "$OUT/$(basename "$f").drc.json"
-    if [[ "$f" == hw/kicad/v0/* ]]; then   # plan 08: no via in an SMD pad (owner answer 9), supply paths
+    if [[ "$f" == hw/kicad/board/* ]]; then   # plan 08: no via in an SMD pad (owner answer 9), supply paths
       echo "== fab check and power check $f"
       python3 hw/kicad/gen/pcb_fabcheck.py --no-via-in-pad "$f" > "$OUT/$(basename "$f").fabcheck.json"
       python3 hw/kicad/gen/pcb_power_check.py "$f" "$OUT/$(basename "$f").power.json" > /dev/null
@@ -68,14 +68,14 @@ PY
       fi
       # The waiver ceilings (DQ-05) are compared with the DRC report of THIS run, not a stored one.
       drc_report="$OUT/$(basename "$f").drc.json"
-      [[ -f "$drc_report" ]] || drc_report="$(printf '%s\n' docs/verification/reports/hw-v0-drc/drc_pass*.json | sort -V | tail -1)"   # HW-009 reports (plan 18 S2)
+      [[ -f "$drc_report" ]] || drc_report="$(printf '%s\n' docs/verification/reports/hw-drc/drc_pass*.json | sort -V | tail -1)"   # HW-009 reports (plan 18 S2)
       gate_rc=0
       python3 -I scripts/hwq/gate.py --policy scripts/hwq/policy/busy-light-p1.json \
         --sch "$stem.kicad_sch" --pcb "$f" --pro "$stem.kicad_pro" --dru "$stem.kicad_dru" \
-        ${net_args[@]+"${net_args[@]}"} --known-open hw/kicad/v0/known-open-violations.json \
+        ${net_args[@]+"${net_args[@]}"} --known-open hw/kicad/board/known-open-violations.json \
         --drc-profile stitched-4l --drc-report "$drc_report" --out "$OUT/$(basename "$f").hwq.json" || gate_rc=$?
       drc_rc=0
-      python3 -I scripts/hwq/drc_strict.py "$f" --allow hw/kicad/v0/known-open-violations.json \
+      python3 -I scripts/hwq/drc_strict.py "$f" --allow hw/kicad/board/known-open-violations.json \
         --drc-profile stitched-4l --out "$OUT/$(basename "$f").strict-drc.json" || drc_rc=$?
       # 1 = finding, 2 = not run; each command keeps its own code and both are printed.
       if ((gate_rc || drc_rc)); then

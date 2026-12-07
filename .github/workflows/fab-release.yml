@@ -27,7 +27,7 @@ concurrency:
   group: fab-release-${{ github.ref }}
   cancel-in-progress: false
 env:
-  BOARD: hw/kicad/v0/busy_light_v0.kicad_pcb
+  BOARD: hw/kicad/board/busy_light.kicad_pcb
 # The container image is kicad/kicad:10.0 by digest (the image the local runs used, 2026-11-18); keep the three jobs equal.
 jobs:
   test:

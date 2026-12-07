@@ -413,8 +413,8 @@ def layers_allowed(net: str, layers):
     return list(layers) if IN1_SIGNALS else [L for L in layers if L in NOT_IN1_LAYERS]
 
 
-# ---- board profile (plan 08 section S): pcb_full writes it into busy_light_v0.placement.json, every later tool reads it
-PLACEMENT_JSON = "busy_light_v0.placement.json"
+# ---- board profile (plan 08 section S): pcb_full writes it into busy_light.placement.json, every later tool reads it
+PLACEMENT_JSON = "busy_light.placement.json"
 DEFAULT_PROFILE = "r46"          # a board without the key is a 46 mm board of before S6a (no longer a profile: every tool refuses it); the stored board has the key
 
 

@@ -16,7 +16,7 @@ def write(root, name, misses, seed=1, overlap=0.0):
     d = Path(root) / name
     d.mkdir()
     info = {"seed": seed, "overlap_mm2": overlap, "layout_rule_misses": misses, "hpwl_mm": 1000.0}
-    (d / "busy_light_v0.placement.json").write_text(json.dumps(info), encoding="utf-8")
+    (d / "busy_light.placement.json").write_text(json.dumps(info), encoding="utf-8")
     return str(d)
 
 

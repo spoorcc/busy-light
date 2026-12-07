@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "hw" / "kicad" / "gen"))
 import custom_fp  # type: ignore[import-not-found,unused-ignore]  # noqa: E402
 
-PRO = HERE.parent / "hw" / "kicad" / "v0" / "busy_light_v0.kicad_pro"
+PRO = HERE.parent / "hw" / "kicad" / "board" / "busy_light.kicad_pro"
 
 BOARD_W, BOARD_H = 24.0, 16.0  # mm
 NETS = {
@@ -44,7 +44,7 @@ def build(outdir: Path, fp_root: str) -> Path:  # noqa: PLR0915 - one linear boa
     pretty = custom_fp.write_library(outdir, fp_root)
     brd = pcbnew.BOARD()
     brd.SetCopperLayerCount(2)
-    ds = brd.GetDesignSettings()  # the rules of the product board (hw/kicad/v0 .kicad_pro)
+    ds = brd.GetDesignSettings()  # the rules of the product board (hw/kicad/board .kicad_pro)
     ds.m_MinClearance = mm(0.15)
     ds.m_CopperEdgeClearance = mm(0.3)
     ds.m_SolderMaskExpansion = 0

@@ -68,3 +68,11 @@ Not asked: Q2 (erratum line in ADR-0016 and ADR-0027; the recommendation is appl
 - Golden compare S1 -> S2: every item EQUAL, including the ERC/DRC/gate lines and the hardware test counts; the netlist export is byte-identical; the renamed project loads in pcbnew; `ci_mech.sh` numbers identical. Root pytest 853 -> 860 = the 7 new tests.
 - Found and fixed during S2: the generic path rewrite also changed paths inside `git show <commit>:<path>` references (they name a file at an old commit); restored. The plan's leftover rule was narrowed to path-like tokens (plan S2 item 5).
 - Found, not fixed: on this host mypy reports 3 pcbnew import errors in `scripts/panel_tabs.py` and `scripts/kelvin_coupon.py` (present before plan 18; CI has no KiCad and was green).
+
+## Owner rule and decisions after S2 (2026-12-07)
+Owner: "As a general rule don't have V8 or version naming in the files, rely on the VCS, use tags etc. I want to support a single mainline version."
+| # | Question | Answer |
+|---|----------|--------|
+| D8 | Plain names for the S2 board | `hw/kicad/board/busy_light.*`; `gen/store_board.sh`; DRC reports in `docs/verification/reports/hw-drc/` |
+| D9 | Older version names (p1, rev8, r58/r58r8) | Rename them in plan 18 part 2 (with the r58 profile removal of S8); only the S2 `v0` names now |
+Consequence for plan 18 S5: the revision in the title block and on the silkscreen comes from the git tag (`git describe`) at release, not from a revision field stored in a file.

@@ -14,7 +14,7 @@ export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$OUT"
 i=1
 while [ "$i" -le "$N" ]; do
-  PLACE_SEED_START=$(( (i - 1) * 16 + 1 + ${SEED_OFFSET:-0} )) "$PY" "$HERE/pcb_full.py" "$IN/kicad.net" "$OUT/place$i" busy_light_v0 "$LAYERS" > "$OUT/place$i.log" 2>&1 &
+  PLACE_SEED_START=$(( (i - 1) * 16 + 1 + ${SEED_OFFSET:-0} )) "$PY" "$HERE/pcb_full.py" "$IN/kicad.net" "$OUT/place$i" busy_light "$LAYERS" > "$OUT/place$i.log" 2>&1 &
   i=$((i + 1))
 done
 wait
