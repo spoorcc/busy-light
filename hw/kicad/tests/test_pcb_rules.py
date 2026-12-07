@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -570,3 +572,53 @@ class PlacementProfile(unittest.TestCase):
             res = subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_rules.py"), "profile", board],
                                  capture_output=True, text=True, check=False)
         self.assertEqual((res.returncode, res.stdout.strip()), (0, "r58"))
+
+
+@pytest.mark.r58r8
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class BoardRuleTables(unittest.TestCase):
+    """Plan 20 S1a: the board content of test_profile_rules.py (plan 11 S2 = plan 13 S4), without profile arguments."""
+
+    @classmethod
+    def setUpClass(cls):
+        import layout_full
+        import pcb_layout_check
+        cls.gate = set(layout_full.GATE_PARTS)
+        cls.all_rules = pcb_layout_check.all_rules()
+
+    def test_15_layout_and_6_input_path_rules(self):
+        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15, plus the 6 input-path rules = 21."""
+        self.assertEqual((len(pcb_full.layout_rules()), len(pcb_full.input_path_rules())), (15, 6))
+        self.assertEqual(len(self.all_rules), 21)
+
+    def test_the_rules_name_no_gate_part_and_the_new_rules_exist(self):
+        for a, b, _ in self.all_rules:
+            self.assertNotIn(a, self.gate)
+            self.assertNotIn(b.split(":")[0], self.gate)
+        rules = {(a, b): lim for a, b, lim in self.all_rules}
+        for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C56", "U2"), 4.0),
+                         (("C59", "U10"), 4.0), (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U6", "J1:VBUS"), 4.0)):
+            self.assertEqual(rules.get(key), lim, key)
+
+    def test_ties_blocks_twins_weights_and_star(self):
+        ties, blocks = R.pin_ties(), R.blocks()
+        self.assertNotIn("tie:C24-U14", ties)
+        self.assertNotIn("tie:C25-U15", ties)
+        self.assertEqual(ties["tie:C55-U9"], (("C55", "1"), ("U9", "3"), 4.0))
+        self.assertEqual(ties["tie:C56-U2"], (("C56", "1"), ("U2", "5"), 4.0))
+        self.assertEqual(ties["tie:C59-U10"], (("C59", "1"), ("U10", "5"), 4.0))
+        for anchor, member, _ in blocks:
+            self.assertNotIn(anchor, self.gate)
+            self.assertNotIn(member, self.gate)
+        self.assertIn(("U1", "R28", 7.0), blocks)
+        self.assertEqual(R.twins(), ())
+        self.assertNotIn("/ILIM_STEP2_EN", R.net_weight())
+        self.assertEqual(R.star(), {})
+
+    def test_the_silk_waiver_has_no_gate_part(self):
+        self.assertNotIn("U4", R.silk_waiver_refs())
+
+    def test_pin_ties_returns_a_copy(self):
+        ties = R.pin_ties()
+        ties.clear()
+        self.assertTrue(R.pin_ties())

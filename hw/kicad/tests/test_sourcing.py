@@ -110,6 +110,26 @@ class SchematicFieldsTest(unittest.TestCase):
         self.assertEqual(f["LCSC"].value, "C2673506")
         self.assertTrue(f["MPN"].effects.hide)
 
+    def test_a_listed_part_of_the_board_carries_hidden_fields(self):
+        """Plan 20 S1a port of test_listed_part_carries_fields (U14 went with the gate): U5, the TPS3808G01DBVR of ADR-0025
+        (sourcing table `TPS3808G01`), carries MPN and LCSC, and the MPN is hidden on the sheet."""
+        f = self.fields("U5")
+        self.assertEqual(f["MPN"].value, "TPS3808G01DBVR")
+        self.assertEqual(f["LCSC"].value, "C19653")
+        self.assertTrue(f["MPN"].effects.hide)
+
+    def test_passives_of_the_board_carry_fields(self):
+        """Plan 20 S1a port of test_passive_carries_fields (R2 and C24 went with the gate)."""
+        self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
+        self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29
+        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4")
+
+    @pytest.mark.r58r8
+    def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
+        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""
+        f = self.fields("R_ILIM1")
+        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("RT0603BRD0716K2L", "C728583"))
+
     def test_esd_part_has_its_lcsc_number(self):
         """2026-11-18: U6 USBLC6-2P6 found as LCSC C15999 (web search); U5 is the TPS3808G01DBVR C19653 since ADR-0025 (2026-11-24)."""
         self.assertEqual(self.fields("U6")["LCSC"].value, "C15999")

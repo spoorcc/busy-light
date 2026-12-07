@@ -3,7 +3,7 @@
 
 Not a placement result (one annealing iteration, no routing): it shows that the generator takes the 133-part netlist, resolves the
 21 placement rules and puts the new parts on the board. The measured rules, DRC and the finished board are S5 (plan 11).
-The build runs in its own process under P1_PROFILE=r58r8, so the test runs under any profile.
+The build is the shared one-iteration board build of `board_build.build()` (plan 20 S1a), made in its own process.
 """
 import json
 import sys
@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
-from test_pcb_full_r58 import run_build  # noqa: E402
+from board_build import build  # noqa: E402
 
 try:
     import pcbnew  # noqa: E402
@@ -32,13 +32,10 @@ class BuildR58R8(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        out = cls.tmp.name + "/p1"
-        res = run_build(netlist_path("r58r8"), out, {"P1_PROFILE": "r58r8", "P1": "1"})
-        if res.returncode:
-            raise RuntimeError("r58r8 build failed:\n" + res.stderr[-3000:])
-        cls.board = pcbnew.LoadBoard(out + "/busy_light.kicad_pcb")
+        cls.out = build()
+        cls.board = pcbnew.LoadBoard(str(cls.out / "busy_light.kicad_pcb"))
         cls.fps = {f.GetReference(): f for f in cls.board.GetFootprints()}
-        cls.info = json.loads(Path(out, "busy_light.placement.json").read_text())
+        cls.info = json.loads((cls.out / "busy_light.placement.json").read_text())
 
     @classmethod
     def tearDownClass(cls):
@@ -60,7 +57,7 @@ class BuildR58R8(unittest.TestCase):
         """Plan 11 C2: the placer's band exclusion. The copper check `strip` on the placed (not routed) board: every +3V3 pad,
         top and bottom (TP2 included), keeps 3.0 mm from the strip. Measured by pcb_layout_check.py under r58r8."""
         import subprocess
-        out = Path(self.tmp.name) / "p1"
+        out = self.out
         js = Path(self.tmp.name) / "layout.json"
         env = {**__import__("os").environ, "P1_PROFILE": "r58r8"}
         subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_layout_check.py"),

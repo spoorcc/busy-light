@@ -18,8 +18,9 @@ sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(HERE))
 import custom_fp  # noqa: E402
 from netlist_path import netlist_path  # noqa: E402
-from test_layout_full_r58 import (A2_MM, FRAME_MARGIN_MM, HAVE_KICAD_CLI, Schematic, build_sheet, export_netlist,  # noqa: E402
-                                  strip_design)
+import led_cells as LC  # noqa: E402
+from sheet_build import (A2_MM, FRAME_MARGIN_MM, HAVE_KICAD_CLI, LED_DIN, LED_DOUT, LED_VDD, LED_VSS,  # noqa: E402
+                         Schematic, build_sheet, export_netlist, strip_design)
 
 pytestmark = pytest.mark.r58r8
 
@@ -191,6 +192,81 @@ class SheetR58R8(unittest.TestCase):
         self.assertEqual({r for r, _ in members}, {"U2", "R23", "TP9"})
         self.assertIn(("U2", "4"), members)
         self.assertIn(("TP9", "1"), members)
+
+    # ---- plan 20 S1a: ported from test_layout_full_r58.py (the LED chain is the same 36-LED chain on the board)
+    def test_there_are_36_leds_and_36_led_capacitors(self):
+        refs = [r for r in self.refs if not r.startswith("#")]
+        self.assertEqual(sum(1 for r in refs if re.fullmatch(r"D\d+", r)), 36)          # SYS-001: 32 ring and 4 centre LEDs
+        for cell in LC.cell_refs():
+            self.assertIn(cell.led, refs)
+            self.assertIn(cell.cap, refs)
+
+    def test_chain_follows_chain_links(self):
+        for link in LC.chain_links():
+            if link.src == "INPUT":
+                self.assertEqual(self.pin_net[("R10", "2")], self.pin_net[(link.dst, LED_DIN)])
+                continue
+            self.assertEqual(self.pin_net[(link.src, LED_DOUT)], self.pin_net[(link.dst, LED_DIN)], link)
+
+    def test_chain_end_has_no_data_link(self):
+        self.assertNotIn(("D36", LED_DOUT), self.pin_net)
+        nets_of_d36_in = self.pin_net[("D36", LED_DIN)]
+        self.assertEqual([p for p in self.intent[nets_of_d36_in] if p[1] == LED_DOUT and p[0] != "D35"], [])
+
+    def test_every_led_and_capacitor_is_on_5v_and_ground(self):
+        for cell in LC.cell_refs():
+            self.assertEqual(self.pin_net[(cell.led, LED_VDD)], "+5V", cell.led)
+            self.assertEqual(self.pin_net[(cell.led, LED_VSS)], "GND", cell.led)
+            self.assertEqual(self.pin_net[(cell.cap, "1")], "+5V", cell.cap)
+            self.assertEqual(self.pin_net[(cell.cap, "2")], "GND", cell.cap)
+
+    def test_the_led_block_is_four_rows_of_nine_in_chain_order(self):
+        """layout_full.SHEET of the board: 9 LEDs per row, 4 rows 33 mm apart (rows 190, 223, 256, 289 mm, snapped to the
+        1.27 mm grid of the sheet)."""
+        pos = {next(p.value for p in s.properties if p.key == "Reference"): (s.position.X, s.position.Y)
+               for s in self.sch.schematicSymbols}
+        order = [c.led for c in LC.chain_order()]
+        rows = sorted({round(pos[d][1], 3) for d in order})
+        self.assertEqual(len(rows), 4)
+        for a, b in zip(rows, rows[1:]):
+            self.assertAlmostEqual(b - a, 33.0, delta=0.1)
+        for k, d in enumerate(order[:-1]):
+            if (k + 1) % 9:
+                self.assertEqual(pos[d][1], pos[order[k + 1]][1], d)
+                self.assertGreater(pos[order[k + 1]][0], pos[d][0])
+            else:
+                self.assertGreater(pos[order[k + 1]][1], pos[d][1], d)
+
+    def test_wrap_nets_exist_for_each_row_end(self):
+        names = {n for n in self.intent if n.startswith("LED_ROW")}
+        self.assertEqual(names, {"LED_ROW2", "LED_ROW3", "LED_ROW4"})
+
+    # ---- plan 20 S1a: ported from the r58 tests of test_layout_full.py (the parts that stay on the board)
+    def test_u8_regulates_5v_to_3v3_and_r_ilim1_is_on_ilim(self):
+        self.assertEqual(self.pin_net[("U8", "1")], "+5V")
+        self.assertEqual(self.pin_net[("U8", "5")], "+3V3")
+        self.assertEqual(self.pin_net[("U7", "5")], "ILIM")
+        self.assertEqual(self.pin_net[("R_ILIM1", "1")], "ILIM")
+
+    def test_the_cc_ic_supply_pin_is_protected(self):
+        """HW-010 amendment (owner 2026-11-07) for U1, the one 6 V pin that stays: 470 ohm from VBUS_IC to VDD_U1, a 5.1 V
+        zener DZ1 (BZT52C5V1S, SOD-323, ADR-0023) and C26 on the node; the pin is not on the raw rail (U1 VDD is pad 12)."""
+        self.assertEqual((self.pin_net[("R_SU1", "1")], self.pin_net[("R_SU1", "2")]), ("VBUS_IC", "VDD_U1"))
+        self.assertEqual(self.pin_net[("U1", "12")], "VDD_U1")
+        self.assertEqual((self.pin_net[("DZ1", "1")], self.pin_net[("DZ1", "2")]), ("VDD_U1", "GND"))
+        self.assertEqual((self.pin_net[("C26", "1")], self.pin_net[("C26", "2")]), ("VDD_U1", "GND"))
+
+    def test_the_hold_off_node_has_the_pull_up_on_the_protected_supply(self):
+        """ADR-0025: R6 pulls HOLD_OK up from the protected supply node VDD_U1 (the HOLD_OK members are asserted above)."""
+        self.assertEqual(self.pin_net[("R6", "1")], "VDD_U1")
+
+    def test_switch_side_members(self):
+        """HW-017: R22 between VBUS and VBUS_IC. On the board the switch side holds U7 1 and 3, C2, the pull-ups R1 and
+        R28 (plan 11, redundant CC pull-up), R21, R_SU1, R26 and the test point TP8 (plan 11 C6, TP_VBUS_IC)."""
+        members = {k for k, v in self.pin_net.items() if v == "VBUS_IC"}
+        expected = {("U7", "1"), ("U7", "3"), ("C2", "1"), ("R1", "1"), ("R28", "1"), ("R21", "1"), ("R_SU1", "1"),
+                    ("R26", "1"), ("R22", "2"), ("TP8", "1")}
+        self.assertEqual(members, expected)
 
     # ---- stored netlist
     def test_counts_of_the_stored_netlist(self):

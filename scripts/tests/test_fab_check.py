@@ -63,12 +63,12 @@ G01*
 M02*
 """
 
+# The board's parts (plan 20 S1a port): one ILIM resistor, R_ILIM1 = 16.2k 0.1 % (HW-020,
+# plan 13 S4, sourcing table C728583), and U5 = TPS3808G01 in SOT-23-6 (ADR-0025).
 PARTS = [
-    footprint("R_ILIM1", "47.0k 0.1%"),
-    footprint("R_ILIM2", "56.2k 0.1%"),
-    footprint("R_ILIM3", "54.9k 0.1%"),
+    footprint("R_ILIM1", "16.2k 0.1%"),
     footprint("C1", "100n", "Capacitor_SMD:C_0603_1608Metric"),
-    footprint("U5", "TPS3840DL40", "Package_TO_SOT_SMD:SOT-23-5"),
+    footprint("U5", "TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6"),
     footprint("J1", "USB-C receptacle", "CUSTOM:USB_C", attrs="through_hole"),
     footprint("C4", "DNP spare", "Capacitor_SMD:C_1206_3216Metric", attrs="smd dnp"),
     footprint(
@@ -84,11 +84,9 @@ PARTS = [
     footprint("H1", "MountingHole", "MountingHole:MountingHole_2.2mm_M2", attrs=""),
 ]
 BOM_ROWS = [
-    ("47.0k 0.1%", "R_ILIM1", "R_0603", "C326725"),
-    ("56.2k 0.1%", "R_ILIM2", "R_0603", "C705784"),
-    ("54.9k 0.1%", "R_ILIM3", "R_0603", "C855900"),
+    ("16.2k 0.1%", "R_ILIM1", "R_0603", "C728583"),
     ("100n", "C1", "C_0603", "C1591"),
-    ("TPS3840DL40", "U5", "SOT-23-5", ""),
+    ("TPS3808G01", "U5", "SOT-23-6", ""),
 ]
 CPL_ROWS = [(r[1], 10.0 + i, 10.0, "T") for i, r in enumerate(BOM_ROWS)]
 
@@ -127,7 +125,7 @@ def check(  # noqa: PLR0913, PLR0917 - mirrors run_checks
     allowed: dict[str, str] | None = None,
     waivers: dict[str, str] | None = None,
     bottom_paste: str | None = None,
-    profile: str = "r58",
+    profile: str = "r58r8",
 ) -> tuple[dict[str, fc.Result], list[str]]:
     out = write_package(tmp_path / "pkg", bom, cpl)
     board = write_board(tmp_path / "b.kicad_pcb", parts)
@@ -277,11 +275,11 @@ def test_ref_that_is_not_on_the_board_fails(tmp_path: Path) -> None:
 
 def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
     """RV-016 row 28: "27.7k 0.1%" (the superseded trim T1) passed the old substring test."""
-    for wrong in ("56.2k 1%", "27.7k 0.1%"):
-        bom = [(wrong, *BOM_ROWS[2][1:]) if r[1] == "R_ILIM3" else r for r in BOM_ROWS]
+    for wrong in ("16.2k 1%", "27.7k 0.1%"):
+        bom = [(wrong, *BOM_ROWS[0][1:]) if r[1] == "R_ILIM1" else r for r in BOM_ROWS]
         res, _ = check(tmp_path, bom=bom)
         assert not res["ilim_values"].ok, wrong
-        assert f"R_ILIM3={wrong!r} (expected '54.9k 0.1%')" in res["ilim_values"].detail
+        assert f"R_ILIM1={wrong!r} (expected '16.2k 0.1%')" in res["ilim_values"].detail
 
 
 def test_ilim_values_equal_the_generator_and_the_model() -> None:
@@ -503,15 +501,18 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
     assert (
-        fc.main([str(out), str(board), "--profile", "r58", "--owner-waiver-file", str(waiver)]) == 0
+        fc.main([str(out), str(board), "--profile", "r58r8", "--owner-waiver-file", str(waiver)])
+        == 0
     )
     assert "RESULT: PASS" in capsys.readouterr().out
-    assert fc.main([str(out), str(board), "--profile", "r58", "--missing-lcsc-file", str(lst)]) == 1
-    assert fc.main([str(out), str(board), "--profile", "r58", "--allow-missing-lcsc", "U5"]) == 1
-    assert fc.main([str(out), str(board), "--profile", "r58"]) == 1
+    assert (
+        fc.main([str(out), str(board), "--profile", "r58r8", "--missing-lcsc-file", str(lst)]) == 1
+    )
+    assert fc.main([str(out), str(board), "--profile", "r58r8", "--allow-missing-lcsc", "U5"]) == 1
+    assert fc.main([str(out), str(board), "--profile", "r58r8"]) == 1
     assert "RESULT: FAIL (lcsc_numbers)" in capsys.readouterr().out
     (out / fc.CPL_FILE).unlink()
-    assert fc.main([str(out), str(board), "--profile", "r58"]) == 2  # noqa: PLR2004
+    assert fc.main([str(out), str(board), "--profile", "r58r8"]) == 2  # noqa: PLR2004
     assert fc.main(["--compare", str(tmp_path / "pkg"), str(tmp_path / "nope")]) == 2  # noqa: PLR2004
 
 
@@ -523,12 +524,12 @@ def test_cli_profile_option_defaults_to_r58r8_and_refuses_unknown(
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
     base = [str(out), str(board), "--owner-waiver-file", str(waiver)]
-    assert fc.main([*base, "--profile", "r58"]) == 0
-    # the default is r58r8 since plan 11 S6: it expects one 16.2k ILIM resistor,
-    # so the r58 package fails ilim_values
-    assert fc.main(base) == 1
+    # the package is the board's since plan 20 S1a: the default (r58r8) and r58r8 pass; r58 expects
+    # three ILIM resistors and fails ilim_values (removed with the option in plan 20 S2)
+    assert fc.main(base) == 0
+    assert fc.main([*base, "--profile", "r58r8"]) == 0
+    assert fc.main([*base, "--profile", "r58"]) == 1
     assert "ilim_values" in capsys.readouterr().out
-    assert fc.main([*base, "--profile", "r58r8"]) == 1
     with pytest.raises(SystemExit):
         fc.main([*base, "--profile", "r59"])
 

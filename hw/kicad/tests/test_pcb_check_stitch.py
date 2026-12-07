@@ -199,14 +199,14 @@ class StitcherEdgeR58(unittest.TestCase):
     def test_a_point_inside_the_circle_is_free_and_one_beyond_the_margin_is_not(self):
         st = self.bare()
         margin = pcb_rules.STITCH_EDGE_MARGIN
-        r = mech_outline.prof("r58").r_pcb
+        r = mech_outline.prof("r58r8").r_pcb
         self.assertTrue(self.at(st, 0.0, -(r - margin - 0.05)))
         self.assertFalse(self.at(st, 0.0, -(r - margin + 0.05)))
 
     def test_the_notch_circle_and_its_margin_are_not_free(self):
         st = self.bare()
         margin = pcb_rules.STITCH_EDGE_MARGIN
-        ncx, ncy = mech_outline.polar(mech_outline.prof("r58").r_pcb, mech_outline.m("NOTCH_AZ"))
+        ncx, ncy = mech_outline.polar(mech_outline.prof("r58r8").r_pcb, mech_outline.m("NOTCH_AZ"))
         nr = mech_outline.m("NOTCH_R")
         self.assertFalse(self.at(st, ncx, ncy))                                  # the notch centre
         self.assertFalse(self.at(st, ncx, ncy - (nr + margin - 0.05)))           # inside the margin ring
@@ -214,7 +214,7 @@ class StitcherEdgeR58(unittest.TestCase):
 
     def test_there_is_no_tab_and_no_slot_to_stitch_on(self):
         st = self.bare()
-        r = mech_outline.prof("r58").r_pcb
+        r = mech_outline.prof("r58r8").r_pcb
         self.assertFalse(self.at(st, r + 1.0, 0.0))                              # where the J1 tab of the 46 mm board was
         self.assertFalse(self.at(st, -(r + 1.0), 0.0))
 

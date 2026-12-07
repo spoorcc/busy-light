@@ -126,7 +126,7 @@ class BoardP1(unittest.TestCase):
             report = json.loads(out.read_text(encoding="utf-8"))
         pairs = [kicad_strict.item_refs(v) for v in report.get("violations", []) if v["type"] == "courtyards_overlap"]
         self.assertTrue(all("U9" in p and len(p) == 2 for p in pairs), pairs)
-        expected = {led for led, _ in led_cells.u9_courtyard_pairs("r58")}
+        expected = {led for led, _ in led_cells.u9_courtyard_pairs("r58r8")}
         self.assertEqual(expected, {"D15", "D16", "D17", "D18"})
         self.assertEqual(sorted(r for p in pairs for r in p - {"U9"}), sorted(expected))
 

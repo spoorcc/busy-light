@@ -118,7 +118,7 @@ class InsideMaskR58(unittest.TestCase):
             for iy in range(0, fx.ny, 3):
                 for ix in range(0, fx.nx, 3):
                     x, y = fx.x0 + ix * pcb_fix.RES - pcb_full.CX, pcb_full.CY - (fx.y0 + iy * pcb_fix.RES)
-                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, "r58")
+                    bad += bool(mask[iy, ix]) != mech_outline.inside_pcb(x, y, margin, "r58r8")
             self.assertEqual(bad, 0, margin)
             self.assertTrue(np.count_nonzero(mask) > 100000)
 

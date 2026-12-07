@@ -33,3 +33,87 @@ CI baseline (run 47855630965 on `17b4da9`, green): job `hardware` 10 min 43 s, w
 Determinism of the tool: a second record of the same tree (`build/golden-20-s0b`) compared with the first: **47 of 47 items EQUAL**, compare exit 0 (the three id items EQUAL with an empty map).
 
 Not run: the firmware build (no `west` on this host), actionlint (not installed).
+
+## S1a Port tests before any deletion (2026-12-07)
+
+Scope (plan S1a item 1): `pytest --collect-only -m r58` (19 tests), `git grep -nE '"r58"|full-r58\.net|P1_PROFILE.{0,3}r58' -- hw/kicad/tests scripts/tests mech hw/sim/scripts` (33 files), and the files `test_pcb_full_r58.py`, `test_layout_full_r58.py`, `test_profile_rules.py`, `test_rev8_profile.py`, `test_profile_guards.py`.
+
+Disposition of every test that names the old profile, the profile mechanism or `P1`. **port**: the same property on the board, with the source of the expected value. **covered**: an existing test asserts it. **r58 fact**: only on the old board. **mechanism**: tests the profile or switch machinery (removed in S1b or S2). Ports landed in this step and pass on the unchanged code in both CI hardware steps; the deletions are S1b and S2.
+
+New helper modules: `hw/kicad/tests/board_build.py` (`build()`: one board build per session, and `run_build`, moved from `test_pcb_full_r58.py`), `hw/kicad/tests/sheet_build.py` (the schematic helpers that `test_layout_full_r58r8.py` imported from `test_layout_full_r58.py`).
+
+### `test_pcb_full_r58.py` (28 tests) → `test_pcb_full_build.py` (marked r58r8 until S2; shared build)
+
+| Old test | Disposition |
+|----------|-------------|
+| `Guards::test_r58_without_p1_raises` | mechanism (P1 switch; `test_pcb_full.py::P1Switch` covers it until S2) |
+| `Guards::test_the_cell_check_fires_on_a_netlist_without_d36_or_with_an_extra_led`, `test_quantise_deg_keeps_three_decimals_and_the_range`, `test_fab_front_and_body_helpers_read_the_f_fab_lines` | port, same names under `Helpers`; values unchanged (board netlist; J1 and U9 footprints are the same) |
+| `R58Board::test_the_stamp_records_the_profile_and_the_counts` | port of the radius and counts (`test_the_stamp_records_the_radius_and_the_counts`: r_pcb 29.25, 36/36, no tab); the `profile`/`p1` keys are mechanism (`test_pcb_r58r8.py` stamp test until S2) |
+| outline (`no_tab_no_slot_three_arcs`, `outline_is_closed`, `kikit_reads_the_outline`, `pour_is_the_circle`), fixed parts (`every_led_is_on_its_ring`, `every_cap_is_at_its_assigned_pose`, `5v_pad_nearer`, `courtyards_of_fixed_parts_overlap_only_in_the_four_u9_pairs`, `cap_one_millimetre_from_j1`, `j1_front_is_the_mouth`, `j1_courtyard_equals_the_pinned_constants`, `u9_body_is_the_module_rect`, `no_u9_pad_in_the_antenna_strip`, `sw1_is_at_the_board_centre`, `every_movable_part_is_in_the_land`, `the_notch_keeps`, `the_quality_metric`, `every_orientation_three_decimals`, `u9_silkscreen_inside`, `no_silk_edge_clearance_finding`, `bottom_paste_gerber_is_empty`) | port, same names under `Board`; expected values unchanged: the board geometry is the r58 record plus the SW1 courtyard (`mech_outline.py:258`), the sources are `mech_outline`, `led_cells` and the pinned constants of plan 08 section S |
+| `R58Board::test_all_22_placement_rules_resolve` | r58 fact (22); the board's 21 rules: covered by `test_pcb_r58r8.py::BuildR58R8::test_the_stamp_names_the_profile_and_21_rules_resolve` |
+| `R58Board::test_the_board_is_one_sided_and_the_ring_nets_match_the_netlist` | port of the one-sided part (`test_the_board_is_one_sided`, HW-008); the 144-part count is an r58 fact; the board's 133 parts: covered by `test_pcb_r58r8.py::...::test_the_board_holds_the_133_netlist_parts_and_no_gate_part` |
+
+`test_pcb_r58r8.py` now uses the shared build (`board_build.build()`), so the suite builds the board once.
+
+### `test_layout_full_r58.py` (12 tests) → `test_layout_full_r58r8.py::SheetR58R8`
+
+Deviation from plan S1a item 2: the ports go into `test_layout_full_r58r8.py`, which already builds the board's sheet once, not into `test_layout_full.py` (which would need a second sheet build).
+
+| Old test | Disposition |
+|----------|-------------|
+| `test_references_are_unique_and_there_are_36_leds_and_36_led_capacitors` | uniqueness covered (`test_references_are_unique_and_the_new_parts_are_drawn`); 36 LEDs and capacitors: port (`test_there_are_36_leds_and_36_led_capacitors`, SYS-001) |
+| `test_chain_follows_chain_links`, `test_chain_end_has_no_data_link`, `test_every_led_and_capacitor_is_on_5v_and_ground`, `test_wrap_nets_exist_for_each_row_end` | port, same names |
+| `test_the_led_block_is_four_rows_of_nine_in_chain_order` | port: 4 rows 33 mm apart (`layout_full.SHEET` of the board, comment "rows 33 mm apart"; positions snap to the 1.27 mm grid: 190.5, 223.52, 256.54, 289.56) |
+| `test_the_sheet_is_a2_and_every_symbol_and_label_lies_inside_the_frame`, `test_strict_erc_has_no_error`, `test_regenerated_netlist_equals_the_stored_one`, `test_two_builds_are_identical` | covered (same tests in `SheetR58R8`) |
+| `test_counts_of_parts_and_named_nets` (144, 78) | r58 fact; the board's 133 and 70: covered by `test_counts_of_the_stored_netlist` |
+| `LayoutDefaultIsR58R8::test_the_default_netlist_equals_the_stored_r58r8_netlist` | mechanism (the default profile); the netlist equality is covered by `test_regenerated_netlist_equals_the_stored_one` |
+
+### Tests marked `r58` (19)
+
+| Old test | Disposition |
+|----------|-------------|
+| `test_layout_full.py::FullBoard::test_tps2553_in_the_vbus_path` | U7 pins covered (`test_switch_and_buffer_pins_follow_the_datasheets`); R_ILIM1 covered (`test_r_ilim1_is_the_only_ilim_resistor`); U8 and R_ILIM1 on ILIM: port (`test_u8_regulates_5v_to_3v3_and_r_ilim1_is_on_ilim`); R_ILIM2/3 r58 fact |
+| `FullBoard::test_gate_inputs_and_readbacks`, `test_gate_enable_readbacks`, `test_step3_is_both_switches_without_an_exclusivity_gate`, `test_ilim_resistor_values`, `test_tmux1101_ilim_switches` | r58 fact (the gate, ADR-0030); its absence is covered by `test_no_gate_part_is_drawn_and_no_gate_net_exists`; GPIO0/GPIO6 readbacks covered by `test_gate_ok_readback_is_hold_ok_and_fault_n_on_gpio6`, `test_u2_output_reaches_gpio0_through_r23_and_tp9` |
+| `FullBoard::test_every_gpio_in_use_is_listed` | covered (`SheetR58R8::test_every_gpio_in_use_is_listed`) |
+| `FullBoard::test_test_points_are_not_in_the_bom`, `test_test_points` | covered (`test_test_points_are_not_in_the_bom`, `test_test_point_nets`) |
+| `SupplyPinProtection::test_resistor_from_vbus_to_each_protected_pin`, `test_pins_are_on_the_protected_nodes_with_a_zener_and_a_capacitor`, `test_no_6v_supply_pin_is_left_on_the_raw_rail` | U1 part: port (`test_the_cc_ic_supply_pin_is_protected`, HW-010 amendment for U1: R_SU1, DZ1, C26 on VDD_U1); U14/U15 r58 fact |
+| `GateOkReadback::test_hold_off_node_has_the_vbus_ic_pull_up` | HOLD_OK members covered (`test_gate_ok_readback_is_hold_ok_and_fault_n_on_gpio6`); R6 to VDD_U1: port (`test_the_hold_off_node_has_the_pull_up_on_the_protected_supply`, ADR-0025); R6 = 100k: the value is in `layout_full.PARTS` (line 82) and the regenerated-netlist test |
+| `GateOkReadback::test_no_mcu_pin_is_on_a_net_that_feeds_a_gate_input` | r58 fact (no gate AND inputs) |
+| `DampingLink::test_r22_part` | covered (`test_r22_footprint_and_value`, the Kelvin R22) |
+| `DampingLink::test_switch_side_members` | port (`test_switch_side_members`: plan 11 adds R28 and TP8; U14/U15 supply resistors gone) |
+| `test_sourcing.py::SchematicFieldsTest::test_listed_part_carries_fields` | port to U5 (`test_a_listed_part_of_the_board_carries_hidden_fields`; sourcing table `TPS3808G01`, ADR-0025) |
+| `test_sourcing.py::SchematicFieldsTest::test_passive_carries_fields` | port of R1, R21, U9 (`test_passives_of_the_board_carry_fields`) and R_ILIM1 16.2k (`test_the_ilim_resistor_of_the_board_carries_its_fields`, marked r58r8; plan 13 S4); R2 and C24 r58 fact |
+| `test_ilim_steps.py::Generator::test_generator_values_are_the_checked_set` | r58 fact (R_ILIM2, R_ILIM3, both switches; F10) |
+
+### `test_profile_rules.py` (12) and `test_rev8_profile.py` (10)
+
+| Old test | Disposition |
+|----------|-------------|
+| `test_r58r8_has_15_layout_and_6_input_path_rules`, `test_r58r8_rules_name_no_gate_part_and_the_new_rules_exist`, `test_r58r8_ties_blocks_twins_and_weights` (board part), `test_silk_waiver_drops_u4_under_r58r8_only` (board part), `test_pin_ties_returns_a_copy` | port to `test_pcb_rules.py::BoardRuleTables` (no profile argument) |
+| `test_every_profile_has_a_schematic_sheet` | board rows: covered by the drawn-sheet port (4 rows 33 mm apart, A2) |
+| `test_profile_names_of_pcb_rules_equal_the_profile_table`, `test_none_means_the_active_profile`, `test_an_unknown_profile_is_refused_by_every_function`, `test_the_environment_profile_is_the_default` | mechanism |
+| `test_r58_has_16_layout_and_6_input_path_rules`, `test_r58_rules_are_not_changed_by_r58r8` and the r58 halves of the others | r58 fact |
+| `test_rev8_profile.py`: centre radius 6.4 (HW-001), B3U courtyard 4.8 x 3.3 (library file, plan 11 C8), derived radius 4.2 not used (plan 11 C8 b), foot-gap clearance of the centre LEDs, `_sw1_box` size | port to `test_mech_outline.py::BoardCentre` |
+| `test_rev8_profile.py`: both profiles exist, copy except the switch, default is active, unknown raises, netlist paths | mechanism |
+| `test_rev8_profile.py`: TL3342 radius 6.4, r58 `_sw1_box` | r58 fact |
+
+### Fixture ports (test ids unchanged)
+
+The value `"r58"` was only a fixture for geometry that is equal on the board (F1); it now names the board profile: `test_mech_outline.py` and `test_led_cells.py` and `test_led_cells_kicad.py` (constant `BOARD = "r58r8"`), `test_pcb_power_check.py` (ring cases), `test_pcb_ring.py`, `test_pcb_quality.py`, `test_pcb_check_stitch.py` (radius), `test_pcb_fix.py` (mask), `test_board_p1.py` (U9 pairs), `test_dc_bias_caps.py`, `test_check_tolerance.py`. One expected value changed with a source: `test_led_cells_kicad.py::LandAndJ1Side::test_movable_part_courtyards_against_the_land` counts 58 movable parts (133 netlist parts minus 36 LEDs, 36 capacitors, J1, U9, SW1), not 69 (the old board's 144).
+
+`test_fab_check.py`: the fixture package is now the board's (R_ILIM1 16.2k 0.1 % C728583, U5 TPS3808G01 SOT-23-6) and `check()` defaults to the board profile; `test_ilim_resistors_need_the_exact_values` checks R_ILIM1; `test_cli_exit_codes` runs on the board profile; `test_cli_profile_option_defaults_to_r58r8_and_refuses_unknown` (mechanism) now expects the board package to pass and r58 to fail.
+
+`test_pcb_layout_check.py`: `test_a_missed_rule_alone_is_exit_1_on_the_board_profile` ports the r58 test. Deviation from plan S1a: it replaces `copper_checks` with two met rows (`unittest.mock`) instead of building a synthetic board that meets `strip` and `vias`; the property tested (the exit code of a missed or missing rule when copper is met) is the same.
+
+Left for S1b and S2 (r58 fact or mechanism, in kept files): `test_pcb_power_check.py:72`, `test_pcb_check_stitch.py:285`, `test_pcb_layout_check.py:279,361`, `test_pcb_full.py:168`, `test_rev8_counts.py:60`, `test_rev8_room.py:89`, `test_lib_tables.py:156`, `test_netlist_profiles.py:19`, `test_mech_outline.py:46-54,482`, `test_layout_full_r58r8.py:143,150`, `test_fab_check.py:311-313,353,528`, `test_fab_p1_script.py:104,113`, `test_pcb_rules.py:542-574`; the hwq `board_profile` fixtures are Q5-held (S2 item 7).
+
+### S1a verification
+
+Record `build/golden-20-s1a` (same tool and environment as S0; tree `f2f98af` plus the S1a changes): 47 items, none NOT RUN, every exit item 0.
+
+`golden_hw.py compare build/golden-20-s0 build/golden-20-s1a --id-map docs/verification/reports/plan-20/S1a-ids.tsv`:
+- every item EQUAL except the two count items below. That includes the stored files, the generators, the layout and power checks, the rule tables, the fab package, `ci_mech`, `ci_hw` and the skips;
+- `pytest.ids.root`, `pytest.ids.hw`, `pytest.ids.hw-r58`: EQUAL through the map (53 added ids, none removed: `test_pcb_full_build.py` 26, `test_layout_full_r58r8.py` 10, `test_mech_outline.py` 5, `test_pcb_rules.py` 5, `test_sourcing.py` 3 + 2, `test_pcb_layout_check.py` 1 + 1);
+- `pytest.hw` 758 → 808 passed (+50 = the added ids of the default step); `pytest.hw-r58` 727 → 730 passed (+3), deselected 50 → 97 (+47 = the ports marked r58r8). These two count items are expected differences: the plan's "every item EQUAL" did not allow for the summary counts; the arithmetic above checks them.
+
+Ruff (`scripts/tests/test_fab_check.py`, `hw/sim/scripts/test_dc_bias_caps.py`, `mech/analysis/test_check_tolerance.py`): no finding, formatted. `hw/kicad/tests` is outside the ruff policy (plan 20 S1b item 5).

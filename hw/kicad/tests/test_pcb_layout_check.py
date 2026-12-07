@@ -5,6 +5,7 @@ A small in-memory board with known part positions: a centre-to-centre rule, a ru
 part ("J1:VBUS"), a miss, and a missing part."""
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "gen"
@@ -306,6 +307,17 @@ class CopperDocument(unittest.TestCase):
         self.assertEqual((doc["missed"], code), (1, 1))
         doc, code = L.build_document(self.rules_board(), [("R99", "J1:VBUS", 5.0)], "r58")
         self.assertEqual((doc["missing"], code), (1, 2))
+
+    def test_a_missed_rule_alone_is_exit_1_on_the_board_profile(self):
+        """Plan 20 S1a port of the r58 test above: on the board the copper checks always run, so the exit-code arithmetic of a
+        missed or missing rule is shown with both copper checks met (copper_checks replaced by two met rows)."""
+        met = [{"name": "strip", "met": True, "measured": 3.8, "limit": 3.0},
+               {"name": "vias", "met": True, "measured": 2, "limit": 2}]
+        with unittest.mock.patch.object(L, "copper_checks", return_value=met):
+            doc, code = L.build_document(self.rules_board(), [("TVS1", "J1:VBUS", 5.0)], "r58r8")
+            self.assertEqual((doc["missed"], doc["copper_failed"], code), (1, 0, 1))
+            doc, code = L.build_document(self.rules_board(), [("R99", "J1:VBUS", 5.0)], "r58r8")
+            self.assertEqual((doc["missing"], code), (1, 2))
 
     @staticmethod
     def rules_board():

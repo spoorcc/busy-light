@@ -175,11 +175,11 @@ class RingCases(unittest.TestCase):
     KEYS_R58 = ["+5V:D1", "+5V:D16", "+5V:D17", "+5V:D32", "+5V:D33", "+5V:D34", "+5V:D35", "+5V:D36"]
 
     def test_the_ring_cases_are_added_to_the_net_cases(self):
-        self.assertEqual(sorted(PC.ring_cases("r58")), sorted(self.KEYS_R58))
-        self.assertEqual(sorted(PC.cases("r58")), sorted(list(PC.CASES) + self.KEYS_R58))
+        self.assertEqual(sorted(PC.ring_cases("r58r8")), sorted(self.KEYS_R58))
+        self.assertEqual(sorted(PC.cases("r58r8")), sorted(list(PC.CASES) + self.KEYS_R58))
 
     def test_each_case_runs_from_u7_pin_6_to_pad_4_of_its_led_with_the_whole_ring_current(self):
-        for key, (src, dst, amps, basis) in PC.ring_cases("r58").items():
+        for key, (src, dst, amps, basis) in PC.ring_cases("r58r8").items():
             self.assertEqual(src, ("U7", "6"))
             self.assertEqual(dst, (key.split(":", 1)[1], "4"))
             self.assertAlmostEqual(amps, 1.72)
@@ -201,13 +201,13 @@ class RingCases(unittest.TestCase):
     def test_the_net_of_a_key_is_the_part_before_the_colon(self):
         self.assertEqual(PC.case_net("+5V:D1"), "+5V")
         self.assertEqual(PC.case_net("VBUS_IC"), "VBUS_IC")
-        for key in PC.cases("r58"):
+        for key in PC.cases("r58r8"):
             self.assertIn(PC.case_net(key), PC.CASES)                       # the net has a width and a plane
 
     def test_the_case_pads_are_on_the_plus_5v_net_of_the_r58_netlist(self):
-        comps, nets = pcb_full.read_netlist(str(netlist_path("r58")))
+        comps, nets = pcb_full.read_netlist(str(netlist_path("r58r8")))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
-        for key, (src, dst, _a, _b) in PC.ring_cases("r58").items():
+        for key, (src, dst, _a, _b) in PC.ring_cases("r58r8").items():
             for ref, pad in (src, dst):
                 self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
 
@@ -269,7 +269,7 @@ class RingCases(unittest.TestCase):
     def result(self, board):
         ras = PC.Raster(board)
         layers = [board.GetLayerName(l) for l in board.GetEnabledLayers().CuStack()]
-        return PC.case_result(board, ras, layers, "+5V:D1", PC.ring_cases("r58")["+5V:D1"])
+        return PC.case_result(board, ras, layers, "+5V:D1", PC.ring_cases("r58r8")["+5V:D1"])
 
     def test_a_ring_pad_joined_by_one_thin_track_is_over_the_50_mv_target(self):
         res = self.result(self.board(thin_track=True, plane=False))

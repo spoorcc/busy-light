@@ -152,13 +152,13 @@ def load_mech_outline() -> ModuleType:
 def test_profile_r58_is_tied_to_the_board_model() -> None:
     """Plan 08 section S item 6: the round 58.5 mm board and its housing use one set of numbers."""
     mo = load_mech_outline()
-    r58 = mo.prof("r58")
+    r58 = mo.prof("r58r8")  # plan 20 S1a: the board profile (same radius, outline and wall)
     assert 2 * r58.r_pcb == p.PROFILE_R58.D_PCB
     assert 2 * r58.r_out == p.PROFILE_R58.D_OUT
     assert r58.t_wall == p.PROFILE_R58.WALL
     got = (p.PROFILE_R58.D_PCB, p.PROFILE_R58.D_OUT, p.PROFILE_R58.WALL)
     assert got == (58.5, 65.5, 1.6)
-    largest = mo.largest_dim_mm(mo.j1_mouth_r("r58"), "r58")
+    largest = mo.largest_dim_mm(mo.j1_mouth_r("r58r8"), "r58r8")
     assert largest <= mo.m("MAX_DIM_MECH001")  # MECH-001 66 mm
 
 

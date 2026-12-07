@@ -112,7 +112,8 @@ R58_LED_CAPS = 36  # C8 to C23, C35 to C50, C51 to C54
 
 
 def test_led_capacitor_count_follows_the_profile() -> None:
-    assert d.led_cap_count("r58") == R58_LED_CAPS
+    # plan 20 S1a: the board has the same 36 LED capacitors
+    assert d.led_cap_count("r58r8") == R58_LED_CAPS
     assert d.led_cap_count() == d.N_LED_CAPS
     with pytest.raises(ValueError, match="r46"):
         d.led_cap_count("r46")  # the 46 mm profile of before S6b is gone
@@ -120,8 +121,9 @@ def test_led_capacitor_count_follows_the_profile() -> None:
 
 def test_populated_5v_sum_for_the_r58_ring() -> None:
     # (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF; headroom 100 - 19.99 = 80.0 uF
-    assert d.hw014_sum_at_0v("r58") == pytest.approx(19.99e-6, rel=0.002)
-    assert d.spare_headroom("r58") == pytest.approx(80.0e-6, rel=0.002)
+    # plan 20 S1a: the board profile
+    assert d.hw014_sum_at_0v("r58r8") == pytest.approx(19.99e-6, rel=0.002)
+    assert d.spare_headroom("r58r8") == pytest.approx(80.0e-6, rel=0.002)
 
 
 def test_led_cells_is_imported_by_a_path_insert_of_the_generator_sources():
