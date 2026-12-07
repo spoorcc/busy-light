@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Working dimensions of the housing, concept B (MECH-001, 004, 006, 007, 009; ADR-0011, ADR-0014).
 
+The centre button block follows ADR-0026 and ADR-0027 (plan 17).
+
 One source for the FreeCAD generator and the checks. All values are working values
 in square brackets in docs/requirements/mech.md. Units: mm.
 """
@@ -65,10 +67,81 @@ POST_PAD_W = 4.0  # tangential
 POST_PAD_R = 1.0  # radial, working value of the plan
 POST_DEG = (60.0, 180.0, 300.0)  # none at the USB-C azimuth 0
 
-# Button (plan 05: the switch is not chosen, so these are working values)
-BTN_D = 7.0
-BTN_DEG = 240.0
-BTN_Z_ABOVE_PCB = 1.0
+# Centre button (plan 17; ADR-0026 S2: Omron B3U-1000P at the board centre; ADR-0027: disc of about
+# 11 mm radius). Supersedes the side hole of plan 05 (BTN_D, BTN_DEG, BTN_Z_ABOVE_PCB, removed).
+# Frame: the housing axis, +X towards the USB-C window, Z from the base outer face.
+Z_PCB_TOP = Z_PCB_BOT + T_PCB  # 6.6
+Z_LID_BOT = Z_PCB_TOP + H_LED + D_LED  # 15.25, the lid underside (= the spigot top)
+Z_LID_TOP = Z_LID_BOT + LID_T  # 16.45
+# Switch SW1, B3U-1000P (hw/evidence/parts/sw-b3u-1000p.yaml; board-p1 rev 8: (40, 40), rotation 0)
+SW_XY = (0.0, 0.0)
+SW_BODY_X = 3.0
+SW_BODY_Y = 2.5
+SW_BODY_H = 1.2  # ASSUMPTION A1: headline height read as the body
+SW_H = 1.6  # plunger top above the PCB top (type table)
+SW_ACT_D = 1.5  # plunger diameter (drawing, not text-checked)
+SW_CLICK_MAX = 0.35  # pre-travel 0.15 +0.2/-0.1 mm, largest value
+SW_FREE_TRAVEL = SW_H - SW_BODY_H  # 0.4, ASSUMPTION A1: plunger top to body top
+SW_PLACE = 0.10  # ASSUMPTION: placement of SW1 on the board by the assembler
+Z_SW_TOP = Z_PCB_TOP + SW_H  # 8.2
+# Stand-ins of the stored board near the button (interference check only)
+CLED_R = 6.4  # centre LEDs D33 to D36
+CLED_DEG = (45.0, 135.0, 225.0, 315.0)
+CLED_SIZE = 2.0
+MOD_INNER_R = 11.9  # module U9, inner end on the -X side
+MOD_HALF_W = 6.6
+MOD_STANDIN_L = 6.0  # only the inner end of the module: the r58 board does not fit this housing
+H_MODULE = 2.4
+H_SMALL_PART = 0.5  # 0402 parts at r = 13.4 mm, under the wall ring
+Z_MODULE_TOP = Z_PCB_TOP + H_MODULE  # 9.0
+# Disc, gap and flange
+DISC_R = 11.0
+DISC_GAP = 0.4
+AP_R = DISC_R + DISC_GAP  # aperture radius in the lid plate
+DISC_T = LID_T
+DISC_RECESS = 0.3  # disc top below the lid top (coupons: 0, 0.15, 0.3)
+FLANGE_R_IN = 10.0
+FLANGE_OVERLAP = 1.0  # flange under the lid plate beyond the aperture (> the largest disc shift)
+FLANGE_R_OUT = AP_R + FLANGE_OVERLAP
+FLANGE_T = 0.8
+CENTRE_CLEAR = 0.4  # flange to bore, radial (> TOL_FDM, so the disc does not bind)
+BORE_R = FLANGE_R_OUT + CENTRE_CLEAR
+Z_DISC_TOP = Z_LID_TOP - DISC_RECESS  # 16.15
+Z_DISC_BOT = Z_DISC_TOP - DISC_T  # 14.95
+Z_FLANGE_BOT = Z_LID_BOT - FLANGE_T  # 14.45
+# Wall ring under the lid around the bore (MECH-015, ADR-0027), with a notch over the module
+WALL_RING_T = 0.8
+WALL_RING_GAP = 1.3  # wall ring bottom above the PCB top
+MODULE_CLEAR = 1.0  # notch bottom above the module top
+NOTCH_SIDE = 2.0  # notch beyond the module half width, each side
+MOD_AZ = 180.0  # the module is on the -X side
+Z_WALL_RING_BOT = Z_PCB_TOP + WALL_RING_GAP  # 7.9
+Z_NOTCH_BOT = Z_MODULE_TOP + MODULE_CLEAR  # 10.0
+# Stop ring (overload stop) in the bore, retained by bumps in a groove
+STOP_TRAVEL = 0.5  # flange underside to the stop ring top
+STOP_TOL = 0.20  # ASSUMPTION: spread of the stop travel
+STOP_R_IN = 11.0
+STOP_H = 1.0
+STOP_OUTER_CLEAR = 0.15  # the split ring springs out to the bore
+STOP_MIN_OVERLAP = 0.4  # one line under the flange
+STOP_BUMP = 0.3
+STOP_BUMPS = 3
+STOP_BUMP_W = 2.0
+STOP_GROOVE_H = 0.5
+STOP_BUMP_H = STOP_GROOVE_H - 0.1  # 0.05 mm clear of each groove face
+STOP_SLOT = 2.0  # split ring: closing the slot shrinks the radius by more than the bump depth
+GROOVE_DEPTH = STOP_BUMP + 0.05  # radial depth of the groove in the bore
+Z_STOP_TOP = Z_FLANGE_BOT - STOP_TRAVEL  # 13.95
+Z_STOP_BOT = Z_STOP_TOP - STOP_H  # 12.95
+Z_GROOVE_BOT = Z_STOP_BOT + (STOP_H - STOP_GROOVE_H) / 2.0  # 13.2
+# Plunger: column under the disc, pad over the switch (geometry placeholder P1 of plan 17)
+PLUNGER_R = 1.0
+PAD_R = 2.8  # covers the located lateral worst case (check_tolerance)
+PAD_T = 0.6
+PLUNGER_GAP = 0.1  # pad bottom above the switch plunger top at rest
+Z_PAD_BOT = Z_SW_TOP + PLUNGER_GAP  # 8.3
+HOOK_CLEAR = 0.2  # hook arm to the board edge (housing.py: the arm at HOOK_R + 0.2)
+BOARD_FLOAT = 0.4  # the board can rise to the hook lip (housing.py: the lip at the board top + 0.4)
 
 # Bayonet detent (a ridge in the groove ceiling that the lug head has to pass)
 DETENT_START_DEG = 31.0  # from the start of the entry sector

@@ -159,6 +159,149 @@ def recess_worst_case(nominal_recess_mm: float, tolerances: Mapping[str, float])
     return nominal_recess_mm - tolerances["lid_plate"]
 
 
+# Centre button in the lid (plan 17). Informational like the chains above: run() does not call
+# them. Lateral chain with the board located by the hook arms (assumption A2 of plan 17);
+# BUTTON_LATERAL above takes the whole wall gap as the board shift and stays as the unlocated bound.
+BUTTON_LATERAL_LOCATED_KEYS = (
+    "hook_clearance",
+    "hook_position",
+    "pcb_outline",
+    "switch_placement",
+    "spigot_play",
+    "disc_in_bore",
+    "tilt_walk",
+    "plunger_tip",
+)
+BUTTON_LATERAL_LOCATED = {
+    # three hooks at 120 degrees: a shift between two hooks is the clearance / cos 60 degrees
+    "hook_clearance": p.HOOK_CLEAR / math.cos(math.radians(60.0)),
+    "hook_position": p.TOL_FDM,  # hook arm print
+    "pcb_outline": p.TOL_PCB_D / 2.0,  # board radius
+    "switch_placement": p.SW_PLACE,  # ASSUMPTION: SW1 on the board
+    "spigot_play": p.SPIGOT_CLEAR + p.TOL_FDM,  # lid on the spigot
+    "disc_in_bore": p.CENTRE_CLEAR + p.TOL_FDM,  # disc flange in the bore of the lid
+    # column length times the largest disc tilt (stop travel and spread over the flange diameter)
+    "tilt_walk": (p.Z_DISC_BOT - p.Z_PAD_BOT)
+    * (p.STOP_TRAVEL + p.STOP_TOL)
+    / (2.0 * p.FLANGE_R_OUT),
+    "plunger_tip": p.TOL_PLACE,  # pad placement on the disc underside
+}
+# The module moves with the board, the lid with the spigot: the same chain without the disc terms.
+MODULE_LATERAL_KEYS = BUTTON_LATERAL_LOCATED_KEYS[:5]
+MODULE_LATERAL = sum(BUTTON_LATERAL_LOCATED[k] for k in MODULE_LATERAL_KEYS)
+# Vertical chain from the lid underside (the disc rests on it with its flange) to the switch top.
+# The plate term drops out: disc and stop ring are located from the plate underside.
+BUTTON_STOP_KEYS = ("pcb_post", "lid_ledge", "disc_plunger", "switch_height")
+BUTTON_STOP = {k: BUTTON_VERTICAL[k] for k in BUTTON_STOP_KEYS}
+# The module top against the notch bottom of the wall ring
+MODULE_HEIGHT_TOL = 0.10  # ASSUMPTION: no datasheet tolerance read
+MODULE_VERTICAL = BUTTON_VERTICAL["pcb_post"] + BUTTON_VERTICAL["lid_ledge"] + MODULE_HEIGHT_TOL
+SMALL_PART_VERTICAL = BUTTON_VERTICAL["pcb_post"] + BUTTON_VERTICAL["lid_ledge"]
+# Radial gap of the disc in the aperture
+DISC_GAP_KEYS = ("aperture", "disc", "centring")
+DISC_GAP_TOL = {
+    "aperture": p.TOL_FDM / 2.0,  # aperture radius
+    "disc": p.TOL_FDM / 2.0,  # disc radius
+    "centring": p.BORE_R - p.FLANGE_R_OUT,  # the disc shifts in the bore by this
+}
+
+
+def button_lateral_chain_located(tolerances: Mapping[str, float]) -> dict[str, float]:
+    """Worst case and RSS of the located lateral chain, mm plus-minus."""
+    return _chain(tolerances, BUTTON_LATERAL_LOCATED_KEYS)
+
+
+def button_stop_chain(tolerances: Mapping[str, float]) -> dict[str, float]:
+    """Worst case and RSS of the lid-underside-to-switch chain, mm plus-minus."""
+    return _chain(tolerances, BUTTON_STOP_KEYS)
+
+
+def button_stop_window(  # noqa: PLR0913, PLR0917
+    stop_travel_mm: float,
+    plunger_gap_mm: float,
+    click_max_mm: float,
+    free_travel_mm: float,
+    chain_mm: float,
+    stop_tol_mm: float,
+    board_float_mm: float = 0.0,
+) -> dict[str, float]:
+    """Margins of a rigid plunger between the click and the switch end of travel (plan 17, 4.4).
+
+    click_margin: the shortest stop travel minus the longest travel needed to click; below zero some
+    unit reaches the stop before it clicks. switch_margin: the switch free travel minus the largest
+    switch travel at the stop; below zero the switch is the end stop. rest_gap_min: the smallest pad
+    to switch gap at rest; below zero the pad can rest on the switch. board_float_mm: the board can
+    rise towards the lid by this (one-sided), which takes from the rest gap and the switch margin.
+    """
+    rest_gap_min = plunger_gap_mm - chain_mm - board_float_mm
+    click_need = plunger_gap_mm + chain_mm + click_max_mm
+    switch_at_stop = (stop_travel_mm + stop_tol_mm) - rest_gap_min
+    return {
+        "click_margin": (stop_travel_mm - stop_tol_mm) - click_need,
+        "switch_margin": free_travel_mm - switch_at_stop,
+        "rest_gap_min": rest_gap_min,
+    }
+
+
+def stop_bump_shear_mpa(force_n: float, params: Any = p) -> float:
+    """Mean shear stress (MPa) in the roots of the stop ring bumps under an axial load."""
+    return force_n / (params.STOP_BUMPS * params.STOP_BUMP_W * params.STOP_BUMP_H)
+
+
+def disc_gap_range(nominal_mm: float, tolerances: Mapping[str, float]) -> dict[str, float]:
+    """Smallest and largest radial gap of the disc at worst case and at RSS, mm."""
+    vals = [tolerances[k] for k in DISC_GAP_KEYS]
+    wc, rs = sum(vals), rss(vals)
+    return {
+        "min": nominal_mm - wc,
+        "max": nominal_mm + wc,
+        "rss_min": nominal_mm - rs,
+        "rss_max": nominal_mm + rs,
+    }
+
+
+def button_geometry_checks(params: Any = p) -> list[str]:
+    """Consistency of the centre button values (plan 17 section 5). Empty list: consistent."""
+    q = params
+    lateral = button_lateral_chain_located(BUTTON_LATERAL_LOCATED)["wc"]
+    body_half_diagonal = math.hypot(q.SW_BODY_X, q.SW_BODY_Y) / 2.0
+    led_in = q.CLED_R - q.CLED_SIZE * math.sqrt(2.0) / 2.0
+    # the pad always covers the switch body, so the body top limits how far down the pad can go
+    pad_over_led = led_in - q.PAD_R < lateral and q.SW_BODY_H <= q.H_LED
+    rules = (
+        (q.FLANGE_R_OUT <= q.AP_R, "flange does not overlap the aperture"),
+        (q.FLANGE_R_IN >= q.DISC_R, "flange does not join the disc plate"),
+        (q.BORE_R <= q.FLANGE_R_OUT, "bore does not clear the flange"),
+        (
+            q.STOP_R_IN > q.FLANGE_R_OUT - q.STOP_MIN_OVERLAP,
+            "stop ring does not reach under the flange",
+        ),
+        (q.STOP_TRAVEL <= 0, "stop ring leaves no travel"),
+        (
+            2.0 * math.pi * q.STOP_BUMP > q.STOP_SLOT,
+            "stop ring slot too narrow to pass the bumps through the bore",
+        ),
+        (body_half_diagonal > q.PAD_R, "pad does not cover the switch body"),
+        (lateral > q.PAD_R, f"pad radius {q.PAD_R} mm below the lateral worst case {lateral:.3f}"),
+        (pad_over_led, "pad can reach a centre LED at the lateral worst case"),
+        (q.PLUNGER_GAP <= 0, "plunger pad rests on the switch at nominal"),
+        (
+            not 0 <= q.DISC_RECESS < q.DISC_T,
+            "disc top not between the lid top and the plate underside",
+        ),
+        (q.MODULE_CLEAR < MODULE_VERTICAL, "wall ring notch can touch the module top"),
+        (
+            q.NOTCH_SIDE < MODULE_LATERAL,
+            "wall ring notch narrower than the module lateral worst case",
+        ),
+        (
+            q.WALL_RING_GAP - q.H_SMALL_PART < SMALL_PART_VERTICAL,
+            "wall ring can touch the small parts under it",
+        ),
+    )
+    return [message for failed, message in rules if failed]
+
+
 def run() -> tuple[list[str], list[str]]:
     """Return (report lines, failures)."""
     out: list[str] = []

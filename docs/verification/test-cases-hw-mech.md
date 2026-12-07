@@ -334,6 +334,42 @@
 - **Automated:** TBD
 - **Evidence:** TBD
 
+### TC-310 Button actuation force and position map
+
+- **Verifies:** MECH-010
+- **Level:** Coupon, then prototype
+- **Procedure:** TBD (outline in plan 09 section 6: [4] mm probe with a 1 mm pad, 1 mm/s, gauge accuracy 0.1 N, actuation read from the button net on a scope)
+- **Expected result / pass criteria:** see acceptance criteria of MECH-010
+- **Automated:** TBD (the model checks of plan 17 run in `scripts/ci_mech.sh`; the measurement is manual)
+- **Evidence:** TBD
+
+### TC-311 Button click and life
+
+- **Verifies:** MECH-013
+- **Level:** Prototype
+- **Procedure:** TBD (servo jig to define)
+- **Expected result / pass criteria:** see acceptance criteria of MECH-013
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-313 No unintended button actuation
+
+- **Verifies:** MECH-012
+- **Level:** Prototype
+- **Procedure:** TBD
+- **Expected result / pass criteria:** see acceptance criteria of MECH-012
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-315 Button overload
+
+- **Verifies:** MECH-011
+- **Level:** Prototype
+- **Procedure:** TBD
+- **Expected result / pass criteria:** see acceptance criteria of MECH-011
+- **Automated:** TBD
+- **Evidence:** TBD
+
 ### TC-317 Sharp ends of the light arcs
 
 - **Verifies:** MECH-015

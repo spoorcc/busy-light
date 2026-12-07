@@ -2,12 +2,17 @@
 """Housing generator, concept B (opaque base + translucent lid), prototype geometry.
 
 Run headless: scripts/ci_mech.sh (it pipes exec(open(this file).read()) into freecad -c).
-Traces to MECH-001, MECH-004, MECH-006, MECH-007, MECH-009 (ADR-0011, ADR-0014).
+Traces to MECH-001, MECH-004, MECH-006, MECH-007, MECH-009, MECH-015 (ADR-0011, ADR-0014,
+ADR-0026, ADR-0027; centre button: docs/plans/17-centre-button-housing.md).
 Dimensions come from mech/analysis/housing_params.py (one source, also used by the checks).
-Scope: base with USB-C window, button hole, annular bayonet groove (lips, stop, detent), PCB
-posts and snap hooks, lid spigot with grooves; lid with skirt and snap bumps. NOT modelled: the
-release tab of the bayonet, the switch and the PCB itself (a board cylinder is used for the
-interference check). Output goes to the build folder (not committed).
+Scope: base with USB-C window, annular bayonet groove (lips, stop, detent), PCB posts and snap
+hooks, lid spigot with grooves; lid with skirt, snap bumps, the aperture of the centre disc and
+the wall ring; the centre disc (at rest) and its split stop ring (button_geometry.py). The side
+button hole of plan 05 is removed (superseded by ADR-0026). NOT modelled: the release tab of the
+bayonet, the disc support springs (open in ADR-0026), the construction A cap and inserts of
+ADR-0027 (the lid is still the 53 mm concept B shape), the PCB itself (a board cylinder and
+stand-ins of the switch, the module end and the centre LEDs are used for the interference
+check). Output goes to the build folder (not committed).
 """
 
 import math
@@ -20,6 +25,7 @@ import Part
 sys.path.insert(0, "mech/analysis")
 sys.path.insert(0, "mech/freecad")
 import bayonet_geometry as bg  # noqa: E402
+import button_geometry as btn  # noqa: E402
 import housing_params as p  # noqa: E402
 
 BUILD = os.environ.get("MECH_BUILD_DIR", "build/mech")
@@ -75,10 +81,6 @@ def build_base():
             p.WALL * 3, p.WIN_W, p.WIN_H, V(R_IN - p.WALL, -p.WIN_W / 2, p.WIN_ZC - p.WIN_H / 2)
         )
     )
-    # button hole through the wall (working values: the switch is not chosen, plan 05)
-    z_btn = p.Z_PCB_BOT + p.T_PCB + p.BTN_Z_ABOVE_PCB
-    btn = Part.makeCylinder(p.BTN_D / 2.0, p.WALL * 3, V(R_IN - p.WALL, 0, z_btn), V(1, 0, 0))
-    base = base.cut(rot_z(btn, p.BTN_DEG))
     # annular bayonet groove with lock lips, stop and detent in the back (z = 0 side)
     base = base.cut(bg.groove_cut())
     # PCB posts under the board, none at the USB-C azimuth
@@ -124,12 +126,37 @@ def build_lid():
             az,
         )
         lid = lid.fuse(bump)
+    # centre button: wall ring under the plate, then the aperture of the disc (plan 17)
+    lid = lid.fuse(btn.wall_ring()).cut(btn.aperture_cut())
     return lid.removeSplitter()
+
+
+# The side hole of plan 05 (D 7.0 mm at azimuth 240 degrees, 1.0 mm above the PCB top) must be
+# gone: a probe in the wall there must be all material. Hard-coded: the constants are removed.
+OLD_HOLE_DEG = 240.0
+OLD_HOLE_Z = p.Z_PCB_TOP + 1.0
+OLD_HOLE_PROBE = 1.0  # mm, cube edge
+
+
+def old_hole_probe():
+    r_mid = R_OUT - p.WALL / 2.0
+    c = Part.makeBox(
+        OLD_HOLE_PROBE,
+        OLD_HOLE_PROBE,
+        OLD_HOLE_PROBE,
+        V(r_mid - OLD_HOLE_PROBE / 2, -OLD_HOLE_PROBE / 2, OLD_HOLE_Z - OLD_HOLE_PROBE / 2),
+    )
+    return rot_z(c, OLD_HOLE_DEG)
 
 
 def main():
     doc = App.newDocument("busy_light_housing")
-    parts = {"base": build_base(), "lid": build_lid()}
+    parts = {
+        "base": build_base(),
+        "lid": build_lid(),
+        "disc": btn.disc(),
+        "stop_ring": btn.stop_ring(),
+    }
     for name, shape in parts.items():
         assert shape.isValid(), f"{name}: invalid shape"
         assert shape.Volume > 0, f"{name}: no volume"
@@ -141,8 +168,24 @@ def main():
             f"housing: {name} volume {shape.Volume:.0f} mm3, "
             f"box {bb.XLength:.1f} x {bb.YLength:.1f} x {bb.ZLength:.1f}"
         )
-    common = parts["base"].common(parts["lid"])
-    assert common.Volume < EPS_MM3, "base and lid overlap"
+    names = list(parts)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            common = parts[a].common(parts[b]).Volume
+            assert common < EPS_MM3, f"{a} and {b} overlap: {common:.3f} mm3"
+    print("housing: no overlap between", ", ".join(names))
+    probe = old_hole_probe()
+    left = parts["base"].common(probe).Volume
+    assert abs(left - probe.Volume) < EPS_MM3, "the side hole of plan 05 is still in the base"
+    print("housing: no side button hole (ADR-0026)")
+    for sname, solid in btn.board_standins().items():
+        for name, shape in parts.items():
+            clash = shape.common(solid).Volume
+            assert clash < EPS_MM3, f"{sname} stand-in interferes with {name}: {clash:.3f} mm3"
+    print("housing: switch, module end and centre LED stand-ins clear of every part")
+    gap = parts["disc"].BoundBox.ZMin - (p.Z_SW_TOP)
+    print(f"housing: plunger pad {gap:.2f} mm above the switch top at rest")
+    assert gap > 0, "plunger pad rests on the switch"
     # the board (D 46, 1.6 thick) must fit between floor, hooks and wall without touching them
     board = cyl(p.D_PCB / 2.0, p.T_PCB, p.Z_PCB_BOT)
     clash = parts["base"].common(board).Volume

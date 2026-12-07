@@ -183,3 +183,134 @@ def test_pcb_gap_default_is_the_46_mm_housing() -> None:
 
 def test_the_generators_keep_the_46_mm_values_until_the_plan_05_revision() -> None:
     assert (p.D_PCB, p.D_OUT) == (46.0, 53.0)
+
+
+# Centre button in the lid (plan 17, informational like the chains above)
+TILT_WALK = (14.95 - 8.3) * (0.5 + 0.2) / (2 * 12.4)  # column length x largest disc tilt
+LATERAL_LOCATED_WC = 0.4 + 0.3 + 0.075 + 0.1 + 0.65 + 0.7 + TILT_WALK + 0.3
+LATERAL_LOCATED_RSS = (
+    0.4**2 + 0.3**2 + 0.075**2 + 0.1**2 + 0.65**2 + 0.7**2 + TILT_WALK**2 + 0.3**2
+) ** 0.5
+STOP_CHAIN_WC = 1.01
+STOP_CHAIN_RSS = 0.5311
+
+
+def test_located_lateral_chain_matches_hand_values() -> None:
+    chain = ct.button_lateral_chain_located(ct.BUTTON_LATERAL_LOCATED)
+    assert chain["wc"] == pytest.approx(2.7127, abs=1e-4)
+    assert chain["wc"] == pytest.approx(LATERAL_LOCATED_WC)
+    assert chain["rss"] == pytest.approx(LATERAL_LOCATED_RSS)
+    assert chain["rss"] == pytest.approx(1.1417, abs=1e-4)
+
+
+def test_located_lateral_values_are_tied_to_the_housing() -> None:
+    lat = ct.BUTTON_LATERAL_LOCATED
+    # three hooks at 120 degrees: a shift between two hooks is the clearance / cos 60
+    assert lat["hook_clearance"] == pytest.approx(2 * p.HOOK_CLEAR)
+    assert lat["hook_position"] == p.TOL_FDM
+    assert lat["pcb_outline"] == pytest.approx(p.TOL_PCB_D / 2)
+    assert lat["switch_placement"] == p.SW_PLACE
+    assert lat["spigot_play"] == pytest.approx(ct.spigot()["play_max"])
+    assert lat["disc_in_bore"] == pytest.approx(p.CENTRE_CLEAR + p.TOL_FDM)
+    assert lat["tilt_walk"] == pytest.approx(TILT_WALK)
+    assert lat["plunger_tip"] == p.TOL_PLACE
+
+
+def test_module_chain_is_the_board_and_lid_part_of_the_located_chain() -> None:
+    assert pytest.approx(0.4 + 0.3 + 0.075 + 0.1 + 0.65) == ct.MODULE_LATERAL
+
+
+def test_stop_chain_matches_hand_values() -> None:
+    chain = ct.button_stop_chain(ct.BUTTON_STOP)
+    assert chain["wc"] == pytest.approx(STOP_CHAIN_WC, abs=1e-6)
+    assert chain["rss"] == pytest.approx(STOP_CHAIN_RSS, abs=1e-4)
+    for k in ct.BUTTON_STOP_KEYS:
+        assert ct.BUTTON_STOP[k] == ct.BUTTON_VERTICAL[k]
+    assert "lid_plate" not in ct.BUTTON_STOP_KEYS  # the disc rests on the plate underside
+
+
+def test_stop_window_of_the_working_values_does_not_close() -> None:
+    """Plan 17 section 4.4: a rigid plunger cannot both always click and never bottom the B3U."""
+    w = ct.button_stop_window(
+        stop_travel_mm=p.STOP_TRAVEL,
+        plunger_gap_mm=p.PLUNGER_GAP,
+        click_max_mm=p.SW_CLICK_MAX,
+        free_travel_mm=p.SW_FREE_TRAVEL,
+        chain_mm=STOP_CHAIN_WC,
+        stop_tol_mm=p.STOP_TOL,
+        board_float_mm=p.BOARD_FLOAT,
+    )
+    assert w["click_margin"] == pytest.approx(0.3 - 1.46)
+    assert w["switch_margin"] == pytest.approx(0.4 - 1.61 - 0.4)
+    assert w["rest_gap_min"] == pytest.approx(0.1 - 1.01 - 0.4)
+
+
+def test_stop_window_without_tolerance_is_the_switch_window() -> None:
+    w = ct.button_stop_window(0.5, 0.1, 0.35, 0.4, 0.0, 0.0)
+    assert w["click_margin"] == pytest.approx(0.05)
+    assert w["switch_margin"] == pytest.approx(0.0)
+    assert w["rest_gap_min"] == pytest.approx(0.1)
+
+
+def test_board_float_only_hurts_the_rest_gap_and_the_switch() -> None:
+    a = ct.button_stop_window(0.5, 0.1, 0.35, 0.4, 0.2, 0.1)
+    b = ct.button_stop_window(0.5, 0.1, 0.35, 0.4, 0.2, 0.1, board_float_mm=0.4)
+    assert b["click_margin"] == pytest.approx(a["click_margin"])
+    assert b["switch_margin"] == pytest.approx(a["switch_margin"] - 0.4)
+    assert b["rest_gap_min"] == pytest.approx(a["rest_gap_min"] - 0.4)
+
+
+def test_board_float_is_the_hook_lip_height() -> None:
+    assert pytest.approx(0.4) == p.BOARD_FLOAT  # housing.py: the lip at the board top + 0.4
+
+
+def test_stop_window_margins_sum_to_the_switch_window_minus_the_tolerances() -> None:
+    for stop, gap, chain, tol in (
+        (0.5, 0.1, 1.01, 0.2),
+        (0.8, 0.3, 0.2, 0.05),
+        (0.3, 0.0, 0.0, 0.1),
+    ):
+        w = ct.button_stop_window(stop, gap, 0.35, 0.4, chain, tol)
+        total = w["click_margin"] + w["switch_margin"]
+        assert total == pytest.approx(0.4 - 0.35 - 2 * chain - 2 * tol)
+
+
+def test_disc_gap_range_of_the_working_values() -> None:
+    g = ct.disc_gap_range(p.DISC_GAP, ct.DISC_GAP_TOL)
+    assert g["min"] == pytest.approx(-0.30)  # the gap can close: the disc can touch the aperture
+    assert g["max"] == pytest.approx(1.10)
+    assert g["rss_min"] == pytest.approx(0.4 - 0.4528, abs=1e-4)
+    assert g["rss_max"] == pytest.approx(0.4 + 0.4528, abs=1e-4)
+
+
+def test_disc_gap_terms_are_tied_to_the_housing() -> None:
+    assert ct.DISC_GAP_TOL["aperture"] == pytest.approx(p.TOL_FDM / 2)
+    assert ct.DISC_GAP_TOL["disc"] == pytest.approx(p.TOL_FDM / 2)
+    assert ct.DISC_GAP_TOL["centring"] == pytest.approx(p.BORE_R - p.FLANGE_R_OUT)
+
+
+def test_disc_gap_needs_every_key() -> None:
+    with pytest.raises(KeyError):
+        ct.disc_gap_range(0.4, {"aperture": 0.15, "disc": 0.15})
+
+
+def test_centring_clearance_stays_open_at_the_fdm_worst_case() -> None:
+    assert p.CENTRE_CLEAR - p.TOL_FDM > 0  # bore and flange each off by half the tolerance
+
+
+def test_flange_covers_the_aperture_at_the_largest_disc_shift() -> None:
+    shift = p.CENTRE_CLEAR + p.TOL_FDM
+    assert p.FLANGE_OVERLAP - shift > 0
+
+
+def test_stop_bump_shear_at_the_overload() -> None:
+    # 20 N on three bumps of 2.0 mm x 0.4 mm root (0.05 mm clear of each groove face): 8.33 MPa
+    assert pytest.approx(p.STOP_GROOVE_H - 0.1) == p.STOP_BUMP_H
+    assert ct.stop_bump_shear_mpa(20.0) == pytest.approx(20.0 / (3 * 2.0 * 0.4))
+    assert ct.stop_bump_shear_mpa(20.0) < 0.5 * 40.0  # half the assumed PETG yield (plan 09 A2)
+
+
+def test_centre_button_checks_are_not_part_of_run() -> None:
+    out, fail = ct.run()
+    assert fail == []
+    assert not any("disc" in line.lower() or "plunger" in line.lower() for line in out)
