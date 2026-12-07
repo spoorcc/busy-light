@@ -10,7 +10,7 @@ shopt -s nullglob
 gen=(mech/freecad/*.py); chk=(mech/analysis/check_*.py)
 ((${#gen[@]})) || { echo "mech: NOT RUN - no generator in mech/freecad"; exit 0; }
 command -v freecad >/dev/null || { echo "ERROR: freecad not found" >&2; exit 2; }
-export QT_QPA_PLATFORM=offscreen
+export QT_QPA_PLATFORM=offscreen FREECAD_QT_QPA_PLATFORM=offscreen   # the FreeCAD AppImage reads only the second
 for f in "${gen[@]}"; do
   echo "== generate $f"
   # freecad -c exits 0 even when the script raises: the wrapper exits 1 on any exception.

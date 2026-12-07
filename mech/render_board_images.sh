@@ -21,6 +21,6 @@ kicad-cli pcb export glb -f --user-origin "$ORIGIN" --include-tracks --include-p
   --include-silkscreen --include-soldermask --subst-models -o build/pcb3d/board-p1.glb "$BOARD" > /dev/null
 "$PY" -I mech/analysis/render_board_housing.py "$MESH" build/pcb3d/board-p1.glb "$BOARD" \
   "$OUT/housing-board-exploded.png"
-export QT_QPA_PLATFORM=offscreen
+export QT_QPA_PLATFORM=offscreen FREECAD_QT_QPA_PLATFORM=offscreen   # the FreeCAD AppImage reads only the second
 echo "exec(open('scripts/mech_run_generator.py').read())" | MECH_GEN=mech/analysis/fem_disc.py freecad -c
 "$PY" -I mech/analysis/render_fem.py build/mech/fem "$OUT/disc-fem-stress.png"
