@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Tolerance stack and fit checks for the 53 mm housing (MECH-004, MECH-006, MECH-007, MECH-009).
+"""Tolerance stack and fit checks for the 65.5 mm housing of the round 58.5 mm board.
+
+MECH-004, MECH-006, MECH-007, MECH-009.
 
 Run: python3 -I mech/analysis/check_tolerance.py   (standard library only)
 Analysis only. The FDM tolerances are assumptions, nothing is measured.
@@ -31,9 +33,9 @@ def rss(vals: list[float]) -> float:
 def pcb_gap(params: Any = p) -> dict[str, float]:
     """Radial gap board edge to inner wall (MECH-009).
 
-    `params` carries D_OUT, WALL, D_PCB and the three tolerances: the module (46 mm board, the
-    default) or `housing_params.PROFILE_R58` (round 58.5 mm board, plan 08 section S). No other
-    check takes a profile.
+    `params` carries D_OUT, WALL, D_PCB and the three tolerances: the module (the r58 board
+    since 2026-12-07, the default) or `housing_params.PROFILE_R58` (round 58.5 mm board,
+    plan 08 section S). No other check takes a profile.
     """
     d_in = params.D_OUT - 2 * params.WALL
     nom = (d_in - params.D_PCB) / 2.0

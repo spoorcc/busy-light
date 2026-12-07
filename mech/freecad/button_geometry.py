@@ -80,8 +80,14 @@ def disc(recess=p.DISC_RECESS, plate_t=p.DISC_T, disc_r=p.DISC_R):
     flange = tube(p.FLANGE_R_IN, p.FLANGE_R_OUT, p.Z_FLANGE_BOT, p.Z_LID_BOT)
     z_pad_top = p.Z_PAD_BOT + p.PAD_T
     column = cyl(p.PLUNGER_R, z_plate_bot + EPS - (z_pad_top - EPS), z_pad_top - EPS)
+    root = Part.makeCone(
+        p.PLUNGER_R,
+        p.PLUNGER_ROOT_R,
+        p.PLUNGER_ROOT_H + EPS,
+        V(0, 0, z_plate_bot - p.PLUNGER_ROOT_H),
+    )
     pad = cyl(p.PAD_R, p.PAD_T, p.Z_PAD_BOT)
-    return plate.fuse(rim).fuse(flange).fuse(column).fuse(pad).removeSplitter()
+    return plate.fuse(rim).fuse(flange).fuse(column).fuse(root).fuse(pad).removeSplitter()
 
 
 def stop_ring():

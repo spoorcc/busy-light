@@ -9,10 +9,11 @@ Scope: base with USB-C window, annular bayonet groove (lips, stop, detent), PCB 
 hooks, lid spigot with grooves; lid with skirt, snap bumps, the aperture of the centre disc and
 the wall ring; the centre disc (at rest) and its split stop ring (button_geometry.py). The side
 button hole of plan 05 is removed (superseded by ADR-0026). NOT modelled: the release tab of the
-bayonet, the disc support springs (open in ADR-0026), the construction A cap and inserts of
-ADR-0027 (the lid is still the 53 mm concept B shape), the PCB itself (a board cylinder and
-stand-ins of the switch, the module end and the centre LEDs are used for the interference
-check). Output goes to the build folder (not committed).
+bayonet, the disc support springs (open in ADR-0026), the construction A cap, inserts and light
+walls of ADR-0027 (the lid is one plate), the PCB itself (a board cylinder of the stored round
+58.5 mm board, J1, the whole module, the ring LEDs, the switch and the centre LEDs are stand-ins
+for the interference check). Sized for the r58r8 board since 2026-12-07 (65.5 mm housing).
+Output goes to the build folder (not committed).
 """
 
 import math
@@ -91,10 +92,10 @@ def build_base():
             az,
         )
         base = base.fuse(post)
-    # PCB snap hooks: arm on the wall, lip over the board edge. Azimuth 0 is the USB-C window.
+    # PCB snap hooks: arm on the wall, lip over the board edge, in the hook keep-outs of the board.
     z_top = p.Z_PCB_BOT + p.T_PCB
-    for k in range(p.HOOK_COUNT):
-        az = 120.0 * k + 60.0
+    assert len(p.HOOK_DEG) == p.HOOK_COUNT
+    for az in p.HOOK_DEG:
         arm = box_at(
             (R_IN - p.HOOK_R - 0.2 + 0.4, p.HOOK_W, z_top + 0.4 - p.FLOOR),
             (p.HOOK_R + 0.2, -p.HOOK_W / 2, p.FLOOR),
@@ -149,6 +150,26 @@ def old_hole_probe():
     return rot_z(c, OLD_HOLE_DEG)
 
 
+RING_LED_R = 26.0  # mech_outline r58r8 r_ring
+ARC_STEP = 131.0 / 15  # mech_outline r58r8: arcs from 24.5 and 204.5 degrees, 131 degrees, 16 LEDs
+RING_LED_DEG = [a0 + ARC_STEP * k for a0 in (24.5, 204.5) for k in range(16)]
+RING_LED_SIZE = (2.2, 2.0)  # WS2812B-2020 body (hw/evidence/parts/ws2812b-2020-v6.yaml)
+
+
+def board_parts():
+    """Stand-ins of the stored board: J1 shell, the ring LEDs (the switch, module and centre LEDs
+    come from button_geometry.board_standins)."""
+    j1 = Part.makeBox(
+        31.7 - 22.5, 2 * p.J1_HALF_W, 3.2, V(22.5, -p.J1_HALF_W, p.Z_PCB_BOT + 1.8)
+    )  # kicad-cli glb of board-p1: x 22.5 to 31.7, 1.8 to 5.0 above the board underside
+    out = {"J1": j1}
+    w, d = RING_LED_SIZE
+    for k, az in enumerate(RING_LED_DEG):
+        led = Part.makeBox(d, w, p.H_LED, V(RING_LED_R - d / 2, -w / 2, p.Z_PCB_TOP))
+        out[f"ring_led_{k + 1}"] = rot_z(led, az)
+    return out
+
+
 def main():
     doc = App.newDocument("busy_light_housing")
     parts = {
@@ -182,15 +203,27 @@ def main():
         for name, shape in parts.items():
             clash = shape.common(solid).Volume
             assert clash < EPS_MM3, f"{sname} stand-in interferes with {name}: {clash:.3f} mm3"
-    print("housing: switch, module end and centre LED stand-ins clear of every part")
+    print("housing: switch, module and centre LED stand-ins clear of every part")
+    for sname, solid in board_parts().items():
+        for name, shape in parts.items():
+            clash = shape.common(solid).Volume
+            assert clash < EPS_MM3, f"{sname} stand-in interferes with {name}: {clash:.3f} mm3"
+    print("housing: J1 and the 32 ring LED stand-ins clear of every part")
     gap = parts["disc"].BoundBox.ZMin - (p.Z_SW_TOP)
     print(f"housing: plunger pad {gap:.2f} mm above the switch top at rest")
     assert gap > 0, "plunger pad rests on the switch"
-    # the board (D 46, 1.6 thick) must fit between floor, hooks and wall without touching them
+    # the board (D 58.5, 1.6 thick) must fit between posts, hooks and wall without touching them
     board = cyl(p.D_PCB / 2.0, p.T_PCB, p.Z_PCB_BOT)
     clash = parts["base"].common(board).Volume
     assert clash < EPS_MM3, f"board interferes with the base: {clash:.2f} mm3"
     print("housing: board/base interference volume 0 mm3")
+    for name in ("lid", "disc", "stop_ring"):
+        clash = parts[name].common(board).Volume
+        assert clash < EPS_MM3, f"board interferes with the {name}: {clash:.2f} mm3"
+    # the J1 shell must sit in the window: a slab of wall around it is cut away
+    j1 = board_parts()["J1"]
+    assert j1.BoundBox.XMax > R_IN, "J1 does not reach into the wall (V1_MOUTH_IN)"
+    print(f"housing: J1 mouth at r {j1.BoundBox.XMax:.2f} mm, wall inner face at {R_IN:.2f} mm")
     box = parts["base"].BoundBox.XLength
     assert math.isclose(box, p.D_OUT, abs_tol=1e-3), "outer diameter differs from the parameter"
     doc.recompute()

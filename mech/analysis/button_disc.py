@@ -249,6 +249,20 @@ def arm_stress(e_mpa: float, t_mm: float, length_mm: float, stroke_mm: float) ->
     return 3.0 * e_mpa * t_mm * stroke_mm / length_mm**2
 
 
+def column_bending_stress(f_side_n: float, r_mm: float, length_mm: float) -> float:
+    """Root bending stress (MPa) of a round column fixed at one end, side force at the free end:
+    F L c / I = 4 F L / (pi r^3)."""
+    return 4.0 * f_side_n * length_mm / (math.pi * r_mm**3)
+
+
+def column_buckling_load(e_mpa: float, r_mm: float, length_mm: float) -> float:
+    """Euler load (N) of a round column, fixed at one end and free at the other.
+
+    pi^2 E I / (4 L^2)."""
+    i = math.pi * r_mm**4 / 4.0
+    return math.pi**2 * e_mpa * i / (4.0 * length_mm**2)
+
+
 def guide_jam_length(e_mm: float, mu: float) -> float:
     """Shortest guide length (mm) that does not jam for a load offset e: 2 mu e."""
     return 2.0 * mu * e_mm

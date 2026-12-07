@@ -223,3 +223,39 @@ def test_main_prints_the_bands(capsys: pytest.CaptureFixture[str]) -> None:
     assert "M3: three B3U-1000P" in out
     assert "S1 (switch 7 mm off the centre" in out
     assert "plate in series" in out
+
+
+# Plunger column under the disc (plan 17 placeholder P1). Owner, 2026-12-07: "The stem to the
+# bottom seems too weak and fragile". Load case: the [20] N overload of the MECH-013 draft on the
+# disc with a side share of MU_SIDE at the tip (tilted disc sliding on the switch; ASSUMPTION).
+OVERLOAD_N = 20.0
+MU_SIDE = 0.3
+E_PETG = 1500.0  # MPa, plan 09 A2 (working value)
+YIELD_PETG = 40.0  # MPa, plan 09 A2 (working value)
+LAYER_FACTOR = 0.5  # ASSUMPTION: strength across FDM layers is half the bulk value
+MIN_SAFETY = 3.0
+
+
+def test_the_old_2_mm_column_breaks_across_the_layers() -> None:
+    s = bd.column_bending_stress(OVERLOAD_N * MU_SIDE, 1.0, 6.05)
+    assert s == pytest.approx(4 * 6.0 * 6.05 / math.pi, rel=1e-9)  # 46.2 MPa
+    assert s > YIELD_PETG * LAYER_FACTOR
+
+
+def test_the_column_of_the_model_carries_the_overload() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import housing_params as p  # noqa: PLC0415
+
+    length = p.Z_DISC_BOT - (p.Z_PAD_BOT + p.PAD_T)  # plate underside to pad top
+    s = bd.column_bending_stress(OVERLOAD_N * MU_SIDE, p.PLUNGER_R, length)
+    assert YIELD_PETG * LAYER_FACTOR / s >= MIN_SAFETY
+    p_cr = bd.column_buckling_load(E_PETG, p.PLUNGER_R, length)
+    assert p_cr / OVERLOAD_N >= 10 * MIN_SAFETY  # Euler, fixed at the plate, free at the pad
+    assert p.PLUNGER_ROOT_R > p.PLUNGER_R  # a cone at the plate, no sharp inner corner
+
+
+def test_column_formulas() -> None:
+    # cantilever: sigma = F L c / I = 4 F L / (pi r^3); Euler fixed-free: pi^2 E I / (4 L^2)
+    assert bd.column_bending_stress(1.0, 1.0, 1.0) == pytest.approx(4 / math.pi)
+    i = math.pi / 4
+    assert bd.column_buckling_load(1.0, 1.0, 1.0) == pytest.approx(math.pi**2 * i / 4)

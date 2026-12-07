@@ -1,21 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
 """Working dimensions of the housing, concept B (MECH-001, 004, 006, 007, 009; ADR-0011, ADR-0014).
 
-The centre button block follows ADR-0026 and ADR-0027 (plan 17).
+Sized for the stored round 58.5 mm board (profile r58r8; ADR-0027: 65.5 mm housing; 2026-12-07,
+before that the generators made the 53 mm housing of the 46 mm board). Hooks and posts use the
+places that the board reserves (hw/kicad/spike-gate/src/mech_outline.py hook_keepouts and
+post_keepouts). The centre button block follows ADR-0026 and ADR-0027 (plan 17). The ADR-0027
+construction A cap, inserts and light walls are not in these values yet.
 
 One source for the FreeCAD generator and the checks. All values are working values
 in square brackets in docs/requirements/mech.md. Units: mm.
 """
 
-# Outer shape (MECH-001)
-D_OUT = 53.0
+# Outer shape (MECH-001: at most 66 mm; mech_outline r58r8 r_out 32.75)
+D_OUT = 65.5
 WALL = 1.6
 FLOOR = 2.0
 LID_T = 1.2
 H_JOINT = 14.0  # lid joint height above the base outer face
 
-# Board (hw/kicad spike outline) and Z chain
-D_PCB = 46.0
+# Board (mech_outline r58r8 r_pcb 29.25) and Z chain
+D_PCB = 58.5
 T_PCB = 1.6
 Z_PCB_BOT = 5.0
 H_LED = 0.65
@@ -24,14 +28,20 @@ D_LED = 8.0  # LED top to lid underside (MECH-002)
 # USB-C window (MECH-004)
 WIN_W = 14.2
 WIN_H = 8.2
-WIN_ZC = 8.25
+# J1 (GCT USB4085, 3D model of the stored board, kicad-cli glb export 2026-12-07): shell 1.8 to
+# 5.0 mm above the board underside, 9.0 mm wide, centred on the X axis. The window is centred on it.
+J1_ZC_ABOVE_PCB_BOT = 3.4
+J1_HALF_W = 4.5
+WIN_ZC = 5.0 + J1_ZC_ABOVE_PCB_BOT  # Z_PCB_BOT + J1 centre, 8.4 (8.25 for the 46 mm board)
 PLUG_W = 12.35
 PLUG_H = 6.5
 
-# Snap hooks on the board edge (MECH-009)
+# Snap hooks on the board edge (MECH-009), in the top-side keep-outs of the board
+# (mech_outline hook_keepouts: POST_AZ, HOOK_OVERLAP 0.6, POST_TANG 4.0)
 HOOK_COUNT = 3
+HOOK_DEG = (30.0, 150.0, 270.0)  # was 60, 180, 300 on the 46 mm board
 HOOK_R = D_PCB / 2.0
-HOOK_LIP = 0.8  # lip over the board edge
+HOOK_LIP = 0.6  # lip over the board edge (was 0.8; the board keeps 0.6 mm free)
 HOOK_W = 4.0
 
 # Annular bayonet on the back (MECH-007, ADR-0014)
@@ -60,12 +70,13 @@ LID_HOOK_DEG = (60.0, 180.0, 300.0)  # lid snap bumps and grooves
 LID_BUMP = 0.3  # bump depth into the groove
 LID_HOOK_W = 4.0
 
-# PCB posts (plan 05 section 4.3)
+# PCB posts (plan 05 section 4.3), in the bottom-side keep-outs of the board
+# (mech_outline post_keepouts: r_post = R_PCB - 2.0, POST_RAD 2.0, POST_TANG 4.0)
 POST_H = 3.0
-POST_R = 21.0
+POST_R = D_PCB / 2.0 - 2.0  # 27.25 (21.0 on the 46 mm board)
 POST_PAD_W = 4.0  # tangential
-POST_PAD_R = 1.0  # radial, working value of the plan
-POST_DEG = (60.0, 180.0, 300.0)  # none at the USB-C azimuth 0
+POST_PAD_R = 2.0  # radial (1.0 on the 46 mm board)
+POST_DEG = (30.0, 150.0, 270.0)  # none at the USB-C azimuth 0 or on the antenna axis 180
 
 # Centre button (plan 17; ADR-0026 S2: Omron B3U-1000P at the board centre; ADR-0027: disc of about
 # 11 mm radius). Supersedes the side hole of plan 05 (BTN_D, BTN_DEG, BTN_Z_ABOVE_PCB, removed).
@@ -90,7 +101,7 @@ CLED_DEG = (45.0, 135.0, 225.0, 315.0)
 CLED_SIZE = 2.0
 MOD_INNER_R = 11.9  # module U9, inner end on the -X side
 MOD_HALF_W = 6.6
-MOD_STANDIN_L = 6.0  # only the inner end of the module: the r58 board does not fit this housing
+MOD_STANDIN_L = 16.6  # the whole module (mech_outline MOD_L), inner end 11.9 to the board edge
 H_MODULE = 2.4
 H_SMALL_PART = 0.5  # 0402 parts at r = 13.4 mm, under the wall ring
 Z_MODULE_TOP = Z_PCB_TOP + H_MODULE  # 9.0
@@ -135,7 +146,12 @@ Z_STOP_TOP = Z_FLANGE_BOT - STOP_TRAVEL  # 13.95
 Z_STOP_BOT = Z_STOP_TOP - STOP_H  # 12.95
 Z_GROOVE_BOT = Z_STOP_BOT + (STOP_H - STOP_GROOVE_H) / 2.0  # 13.2
 # Plunger: column under the disc, pad over the switch (geometry placeholder P1 of plan 17)
-PLUNGER_R = 1.0
+# Column 4 mm across (was 2 mm; owner 2026-12-07: "too weak and fragile"): at the [20] N overload
+# with a 0.3 side share the root stress is 5.8 MPa against 20 MPa across FDM layers (assumed),
+# test_button_disc.py. A cone at the plate removes the sharp inner corner.
+PLUNGER_R = 2.0
+PLUNGER_ROOT_R = 3.5  # cone radius at the plate underside
+PLUNGER_ROOT_H = 1.5  # cone height below the plate
 PAD_R = 2.8  # covers the located lateral worst case (check_tolerance)
 PAD_T = 0.6
 PLUNGER_GAP = 0.1  # pad bottom above the switch plunger top at rest
@@ -163,10 +179,9 @@ NOZZLE = 0.4
 class HousingProfile:
     """The numbers of `pcb_gap` for one board: outer and board diameter, wall, FDM tolerances (mm).
 
-    The module values are the 46 mm board of the generators. `PROFILE_R58` is the round 58.5 mm
-    board of plan 08 section S (ADR-0027): D_PCB = 2 x R_PCB and D_OUT = 2 x R_OUT of
-    `mech_outline` r58, a test ties them. The FreeCAD generators keep the module values until the
-    plan 05 revision; their output is not valid for r58.
+    `PROFILE_R58` is the round 58.5 mm board of plan 08 section S (ADR-0027): D_PCB = 2 x R_PCB
+    and D_OUT = 2 x R_OUT of `mech_outline` r58, a test ties them. Since 2026-12-07 the module
+    values are the same board (test_housing_r58.py).
     """
 
     def __init__(self, d_out: float, d_pcb: float, wall: float) -> None:

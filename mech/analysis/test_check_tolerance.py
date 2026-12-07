@@ -47,7 +47,7 @@ def test_label_outside_ring_fails(monkeypatch) -> None:
 
 
 def test_big_board_binds(monkeypatch) -> None:
-    monkeypatch.setattr(p, "D_PCB", 49.0)
+    monkeypatch.setattr(p, "D_PCB", p.D_PCB + 3.0)  # 3 mm larger than the board
     _, fail = ct.run()
     assert any("PCB binds" in f for f in fail)
 
@@ -175,14 +175,10 @@ def test_pcb_gap_of_the_r58_board_is_1_9_mm_nominal() -> None:
     assert g["wc"] < g["rss"] < g["nominal"]
 
 
-def test_pcb_gap_default_is_the_46_mm_housing() -> None:
-    assert ct.pcb_gap() == ct.pcb_gap(params=p)
-    # (53 - 3.2 - 46) / 2; the r58 housing has the same gap
-    assert ct.pcb_gap()["nominal"] == pytest.approx(1.9)
-
-
-def test_the_generators_keep_the_46_mm_values_until_the_plan_05_revision() -> None:
-    assert (p.D_PCB, p.D_OUT) == (46.0, 53.0)
+def test_pcb_gap_default_is_the_r58_housing() -> None:
+    # since 2026-12-07 the generators use the r58 board (test_housing_r58.py)
+    assert ct.pcb_gap() == ct.pcb_gap(params=p.PROFILE_R58)
+    assert ct.pcb_gap()["nominal"] == pytest.approx(1.9)  # (65.5 - 3.2 - 58.5) / 2
 
 
 # Centre button in the lid (plan 17, informational like the chains above)
