@@ -29,7 +29,7 @@ STATED: dict[str, dict[str, float]] = {
 TOLERANCES: dict[str, dict[str, float]] = {
     "title band 6 mm": {"title_band_mm": 6.0},
     "wire shrink 0.3 mm": {"wire_body_shrink_mm": 0.3},
-    "character width 0.6 of the height": {"char_width_factor": 0.6},
+    "character width 0.85 of the height": {"char_width_factor": 0.85},
     "collinear above 179.9 degrees": {"collinear_min_deg": 179.9},
     "node tolerance 0.05 mm": {"node_tol_mm": 0.05},
 }
@@ -57,6 +57,12 @@ class StandardAgainstCode(unittest.TestCase):
         fields = {f.name for f in dataclasses.fields(DEFAULT)} - {"floors"}
         self.assertEqual(fields - mapped, set(), "add the new number to the standard and here")
         self.assertEqual(mapped - fields, set())
+
+    def test_the_character_width_covers_the_measured_kicad_stroke_font(self) -> None:
+        # Measured 2026-12-07 on the PDF export of the stored sheet (pdftotext word boxes): captions of 1.8 mm height take 0.78 of
+        # the height per character on average, 1.27 mm value texts up to 0.94. At 0.6 a long note that ran into the value of C2
+        # was not reported (the sheet had about 170 overlapping word pairs against 11 findings of SQ-06).
+        self.assertGreaterEqual(DEFAULT.char_width_factor, 0.78)
 
     def test_the_acute_tolerance_is_the_one_the_standard_states(self) -> None:
         self.assertEqual(rules_pcb.ACUTE_TOL_DEG, 0.5)

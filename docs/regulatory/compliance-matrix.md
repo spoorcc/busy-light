@@ -161,3 +161,8 @@ Findings (the P1 prototype has no conformity duty):
 Checks behind this section: reading of plan 11 sections 5 and 6, HW-018 (Draft), ADR-0028 (Proposed), `applicability.md` and this matrix. Not run: any measurement, simulation, EMC, ESD, thermal or standards text. Legal references are marked *(verify)*. The product is not stated to be compliant.
 
 Open compliance questions for the owner: (1) do you want a pre-compliance scan of the revision 8 board next to the antenna before the range test; (2) does the housing leave probe access to the bottom test points (plan 05)?
+
+## Update for the stored revision 8 board (2026-12-06; assistant; evidence listing, no compliance claim)
+- **Evidence now on file:** the revision 8 board is stored (`hw/kicad/spike-gate/board-p1/`, commit `233e9ff`). Layout evidence only: 21 of 21 placement rules, copper checks 2 of 2 (antenna strip 3.8 mm against 3.0 mm), strict DRC with the tolerated findings of DEV-004, fab check PASS (`docs/verification/reports/p1-placement-r58-rev8.md`, `p1-routing-r58-rev8.md`). This supports the design-for-CE rows (RED Art. 3(2) antenna keep-out, Art. 3(1)(a) input path) as layout evidence; the range test (SYS-038), pre-compliance scan, EMC, ESD and surge tests are **not run**.
+- **F23 to F26 (above) stay open.** F23: the proximity limits are judgement values (U8 to the module 6.66 mm against 8.0, C55 2.28 against 4.0). F25: no supplier RoHS or REACH declarations for R28, C55, C56, C59 or the B3U-1000P (C231329).
+- **F27 Low.** The live sourcing check of 2026-12-06 (`sourcing-check-2026-12-06.md`) found U5 (C19653) with stock 0; the supply-chain risk is recorded there for the owner. No substitution was made, so no RoHS or REACH input changed.

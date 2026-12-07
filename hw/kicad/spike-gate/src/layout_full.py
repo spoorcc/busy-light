@@ -133,6 +133,7 @@ def build_parts(profile=None):
     if rev8:
         parts["SW1"] = REV8_SW1                                      # the Omron B3U-1000P replaces the TL3342 placeholder
         parts["R_ILIM1"] = (*R, REV8_ILIM1_VALUE)
+        parts["U6"] = (None, None, "Package_TO_SOT_SMD:SOT-666", "USBLC6-2P6")   # box symbol (legibility, see BOXES_REV8)
         parts["R22"] = (None, None, R22_KELVIN_FP, "5m 1% 1W")       # same MPN and value, four-pin footprint
         parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)
         for ref in ("C55", "C56", "C59"):
@@ -223,7 +224,7 @@ def r22_kelvin_symbol():
     Current pins 1 and 2 on the upper row, the sense pins 3 and 4 below them, as the pads of R_1206_Kelvin are."""
     side = {"1": ("left", 2.54), "3": ("left", -2.54), "2": ("right", 2.54), "4": ("right", -2.54)}
     pins = [(pad, net.lstrip("/"), *side[num], "passive") for num, pad, net in custom_fp.R22_KELVIN_PINS]
-    return L.box_symbol("R_SHUNT_KELVIN", pins, half_w=5.08, half_h=5.08, ref="R")
+    return L.box_symbol("R_SHUNT_KELVIN", pins, half_w=15.24, half_h=5.08, ref="R")   # wide: the pin names are net names
 
 
 if MO.P1_PROFILE == "r58r8":     # a build handles one profile per process (see the module docstring)
@@ -232,11 +233,29 @@ if MO.P1_PROFILE == "r58r8":     # a build handles one profile per process (see 
         BOX_LIB.pop(_ref, None)
     BOXES["R22"] = r22_kelvin_symbol()
     BOX_LIB["R22"] = "R_SHUNT_KELVIN"
+    # Legibility (HW-019 Draft; the frozen r58 sheet keeps its symbols): pin names of the CC IC and the ESD array no longer
+    # print on top of each other. U1: wider body, the top and bottom pins spread (R21 follows VBUS_DET).
+    BOXES["U1"] = L.box_symbol("CC_IC_TUSB321", _numbered("U1", [
+        ("VDD", "VDD", "top", -5.08, "power_in"), ("VBUS_DET", "VBUS_DET", "top", 0, "passive"),
+        ("GND", "GND", "bottom", -5.08, "power_in"), ("PORT", "PORT", "bottom", 0, "passive"),
+        ("CC1", "CC1", "left", 2.54, "passive"), ("CC2", "CC2", "left", 0, "passive"),
+        ("7", "OUT1_N", "right", 5.08, "open_collector"), ("8", "OUT2_N", "right", 0, "open_collector"),
+        ("3", "CURRENT_MODE", "right", -5.08, "passive"), ("6", "VCONN_FAULT", "right", -7.62, "open_collector"),
+        ("9", "ID", "right", -10.16, "open_collector"), ("11", "DIR", "right", -12.7, "open_collector")]),
+        half_w=10.16, half_h=15.24)
+    # USBLC6-2P6 (SOT-666): 1 and 6 are one channel (I/O1), 3 and 4 the other (I/O2), 2 GND, 5 VBUS. A box symbol: the library
+    # symbol is 5 mm wide and prints its pin names inside the body on top of each other.
+    BOXES["U6"] = L.box_symbol("USBLC6_2P6", [
+        ("5", "VBUS", "top", 0, "power_in"), ("2", "GND", "bottom", 0, "power_in"),
+        ("1", "I/O1", "left", 2.54, "passive"), ("3", "I/O2", "left", -2.54, "passive"),
+        ("6", "I/O1", "right", 2.54, "passive"), ("4", "I/O2", "right", -2.54, "passive")], half_w=7.62, half_h=10.16)
+    BOX_LIB["U6"] = "USBLC6_2P6"
 
-LED_X0, LED_PITCH = 218.0, 22.86
+LED_X0, LED_PITCH = 218.0, (20.32 if MO.P1_PROFILE == "r58r8" else 22.86)
 # Per profile (r58 only since S6b): paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom).
 _SHEET_R58 = {"paper": "A2", "per_row": 9, "rows": (190.0, 232.0, 274.0, 316.0)}
-SHEET = {"r58": _SHEET_R58, "r58r8": dict(_SHEET_R58)}      # same sheet and LED block; the gate area is left empty under r58r8
+# r58r8 (legibility, no white space): rows 33 mm apart (an LED with its GND symbol and the capacitor of the next row need 33 mm), pitch 20.32 mm
+SHEET = {"r58": _SHEET_R58, "r58r8": {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 256.0, 289.0)}}
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
@@ -271,10 +290,19 @@ _PLACE_REV8 = {
     "C59": (170.0, 220.0, 0),                         # above U10 (+3V3 pin 5)
     "R22": (400.0, 150.0, 0),                         # Kelvin box symbol, current pins on the upper row
 }
+# Legibility moves of the r58r8 sheet (HW-019 Draft): U6 up (the net label of C34 no longer runs into it), R21 clear of the pin
+# number of U1, U2 and C56 right (room for the label CC_OUT1_N between R28 and U2), U10 right (GATE_OK_RB and HOLD_OK met).
+_PLACE_LEGIBLE = {"U6": (68, 112, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104.14) + 14.0, 66.04, 0),
+                  "C56": (gx(118.11) + 14.0, 52.07, 0), "U10": (163.0, 232.0, 0),
+                  "C4": (218.0, 316.0, 0), "C32": (238.0, 316.0, 0),
+                  # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)
+                  "U8": (335.0, 86.0, 0), "C5": (317.0, 89.81, 0), "C6": (353.0, 89.81, 0),
+                  "R_SU1": (290.0, 129.0, 90), "C26": (306.0, 135.0, 0), "DZ1": (316.0, 135.0, 270), "R22": (416.0, 88.0, 0)}   # the spares below the LED block: at 205 mm C32 sat under D17 and its +5V arrow on the GND symbol of D17
 if MO.P1_PROFILE == "r58r8":
     for _ref in GATE_PARTS:
         PLACE.pop(_ref, None)
     PLACE.update(_PLACE_REV8)
+    PLACE.update(_PLACE_LEGIBLE)
     PLACE["R_ILIM1"] = (BUSX_FULL, 25.4, 180)
 TEXT = {
     "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U6": (6.0, 8.0, "left"),
@@ -288,6 +316,28 @@ TEXT = {
     "R12": (-3.81, -4.5, "left"), "TVS2": (2.54, 3.0, "left"), "SW1": (-5.08, -7.5, "left"),
     "R10": (-3.81, -4.5, "left"),
 }
+# r58r8 only (HW-019 Draft, legibility of the drawn sheet): text offsets that keep reference and value off wires, pin numbers,
+# net labels and neighbours. The frozen r58 sheet keeps its own. Right-justified text of a part turned by 180 degrees is flipped by KiCad.
+_TEXT_LEGIBLE = {
+    "J1": (-12.0, 29.0, "left"), "TVS1": (-3.81, -8.5, "left"), "U6": (-7.62, 17.0, "right"),
+    "U1": (-7.62, 17.8, "right"), "U8": (-2.5, 15.0, "right"),
+    "R_ILIM1": (-2.54, -1.27, "left"), "R8": (-2.54, -1.27, "right"), "C34": (-2.54, -1.27, "right"), "C2": (-2.54, -1.27, "right"), "C5": (-2.54, -1.27, "right"),
+    "R24": (-1.0, -5.2, "left"), "R25": (-3.81, 3.0, "left"),
+    "R16": (-2.54, -1.27, "right"), "R17": (-2.54, -1.27, "right"),
+    "R22": (-5.08, 9.0, "left"), "R_SU1": (1.0, -6.5, "left"),
+    "R28": (-2.54, -1.27, "right"), "R1": (-2.54, -1.27, "right"),
+    "R12": (-1.0, -4.5, "left"), "R10": (-1.0, -4.5, "left"), "C4": (4.0, -1.27, "left"), "C32": (4.0, -1.27, "left"),
+    "R23": (-1.0, -4.5, "left"),   # above the resistor: its own pin number and the wire were under the default text
+}
+if MO.P1_PROFILE == "r58r8":
+    TEXT.update(_TEXT_LEGIBLE)
+# Library symbols that print overlapping text: J1 ties four VBUS and four GND pins at two points (KiCad prints B4, A4, B9 and A9
+# on top of each other and ignores a per-pin hide, so the numbers of J1 are hidden for the whole symbol; the names stay and the pad
+# numbers still reach the netlist); the inverter, the zener and the TVS print their pin names inside the body.
+# The numbers 1 and 2 of resistors, capacitors, diodes and test pads carry no information and, where a wire meets the pin end, were drawn
+# on the wire (R1, R28, R6, R8, R9 and the 36 capacitors).
+HIDE_NUMBERS = {"USB_C_Receptacle_USB2.0_16P", "R", "C", "D_TVS", "D_Zener", "TestPoint"} if MO.P1_PROFILE == "r58r8" else set()
+HIDE_NAMES = {"74LVC1G04", "D_Zener", "D_TVS", "TestPoint"} if MO.P1_PROFILE == "r58r8" else set()
 DNP = {"C4", "C32"}
 HIDE_VALUE = {ref for c in LC.cell_refs(MO.P1_PROFILE) for ref in (c.led, c.cap)}
 for _cell in LC.cell_refs(MO.P1_PROFILE):
@@ -297,6 +347,12 @@ for i in range(1, 13):
     TEXT[f"TP{i}"] = (1.5, 1.0, "left")
 for i in (5, 6):
     TEXT[f"TP{i}"] = (-2.5, -1.0, "right")
+if MO.P1_PROFILE == "r58r8":
+    for _cell in LC.cell_refs(MO.P1_PROFILE):
+        TEXT[_cell.cap] = (-2.5, -1.27, "right")   # the reference touched the pin number 1 of its capacitor (0.3 mm)
+    TEXT["TP6"] = (1.5, 1.0, "left")       # the pull-up resistors R16 and R17 are to its left
+    TEXT["TP11"] = (-1.5, 1.0, "right")    # left of its pad: to the right it sat under the label VBUS_KS
+    TEXT["TP4"] = (-1.5, -1.0, "right")    # left of it and clear of the label LED_DATA and of the pin number of U11
 
 
 class Full(L.Sheet):
@@ -310,6 +366,19 @@ class Full(L.Sheet):
         self.sch.paper.paperSize = SHEET[MO.P1_PROFILE]["paper"]
         self.intent = {}
         self.flags = 0
+
+    def lib(self, lib, part):
+        """Library symbol. J1 ties four VBUS and four GND pins at two points; KiCad prints their numbers (B4, A4, B9, A9)
+        on top of each other and ignores a per-pin hide, so the numbers of J1 are hidden for the whole symbol. The names
+        stay and the pad numbers still reach the netlist (legibility, HW-019 Draft)."""
+        sym = super().lib(lib, part)
+        if part in HIDE_NUMBERS:
+            sym.hidePinNumbers = True
+        if part in HIDE_NAMES:
+            sym.pinNames = True
+            sym.pinNamesHide = True
+            sym.pinNamesOffset = sym.pinNamesOffset or 0.508
+        return sym
 
     # ---- intent
     def bind(self, net, ref, pin):
@@ -332,6 +401,8 @@ class Full(L.Sheet):
 
     def label(self, net, x, y, ang=0):
         super().label(net, g(x), g(y), ang)
+        if ang == 270:      # KiCad stores justify right for labels turned to 180 and 270 degrees: the text then runs downward from the anchor
+            self.labels[-1].effects.justify = w.Justify(horizontally="right")
 
     def flag(self, x, y, k):
         super().flag(g(x), g(y), k)
@@ -446,6 +517,7 @@ def build():
 
 def _build():
     REV8 = MO.P1_PROFILE == "r58r8"
+    UP = 14.0 if REV8 else 0.0     # r58r8: the right-hand blocks below U7 move up (white space)
     s = Full()
     for ref in PLACE:
         s.put(ref)
@@ -464,26 +536,39 @@ def _build():
     s.caption("USB-C input (HW-003)", 18, 12)
     if REV8:
         s.caption("CC detection: OUT1_N low = 1.5 A or more advertised; R1 and R28 in parallel pull it to VBUS_IC (plan 11 C1)", gx(38.1), 27.0)
-        s.caption("Current limit: one resistor R_ILIM1 sets step 1 only; there is no gate (plan 13)", gx(128.27), 20.0)
     else:
         s.caption("CC detection and gate (ADR-0016): OUT1_N low = 1.5 A or more advertised", gx(38.1), 27.0)
         s.caption("Gate: step enable = select AND CC OK AND hold-off done; step 3 = both switches on (ADR-0023, ADR-0024)", gx(128.27), 20.0)
-    s.caption("Hold-off after VBUS returns (HW-010: 200 to 600 ms)", gx(38.1), 111.76)
-    s.caption("Current limit: TPS2553 (ADR-0010 option A); pins per SLVS841G", 262, 8)
-    s.caption("3.3 V regulator (part not chosen)", 305, 78)
+    if REV8:    # legibility (HW-019 Draft): HW-010 is Superseded, the caption sits above the labels of the supply nodes
+        s.caption("Supply supervisor: HOLD_OK = supply valid (HW-021, ADR-0025)", gx(38.1), 105.5)
+    else:
+        s.caption("Hold-off after VBUS returns (HW-010: 200 to 600 ms)", gx(38.1), 111.76)
+    s.caption("Current limit: TPS2553 with R_ILIM1 only, no gate (ADR-0030); pins per SLVS841G" if REV8 else "Current limit: TPS2553 (ADR-0010 option A); pins per SLVS841G", 262, 8)
+    s.caption("3.3 V regulator (U8, TLV75733P)" if REV8 else "3.3 V regulator (part not chosen)", 305, 64 if REV8 else 78)
     s.caption("TUSB321: pins 3, 6, 7, 8, 9, 11 numbered; others named", gx(38.1), 99.0, 1.27)
-    s.caption("TPS3840DL40 is a candidate, not chosen", gx(38.1), 164.0, 1.27)
-    s.caption("ESP32-C3-MINI-1 module (box uses GPIO names, module pin numbers not drawn)", 15, 172)
+    s.caption("U5: TPS3808G01DBVR, reset delay set by C1" if REV8 else "TPS3840DL40 is a candidate, not chosen", gx(38.1), 164.0, 1.27)
+    s.caption("ESP32-C3-MINI-1 module (GPIO names, not pad numbers)" if REV8 else "ESP32-C3-MINI-1 module (box uses GPIO names, module pin numbers not drawn)", 15, 172)
     s.caption("Button (HW-007; GPIO5 is not a strapping pin)", 128, 172)
-    s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0018 option E, ADR-0024); 3.3 V gate, inputs accept 5 V", 128, 211)
-    s.caption("OE tied to GND (symbol drawn pointing up)", 160.0, 249.5, 1.0)
-    s.caption("LED data: 5 V buffer (HW-002)", 128, 246)
-    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 200, 172)
+    if REV8:
+        s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0024)", 128, 211)
+        s.caption("3.3 V gate, inputs accept 5 V", 128, 214.5, 1.27)
+    else:
+        s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0018 option E, ADR-0024); 3.3 V gate, inputs accept 5 V", 128, 211)
+    s.caption("OE tied to GND (symbol drawn pointing up)", 160.0, 249.5, 1.27 if REV8 else 1.0)   # r58r8: not below the 1.27 mm minimum of SQ-06
+    if REV8:
+        s.caption("LED data buffer, 5 V (HW-002)", 112, 250.5)
+    else:
+        s.caption("LED data: 5 V buffer (HW-002)", 128, 246)
+    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 218 if REV8 else 200, 172)
     s.caption("Rails (sources are in this sheet):", 18, 20, 1.27)
 
     # ------------------------------------------------------------ rails with power flags
-    for k, net in enumerate(("VBUS_IC", "+5V", "+3V3", "GND", "VBUS")):
-        s.rail(net, 20, 28 + 7 * k)
+    if REV8:   # GND last: its value sits below it, the others above (legibility, HW-019 Draft)
+        for k, net in enumerate(("VBUS_IC", "+5V", "+3V3", "VBUS", "GND")):
+            s.rail(net, 20, 28 + 6.5 * k)
+    else:
+        for k, net in enumerate(("VBUS_IC", "+5V", "+3V3", "GND", "VBUS")):
+            s.rail(net, 20, 28 + 7 * k)
 
     # ------------------------------------------------------------ USB-C
     for pin in ("A4", "B4", "A9", "B9"):
@@ -501,7 +586,7 @@ def _build():
     s.pw("GND", ("J1", "SH"), True)
     s.nc(P("J1", "A8"))
     s.nc(P("J1", "B8"))
-    s.caption("Shield to GND (shield network not drawn)", 14, 113, 1.27)
+    s.caption("Shield to GND (network not drawn)" if REV8 else "Shield to GND (shield network not drawn)", 14, 116 if REV8 else 113, 1.27)
     # CC lines (owner decision 4 of 2026-11-22, P3, ADR-0024): bidirectional ESD diode on the connector side, 100 ohm in series
     # to the CC IC. The two lines are 2.54 mm apart: the series resistors are staggered, the diodes sit above and below.
     for jp, up, net, ic_net, rs, tv, rx, tdy, rot_tv, gnd_up in (
@@ -527,7 +612,10 @@ def _build():
         s.junction(P(tv, wire_pin)[0], y)
         s.pw("GND", (tv, gnd_pin), True, 180 if gnd_up else 0)
         s.label(net, 58.42, y)
-        s.label(ic_net, P(rs, far)[0] + 1.27, y)
+        if REV8:    # up above CC1, down below CC2: clear of the pin names of U1 (legibility, HW-019 Draft)
+            s.label(ic_net, P(rs, far)[0] + (2.3 if tdy < 0 else 1.55), y, 90 if tdy < 0 else 270)
+        else:
+            s.label(ic_net, P(rs, far)[0] + 1.27, y)
     # data lines: tie both receptacle pins, then to the ESD part
     for pins, net, up, tx in ((("A7", "B7"), "USB_DN_RAW", "1", 55.4), (("A6", "B6"), "USB_DP_RAW", "3", 50.32)):
         a, b = P("J1", pins[0]), P("J1", pins[1])
@@ -542,7 +630,8 @@ def _build():
     s.bind("USB_DP_RAW", "U6", 3)
     ydn = P("J1", "B7")[1]
     ydp = P("J1", "B6")[1]
-    s.wire((50.32, ydn), (55.4, ydn), (55.4, P("U6", "1")[1]), P("U6", "1"))
+    dnx = 53.34 if REV8 else 55.4     # r58r8: the pin of the wider box U6 would sit on the 55.4 column
+    s.wire((50.32, ydn), (dnx, ydn), (dnx, P("U6", "1")[1]), P("U6", "1"))
     s.wire((50.32, ydp), (50.32, P("U6", "3")[1]), P("U6", "3"))
     s.pw("VBUS", ("U6", "5"), True)
     s.pw("GND", ("U6", "2"), True)
@@ -678,7 +767,13 @@ def _build():
     s.j(("R27", "1"))
     s.pw("GND", ("R27", "2"), True)
     s.stub("SUP_SENSE", ("U5", "5"), -7.62, 0, 180)
-    s.stub("SUP_SENSE", ("C34", "1"), 0, -5.08, 90)   # 1 nF SENSE bypass (SBVS050N 7.3.1)
+    if REV8:    # 1 nF SENSE bypass (SBVS050N 7.3.1): wired to the divider node, a rotated net label would run up into U6
+        s.bind("SUP_SENSE", "C34", 1)
+        c34 = P("C34", "1")
+        s.wire(c34, (P("R26", "2")[0], c34[1]))
+        s.junction(P("R26", "2")[0], c34[1])
+    else:
+        s.stub("SUP_SENSE", ("C34", "1"), 0, -5.08, 90)   # 1 nF SENSE bypass (SBVS050N 7.3.1)
     s.pw("GND", ("C34", "2"), True)
 
     # ------------------------------------------------------------ TPS2553 and 5 V output
@@ -702,7 +797,7 @@ def _build():
     fl = P("U7", "4")
     s.bind("FAULT_N", "U7", 4)   # open drain FAULT, own net again (ADR-0024); read through U10 on GPIO6
     s.wire(fl, (372.0, fl[1]))
-    s.label("FAULT_N", 372.0, fl[1])
+    s.label("FAULT_N", 369.5 if REV8 else 372.0, fl[1])   # r58r8: between R8 and the test pad, so the pad does not sit on the text
     s.bind("FAULT_N", "R8", 2)
     s.junction(*P("R8", "2"))
     s.pw("+3V3", ("R8", "1"))
@@ -733,8 +828,10 @@ def _build():
     s.junction(*P("C6", 1))
     s.pw("GND", ("C6", "2"), True)
     s.pw("GND", ("U8", "2"))
-    for k, (net, ref, y) in enumerate((("+5V", "TP1", 112.0), ("+3V3", "TP2", 122.0), ("GND", "TP3", 132.0))):
+    for k, (net, ref, y) in enumerate((("+5V", "TP1", 112.0 - UP), ("+3V3", "TP2", 122.0 - UP), ("GND", "TP3", 132.0 - UP))):
         x = 372.0
+        if REV8:                # beside the current limit, in the empty area right of U7 (legibility, no white space)
+            x, y = 402.0, 24.0 + 10.0 * k
         s.pw(net, (x, y), net != "GND" and False)
         s.wire((x, y), (x + 7.62, y))
         PLACE[ref] = (x + 7.62, y, 0)
@@ -799,13 +896,13 @@ def _build():
     # up (GPIO2 against glitches, GPIO8 = 1 for download boot; GPIO8 = 1 also leaves UART0 ROM
     # printing enabled while the eFuse default is unchanged)
     dy = P("R9", "2")[1] - PLACE["R9"][1]
-    for pin, ref in (("GPIO2", "R16"), ("GPIO8", "R17")):
+    for pin, ref, rx in (("GPIO2", "R16", 30.0), ("GPIO8", "R17", 22.0 if REV8 else 30.0)):   # side by side: the pins are 2.54 mm apart, the resistors 7.6 mm tall
         a = P("U9", pin)
         s.bind("PULL_" + pin, "U9", pin)
-        PLACE[ref] = (30.0, a[1] - dy, 0)
+        PLACE[ref] = (rx, a[1] - dy, 0)
         s.put(ref)
         s.bind("PULL_" + pin, ref, 2)
-        s.wire(a, (30.0, a[1]))
+        s.wire(a, (rx, a[1]))
         s.junction(*P(ref, "2"))
         s.bind("+3V3", ref, 1)
         s.pw("+3V3", (ref, "1"))
@@ -859,7 +956,7 @@ def _build():
     s.pw("GND", ("U10", "3"), True)
 
     # ------------------------------------------------------------ supply-pin protection (HW-010 amendment)
-    s.caption("Supply pins with 6 V maximum (TUSB321" + ("" if REV8 else ", TMUX1101") + "): series resistor, 100 nF, 5.1 V zener", 288, 132, 1.27)
+    s.caption("Supply pins with 6 V maximum (TUSB321" + ("" if REV8 else ", TMUX1101") + "): series resistor, 100 nF, 5.1 V zener", 288, 126.5 - UP if REV8 else 132, 1.27)
     for rs, dz, vnet, cap in (("R_SU1", "DZ1", "VDD_U1", "C26"), ("R_SU14", "DZ14", "VDD_U14", None),
                               ("R_SU15", "DZ15", "VDD_U15", None)):
         if rs not in PARTS:          # r58r8: the supply pins of the two TMUX1101 are gone
@@ -870,24 +967,28 @@ def _build():
         s.pw("GND", (dz, "2"), True)          # anode (D_Zener pin 2)
         e = s.stub(vnet, (dz, "1"), 0, -5.08, 90)   # cathode (D_Zener pin 1)
         s.flags += 1
-        s.flag(e[0], e[1], s.flags)   # the resistor is passive: the node needs a power flag
+        if REV8:    # the flag sits on the wire, 2.54 mm below the label: at the end it was drawn on the vertical label text
+            s.junction(e[0], e[1] + 2.54)
+            s.flag(e[0], e[1] + 2.54, s.flags)
+        else:
+            s.flag(e[0], e[1], s.flags)   # the resistor is passive: the node needs a power flag
         if cap:
             s.stub(vnet, (cap, "1"), 0, -5.08, 90)
             s.pw("GND", (cap, "2"), True)
 
     # ------------------------------------------------------------ HW-017 damping link (plan 08)
     if REV8:
-        s.caption("HW-017: Kelvin shunt, VBUS (connector, TVS1, U6) to VBUS_IC; pads 3 and 4 sense, one test point each (plan 11 C5)", 380, 132, 1.27)
+        s.caption("HW-017: Kelvin shunt R22, VBUS to VBUS_IC; pads 3 and 4 sense (plan 11 C5)", 390, 76.0, 1.27)
         s.pw("VBUS", ("R22", "1"), False)
-        s.pw("VBUS_IC", ("R22", "2"), False, 180)
-        for pin, net, tp, dx in (("3", "VBUS_KS", "TP11", -7.62), ("4", "VBUS_IC_KS", "TP12", 7.62)):
+        s.pw("VBUS_IC", ("R22", "2"), False)     # arrow up, like pin 1: pointing down it put its value on the pin-4 row
+        for pin, net, tp, dx in (("3", "VBUS_KS", "TP11", -16.0), ("4", "VBUS_IC_KS", "TP12", 16.0)):
             x, y = P("R22", pin)
             s.bind(net, "R22", pin)
             PLACE[tp] = (x + dx, y, 0)
             s.put(tp)
             s.wire((x, y), (x + dx, y))
             s.bind(net, tp, 1)
-            s.label(net, x + dx / 2, y, 0 if dx > 0 else 180)
+            s.label(net, x + (1.27 if dx > 0 else -1.27), y, 0 if dx > 0 else 180)
     else:
         s.caption("HW-017: 0 ohm link, VBUS (connector, TVS1, U6) to VBUS_IC", 380, 132, 1.27)
         s.pw("VBUS", ("R22", "1"), False)
@@ -905,16 +1006,16 @@ def _build():
             s.pw("GND", (cap, "2"), True)
         # test points: TP8 VBUS_IC, TP9 CC_OK_1A5 (plan 13: the ILIM point is dropped), TP10 a second GND
         for k, (net, tp) in enumerate((("VBUS_IC", "TP8"), ("GND", "TP10"))):
-            x, y = 400.0, 112.0 + 10.0 * k
+            x, y = (426.0, 24.0 + 10.0 * k) if REV8 else (400.0, 112.0 - UP + 10.0 * k)
             s.pw(net, (x, y), True)
             s.wire((x, y), (x + 7.62, y))
             PLACE[tp] = (x + 7.62, y, 0)
             s.put(tp)
             s.bind(net, tp, 1)
         x9, y9 = P("U2", "4")
-        PLACE["TP9"] = (x9 + 5.08 + 7.62, y9, 0)
+        PLACE["TP9"] = (x9 + 5.08 + 14.0, y9, 0)   # the label CC_OK_1A5 is 11 mm long and sits on the wire
         s.put("TP9")
-        s.wire((x9 + 5.08, y9), (x9 + 5.08 + 7.62, y9))
+        s.wire((x9 + 5.08, y9), (x9 + 5.08 + 14.0, y9))
         s.bind("CC_OK_1A5", "TP9", 1)
 
     # ------------------------------------------------------------ LED data buffer

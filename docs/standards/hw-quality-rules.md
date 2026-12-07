@@ -135,7 +135,7 @@ B.SilkS identification text is 0.8 mm high with 0.15 mm thickness, so only its h
 not list them: DQ-04 was not run.
 
 Implementation tolerances (they set how a check measures; they are not rules): title band 6 mm (SQ-05); wire shrink 0.3 mm
-(SQ-06: a wire crosses a body only inside the body shrunk by this much); character width 0.6 of the height (SQ-06 text
+(SQ-06: a wire crosses a body only inside the body shrunk by this much); character width 0.85 of the height (SQ-06 text
 box estimate); collinear above 179.9 degrees (RQ-04); node tolerance 0.05 mm (a pad or via touches a track end within this
 distance, or within half the pad size when that is larger).
 

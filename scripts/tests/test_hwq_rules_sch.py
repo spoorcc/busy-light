@@ -236,6 +236,47 @@ class Sq06Tests(unittest.TestCase):
         b.note("Second note", 10, 20)
         self.assertEqual(run(rules_sch.sq06_legibility, b), [])
 
+    def test_text_of_a_turned_part_is_read_relative_to_the_part(self) -> None:
+        # KiCad stores the field angle relative to the symbol: a part turned by 90 degrees with fields at 270 draws its text
+        # horizontally. Read as absolute, Reference and Value (2.54 mm apart) were two vertical boxes on top of each other.
+        b = SchBuilder()
+        b.symbol(
+            "Device:R",
+            "R1",
+            "5m 1% 1W",
+            20,
+            50,
+            fields={
+                "Reference": Field("R1", dx=3.0, dy=-1.0, hidden=False),
+                "Value": Field("5m 1% 1W", dx=3.0, dy=1.54, hidden=False),
+            },
+            rot=90,
+            field_angle=270,
+        )
+        self.assertEqual(run(rules_sch.sq06_legibility, b), [])
+
+    def test_text_that_crosses_a_wire_fails_and_text_beside_it_passes(self) -> None:
+        # The check that the rendered sheet needed: a caption or a value that runs over a wire is hard to read, the text
+        # against text rule did not see it (C5 of the stored sheet, 2026-12-07).
+        b = SchBuilder()
+        b.note("A long caption over a wire", 10, 10)
+        b.wire(15, 5, 15, 15)
+        f = run(rules_sch.sq06_legibility, b)
+        self.assertEqual(len(f), 1)
+        self.assertIn("crosses a wire", f[0].message)
+        b = SchBuilder()
+        b.note("A long caption beside a wire", 10, 10)
+        b.wire(60, 5, 60, 15)
+        self.assertEqual(run(rules_sch.sq06_legibility, b), [])
+
+    def test_text_that_runs_into_a_symbol_body_fails(self) -> None:
+        b = SchBuilder()
+        b.symbol("Device:R", "R1", "1k", 40, 50)
+        b.note("A caption that runs into R1", 30, 50)
+        f = run(rules_sch.sq06_legibility, b)
+        self.assertEqual(len(f), 1)
+        self.assertIn("body of R1", f[0].message)
+
     def test_hidden_text_does_not_overlap(self) -> None:
         b = SchBuilder()
         b.symbol("Device:R", "R1", "1k", 20, 50)  # Reference and Value are hidden

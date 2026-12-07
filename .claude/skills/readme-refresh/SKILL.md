@@ -89,8 +89,9 @@ All commands run from the repository root. Keep packages and temporary files in 
 - KiCad's image has no SVG rasteriser (no rsvg-convert): the P1 script exports PDF and uses pdftoppm.
 - `kicad-cli pcb render --background opaque` gives a lavender gradient; the script renders transparent and flattens
   onto white. The schematic export needs `--no-background-color`, otherwise the page is beige.
+- ImageMagick 7 prints `x,y: (v)  #HEX ...`, so the grey value is awk field 3; with field 4 the cut rule never matched and silently cut at 55 % (through an LED row, 2026-12-06). Look at both crops, and measure text overlap in the PDF with `pdftotext -bbox` (font box heights vary with the glyph set: compare pairs, not absolute numbers).
 - Fixed pixel crops of the schematic broke when the layout changed (a crop cut the U5 caption). The script cuts in the
-  middle of the white band (at least 40 pixel rows) that is closest to 55 % of the height. If a later layout has no
+  middle of the white band (at least 20 pixel rows, near 51 %) that is closest to 55 % of the height. If a later layout has no
   such band, change the rule in the script.
 - The panel render must come from a package of the stored board; check the manifest hash (step 4). KiKit makes the
   same panel file from the same board (`"deterministic": true` in `scripts/panel_p1.json`; same sha256 on 2026-11-21).

@@ -138,18 +138,22 @@ class SchBuilder:
         y: float,
         fields: dict[str, Field] | None = None,
         dnp: bool = False,
+        rot: float = 0,
+        field_angle: float = 0,
     ) -> None:
+        """Place a symbol. `rot` turns it; `field_angle` is the angle KiCad stores for the text fields (relative to `rot`).
+        The pins of a turned symbol are not modelled: use `rot` for text tests."""
         self.used.add(lib_id)
         allf = {"Reference": Field(ref), "Value": Field(value, dx=3.0, dy=-1.0)}
         allf.update(fields or {})
         props = " ".join(
-            f'(property "{name}" "{f.value}" (at {x + f.dx} {y + f.dy} 0) '
+            f'(property "{name}" "{f.value}" (at {x + f.dx} {y + f.dy} {field_angle}) '
             + EFFECTS.format(size=f.size, hide=" hide" if f.hidden else "")
             + ")"
             for name, f in allf.items()
         )
         self.parts.append(
-            f'(symbol (lib_id "{lib_id}") (at {x} {y} 0) (unit 1) (dnp {"yes" if dnp else "no"}) '
+            f'(symbol (lib_id "{lib_id}") (at {x} {y} {rot}) (unit 1) (dnp {"yes" if dnp else "no"}) '
             f"{props})"
         )
         for num, px, py, _t, _n in LIBS[lib_id].pins:

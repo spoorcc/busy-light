@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/37a2effc-b4ef-4ce7-a9f7-bcc1b4b574e2/scratchpad/full8c/full.kicad_sch")
-		(date "2026-12-06T10:54:40")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/0407abe9-8cee-4f59-b903-99266a65f736/scratchpad/fullrun/full.kicad_sch")
+		(date "2026-12-07T00:57:13")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -9563,9 +9563,9 @@
 				)
 			)
 			(libsource
-				(lib "Power_Protection")
-				(part "USBLC6-2P6")
-				(description "Very low capacitance ESD protection diode, 2 data-line, SOT-666")
+				(lib "busylight_gate")
+				(part "USBLC6_2P6")
+				(description "")
 			)
 			(property
 				(name "MPN")
@@ -9586,14 +9586,6 @@
 			(property
 				(name "Sheetfile")
 				(value "full.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "usb ethernet video")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?666*")
 			)
 			(sheetpath
 				(names "/")
@@ -10595,59 +10587,6 @@
 			)
 		)
 		(libpart
-			(lib "Power_Protection")
-			(part "USBLC6-2P6")
-			(description "Very low capacitance ESD protection diode, 2 data-line, SOT-666")
-			(docs "https://www.st.com/resource/en/datasheet/usblc6-2.pdf")
-			(footprints
-				(fp "SOT?666*")
-			)
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "USBLC6-2P6")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-666")
-				(field
-					(name "Datasheet") "https://www.st.com/resource/en/datasheet/usblc6-2.pdf")
-				(field
-					(name "Description") "Very low capacitance ESD protection diode, 2 data-line, SOT-666")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "I/O1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "GND")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "VBUS")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "I/O1")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
 			(lib "Switch")
 			(part "SW_Push")
 			(description "Push button switch, generic, two pins")
@@ -11164,6 +11103,57 @@
 				)
 			)
 		)
+		(libpart
+			(lib "busylight_gate")
+			(part "USBLC6_2P6")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "USBLC6_2P6")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "I/O1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "I/O2")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "I/O2")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "VBUS")
+					(type "power_in")
+				)
+				(pin
+					(num "6")
+					(name "I/O1")
+					(type "passive")
+				)
+			)
+		)
 	)
 	(libraries
 		(library
@@ -11181,10 +11171,6 @@
 		(library
 			(logical "LED")
 			(uri "${KICAD10_SYMBOL_DIR}/LED.kicad_sym")
-		)
-		(library
-			(logical "Power_Protection")
-			(uri "${KICAD10_SYMBOL_DIR}/Power_Protection.kicad_sym")
 		)
 		(library
 			(logical "Switch")
@@ -12801,7 +12787,7 @@
 				(ref "U6")
 				(pin "2")
 				(pinfunction "GND_2")
-				(pintype "passive")
+				(pintype "power_in")
 			)
 			(node
 				(ref "U7")
@@ -13722,7 +13708,7 @@
 				(ref "U6")
 				(pin "5")
 				(pinfunction "VBUS_5")
-				(pintype "passive")
+				(pintype "power_in")
 			)
 		)
 		(net

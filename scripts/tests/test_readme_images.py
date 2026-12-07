@@ -46,8 +46,8 @@ class ReadmeImages(unittest.TestCase):
 
     def test_p1_images_are_committed_and_shown(self) -> None:
         text = RENDER.read_text(encoding="utf-8")
-        names = sorted(set(re.findall(r'"\$OUT/(p1-[a-z0-9-]+\.png)"', text)))
-        self.assertEqual(len(names), 6, names)
+        names = sorted(set(re.findall(r'"(?:\$OUT/)?(p1-[a-z0-9-]+\.png)"', text)))
+        self.assertEqual(len(names), 8, names)  # four schematic crops, layers, two 3D views, panel
         shown = {p.name for p in local_images(ROOT / "README.md")}
         git = subprocess.run(
             ["git", "-C", str(ROOT), "ls-files", "--", str(IMAGES)],

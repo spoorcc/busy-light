@@ -12,12 +12,11 @@ candidate** (see Open). The result report is `docs/verification/reports/p1-board
 |---|---|---|
 | <img src="../../../../docs/verification/reports/images/p1-pcb-top3d.png" alt="P1 board from the top: ring LEDs in two arcs, four LEDs around the centre switch, ESP32-C3 module at the left edge, USB-C receptacle at the right edge" width="260"> | <img src="../../../../docs/verification/reports/images/p1-pcb-bottom3d.png" alt="P1 board from the bottom, mirrored: test points TP1 to TP7, spares C4 and C32, three fiducials, identification text" width="260"> | <img src="../../../../docs/verification/reports/images/p1-panel-top3d.png" alt="P1 board in the KiKit panel with two rails and four mouse-bite tabs" width="240"> |
 
-Copper layers: [`p1-pcb-layers.png`](../../../../docs/verification/reports/images/p1-pcb-layers.png); schematic:
-[`p1-schematic-gate-power.png`](../../../../docs/verification/reports/images/p1-schematic-gate-power.png) and
-[`p1-schematic-mcu-leds.png`](../../../../docs/verification/reports/images/p1-schematic-mcu-leds.png). **These images show the previous
-board (revision 5.8, 144 parts, with the gate), rendered on 2026-11-29. They were not re-rendered for revision 8** (NOT RUN: the renders
-need the order panel of this board, which the pinned CI container builds). The 36-LED ring, the module, the connector and the
-outline look the same; the parts around the power path, the module and the test points differ.
+Copper layers: [`p1-pcb-layers.png`](../../../../docs/verification/reports/images/p1-pcb-layers.png); schematic in four images:
+[`1`](../../../../docs/verification/reports/images/p1-schematic-1-input.png),
+[`2`](../../../../docs/verification/reports/images/p1-schematic-2-power.png),
+[`3`](../../../../docs/verification/reports/images/p1-schematic-3-module.png) and
+[`4`](../../../../docs/verification/reports/images/p1-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_p1_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
 
 ## How it was made
 - Schematic and netlist: `run_full.sh` with the default profile `r58r8` (generator after plan 11 S2): 133 parts, 70 named nets, strict

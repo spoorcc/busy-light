@@ -27,6 +27,7 @@ SAMPLE_STEP_MM = 0.1
 PIN_TOUCH_MM = 0.02
 QUARTER_TURN = 90.0
 HALF_TURN = 180.0
+FULL_TURN = 360.0
 
 
 def _parts(sch: Schematic) -> list[Symbol]:
@@ -223,7 +224,7 @@ def _visible_texts(sch: Schematic, th: Thresholds) -> list[tuple[str, Box, float
         for f in s.fields.values():
             if f.hidden or not f.value:
                 continue
-            texts.append((f"{s.ref}.{f.name}", _field_box(f, th), f.size))
+            texts.append((f"{s.ref}.{f.name}", _field_box(f, th, s.rot), f.size))
     for lab in sch.labels:
         just = "right" if round(lab.rot) % 360 == int(HALF_TURN) else "left"
         texts.append(
@@ -246,8 +247,10 @@ def _visible_texts(sch: Schematic, th: Thresholds) -> list[tuple[str, Box, float
     return texts
 
 
-def _field_box(f: Field, th: Thresholds) -> Box:
-    at = TextAt(f.x, f.y, f.size, f.justify, f.angle)
+def _field_box(f: Field, th: Thresholds, symbol_rot: float = 0.0) -> Box:
+    """Box of a field text. KiCad stores the field angle relative to the symbol, so a part turned by 90 degrees whose fields
+    carry 270 draws its text horizontally."""
+    at = TextAt(f.x, f.y, f.size, f.justify, (f.angle + symbol_rot) % FULL_TURN)
     return text_box(f.value, at, th.char_width_factor)
 
 
@@ -285,6 +288,44 @@ def _wire_hits_body(sch: Schematic, th: Thresholds) -> list[Finding]:
     return out
 
 
+def _block_texts(sch: Schematic, th: Thresholds) -> list[tuple[str, Box]]:
+    """Fields and notes: texts that stand free of a wire. A net label belongs to its wire and is left out."""
+    out: list[tuple[str, Box]] = []
+    for s in sch.symbols:
+        if s.is_power or s.is_flag:
+            continue
+        for f in s.fields.values():
+            if not f.hidden and f.value:
+                out.append((f"{s.ref}.{f.name}", _field_box(f, th, s.rot)))
+    for n in sch.notes:
+        out.append((f"note@{n.x:g},{n.y:g}", text_box(n.text, TextAt(n.x, n.y, n.size, "left", n.rot), th.char_width_factor)))
+    return out
+
+
+def _segment_hits_box(ax: float, ay: float, bx: float, by: float, box: Box, shrink: float) -> bool:
+    """True when the segment passes through the box shrunk by `shrink` (sampled along the segment)."""
+    length = math.hypot(bx - ax, by - ay)
+    steps = max(1, int(length / SAMPLE_STEP_MM))
+    return any(
+        box.contains(ax + (bx - ax) * i / steps, ay + (by - ay) * i / steps, shrink)
+        for i in range(steps + 1)
+    )
+
+
+def _text_hits(sch: Schematic, th: Thresholds) -> list[Finding]:
+    """A free text that crosses a wire or runs into a symbol body (another symbol's, or its own) is hard to read."""
+    out: list[Finding] = []
+    parts = [p for p in _parts(sch) if p.body is not None]
+    for name, box in _block_texts(sch, th):
+        for w in sch.wires:
+            if _segment_hits_box(w.ax, w.ay, w.bx, w.by, box, th.text_overlap_shrink_mm):
+                out.append(Finding("SQ-06", f"{name}@wire {w.ax:g},{w.ay:g}", f"text of {name} crosses a wire"))
+        for part in parts:
+            if part.body is not None and part.body.overlaps(box, th.text_overlap_shrink_mm) and not name.startswith(f"{part.ref}."):
+                out.append(Finding("SQ-06", f"{name}|{part.ref}", f"text of {name} runs into the body of {part.ref}"))
+    return out
+
+
 def sq06_legibility(sch: Schematic, nets: Nets, policy: Policy, th: Thresholds) -> list[Finding]:
     del nets, policy
     out: list[Finding] = []
@@ -311,6 +352,7 @@ def sq06_legibility(sch: Schematic, nets: Nets, policy: Policy, th: Thresholds) 
                     )
                 )
     out.extend(_wire_hits_body(sch, th))
+    out.extend(_text_hits(sch, th))
     return out
 
 

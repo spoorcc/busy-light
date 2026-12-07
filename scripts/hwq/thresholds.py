@@ -37,7 +37,7 @@ class Thresholds:
     text_overlap_shrink_mm: float = 0.1
     body_overlap_shrink_mm: float = 0.1
     wire_body_shrink_mm: float = 0.3
-    char_width_factor: float = 0.6
+    char_width_factor: float = 0.85
     neck_max_mm: float = 0.6
     angle_tol_deg: float = 0.5
     jog_max_mm: float = 0.3
