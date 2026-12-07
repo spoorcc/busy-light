@@ -1,0 +1,59 @@
+# 2026-12-07: plan 20, one board and version-free names (plan 18 part 2, first plan)
+
+Continues `2026-12-07-handoff-plan-18-s0-s2.md`.
+
+## Owner decisions on the open hand-off items
+| # | Question | Answer |
+|---|----------|--------|
+| - | Push the plan 18 commits (46b16a2 to a22c518) | Yes. Pushed to `origin/ccr-fff92b31-b7kqlu`. |
+| D17 | `button_zone.py`, its test and `tests/data/board-p1-r46.kicad_pcb` | Keep as the evidence of ADR-0026; rename the fixture only |
+| - | Next work | Plan 18 part 2, starting with the EGM interview |
+
+## Owner decisions in the plan 20 interview
+| # | Question | Answer |
+|---|----------|--------|
+| D10 | Structure of plan 18 part 2 | Small separate plans, each with its own goldfish review |
+| D11 | Which first | Renames and the profile removal |
+| D12 | What replaces the profile key `r58r8` | No profile at all: the key, the `P1_PROFILE` switch and the guard go |
+| D13 | Historical records with version names | Keep their names |
+| D14 | Reach of the rule inside live files | File names, identifiers, string literals, CI artefact names, live-document wording; comments cite the plan or ADR |
+| D15 | Board text (`busy-light P1 <commit>`, title block) | Later identity plan; plan 20 leaves the board files byte-identical |
+| D16 | Approved HW amendments that say "under profile `r58r8`" | Text not changed; the plan records that it now means the board |
+
+## Found while planning
+- A third version-named switch: `P1=1` (one-sided placement). `pcb_full.build` raises without it, so it is always on. Plan 20 S2 removes it.
+- "Profile" also names the strict-DRC allowance profiles (`stitched-4l`); plan 20 keeps them.
+- `test_pcb_full_r58.py` (28 tests) checks much of the board geometry under the old profile only. Plan 20 S1 ports the generic tests instead of deleting them.
+
+## Not done
+- No implementation: plan 20 waits for the goldfish review (RV-029) and the owner's approval.
+
+## Goldfish review RV-029 (2026-12-07)
+- Comprehension on Draft 1: understood; 12 unclear points, resolved in Draft 2.
+- Antagonistic on Draft 1 (two lenses; both interrupted once by the API usage limit and resumed): 6 Critical, 18 High in total. Main lesson, as in plan 18: hand-written scopes miss files. Draft 2 makes the scopes complete by construction: a frozen golden tool with text items and more coverage, `profile_scope.py` (AST), ports before deletion, a test-id diff per step, and a narrower lint.
+- Readiness on Draft 2: NO-GO (7 blocking gaps, resolved in Draft 3).
+- Readiness on Draft 3: NO-GO on 1 gap (test-id map without an item column); the reviewer: GO once fixed. Fixed in Draft 4 with the 14 non-blocking gaps. Found: `panel_tabs.py` already refuses another board radius, so Q3 needs no new `fab_check` check. Readiness on Draft 4 (run at an autonomous check-in): **GO**, no blocking gap; 10 non-blocking points added in Draft 5.
+- Regulatory check of plan 20: no applicability change; compliance matrix F28 to F30.
+
+## CI regression found and fixed (not committed)
+- fab-release run 47822689328 (the push of a22c518) failed: the `test` job runs as root in the KiCad container without `safe.directory`, so `scripts/tests/test_s2_leftovers.py` failed on `git ls-files` (exit 128). Plan 18 S2 regression.
+- Test first: `test_fab_release_workflow.py::test_container_jobs_mark_the_checkout_safe_before_git_or_tests` failed, then passed after the `git config --global --add safe.directory` line in the `test` job. 31 workflow tests pass; ruff clean. Not run: actionlint (not installed). CHANGELOG `### Fixed` bullet.
+- Not committed: the autonomous check-ins say "do not commit unless the user asked". The fix needs the owner's word to commit and push.
+
+## Open for the owner (recommendation first)
+- Commit and push the fab-release fix (recommended: CI is red on the branch until it lands).
+- Plan 20 Draft 5 (readiness GO): approve with Q1 to Q6 (plan section 7; recommendations: Q2 refuse `P1_PROFILE`, Q3 rely on the `panel_tabs.py` radius check, Q4 path + SHA-256 + `git describe` meet HW-009 (4), Q5 owner edits the policy or authorises it, Q6 keep the bring-up procedure name).
+- Commit the plan 20 documents (with S0, or now as a docs commit).
+
+## Owner decisions on plan 20 Draft 5 and the CI fix (2026-12-07)
+| # | Question | Answer |
+|---|----------|--------|
+| D18 | Commit and push the fab-release `safe.directory` fix | Yes: commit and push |
+| D19 | Approve plan 20 Draft 5, the rename map (Q1) and the process s.9 naming rule | **Approved as written** |
+| D20 | Q2: a set `P1_PROFILE` after the profile is gone | Exit 2 with a message |
+| D21 | Q3: wrong-board protection in the fab flow | The existing `panel_tabs.py` radius check, tied to `mech_outline.R_PCB` by a test |
+| D22 | Q4: HW-009 (4) without a profile | Met by the board path, SHA-256 and `git describe` in the report; text unchanged |
+| D23 | Q5: the hwq policy file (owner-only) | The assistant is authorised to make the edit as drafted (rename, `board_file`, description); old and new policy sha recorded |
+| D24 | Q6: `p1-bring-up-procedure.md` | Keep the name; mark it as a historical draft |
+
+Next: plan 20 S0 (golden tool, `profile_scope.py`, s.9 text, plan 18 note, baseline record; the plan 20 documents go into the S0 commit).

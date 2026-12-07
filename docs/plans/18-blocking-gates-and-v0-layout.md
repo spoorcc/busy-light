@@ -14,6 +14,11 @@
 > compare the title block and the silkscreen text with the git tag of the release (`git describe`), written by
 > `hw_set_identity.py` at release time. The older version names (`p1`, `rev8`, `r58`/`r58r8` in about 20 files) are renamed in
 > plan 18 part 2, together with S8 (D9).
+>
+> **Note of 2026-12-07 (plan 20, approved; owner decisions D10, D20, D21 in `docs/journal/2026-12-07-plan-20-names-one-board.md`):**
+> S8 and the D9 renames moved to plan 20 (`docs/plans/20-version-free-names-one-board.md`). S8's guard is replaced by the
+> existing radius check of `scripts/panel_tabs.py`, and the `P1_PROFILE` refusal is kept. S3 to S7 are planned later in
+> their own plans (D10).
 
 ## 1. Problem definition
 

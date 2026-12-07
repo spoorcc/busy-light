@@ -136,3 +136,9 @@ recorded and passing; traceability check passes; docs updated; no new warnings
   (baseline of requirement versions, test reports, known issues, artefact hashes).
 - Hardware releases: tagged, with Gerbers/BOM/PnP in `hw/fabrication/<rev>/` plus ERC/DRC reports.
   Mechanical releases: STEP/STL in `mech/exports/<rev>/`.
+- **Names.** File names, identifiers, string literals and CI artefact names carry no version or revision labels (for
+  example P1, rev8, r58). Versions are git tags on the one mainline. The release folders `hw/fabrication/<rev>/` and
+  `mech/exports/<rev>/` take the git tag of the release as their name, so they follow this rule. Historical records
+  (journal, reviews, reports, plans) keep the names they were written with. `scripts/check_version_names.py` checks the
+  listed labels; a new label is added to its list when it is first seen. (Owner rule of 2026-12-07; plan 20, approved
+  2026-12-07.)
