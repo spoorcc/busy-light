@@ -84,6 +84,3 @@ class StoredBoardRoom(unittest.TestCase):
     def test_two_runs_are_equal(self):
         self.assertEqual(R.report(pcbnew.LoadBoard(str(BOARD)), "r58r8"), self.fig)
 
-    def test_same_figures_under_r58(self):
-        """The two profiles differ only in the SW1 courtyard, which is not in these lands."""
-        self.assertEqual(R.report(pcbnew.LoadBoard(str(BOARD)), "r58"), self.fig)

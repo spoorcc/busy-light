@@ -50,7 +50,7 @@ def run_tool(tool, make_args, board_profile, run_profile):
 class Guards(unittest.TestCase):
     def test_a_board_of_the_old_46_mm_profile_is_refused_by_every_tool(self):
         for tool, make_args in TOOLS:
-            for board_profile, run_profile in (("r46", "r58"),):          # a board of the 46 mm profile of before S6b is refused
+            for board_profile, run_profile in (("r46", "r58r8"),):          # a board of the 46 mm profile of before S6b is refused
                 res = run_tool(tool, make_args, board_profile, run_profile)
                 label = "%s board %s run %s" % (tool, board_profile, run_profile)
                 self.assertNotEqual(res.returncode, 0, label)
@@ -58,10 +58,10 @@ class Guards(unittest.TestCase):
                 self.assertIn(board_profile, res.stderr, label)
                 self.assertIn(run_profile, res.stderr, label)
 
-    def test_an_r58_board_is_refused_under_r58r8_and_the_reverse(self):
-        """Plan 11 S1: the two profiles share geometry constants today, so only the name keeps their boards apart."""
+    def test_a_board_of_the_old_r58_profile_is_refused(self):
+        """Plan 20 S1b: r58 is no profile; a board stamped r58 is refused (the guard goes in plan 20 S2)."""
         for tool, make_args in TOOLS:
-            for board_profile, run_profile in (("r58", "r58r8"), ("r58r8", "r58")):
+            for board_profile, run_profile in (("r58", "r58r8"),):
                 res = run_tool(tool, make_args, board_profile, run_profile)
                 label = "%s board %s run %s" % (tool, board_profile, run_profile)
                 self.assertNotEqual(res.returncode, 0, label)
@@ -72,7 +72,7 @@ class Guards(unittest.TestCase):
     def test_a_board_of_the_same_profile_gets_past_the_guard(self):
         """The placeholder board is not a board, so every tool stops later: with another message, not the profile one."""
         for tool, make_args in TOOLS:
-            for profile in ("r58", "r58r8"):
+            for profile in ("r58r8",):
                 res = run_tool(tool, make_args, profile, profile)
                 self.assertNotIn("profile mismatch", res.stderr, "%s %s" % (tool, profile))
 
@@ -80,7 +80,7 @@ class Guards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             board = Path(t) / "final.kicad_pcb"
             board.write_text("(kicad_pcb)\n", encoding="utf-8")
-            env = dict(os.environ, P1_PROFILE="r58")
+            env = dict(os.environ, P1_PROFILE="r58r8")
             res = subprocess.run([sys.executable, str(SRC / "pcb_layout_check.py"), str(board)], env=env,
                                  capture_output=True, text=True, check=False)
         self.assertNotEqual(res.returncode, 0)

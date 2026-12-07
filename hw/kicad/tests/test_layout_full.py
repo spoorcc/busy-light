@@ -88,17 +88,6 @@ class FullBoard(unittest.TestCase):
         self.assertEqual(names, {"CC1", "CC2", "VDD", "GND", "PORT", "VBUS_DET", "OUT1_N", "OUT2_N",
                                  "CURRENT_MODE", "VCONN_FAULT", "ID", "DIR"})
 
-    @pytest.mark.r58
-    def test_tps2553_in_the_vbus_path(self):
-        self.assertEqual(self.pin_net[("U7", "1")], "VBUS_IC")
-        self.assertEqual(self.pin_net[("U7", "3")], "VBUS_IC")
-        self.assertEqual(self.pin_net[("U7", "6")], "+5V")
-        self.assertEqual(self.pin_net[("U8", "1")], "+5V")
-        self.assertEqual(self.pin_net[("U8", "5")], "+3V3")
-        self.assertEqual(self.pin_net[("U7", "5")], "ILIM")
-        for r in ("R_ILIM1", "R_ILIM2", "R_ILIM3"):
-            self.assertIn(self.pin_net[(r, "1")] if r == "R_ILIM1" else self.pin_net[(r, "2")], ("ILIM",))
-
     def test_switch_and_buffer_pins_follow_the_datasheets(self):
         """TPS2553 DBV (SLVS841G tab. 5-1): 1 IN, 2 GND, 3 EN, 4 FAULT, 5 ILIM, 6 OUT.
         SN74LVC1G08 DBV (SCES217AA): 1 A, 2 B, 3 GND, 4 Y, 5 VCC. SN74AHCT1G125 DBV (SCLS378P): 1 OE, 2 A, 3 GND, 4 Y, 5 VCC."""
@@ -112,16 +101,6 @@ class FullBoard(unittest.TestCase):
                          ["GND", "LED_DATA", "GND", "LED_BUF", "+5V"])
         self.assertEqual(layout_full.PARTS["U11"][2], "Package_TO_SOT_SMD:SOT-353_SC-70-5")      # SC-70 (ADR-0023), same pinout
         self.assertEqual(layout_full.PARTS["U7"][2], "Package_TO_SOT_SMD:SOT-23-6")
-
-    @pytest.mark.r58
-    def test_gate_inputs_and_readbacks(self):
-        self.assertEqual(self.pin_net[("U4", "1")], "CC_OK_1A5")
-        self.assertEqual(self.pin_net[("U3", "1")], "CC_OK_1A5")
-        for g in ("U3", "U4"):
-            self.assertEqual(self.pin_net[(g, "6")], "HOLD_OK")       # ADR-0024: the gate takes the supervisor only
-        self.assertEqual(self.pin_net[("U9", "GPIO0")], "CC_OK_RB")   # through R23, not on the gate net
-        self.assertEqual(self.pin_net[("U5", "1")], "HOLD_OK")
-        self.assertEqual(self.pin_net[("U9", "GPIO6")], "GATE_OK_RB")
 
     def test_no_mcu_net_is_pulled_to_5v_or_driven_by_a_5v_output(self):
         """Derived from the connections, not from net names: a pull-up resistor to a 5 V rail, or a
@@ -145,54 +124,6 @@ class FullBoard(unittest.TestCase):
             self.assertEqual(self.pin_net[(ref, "1")], "+3V3")
             self.assertEqual({r for r, _ in self.intent[net]}, {"U9", ref})
         self.assertEqual(layout_full.PARTS["R16"][-1], "10k")
-
-    @pytest.mark.r58
-    def test_gate_enable_readbacks(self):
-        self.assertEqual(self.pin_net[("U3", "4")], "ILIM_STEP2_EN")
-        self.assertEqual(self.pin_net[("U4", "4")], "ILIM_STEP3_EN")
-        self.assertEqual(self.pin_net[("U9", "GPIO20")], "STEP2_EN_RB")
-        self.assertEqual(self.pin_net[("U9", "GPIO21")], "STEP3_EN_RB")
-        self.assertEqual({self.pin_net[("R14", "1")], self.pin_net[("R14", "2")]}, {"ILIM_STEP2_EN", "STEP2_EN_RB"})
-        self.assertEqual({self.pin_net[("R15", "1")], self.pin_net[("R15", "2")]}, {"ILIM_STEP3_EN", "STEP3_EN_RB"})
-
-    @pytest.mark.r58
-    def test_step3_is_both_switches_without_an_exclusivity_gate(self):
-        """ADR-0023: step 3 = both switches on (no switch state exceeds the step 3 maximum), so the NOR gate U13 is gone and
-        both ANDs see the same CC_OK_1A5 input."""
-        pn = self.pin_net
-        self.assertNotIn("U13", layout_full.PARTS)
-        self.assertEqual(pn[("U3", "1")], "CC_OK_1A5")
-        self.assertEqual(pn[("U4", "1")], "CC_OK_1A5")
-        self.assertNotIn("CC_OK_NOT_S3", self.intent)
-        self.assertEqual(pn[("U15", "4")], "ILIM_STEP3_EN")
-        for ref, val in (("R2", "10k"), ("R3", "10k"), ("R14", "100k"), ("R15", "100k")):
-            self.assertEqual(layout_full.PARTS[ref][-1], val)
-
-    @pytest.mark.r58
-    def test_ilim_resistor_values(self):
-        P = layout_full.PARTS
-        self.assertEqual((P["R_ILIM1"][-1], P["R_ILIM2"][-1], P["R_ILIM3"][-1]),
-                         ("47.0k 0.1%", "56.2k 0.1%", "54.9k 0.1%"))   # ADR-0023 step 3 = both switches on; 54.9 k since 2026-11-24
-        self.assertNotIn("R20", P)
-        self.assertEqual(P["R_ILIM3"][2], "Resistor_SMD:R_0603_1608Metric")
-
-    @pytest.mark.r58
-    def test_tmux1101_ilim_switches(self):
-        """Owner decision 2026-11-05 (a). TMUX1101DCK (SCDS410D tab. 5-1): 1 D, 2 S, 3 GND, 4 SEL, 5 VDD."""
-        pn, P = self.pin_net, layout_full.PARTS
-        for sw, en, r_ilim, cap, rpd in (("U14", "ILIM_STEP2_EN", "R_ILIM2", "C24", "R18"),
-                                         ("U15", "ILIM_STEP3_EN", "R_ILIM3", "C25", "R19")):
-            self.assertEqual([pn[(sw, str(i))] for i in (2, 3, 4, 5)], ["GND", "GND", en, f"VDD_{sw}"])   # VDD from VBUS_IC through R_SU14 / R_SU15
-            self.assertEqual(pn[(sw, "1")], pn[(r_ilim, "1")])
-            self.assertEqual((pn[(cap, "1")], pn[(cap, "2")]), (f"VDD_{sw}", "GND"))
-            self.assertEqual({pn[(rpd, "1")], pn[(rpd, "2")]}, {en, "GND"})
-            self.assertEqual(P[rpd][-1], "100k")
-            self.assertEqual(P[cap][-1], "100n")
-            self.assertEqual(P[sw][-1], "TMUX1101DCKR")
-            self.assertEqual(P[sw][2], "Package_TO_SOT_SMD:SOT-353_SC-70-5")
-        self.assertNotIn("Q2", P)
-        self.assertNotIn("Q3", P)
-        self.assertEqual(pn[("R_ILIM3", "2")], "ILIM")
 
     def test_holdoff_capacitor_set(self):
         """ADR-0025 (owner 2026-11-24): one 68 nF C0G 5 % 1206 on SUP_CT replaces the six 100 nF of 2026-11-06."""
@@ -231,13 +162,6 @@ class FullBoard(unittest.TestCase):
     def test_no_uart_test_points(self):
         self.assertFalse({"UART_TX", "UART_RX"} & set(self.pin_net.values()))
 
-    @pytest.mark.r58
-    def test_every_gpio_in_use_is_listed(self):
-        used = {p for r, p in dict.keys(self.pin_net) if r == "U9"} - set(layout_full.pads("U9", "GND")) - {"3"}
-        self.assertEqual(used, {layout_full.pads("U9", n)[0] for n in (
-            "GPIO0", "GPIO3", "GPIO10", "GPIO5", "GPIO6", "GPIO7",
-            "GPIO18", "GPIO19", "GPIO20", "GPIO21", "GPIO9", "GPIO2", "GPIO8", "EN")})
-
     @staticmethod
     def _symbol_pins(ref):
         return {(pin.number, pin.name) for unit in layout_full.BOXES[ref].units for pin in unit.pins}
@@ -263,14 +187,6 @@ class FullBoard(unittest.TestCase):
         for p in layout_full.pads("U9", "GND"):
             self.assertEqual(dict.get(self.pin_net, ("U9", p)), "GND", p)
 
-    @pytest.mark.r58
-    def test_test_points_are_not_in_the_bom(self):
-        """The TestPoint_Pad footprint is excluded from the BOM; the symbol must say the same (DRC parity)."""
-        tps = [y for y in self.sch.schematicSymbols
-               if any(p.key == "Reference" and p.value.startswith("TP") for p in y.properties)]
-        self.assertEqual(len(tps), 7)
-        self.assertTrue(all(y.inBom is False for y in tps))
-
     def test_spare_footprints_are_dnp_and_not_in_the_bom(self):
         """HW-016: C4 and C32 are not fitted; the P1 footprints are DNP and excluded from the BOM, the symbols must say the
         same (KiCad DRC footprint_symbol_mismatch, P1 batch of 2026-11-18)."""
@@ -280,46 +196,6 @@ class FullBoard(unittest.TestCase):
         for ref, y in spares.items():
             self.assertTrue(y.dnp, ref)
             self.assertIs(y.inBom, False, ref)
-
-    @pytest.mark.r58
-    def test_test_points(self):
-        nets = {self.pin_net[(f"TP{i}", "1")] for i in range(1, 8)}
-        self.assertEqual(nets, {"+5V", "+3V3", "GND", "LED_DATA", "CHIP_EN", "BOOT", "FAULT_N"})   # TP7: ADR-0018 condition 1
-
-
-
-class SupplyPinProtection(unittest.TestCase):
-    """HW-010 amendment (owner 2026-11-07): 470 ohm and 1 kohm in series, 100 nF and a 5.1 V zener at each 6 V pin."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.sch, cls.intent = layout_full.build()
-        cls.pin_net = pin_net_of(cls.intent)
-
-    @pytest.mark.r58
-    def test_resistor_from_vbus_to_each_protected_pin(self):
-        for r, node, ohm in (("R_SU1", "VDD_U1", "470"), ("R_SU14", "VDD_U14", "1k"), ("R_SU15", "VDD_U15", "1k")):
-            self.assertEqual(self.pin_net[(r, "1")], "VBUS_IC")
-            self.assertEqual(self.pin_net[(r, "2")], node)
-            self.assertEqual(layout_full.PARTS[r][3], ohm)
-
-    @pytest.mark.r58
-    def test_pins_are_on_the_protected_nodes_with_a_zener_and_a_capacitor(self):
-        for pin, node, dz, cap in ((("U1", "VDD"), "VDD_U1", "DZ1", "C26"), (("U14", "5"), "VDD_U14", "DZ14", "C24"),
-                                   (("U15", "5"), "VDD_U15", "DZ15", "C25")):
-            self.assertEqual(self.pin_net[pin], node)
-            self.assertEqual(self.pin_net[(dz, "1")], node)      # cathode on the node (D_Zener pin 1, SOD-323, ADR-0023)
-            self.assertEqual(self.pin_net[(dz, "2")], "GND")     # anode on ground
-            self.assertEqual(self.pin_net[(cap, "1")], node)
-            self.assertEqual(self.pin_net[(cap, "2")], "GND")
-            self.assertEqual(layout_full.PARTS[dz][3], "BZT52C5V1S")
-            self.assertEqual(layout_full.PARTS[dz][2], "Diode_SMD:D_SOD-323")
-
-    @pytest.mark.r58
-    def test_no_6v_supply_pin_is_left_on_the_raw_rail(self):
-        for pin in (("U1", "VDD"), ("U14", "5"), ("U15", "5")):
-            self.assertNotEqual(self.pin_net[pin], "VBUS_IC")
-
 
 class GateOkReadback(unittest.TestCase):
     """ADR-0024 (restores ADR-0018 option E, withdraws ADR-0023 decision 2): the gate takes HOLD_OK (TPS3840 RESET with R6 to
@@ -334,12 +210,6 @@ class GateOkReadback(unittest.TestCase):
     def members(self, net):
         return {k for k, v in self.pin_net.items() if v == net}
 
-    @pytest.mark.r58
-    def test_hold_off_node_has_the_vbus_ic_pull_up(self):
-        self.assertEqual(self.members("HOLD_OK"), {("U5", "1"), ("R6", "2"), ("U3", "6"), ("U4", "6"), ("U10", "2")})
-        self.assertEqual(self.pin_net[("R6", "1")], "VDD_U1")     # ADR-0025: the pull-up follows the protected supply node
-        self.assertEqual(layout_full.PARTS["R6"][3], "100k")      # owner 2026-11-24: 100 k keeps the high level 2.77 V at the release maximum
-
     def test_fault_node_has_the_3v3_pull_up_and_a_test_pad(self):
         self.assertEqual(self.members("FAULT_N"), {("U7", "4"), ("R8", "2"), ("U10", "1"), ("TP7", "1")})
         self.assertEqual(self.pin_net[("R8", "1")], "+3V3")
@@ -348,18 +218,6 @@ class GateOkReadback(unittest.TestCase):
     def test_gate_ok_readback_reaches_only_gpio6(self):
         self.assertEqual({k for k in self.members("GATE_OK_RB") if k[0] != "U9"}, {("U10", "4")})
         self.assertEqual(self.pin_net[("U9", "GPIO6")], "GATE_OK_RB")
-
-    @pytest.mark.r58
-    def test_no_mcu_pin_is_on_a_net_that_feeds_a_gate_input(self):
-        """RV-016 row 2, RV-017 row 1: a firmware output must not be able to open the gate. The nets of the AND inputs
-        U3 and U4 (pins 1, 3, 6) hold no MCU pin; the select inputs reach the MCU through the pull-downs R4 and R5 only as
-        outputs of the MCU (SEL_STEP*_GPIO), which are the intended firmware controls."""
-        selects = {"SEL_STEP2_GPIO", "SEL_STEP3_GPIO"}
-        for g in ("U3", "U4"):
-            for pin in ("1", "6"):
-                net = self.pin_net[(g, pin)]
-                self.assertNotIn(net, selects)
-                self.assertFalse({k for k in self.members(net) if k[0] == "U9"}, f"{g} pin {pin} net {net}")
 
     def test_gpio0_has_the_series_resistor(self):
         self.assertEqual((self.pin_net[("R23", "1")], self.pin_net[("R23", "2")]), ("CC_OK_RB", "CC_OK_1A5"))
@@ -406,11 +264,6 @@ class DampingLink(unittest.TestCase):
         cls.sch, cls.intent = layout_full.build()
         cls.pin_net = pin_net_of(cls.intent)
 
-    @pytest.mark.r58
-    def test_r22_part(self):
-        self.assertEqual(layout_full.PARTS["R22"][2], "Resistor_SMD:R_1206_3216Metric")
-        self.assertEqual(layout_full.PARTS["R22"][3], "5m 1% 1W")   # HW-017 amendment 2026-11-22: 2 to 5 mohm current-sense link
-
     def test_r22_in_series(self):
         # pin 1 on the connector side: pcb_rules.MAIN_PATH_PADS depends on this order
         self.assertEqual((self.pin_net[("R22", "1")], self.pin_net[("R22", "2")]), ("VBUS", "VBUS_IC"))
@@ -419,14 +272,6 @@ class DampingLink(unittest.TestCase):
         members = {k for k, v in self.pin_net.items() if v == "VBUS"}
         expected = {("J1", p) for p in ("A4", "A9", "B4", "B9")} | {("TVS1", "1"), ("U6", "5")}
         self.assertEqual(members - {("R22", "1"), ("R22", "2")}, expected)
-
-    @pytest.mark.r58
-    def test_switch_side_members(self):
-        members = {k for k, v in self.pin_net.items() if v == "VBUS_IC"}
-        expected = {("U7", "1"), ("U7", "3"), ("C2", "1"), ("R1", "1"), ("R21", "1"), ("R_SU1", "1"),
-                    ("R_SU14", "1"), ("R_SU15", "1"), ("R26", "1"), ("R22", "2")}
-        self.assertEqual(members, expected)
-
 
 if __name__ == "__main__":
     unittest.main()

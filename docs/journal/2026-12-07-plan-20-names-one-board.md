@@ -63,3 +63,8 @@ Next: plan 20 S0 (golden tool, `profile_scope.py`, s.9 text, plan 18 note, basel
 - S0: frozen golden tool, `profile_scope.py`, s.9 naming rule, plan 18 note. Baseline record `build/golden-20-s0` (47 items, none NOT RUN); a second record compares 47 of 47 EQUAL. Details in `docs/verification/reports/plan-20-refactor.md`.
 - Observation for the owner (no action taken): s.9 also names `docs/verification/releases/<version>.md`; by the same reasoning as the release folders it takes the tag as its name. The approved s.9 text names only the two folders.
 - Next: S1a (port the generic r58 tests to the board before any deletion).
+
+## Plan 20 S1a done (commit 93f62cb), S1b in progress (2026-12-07, not committed)
+- S1a: ports landed and verified (golden S0 -> S1a, id map `docs/verification/reports/plan-20/S1a-ids.tsv`).
+- S1b working tree: `pcb_rules.py`, `pcb_full.py`, `layout_full.py`, `mech_outline.py`, `pcb_power_check.py`, `fab_check.py`, `dc_bias_caps.py` hold the board only (tables written as literals in the placer's input order; `layout_full.py` regenerates the HEAD schematic and intent byte for byte); `test_pcb_full_r58.py`, `test_layout_full_r58.py`, `test_profile_rules.py`, `test_rev8_profile.py`, `tests/data/full-r58.net` deleted; the 19 `r58`-marked tests deleted; `r58` marker and the second CI hardware step removed (ci.yml, fab-release.yml, workflow tests). `SW1_COURT_MM` (TL3342) deleted with `_R58` here, not in S2 (the record that used it is gone).
+- Next: full suites, golden S1a -> S1b with the S1b id map, report section, commit.

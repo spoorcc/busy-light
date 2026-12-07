@@ -49,15 +49,14 @@ jobs:
           set -o pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"   # root in the container; scripts/tests run git ls-files
           rc=0
-          # plan 11 S6 (ADR-0028): the hardware suite (hw/kicad/tests) per profile (default r58r8, then P1_PROFILE=r58 as a prefix until the old profile is deleted)
-          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs -m "not r58" tests) | tee pytest-spike.txt || rc=1
-          (cd hw/kicad && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rs -m "not r58r8" tests) | tee pytest-spike-r58.txt || rc=1
+          # plan 20 S1b: the hardware suite (hw/kicad/tests) once (the old r58 profile is gone)
+          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs tests) | tee pytest-spike.txt || rc=1
           python3 -m pytest -q -rs hw/sim/scripts scripts/tests | tee pytest-sim-fab.txt || rc=1
           {
             echo "## Tests"
-            for f in pytest-spike.txt pytest-spike-r58.txt pytest-sim-fab.txt; do echo "- $f: $(tail -1 "$f")"; done
+            for f in pytest-spike.txt pytest-sim-fab.txt; do echo "- $f: $(tail -1 "$f")"; done
             echo "### Not run (skipped)"
-            grep -h '^SKIPPED' pytest-spike.txt pytest-spike-r58.txt pytest-sim-fab.txt | sed 's/^/- /' || echo "- none"
+            grep -h '^SKIPPED' pytest-spike.txt pytest-sim-fab.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
           exit $rc
   build:

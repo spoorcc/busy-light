@@ -41,17 +41,17 @@ def _led_pad_polys(az, r):
 
 
 class R58Profile(unittest.TestCase):
-    def test_the_profiles_are_r58_and_r58r8(self):
-        """Since plan 08 S6b the 46 mm r46 profile is gone; plan 11 S1 adds r58r8 (see test_rev8_profile.py)."""
-        self.assertEqual(set(MO.PROFILES), {"r58", "r58r8"})
-        p = MO.PROFILES["r58"]
+    def test_the_board_record(self):
+        """One record since plan 20 S1b (the r46 profile went in plan 08 S6b, r58 in plan 20 S1b)."""
+        self.assertEqual(set(MO.PROFILES), {"r58r8"})
+        p = MO.PROFILES["r58r8"]
         self.assertEqual((p.r_pcb, p.r_ring, p.r_out, p.t_wall), (29.25, 26.0, 32.75, 1.6))
         self.assertEqual((p.n_arc, p.n_ring, p.n_centre, p.n_led), (16, 32, 4, 36))
         self.assertEqual((p.arc_first_deg, p.arc_span_deg), (24.5, 131.0))
 
     def test_profile_is_frozen(self):
         with self.assertRaises(AttributeError):
-            MO.PROFILES["r58"].r_pcb = 30.0
+            MO.PROFILES["r58r8"].r_pcb = 30.0
 
     @pytest.mark.r58r8     # asserts the default profile name; since plan 11 S6 the default is r58r8
     def test_default_profile_is_r58r8_and_binds_the_module_constants(self):
@@ -123,7 +123,6 @@ class R58Ring(unittest.TestCase):
     def test_courtyard_sizes_are_the_library_file_coordinates(self):
         self.assertEqual(MO.LED_COURT_MM, (3.04, 2.50))
         self.assertEqual(MO.CAP_COURT_MM, (2.96, 1.46))
-        self.assertEqual(MO.SW1_COURT_MM, (8.5, 6.0))
         self.assertEqual(MO.LED_PADS_MM, ((-0.915, -0.55), (-0.915, 0.55), (0.915, 0.55), (0.915, -0.55)))
 
 
@@ -478,9 +477,11 @@ class ProfileSwitch(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("P1_PROFILE", r.stderr)
 
-    def test_r58_binds_the_constants(self):
-        r = self._run({"P1_PROFILE": "r58"}, "import mech_outline as M; print(M.P1_PROFILE, M.R_PCB, M.R_OUT, M.N_LED, M.T_WALL)")
-        self.assertEqual(r.stdout.split(), ["r58", "29.25", "32.75", "36", "1.6"], r.stderr)
+    def test_r58_is_not_a_profile_any_more(self):
+        """Plan 20 S1b: the old profile is gone; an old command line with P1_PROFILE=r58 fails."""
+        r = self._run({"P1_PROFILE": "r58"}, "import mech_outline")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("P1_PROFILE", r.stderr)
 
     def test_empty_and_unknown_values_raise(self):
         for bad in ("", "r99", "R58"):

@@ -276,11 +276,6 @@ class CopperDocument(unittest.TestCase):
         rows = L.copper_checks(pcbnew.BOARD())
         self.assertEqual([r["name"] for r in rows], ["strip", "vias"])
 
-    def test_r58_document_has_no_copper_key(self):
-        doc, code = L.build_document(pcbnew.BOARD(), [], "r58")
-        self.assertEqual(set(doc), {"rules", "missed", "missing"})
-        self.assertEqual(code, 0)
-
     def test_r58r8_document_adds_copper_and_a_failed_count(self):
         doc, _ = L.build_document(pcbnew.BOARD(), [], "r58r8")
         self.assertEqual([r["name"] for r in doc["copper"]], ["strip", "vias"])
@@ -301,12 +296,6 @@ class CopperDocument(unittest.TestCase):
         pcbnew.ZONE_FILLER(b).Fill(b.Zones())
         doc, code = L.build_document(b, [], "r58r8")
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 2, 1))
-
-    def test_a_missed_rule_alone_is_exit_1_and_a_missing_rule_part_is_exit_2(self):
-        doc, code = L.build_document(self.rules_board(), [("TVS1", "J1:VBUS", 5.0)], "r58")
-        self.assertEqual((doc["missed"], code), (1, 1))
-        doc, code = L.build_document(self.rules_board(), [("R99", "J1:VBUS", 5.0)], "r58")
-        self.assertEqual((doc["missing"], code), (1, 2))
 
     def test_a_missed_rule_alone_is_exit_1_on_the_board_profile(self):
         """Plan 20 S1a port of the r58 test above: on the board the copper checks always run, so the exit-code arithmetic of a
@@ -357,8 +346,7 @@ class StoredBoard(unittest.TestCase):
 class BandSetup(unittest.TestCase):
     """pcb_full hands the placer the +3V3 band: the strip grown by 3.0 mm in the SA frame, and the +3V3 pad rectangles."""
 
-    def test_the_band_exists_only_under_r58r8(self):
-        self.assertEqual(pcb_full.band_rects("r58"), [])
+    def test_the_band_is_the_strip_grown_by_3_mm(self):
         (r,) = pcb_full.band_rects("r58r8")
         ax0, ay0, ax1, ay1 = pcb_full.MO.antenna_strip("r58r8")
         self.assertEqual(tuple(round(v, 6) for v in r),

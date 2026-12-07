@@ -103,13 +103,6 @@ class SchematicFieldsTest(unittest.TestCase):
                 return {p.key: p for p in s.properties}
         self.fail("no symbol " + ref)
 
-    @pytest.mark.r58
-    def test_listed_part_carries_fields(self):
-        f = self.fields("U14")
-        self.assertEqual(f["MPN"].value, "TMUX1101DCKR")
-        self.assertEqual(f["LCSC"].value, "C2673506")
-        self.assertTrue(f["MPN"].effects.hide)
-
     def test_a_listed_part_of_the_board_carries_hidden_fields(self):
         """Plan 20 S1a port of test_listed_part_carries_fields (U14 went with the gate): U5, the TPS3808G01DBVR of ADR-0025
         (sourcing table `TPS3808G01`), carries MPN and LCSC, and the MPN is hidden on the sheet."""
@@ -147,15 +140,6 @@ class SchematicFieldsTest(unittest.TestCase):
         for ref, mpn in (("C2", "CL10A475KO8NNNC"), ("C3", "CL21A106KAYNNNE"),
                          ("C5", "CL10A225KO8NNNC"), ("C6", "CL10A106KP8NNNC")):
             self.assertEqual(self.fields(ref)["MPN"].value, mpn, ref)
-
-    @pytest.mark.r58
-    def test_passive_carries_fields(self):
-        self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
-        self.assertEqual(self.fields("R2")["MPN"].value, "0402WGF1002TCE")      # 10k in 0402
-        self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29 (0 stock of the old part)
-        self.assertEqual(self.fields("C24")["MPN"].value, "CL05B104KO5NNNC")    # 100n in 0402 (ADR-0023)
-        self.assertEqual(self.fields("R_ILIM1")["MPN"].value, "RT0603BRD0747KL")   # HW-010 table; FH out of stock 2026-11-22
-        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4")
 
     def test_power_symbols_have_no_fields(self):
         for s in self.sch.schematicSymbols:

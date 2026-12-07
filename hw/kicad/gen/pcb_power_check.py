@@ -89,11 +89,7 @@ REPORT_LOADS = ("U2", "U10")
 
 
 def report_cases(profile=None):
-    """The report-only cases of `profile` (None: the active one); empty under r58. Key `<net>:<load ref>`."""
-    import mech_outline  # noqa: PLC0415
-    prof = mech_outline.P1_PROFILE if profile is None else profile
-    if prof != "r58r8":
-        return {}
+    """The report-only cases of the board (`profile`: unused until plan 20 S2). Key `<net>:<load ref>`."""
     amps = CASES["+3V3"][2]
     return {"+3V3:%s" % ref: (("U8", "5"), (ref, "5"), amps, REPORT_BASIS % ref) for ref in REPORT_LOADS}
 

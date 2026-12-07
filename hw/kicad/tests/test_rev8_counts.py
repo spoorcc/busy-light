@@ -56,10 +56,6 @@ class Rev8Counts(unittest.TestCase):
         self.assertEqual(sorted(set(GONE_NETS) & self.named), [])
         self.assertEqual(sorted(set(NEW_NETS) - self.named), [])
 
-    def test_the_stored_r58_netlist_is_unchanged(self):
-        refs, named = _read("r58")
-        self.assertEqual((len(refs), len(named)), (144, 78))
-
 
 if __name__ == "__main__":
     unittest.main()

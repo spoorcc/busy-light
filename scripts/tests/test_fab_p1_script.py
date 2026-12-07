@@ -110,7 +110,7 @@ class FabP1Gates(unittest.TestCase):
             self.assertIn("profile mismatch", err)
 
     def test_a_board_of_the_same_profile_gets_past_the_profile_check(self) -> None:
-        for board_profile, run_profile in (("r58r8", None), ("r58r8", "r58r8"), ("r58", "r58")):
+        for board_profile, run_profile in (("r58r8", None), ("r58r8", "r58r8")):
             rc, err = self._run_on_placeholder(board_profile, run_profile)
             self.assertNotIn("profile mismatch", err, (board_profile, run_profile))
             self.assertIn("schematic not found", err)

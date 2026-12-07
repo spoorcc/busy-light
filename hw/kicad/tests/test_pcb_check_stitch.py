@@ -281,8 +281,7 @@ class StitcherDogleg(unittest.TestCase):
 class MultiVia(unittest.TestCase):
     """Plan 11 S3, C7: a listed pad (U7 pad 6, under r58r8) gets N distinct vias, also when it is connected already."""
 
-    def test_the_table_is_per_profile(self):
-        self.assertEqual(pcb_rules.multi_via("r58"), {})
+    def test_the_table_of_the_board(self):
         self.assertEqual(pcb_rules.multi_via("r58r8"), {("U7", "6"): 2})
 
     def stitcher(self, vias=(), ref="U7"):

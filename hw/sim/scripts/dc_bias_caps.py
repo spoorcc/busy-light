@@ -59,9 +59,6 @@ def led_cap_count(profile: str | None = None) -> int:
 
 
 N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
-# stored board: C24, C25, C26 behind series resistors (HW-015 criterion 1); C24 and C25 go with
-# U14 and U15
-N_VBUS_BEHIND_R_R58 = 3
 N_VBUS_BEHIND_R = 1  # no-gate design (plan 13 S4): C26 only, behind R_SU1 and DZ1 at U1
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6
@@ -123,18 +120,11 @@ def spare_nominal_max_at_0v() -> float:
 
 # Protection parts on VBUS_IC, upper bounds in F (web search snippets of 2026-11-09, datasheet
 # PDFs not opened):
-# BZX84-C5V1 (DZ1, DZ14, DZ15): 300 pF maximum in distributor listings, test condition not stated;
+# BZX84-C5V1 (DZ1): 300 pF maximum in distributor listings, test condition not stated;
 # USBLC6-2P6 (U6): ST lists 3.5 pF maximum I/O to GND, no figure for the VBUS pin (assumed not
 # above the I/O value
 # times 10: ASSUMPTION); TVS1: PESD5V0S1BA (owner choice 2026-11-09,
 # surge option S1), 45 pF maximum (datasheet text via search).
-PROTECTION_R58 = {
-    "DZ1": 300e-12,
-    "DZ14": 300e-12,
-    "DZ15": 300e-12,
-    "U6": 35e-12,
-    "TVS1": 45e-12,
-}  # the stored board
 PROTECTION = {
     "DZ1": 300e-12,
     "U6": 35e-12,

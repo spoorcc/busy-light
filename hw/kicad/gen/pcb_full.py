@@ -39,9 +39,9 @@ from pcb_rules import NET_WIDTH   # noqa: E402  (shared with the tests; values a
 GND = "GND"
 from pcb_rules import NET_TRACK   # noqa: E402  (signal nets at the 0.4 mm pitch pads of U1 use the minimum width)
 import pcb_rules                  # noqa: E402
-# Star nets: every pad is routed straight to the named pad, so the branch point is at that pad.
-# ADR-0016 layout rule: the step 3 switch control pin (U15 SEL) is the tap point of R3, R19 and the readback R15 (U13 removed, ADR-0023).
-STAR = {"/ILIM_STEP3_EN": ("U15", "4")}      # r58 only; the net does not exist under r58r8, so the entry is never used there (pcb_rules.star)
+# Star nets: every pad is routed straight to the named pad, so the branch point is at that pad. None on the board: the only star
+# net (/ILIM_STEP3_EN at U15) went with the gate (plan 13 S4).
+STAR = {}
 
 # ----------------------------------------------------------------------------- provisional substitutions
 # ref -> footprint (lib:name) used instead of the schematic's footprint field
@@ -217,43 +217,38 @@ SW1_POS_R58 = (0.0, 0.0)      # SW1 at the centre of the board (its pose is plan
 MODULE_ROT = 90               # antenna end towards -X (footprint antenna is at the top, rotation 90 turns it left)
 SILK_EDGE_INSET = 0.3         # r58: silkscreen of the module on the rim stays this far inside the board outline (DRC silk_edge_clearance, plan 08 S4)
 MARGIN_EXT = 0.25             # extent = pads + this margin (stands in for the courtyard)
-# ADR-0016 proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board
-_LAYOUT_RULES_R58 = (("R3", "U15", 6.0), ("R2", "U14", 6.0), ("R18", "U14", 6.0), ("R19", "U15", 6.0),
-                ("C24", "U14", 6.0), ("C25", "U15", 6.0),         # bypass capacitor at the switch supply pin
-                ("R_ILIM1", "U7", 15.0), ("R_ILIM2", "U7", 15.0), ("R_ILIM3", "U7", 15.0),
-                ("C1", "U5", 8.0),                                  # CT capacitor (ADR-0025: one 68 nF replaces the six 100 nF)
-                ("R26", "U5", 10.0), ("R27", "U5", 10.0),           # SENSE divider next to the supervisor (ADR-0025)
-                ("C33", "U5", 6.0), ("C34", "U5", 8.0),             # TPS3808 bypass: 100 nF close to VDD, 1 nF on SENSE (SBVS050N)
-                # HW-016 (Approved): spare pad centres within [10] mm of U7 pin 6. Part centres: 7.0 + 1.48 (U7 pad 6 from the
-                # SOT-23-6 origin) + 1.475 (1206 centre to pad centre) = 9.955 mm (plan 08 section 4.2; RV-016 row 19: 7.5 mm
-                # allowed 10.455 mm). Batch p1b3 without a rule: C4 at 24.8 mm.
-                ("C4", "U7", 7.0), ("C32", "U7", 7.0))
+# Proximity rules (centre distance, mm); the placer rejects a seed that breaks one, the test checks the board. The order is the
+# placer's input order: keep it. Plan 11 S2 = plan 13 S4 removed the eight rules that named gate parts; the limits in [] are
+# judgement values (plan 11 question 8).
+_LAYOUT_RULES = (("R_ILIM1", "U7", 15.0),
+                 ("C1", "U5", 8.0),                                  # CT capacitor (ADR-0025: one 68 nF replaces the six 100 nF)
+                 ("R26", "U5", 10.0), ("R27", "U5", 10.0),           # SENSE divider next to the supervisor (ADR-0025)
+                 ("C33", "U5", 6.0), ("C34", "U5", 8.0),             # TPS3808 bypass: 100 nF close to VDD, 1 nF on SENSE (SBVS050N)
+                 # HW-016 (Approved): spare pad centres within [10] mm of U7 pin 6. Part centres: 7.0 + 1.48 (U7 pad 6 from the
+                 # SOT-23-6 origin) + 1.475 (1206 centre to pad centre) = 9.955 mm (plan 08 section 4.2; RV-016 row 19: 7.5 mm
+                 # allowed 10.455 mm). Batch p1b3 without a rule: C4 at 24.8 mm.
+                 ("C4", "U7", 7.0), ("C32", "U7", 7.0),
+                 ("U8", "U9:+3V3", 8.0), ("C6", "U9:+3V3", 6.0), ("C55", "U9:+3V3", 4.0),     # 3V3 at the module pad (plan 11 C2)
+                 ("C56", "U2", 4.0), ("C59", "U10", 4.0),                                      # local bypass (plan 11 C3), centre to centre
+                 ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
 # Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
-# U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py
-# (RV-016 row 12: not implemented in the placer for board-p1, all four missed).
-_INPUT_PATH_RULES_R58 = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 8.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),
-                    # ADR-0024 (owner decision 4, P3): the CC ESD diodes at the connector pads of CC1 and CC2
-                    ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
-
-
-# Plan 11 S2 = plan 13 S4, profile r58r8: the eight rules that name removed gate parts go (R3/U15, R2/U14, R18/U14, R19/U15, C24/U14,
-# C25/U15, R_ILIM2/U7, R_ILIM3/U7); seven are new (plan 11 C2, C3, C5). The limits in [] are judgement values (plan 11 question 8).
-_GATE_RULE_REFS = ("R3", "R2", "R18", "R19", "C24", "C25", "R_ILIM2", "R_ILIM3")
-_LAYOUT_RULES_R58R8 = tuple(r for r in _LAYOUT_RULES_R58 if r[0] not in _GATE_RULE_REFS) + (
-    ("U8", "U9:+3V3", 8.0), ("C6", "U9:+3V3", 6.0), ("C55", "U9:+3V3", 4.0),     # 3V3 at the module pad (plan 11 C2)
-    ("C56", "U2", 4.0), ("C59", "U10", 4.0),                                      # local bypass (plan 11 C3), centre to centre
-    ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
-_INPUT_PATH_RULES_R58R8 = tuple(("U6", b, 4.0) if a == "U6" else (a, b, lim) for a, b, lim in _INPUT_PATH_RULES_R58)   # plan 11 C4
+# U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py.
+_INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 4.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),   # U6 at [4.0] mm: plan 11 C4
+                     # ADR-0024 (owner decision 4, P3): the CC ESD diodes at the connector pads of CC1 and CC2
+                     ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
 
 
 def layout_rules(profile=None):
-    """ADR-0016 proximity rules of `profile` (None: the active P1_PROFILE): r58 16 rules, r58r8 15."""
-    return _LAYOUT_RULES_R58R8 if pcb_rules._active(profile) == "r58r8" else _LAYOUT_RULES_R58
+    """Proximity rules of the board, 15 (`profile`: checked until plan 20 S2)."""
+    pcb_rules._active(profile)
+    return _LAYOUT_RULES
 
 
 def input_path_rules(profile=None):
-    """Plan 08 section 4.2 input-path rules of `profile` (None: the active P1_PROFILE): 6 rules, U6 at [4.0] mm under r58r8."""
-    return _INPUT_PATH_RULES_R58R8 if pcb_rules._active(profile) == "r58r8" else _INPUT_PATH_RULES_R58
+    """Plan 08 section 4.2 input-path rules of the board, 6 (`profile`: checked until plan 20 S2)."""
+    pcb_rules._active(profile)
+    return _INPUT_PATH_RULES
+
 
 
 PLACE_MARGIN = 0.27           # extents already include the courtyard; this only keeps rounding off the DRC line
@@ -404,11 +399,8 @@ BAND_NET = "+3V3"
 
 def band_rects(profile=None):
     """Rectangles (x0, y0, x1, y1) in the SA frame (y down) that no +3V3 pad of a movable part may touch: the antenna strip grown
-    by BAND_MM, applied on both sides. Empty under r58 (the stored board is not changed before plan 11 S6)."""
-    prof = MO.P1_PROFILE if profile is None else profile
-    if prof != "r58r8":
-        return []
-    ax0, ay0, ax1, ay1 = MO.antenna_strip(prof)
+    by BAND_MM, applied on both sides (plan 11 C2)."""
+    ax0, ay0, ax1, ay1 = MO.antenna_strip(profile)
     return [(ax0 - BAND_MM, -(ay1 + BAND_MM), ax1 + BAND_MM, -(ay0 - BAND_MM))]
 
 

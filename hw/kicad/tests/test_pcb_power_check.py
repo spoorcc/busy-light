@@ -68,9 +68,6 @@ class ReportCases(unittest.TestCase):
     """Plan 11 S3, C2: report-only far-load +3V3 cases. The module case shrinks from 23.4 mm to about 8 mm with the new
     placement, so its drop falls without a whole-net improvement; the far loads (U2, U10) keep the long trunk visible."""
 
-    def test_there_are_no_report_cases_under_r58(self):
-        self.assertEqual(PC.report_cases("r58"), {})
-
     def test_the_r58r8_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
         rc = PC.report_cases("r58r8")
         self.assertEqual(sorted(rc), ["+3V3:U10", "+3V3:U2"])

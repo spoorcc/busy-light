@@ -3,7 +3,7 @@
 
 Usage:
   fab_check.py <out dir> <board.kicad_pcb> [--allow-missing-lcsc REF,...]
-               [--missing-lcsc-file FILE] [--owner-waiver-file FILE] [--profile r58|r58r8]
+               [--missing-lcsc-file FILE] [--owner-waiver-file FILE] [--profile r58r8]
   fab_check.py --compare <dir1> <dir2>
 
 Package files read from <out dir>: jlcpcb_bom.csv and jlcpcb_cpl.csv (`kikit fab jlcpcb
@@ -56,26 +56,18 @@ from pathlib import Path
 BOM_FILE = "jlcpcb_bom.csv"
 CPL_FILE = "jlcpcb_cpl.csv"
 GERBER_ZIP = "gerbers.zip"
-ILIM_REFS = ("R_ILIM1", "R_ILIM2", "R_ILIM3")
-# HW-010 as amended by ADR-0023: step 3 = both switches, R_ILIM3 equals R_ILIM2. The test
-# test_ilim_values_equal_the_generator_and_the_model keeps this equal to
-# ilim_steps.candidate_both_on() and to the generator (layout_full.PARTS).
-ILIM_VALUES = {"R_ILIM1": "47.0k 0.1%", "R_ILIM2": "56.2k 0.1%", "R_ILIM3": "54.9k 0.1%"}
-# Parts whose absence leaves the HW-010 gate open or undefined, or the board without power: the CC
-# IC and its inverter and pull-up, both ANDs, the supervisor and its delay capacitors, the
-# gate-node pull-up, the limiter, both select switches, the ILIM resistors, the HW-017 link
-# (ADR-0016, ADR-0023, HW-017). The fail-direction table of RV-016 row 7 may add parts.
+# Plan 13 S4 (ADR-0030): no gate; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value
+# equal to layout_full.REV8_ILIM1_VALUE, a test keeps both equal).
+ILIM_VALUES = {"R_ILIM1": "16.2k 0.1%"}
+# Parts whose absence leaves the board without its supply-valid chain, its current limit or power:
+# the CC IC and its inverter and pull-up, the supervisor and its delay capacitor and SENSE divider,
+# the FAULT_N pull-up, the limiter and its resistor, the HW-017 link (ADR-0016, ADR-0023, ADR-0025,
+# ADR-0030, HW-017). R28 is not a must-place part. The fail-direction table of RV-016 row 7 may add
+# parts.
 MUST_PLACE = frozenset(
-    {"U1", "U2", "R1", "U3", "U4", "U5", "C1", "R26", "R27", "R8", "U7"}
-    | {"U14", "U15", "R_ILIM1", "R_ILIM2", "R_ILIM3", "R22"}
+    {"U1", "U2", "R1", "U5", "C1", "R26", "R27", "R8", "U7"} | {"R_ILIM1", "R22"}
 )
-# Plan 13 S4 (ADR-0030): the profile r58r8 has no gate. U3, U4, U14, U15, R_ILIM2 and R_ILIM3 are
-# gone; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value equal to
-# layout_full.REV8_ILIM1_VALUE, a test keeps both equal). U5 stays (supply-valid chain). R28 is not
-# a must-place part. The r58 tables above stay until the stored board changes (S6).
-PROFILES = ("r58", "r58r8")
-ILIM_VALUES_R58R8 = {"R_ILIM1": "16.2k 0.1%"}
-MUST_PLACE_R58R8 = MUST_PLACE - {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
+PROFILES = ("r58r8",)  # one board since plan 20 S1b; the switch goes in plan 20 S2
 
 
 def _check_profile(profile: str) -> None:
@@ -86,13 +78,13 @@ def _check_profile(profile: str) -> None:
 def ilim_values(profile: str = "r58r8") -> dict[str, str]:
     """Exact BOM value of every ILIM resistor of the profile."""
     _check_profile(profile)
-    return ILIM_VALUES if profile == "r58" else ILIM_VALUES_R58R8
+    return dict(ILIM_VALUES)
 
 
 def must_place(profile: str = "r58r8") -> frozenset[str]:
     """Refs that fail the LCSC check even when listed, for the profile."""
     _check_profile(profile)
-    return MUST_PLACE if profile == "r58" else MUST_PLACE_R58R8
+    return MUST_PLACE
 
 
 BOTTOM_PASTE = re.compile(r"(B_Paste|BPaste|\.gbp$)", re.IGNORECASE)

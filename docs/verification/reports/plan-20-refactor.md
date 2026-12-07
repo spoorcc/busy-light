@@ -117,3 +117,28 @@ Record `build/golden-20-s1a` (same tool and environment as S0; tree `f2f98af` pl
 - `pytest.hw` 758 → 808 passed (+50 = the added ids of the default step); `pytest.hw-r58` 727 → 730 passed (+3), deselected 50 → 97 (+47 = the ports marked r58r8). These two count items are expected differences: the plan's "every item EQUAL" did not allow for the summary counts; the arithmetic above checks them.
 
 Ruff (`scripts/tests/test_fab_check.py`, `hw/sim/scripts/test_dc_bias_caps.py`, `mech/analysis/test_check_tolerance.py`): no finding, formatted. `hw/kicad/tests` is outside the ruff policy (plan 20 S1b item 5).
+
+## S1b Delete the `r58` profile (2026-12-07)
+
+Code (scope: plan S1b item 1 grep): `pcb_rules.py`, `pcb_full.py`, `layout_full.py`, `mech_outline.py`, `pcb_power_check.py`, `scripts/fab_check.py`, `hw/sim/scripts/dc_bias_caps.py` hold the board's tables only. Every conditional on the profile name kept its `r58r8` branch; the tables are literals in the placer's input order (pin ties, blocks, rules), checked equal to the old `*_R58R8` values. `PROFILES` (and `pcb_rules.PROFILE_NAMES`, `fab_check.PROFILES`) keep the one key `r58r8` until S2. The `X`/`X_R58R8` pairs became one name (`ILIM_VALUES`, `MUST_PLACE`, `MULTI_VIA`, `_PIN_TIES`, `_BLOCKS`, `_LAYOUT_RULES`, `_INPUT_PATH_RULES`); `pcb_full.STAR` is empty (its only net went with the gate); `ILIM_REFS`, `TWINS`, `_SHEET_R58`, `SW1_COURT_MM`, `N_VBUS_BEHIND_R_R58`, `PROTECTION_R58` are deleted.
+
+Deviation from plan S2 item 8: `mech_outline.SW1_COURT_MM` (the TL3342 courtyard) is deleted here, with `_R58`, the only record that used it; its two checks (`test_led_cells_kicad.py::...::test_sw1_courtyard`, one assertion in `test_mech_outline.py`) are r58 facts.
+
+Found and fixed during the step: the first edit of `pcb_full.py` cut 142 lines of placer code between the rule tables and `BAND_MM` (`PLACE_MARGIN`, `rule_misses`, `part_sides` and others); the hardware suite stopped at collection (`AttributeError: PLACE_MARGIN`). The span was restored from HEAD; an AST comparison of the top-level names of every edited file against HEAD shows only the intended removals.
+
+`layout_full.py`: the regenerated schematic and intent equal those of HEAD byte for byte (checked directly, before the golden record).
+
+Tests deleted: `test_pcb_full_r58.py`, `test_layout_full_r58.py`, `test_profile_rules.py`, `test_rev8_profile.py` (their generic content was ported in S1a); the 19 tests marked `r58`; the r58 halves of kept tests (disposition r58 fact in the S1a table). `tests/data/full-r58.net` deleted. Mechanism tests that ran a tool under `P1_PROFILE=r58` now use the board profile (`test_profile_guards.py`, `test_mech_outline.py` "r58 is not a profile any more", `test_fab_p1_script.py`); they go in S2.
+
+Configuration: the `r58` marker is gone (`pyproject.toml`; `test_ci_workflow.py` asserts that no hardware test uses it); `ci.yml` and `fab-release.yml` run the hardware suite once, without a marker filter (asserted by the rewritten `ProfileSteps` tests).
+
+### S1b verification
+
+Record `build/golden-20-s1b` (tree `93f62cb` plus S1b): 44 items, none NOT RUN, every exit item 0.
+
+`golden_hw.py compare build/golden-20-s1a build/golden-20-s1b --id-map docs/verification/reports/plan-20/S1b-ids.tsv`:
+- every non-test item EQUAL: stored files, `layout_full` schematic and intent, `pcb_full` board and placement, DRU, finish pass, layout and power checks, rule tables, LED cells, fab-check tables, `dc_bias`, `power_budget`, `ci_mech`, the fab package (BOM, CPL, `fab_check.txt`, panel), `ci_hw` lines;
+- `pytest.ids.hw`, `pytest.ids.root`: EQUAL through the map (813 lines: 7 + 3 renames with edited bodies, 75 + 7 removed ids, and all 731 ids of `pytest.ids.hw-r58`);
+- counts: `pytest.hw` 808 → 740 passed (808 − 75 + 7), 19 deselected → none; `pytest.root` 882 → 878 (− 7 + 3); `pytest.hw-r58` and `pytest.skips.hw-r58` exist only in S1a (the second step is gone).
+
+Ruff check and format clean on the repository; `mypy scripts`: only the known host-only import errors in `panel_tabs.py` and `kelvin_coupon.py`; strict mypy on `led_cells.py` and `dc_bias_caps.py` clean; check_traceability 0 errors; reuse lint and the license map pass. CI duration of the single hardware step: not measured (not pushed).

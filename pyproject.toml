@@ -68,12 +68,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.pytest.ini_options]
 testpaths = ["scripts", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
-# Plan 11 S1 (ADR-0028), roles swapped at S6: the default profile is r58r8. r58 = asserts facts of the old r58 profile (run
-# with P1_PROFILE=r58), r58r8 = needs the revision-8 constants; unmarked tests run under both profiles. Deleted together with
-# the second CI step when the old profile is deleted.
+# Plan 20 S1b: the old r58 profile and its marker are gone. r58r8 marks tests that read the board through the active
+# profile; the marker goes with the profile switch in plan 20 S2.
 markers = [
-    "r58: asserts facts of the old r58 profile; deselected under the default profile r58r8",
-    "r58r8: needs the revision-8 constants; deselected under P1_PROFILE=r58",
+    "r58r8: reads the board through the active profile (removed in plan 20 S2)",
 ]
 
 [tool.mypy]

@@ -69,32 +69,19 @@ jobs:
         env: {HW_CI_OUT: hw-reports}
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
-      # Plan 11 S6 (ADR-0028): the default profile is r58r8 (the stored board in hw/kicad/board is revision 8). Step 1 is the default
-      # profile without the r58 tests; step 2 is P1_PROFILE=r58 (a command prefix, never exported) without the r58r8 tests, kept
-      # until the old profile is deleted. `if: always()` so that the suites report when ci_hw.sh fails.
+      # Plan 20 S1b: one board, one hardware test step (the old r58 profile and its second step are gone).
+      # `if: always()` so that the suite reports when ci_hw.sh fails.
       - name: Spike-gate tests, profile r58r8, the default (hw/kicad/tests)
         if: always()
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58" tests) | tee pytest-spike.txt
+          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-spike.txt
           {
             echo "## Spike-gate tests, profile r58r8"
             echo "- $(tail -1 pytest-spike.txt)"
             echo "### Not run (skipped) and expected failures"
             grep -h -E '^(SKIPPED|XFAIL)' pytest-spike.txt | sed 's/^/- /' || echo "- none"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Spike-gate tests, profile r58, the old profile (hw/kicad/tests)
-        if: always()
-        shell: bash
-        run: |
-          set -o pipefail
-          (cd hw/kicad && GATE_NET=tests/data/gate.net P1_PROFILE=r58 python3 -m pytest -q -rsx -p no:cacheprovider -m "not r58r8" tests) | tee pytest-spike-r58.txt
-          {
-            echo "## Spike-gate tests, profile r58"
-            echo "- $(tail -1 pytest-spike-r58.txt)"
-            echo "### Not run (skipped) and expected failures"
-            grep -h -E '^(SKIPPED|XFAIL)' pytest-spike-r58.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

@@ -175,23 +175,6 @@ class BothOnStep3(unittest.TestCase):
         self.assertLessEqual(max(v[1] for v in new.values()), il.STEP3_MAX_MA)
 
 
-class Generator(unittest.TestCase):
-    @pytest.mark.r58
-    def test_generator_values_are_the_checked_set(self):
-        P = layout_full.PARTS
-        self.assertEqual((P["R_ILIM1"][-1], P["R_ILIM2"][-1], P["R_ILIM3"][-1]),
-                         ("47.0k 0.1%", "56.2k 0.1%", "54.9k 0.1%"))     # ADR-0023 step 3 = both switches on; R_ILIM3 54.9 k (owner 2026-11-24)
-        self.assertNotIn("R20", P)
-        r1, r2 = ohms(P["R_ILIM1"][-1]) / 1e3, ohms(P["R_ILIM2"][-1]) / 1e3
-        r3 = ohms(P["R_ILIM3"][-1]) / 1e3
-        self.assertEqual((r1, r2, r3), il.candidate_both_on())
-        w = il.both_on_windows(r1, r2, r3, il.TOL_01PCT, leak_a=il.TMUX_LEAK_A, rds_max=il.TMUX_RDS_ON_MAX_OHM)
-        self.assertGreaterEqual(w["1"][0], il.STEP1_MIN_MA)
-        self.assertLessEqual(w["1"][1], il.STEP1_MAX_MA)
-        self.assertGreaterEqual(w["3"][0], il.STEP3_MIN_MA)
-        self.assertLessEqual(max(v[1] for v in w.values()), il.STEP3_MAX_MA)
-
-
 class TableAnchor(unittest.TestCase):
     """RV-017 row 6: the equation minimum lies above the SLVS841G table at 15 and 20 kohm; the anchored limits take the
     conservative side of both."""

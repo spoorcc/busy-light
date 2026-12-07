@@ -118,9 +118,8 @@ class PlacementWeights(unittest.TestCase):
     """The gate and bypass rules are enforced by weights in the annealer, not left to chance."""
 
     def test_rule_tables(self):
-        self.assertGreater(pcb_rules.NET_WEIGHT["/ILIM_STEP3_EN"], 1.0)
-        rev8 = pcb_full.MO.P1_PROFILE == "r58r8"
-        bypass = {"tie:C55-U9", "tie:C56-U2", "tie:C59-U10"} if rev8 else {"tie:C24-U14", "tie:C25-U15"}   # plan 11 S2: the switches are gone
+        self.assertGreater(pcb_rules.NET_WEIGHT["VBUS_IC"], 1.0)
+        bypass = {"tie:C55-U9", "tie:C56-U2", "tie:C59-U10"}   # plan 11 S2: the switches are gone
         regulator = {"tie:C5-U8", "tie:C6-U8"}              # TLV757P: input capacitor at pin 1, output capacitor at pin 5
         paths = {"tie:J1A4-U7", "tie:J1B9-U7", "tie:C2-U7", "tie:U8-U9"}      # current paths of the power check
         spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at U7 pin 6
@@ -165,14 +164,11 @@ class PlacementWeights(unittest.TestCase):
         ics = pcb_full.ic_families(comps, fixed)
         self.assertTrue(ics)
         self.assertTrue(all(r.startswith("U") for f in ics for r in f))
-        if pcb_full.MO.P1_PROFILE == "r58":
-            self.assertTrue(any({"U14", "U15"} <= set(f) for f in ics))     # same footprint family (U11 joins it in SC-70, ADR-0023)
-        else:
-            self.assertFalse([r for f in ics for r in f if r in ("U14", "U15")])
+        self.assertFalse([r for f in ics for r in f if r in ("U14", "U15")])     # the switches went with the gate
         self.assertTrue(all(len({comps[r][1] for r in f}) == 1 for f in ics))
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
-        # r58: TP1 to TP7 (TP7 = FAULT_N, ADR-0024); r58r8: TP1 to TP12 (plan 11 C6)
+        # TP1 to TP12 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6)
         self.assertEqual(len(row[0]), 12 if pcb_full.MO.P1_PROFILE == "r58r8" else 7)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 

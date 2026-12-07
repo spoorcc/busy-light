@@ -13,10 +13,10 @@ import mech_outline as MO  # noqa: E402
 
 
 class NetlistLoader(unittest.TestCase):
-    def test_path_per_profile(self):
+    def test_the_path_of_the_board(self):
         from netlist_path import netlist_path
         data = HERE / "data"
-        self.assertEqual(netlist_path("r58"), data / "full-r58.net")
+        self.assertEqual(netlist_path("r58r8"), data / "full-r58r8.net")
         self.assertEqual(netlist_path(), netlist_path(MO.P1_PROFILE))
 
     def test_unknown_profile_raises(self):

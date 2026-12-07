@@ -96,11 +96,6 @@ class LibraryConstants(unittest.TestCase):
         self.assertEqual(sorted(x for x, _, _, _ in pads), [-LC.CAP_PAD_CENTRE_MM, LC.CAP_PAD_CENTRE_MM])
         self.assertEqual({(w, h) for _, _, w, h in pads}, {LC.CAP_PAD_SIZE_MM})
 
-    def test_sw1_courtyard(self):
-        x0, y0, x1, y1 = _bbox(SW_FP.read_text(), "F.CrtYd")
-        self.assertAlmostEqual(x1 - x0, MO.SW1_COURT_MM[0], delta=TOL)
-        self.assertAlmostEqual(y1 - y0, MO.SW1_COURT_MM[1], delta=TOL)
-
     @unittest.skipUnless(B3U_FP.exists(), "KiCad footprint library not present")
     def test_b3u_courtyard_and_pads(self):
         # plan 11 C8: the library file is the source of B3U_COURT_MM; pads 0.9 x 1.7 mm at x = +-1.7 mm (plan A7)

@@ -140,14 +140,12 @@ class SheetR58R8(unittest.TestCase):
     def test_r22_footprint_and_value(self):
         import layout_full
         self.assertEqual(layout_full.build_parts(R8)["R22"][2:], ("CUSTOM:R_1206_Kelvin", "5m 1% 1W"))
-        self.assertEqual(layout_full.build_parts("r58")["R22"][2], "Resistor_SMD:R_1206_3216Metric")
 
     # ---- SW1 is the Omron B3U-1000P (plan 11 C8, ADR-0026)
-    def test_sw1_is_the_b3u_under_r58r8_and_the_tl3342_under_r58(self):
+    def test_sw1_is_the_b3u(self):
         import layout_full
         sym_lib, sym, fp, value = layout_full.build_parts(R8)["SW1"]
         self.assertEqual((sym_lib, sym, fp, value), ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P"))
-        self.assertEqual(layout_full.build_parts("r58")["SW1"][2:], ("Button_Switch_SMD:SW_SPST_TL3342", "Button"))
 
     def test_sw1_netlist_part_is_the_b3u_with_two_pads_on_the_button_nets(self):
         text = netlist_path(R8).read_text()

@@ -37,7 +37,7 @@ NET_TRACK = {"/CC1": 0.15, "/CC2": 0.15}   # nets at the 0.4 mm pitch pads of U1
 
 import os as _os
 
-PROFILE_NAMES = ("r58", "r58r8")     # keys of mech_outline.PROFILES (a test keeps the two equal; this module does not import it)
+PROFILE_NAMES = ("r58r8",)     # keys of mech_outline.PROFILES (one board since plan 20 S1b; the switch goes in S2)
 # EXPERIMENT (2026-11-08, not a decision; ADR draft pending the owner): SPIKE_PROFILE=fine uses 0.1 mm track and clearance and
 # 0.5/0.2 mm vias. Basis: JLCPCB capability page, multilayer column, read 2026-11-08 (https://jlcpcb.com/capabilities/pcb-capabilities):
 # track and space 0.09 mm (1 oz), via hole 0.15 mm and via diameter 0.25 mm minimum, annular ring recommended 0.20 and
@@ -124,13 +124,13 @@ _DRU_RULES = (
 
 
 # Footprints whose silkscreen findings the DRC ignores (DEV-006, proposed; owner decides).
-SILK_WAIVER_REFS = ("U9", "U2", "U4", "TVS2", "J1")     # r58; silk_waiver_refs(profile) drops U4 under r58r8 (plan 13 S4)
+SILK_WAIVER_REFS = ("U9", "U2", "TVS2", "J1")     # U4 went with the gate (plan 13 S4)
 
 
 def silk_waiver_refs(profile=None):
-    """The silk waiver parts of `profile` (None: the active P1_PROFILE): U4 goes with the gate under r58r8."""
-    refs = SILK_WAIVER_REFS
-    return tuple(r for r in refs if r != "U4") if _active(profile) == "r58r8" else refs
+    """The silk waiver parts of `profile` (None: the active P1_PROFILE)."""
+    _active(profile)
+    return SILK_WAIVER_REFS
 
 
 def write_dru(path, layers=4, silk_waiver=None, profile=None):
@@ -159,28 +159,33 @@ def write_dru(path, layers=4, silk_waiver=None, profile=None):
         f.write("\n".join(lines) + "\n")
 
 # Placement weights of the simulated-annealing placer (pcb_place.py): the half-perimeter wire length of the named
-# nets counts this many times, so the ADR-0016 gate parts and the hold-off capacitors stay together. Without them the
-# annealer minimises total wire length only and the layout rules of the tests hold by chance.
-NET_WEIGHT = {"VBUS": 3.0, "VBUS_IC": 3.0, "/ILIM_STEP2_EN": 4.0, "/ILIM_STEP3_EN": 4.0, "/SUP_CT": 3.0, "/ILIM": 2.0}
+# nets counts this many times, so the supply and hold-off parts stay together. Without them the annealer minimises total
+# wire length only and the layout rules of the tests hold by chance. The gate nets went with the gate (plan 13 S4).
+NET_WEIGHT = {"VBUS": 3.0, "VBUS_IC": 3.0, "/SUP_CT": 3.0, "/ILIM": 2.0}
 # Pin ties: a bypass capacitor sits at the supply pin of its part. Added to the annealer as two-pin pseudo-nets
-# (not on the board): name -> ((ref, pad), (ref, pad), weight). Owner decision 2026-11-05 (a): 0.1 uF on the TMUX1101 VDD pin.
-_PIN_TIES_R58 = {"tie:C24-U14": (("C24", "1"), ("U14", "5"), 4.0),
-            "tie:C25-U15": (("C25", "1"), ("U15", "5"), 4.0),
-            # Current paths (power check, pcb_power_check.py): the 1.5 A VBUS_IC path and the 0.5 A +3V3 path stay short.
-            # Soft ties only: the annealer pulls the ends together, no seed is rejected. Added 2026-11-08 after the ring4
-            # batch (+3V3 drop 56.6 mV against the 50 mV analyst target).
-            "tie:J1A4-U7": (("J1", "A4"), ("U7", "1"), 1.5),
-            "tie:J1B9-U7": (("J1", "B9"), ("U7", "1"), 1.5),
-            "tie:C2-U7": (("C2", "1"), ("U7", "1"), 1.5),
-            "tie:U8-U9": (("U8", "5"), ("U9", "3"), 3.0),
-            # Regulator bypass (layout experiment 2026-11-08, ring11): input capacitor C5 at the +5V pin and output capacitor C6
-            # at the +3V3 pin of the TLV757P (U8 pins 1 and 5; the datasheet asks for the input capacitor close to the part).
-            "tie:C5-U8": (("C5", "1"), ("U8", "1"), 4.0),
-            "tie:C6-U8": (("C6", "1"), ("U8", "5"), 4.0),
-            # HW-016 (Approved, [10] mm): the spare footprints at the TPS2553 output pin. Without these ties batch p1b3 put C4
-            # 24.8 mm from U7 pin 6 (it sat in the regulator block).
-            "tie:C4-U7": (("C4", "1"), ("U7", "6"), 4.0),
-            "tie:C32-U7": (("C32", "1"), ("U7", "6"), 4.0)}
+# (not on the board): name -> ((ref, pad), (ref, pad), weight). The order is the placer's input order: keep it.
+_PIN_TIES = {
+    # Current paths (power check, pcb_power_check.py): the 1.5 A VBUS_IC path and the 0.5 A +3V3 path stay short.
+    # Soft ties only: the annealer pulls the ends together, no seed is rejected. Added 2026-11-08 after the ring4
+    # batch (+3V3 drop 56.6 mV against the 50 mV analyst target).
+    "tie:J1A4-U7": (("J1", "A4"), ("U7", "1"), 1.5),
+    "tie:J1B9-U7": (("J1", "B9"), ("U7", "1"), 1.5),
+    "tie:C2-U7": (("C2", "1"), ("U7", "1"), 1.5),
+    "tie:U8-U9": (("U8", "5"), ("U9", "3"), 3.0),
+    # Regulator bypass (layout experiment 2026-11-08, ring11): input capacitor C5 at the +5V pin and output capacitor C6
+    # at the +3V3 pin of the TLV757P (U8 pins 1 and 5; the datasheet asks for the input capacitor close to the part).
+    "tie:C5-U8": (("C5", "1"), ("U8", "1"), 4.0),
+    "tie:C6-U8": (("C6", "1"), ("U8", "5"), 4.0),
+    # HW-016 (Approved, [10] mm): the spare footprints at the TPS2553 output pin. Without these ties batch p1b3 put C4
+    # 24.8 mm from U7 pin 6 (it sat in the regulator block).
+    "tie:C4-U7": (("C4", "1"), ("U7", "6"), 4.0),
+    "tie:C32-U7": (("C32", "1"), ("U7", "6"), 4.0),
+    # Plan 11 S2 = plan 13 S4: bypass ties at the module (C55, pad 3 of U9), U2 (C56, pin 5) and U10 (C59, pin 5), weight
+    # 4.0 as the other bypass ties (plan 11 C2, C3).
+    "tie:C55-U9": (("C55", "1"), ("U9", "3"), 4.0),
+    "tie:C56-U2": (("C56", "1"), ("U2", "5"), 4.0),
+    "tie:C59-U10": (("C59", "1"), ("U10", "5"), 4.0),
+}
 
 # P1 panel tabs (plan 08 sections 4.5 and S; scripts/fab_p1.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths on the
 # board edge. The same four serve both boards. r46 (R 23, 16 LEDs): in gaps between two ring LEDs whose capacitors both face away
@@ -199,16 +204,14 @@ P1_TAB_KEEPOUT_MARGIN = 0.3
 
 # Functional blocks (layout experiment 2026-11-08, ring12): (anchor, member, radius mm). A member sits within the radius of the
 # anchor part, so each circuit reads as one group. The weight is PLACE_BLOCKS in pcb_place.py (0 = off). The radii are a first
-# guess from the part sizes, not a derived value.
-_BLOCKS_R58 = tuple((anchor, m, rad) for anchor, rad, members in (
+# guess from the part sizes, not a derived value. The order is the placer's input order: keep it.
+_BLOCKS = tuple((anchor, m, rad) for anchor, rad, members in (
     ("U8", 6.0, ("C3", "C5", "C6")),                                              # 5 V to 3.3 V regulator (C4 moved: HW-016)
-    ("U5", 10.0, ("C1", "R6", "R26", "R27", "C33", "C34")),                                     # supervisor, CT capacitor, HOLD_OK pull-up, SENSE divider (ADR-0024, ADR-0025)
-    ("U14", 7.0, ("C24", "DZ14", "R_SU14", "R2", "R18", "R14")),                  # current-limit step 2 switch
-    ("U15", 7.0, ("C25", "DZ15", "R_SU15", "R3", "R19", "R15")),                  # current-limit step 3 switch                  # current-limit step 3 switch
+    ("U5", 10.0, ("C1", "R6", "R26", "R27", "C33", "C34")),                       # supervisor, CT capacitor, HOLD_OK pull-up, SENSE divider (ADR-0024, ADR-0025)
     ("U1", 7.0, ("R_SU1", "C26", "DZ1", "R21", "R1", "R24", "R25")),             # USB-C CC detect, CC series resistors (ADR-0024)
-    ("U7", 9.0, ("C2", "TVS1", "U6", "R_ILIM1", "R_ILIM2", "R_ILIM3", "R22", "C4", "C32", "R8")),   # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
-    ("U9", 12.0, ("R9", "C7", "R12", "R16", "R17", "TVS2", "R4", "R5", "R11", "R23", "U10")),   # module support parts (R13 removed, ADR-0023; GPIO0 resistor and GATE_OK_RB AND gate, ADR-0024)
-) for m in members)
+    ("U7", 9.0, ("C2", "TVS1", "U6", "R_ILIM1", "R22", "C4", "C32", "R8")),       # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
+    ("U9", 12.0, ("R9", "C7", "R12", "R16", "R17", "TVS2", "R11", "R23", "U10")),  # module support parts (GPIO0 resistor and GATE_OK_RB AND gate, ADR-0024)
+) for m in members) + (("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
 
 
 def _check_profile(profile):
@@ -218,65 +221,49 @@ def _check_profile(profile):
 
 
 def _active(profile):
-    """`profile` or, for None, the P1_PROFILE of this run (default r58r8 since plan 11 S6), checked."""
+    """`profile` or, for None, the P1_PROFILE of this run (default r58r8), checked."""
     return _check_profile(_os.environ.get("P1_PROFILE", "r58r8") if profile is None else profile)
 
 
-# Plan 11 S2 = plan 13 S4, profile r58r8: the two switch bypass ties go with the gate; new bypass ties at the module (C55, pad 3 of
-# U9), U2 (C56, pin 5) and U10 (C59, pin 5), weight 4.0 as the other bypass ties (plan 11 C2, C3).
-_PIN_TIES_R58R8 = {k: v for k, v in _PIN_TIES_R58.items() if k not in ("tie:C24-U14", "tie:C25-U15")}
-_PIN_TIES_R58R8.update({"tie:C55-U9": (("C55", "1"), ("U9", "3"), 4.0), "tie:C56-U2": (("C56", "1"), ("U2", "5"), 4.0),
-                        "tie:C59-U10": (("C59", "1"), ("U10", "5"), 4.0)})
-_GATE_BLOCK_ANCHORS = ("U14", "U15")
-_GATE_BLOCK_MEMBERS = ("R_ILIM2", "R_ILIM3", "R4", "R5")
-_BLOCKS_R58R8 = tuple((a, m, r) for a, m, r in _BLOCKS_R58 if a not in _GATE_BLOCK_ANCHORS and m not in _GATE_BLOCK_MEMBERS) + (
-    ("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
-
-
 def pin_ties(profile=None):
-    """Pin ties of `profile` (None: the active P1_PROFILE), a copy."""
-    return dict(_PIN_TIES_R58R8 if _active(profile) == "r58r8" else _PIN_TIES_R58)
+    """Pin ties of the board, a copy (`profile`: checked until plan 20 S2)."""
+    _active(profile)
+    return dict(_PIN_TIES)
 
 
 def blocks(profile=None):
-    """Functional blocks of `profile` (None: the active P1_PROFILE)."""
-    return _BLOCKS_R58R8 if _active(profile) == "r58r8" else _BLOCKS_R58
+    """Functional blocks of the board (`profile`: checked until plan 20 S2)."""
+    _active(profile)
+    return _BLOCKS
 
 
 # Pads that the stitcher gives N distinct vias, also when they are connected already (plan 11 S3, C7: U7 pad 6 is the +5V output
-# of the load switch; the stored r58 board keeps its single via).
-MULTI_VIA_R58R8 = {("U7", "6"): 2}
+# of the load switch).
+MULTI_VIA = {("U7", "6"): 2}
 
 
 def multi_via(profile=None):
-    """{(ref, pad): number of distinct vias} of `profile` (None: the active P1_PROFILE); empty under r58."""
-    return dict(MULTI_VIA_R58R8) if _active(profile) == "r58r8" else {}
-
-
-# Twins: the parts of the two identical switch circuits. They take the same rotation and side, so the circuits look alike.
-# There are none under r58r8 (the switches are gone).
-TWINS = (("U14", "U15"), ("C24", "C25"), ("DZ14", "DZ15"), ("R_SU14", "R_SU15"), ("R2", "R3"), ("R18", "R19"))
+    """{(ref, pad): number of distinct vias} of the board (`profile`: checked until plan 20 S2)."""
+    _active(profile)
+    return dict(MULTI_VIA)
 
 
 def twins(profile=None):
-    """Twin pairs of `profile` (None: the active P1_PROFILE)."""
-    return () if _active(profile) == "r58r8" else TWINS
-
-
-# Gate nets (r58 only): the weights and the star net of the ADR-0016 gate. Under r58r8 only the supply, hold-off and ILIM nets stay.
-_GATE_NETS = ("/ILIM_STEP2_EN", "/ILIM_STEP3_EN")
+    """Twin pairs of the board: none (the two switch circuits went with the gate, plan 13 S4)."""
+    _active(profile)
+    return ()
 
 
 def net_weight(profile=None):
-    """Placement net weights of `profile` (None: the active P1_PROFILE), a copy."""
-    if _active(profile) == "r58r8":
-        return {k: v for k, v in NET_WEIGHT.items() if k not in _GATE_NETS}
+    """Placement net weights of the board, a copy (`profile`: checked until plan 20 S2)."""
+    _active(profile)
     return dict(NET_WEIGHT)
 
 
 def star(profile=None):
-    """Star nets of `profile` (None: the active P1_PROFILE): none under r58r8."""
-    return {} if _active(profile) == "r58r8" else {"/ILIM_STEP3_EN": ("U15", "4")}
+    """Star nets of the board: none (the ILIM_STEP3_EN star went with the gate)."""
+    _active(profile)
+    return {}
 
 
 # ---- post-route clean-up helpers (pure functions; used by pcb_dsn.py import and pcb_stitch.py; tested in test_pcb_rules)

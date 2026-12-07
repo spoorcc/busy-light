@@ -150,11 +150,11 @@ class Pcb(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name) / "a"
-        # r58 is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library findings
-        # do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes on 69 parts)
+        # the board is one-sided only: P1=1 for the build, and one annealing iteration (the library tables and the library
+        # findings do not depend on where the movable parts sit; the full default run of 16 seeds takes many minutes)
         with build_env():
-            cls.p1 = netlist_path() in (netlist_path("r58"), netlist_path("r58r8"))
-            cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1 if cls.p1 else None))
+            cls.p1 = True
+            cls.pcb = Path(pcb_full.build(str(netlist_path()), str(cls.dir), layers=4, sa_iters=1))
 
     @classmethod
     def tearDownClass(cls):

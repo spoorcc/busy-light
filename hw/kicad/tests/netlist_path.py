@@ -10,7 +10,7 @@ DATA = Path(__file__).resolve().parent / "data"
 SRC = Path(__file__).resolve().parent.parent / "gen"
 if str(SRC) not in sys.path:      # a test module may import this file before it has put src on the path (single-file runs)
     sys.path.insert(0, str(SRC))
-NETLISTS = {"r58": DATA / "full-r58.net", "r58r8": DATA / "full-r58r8.net"}
+NETLISTS = {"r58r8": DATA / "full-r58r8.net"}   # one board since plan 20 S1b
 
 
 def netlist_path(profile=None):
@@ -33,7 +33,7 @@ def build_env(profile=None):
 
         profile = mech_outline.P1_PROFILE
     old = os.environ.get("P1")
-    if profile in ("r58", "r58r8"):
+    if profile == "r58r8":
         os.environ["P1"] = "1"
     try:
         yield

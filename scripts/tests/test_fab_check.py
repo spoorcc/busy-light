@@ -282,14 +282,6 @@ def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
         assert f"R_ILIM1={wrong!r} (expected '16.2k 0.1%')" in res["ilim_values"].detail
 
 
-def test_ilim_values_equal_the_generator_and_the_model() -> None:
-    model = load("ilim_steps", KICAD / "sim" / "ilim_steps.py").candidate_both_on()
-    assert [fc.ILIM_VALUES[r] for r in fc.ILIM_REFS] == [f"{v:.1f}k 0.1%" for v in model]
-    text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
-    for ref, value in fc.ILIM_VALUES.items():
-        assert f'"{ref}": (*R, "{value}")' in text, ref
-
-
 REV8_NET = KICAD / "tests" / "data" / "full-r58r8.net"
 REV8_PARTS = 133
 GATE_PARTS_REV8_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
@@ -306,13 +298,6 @@ def test_the_default_profile_is_r58r8() -> None:
     assert fc.must_place() == fc.must_place("r58r8")
 
 
-def test_r58_tables_are_unchanged_by_the_profile_argument() -> None:
-    """Plan 13 S4: the stored board keeps its three resistors and its must-place set until S6."""
-    assert fc.ilim_values("r58") == fc.ILIM_VALUES
-    assert fc.must_place("r58") == fc.MUST_PLACE
-    assert tuple(fc.ilim_values("r58")) == fc.ILIM_REFS
-
-
 def test_r58r8_has_one_ilim_resistor_with_the_generator_value() -> None:
     """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
     assert fc.ilim_values("r58r8") == {"R_ILIM1": "16.2k 0.1%"}
@@ -322,8 +307,7 @@ def test_r58r8_has_one_ilim_resistor_with_the_generator_value() -> None:
 
 def test_r58r8_must_place_drops_exactly_the_removed_gate_parts() -> None:
     rev8 = fc.must_place("r58r8")
-    assert fc.MUST_PLACE - rev8 == GATE_PARTS_REV8_REMOVED
-    assert rev8 - fc.MUST_PLACE == set()
+    assert rev8.isdisjoint(GATE_PARTS_REV8_REMOVED)  # plan 20 S1b: the r58 table is gone
     assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= rev8
     assert "R28" not in rev8  # a missed R28 is a risk to the supply-valid chain, not a power loss
 
@@ -349,9 +333,6 @@ def test_r58r8_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
     res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts, profile="r58r8")
     assert res["ilim_values"].ok
     assert "R_ILIM2" not in res["ilim_values"].detail
-    # the same package fails under r58: R_ILIM1 has the wrong value, R_ILIM2 and R_ILIM3 are absent
-    res, _ = check(tmp_path / "r58", bom=bom, cpl=cpl, parts=parts, profile="r58")
-    assert not res["ilim_values"].ok
 
 
 def test_missing_lcsc_fails_unless_allowed(tmp_path: Path) -> None:
@@ -378,7 +359,7 @@ def test_must_place_part_fails_even_when_listed(tmp_path: Path) -> None:
     res, lines = check(tmp_path, allowed={}, waivers={"U5": "owner hand-fits it"})
     assert res["lcsc_numbers"].ok
     assert lines == ["  U5: must-place part, OWNER WAIVER (owner hand-fits it)"]
-    assert {"U5", "R22", "R8", "U7", "R_ILIM3", "C1"} <= fc.MUST_PLACE
+    assert {"U5", "R22", "R8", "U7", "R_ILIM1", "C1"} <= fc.MUST_PLACE
 
 
 def test_must_place_parts_are_on_board_p1() -> None:
@@ -524,12 +505,12 @@ def test_cli_profile_option_defaults_to_r58r8_and_refuses_unknown(
     waiver = tmp_path / "waiver.txt"
     waiver.write_text("U5 owner hand-fits it\n", encoding="utf-8")
     base = [str(out), str(board), "--owner-waiver-file", str(waiver)]
-    # the package is the board's since plan 20 S1a: the default (r58r8) and r58r8 pass; r58 expects
-    # three ILIM resistors and fails ilim_values (removed with the option in plan 20 S2)
+    # the package is the board's: the default (r58r8) and r58r8 pass; r58 is no profile
+    # since plan 20 S1b (the option goes in plan 20 S2)
     assert fc.main(base) == 0
     assert fc.main([*base, "--profile", "r58r8"]) == 0
-    assert fc.main([*base, "--profile", "r58"]) == 1
-    assert "ilim_values" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        fc.main([*base, "--profile", "r58"])
     with pytest.raises(SystemExit):
         fc.main([*base, "--profile", "r59"])
 
