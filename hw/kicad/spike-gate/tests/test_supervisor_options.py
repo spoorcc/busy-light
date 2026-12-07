@@ -31,6 +31,16 @@ class Thresholds(unittest.TestCase):
         without = so.tps3808_divider(931.0, 100.0, i_sense=0.0)
         self.assertAlmostEqual(with_i[1] - without[1], 25e-9 * 90.6e3 * 10.5, delta=0.003)
 
+    def test_tps3808e_as_built_divider(self):
+        # U5 stock fallback (2026-12-07, tps3808e.yaml): same reference, +-2 % and +-25 nA as the G01, hysteresis 2.5 % max
+        name = "TPS3808EG01, 910k/100k 1 % (fallback)"
+        a, b, c, d = so.OPTIONS[name]
+        g01 = so.OPTIONS["TPS3808G01, 910k/100k 1 % (as built)"]
+        self.assertEqual((a, b), g01[:2])                       # same falling window
+        self.assertAlmostEqual(d, g01[1] * 1.025, places=9)
+        self.assertLess(d, g01[3])                              # releases a little lower than the G01
+        self.assertLess(d, so.VBUS_MIN_ASSUMED)
+
 
 if __name__ == "__main__":
     unittest.main()

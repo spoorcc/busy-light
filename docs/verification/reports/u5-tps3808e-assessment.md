@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-07. **Author:** assistant. **Status:** Draft result for the owner. No board, schematic or BOM file changed.
 - **Asked by:** hand-off `docs/journal/2026-12-07-handoff-legibility-readme.md`, next item 1 (U5 route). Traces to HW-021 (Approved, criterion 3: hold-off [200] to [600] ms) and ADR-0025 (Accepted, option B).
+- **Correction (same day):** the first version used the 931 k divider of ADR-0025 option B for the release threshold; the board has 910 k (amendment of 2026-11-24). Fixed in section 2 with the threshold model, and the power-on-reset row added.
 - **Method:** `scripts/sourcing_check.py --boards 2` on a four-line BOM of candidates (network, 2026-12-07); the TI datasheet SNVSCE0B read with `pdftotext` and stored as claims in `hw/evidence/parts/tps3808e.yaml` (`check_part_evidence.py`: 0 findings for that file; the claims are AI-extracted and `unverified` until a second reader checks them); two analysis functions with tests: `sim/holdoff_cap.py` (`tps3808e_window`) and `sim/vdd_u1_clamp.py`.
 - **Not claimed:** no stock number is a reservation. The delay spread at 68 nF is an assumption. The DZ1 part on the board (BZT52C5V1S) has no read datasheet. The TVS1 clamp level is not measured (ADR-0021).
 
@@ -21,10 +22,11 @@ The Q1 variant is now also out of stock. Its open question (does the longer dela
 |---|---|---|---|
 | Package and pins | SOT-23-6 DBV: 1 RESET, 2 GND, 3 MR, 4 CT, 5 SENSE, 6 VDD | the same | same footprint, no re-route |
 | RESET output | open-drain | open-drain, pull-up 10 k to 1 M | R6 (100 k) is in range |
-| SENSE threshold | 0.405 V, +-2 % | 0.405 V, +-2 % (conservative reading; see note 1) | divider 931 k / 100 k unchanged |
-| Hysteresis (max) | 3 % | 2.5 % | release maximum about 4.47 V instead of 4.491 V (estimate; lower is better for M4) |
+| SENSE threshold | 0.405 V, +-2 % | 0.405 V, +-2 % (conservative reading; see note 1) | divider 910 k / 100 k (as built, ADR-0025 amendment of 2026-11-24) unchanged: falling 3.915 to 4.271 V |
+| Hysteresis (max) | 3 % | 2.5 % | release maximum 4.378 V instead of 4.399 V (`sim/supervisor_options.py`; lower is better for M4) |
 | SENSE current | +-25 nA | +-25 nA | unchanged |
 | RESET leakage | 300 nA | 300 nA | HOLD_OK high level unchanged |
+| Power-on reset | VPOR 0.8 V at 15 uA, VOL 0.2 V | VPOR 1 V at 15 uA, VOL 0.25 V | smallest R6 for a valid low 50 kohm instead of 40 kohm; R6 is 100 kohm |
 | Delay equation | CT (nF) / 175 + 0.5 ms | the same | the 68 nF C0G stays |
 | Toleranced delay row | 180 nF: 0.62 / 1.03 / 1.44 s | 130 pF: 0.75 / 1.25 / 1.75 ms (+-40 %) | see section 3 |
 | **Absolute maximum, all pins** | **7 V** | **6.5 V** | see section 4 |

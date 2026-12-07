@@ -31,6 +31,8 @@ OPTIONS = {
     "TPS3840PL43 (push-pull)": tps3840(4.3),
     "TPS3808G01, 931k/100k 1 %": tps3808_divider(931.0, 100.0),
     "TPS3808G01, 910k/100k 1 % (as built)": tps3808_divider(910.0, 100.0),   # 931 k is not stocked (ADR-0025, 2026-11-24)
+    # U5 stock fallback (2026-12-07): TPS3808EG01, SNVSCE0B: same 0.405 V +-2 % and +-25 nA, hysteresis 2.5 % maximum
+    "TPS3808EG01, 910k/100k 1 % (fallback)": tps3808_divider(910.0, 100.0, hys_max=0.025),
 }
 
 

@@ -116,3 +116,10 @@ leads, and TC-210 measures it on every board.
   against VIH 2.0 V (no margin); with R6 = 100 k it is 2.77 V (TUSB321 100 to 200 uA and TPS3808 6 uA assumed; worst-case input leakage 5 uA each; `sim/gate_rework_levels.py`, `tests/test_gate_rework_levels.py`). The pull-up must stay above 40 kohm
   for a valid low while VDD is at VPOR (0.8 V, 15 uA, VOL 0.2 V). TC-210 measures the levels.
 - **Stock:** TPS3808G01DBVR has 0 at LCSC and 4 on the JLCPCB overseas count on 2026-11-24 (30 on 2026-11-22): too thin for five boards without a check on the order day; the Q1 variant (C130062, pin-compatible) is the fallback and its datasheet is not read.
+
+## Proposed amendment of 2026-12-07 (stock fallback; not decided, the owner decides)
+- **Trigger:** TPS3808G01DBVR (C19653) and the Q1 variant (C130062) show stock 0 at LCSC and JLCPCB on 2026-12-07 (`scripts/sourcing_check.py`). The Q1 fallback of this ADR is therefore gone; HW-021 criterion 3 also keeps the window that its longer delay breaks.
+- **Proposal:** U5 = **TPS3808EG01DBVR** (C33144197, 209 at LCSC and JLCPCB on 2026-12-07), with no other change: same DBV footprint and pins, divider 910 k / 100 k, C1 68 nF C0G, R6 100 k on VDD_U1, C33 and C34. Only the BOM line and `src/sourcing.py` change.
+- **Numbers** (`docs/verification/reports/u5-tps3808e-assessment.md`; evidence `hw/evidence/parts/tps3808e.yaml`, SNVSCE0B, claims unverified): hold-off 221.1 to 573.5 ms (the same kind of extrapolation as option B, from the 130 pF row); falling 3.915 to 4.271 V, release up to 4.378 V; smallest R6 50 kohm.
+- **Trade-off:** absolute maximum 6.5 V on every pin instead of 7 V. VDD_U1 at a 14 V TVS1 clamp is estimated at 6.11 V (BZX84-C5V1 rows; the BZT52C5V1S on the board has no read datasheet): 0.39 V margin instead of 0.89 V, and above the 6 V recommended VDD during the clamp. The ADR-0021 clamp measurement and a VDD_U1 peak measurement at bring-up decide.
+- **Alternatives:** hand-fit the TPS3808G01DBVR under a waiver line (owner only); wait for stock. Recommendation: the proposal, because it keeps the circuit and the analysis and needs no hand work.
