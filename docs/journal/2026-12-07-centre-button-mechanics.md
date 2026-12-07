@@ -42,7 +42,7 @@ CI; any print, fit or force measurement; FEM; light model of the leak paths; REA
 - **O2 Plunger:** (a) measure the B3U total travel and end force on the bench first, then design a compliant plunger (recommended) or (b) a rigid plunger with a shim per unit.
 - **O3 Disc support:** (a) print the three arm coupons and choose after them (recommended) or (b) choose the three bridges (M1) now.
 - **O4 Wall foot:** (a) add a keep-out ring under the wall on the board in the next board revision, so the wall reaches the PCB (recommended) or (b) accept the 1.3 mm light slit and let TC-317 decide.
-- **O5 Plan 17 and MECH-010 to MECH-013:** approve, change or reject (the drafts are not approved; nothing was built against them).
+- **O5 Plan 17 and MECH-010 to MECH-013:** approve, change or reject (the drafts are not approved; the model and the coupons of commit `dbb4ee1` were built against Draft plan 17 in the working session, conflict 7, and are reverted if the owner rejects it).
 - **O6 Gap:** (a) keep 0.4 mm for the look and accept that FDM can touch on one side (recommended for the appearance sample in a finer process) or (b) 0.8 mm for FDM prototypes.
 
 ## Next
