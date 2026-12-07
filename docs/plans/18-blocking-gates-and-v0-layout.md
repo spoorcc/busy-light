@@ -111,7 +111,8 @@ The profile key stays **`r58r8`** (F6): it names the board geometry inside the t
 | Path (under `hw/kicad/spike-gate/` unless absolute) | Reason |
 |---|---|
 | `board/` (the 46 mm board, all files) | ADR-0027 |
-| `src/button_zone.py`, `tests/test_button_zone.py`, `tests/data/board-p1-r46.kicad_pcb` | side-button analysis of the 46 mm board; ADR-0026 moved the button to the centre |
+| ~~`src/button_zone.py`, `tests/test_button_zone.py`, `tests/data/board-p1-r46.kicad_pcb`~~ **kept** (S1, 2026-12-07) | The reason given here was wrong: these are the plan 09 zone search of the centre-button concepts, the analysis behind ADR-0026 (Accepted), not a side-button analysis. Kept for the owner to decide. |
+| `render_readme_images.sh` and its four images `docs/verification/reports/images/spike-{pcb-4layer-layers,pcb-4layer-top3d,schematic-gate-power,schematic-mcu-leds}.png` | added in S1: they render and show only the deleted 46 mm board (found by `test_readme_images.py` as unused images after `board/` went) |
 | `src/gen_gate.py`, `src/check_gate.py`, `run_gate.sh`, `run_layout.sh`, `run_writer.sh` | gate fragment generator and its drivers (F2; ADR-0030) |
 | `tests/test_gate_logic.py`, `tests/test_gate_logic_full.py`, `tests/test_frozen_gate_files.py` | tests of the gate fragment and of the freeze itself |
 | `sim/readback_margin.py`, `sim/gate_rework_levels.py`, `sim/sw005_holdoff_timing.py` and `tests/test_readback_margin.py`, `tests/test_gate_rework_levels.py`, `tests/test_sw005_holdoff_timing.py` | frozen gate-only models (F2) |

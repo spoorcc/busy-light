@@ -4,8 +4,8 @@
 Same deterministic approach as write_sch.py (kiutils, uuid5, no randomness), but with an explicit
 layout: signal flow left to right, real wires for local connections, net labels for the rest,
 power symbols, section captions. Coordinates are in this file; the netlist (SKiDL gate.net) is the
-source of values, footprints and library symbols, and check_gate.py proves that the drawn wiring
-matches it (ERC + net parity). The two placeholder ICs get generated box symbols with named pins.
+source of values, footprints and library symbols. The gate checker that proved the drawn wiring (ERC + net
+parity) was deleted in plan 18 S1 (last commit 46b16a2); the full board is checked by check_full.py. The two placeholder ICs get generated box symbols with named pins.
 
 Usage: layout_sch.py <gate.net> <output.kicad_sch>
 """

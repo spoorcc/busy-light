@@ -30,7 +30,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      Run `scripts/ci_mech.sh` (writes the STEP files to `build/mech`), then
      `mech/render_readme_images.sh docs/verification/reports/images`. Needs FreeCAD, python3 with matplotlib and numpy.
    - Diagrams: when `docs/diagrams/` changed. Follow the write-diagrams skill (`scripts/build_diagrams.sh`).
-   - The spike board in `hw/kicad/spike-gate/board/` is frozen (2026-11-18, its README): do not re-render its images.
+   - The 46 mm spike board (`hw/kicad/spike-gate/board/`) was deleted in plan 18 S1 (last commit with it: 46b16a2); it has no images to render.
    - A tool is missing: write NOT RUN for that image set in the report, keep the old images, and do not touch their
      captions' numbers.
 4. **P1 renders.** They need the order panel of the same board.

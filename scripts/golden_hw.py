@@ -66,6 +66,19 @@ def digest_file(path: Path) -> str:
         return hashlib.sha256(data).hexdigest()
 
 
+_UUID = re.compile(r'\(uuid "[^"]*"\)')
+
+
+def digest_unordered(path: Path) -> str:
+    """Digest of the sorted lines without uuids: for outputs whose item order and uuids vary.
+
+    pcb_finish.py writes the same items in a different order on each run (measured 2026-12-07:
+    two runs on one tree differ in order and uuids, and agree as sorted lines without uuids).
+    """
+    lines = _UUID.sub("", normalise(path.read_text(encoding="utf-8"))).splitlines()
+    return hashlib.sha256("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
+
+
 @dataclass(frozen=True)
 class Layout:
     gen: Path
@@ -154,7 +167,7 @@ def _record_generators(lay: Layout, py: str, res: dict[str, str]) -> None:
         env = {"P1_PROFILE": "r58r8", "BOARD_ID": "golden"}
         r = _run([py, str(lay.gen / "pcb_finish.py"), str(board)], ROOT, env)
         res["pcb_finish.exit"] = str(r.returncode)
-        res["pcb_finish.kicad_pcb"] = digest_file(board)
+        res["pcb_finish.kicad_pcb.unordered"] = digest_unordered(board)
 
 
 def record(out: Path, py: str = sys.executable) -> dict[str, str]:

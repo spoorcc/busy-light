@@ -194,14 +194,6 @@ def test_exclusion_rules() -> None:
     assert fc.exclusion_reason(fpr("Y1", attrs=())) == "not an SMD footprint"
 
 
-def test_stand_in_board_classification() -> None:
-    """The stored two-sided board (P1 stand-in): J1 is the only through-hole part; C4, C32 DNP."""
-    _, excluded = fc.classify(fc.read_footprints(SPIKE / "board" / "busy_light_spike.kicad_pcb"))
-    assert {r for r, why in excluded.items() if "through-hole" in why} == {"J1"}
-    assert {r for r, why in excluded.items() if why == "do not populate"} == {"C4", "C32"}
-    assert {r for r in excluded if r.startswith("TP")} == {f"TP{i}" for i in range(1, 7)}
-
-
 # ------------------------------------------------------------------------------------------ gerbers
 def test_gerber_outline_and_round_cutout() -> None:
     segs = fc.gerber_segments(GERBER)
@@ -442,8 +434,7 @@ def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
     # 2026-11-24: U5 left the list (ADR-0025: TPS3808G01DBVR, C19653), so the list is empty.
     assert set(listed) == set()
-    p1 = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
-    board = p1 if p1.exists() else SPIKE / "board" / "busy_light_spike.kicad_pcb"
+    board = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
     values = {f.ref: f.value for f in fc.read_footprints(board)}
     sourcing = load("sourcing", SPIKE / "src" / "sourcing.py").SOURCING
     assert sourcing["5m 1% 1W"]["LCSC"] == "C316225"  # R22 (HW-017 amendment 2026-11-22)

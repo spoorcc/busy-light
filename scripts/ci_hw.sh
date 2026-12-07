@@ -17,14 +17,14 @@ sch=(hw/kicad/**/*.kicad_sch); pcb=(hw/kicad/**/*.kicad_pcb)
 keep() { local f; for f in "$@"; do [[ "$f" == */tests/data/* ]] || printf '%s\n' "$f"; done; }
 mapfile -t sch < <(keep "${sch[@]}"); mapfile -t pcb < <(keep "${pcb[@]}")
 ((${#sch[@]} + ${#pcb[@]})) || { echo "hw: NOT RUN - no .kicad_sch or .kicad_pcb file in hw/kicad"; exit 0; }
-# The generated spike boards (hw/kicad/spike-gate/board and board-p1) have known, waived findings: the antenna keep-out overlaps (DEV-004,
+# The generated board (hw/kicad/spike-gate/board-p1) has known, waived findings: the antenna keep-out overlaps (DEV-004,
 # ADR-0003). Its checks go through the strict wrapper, which fails on every
 # finding outside the waiver list (hw/kicad/spike-gate/known-open-violations.json). Every other file keeps the raw check.
 hwq_total=0   # worst exit code of the plan 12 quality gate over all boards; used after the last step
 # A finding (1) outranks a step that did not run (2); otherwise the larger code wins (standard hw-quality-rules.md section 6).
 hwq_worse() { if (($1 == 1 || $2 == 1)); then echo 1; else echo $(($1 > $2 ? $1 : $2)); fi; }
 STRICT=hw/kicad/spike-gate/src/kicad_strict.py
-is_spike_board() { [[ "$1" == hw/kicad/spike-gate/board/* || "$1" == hw/kicad/spike-gate/board-p1/* ]]; }   # board-p1: plan 08
+is_spike_board() { [[ "$1" == hw/kicad/spike-gate/board-p1/* ]]; }   # board-p1: plan 08
 for f in "${sch[@]}"; do
   echo "== ERC $f"
   if is_spike_board "$f"; then

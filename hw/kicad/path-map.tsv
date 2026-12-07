@@ -1,0 +1,26 @@
+# Path map of hw/kicad (plan 18). One row per old path prefix: old<TAB>new path, or deleted@<last commit with the file>.
+# Read by scripts/ref_closure.py (and, from plan 18 S4, by the link check): old paths in controlled texts stay valid through it.
+hw/kicad/spike-gate/board/	deleted@46b16a2
+hw/kicad/spike-gate/src/gen_gate.py	deleted@46b16a2
+hw/kicad/spike-gate/src/check_gate.py	deleted@46b16a2
+hw/kicad/spike-gate/run_gate.sh	deleted@46b16a2
+hw/kicad/spike-gate/run_layout.sh	deleted@46b16a2
+hw/kicad/spike-gate/run_writer.sh	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_gate_logic.py	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_gate_logic_full.py	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_frozen_gate_files.py	deleted@46b16a2
+hw/kicad/spike-gate/sim/readback_margin.py	deleted@46b16a2
+hw/kicad/spike-gate/sim/gate_rework_levels.py	deleted@46b16a2
+hw/kicad/spike-gate/sim/sw005_holdoff_timing.py	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_readback_margin.py	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_gate_rework_levels.py	deleted@46b16a2
+hw/kicad/spike-gate/tests/test_sw005_holdoff_timing.py	deleted@46b16a2
+hw/sim/scripts/amendment2_numbers.py	deleted@46b16a2
+hw/sim/scripts/ilim_switch_leakage.py	deleted@46b16a2
+hw/sim/scripts/test_amendment2_numbers.py	deleted@46b16a2
+hw/sim/scripts/test_ilim_switch_leakage.py	deleted@46b16a2
+hw/kicad/spike-gate/render_readme_images.sh	deleted@46b16a2
+docs/verification/reports/images/spike-pcb-4layer-layers.png	deleted@46b16a2
+docs/verification/reports/images/spike-pcb-4layer-top3d.png	deleted@46b16a2
+docs/verification/reports/images/spike-schematic-gate-power.png	deleted@46b16a2
+docs/verification/reports/images/spike-schematic-mcu-leds.png	deleted@46b16a2

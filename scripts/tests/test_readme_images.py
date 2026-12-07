@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 READMES = [
     ROOT / "README.md",
     ROOT / "hw/kicad/spike-gate/board-p1/README.md",
-    ROOT / "hw/kicad/spike-gate/board/README.md",
 ]
 RENDER = ROOT / "hw/kicad/spike-gate/render_p1_images.sh"
 IMAGES = ROOT / "docs/verification/reports/images"

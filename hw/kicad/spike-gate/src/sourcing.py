@@ -12,7 +12,7 @@ SOURCING = {
         "Manufacturer": "Texas Instruments",
         "LCSC": "C2673506",
         "Evidence": (
-            "owner decision 2026-11-05 (a), comment in gen_gate.py; datasheet SCDS410D (pins)"
+            "owner decision 2026-11-05 (a), comment in gen_gate.py (deleted in plan 18 S1, last commit 46b16a2); datasheet SCDS410D (pins)"
         ),
     },
 }

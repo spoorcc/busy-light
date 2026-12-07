@@ -51,3 +51,12 @@ Not asked: Q2 (erratum line in ADR-0016 and ADR-0027; the recommendation is appl
 |---|----------|--------|
 | D6 | Three NO-GO passes; how to go on | **Split the plan**: approve only S0 to S2 (golden outputs, delete, move) now; plan the gates (S3 to S8) again later |
 | D7 | Commits | Yes, one commit per step (plus the pending FreeCAD warning fix and the day's documents); no push |
+
+## S0 and S1 done (2026-12-07)
+- S0 (46b16a2): `scripts/golden_hw.py` records the outputs of the hardware flow. The regenerated schematic equals the stored one; the DRU too.
+- S1: deleted the 46 mm board, the gate fragment and the frozen gate-only models (19 paths), plus the spike render script and its 4 images (found as unused images by `test_readme_images.py`). Closure (`scripts/ref_closure.py`): no unknown file type; every controlled-text reference is in `hw/kicad/path-map.tsv` (deleted@46b16a2).
+- Golden compare S0 -> S1: every board file and generator output EQUAL; only the 46 mm board lines left `ci_hw.sh`; test counts dropped by exactly the deleted tests (hw: 44 passed, 27 deselected; root: 10 deleted, 6 new).
+- Found: `pcb_finish.py` is not deterministic in item order and uuids (two runs on one tree differ; equal as sorted lines without uuids). The golden set uses that order-free digest for it. Not fixed here.
+
+## Owner decision needed (recommendation first)
+- **`button_zone.py`, `test_button_zone.py`, `tests/data/board-p1-r46.kicad_pcb`:** plan 18 listed them as a side-button analysis to delete; they are the plan 09 zone search of the centre-button concepts, the analysis behind ADR-0026 (Accepted). Kept in S1. Keep them as the reproducible evidence of ADR-0026 (recommended), or delete them (the report `analysis-button-disc.md` stays).

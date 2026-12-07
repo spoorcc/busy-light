@@ -24,9 +24,9 @@ class NetlistLoader(unittest.TestCase):
         with self.assertRaises(ValueError):
             netlist_path("r99")
 
-    def test_the_five_consumers_read_the_netlist_through_the_loader(self):
+    def test_the_four_consumers_read_the_netlist_through_the_loader(self):
         tests = HERE
-        for name in ("test_lib_tables", "test_gate_logic_full", "test_pcb_power_check", "test_pcb_ring", "test_pcb_full"):
+        for name in ("test_lib_tables", "test_pcb_power_check", "test_pcb_ring", "test_pcb_full"):
             text = (tests / (name + ".py")).read_text()
             self.assertIn("netlist_path", text, name)
             self.assertNotIn('"full.net"', text, name)

@@ -53,3 +53,13 @@ def test_compare_mode_exit_codes(tmp_path) -> None:
     assert golden_hw.main(["compare", str(a), str(b)]) == 1
     usage_error = 2
     assert golden_hw.main(["bogus"]) == usage_error
+
+
+def test_unordered_digest_ignores_item_order_and_uuids(tmp_path) -> None:
+    a = tmp_path / "a.kicad_pcb"
+    b = tmp_path / "b.kicad_pcb"
+    a.write_text('(x 1)\n(uuid "aaa")\n(y 2)\n', encoding="utf-8")
+    b.write_text('(y 2)\n(uuid "bbb")\n(x 1)\n', encoding="utf-8")
+    assert golden_hw.digest_unordered(a) == golden_hw.digest_unordered(b)
+    b.write_text("(y 3)\n(x 1)\n", encoding="utf-8")
+    assert golden_hw.digest_unordered(a) != golden_hw.digest_unordered(b)
