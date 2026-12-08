@@ -229,3 +229,10 @@ the release path is the first real `hw-` release, plan risk R6).
 - Technical file: `08-production-and-quality/board-traceability.md` (evidence pointer); INDEX row 08 and the HW-024 row
   of the compliance matrix point to it.
 - Not done: TC-220 (no board); a run of the release path on GitHub (risk R6); signed tags (Q6, owner action).
+
+### S3 on GitHub (2026-12-08)
+`fab-release` run 48050133013 (pull request, head 61383ad, KiCad container by digest) passed: `fab.sh` stamped
+`busy-light 52b520d` (GitHub's merge commit of the pull request), the strict DRC of the stamped board and the panel
+identity check passed, all gates passed, and the package was marked NOT FOR ORDER with the one reason "not a release
+build". The `fab-package/` folder inside the checkout did not make the tree dirty (RV-030 F1, now seen on CI). The
+release path itself (a published `hw-` release) has still not run (risk R6).
