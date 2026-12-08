@@ -18,6 +18,14 @@ A clean run is not a pass yet: nobody has shown that KiCad loads `strict.kicad_d
 that KiCad rejects can look like a clean run). Plan 12 step S6 does that with a canary board.
 Until then `LOAD_PROVEN` is False and a clean run exits 2 (NOT RUN) with a line that says why.
 Findings still exit 1.
+
+KiCad 10.0.8 ignores a rule file it rejects (a bad constraint name or a syntax error) without a
+message and with the same exit code as a normal run (plan 22 S1b canary). The runner therefore
+appends a sentinel rule to its temporary copy of the rule file (the approved file is not changed):
+an assertion that is false for every footprint. A loaded rule file makes KiCad report one
+`assertion_failure` per footprint; a report without one means the file was not loaded and the run
+is NOT RUN, whatever else the report says. The sentinel findings are removed before the tally and
+from the report that `--out` writes (which gets the key `load_sentinel_findings` instead).
 """
 
 from __future__ import annotations
@@ -38,6 +46,13 @@ VIOLATION_EXIT = 5
 DEFAULT_DRU = Path(__file__).resolve().parent / "rules" / "strict.kicad_dru"
 REPORT_LISTS = ("violations", "unconnected_items", "schematic_parity")
 LOAD_PROVEN = False  # set True in the change that records the canary result (plan 12, S6)
+SENTINEL_NAME = "load_sentinel"
+SENTINEL_TYPE = "assertion_failure"
+SENTINEL_RULE = (
+    f'(rule "{SENTINEL_NAME}"\n'
+    '\t(constraint assertion "false")\n'
+    "\t(condition \"A.Type == 'Footprint'\"))\n"
+)
 NOT_PROVEN_LINE = "DQ-04 NOT RUN: rule file load not proven (plan 12 S6); the report has no finding"
 
 
@@ -67,6 +82,27 @@ def judge(counts: collections.Counter[tuple[str, str]], allowed: dict[str, int])
         if n > limit:
             lines.append(f"FAIL {sev} {typ}: {n} > allowed {limit}")
     return lines
+
+
+def _is_sentinel(finding: Any) -> bool:
+    return (
+        isinstance(finding, dict)
+        and finding.get("type") == SENTINEL_TYPE
+        and f"rule '{SENTINEL_NAME}'" in str(finding.get("description", ""))
+    )
+
+
+def strip_sentinel(report: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    """The report without the sentinel findings, and how many there were."""
+    cleaned = dict(report)
+    n = 0
+    for key in REPORT_LISTS:
+        items = report.get(key)
+        if isinstance(items, list):
+            kept = [v for v in items if not _is_sentinel(v)]
+            n += len(items) - len(kept)
+            cleaned[key] = kept
+    return cleaned, n
 
 
 def _load_allowance(path: Path | None, profile: str) -> dict[str, dict[str, Any]]:
@@ -128,8 +164,10 @@ def _run_cli(exe: str, board: Path, dru: Path, out: Path | None) -> tuple[int, d
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "board"
         shutil.copytree(board.parent, work)
-        shutil.copyfile(dru, work / (board.stem + ".kicad_dru"))
-        report_path = out if out is not None else Path(tmp) / "drc.json"
+        (work / (board.stem + ".kicad_dru")).write_text(
+            dru.read_text(encoding="utf-8").rstrip("\n") + "\n" + SENTINEL_RULE, encoding="utf-8"
+        )
+        report_path = Path(tmp) / "drc.json"
         cmd = [
             exe, "pcb", "drc", "--format", "json", "--severity-all", "--exit-code-violations",
             "--schematic-parity", "--refill-zones", "-o", str(report_path), str(work / board.name),
@@ -143,6 +181,17 @@ def _run_cli(exe: str, board: Path, dru: Path, out: Path | None) -> tuple[int, d
             raise NotRunError(f"report unusable ({exc})") from exc
     if not isinstance(report, dict):
         raise NotRunError("report unusable (not an object)")
+    report, sentinel_n = strip_sentinel(report)
+    if sentinel_n == 0:
+        raise NotRunError(
+            "the sentinel rule did not fire: the rule file was not loaded (KiCad ignores a rule "
+            "file it rejects)"
+        )
+    if rc != VIOLATION_EXIT:
+        raise NotRunError(f"kicad-cli exit {rc} and the report disagree (the sentinel fired)")
+    report["load_sentinel_findings"] = sentinel_n
+    if out is not None:
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return rc, report
 
 
@@ -152,8 +201,6 @@ def _judge_run(rc: int, report: dict[str, Any], entries: dict[str, dict[str, Any
     except (AttributeError, TypeError, ValueError) as exc:
         raise NotRunError(f"report unusable ({exc})") from exc
     total = sum(counts.values())
-    if rc == VIOLATION_EXIT and total == 0:
-        return ["FAIL kicad-cli reported violations but the tally is empty"]
     lines = judge(counts, {k: int(v["max"]) for k, v in entries.items()})
     for typ, refs in sorted(foreign_refs(report, entries).items()):
         lines.append(f"FAIL {typ}: refs not in the allow-list: {', '.join(sorted(refs))}")

@@ -185,3 +185,18 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
   text_height 128, text_thickness 128, courtyards_overlap 4, items_not_allowed 1). ERC 0; DRC stitched-4l: 5 findings (DEV-004).
 - With S1 (SQ-19 passes, DQ-07 adds 56 bottom-map findings) the stored board has 18 failing rules of 27.
 - S0 is complete. Next: the A2 measurement (tagged four-layer run), then S1b (canary, owner gate G1).
+
+## Plan 22 S1b finding: KiCad ignores a rejected rule file (2026-12-08)
+- Canary item (c) of plan 12 S6, tried in the pinned container (KiCad 10.0.8; the host `kicad-cli` is 10.0.8 too): a rule
+  file with a bad constraint name, and one with a syntax error, both give exit 5, no message, and a report made with the
+  board's own rules. On a clean board such a run looks exactly like a clean pass, so `LOAD_PROVEN = True` would have been
+  unsafe with the old `drc_strict.py`.
+- Fix (checker, test first; 20 tests red before): `drc_strict.py` appends a sentinel rule (`load_sentinel`, assertion
+  "false" on every footprint) to its temporary copy of the rule file. A loaded file makes KiCad report one
+  `assertion_failure` per footprint; no such finding means NOT RUN, with any exit code and any other findings. Sentinel
+  findings are removed before the tally and from the `--out` report (key `load_sentinel_findings`). The approved
+  `strict.kicad_dru` is not changed (hash unchanged). `LOAD_PROVEN` is still False.
+- Real run on the stored board (host kicad-cli 10.0.8): 604 findings, same classes as before, 139 sentinel findings removed.
+  `scripts/tests` 719 passed; ruff and format clean; mypy only the 5 earlier errors.
+- For the owner at G1: this goes beyond the plan text (the plan said the canary would show whether a rejected file looks
+  clean; it does, so the runner now fails closed). Next: the canary items (a), (b), (d) to (g).

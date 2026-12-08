@@ -2,7 +2,10 @@
 """Tests of the strict DRC runner with a fake `kicad-cli` on PATH (plan 12, S4).
 
 No test here runs KiCad. They show the exit codes, the temporary copy and the rule file that the
-runner hands to `kicad-cli`. Whether KiCad loads `strict.kicad_dru` is plan 12 step S6.
+runner hands to `kicad-cli`. Whether KiCad loads `strict.kicad_dru` is plan 12 step S6; the canary
+(`scripts/hwq/canary/`) runs the real KiCad. Plan 22 S1b: KiCad ignores a rule file it rejects
+without a word, so the runner appends a sentinel rule to its copy and needs the sentinel's finding
+in the report (a report without it is NOT RUN); the sentinel findings are not counted.
 """
 
 import contextlib
@@ -39,7 +42,22 @@ def finding(typ: str, sev: str = "error") -> dict[str, str]:
     return {"type": typ, "severity": sev}
 
 
-class RunnerTests(unittest.TestCase):
+def sentinel(n: int = 2, rule: str = "load_sentinel") -> list[dict[str, Any]]:
+    """What KiCad reports for the sentinel rule: one assertion failure per footprint."""
+    return [
+        {
+            "type": "assertion_failure",
+            "severity": "error",
+            "description": f"Assertion failure (rule '{rule}')",
+            "items": [{"description": f"Footprint R{i}"}],
+        }
+        for i in range(n)
+    ]
+
+
+class RunnerCase(unittest.TestCase):
+    """Fake `kicad-cli` on PATH and a board folder; no tests here."""
+
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
@@ -66,15 +84,26 @@ class RunnerTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def run_main(self, report: object, extra_env: dict[str, str] | None = None,
-                 args: list[str] | None = None) -> tuple[int, str]:  # fmt: skip
+    def run_main(
+        self,
+        report: object,
+        extra_env: dict[str, str] | None = None,
+        args: list[str] | None = None,
+        with_sentinel: bool = True,
+    ) -> tuple[int, str]:
+        """Run the runner against a canned report. By default KiCad "loaded" the rule file, so
+        the report holds the sentinel findings and the exit code is 5 (violations)."""
+        if with_sentinel and isinstance(report, dict):
+            report = {**report, "violations": [*report.get("violations", []), *sentinel()]}
         self.report.write_text(json.dumps(report), encoding="utf-8")
         out = io.StringIO()
-        env = {**self.env, **(extra_env or {})}
+        env = {**self.env, **({"FAKE_EXIT": "5"} if with_sentinel else {}), **(extra_env or {})}
         with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(out):
             code = drc_strict.main([str(self.board), *(args or [])])
         return code, out.getvalue()
 
+
+class RunnerTests(RunnerCase):
     def test_clean_report_is_not_run_while_the_load_is_not_proven(self) -> None:
         code, out = self.run_main(CLEAN)
         self.assertEqual(code, 2)
@@ -117,18 +146,13 @@ class RunnerTests(unittest.TestCase):
             self.assertIn(typ, out)
 
     def test_ignored_checks_count(self) -> None:
-        code, _ = self.run_main({**CLEAN, "ignored_checks": 2}, {"FAKE_EXIT": "0"})
+        code, _ = self.run_main({**CLEAN, "ignored_checks": 2})
         self.assertEqual(code, 1)
 
     def test_parity_count_that_is_not_a_list_is_ignored(self) -> None:
         with mock.patch.object(drc_strict, "LOAD_PROVEN", True):
             code, _ = self.run_main({**CLEAN, "schematic_parity": 0})
         self.assertEqual(code, 0)
-
-    def test_exit_5_with_an_empty_tally_fails(self) -> None:
-        code, out = self.run_main(CLEAN, {"FAKE_EXIT": "5"})
-        self.assertEqual(code, 1)
-        self.assertIn("tally is empty", out)
 
     def test_other_exit_codes_and_missing_report_are_not_run(self) -> None:
         code, out = self.run_main(CLEAN, {"FAKE_EXIT": "3"})
@@ -163,7 +187,9 @@ class RunnerTests(unittest.TestCase):
     def test_the_strict_rule_file_is_used_on_a_copy_and_the_original_is_untouched(self) -> None:
         self.run_main(CLEAN)
         seen = (self.tmp / "dru_seen").read_text(encoding="utf-8")
-        self.assertEqual(seen, drc_strict.DEFAULT_DRU.read_text(encoding="utf-8"))
+        strict = drc_strict.DEFAULT_DRU.read_text(encoding="utf-8")
+        self.assertTrue(seen.startswith(strict), "the strict rule file is the start of the copy")
+        self.assertEqual(seen[len(strict) :].strip(), drc_strict.SENTINEL_RULE.strip())
         ran_on = Path((self.tmp / "log").read_text(encoding="utf-8").strip())
         self.assertNotEqual(ran_on.parent, self.board_dir)
         self.assertEqual(
@@ -221,6 +247,62 @@ class RunnerTests(unittest.TestCase):
             code, out = self.run_main(CLEAN)
         self.assertEqual(code, 0)
         self.assertNotIn("not proven", out)
+
+
+class SentinelTests(RunnerCase):
+    """Plan 22 S1b: a rule file that KiCad rejects must not look like a clean run."""
+
+    def test_the_sentinel_rule_is_an_assertion_on_footprints(self) -> None:
+        rule = drc_strict.SENTINEL_RULE
+        self.assertIn('(rule "load_sentinel"', rule)
+        self.assertIn('(constraint assertion "false")', rule)
+        self.assertIn("A.Type == 'Footprint'", rule)
+
+    def test_a_report_without_the_sentinel_is_not_run_even_when_the_load_is_proven(self) -> None:
+        with mock.patch.object(drc_strict, "LOAD_PROVEN", True):
+            code, out = self.run_main(CLEAN, {"FAKE_EXIT": "0"}, with_sentinel=False)
+        self.assertEqual(code, 2)
+        self.assertIn("sentinel", out)
+        self.assertIn("NOT RUN", out)
+
+    def test_findings_of_a_rejected_file_do_not_pass_either(self) -> None:
+        report = {**CLEAN, "violations": [finding("clearance")]}
+        code, out = self.run_main(report, {"FAKE_EXIT": "5"}, with_sentinel=False)
+        self.assertEqual(code, 2)
+        self.assertIn("sentinel", out)
+
+    def test_an_assertion_of_another_rule_is_not_the_sentinel(self) -> None:
+        report = {**CLEAN, "violations": sentinel(rule="somebody_else")}
+        code, out = self.run_main(report, {"FAKE_EXIT": "5"}, with_sentinel=False)
+        self.assertEqual(code, 2)
+        self.assertIn("sentinel", out)
+
+    def test_sentinel_findings_are_not_counted(self) -> None:
+        with mock.patch.object(drc_strict, "LOAD_PROVEN", True):
+            code, out = self.run_main(CLEAN)
+        self.assertEqual(code, 0)
+        self.assertIn("DQ-04 PASS 0 finding(s)", out)
+
+    def test_other_findings_still_fail_next_to_the_sentinel(self) -> None:
+        code, out = self.run_main({**CLEAN, "violations": [finding("clearance")]})
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL error clearance: 1 > allowed 0", out)
+        self.assertNotIn("assertion_failure", out)
+
+    def test_the_written_report_has_no_sentinel_findings_and_counts_them(self) -> None:
+        dest = self.tmp / "out.json"
+        code, _ = self.run_main(
+            {**CLEAN, "violations": [finding("clearance")]}, args=["--out", str(dest)]
+        )
+        self.assertEqual(code, 1)
+        written = json.loads(dest.read_text(encoding="utf-8"))
+        self.assertEqual([v["type"] for v in written["violations"]], ["clearance"])
+        self.assertEqual(written["load_sentinel_findings"], 2)
+
+    def test_exit_0_with_sentinel_findings_in_the_report_is_not_run(self) -> None:
+        code, out = self.run_main(CLEAN, {"FAKE_EXIT": "0"})
+        self.assertEqual(code, 2)
+        self.assertIn("disagree", out)
 
 
 class TallyTests(unittest.TestCase):
