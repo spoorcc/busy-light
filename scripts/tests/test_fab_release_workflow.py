@@ -153,6 +153,50 @@ class FabReleaseWorkflow(unittest.TestCase):
         )
         self.assertIn("tag_name != 'fab-latest'", self.jobs["test"]["if"])
 
+    def test_only_hw_release_tags_run_the_workflow(self) -> None:
+        """Plan 21: a firmware or other release skips the workflow instead of failing it."""
+        cond = self.jobs["test"]["if"]
+        self.assertIn("startsWith(github.event.release.tag_name, 'hw-')", cond)
+        self.assertEqual(self.jobs["build"]["needs"], "test")
+
+    def test_the_release_tag_reaches_fab_sh_only_on_a_release_through_the_environment(self) -> None:
+        env = self.jobs["build"]["env"]["FAB_RELEASE_TAG"]
+        self.assertIn("github.event_name == 'release'", env)
+        self.assertIn("github.event.release.tag_name", env)
+        runs = "\n".join(s.get("run", "") for s in self.jobs["build"]["steps"])
+        self.assertNotIn("${{", runs)  # no expression is interpolated into a script
+        self.assertIn('scripts/fab.sh "$BOARD" fab-package', runs)
+
+    def test_the_build_checkout_has_the_full_history_and_refetches_the_release_tag(self) -> None:
+        steps = self.jobs["build"]["steps"]
+        self.assertEqual(steps[0]["with"]["fetch-depth"], 0)
+        fetch = steps[1]["run"]
+        self.assertLess(fetch.index("safe.directory"), fetch.index("git fetch"))
+        self.assertIn('"+refs/tags/${FAB_RELEASE_TAG}:refs/tags/${FAB_RELEASE_TAG}"', fetch)
+
+    def test_a_release_must_be_orderable_and_carry_its_tag(self) -> None:
+        outputs = self.jobs["build"]["outputs"]
+        self.assertIn("orderable", outputs)
+        self.assertIn("hw_revision", outputs)
+        steps = self.jobs["build"]["steps"]
+        names = [s.get("name", s.get("uses", "")) for s in steps]
+        fail = next(
+            i for i, n in enumerate(names) if n.startswith("Fail when a release is not orderable")
+        )
+        uploads = [i for i, s in enumerate(steps) if "upload-artifact" in s.get("uses", "")]
+        self.assertLess(max(uploads), fail)
+        cond = steps[fail]["if"]
+        self.assertIn("orderable != 'true'", cond)
+        self.assertIn("hw_revision != github.event.release.tag_name", cond)
+        self.assertIn("needs.build.outputs.orderable == 'true'", self.jobs["publish"]["if"])
+
+    def test_the_draft_drops_its_old_assets_before_the_upload(self) -> None:
+        steps = {s["name"]: s for s in self.jobs["publish"]["steps"]}
+        run = steps["Refresh the draft release fab-latest (push to main)"]["run"]
+        self.assertLess(
+            run.index("gh release delete-asset"), run.index("gh release upload fab-latest")
+        )
+
     def test_actions_pinned_by_sha(self) -> None:
         uses = re.findall(r"uses:\s*(\S+)", self.text)
         self.assertTrue(uses)

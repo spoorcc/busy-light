@@ -428,7 +428,14 @@ def make_build(d: Path, stamp: str, extra: str = "") -> Path:
     with zipfile.ZipFile(d / "g.zip", "w") as zf:
         info = zipfile.ZipInfo("gerber/a.gbr", date_time=(2026, 1, 1, 0, 0, int(stamp[-2:]) % 60))
         zf.writestr(info, (d / "a.gbr").read_bytes())
-    doc = fp.manifest(d, {}, {"kicad": "10.0.8"}, "abc1234")
+    doc = fp.manifest(
+        d,
+        revision={"describe": "abc1234"},
+        orderable=False,
+        reasons=[],
+        tools={"kicad": "10.0.8"},
+        inputs={},
+    )
     (d / "manifest.json").write_text(json.dumps(doc), encoding="utf-8")
     return d
 
@@ -527,7 +534,14 @@ def test_manifest_lists_every_file_but_itself(tmp_path: Path) -> None:
     out = write_package(tmp_path / "pkg")
     (out / "manifest.json").write_text("{}", encoding="utf-8")
     board = write_board(tmp_path / "b.kicad_pcb")
-    doc = fp.manifest(out, {"board": board}, {"kicad": "10.0.8", "kikit": "1.8.1"}, "v1-2-gabc")
+    doc = fp.manifest(
+        out,
+        revision={"describe": "v1-2-gabc"},
+        orderable=False,
+        reasons=[],
+        tools={"kicad": "10.0.8", "kikit": "1.8.1"},
+        inputs={"board": board},
+    )
     files = doc["files"]
     assert isinstance(files, dict)
     assert sorted(files) == [fc.GERBER_ZIP, fc.BOM_FILE, fc.CPL_FILE]

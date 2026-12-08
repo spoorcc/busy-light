@@ -431,6 +431,14 @@ def test_container_passes_no_profile_variable(tmp_path: Path) -> None:
         assert name not in args, name
 
 
+def test_container_marks_the_checkout_safe_after_creating_home(tmp_path: Path) -> None:
+    # Plan 21 S3: fab_identity.py reads git as root in the container.
+    args = run_container_with_java_link(tmp_path)
+    cmd = next(a for a in args if a.startswith('mkdir -p "$HOME"'))
+    assert cmd.index('mkdir -p "$HOME"') < cmd.index('safe.directory "$KC_ROOT"')
+    assert any(a.startswith("KC_ROOT=") for a in args)
+
+
 def test_container_passes_no_board_id() -> None:
     # Plan 21 S2: the board text is "busy-light ${HW_REV}" from identity.py; BOARD_ID is gone.
     assert "BOARD_ID" not in CONTAINER.read_text(encoding="utf-8")

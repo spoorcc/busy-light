@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Order package (plan 08 section 4.6; HW-008, HW-009; owner answer 17 of 2026-11-17).
 #   push to main        test, build, then refresh the draft release `fab-latest` with the package files
-#   release published   test, build, then attach the package files to that release (not for the tag fab-latest)
+#   release published   test, build, then attach the package files to that release; only for hw-x.y.z tags (plan 21):
+#                       any other release tag (fab-latest, firmware sw-*) skips the workflow. The package must be
+#                       orderable (scripts/fab_identity.py: annotated tag on main, release record, every gate passed)
+#                       and its board text must be the release tag, else the build job fails and nothing is published.
 #   workflow_dispatch   test and build only (workflow artifact, no release)
 #   pull_request        test and build only, so the build path runs before a merge (RV-016 row 27)
 # A failed gate makes the build job fail after the package is uploaded for diagnosis; nothing is published then.
@@ -31,7 +34,9 @@ env:
 # The container image is kicad/kicad:10.0 by digest (the image the local runs used, 2026-11-18); keep the three jobs equal.
 jobs:
   test:
-    if: github.event_name != 'release' || github.event.release.tag_name != 'fab-latest'
+    if: >-
+      github.event_name != 'release' ||
+      (github.event.release.tag_name != 'fab-latest' && startsWith(github.event.release.tag_name, 'hw-'))
     runs-on: ubuntu-24.04
     container:
       image: kicad/kicad@sha256:3f4a01786dfbe803a65f345c3342b765db9add913f5e9448f8356793714ddc34
@@ -68,9 +73,23 @@ jobs:
     outputs:
       has_board: ${{ steps.pkg.outputs.has_board }}
       gates_ok: ${{ steps.pkg.outputs.gates_ok }}
+      orderable: ${{ steps.pkg.outputs.orderable }}
+      hw_revision: ${{ steps.pkg.outputs.hw_revision }}
+    env:
+      # the release tag only on a release event: a push or pull-request package is never orderable (plan 21)
+      FAB_RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {fetch-depth: 0}     # fab.sh records `git describe` in the manifest
+        with: {fetch-depth: 0}     # tags and history for scripts/fab_identity.py (revision, origin/main)
+      - name: Mark the checkout safe and fetch the release tag as it is on the remote
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"   # root in the container
+          # checkout before v6.0.2 could leave the event's tag lightweight (actions/checkout#290); the annotated-tag
+          # condition of fab_identity.py reads the tag object, so it is fetched as published (plan 21, RV-030 B3)
+          if [[ -n "$FAB_RELEASE_TAG" ]]; then
+            git fetch --force origin "+refs/tags/${FAB_RELEASE_TAG}:refs/tags/${FAB_RELEASE_TAG}"
+          fi
       - name: Install KiKit (pinned with sha256)
         run: |
           apt-get update && apt-get install -y --no-install-recommends python3-pip   # the image has no pip
@@ -89,6 +108,18 @@ jobs:
           rc=0
           scripts/fab.sh "$BOARD" fab-package || rc=$?
           echo "gates_ok=$([[ $rc == 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # orderable and the board text from the manifest (false and empty when fab.sh stopped before it)
+          python3 - fab-package/manifest.json >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+
+          try:
+              m = json.load(open(sys.argv[1], encoding="utf-8"))
+          except (OSError, ValueError):
+              m = {}
+          print("orderable=" + ("true" if m.get("orderable") is True else "false"))
+          print("hw_revision=" + str(m.get("hw_revision", "")))
+          PY
           # Release notes are made here, without a write token; publish only reads them (RV-016 row 1).
           mkdir -p fab-notes
           {
@@ -114,11 +145,20 @@ jobs:
         run: |
           echo "fab.sh reported a failed gate: no release is made (see the job summary)" >&2
           exit 1
+      - name: Fail when a release is not orderable (plan 21; the package above is for diagnosis only)
+        if: >-
+          github.event_name == 'release' && steps.pkg.outputs.has_board == 'true' &&
+          (steps.pkg.outputs.orderable != 'true' || steps.pkg.outputs.hw_revision != github.event.release.tag_name)
+        run: |
+          echo "the package of this release is not orderable or its board text is not the release tag:" >&2
+          cat fab-package/NOT-FOR-ORDER.txt >&2 || true
+          exit 1
   publish:
     needs: build
     if: >-
       needs.build.outputs.has_board == 'true' && needs.build.outputs.gates_ok == 'true' &&
-      github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request'
+      github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request' &&
+      (github.event_name != 'release' || needs.build.outputs.orderable == 'true')
     runs-on: ubuntu-24.04
     permissions:
       contents: write     # gh release create/edit/upload
@@ -140,6 +180,8 @@ jobs:
           else
             gh release create fab-latest --draft --target "$GITHUB_SHA" --title "Order package (latest main, draft)" --notes-file notes.md
           fi
+          # old assets go first, so gerbers.zip and gerbers-NOT-FOR-ORDER.zip never sit side by side (plan 21)
+          gh release view fab-latest --json assets --jq '.assets[].name' | xargs -r -I{} gh release delete-asset fab-latest {} -y
           gh release upload fab-latest fab-package/* --clobber
       - name: Attach the package to the published release
         if: github.event_name == 'release'

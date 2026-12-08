@@ -65,5 +65,64 @@ class FabGates(unittest.TestCase):
         self.assertRegex(self.text, pattern)
 
 
+class FabIdentity(unittest.TestCase):
+    """Plan 21 S3 (HW-024 (2), TC-221): the revision is stamped into a work copy before the out dir
+    exists."""
+
+    text: str
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.text = SCRIPT.read_text(encoding="utf-8")
+
+    def pos(self, needle: str) -> int:
+        self.assertIn(needle, self.text)
+        return self.text.index(needle)
+
+    def test_usage_takes_an_optional_release_tag(self) -> None:
+        self.assertIn('if [[ "${1:-}" == "--release-tag" ]]; then', self.text)
+        self.assertIn('release_tag="${FAB_RELEASE_TAG:-}"', self.text)
+
+    def test_tool_check_revision_and_stamp_come_before_the_out_dir(self) -> None:
+        mkdir = self.pos('mkdir -p "$2"')
+        for step in ("for tool in kicad-cli python3 git", 'work="$(mktemp -d)"',
+                     "fab_identity.py revision", "fab_identity.py stamp"):  # fmt: skip
+            self.assertLess(self.pos(step), mkdir, step)
+        self.assertIn('|| die "the board could not be stamped', self.text)
+        self.assertIn('|| die "the revision could not be read', self.text)
+
+    def test_the_gates_read_the_stored_board_and_the_panel_the_stamped_one(self) -> None:
+        self.assertIn('python3 "$POWER" "$board_rel"', self.text)
+        self.assertIn('python3 "$LAYOUT" "$board_rel"', self.text)
+        self.assertIn('drc "$board_rel" stitched-4l --out "$out/drc.json"', self.text)
+        self.assertIn('drc "$stamped" stitched-4l --out "$out/drc_stamped.json"', self.text)
+        self.assertIn('python3 scripts/panel_tabs.py "$stamped"', self.text)
+        self.assertIn('cp "${stamped%.kicad_pcb}.$ext" "$work/tabbed/"', self.text)
+        self.assertIn('cp "$stamped" "$out/stamped_$stem.kicad_pcb"', self.text)
+
+    def test_parity_and_panel_checks_fail_or_block_the_package(self) -> None:
+        self.assertIn("fab_identity.py drc-parity", self.text)
+        self.assertIn('failed+=("stamped DRC")', self.text)
+        self.assertIn('blocked+=("stamped DRC")', self.text)
+        self.assertIn("fab_identity.py check-panel", self.text)
+        self.assertIn('failed+=("panel identity")', self.text)
+
+    def test_no_kicad_cli_call_gets_a_variable(self) -> None:
+        self.assertNotIn("--define-var", self.text)
+        self.assertNotIn(" -D ", self.text)
+
+    def test_every_failed_or_blocked_step_makes_the_package_not_orderable(self) -> None:
+        self.assertIn(
+            'for step in "${failed[@]}"; do reasons+=("gate failed: $step"); done', self.text
+        )
+        self.assertIn(
+            'for step in "${blocked[@]}"; do reasons+=("not made: $step"); done', self.text
+        )
+        self.assertLess(
+            self.pos("fab_package.py not-for-order"), self.pos("fab_package.py manifest")
+        )
+        self.assertIn('--revision "$work/revision.json" --orderable "$orderable"', self.text)
+
+
 if __name__ == "__main__":
     unittest.main()

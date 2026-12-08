@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Markdown notes of a Order package (plan 08 section 4.5, RV-014 readiness B2, RV-016 row 1): the fab_check result,
+# Markdown notes of a Order package (plan 08 section 4.5, RV-014 readiness B2, RV-016 row 1): the board identity and
+# whether the package may be ordered (plan 21), the fab_check result,
 # the parts without an LCSC number and the owner waivers for must-place parts, read from the package itself.
 #   scripts/fab_release_notes.sh <package dir> <label>
 set -euo pipefail
@@ -12,6 +13,26 @@ entries() {
   [[ -f "$1" ]] && text="$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/^/- /' "$1")"
   echo "${text:-$2}"
 }
+echo "### Board identity (plan 21, HW-024)"
+if [[ -f "$pkg/manifest.json" ]]; then
+  python3 - "$pkg/manifest.json" <<'PY'
+import json
+import sys
+
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+print(f"- Revision: {m.get('hw_revision', '?')} (board text: busy-light {m.get('hw_revision', '?')})")
+print(f"- Commit: {m.get('commit', '?')}")
+if m.get("orderable"):
+    print("- Orderable: yes")
+else:
+    print("- Orderable: NO")
+    for r in m.get("not_orderable_reasons", []):
+        print(f"  - {r}")
+print(f"- Tag signature: {m.get('tag_signature', '?')}")
+PY
+else
+  echo "- Board identity: NOT RUN (no manifest.json)"
+fi
 echo "### Order checks ($2)"
 if [[ -f "$pkg/fab_check.txt" ]]; then
   echo "- $(grep -m1 '^RESULT:' "$pkg/fab_check.txt" || echo 'RESULT: not found')"

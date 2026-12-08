@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Build the Order package from a board (plan 08 sections 4.5 and 4.6; HW-008, HW-009).
-#   scripts/fab.sh <board.kicad_pcb> <out dir>
+#   scripts/fab.sh [--release-tag <tag>] <board.kicad_pcb> <out dir>
+# Board identity (plan 21, HW-024, ADR-0034): the revision is computed from git (scripts/fab_identity.py) and stamped
+# into a work copy of the board folder; the panel and the Gerbers are made from that copy, the other gates read the
+# stored board. Only a clean build of an annotated hw-x.y.z tag on main, given as --release-tag (or FAB_RELEASE_TAG),
+# with its release record and every gate passed is orderable; any other package gets NOT-FOR-ORDER.txt. Orderable
+# does not change the exit code.
 # Needs: kicad-cli and KiCad's Python (pcbnew) 10.0.x, KiKit 1.8.1, numpy and scipy (scripts/requirements-fab.txt), git.
 # The schematic <board>.kicad_sch must be next to the board (strict ERC, assembly BOM fields, full BOM).
 # Every step runs even when an earlier one fails, so the package shows all findings. Exit codes: 0 every gate
@@ -24,15 +29,19 @@ OWNER_WAIVERS="$ROOT/scripts/fab_owner_waivers.txt"
 TAB_AZIMUTHS="${TAB_AZIMUTHS:-105,217.5,285,330}"
 
 die() { echo "fab: $*" >&2; exit 2; }
-(($# == 2)) || die "usage: scripts/fab.sh <board.kicad_pcb> <out dir>"
+release_tag="${FAB_RELEASE_TAG:-}"
+if [[ "${1:-}" == "--release-tag" ]]; then
+  (($# >= 2)) || die "usage: scripts/fab.sh [--release-tag <tag>] <board.kicad_pcb> <out dir>"
+  release_tag="$2"
+  shift 2
+fi
+(($# == 2)) || die "usage: scripts/fab.sh [--release-tag <tag>] <board.kicad_pcb> <out dir>"
 [[ -f "$1" && "$1" == *.kicad_pcb ]] || die "board not found: $1"
 board="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # One board, no profile (plan 20): a board of another outline is refused by the panel step (panel_tabs.py radius check).
 sch="${board%.kicad_pcb}.kicad_sch"
 [[ -f "$sch" ]] || die "schematic not found next to the board: $sch"
 if [[ -e "$2" && -n "$(ls -A "$2")" ]]; then die "out dir is not empty: $2"; fi
-mkdir -p "$2"
-out="$(cd "$2" && pwd)"
 for tool in kicad-cli python3 git; do command -v "$tool" >/dev/null || die "$tool not found"; done
 python3 -c 'import pcbnew, kikit' 2>/dev/null || die "pcbnew or kikit is not importable by python3"
 cd "$ROOT"
@@ -42,6 +51,17 @@ sch_rel="$(rel "$sch")"
 stem="$(basename "${board%.kicad_pcb}")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+
+# 0. Board identity, before the out dir exists (an untracked out dir in the checkout must not count as a change).
+python3 scripts/fab_identity.py revision --repo "$ROOT" --board "$board" --release-tag "$release_tag" --json \
+  >"$work/revision.json" || die "the revision could not be read (scripts/fab_identity.py revision)"
+hw_text="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["text"])' "$work/revision.json")"
+python3 scripts/fab_identity.py stamp --repo "$ROOT" --board "$board" --out "$work/stamped" --text "$hw_text" \
+  >/dev/null || die "the board could not be stamped with '$hw_text' (scripts/fab_identity.py stamp)"
+stamped="$work/stamped/$stem.kicad_pcb"
+mkdir -p "$2"
+out="$(cd "$2" && pwd)"
+cp "$stamped" "$out/stamped_$stem.kicad_pcb"
 
 failed=()
 blocked=()
@@ -62,12 +82,20 @@ kikit() { python3 -m kikit.ui "$@" 2>&1 | grep -v -e 'Debug: Adding duplicate im
 
 kicad_version="$(kicad-cli version)"
 kikit_version="$(python3 -c 'import kikit; print(kikit.__version__)')"
-git_describe="$(git describe --always --dirty)"
-echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe"
+git_describe="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["describe"])' "$work/revision.json")"
+echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe, board text 'busy-light $hw_text'"
 
 # 1. Strict gate of the board (profile and waivers as in scripts/ci_hw.sh) and the fabricator minimums.
 run "strict ERC" "$out/erc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" erc "$sch_rel" full --out "$out/erc.json" || true
 run "strict DRC" "$out/drc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$board_rel" stitched-4l --out "$out/drc.json" || true
+# The ordered board is the stamped copy: its strict DRC must equal the stored board's (plan 21; only drc-parity decides,
+# the findings themselves are counted by the step above).
+echo "== strict DRC of the stamped board"
+env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$stamped" stitched-4l --out "$out/drc_stamped.json" \
+  >"$work/drc_stamped.txt" 2>&1 || true
+rc=0
+python3 scripts/fab_identity.py drc-parity "$out/drc.json" "$out/drc_stamped.json" || rc=$?
+if ((rc == 1)); then failed+=("stamped DRC"); elif ((rc != 0)); then blocked+=("stamped DRC"); fi
 echo "== pcb_fabcheck"
 rc=0
 python3 "$FABCHECK" --no-via-in-pad "$board_rel" >"$out/pcb_fabcheck.json" || rc=$?     # owner answer 9: no via in pad
@@ -119,11 +147,11 @@ fi
 # 2. Panel: tab annotations on a copy of the board, then KiKit (scripts/panel.json).
 mkdir -p "$work/tabbed" "$work/panel" "$work/fab"
 for ext in kicad_pro kicad_dru; do
-  if [[ -f "${board%.kicad_pcb}.$ext" ]]; then cp "${board%.kicad_pcb}.$ext" "$work/tabbed/"; fi
+  if [[ -f "${stamped%.kicad_pcb}.$ext" ]]; then cp "${stamped%.kicad_pcb}.$ext" "$work/tabbed/"; fi
 done
 echo "== panel tabs ($TAB_AZIMUTHS deg)"
 rc=0
-python3 scripts/panel_tabs.py "$board_rel" "$work/tabbed/$stem.kicad_pcb" --azimuths "$TAB_AZIMUTHS" \
+python3 scripts/panel_tabs.py "$stamped" "$work/tabbed/$stem.kicad_pcb" --azimuths "$TAB_AZIMUTHS" \
   --report "$out/panel_tabs.json" >/dev/null || rc=$?
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["verdict"]); [print("  " + f) for f in d["failures"]]' \
   "$out/panel_tabs.json" || rc=2
@@ -140,6 +168,10 @@ if run "kikit panelize" "$work/panelize.log" kikit panelize -p "$PRESET" "$work/
   if run "kikit fab jlcpcb" "$work/fab.log" kikit fab jlcpcb --no-drc --assembly --schematic "$sch_rel" --field LCSC \
     --ignore "$ignore" "$work/panel/panel.kicad_pcb" "$work/fab"; then
     cp "$work/fab/gerbers.zip" "$out/gerbers.zip"
+    echo "== panel identity"
+    rc=0
+    python3 scripts/fab_identity.py check-panel "$work/panel/panel.kicad_pcb" "$hw_text" --panel-json "$PRESET" || rc=$?
+    if ((rc == 1)); then failed+=("panel identity"); elif ((rc != 0)); then blocked+=("panel identity"); fi
     cp "$work/fab/bom.csv" "$out/jlcpcb_bom.csv"
     cp "$work/fab/pos.csv" "$out/jlcpcb_cpl.csv"
     grep -e WARNING "$work/fab.log" >"$out/kikit_fab_warnings.txt" || true
@@ -176,13 +208,36 @@ if [[ -f "$out/jlcpcb_bom.csv" ]]; then
     --missing-lcsc-file "$(rel "$MISSING_LCSC")" --owner-waiver-file "$(rel "$OWNER_WAIVERS")" || true
 fi
 
-# 6. Manifest last: it hashes every file of the package.
-python3 scripts/fab_package.py manifest "$out" --git-describe "$git_describe" \
+# 6. Orderable (plan 21): the release conditions of fab_identity.py and every gate passed.
+reasons=()
+while IFS= read -r line; do [[ -n "$line" ]] && reasons+=("$line"); done < <(
+  python3 -c 'import json,sys; [print(r) for r in json.load(open(sys.argv[1]))["reasons"]]' "$work/revision.json")
+for step in "${failed[@]}"; do reasons+=("gate failed: $step"); done
+for step in "${blocked[@]}"; do reasons+=("not made: $step"); done
+reason_args=()
+for r in "${reasons[@]}"; do reason_args+=(--not-orderable-reason "$r"); done
+if ((${#reasons[@]})); then
+  orderable=no
+  not_for_order_args=()
+  for r in "${reasons[@]}"; do not_for_order_args+=(--reason "$r"); done
+  python3 scripts/fab_package.py not-for-order "$out" "${not_for_order_args[@]}"
+else
+  orderable=yes
+fi
+
+# 7. Manifest last: it hashes every file of the package.
+python3 scripts/fab_package.py manifest "$out" --revision "$work/revision.json" --orderable "$orderable" \
+  ${reason_args[@]+"${reason_args[@]}"} \
   --tool "kicad=$kicad_version" --tool "kikit=$kikit_version" \
   --input "board=$board_rel" --input "schematic=$sch_rel" --input "panel_json=$(rel "$PRESET")" \
   --input "missing_lcsc_list=$(rel "$MISSING_LCSC")" --input "owner_waivers=$(rel "$OWNER_WAIVERS")"
 
 echo "== fab summary: package in $out"
+if [[ "$orderable" == no ]]; then
+  echo "NOT FOR ORDER: board text 'busy-light $hw_text'; ${reasons[*]}"
+else
+  echo "ORDERABLE: board text 'busy-light $hw_text' (release $release_tag)"
+fi
 if ((${#blocked[@]})); then
   echo "NOT MADE: ${blocked[*]}"
   exit 2

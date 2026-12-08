@@ -41,7 +41,10 @@ All commands run from the repository root. Keep packages and temporary files in 
      the host into a folder, with a CPython of the image's minor version (3.13):
      `python3 -m pip install --target <scratch>/pylib-fab --require-hashes -r scripts/requirements-fab.txt`, then
      `docker run --rm -u 0:0 -e HOME=<scratch>/home -e PYTHONPATH=<scratch>/pylib-fab -v "$PWD:$PWD" -v
-     <scratch>:<scratch> -w "$PWD" kicad/kicad:10.0 scripts/fab.sh <board> <scratch>/fab` (2026-11-21: 18 s).
+     <scratch>:<scratch> -w "$PWD" kicad/kicad:10.0 sh -c 'mkdir -p "$HOME"; git config --global --add safe.directory
+     "$PWD"; exec scripts/fab.sh <board> <scratch>/fab'` (2026-11-21: 18 s). Since plan 21 `fab.sh` reads git
+     (`fab_identity.py`): without `safe.directory` it stops with exit 2. A package of a working tree is marked
+     NOT-FOR-ORDER; the README panel image shows its stamp (`busy-light <commit>`), which the caption names.
    - Exit code: 0 is required. Exit 1 (a gate failed): do not render; report the failed gate from the summary.
      Exit 2 (a tool or input missing, or no panel): stop and report it.
    - An older package is fine only if `inputs.board.sha256` in its `manifest.json` equals `sha256sum` of the stored
