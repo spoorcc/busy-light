@@ -23,7 +23,7 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 06 | User instructions & safety information (Annex II CRA etc.), languages, installation, end-of-support date | `06-user-information-and-labelling/` | Open |
 | 06 | Labelling: type/batch/serial, manufacturer name+postal address, CE mark, WEEE symbol, ratings; label drawing | `06-user-information-and-labelling/` | Open |
 | 07 | Supplier declarations: RoHS/REACH (SVHC), material declarations, component datasheets, pre-certified module certificates & grants | `07-supplier-declarations/` | Open |
-| 08 | Production controls ensuring conformity (internal production control), traceability, production test, change control | `08-production-and-quality/` | Open |
+| 08 | Production controls ensuring conformity (internal production control), traceability, production test, change control | `08-production-and-quality/`; board traceability: `08-production-and-quality/board-traceability.md` (HW-024, Draft pointer, 2026-12-08) | Open |
 | 08 | Records of corrective actions, field issues, vulnerability reports | `08-production-and-quality/` | Open |
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 

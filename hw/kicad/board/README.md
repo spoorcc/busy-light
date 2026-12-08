@@ -16,7 +16,7 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 [`1`](../../../docs/verification/reports/images/board-schematic-1-input.png),
 [`2`](../../../docs/verification/reports/images/board-schematic-2-power.png),
 [`3`](../../../docs/verification/reports/images/board-schematic-3-module.png) and
-[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_board_readme_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
+[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-08** (`render_board_readme_images.sh`; the panel is from an order package of commit `61383ad`, marked not for order, whose stamped board text is `busy-light 61383ad`). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
 
 ## How it was made
 - Schematic and netlist: `../gen/run_full.sh` (generator after plan 11 S2; then run with the default board profile, which plan 20 removed: the generator has one board): 133 parts, 70 named nets, strict
@@ -33,7 +33,8 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   run: 13 segments removed, 4 pairs routed with 26 new segments and vias, 0 failed, result `fix1`.
 - Routing tools: KiCad 10.0.8, Freerouting 2.5.0 (the GitHub release jar, sha256 `f6f51bb0...3c7`), **OpenJDK 27.0.1 (a deviation from
   the plan's Java 25: the host folder of Java 25 was empty; `run_meta.json` records the version)**.
-- Finishing: `../gen/pcb_finish.py` in three passes with `BOARD_ID="busy-light P1 f2abd32"` (the commit of the tools). 78 reference
+- Finishing: `../gen/pcb_finish.py` in three passes; its commit-based identification text was replaced in place by plan 21 S2
+  (`scripts/hw_set_identity.py`: `busy-light ${HW_REV}` and the title blocks; no copper change). 78 reference
   designators on the silkscreen, 55 of the 133 parts without room; 6 fiducials (FID1 to FID3 top, FID4 to FID6 bottom). Routing did not change
   in the finishing. 
 - Sourcing: `../gen/pcb_sourcing.py` against the schematic found nothing to change on this run (the netlist already carries R_ILIM1's LCSC number C728583 and SW1's C231329). R_ILIM1 is Yageo RT0603BRD0716K2L, an Extended part at JLCPCB; its stock was not shown on

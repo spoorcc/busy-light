@@ -215,3 +215,17 @@ Assumption A3 (KiKit keeps board texts): the panel file of each run holds the st
 (`gerber/panel-SilkBottom.gbo`) of run (a) (`hw-0.0.0`) differs from run (b) (`ecbb033-dirty`). So the stamp reaches the
 fabricator's files with KiKit 1.8.1. Not covered: a run in the KiCad container and a run on GitHub (the first CI run of
 the release path is the first real `hw-` release, plan risk R6).
+
+## S4 Records (2026-12-08)
+
+- README images re-rendered with `hw/kicad/gen/render_board_readme_images.sh` from the stored board and the panel of a
+  package of commit `61383ad` (host tools; `fab.sh` exit 0, all gates passed, NOT FOR ORDER: no release tag). Changed
+  files: `board-pcb-bottom3d.png` (the bottom text reads `busy-light unreleased`), `board-pcb-top3d.png`,
+  `board-panel-top3d.png`; the schematic crops and the copper-layer image are byte-equal to the previous ones.
+- `README.md` and `hw/kicad/board/README.md`: the identity sentences; the last two version-name allow rows (25, 26) are
+  removed; `check_version_names.py` 0 findings with no allow row for the board text.
+- Process s.9: tag lines `hw-` and `sw-`, the hardware release steps (annotated tag before the GitHub release), release
+  Gerbers as release assets with their hashes in the manifest (Q4, owner decision D33).
+- Technical file: `08-production-and-quality/board-traceability.md` (evidence pointer); INDEX row 08 and the HW-024 row
+  of the compliance matrix point to it.
+- Not done: TC-220 (no board); a run of the release path on GitHub (risk R6); signed tags (Q6, owner action).

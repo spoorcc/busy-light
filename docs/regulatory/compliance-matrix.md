@@ -182,7 +182,7 @@ Inputs that change (`applicability.md`): none. No radio, power, connectivity, da
 
 | Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
 |----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
-| RED Art. 10(6), EMCD Art. 7(5) type/batch/serial identification; RED Annex V / internal production control traceability *(verify)* | The bare board names the release of the design files it was made from (supports traceability; the product label of applicability row 12 is separate and still open) | HW-024 | TC-220, TC-221 | None yet: plan 21 S3 writes `docs/verification/reports/plan-21-identity.md`; S4 adds `technical-file/08-production-and-quality/board-traceability.md` | Open |
+| RED Art. 10(6), EMCD Art. 7(5) type/batch/serial identification; RED Annex V / internal production control traceability *(verify)* | The bare board names the release of the design files it was made from (supports traceability; the product label of applicability row 12 is separate and still open) | HW-024 | TC-220, TC-221 | `docs/verification/reports/plan-21-identity.md` (S3: tests, release rehearsal); `technical-file/08-production-and-quality/board-traceability.md`; TC-220 not run (no board) | Open |
 
 Findings:
 - **F31 Info.** Change control and traceability (technical file row 08): every order package will record the commit, the board revision text, the stamped board and its SHA-256, and why it is not orderable when it is not. This is production-control evidence once built (plan 21 S3); no document exists yet.
