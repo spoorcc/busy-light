@@ -87,3 +87,16 @@ Next: plan 20 S0 (golden tool, `profile_scope.py`, s.9 text, plan 18 note, basel
 - Local, on the fixed tree, the python-tools job's commands: ruff check and format (repo and led_cells.py) clean, strict mypy clean, `pytest` 918 passed, lint 0 findings; the fab-release `hw/sim/scripts scripts/tests` run 713 passed. CI not re-run (not committed).
 - Lesson: run the version-name lint after `git add`, and run the CI step list, not only my own commands, before a push.
 - Waiting for the owner: commit and push the fix (suggested message: `fix: lint allow entries for its own files; format led_cells.py (plan 20 S3)`).
+
+## 2026-12-08: CI green on the branch
+- The fix was committed as 604168d and pushed with 8bc0055 (CHANGELOG restructure).
+- On 604168d: fab-release passed; `ci` was cancelled when the 8bc0055 push replaced it.
+- On 8bc0055: `ci` run 47999418974 and `fab-release` run 47999418918 both passed.
+- Open for the owner: set plan 20 to Done after reading `docs/verification/reports/plan-20-refactor.md`; the s.9 point on `docs/verification/releases/<version>.md`; choose the next plan (recommended: the board identity plan).
+
+## Owner decisions after green CI (2026-12-08)
+| # | Question | Answer |
+|---|----------|--------|
+| D25 | Plan 20 status | **Done** (recorded in the plan header) |
+| D26 | Next plan | The board identity plan (board text and title block `busy-light P1 <commit>`) |
+| D27 | s.9: the release record `docs/verification/releases/<version>.md` | Add it: it takes the git tag as its name, as the release folders do (edited in process s.9) |

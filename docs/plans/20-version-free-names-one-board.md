@@ -1,6 +1,6 @@
 # 20 -- One board, version-free names (design doc)
 
-- **Status:** **Approved** (owner, Ben Spoor, 2026-12-07, "Approve as written", with Q1 to Q6 answered as recommended; decisions D18 to D24 in `docs/journal/2026-12-07-plan-20-names-one-board.md`; recorded by the assistant). Text: Draft 5 (Draft 4 had readiness GO, RV-029; Draft 5 adds the 10 non-blocking points, section 9).
+- **Status:** **Done** (owner, Ben Spoor, 2026-12-08, after the report `docs/verification/reports/plan-20-refactor.md` and green CI on 8bc0055; recorded by the assistant). Was **Approved** (owner, Ben Spoor, 2026-12-07, "Approve as written", with Q1 to Q6 answered as recommended; decisions D18 to D24 in `docs/journal/2026-12-07-plan-20-names-one-board.md`; recorded by the assistant). Text: Draft 5 (Draft 4 had readiness GO, RV-029; Draft 5 adds the 10 non-blocking points, section 9).
 - **Date:** 2026-12-07  **Owner:** Ben Spoor
 - **Area:** project (names, CI steps, the golden-output tool, a repository lint, process s.9); hw (generator, check and test code; the layout-check report); mech (analysis code). Not sw (section 1, out of scope).
 - **Requirements addressed:**
