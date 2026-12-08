@@ -1,6 +1,7 @@
 # Hardware quality rules: schematic, routing and DRC settings
 
-- **Status:** Draft 2 (proposed rules; the owner decides which rules block a merge; nothing here is Approved)
+- **Status:** Draft 3 (plan 22 S0: rows SQ-19 and DQ-07 added, DQ-06 and RQ-06 texts aligned with the checks; proposed
+  for the owner's approval at plan 22 gate G0; until then nothing here is Approved)
 - **Date:** 2026-11-30, revised 2026-12-02 after RV-023
 - **Origin:** an external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) and the
   measurements of plan 12. Plan: `docs/plans/12-stricter-hw-quality-gate.md`. Review record: `docs/reviews/RV-023-plan-12-quality-gate-goldfish.md`.
@@ -33,6 +34,7 @@ provisional until the owner approves them: until then a pass of the gate is not 
 | SQ-08 | One multi-channel ESD array protects the signal lines of one connector. Two or more single-channel TVS diodes on the signal lines of the same connector are a finding. Rail clamps (VBUS) are not signal lines. A deliberate choice recorded in an Accepted ADR needs a waiver like any other. | 0 | [review] | `sq08_esd_consolidation` |
 | SQ-09 | Every ESD or TVS part is listed in the policy, and at least one of its non-ground nets reaches a connector pad listed in the policy or is a net the policy lists as exposed with a written reason (a button actuator, an antenna). A pass-through array may have one such net on each side. Otherwise the part has no recorded exposure. | 0 | [review] | `sq09_protection_exposure` |
 | SQ-10 | Debug pins of the MCU module (UART0) carry only a test point, a debug connector or a pull resistor to a rail. Strap pins carry only a pull resistor, a test point or a boot switch. Any other use is a finding, and the message names the unused GPIO pins. | 0 | [review] | `sq10_pin_policy` |
+| SQ-19 | Every symbol that goes to the BOM (not a `#PWR` or `#FLG` symbol, not marked `(in_bom no)`) has non-empty `MPN` and `Manufacturer` fields (RV-027 C2; plan 18 section 4.3). | 0 | [review] [project] | `sq19_sourcing` |
 
 Notes.
 - SQ-00 (not a design rule) checks that the net model of the gate equals the KiCad netlist export when `--netlist` is given. A
@@ -68,7 +70,7 @@ exactly two segment ends and no pad or via.
 | RQ-03 | No hairpin: the angle between two consecutive segments of one net is at least 90 degrees. | 90 degrees (tolerance 0.5) | [measured] | `rq03_acute_corners` |
 | RQ-04 | A straight run is one segment: no two collinear segments of the same width meet at a node without pad or via. | 0 | [measured] | `rq04_fragmentation` |
 | RQ-05 | A two-pad signal net is routed at most 1.5 times its pad-to-pad distance, when the pads are more than 3 mm apart. Rails and ground are not counted. | ratio 1.5; distance 3 mm | [measured] [project] | `rq05_detour` |
-| RQ-06 | A differential pair listed in the policy has matched length, the same via count and the same set of layers. A leg is a chain of nets when a part (an ESD array) splits it; the lengths, vias and layers of the chain are added. | skew at most 0.5 mm; via count equal | [project] | `rq06_diff_pair` |
+| RQ-06 | A differential pair listed in the policy has matched length, the same via count and the same set of layers. A leg is a chain of nets when a part (an ESD array) splits it; the lengths, vias and layers of the chain are added. A listed net that has no pad on the board is a finding (it is not counted as 0 mm). | skew at most 0.5 mm; via count equal | [project] | `rq06_diff_pair` |
 | RQ-07 | An ESD or TVS part sits close to the connector pad of the line it protects. | pad to pad at most 10 mm, straight line | [project] | `rq07_protection_distance` |
 
 Notes.
@@ -95,7 +97,8 @@ Notes.
 | DQ-03 | The board has a `.kicad_dru` file that parses, and every minimum stated in it is at least as strict as the floor of the same constraint (mapping in the floors table). It does not require a rule for every floor: coverage comes from DQ-02 and DQ-04. | table | [project] | `dq03_dru_floors` |
 | DQ-04 | The DRC runs with `scripts/hwq/rules/strict.kicad_dru` instead of the board's rule file, with all severities and the zone refill. The run is on a copy of the whole board folder (project, library tables, `*.pretty`, schematic for the parity check). The result has no finding outside the ratchet of DQ-05, and an allowance with `refs` or `refs_any` holds only for findings that name such a reference. A clean run exits 2 (NOT RUN) while the load of the rule file is not proven. | 0 | [project] | `scripts/hwq/drc_strict.py` (needs `kicad-cli`) |
 | DQ-05 | A waiver ceiling in `known-open-violations.json` (`strict_allow`) is not above the count in the DRC report of the same run (CI), or, without one, in the newest stored `docs/verification/reports/hw-drc/drc_pass<N>.json` (plan 18 S2) (which has no board hash; a changed board with a stale report is compared with stale counts). A class that the report does not show has ceiling 0. The ceilings belong to a DRC profile (`stitched-4l`); the gate runs only for the v0 board (`hw/kicad/board`). | ceiling at most the observed count | [measured] | `dq05_waiver_ratchet` |
-| DQ-06 | The copper layer count equals the policy value, and the policy names the ADR and a stored two-layer trial of the same board profile under `docs/verification/reports/`. The evidence file names the profile as a whole word (`r58` does not match `r58r8`); it is not checked that the trial's result is favourable. | evidence file names the profile | [review] | `dq06_layer_evidence` |
+| DQ-06 | The copper layer count equals the policy value, and, when the board has more than two copper layers, the policy names the ADR and a stored two-layer trial under `docs/verification/reports/`. The evidence file names `layers.board_file` of the policy exactly; it is not checked that the trial's result is favourable. | evidence file names the board file | [review] | `dq06_layer_evidence` |
+| DQ-07 | No free silkscreen text (`gr_text`, `gr_text_box`, footprint user text on `F.SilkS` or `B.SilkS`) equals, after trimming, case folding and expanding `${REFERENCE}` to the owning footprint's reference, a reference designator of the board. Footprint reference fields are not free texts (RV-027 D2; plan 18 section 4.3). | 0 | [review] | `dq07_silk_refs` |
 
 Floors (millimetres):
 

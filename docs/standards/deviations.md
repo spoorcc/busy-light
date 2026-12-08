@@ -16,6 +16,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-002 Stand-in footprints on the PCB spike (footprint_symbol_mismatch, net_conflict)
 
+- **Status:** Proposed (status line added in plan 22 S0; the owner approves or closes it at plan 22 gate G0)
 - **Rule / requirement deviated from:** `docs/process/hw-generated-design-guardrails.md` (strict DRC with schematic parity); plan 06 section 1 item 4
 - **Location:** `hw/kicad/board/known-open-violations.json`, profiles `placed-4l` and `routed-4l`, classes `footprint_symbol_mismatch` (max 29) and `net_conflict` (max 84), both limited to the refs U1, U8, U9, C1, C27, C3, C4, D1 to D16, `TP*` and `H*` (checked by `kicad_strict.py`; any other ref fails)
 - **Justification:** the spike board uses stand-in land patterns (U1, U8, U9, C1, C27, C3, C4), the 2020 LED stand-in for D1 to D16 (the schematic still names the 5 x 5 footprint), test points and mounting holes that exist only on the board. The schematic is not changed by plan 06.
@@ -27,6 +28,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-003 No project library table and unexplained ignored checks (lib_footprint_issues, ignored_checks)
 
+- **Status:** Proposed; plan 22 S0 proposes **Closed**: the stored board shows `lib_footprint_issues` 0 and `ignored_checks` 0, and plan 22 G5 sets the ceilings to the stored board's counts (the owner decides the closure at G0)
 - **Rule / requirement deviated from:** `docs/process/hw-generated-design-guardrails.md` (strict DRC); plan 06 section 1 item 4
 - **Location:** `hw/kicad/board/known-open-violations.json`, profile `stitched-4l`, `strict_allow` (number only, no ref check)
 - **Justification:** the generated spike board uses system-library footprints by name without a project footprint library table (`lib_footprint_issues`), and the generated project file ignores some checks (`ignored_checks`, 5); the cause of the second is not explained yet (plan 06 G4).
@@ -37,11 +39,12 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-004 Antenna keep-out overlap of the module courtyard (courtyards_overlap, items_not_allowed on U9)
 
-- **Rule / requirement deviated from:** HW-005 (antenna keep-out, Draft); Espressif antenna placement guidance; plan 06 amendment A-1
-- **Location:** `hw/kicad/board/known-open-violations.json`, profile `stitched-4l`, `strict_allow`, classes `courtyards_overlap` (max 14 since the owner decision of 2026-11-08; was 16) and `items_not_allowed` (max 1), only findings that include U9
+- **Status:** Approved (owner, 2026-11-22, see "Approved by"; status line added in plan 22 S0, the owner confirms at G0)
+- **Rule / requirement deviated from:** HW-005 (antenna keep-out, Approved 2026-11-29); Espressif antenna placement guidance; plan 06 amendment A-1
+- **Location:** `hw/kicad/board/known-open-violations.json`, `strict_allow` of the stored board's profile (`stitched-4l`; `stitched-2l` from plan 22 S3), classes `courtyards_overlap` and `items_not_allowed`, only findings that include U9 (`refs_any`). Ceilings: the counts of the stored board (DQ-05), approved by the owner with their hashes (plan 22 G5); observed on 2026-12-08: 4 and 1 (was 14 since 2026-11-08, 16 before)
 - **Justification:** the library courtyard of ESP32-C6-MINI-1 is the antenna keep-out; the mech design puts ring LEDs and other parts inside it. The courtyard is not shrunk.
 - **Risk assessment:** the antenna environment is not acceptable as it stands; no statement on antenna performance is made. Open items for the owner: board cutout, separate antenna board, U.FL variant or module at the edge (mech or HW-005 decision).
-- **Scope & duration:** spike only, until the owner decides the antenna arrangement. Extended to the P1 prototype board (owner, 2026-11-22): 14 fixed parts (D6 to D12, C13 to C18, SW1) in the module courtyard; antenna range still to be measured (TC-205).
+- **Scope & duration:** the stored board, until the antenna range test (TC-205, SYS-038) or a new antenna arrangement decides it (first written for the spike; plan 22 S0 updates the scope). Extended to the P1 prototype board (owner, 2026-11-22): 14 fixed parts (D6 to D12, C13 to C18, SW1) in the module courtyard; antenna range still to be measured (TC-205).
 - **Approved by / date:** owner, Ben Spoor, 2026-11-22 (decision 11 in the working session, for the spike and P1; recorded by the assistant, `docs/journal/2026-11-22-owner-decisions-p1-rework.md`); proposed 2026-11-05
 - **Note 2026-11-28:** the round 58.5 mm board (plan 08 revision 7) keeps the library courtyard (not shrunk, as above); DEV-009 (body courtyard) was proposed and withdrawn the same day. On that board the courtyard of the module overlaps the courtyards of the four LEDs D15 to D18 only (computed; the cap rule keeps the caps clear), 4 pairs against the maximum 14, which is not extended. This entry applies to both boards and stays open.
 - **Note 2026-11-29 (plan 08 S6a):** the stored round board shows exactly these findings in the strict DRC of all three finishing passes: `courtyards_overlap` 4 (U9 with D15 to D18, maximum 14, not extended) and `items_not_allowed` 1 (U9 in the hook rule area, maximum 1); the antenna strip rule area has no finding. The end LEDs D16 and D17 are 2.40 mm (courtyard) to 2.95 mm (body) from the strip, inside the vendor 15 mm area (computed, ADR-0027 implementation notes); antenna performance is not measured (TC-205, SYS-038). The entry stays open.
@@ -58,7 +61,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-006 Silkscreen findings ignored for five spike footprints
 
-- **Status:** Proposed (the owner decides)
+- **Status:** Proposed; plan 22 S0 proposes **Withdrawn** (the owner declined it on 2026-11-08; plan 22 S3 deletes the two `severity ignore` DRU rules it described; the owner decides at G0)
 - **Rule / requirement deviated from:** the silk checks of the strict PCB gate (plan 06 section 1 item 3: `silk_edge_clearance`, `silk_over_copper`, `silk_overlap` must be 0)
 - **Location:** `hw/kicad/gen/pcb_rules.py` (`SILK_WAIVER_REFS`, rules `spike_silk_waiver` and `spike_silk_edge_waiver` in the written `.kicad_dru`); footprints U9, U2, U4, TVS2, J1
 - **Justification:** the outline of U9 (module) crosses parts placed inside its courtyard (see DEV-004); J1 silk lies at the board edge; U2, U4 and TVS2 silk touches neighbours. The silk of a prototype board does not change function; fabricators clip silk over pads. The footprints are not edited, so they still match the library.
@@ -128,3 +131,13 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 - **Risk assessment:** a wrong edit could make KiCad open the wrong sheet or none. Compensating measures: the script refuses a file whose fields are not the expected old stem, and the unit test proves that only three lines change. Evidence of 2026-12-07: the schematic and board files are byte-identical before and after the move (`scripts/golden_hw.py`), the renamed project loads in pcbnew, and `kicad-cli` ERC/DRC, the netlist export and the quality gate give the same results as before (plan 18 S2 commit).
 - **Scope & duration:** this one rename (plan 18 S2), and its follow-up of the same day that removed the version from the names (`busy_light_v0` to `busy_light`, folder `hw/kicad/board`; owner rule "no version naming in the files", decision D8). A future rename needs its own entry or a KiCad API.
 - **Approved by / date:** owner, Ben Spoor, 2026-12-07 (plan 18 question Q4: "Yes, with a DEV entry"; journal `docs/journal/2026-12-07-plan-18-gates-and-v0.md`)
+
+### DEV-011 Redundant pull-up R1 with R28 on CC_OUT1_N (SQ-07)
+
+- **Status:** Proposed (written in plan 22 S0; the owner approves at plan 22 gate G0, before the policy waiver that names it is committed)
+- **Rule / requirement deviated from:** hardware quality rule SQ-07 (`docs/standards/hw-quality-rules.md`: one pull resistor per node and rail; two need a waiver that names SQ-07)
+- **Location:** schematic `hw/kicad/board/busy_light.kicad_sch`, R1 and R28 (100 kohm each) between `CC_OUT1_N` and `VBUS_IC`; generator `hw/kicad/gen/layout_full.py` (R28 added by plan 11 C1); gate finding `where` = `CC_OUT1_N/VBUS_IC`; policy waiver `{"rule": "SQ-07", "where": "CC_OUT1_N/VBUS_IC", "dev": "DEV-011"}`
+- **Justification:** the second resistor is deliberate. R1 is the single point of failure of the only level signal of the CC detection (plan 13 section 3); HW-021 (Approved) item (4) tests "R1 open with R28 present (OUT1 stays high)" and "R1 and R28 open". Removing R28 would break an Approved acceptance criterion.
+- **Risk assessment:** both fitted, OUT1_N sinks about 0.1 mA when low (5 V over 50 kohm), inside the TUSB321 sink rating read in plan 11 S1. The waiver names exactly this node and rail; any other parallel pull still fails SQ-07.
+- **Scope & duration:** permanent while HW-021 item (4) asks for the redundant pull-up.
+- **Approved by / date:** not approved (owner approval at plan 22 G0)

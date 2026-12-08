@@ -113,3 +113,11 @@ Uncontrolled working notes (journal). Decisions continue the numbering of `docs/
 | D64 | Q1 criterion 5 GND coverage on B.Cu | **0.80** |
 | D65 | Q3 KEY_REFS | **J1, SW1, U9, TP1 to TP12, TVS2** |
 Q2 (ESD part) is decided in ADR-0035 in S2b. Next: S0 (G0 documents for the owner; golden record; committed fixtures).
+
+## Plan 22 S0a: G0 documents drafted (2026-12-08)
+- `docs/standards/hw-quality-rules.md` Draft 3: SQ-19 and DQ-07 rows; DQ-06 text names `layers.board_file` and the
+  "more than two layers" condition; RQ-06 fails on a listed net without a pad. HW-019 amended (stored board on `main`,
+  criterion (5) with the waiver file and `approved-hashes.json`, parent SYS-022, priority Must); TC-218 automated line.
+- `docs/decisions/ADR-0033-all-quality-gates-block.md` (Proposed). DEV-011 (Proposed). DEV-004 status line, location and
+  scope updated; DEV-002 status line; DEV-003 and DEV-006 proposed Closed and Withdrawn.
+- Tests: `scripts/tests` 698 passed; traceability 319 items, 0 errors. All of it waits for the owner at G0.

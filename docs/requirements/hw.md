@@ -311,16 +311,16 @@ Process rules: `docs/process/README.md`.
 
 ### HW-019 Hardware quality gate
 
-- **Statement:** The released schematic, board and project settings of each hardware revision after the owner approves this requirement shall pass every rule of the hardware quality gate (`docs/standards/hw-quality-rules.md`), each rule passing or waived by an approved deviation.
+- **Statement:** The schematic, board and project settings of the stored board on `main` and of each released hardware revision shall pass every rule of the hardware quality gate (`docs/standards/hw-quality-rules.md`), each rule passing or waived by an approved deviation.
 - **Rationale:** An external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) found a schematic and a layout that passed ERC and DRC but were not tidy, not explained and not consistent. HW-009 asks for ERC and DRC results only, and 33 rule severities sat at `warning`. The gate checks tidiness, explanation, naming, routing form and settings with numbers, from the KiCad files, independent of the generators. Plan 12 proposes this text.
-- **Parent:** SYS-022, SYS-020 (the owner confirms; no Approved requirement is a complete parent)
-- **Acceptance criteria:** (1) `python3 -I scripts/hwq/gate.py` runs with no `--only`, with the policy of the revision, the schematic, board, project file and rule file of the revision, a netlist from `kicad-cli sch export netlist` of the same schematic, and the DRC report of the same run, and exits 0 (no rule failed, no rule NOT RUN). (2) `python3 -I scripts/hwq/drc_strict.py` exits 0, and the canary of plan 12 step S6 has shown that KiCad loads `scripts/hwq/rules/strict.kicad_dru`. (3) Every waiver in the policy names a deviation whose status is Approved or Accepted and whose entry names the waived rule. (4) The text output of both commands and the JSON report of the gate are stored in `hw/sim/` or `docs/verification/reports/`; the JSON holds the SHA-256 of every board input (`inputs`) and of the policy, the thresholds file, the strict rule file and the deviation register (`policy_sha256`, `tool_files`). (5) The policy, the thresholds file and the strict rule file are the ones the owner approved: their SHA-256 are written in the journal file of the approval (named in plan 12 section 5, step S0) and equal the hashes in the JSON of (4).
+- **Parent:** SYS-022 (confirmed by the owner at plan 22 G0), SYS-020
+- **Acceptance criteria:** (1) `python3 -I scripts/hwq/gate.py` runs with no `--only`, with the policy of the revision, the schematic, board, project file and rule file of the revision, a netlist from `kicad-cli sch export netlist` of the same schematic, and the DRC report of the same run, and exits 0 (no rule failed, no rule NOT RUN). (2) `python3 -I scripts/hwq/drc_strict.py` exits 0, and the canary of plan 12 step S6 has shown that KiCad loads `scripts/hwq/rules/strict.kicad_dru`. (3) Every waiver in the policy names a deviation whose status is Approved or Accepted and whose entry names the waived rule. (4) The text output of both commands and the JSON report of the gate are stored in `hw/sim/` or `docs/verification/reports/`; the JSON holds the SHA-256 of every board input (`inputs`) and of the policy, the thresholds file, the strict rule file and the deviation register (`policy_sha256`, `tool_files`). (5) The policy, the thresholds file, the strict rule file and the waiver file `hw/kicad/board/known-open-violations.json` are the ones the owner approved: their SHA-256 are written in the journal of the approval (plan 22, gates G0 to G5) and in `scripts/hwq/approved-hashes.json`, and equal the hashes in the JSON of (4).
 - **Verification method:** Test
 - **Verified by:** TC-218
 - **Category:** Auditability
 - **Regulatory:** none
-- **Priority:** Should
-- **Status:** Draft (plan 12 proposes it; the owner approves)
+- **Priority:** Must (the gate blocks CI under ADR-0033)
+- **Status:** Draft (plan 12 proposed it; amended by plan 22 S0: stored board on `main`, criterion (5), parent, priority; the owner approves at plan 22 G0)
 
 ### HW-020 Load switch with soft-start and one fixed limit
 
