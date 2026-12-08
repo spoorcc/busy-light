@@ -100,3 +100,7 @@ Uncontrolled working notes (journal). Decisions continue the numbering of `docs/
 - Readiness on Draft 5: NO-GO, 1 blocking (the run picker's gate command is invalid, `--only` appends; the picker has no
   inputs for it; the exit rule indexes the old tuple), 12 non-blocking (footprint-name lookups after the `CUSTOM:` rename;
   `dc_bias_caps.py` counts U6; two-layer waiver profiles; and others). Resolved in Draft 6. Readiness on Draft 6 started.
+- Readiness on Draft 6: **GO**, no blocking gap, 12 non-blocking points (S5 order of G5; USB pair router method; S6
+  regeneration compare of the project file as JSON; two more tests; S4 gate command; canary lint; `profile` parameter
+  names; U9 silk vs D15 to D18; one library source; `refs_any`; argparse; small points). Added in Draft 7 as plan
+  section 5.1. Plan 22 Draft 7 is ready for the owner (G0 items in S0; open questions Q1 to Q4).

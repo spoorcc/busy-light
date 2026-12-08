@@ -1,7 +1,7 @@
 # 22 -- Blocking hardware quality gate, and a board that passes it (design doc)
 
-- **Status:** Draft 6 (assistant, 2026-12-08; Draft 2 resolved the RV-031 comprehension and antagonistic findings,
-  Drafts 3 to 6 the readiness findings on Drafts 2 to 5, section 9; not approved)
+- **Status:** Draft 7 (assistant, 2026-12-08; readiness **GO** on Draft 6, RV-031; Draft 7 adds its 12 non-blocking
+  points as section 5.1, which overrides the step text where they differ; not approved)
 - **Date:** 2026-12-08  **Owner:** Ben Spoor
 - **Area:** hw (schematic and board generators, the stored board, the quality gate); project (CI)
 - **Requirements addressed:** HW-019 (Draft; amended and approved in S0, D52), HW-008 and HW-009 (Approved: shop rules,
@@ -444,6 +444,45 @@ and `layers.adr` (if switched), `two_layer_evidence` = the report path. Any crit
    `docs/verification/reports/plan-22-gate.md`.
 4. Owner action: branch protection requires `hardware` and `hardware-quality` (journal).
 
+### 5.1 Amendments from the readiness review of Draft 6 (binding; they override the step text above)
+1. **S5 order:** G5 (waiver ceilings set to the stored board's counts, owner approval with hashes) runs **before** the
+   S5 item 3 check. Until G5, DQ-05 is the only rule expected to fail (`stitched-4l` ceilings 93, 16, 14 against 0, 0, 4).
+2. **USB pair router (S3 item 5):** method: the A* grid search of `hw/kicad/gen/route_grid.py` on the placed board
+   (pads, locked ring cells and the board outline as obstacles; grid 0.05 mm; 45-degree moves only), D+ routed first,
+   D- routed as the offset copy of D+ at the pair spacing (track 0.15 mm, gap 0.15 mm), falling back to an independent
+   A* run with the skew corrected by a serpentine on the shorter leg. If no pair meets the RQ-06 limits,
+   `pcb_usb_pair.py` exits 1, `run_pcb.sh` sets `STATUS=1`, the run cannot be picked, and section 4.2 applies.
+3. **S6 regeneration check:** the schematic from `run_full.sh` is compared byte for byte with the stored schematic;
+   the `.kicad_pro` design settings and rule severities are compared as JSON with the output of
+   `pcb_full.write_project` (`run_pcb.sh:39-41`), not byte for byte (pcbnew saves may reorder the file).
+4. **More tests that change:** `hw/kicad/tests/test_board_counts.py:40,44` (133 parts, 118 assembled references) in
+   S2b item 4; `hw/kicad/tests/test_pcb_sourcing.py:57-61` (edits C15999 and reads U6 on the stored board) in S5.
+5. **S4 criterion 2 command:** `python3 -I scripts/hwq/gate.py --policy <trial policy copy> --sch <work>/busy_light.kicad_sch
+   --pcb <work>/busy_light.kicad_pcb --pro <work>/busy_light.kicad_pro --dru <work>/busy_light.kicad_dru --netlist
+   <full>/kicad.net --known-open <trial waiver copy> --drc-profile stitched-2l --drc-report <work>/drc3.json --out
+   <work>/gate.json`, `<work>` being the `run_finish.sh` work folder.
+6. **Canary lint:** `pyproject.toml` gets a mypy override (`module = ["hwq.canary.*"]`, `ignore_missing_imports` for
+   `pcbnew`) and ruff per-file ignores for `scripts/hwq/canary/*` (PLC0415 for the lazy `pcbnew` import), as plan 12 S6
+   asked; `ci.yml:47` (`mypy scripts`) stays green.
+7. **Parameter names:** new layer-count helpers take `layers: int`, never a parameter named `*profile*`
+   (`scripts/tests/test_profile_scope_repo.py`); a function that must take a profile name is added to
+   `profile_scope.F3_FUNCTIONS` in the same commit.
+8. **U9 and D15 to D18:** the U9 silkscreen in its project copy is clipped to the module body outline, and
+   `test_custom_fp_silk.py` has a second case with U9 and D15 to D18 at their stored positions (from
+   `golden-22-s0-fixed.json`): 0 `silk_overlap`.
+9. **One library source:** `CUSTOM.pretty` of the run folder and of the netlist folder both come from
+   `custom_fp.write_library` (`pcb_full.py:596`); `hw/kicad/tests/test_stored_board.py` asserts that the stored
+   `CUSTOM.pretty` holds the 17 types and the S2b ESD part.
+10. **`stitched-2l` entries:** copy `max`, `dev` and `refs_any` (`["U9"]`) of the `stitched-4l` DEV-004 entries.
+11. **`pcb_pick.py` CLI:** `main` changes to argparse, with `out` positional, the S3 item 10 options, and `runs` as
+    `nargs="+"`; tested in `test_pcb_pick.py`.
+12. **Smaller points:** the `SPIKE_PROFILE` stop is written in `pcb_rules.py` (the `P1_PROFILE` refusal lives in
+    `mech_outline.py:227`); `test_pcb_rules.py:468-482` (FINE profile) is deleted with the branch; `dc_bias_caps.py:174`
+    (printed U6 assumption) changes with lines 124-152; `test_gnd_coverage.py` runs in the container (zone refill needs
+    pcbnew; skipped without it, required in CI like the canary); the antenna strip for `fraction` is the keep-out rule
+    area on the board (`pcb_full`, HW-005); the two-layer `pcb_layout_check` reports "not applicable" items outside
+    `missing` and `copper_failed`, which `scripts/layout_gate.py:27-30` reads.
+
 ## 6. Test and verification plan
 
 | Step | Check | Pass |
@@ -627,3 +666,5 @@ restarted with `RING=0`.
 | 10 two-layer stitching | GND only |
 | 11 citations | fixed; `test_pcb_sourcing.py` dropped from the list |
 | 12 helper details | `golden_fixtures.py` reads with `sexpr.py`; `silk_texts` default |
+
+### Readiness on Draft 6: GO (0 blocking, 12 non-blocking), added in Draft 7 section 5.1

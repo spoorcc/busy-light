@@ -15,7 +15,7 @@
 | 4 | 3 | Implementation readiness | NO-GO: 3 blocking, 14 non-blocking (resolved in Draft 4) |
 | 5 | 4 | Implementation readiness | NO-GO: 2 blocking, 9 non-blocking (resolved in Draft 5) |
 | 6 | 5 | Implementation readiness | NO-GO: 1 blocking, 12 non-blocking (resolved in Draft 6) |
-| 7 | 6 | Implementation readiness | pending |
+| 7 | 6 | Implementation readiness | **GO**: 0 blocking, 12 non-blocking (added in Draft 7, plan section 5.1) |
 
 Passes 2a and 2b stopped once on the API usage limit and were resumed after the reset.
 
@@ -39,4 +39,4 @@ The findings and their resolutions are listed per finding in section 9 of the pl
 | 12 | Blocking (readiness) | Tests compare with the git-ignored `build/` | Committed fixtures (S0 item 10) | Resolved in Draft 3 |
 
 ## Outcome
-Pending: readiness on Draft 6. The owner approves the plan; this record does not.
+Readiness GO on Draft 6; Draft 7 adds the non-blocking points. The owner approves the plan; this record does not.
