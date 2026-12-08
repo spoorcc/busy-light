@@ -86,3 +86,10 @@ Found in S2:
 ## Hand-off (end of session, 2026-12-08)
 - Plan 21 implemented S0 to S4; head pushed; CI green on 966fc64. PR #17 title and description current.
 - Open for the owner: set plan 21 to Done (report `docs/verification/reports/plan-21-identity.md`); Q6 signing key and `hw-*` tag protection; TC-220 after the first order; plan 22 (ragjarik/envy-ast MISRA evaluation) yes or no; the gate plans of plan 18 part 2 (EGM interview).
+
+## Owner decisions after the hand-off (2026-12-08)
+| # | Question | Answer |
+|---|----------|--------|
+| D41 | Set plan 21 to Done | **Yes** (plan status changed by the assistant) |
+| D42 | PR #17 draft state | **Mark ready for review**; the owner merges |
+| D43 | Next work | **Plan 18 part 2 gates**, starting with the EGM interview (small separate plans, D10) |

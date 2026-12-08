@@ -1,6 +1,8 @@
 # 21 -- Board identity: version-free stored files, revision stamped at fab time (design doc)
 
-- **Status:** **Approved** (owner, Ben Spoor, 2026-12-08, "Approve as written", Q1, Q2, Q4, Q5, Q6 as recommended,
+- **Status:** **Done** (owner, Ben Spoor, 2026-12-08, decision D41 in `docs/journal/2026-12-08-board-identity-plan.md`,
+  after the report `docs/verification/reports/plan-21-identity.md` and green CI on 966fc64; recorded by the assistant).
+  Was **Approved** (owner, Ben Spoor, 2026-12-08, "Approve as written", Q1, Q2, Q4, Q5, Q6 as recommended,
   Q3 pre-approved; decisions D32 to D39 in `docs/journal/2026-12-08-board-identity-plan.md`; recorded by the
   assistant). Text: Draft 7 (readiness GO on Draft 6, RV-030; Draft 7 adds its 14 non-blocking points, section 9).
 - **Date:** 2026-12-08  **Owner:** Ben Spoor
