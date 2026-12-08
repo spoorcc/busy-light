@@ -1,0 +1,25 @@
+{
+  "_comment": "SHA-256 of the controlled files of the hardware quality gate as the owner last approved them (HW-019 (5), plan 22 S0 item 9). Updated only in the commit that carries a new owner approval; test scripts/tests/test_hwq_approved_hashes.py.",
+  "files": [
+    {
+      "path": "scripts/hwq/policy/busy-light.json",
+      "sha256": "1c39e104d84caaf318d7fd0c5d924d87ea7258a4cd9b5dfaaa995fafd7dd0d98",
+      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+    },
+    {
+      "path": "scripts/hwq/thresholds.py",
+      "sha256": "7310190e59d1b2a032fe9253f2ddc4ed262af883b5a79ce9e92199c92fac2706",
+      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+    },
+    {
+      "path": "scripts/hwq/rules/strict.kicad_dru",
+      "sha256": "fbf06645fd585f4fbf72b300cb53638e7c50a25f91229407d1ca543276ef7cb2",
+      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+    },
+    {
+      "path": "hw/kicad/board/known-open-violations.json",
+      "sha256": "7c86ff0a291efa9e1d24a66824160f4bcde4b1efd8d7ca483f7ff243bf9930d1",
+      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+    }
+  ]
+}

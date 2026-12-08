@@ -130,3 +130,9 @@ Q2 (ESD part) is decided in ADR-0035 in S2b. Next: S0 (G0 documents for the owne
 | D68 | Hashes (HW-019 (5)) | **Approved**: policy after the G0 diff `1c39e104d84caaf318d7fd0c5d924d87ea7258a4cd9b5dfaaa995fafd7dd0d98`; `scripts/hwq/thresholds.py` `7310190e59d1b2a032fe9253f2ddc4ed262af883b5a79ce9e92199c92fac2706`; `scripts/hwq/rules/strict.kicad_dru` `fbf06645fd585f4fbf72b300cb53638e7c50a25f91229407d1ca543276ef7cb2`; `hw/kicad/board/known-open-violations.json` `7c86ff0a291efa9e1d24a66824160f4bcde4b1efd8d7ca483f7ff243bf9930d1` |
 The policy diff shown to the owner: `exposed_nets` BUTTON (reason D57); waiver SQ-07 `CC_OUT1_N/VBUS_IC` DEV-011; `layers.adr`
 ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy.load_policy`.
+- G0 checker commit: policy with the approved diff (`1c39e104…`), `scripts/hwq/approved-hashes.json` (four entries, each
+  `…#D68`), new `scripts/tests/test_hwq_approved_hashes.py` (red without the file: 3 failed), `test_hwq_policy_board.py`
+  (only the approved waiver; no PROVISIONAL; BUTTON exposed; a gate dry run of the schematic group: SQ-07 PASS with 1
+  waived, SQ-09 PASS), `test_hwq_policy.py` (stored policy waiver). `scripts/tests` 703 passed; ruff clean; mypy
+  `scripts`: 5 errors in `kelvin_coupon.py` and `panel_tabs.py`, the same without this change (host environment; CI
+  green on them). `check_license_map.py` not run on the host (no `reuse` there; `scripts/**` is covered by REUSE.toml).

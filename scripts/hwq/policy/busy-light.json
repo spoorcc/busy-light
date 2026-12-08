@@ -1,5 +1,5 @@
 {
-  "_comment": "Policy of the board for the quality gate (plan 12). Edited by the assistant on 2026-12-07 with the owner's authorisation (plan 20, decision D23): the layer key board_profile is now board_file, the board description names no profile. PROVISIONAL: the assistant wrote it from the previous policy and the r58r8 netlist (the rails VDD_U14 and VDD_U15 went with U14 and U15); it is not independent evidence until the owner has read and approved it. An assistant does not edit it to get a pass. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
+  "_comment": "Policy of the board for the quality gate (plan 12; plan 20 D23; plan 22). Approved by the owner with its SHA-256 at plan 22 gate G0 (journal docs/journal/2026-12-08-plan-22-hardware-gate.md; scripts/hwq/approved-hashes.json). An assistant does not edit it to get a pass; every change is shown to the owner as a diff and approved with its hash. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
   "schema": 1,
   "board": "busy-light round 58.5 mm board (plan 08 section S, plan 11, plan 13)",
   "ground_nets": [
@@ -34,7 +34,12 @@
     "TVS4",
     "U6"
   ],
-  "exposed_nets": [],
+  "exposed_nets": [
+    {
+      "net": "BUTTON",
+      "reason": "air discharge through the gap of the centre button actuator (EN 61000-4-2); TVS2 (D57)"
+    }
+  ],
   "mcu": {
     "ref": "U9",
     "debug_pins": [
@@ -65,9 +70,16 @@
   ],
   "layers": {
     "count": 4,
-    "adr": "ADR-0020",
+    "adr": "ADR-0028",
     "two_layer_evidence": null,
     "board_file": "hw/kicad/board/busy_light.kicad_pcb"
   },
-  "waivers": []
+  "waivers": [
+    {
+      "rule": "SQ-07",
+      "where": "CC_OUT1_N/VBUS_IC",
+      "dev": "DEV-011",
+      "reason": "redundant pull-up of HW-021 item (4) (plan 11 C1)"
+    }
+  ]
 }
