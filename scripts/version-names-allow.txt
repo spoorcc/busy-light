@@ -24,3 +24,5 @@ hw/kicad/README.md	^\| `spike-gate	the plan 18 table of old paths: a record of t
 hw/kicad/board/README.md	reports/p1-board\.md|section "Revision 8"	cites a historical report and its section title (owner decision D13)
 hw/kicad/board/README.md	BOARD_ID="busy-light P1 f2abd32"	the command that made the stored board; the board text changes with the identity plan (D15)
 *README.md	busy-light P1 f2abd32	the silkscreen text on the stored board; it changes with the identity plan (owner decision D15)
+scripts/check_version_names.py	.	the lint names the labels it looks for in its own description
+scripts/tests/test_check_version_names.py	.	the lint tests build the labels on purpose to test the rules

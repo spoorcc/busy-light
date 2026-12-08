@@ -78,3 +78,12 @@ Next: plan 20 S0 (golden tool, `profile_scope.py`, s.9 text, plan 18 note, basel
 - S3: lint first (680 findings on the S2 tree), 26 files renamed with path-map rows, 40 consumer files updated through `ref_closure.py`, identifiers and 37 test names renamed, prose edited; lint 0 findings with 24 allow entries, each with a reason. Golden S2 -> S3 EQUAL except the root count (+46 new tests, -2 leftover tests); id map `docs/verification/reports/plan-20/S3-ids.tsv`.
 - Found: the golden tool drops parametrized test ids that contain a space (22 lint test ids); counts still cover them; recorded in the report.
 - Plan 20 is implemented (S0 to S3). Not pushed. Open for the owner: push the plan 20 commits (CI has not seen them); set plan 20 to Done after reading the report; the follow-ups named in the plan (identity plan for the board text `busy-light P1`, `sw/` comments, the gate plans of plan 18 part 2).
+
+## 2026-12-08: CI red on 376d1c5, fix in the working tree (not committed)
+- Owner asked "Commit and push these changes": 270d641..376d1c5 pushed to `ccr-fff92b31-b7kqlu`.
+- CI runs 47954244210 (ci, job python-tools) and 47954244312 (fab-release, job test) failed. Two causes, both mine:
+  1. `test_version_names_repo.py`: 9 findings in `scripts/check_version_names.py` and its test. The lint scans `git ls-files`; when I ran it before the commit these two new files were not staged, so the local run said 0. Fix: two allow entries (the lint and its tests name the labels on purpose, as the golden tool does).
+  2. `ruff format --check hw/kicad/gen/led_cells.py` (CI names this file because `hw/kicad/` is in the ruff exclude; my local `ruff format --check .` skipped it). S2 shortened lines; ruff joins them. Fix: `ruff format`; AST equal to HEAD (checked).
+- Local, on the fixed tree, the python-tools job's commands: ruff check and format (repo and led_cells.py) clean, strict mypy clean, `pytest` 918 passed, lint 0 findings; the fab-release `hw/sim/scripts scripts/tests` run 713 passed. CI not re-run (not committed).
+- Lesson: run the version-name lint after `git add`, and run the CI step list, not only my own commands, before a push.
+- Waiting for the owner: commit and push the fix (suggested message: `fix: lint allow entries for its own files; format led_cells.py (plan 20 S3)`).

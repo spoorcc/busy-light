@@ -139,15 +139,11 @@ def led_neighbours(idx: int) -> list[int]:
     return [
         j
         for j in (idx - 1, idx + 1)
-        if 0 <= j < len(cells)
-        and cells[j].kind == "arc"
-        and _arc_group(j) == _arc_group(idx)
+        if 0 <= j < len(cells) and cells[j].kind == "arc" and _arc_group(j) == _arc_group(idx)
     ]
 
 
-def cap_nominal_r(
-    side: str, grow_mm: float = 0.0, r_led: float | None = None
-) -> float:
+def cap_nominal_r(side: str, grow_mm: float = 0.0, r_led: float | None = None) -> float:
     """Nominal radius of a cap centre.
 
     LED courtyard half height + gap + cap courtyard half height from the LED centre: 24.00 inside
@@ -162,9 +158,7 @@ def cap_nominal_r(
     raise ValueError(f"unknown side {side!r}")
 
 
-def _cap_centre(
-    idx: int, pose: CapPose, grow_mm: float
-) -> tuple[Point, float]:
+def _cap_centre(idx: int, pose: CapPose, grow_mm: float) -> tuple[Point, float]:
     r, az = _cell_geometry(idx)
     r_cap = cap_nominal_r(pose.side, grow_mm, r) - pose.inward_mm
     cx, cy = mo.polar(r_cap, az)
@@ -216,9 +210,7 @@ def _sw1_box() -> Poly:
     return mo.box_poly(-hx, -hy, hx, hy)
 
 
-def fixed_obstacles(
-    foot_edge_y: float | None = None
-) -> list[tuple[str, Poly, float]]:
+def fixed_obstacles(foot_edge_y: float | None = None) -> list[tuple[str, Poly, float]]:
     """Obstacles that do not depend on the placed board: (name, polygon, required gap in mm).
 
     The four wall feet (`foot_edge_y` moves their outer edge: other readings of the ADR figure),
