@@ -305,3 +305,46 @@ def make_policy(tmp: Path, **over: object) -> Policy:
     path = tmp / "policy.json"
     path.write_text(json.dumps(policy_json(**over)), encoding="utf-8")
     return load_policy(path)
+
+
+# Identity content (plan 21 section 4.4; HW-024): the valid title block, board text and project
+# variable.
+IDENTITY_COMMENT = "Revision: the hw-x.y.z tag of the fab package (ADR-0034)"
+
+
+def title_block(
+    title: str = "busy-light",
+    rev: str = "${HW_REV}",
+    date: str | None = None,
+    company: str = "busy-light",
+    comments: dict[int, str] | None = None,
+) -> str:
+    """A `title_block` node; no date node unless `date` is given."""
+    notes = {1: IDENTITY_COMMENT} if comments is None else comments
+    parts = [f'(title "{title}")']
+    if date is not None:
+        parts.append(f'(date "{date}")')
+    parts += [f'(rev "{rev}")', f'(company "{company}")']
+    parts += [f'(comment {n} "{c}")' for n, c in sorted(notes.items())]
+    return "(title_block " + " ".join(parts) + ")"
+
+
+def board_text(
+    text: str = "busy-light ${HW_REV}",
+    layer: str = "B.SilkS",
+    size: float = 1.0,
+    thickness: float = 0.15,
+    mirror: bool = True,
+    kind: str = "gr_text",
+) -> str:
+    """A board-level text node (`gr_text` or `gr_text_box`)."""
+    justify = " (justify mirror)" if mirror else ""
+    return (
+        f'({kind} "{text}" (at 10 10 0) (layer "{layer}") '
+        f"(effects (font (size {size} {size}) (thickness {thickness})){justify}))"
+    )
+
+
+def identity_project(value: str | None = "unreleased") -> dict[str, object]:
+    """The `text_variables` part of a project file; None leaves the variable out."""
+    return {"text_variables": {} if value is None else {"HW_REV": value}}

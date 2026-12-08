@@ -55,3 +55,4 @@ Continues `2026-12-07-plan-20-names-one-board.md` (D25 to D27).
 - HW-024 (Approved, D34), TC-220, TC-221, ADR-0034 (Accepted, D34), compliance-matrix section (F31 to F33), plan 18 note.
 - Scope search: 88 hits in 22 files, all classified. Glyphs: digits widest (20.25 mm reserve). JLCPCB page: line width >= 0.15 mm, text height 1.0 mm, so `TEXT_STROKE_MM` stays 0.15. Generator reproduces the stored schematic byte for byte. Golden `build/golden-21-s0`: 44 items, 44 of 44 EQUAL to plan 20 S3. Report `docs/verification/reports/plan-21-identity.md`.
 - Next: S1 (hwq ID-01, ID-02 rules, tests first).
+- Plan 21 S1 done: ID-01 and ID-02 in hwq (27 tests, red on the stored files as planned); golden S0 -> S1 shows only the gate line and the new tests.

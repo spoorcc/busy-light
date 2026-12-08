@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Quality gate of the KiCad files: schematic (SQ), routing (RQ), settings (DQ) (plan 12, S5).
+"""Quality gate of the KiCad files (plan 12, S5; plan 21).
+
+Groups: schematic (SQ), routing (RQ), settings (DQ), identity (ID).
 
 Usage: python3 scripts/hwq/gate.py --policy P.json [--sch F] [--pcb F] [--pro F] [--dru F]
            [--netlist F] [--known-open F --drc-profile NAME --drc-report F]
-           [--only sch|pcb|dq ...] [--root DIR] [--out report.json]
+           [--only sch|pcb|dq|id ...] [--root DIR] [--out report.json]
 
 Prints one line per rule and writes a JSON report.
 Exit 0: every rule passes. 1: at least one rule has a finding, or a waiver matched no finding.
@@ -28,7 +30,7 @@ from typing import Any
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from hwq import netlist, pcb, rules_dq, rules_pcb, rules_sch, sch  # noqa: E402
+from hwq import netlist, pcb, rules_dq, rules_id, rules_pcb, rules_sch, sch  # noqa: E402
 from hwq import thresholds as thresholds_module  # noqa: E402
 from hwq.findings import (  # noqa: E402
     FAIL,
@@ -46,7 +48,7 @@ from hwq.sexpr import SexprError, UnsupportedConstructError  # noqa: E402
 from hwq.thresholds import DEFAULT, Thresholds  # noqa: E402
 
 EXAMPLES = 3
-GROUPS = ("sch", "pcb", "dq")
+GROUPS = ("sch", "pcb", "dq", "id")
 KNOWN_RULES = (
     "SQ-00",
     *rules_sch.RULES,
@@ -56,6 +58,7 @@ KNOWN_RULES = (
     "DQ-03",
     "DQ-05",
     "DQ-06",
+    *rules_id.RULES,
 )
 DEV_RE = re.compile(r"^#{2,4}\s+(DEV-\d{3})\b")
 STATUS_RE = re.compile(
@@ -171,6 +174,19 @@ def run_settings(args: argparse.Namespace, policy: Policy, th: Thresholds) -> li
     return out
 
 
+def run_identity(args: argparse.Namespace) -> list[RuleResult]:
+    """ID-01 needs the schematic, board and project file; ID-02 only the board (plan 21 s.4.4)."""
+    out = []
+    for rule, fn in rules_id.RULES.items():
+        needs = ("pcb",) if rule == "ID-02" else ("sch", "pcb", "pro")
+        missing = [n for n in needs if getattr(args, n) is None]
+        if missing:
+            out.append(_not_run(rule, f"no --{missing[0]}"))
+            continue
+        out.append(_run(rule, lambda fn=fn: fn(args.sch or Path(), args.pcb, args.pro or Path())))
+    return out
+
+
 def _unused_waivers(policy: Policy, results: list[RuleResult]) -> list[Waiver]:
     """Waivers of a rule that ran and matched no finding (a stale one can hide a later one)."""
     ran = {r.rule for r in results if r.status != NOT_RUN}
@@ -203,6 +219,8 @@ def main(argv: list[str]) -> int:
             results += run_board(args, policy, th)
         if "dq" in groups:
             results += run_settings(args, policy, th)
+        if "id" in groups:
+            results += run_identity(args)
         dev_path = args.deviations or (args.root / "docs" / "standards" / "deviations.md")
         unknown_rules = sorted({w.rule for w in policy.waivers} - set(KNOWN_RULES))
         if unknown_rules:

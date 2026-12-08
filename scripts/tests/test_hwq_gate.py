@@ -14,7 +14,17 @@ from unittest import mock
 from hwq import gate, rules_dq, rules_pcb
 from hwq import thresholds as thresholds_module
 from hwq.thresholds import DEFAULT
-from hwq_fixtures import GOOD_FUNCTION, Field, PcbBuilder, SchBuilder, policy_json, write
+from hwq_fixtures import (
+    GOOD_FUNCTION,
+    Field,
+    PcbBuilder,
+    SchBuilder,
+    board_text,
+    identity_project,
+    policy_json,
+    title_block,
+    write,
+)
 
 EVIDENCE = "docs/verification/reports/trial.md"
 STRICT_DRU = Path(__file__).resolve().parents[1] / "hwq" / "rules" / "strict.kicad_dru"
@@ -90,6 +100,7 @@ class GateCase(unittest.TestCase):
         b.note("Controller", 2, 3)
         b.note("Function: runs the firmware of the light", 2, 20)
         b.symbol("MCU:Module", "U9", "MODULE", 50, 50, fields={"Function": Field(GOOD_FUNCTION)})
+        b.parts.append(title_block())
         return write(self.root / "t.kicad_sch", b.text())
 
     @staticmethod
@@ -98,11 +109,13 @@ class GateCase(unittest.TestCase):
         b.footprint("R1", 0, 0, [("1", 0, 0, "A")])
         b.footprint("R2", 10, 0, [("1", 0, 0, "A")])
         b.segment("A", (0, 0), (10, 0))
+        b.parts += [title_block(), board_text()]
         return b
 
     @staticmethod
     def _pro() -> dict[str, Any]:
         return {
+            **identity_project(),
             "board": {
                 "design_settings": {
                     "rule_severities": dict.fromkeys(rules_dq.required_drc_keys(), "error"),
@@ -131,7 +144,7 @@ class ExitCodeTests(GateCase):
     def test_clean_set_exits_0(self) -> None:
         code, out = self.run_gate()
         self.assertEqual(code, 0, out)
-        self.assertIn("gate: 0 rule(s) fail, 0 not run, 23 pass", out)
+        self.assertIn("gate: 0 rule(s) fail, 0 not run, 25 pass", out)
 
     def test_a_failing_rule_exits_1(self) -> None:
         b = self._clean_board()
@@ -322,7 +335,7 @@ class ReportTests(GateCase):
             self.assertIn(name, tool_files)
         self.assertEqual(data["thresholds"]["neck_max_mm"], DEFAULT.neck_max_mm)
         self.assertEqual(data["rules"]["SQ-01"]["status"], "PASS")
-        self.assertEqual(len(data["rules"]), 23)
+        self.assertEqual(len(data["rules"]), 25)
 
 
 class DeviationParserTests(unittest.TestCase):

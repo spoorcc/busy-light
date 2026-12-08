@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- Hardware quality gate: identity rules ID-01 (title blocks, project variable `HW_REV`) and ID-02 (one board text `busy-light ${HW_REV}`), report-only (HW-024; plan 21 S1).
 - Version-name lint `scripts/check_version_names.py` (rules VN-00 to VN-05, allow list with reasons) (plan 20 S3).
 - `scripts/golden_hw.py` (digests and text items of every hardware output, to prove a refactor changes nothing) and `scripts/profile_scope.py` (plan 20 S0).
 - README pictures of the board in the housing and of the centre-disc FEM, drawn by `mech/render_board_images.sh`.

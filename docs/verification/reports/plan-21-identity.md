@@ -72,3 +72,27 @@ kicad-cli 10.0.8): 44 items, none NOT RUN, every `*.exit` item 0. `pytest.root` 
 (`build/golden-20-s3`): 44 of 44 EQUAL, so the S0 documents change no hardware output.
 
 Rollback baseline: the S0 commit.
+
+## S1 Identity rules, test first (2026-12-08)
+
+Code: `scripts/hwq/rules_id.py` (ID-01, ID-02; `sexpr.parse` and JSON only, version check against the hwq tested
+versions), `scripts/hwq/gate.py` (group `id`, `run_identity`, `KNOWN_RULES`), `scripts/tests/hwq_fixtures.py`
+(`title_block`, `board_text`, `identity_project`), `scripts/tests/test_hwq_gate.py` (`GateCase` fixtures carry valid
+identity content; pass count and rule count 25), `docs/standards/hw-quality-rules.md` section 3a.
+
+Test first: `scripts/tests/test_hwq_rules_id.py` (27 tests) failed at collection (`cannot import name 'rules_id'`),
+then passed. hwq suite 276 passed. ruff check and format clean; `mypy scripts` gives the same pcbnew and KiKit stub
+errors as before the change (`panel_tabs.py`, `kelvin_coupon.py`, a host-venv effect; the new files add none);
+`reuse lint` and `check_license_map.py` pass; `check_version_names.py` 0 findings (one test string is built from
+parts, as the lint wants).
+
+Red state on the stored files (`gate.py --only id`): ID-01 FAIL 10 (schematic title "busy-light full board (spike,
+exploratory)", revision `spike`, date `2026-11-04`, the board has no title block, the project has no `HW_REV`, ...);
+ID-02 FAIL 2 (no `busy-light ${HW_REV}` text; the old text names the product). S2 turns both green.
+
+Golden `build/golden-21-s0` -> `build/golden-21-s1` with the id map `plan-21/S1-ids.tsv` (27 added ids, none
+removed): changed items only `ci_hw.lines` (the `gate:` line, 19 -> 21 failing rules; the frozen tool keeps no ID
+lines, plan 6.3) and `pytest.root` (918 -> 945 passed, 10 -> 13 subtests). Every other item EQUAL.
+
+Not in S1 (moved to S2): the test that the constants of `rules_id.py` equal those of `hw/kicad/gen/identity.py` (AST);
+`identity.py` is written in S2.

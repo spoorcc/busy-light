@@ -152,6 +152,16 @@ two-pin symbol whose library name starts with `R`; a test point is a reference s
 also fails a rule without a name, an unknown constraint and a value without a unit. DQ-06 asks for evidence only when the board
 has more than two copper layers. `--root` defaults to the current directory; DQ-06 looks for the ADR and the evidence file under it.
 
+## 3a. Identity rules (ID)
+
+Plan 21, HW-024, ADR-0034. The stored design files carry no revision; `scripts/fab_identity.py` writes the revision into
+the work copy of an order package. The rules read the files with `sexpr.parse` and JSON only.
+
+| Rule | Statement | Threshold | Label | Check |
+|------|-----------|-----------|-------|-------|
+| ID-01 | The schematic and board title blocks have title `busy-light`, revision `${HW_REV}`, an empty date (an absent `date` node counts as empty), company `busy-light`, comment 1 `Revision: the hw-x.y.z tag of the fab package (ADR-0034)` and no other comment; no title-block field contains `spike` or `exploratory` (any case). The project file sets `text_variables.HW_REV` to `unreleased`. A missing schematic, board or project file, or an untested file version, is NOT RUN. | 0 | [project] | `hwq.rules_id.id01_title_blocks` |
+| ID-02 | Exactly one board-level `gr_text` on B.SilkS equals `busy-light ${HW_REV}`; it is mirrored, at least 1.0 mm high and at least 0.15 mm stroke (JLCPCB legend minimum, read 2026-12-08). No other board-level `gr_text` or `gr_text_box` on any layer contains `busy-light`. Needs only the board. | 0 | [project] | `hwq.rules_id.id02_board_text` |
+
 ## 4. Waivers
 
 A waiver is an entry in the `waivers` list of the policy file with `rule`, `where`, `dev` and `reason`.
