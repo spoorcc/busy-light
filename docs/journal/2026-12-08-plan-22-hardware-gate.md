@@ -200,3 +200,34 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
   `scripts/tests` 719 passed; ruff and format clean; mypy only the 5 earlier errors.
 - For the owner at G1: this goes beyond the plan text (the plan said the canary would show whether a rejected file looks
   clean; it does, so the runner now fails closed). Next: the canary items (a), (b), (d) to (g).
+
+## Results: A2 measurement and the two-layer probe (2026-12-08)
+Both are evidence for planning only. Not the S4 trial: the S3 generator fixes are missing and the criteria are not frozen.
+
+**A2 (S1 item 4), one new four-layer run** (`~/Programming/busy-light-tools/a2-2026-12-08/`, sources = git archive of
+bb27493, producer groups from `prod_tags.py`; RQ findings of the finished run attributed by `rq_attrib.py`). The assumption
+was "the RQ-02 and RQ-03 findings on GND and +5V come from the stitching and ring cells". Measured:
+
+| Rule | Total | ring (`pcb_ring.py`) | router | stitch | fix |
+|------|-------|----------------------|--------|--------|-----|
+| RQ-02 (45 degree grid) | 24 | 18 | 6 | 0 | 0 |
+| RQ-03 (acute corners) | 26 | 16 | 8 | 2 | 0 |
+| RQ-04 (collinear fragments) | 13 | 5 | 6 | 1 | 1 |
+| RQ-01 (width steps) | 8 | 0 | 8 | 0 | 0 |
+
+So the ring cells cause 34 of the 50 RQ-02 and RQ-03 findings, the router 14 and the stitcher only 2. A2 is half right:
+S3 item 3 should put the octilinear work into `pcb_ring.py` first and rely on the DSN `snap_angle` for the router; the
+stitcher change matters little. RQ-05 (1) and RQ-06 (3) carry no location, so they are not attributed.
+
+**Two-layer probe, 12 runs** (`~/Programming/busy-light-tools/twolayer-2026-12-08/`, frozen d85171f, `RING=0`, 2 batches of 6,
+seed offsets 0 and 96, pinned jar, KiCad 10.0.8 container):
+- 0 unconnected items in 2 of 12 runs (`r0_0` run 6, `r0_96` run 2); 1 or 2 in 6 more; the rest 6 to 74.
+- Every run has 2 to 6 `starved_thermal` errors (GND thermal relief on two layers: a design finding the four-layer
+  board never shows), DEV-004's 4 + 1, and 0 to 4 `silk_overlap`.
+- Runs with many unconnected items also show `track_dangling` and `item_on_disabled_layer` (14 to 57): some tool puts
+  copper on an inner layer of a two-layer board. This is the missing two-layer mode of plan S3 item 8.
+- The power check says FAIL in all 12 runs (6 to 11 items). Not a result: `pcb_power_check.py` models In1/In2 planes.
+- The first `RING=1` start never ran: no `java` in the container (Java 25 path missing; Java 27 used) and, separately,
+  the ring cells leave +5V to an In2 plane, which two layers do not have (finding B2 of the readiness review).
+Reading: two layers can reach full connectivity with today's tools, but `starved_thermal` and the missing two-layer checks
+are open. The S4 trial decides, with the frozen criteria.
