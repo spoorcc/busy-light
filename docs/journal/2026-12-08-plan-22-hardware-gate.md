@@ -1,0 +1,99 @@
+# 2026-12-08: plan 22, blocking hardware quality gate that passes (plan 18 part 2)
+
+Uncontrolled working notes (journal). Decisions continue the numbering of `docs/journal/2026-12-08-board-identity-plan.md`.
+
+## Owner decisions (EGM interview)
+| # | Question | Answer |
+|---|----------|--------|
+| D44 | First plan of plan 18 part 2 | **Hardware gates** (ADR-0033, `ci_hw.sh` blocking, SQ-19, DQ-07) |
+| D45 | Who fixes the failing gate findings | **Inside the same plan**: the gate blocks and the board passes it |
+| D46 | Requirements lint and controlled-language lint | Keep, in the **last** plan of part 2 (own red jobs, Q1 of plan 18) |
+| D47 | envy-ast MISRA evaluation (offered as plan 22) | **Not now**; the gate plans take the next numbers |
+| D48 | How a failing rule is made to pass | **Fix the design only**: no rule change, no new waiver |
+| D49 | 599 silkscreen findings of the strict DRC | **Key references only on silkscreen** (connectors, button, test points, polarity) at 1.0 mm; the rest on the Fab layer and the assembly drawing |
+| D50 | Re-route | **Full re-route allowed** (placement, Freerouting, finish; power, DRC and simulation checks run again) |
+| D51 | Possible circuit findings (SQ-07 R1/R28, SQ-08 CC TVS, SQ-09 TVS2) | **Analyse first, decide per item**; a circuit change needs a requirement trace and owner approval |
+| D52 | HW-019 and `docs/standards/hw-quality-rules.md` are Draft | **Owner approval in step S0** of the plan, before design work |
+| D53 | U9 courtyard overlaps (HW-005, DEV-004, Approved) against D48 | **HW-005 and DEV-004 stay**: an Approved deviation is the waiver HW-019 allows |
+| D54 | DQ-06 two-layer evidence | **Run a two-layer trial** on the new placement as part of the re-route; the result is stored as evidence whatever it shows |
+| D55 | SQ-07 R1 with R28 (redundant pull-up of plan 11 C1; HW-021 item (4) tests "R1 open with R28") | **Keep R28; draft a DEV naming SQ-07** for owner approval (the one exception to D48, the form HW-019 allows) |
+| D56 | SQ-08 TVS3 and TVS4 on CC1 and CC2 (ADR-0024 decision 3A) | **Replace by one multi-channel array** (analyse a 4-channel part for D+, D-, CC1, CC2); circuit change: ADR-0024 amendment or new ADR, sourcing, owner approval |
+| D57 | SQ-09 TVS2 on BUTTON | Owner asked whether a board in a housing is at ESD risk. Answer given: air discharge (EN 61000-4-2, about 8 kV) through the button gap can reach the switch and trace; path about 8 mm, not proven; part costs cents, a failed test costs a respin; F2 (no ESD requirement) is open. **Keep TVS2; add BUTTON to `exposed_nets`** with the reason, the policy edit approved by the owner in S0 |
+| D58 | Two-layer trial passes | **Switch to two layers** (assistant: only through a new ADR the owner accepts, with an EMC argument; criteria frozen before the trial) |
+| D59 | End state of the plan | **Gate green on main, no release**; the first `hw-x.y.z` release and order is a later step |
+| D60 | SQ-01 `Function` texts for 133 parts | **Assistant writes, owner spot-checks** (goldfish reviewers read them) |
+| D61 | Router batches (hours) | **Assistant starts them** in the container with the pinned jar, seeds and hashes recorded |
+
+## Measured state before the plan (golden record `build/golden-21-s2`, plan 21 S2)
+- `gate.py`: 19 rules fail, 6 pass, 0 not run (SQ-01 133, SQ-02 83, SQ-03 2, SQ-04 3, SQ-05 133, SQ-07 1, SQ-08 1,
+  SQ-09 1, RQ-01 7, RQ-02 56, RQ-03 28, RQ-04 4, RQ-05 3, RQ-06 3, DQ-01 33, DQ-02 6, DQ-03 3, DQ-05 3, DQ-06 1).
+- Strict DRC (DQ-04, record `build/golden-21-s0`): 604 findings: silk_overlap 199, silk_over_copper 144,
+  text_thickness 128, text_height 128, courtyards_overlap 4, items_not_allowed 1.
+- Not built yet: ADR-0033, `ci_hw.sh --base/--quality`, SQ-19, DQ-07. 133 schematic symbols carry `MPN`.
+
+## Plan 22 Draft 1
+- Written `docs/plans/22-blocking-hardware-gate.md` (S0 owner gate, S1 new rules, S2a schematic hygiene, S2b ESD array,
+  S3 generator fixes, S4 two-layer trial, S5 final route, S6 blocking CI). Order point: the two-layer trial runs before
+  the final route, because a pass switches the board (D58).
+- Next: goldfish review RV-031.
+
+## Two-layer probe (owner: "start routing test asap", 2026-12-08)
+- Plan 22 is not approved, so nothing under `hw/` changes. Started instead a **probe** with the current generators
+  (frozen copy `git archive d85171f`), outside the repository: `~/Programming/busy-light-tools/twolayer-2026-12-08/`
+  (`batch.sh`: `run_full.sh`, then `run_best.sh <full> <out> 6 2 B` with SEED_OFFSET 0 and 96; KiCad container, pinned
+  Freerouting jar, packages of `scripts/requirements-fab*.txt` installed with hashes into `pydeps/` inside the container).
+- First start failed at once (no numpy in `pydeps`; outputs left in place, root-owned). Restarted 16:3x CET with all pinned
+  packages. Status file `batch.status` (ALLDONE when finished).
+- It is evidence only. It is **not** the S4 trial of plan 22: the generator fixes of S3 are missing and the criteria are
+  not frozen by the owner.
+
+## RV-031 goldfish (Draft 1)
+- Comprehension: understood the intent, order and scope; 13 unclear points (main: `drc_strict.py` exits 2 until the
+  plan 12 S6 canary `LOAD_PROVEN`; `exposed_nets` is a list of `{net, reason}` in `policy.py`; `diff_pairs` must follow the
+  S2a net renames; one or several owner gates for policy edits; policy `layers.adr` points to ADR-0020, which is
+  Superseded by ADR-0028; DQ-06 with two layers; DQ-07 module; placeholders; ceilings after the re-route; the 25-rule
+  count; `--allow-not-run` and the datasheet NOT RUN; merge rule; S2a pin-type change vs "no circuit change").
+- Antagonistic lenses A and B stopped on the API usage limit; resumed after the reset.
+- Lens B (tests, audit, process): 1 Critical (no step runs the plan 12 S6 canary, so `drc_strict.py` exits 2 and the
+  gate cannot pass), 6 High (no `*-2l` profiles in `known-open-violations.json`, so a two-layer gate is NOT RUN; missing
+  policy diffs in schema form; approval and hash chain, waiver file not in the hash set; criterion 5 tool written after
+  the freeze; a new ESD array may not match the gate's `TVS`/`ESD`/`USBLC` patterns; HW-019 text points to plan 12 and
+  covers "released" revisions only), 10 Medium, 7 Low. Effect on the running probe: its strict-DRC numbers for the
+  `*-2l` profiles are incomplete (no waiver profile); the routing results (unconnected items, power) stay usable.
+- Lens A (failure, integration): 1 Critical (canary, as B), 8 High (`pcb_finish.py` moves references back to the
+  silkscreen and writes the bottom map of owner answer 13, so DQ-07 fails; clipping silk in the board gives
+  `lib_footprint_mismatch`; no two-layer profiles or tool modes; HW-018 (Approved) missing, its +5V via rule cannot hold on
+  two layers; DQ-01 includes 4 ERC severities; policy JSON shape; `diff_pairs` after the net renames; USB pair on one layer
+  impossible at J1), 11 Medium, 5 Low.
+- Draft 2 resolves all findings of C, A and B (plan section 9): new canary step S1b with owner gate G1 (`LOAD_PROVEN`);
+  owner gates G0 to G5, each policy or waiver edit approved as a diff with its hash, `scripts/hwq/approved-hashes.json`;
+  two-layer tools in S3; `gnd_coverage.py` written and frozen before the trial; silk clipping in `CUSTOM.pretty`;
+  `pcb_finish.py` keeps references on Fab except an explicit KEY_REFS list; HW-018 and HW-020 note (3) (VBUS 0.65 mm)
+  included. New owner question Q4: the bottom map of owner answer 13 conflicts with DQ-07 and D49 (recommendation:
+  the assembly drawing replaces it). Readiness review of Draft 2 started.
+- Readiness on Draft 2: NO-GO, 2 blocking gaps (no approved starting hashes for thresholds, strict rule file and waiver
+  file; tests compared with the git-ignored `build/`), 17 non-blocking. All resolved in Draft 3 (plan section 9). Record
+  `docs/reviews/RV-031-plan-22-goldfish.md` written. Readiness on Draft 3 started.
+- Readiness on Draft 3: NO-GO, 3 blocking (criterion 4 failed by construction through the HW-018 +5V via rule; the ring
+  cells' +5V pads are hidden from the router and rely on the In2 plane, so two layers leave them open; tests that compare
+  with `board.net` go red from S2a), 14 non-blocking. All resolved in Draft 4. Readiness on Draft 4 started.
+- Probe: batch 1 (`RING=1`, offset 0) gave no result in all 6 runs: `java: not found` in the container
+  (`run_in_kicad.sh` defaults to `/usr/lib/jvm/java-25-openjdk-amd64`, which has no `bin/java` on this host; the stored
+  run used Java 27). Batch 2 stopped. New `batch_ring0.sh`: `KC_JAVA_HOME=/usr/lib/jvm/java-27-openjdk`, `RING=0`
+  (finding B2), offsets 0 and 96, outputs `r0_0`, `r0_96`, status `ring0.status`.
+- Readiness on Draft 4: NO-GO, 2 blocking (most strict findings are Fab-layer `${REFERENCE}` texts, Value fields and
+  silk of 17 footprint types, which the silkscreen step did not cover; the policy test goes red in S2a/S2b), 9
+  non-blocking. Measured per footprint from `build/golden-21-s0` and resolved in Draft 5. Readiness on Draft 5 started.
+
+## SWIG DeprecationWarnings in the hardware tests (owner report, 2026-12-08)
+- Owner: `hw/kicad/tests` shows a deprecation warning for SwigPyPacked in ci.yml. Cause: importing KiCad's SWIG-built
+  `_pcbnew` (KiCad 10.0.8, Python 3.13) warns "builtin type SwigPyPacked/SwigPyObject/swigvarlink has no __module__
+  attribute". Not project code; not fixable here.
+- Fix (test first): `pyproject.toml` `[tool.pytest.ini_options] filterwarnings` ignores exactly these three messages
+  (anchored regexes, DeprecationWarning only). `scripts/tests/test_pytest_warning_filters.py` (5 tests; 2 failed before
+  the filter) keeps the filter narrow and asserts that KiCad's own "SWIG-based Python interface ... deprecated" warning
+  stays visible (the IPC API move is an open decision, not noise).
+- Evidence: KiCad container, `hw/kicad/tests/test_identity.py`: 4 warnings before, 1 after (the KiCad deprecation).
+  Host: `scripts/tests` 698 passed, 1 warning (the same KiCad deprecation); ruff check/format and mypy clean on the new
+  test. Committed as e9df0ab (owner: "Commit and push each step"). Not run: the full `hw/kicad/tests` suite in the
+  container (CI runs it).
