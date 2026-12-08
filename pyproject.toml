@@ -68,6 +68,14 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.pytest.ini_options]
 testpaths = ["scripts", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
+# KiCad's SWIG-built _pcbnew (KiCad 10.0.8, Python 3.13) warns about SWIG's own builtin types at import. Not project
+# code and not fixable here; exactly these three messages are hidden. KiCad's warning that the SWIG interface itself is
+# deprecated (move to the IPC API) stays visible. Kept narrow by scripts/tests/test_pytest_warning_filters.py.
+filterwarnings = [
+    'ignore:builtin type SwigPyPacked has no __module__ attribute$:DeprecationWarning',
+    'ignore:builtin type SwigPyObject has no __module__ attribute$:DeprecationWarning',
+    'ignore:builtin type swigvarlink has no __module__ attribute$:DeprecationWarning',
+]
 
 [tool.mypy]
 strict = true
