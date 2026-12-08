@@ -176,3 +176,18 @@ Findings:
 - **F30 Info.** Dated sections of this matrix and of `technical-file/INDEX.md` keep their words ("P1 prototype" is the stage that carries "no conformity duty"); plan 20 does not lint or edit `docs/regulatory/`.
 
 Checks behind this section: reading of plan 20 Draft 2 and `applicability.md`. Not run: any measurement or standards text. No new evidence; no compliance claim.
+
+## Regulatory check of plan 21, board identity stamped at fab time (2026-12-08; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): none. No radio, power, connectivity, data, battery, light-output or market input changes. The board copper, the firmware and the housing do not change; the bottom silkscreen text and the title blocks do.
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| RED Art. 10(6), EMCD Art. 7(5) type/batch/serial identification; RED Annex V / internal production control traceability *(verify)* | The bare board names the release of the design files it was made from (supports traceability; the product label of applicability row 12 is separate and still open) | HW-024 | TC-220, TC-221 | None yet: plan 21 S3 writes `docs/verification/reports/plan-21-identity.md`; S4 adds `technical-file/08-production-and-quality/board-traceability.md` | Open |
+
+Findings:
+- **F31 Info.** Change control and traceability (technical file row 08): every order package will record the commit, the board revision text, the stamped board and its SHA-256, and why it is not orderable when it is not. This is production-control evidence once built (plan 21 S3); no document exists yet.
+- **F32 Info.** The board text is not the product marking. Type, batch or serial identification and the manufacturer's name and address belong on the product or its label (applicability row 12, open question 6, deferred by the owner); HW-024 does not meet them and does not claim to.
+- **F33 Low.** Prototype units built from a non-release package carry a commit text (`<7 hex>` or `<7 hex>-dirty`) and are marked not for order; if such a board is ever built, its traceability rests on the package manifest, not on a tag.
+- **CRA:** no change (no firmware, interface or update path changes). **EMC/safety:** silkscreen only; plan 21 requires the strict DRC of the stamped copy to equal the stored board's, so no copper or clearance change reaches an ordered board unnoticed.
+
+Checks behind this section: reading of plan 21 (Approved), HW-024, ADR-0034, `applicability.md` consequences 1 and 12 and open question 6. Not run: any measurement or standards text. No new evidence; no compliance claim.

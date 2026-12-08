@@ -19,6 +19,12 @@
 > S8 and the D9 renames moved to plan 20 (`docs/plans/20-version-free-names-one-board.md`). S8's guard is replaced by the
 > existing radius check of `scripts/panel_tabs.py`, and the `P1_PROFILE` refusal is kept. S3 to S7 are planned later in
 > their own plans (D10).
+>
+> **Note of 2026-12-08 (plan 21, approved; owner decisions D32 to D34 in `docs/journal/2026-12-08-board-identity-plan.md`):**
+> plan 21 (`docs/plans/21-board-identity.md`) replaces the identity design of S5: items 2 (ID-01, ID-02 only) and 4
+> (`identity.json`, `identity.py` with `apply_to_board`, `hw_set_identity.py` writing a revision, `gate.py --identity`,
+> the policy field `identity_file`). The stored files carry `${HW_REV}`; the revision is stamped at fab time (ADR-0034).
+> HW-024 is approved with the text of plan 21 section 4.6. SQ-19 and DQ-07 stay with the gate plans.
 
 ## 1. Problem definition
 

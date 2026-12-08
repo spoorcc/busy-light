@@ -374,3 +374,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Draft (plan 14 proposes it; the owner approves)
+
+### HW-024 Board marking
+
+- **Statement:** The bare board shall carry the silkscreen text `busy-light <revision>`, where `<revision>` is the `hw-x.y.z` release tag of the order package that the board was made from.
+- **Rationale:** A built unit must be traceable to its design files (RV-027 B1). The stored design files carry no version (process s.9, ADR-0034), so the revision is written into the ordered copy at fab time.
+- **Parent:** SYS-024 (Draft)
+- **Acceptance criteria:** (1) On an ordered bare board the text is legible at arm's length and equals the release tag of its package (TC-220). (2) An order package is orderable only when its stamped board and panel carry exactly `busy-light <tag>` for an annotated `hw-` tag on `main` with a release record, and every fab gate passed (TC-221). (3) The stored design files carry the placeholder `${HW_REV}` and no revision (hwq ID-01, ID-02).
+- **Verification method:** Inspection (1); Test (2, 3)
+- **Verified by:** TC-220, TC-221
+- **Category:** Auditability
+- **Regulatory:** RED/EMCD traceability *(guidance)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-08, pre-approved with plan 21, decision D34 in `docs/journal/2026-12-08-board-identity-plan.md`; text of plan 21 section 4.6; recorded by the assistant)

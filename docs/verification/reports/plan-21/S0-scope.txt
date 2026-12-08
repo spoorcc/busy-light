@@ -1,0 +1,88 @@
+README.md:136:| <img src="docs/verification/reports/images/board-pcb-top3d.png" alt="Round green 58.5 mm board seen from the top: 32 LED footprints in two arcs near the edge with a gap at the USB-C receptacle on the right and a gap at the ESP32-C3 module, which sits at the left edge, the centre switch SW1 with four LED footprints around it, the supply, current-limit and regulator parts in between and a notch at the top edge" width="420"> | <img src="docs/verification/reports/images/board-pcb-bottom3d.png" alt="Bottom of the board, mirrored: twelve round test points TP1 to TP12, two empty spare capacitor footprints C4 and C32, three fiducials, the identification text busy-light P1 f2abd32 and the pads of the USB-C receptacle" width="420"> |
+README.md:137:| Every assembled part is on the top. Placement by script (seed 86, the best of 16 seeds of one run; HPWL 786 mm), routing with Freerouting 2.5.0 (run 2 of batch e1; batch d1 gave no usable board). 78 reference designators are printed; 55 of 133 parts have no room for one. | On the bottom: test points TP1 to TP12, the spares C4 and C32 (not fitted, HW-016), three fiducials and the identification text `busy-light P1 f2abd32` (the commit of the tools, not of the board). |
+hw/kicad/board/README.md:19:[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were re-rendered from this board on 2026-12-06** (`render_board_readme_images.sh`; the panel is from the CI order package of commit `233e9ff`, whose board hash equals the stored board). The bottom text reads `busy-light P1 f2abd32`, the commit of the tools.
+hw/kicad/board/README.md:36:- Finishing: `../gen/pcb_finish.py` in three passes with `BOARD_ID="busy-light P1 f2abd32"` (the commit of the tools). 78 reference
+hw/kicad/board/busy_light.kicad_pcb:32145:	(gr_text "busy-light P1 f2abd32"
+hw/kicad/board/busy_light.kicad_sch:8:    (title "busy-light full board (spike, exploratory)")
+hw/kicad/board/busy_light.kicad_sch:10:    (rev "spike")
+hw/kicad/board/busy_light.kicad_sch:854:    (symbol "busylight_gate:CC_IC_TUSB321" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:925:    (symbol "busylight_gate:ESP32_C3_MINI_1" (pin_numbers hide) (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:1104:    (symbol "busylight_gate:R_SHUNT_KELVIN" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:1143:    (symbol "busylight_gate:TLV75733P_DBV" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:1186:    (symbol "busylight_gate:TPS2553_BOX" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:1233:    (symbol "busylight_gate:TPS3808G01" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:1280:    (symbol "busylight_gate:USBLC6_2P6" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+hw/kicad/board/busy_light.kicad_sch:2440:  (symbol (lib_id "busylight_gate:USBLC6_2P6") (at 68.58 111.76 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:2479:  (symbol (lib_id "busylight_gate:CC_IC_TUSB321") (at 105.41 71.12 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:2632:  (symbol (lib_id "busylight_gate:TPS3808G01") (at 105.41 137.16 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:2881:  (symbol (lib_id "busylight_gate:TPS2553_BOX") (at 330.2 38.1 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:3060:  (symbol (lib_id "busylight_gate:TLV75733P_DBV") (at 335.28 86.36 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:3168:  (symbol (lib_id "busylight_gate:ESP32_C3_MINI_1") (at 85.09 222.25 0) (unit 1)
+hw/kicad/board/busy_light.kicad_sch:3736:  (symbol (lib_id "busylight_gate:R_SHUNT_KELVIN") (at 416.56 87.63 0) (unit 1)
+hw/kicad/board/sym-lib-table:9:  (lib (name "busylight_gate")(type "KiCad")(uri "${KIPRJMOD}/busylight_gate.kicad_sym")(options "")(descr ""))
+hw/kicad/gen/layout_full.py:2:"""Spike: hand-laid-out schematic of the whole board (ADR-0012 spike, exploratory, not a product design).
+hw/kicad/gen/layout_full.py:918:        title="busy-light full board (spike, exploratory)", date="2026-11-04", revision="spike",
+hw/kicad/gen/layout_sch.py:24:NS_LIB = "busylight_gate"
+hw/kicad/gen/layout_sch.py:209:            title="ADR-0016 gate fragment (spike, version 3b)", date="2026-11-04", revision="spike",
+hw/kicad/gen/lib_tables.py:24:CUSTOM_SYM = {"busylight_gate"}     # generated box symbols (layout_sch.NS_LIB); file <nick>.kicad_sym in the project
+hw/kicad/gen/pcb_finish.py:10:other texts, else left out and listed. Identification (RV-016 row 18): one B.SilkS text "busy-light P1 <commit>" (or
+hw/kicad/gen/pcb_finish.py:11:$BOARD_ID) in the first free place.
+hw/kicad/gen/pcb_finish.py:167:def board_id() -> str:
+hw/kicad/gen/pcb_finish.py:170:    if os.environ.get("BOARD_ID"):
+hw/kicad/gen/pcb_finish.py:171:        return os.environ["BOARD_ID"]
+hw/kicad/gen/pcb_finish.py:177:    return ("busy-light P1 " + rev).strip()
+hw/kicad/gen/pcb_finish.py:357:    ident, id_pos = board_id(), None
+hw/kicad/gen/pcb_layout_check.py:249:    """`git describe --always --dirty` of the repository, or "unknown" when git fails (as pcb_finish.board_id; the CI hardware
+hw/kicad/gen/pcb_layout_check.py:259:def board_identity(board_path):
+hw/kicad/gen/pcb_layout_check.py:276:    name the board (`board_identity`)."""
+hw/kicad/gen/pcb_layout_check.py:280:    doc = {**board_identity(board_path), "rules": rows, "missed": len(missed), "missing": len(missing)}
+hw/kicad/gen/run_finish.sh:9:# pass ran), the libraries (CUSTOM.pretty from the run folder when it has one), and drc1.json to drc3.json with their texts. The silkscreen identification is "busy-light P1 <git commit>" unless
+hw/kicad/gen/run_finish.sh:10:# BOARD_ID is set. Needs pcbnew (the KiCad container); env PCB_PYTHON (default python3).
+hw/kicad/gen/run_finish.sh:20:for f in full.kicad_sch sym-lib-table fp-lib-table busylight_gate.kicad_sym; do
+hw/kicad/gen/run_finish.sh:29:cp -r "$NETDIR/fp-lib-table" "$NETDIR/sym-lib-table" "$NETDIR/busylight_gate.kicad_sym" "$W/"
+hw/kicad/gen/run_in_kicad.sh:28:  -e PRESTITCH -e PRESTITCH_REUSE -e REPASS -e BOARD_ID $MOUNTS -w "$(pwd)" "$IMAGE" \
+hw/kicad/gen/store_board.sh:4:# Target: hw/kicad/board (env BOARD_DIR overrides). It keeps README.md, identity.json and known-open-violations.json (files the finishing
+hw/kicad/gen/store_board.sh:16:         busy_light.placement.json run_meta.json fp-lib-table sym-lib-table busylight_gate.kicad_sym drc1.json drc2.json drc3.json; do
+hw/kicad/gen/store_board.sh:23:  case "$(basename "$f")" in README.md|identity.json|known-open-violations.json) ;; *) rm -rf "$f" ;; esac
+hw/kicad/gen/store_board.sh:26:         busy_light.placement.json run_meta.json fp-lib-table sym-lib-table busylight_gate.kicad_sym; do cp "$W/$f" "$T/"; done
+hw/kicad/tests/data/board.net:12:				(title "busy-light full board (spike, exploratory)")
+hw/kicad/tests/data/board.net:14:				(rev "spike")
+hw/kicad/tests/data/board.net:7413:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9315:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9490:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9566:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9642:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9718:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:9791:				(lib "busylight_gate")
+hw/kicad/tests/data/board.net:10621:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:10702:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:10918:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:10959:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:11005:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:11056:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:11107:			(lib "busylight_gate")
+hw/kicad/tests/data/board.net:11180:			(logical "busylight_gate")
+hw/kicad/tests/data/board.net:11181:			(uri "${KIPRJMOD}/busylight_gate.kicad_sym")
+hw/kicad/tests/test_lib_tables.py:90:        for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+hw/kicad/tests/test_lib_tables.py:101:            if HAVE_KICAD or n == "busylight_gate":
+hw/kicad/tests/test_lib_tables.py:121:            for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+hw/kicad/tests/test_lib_tables.py:127:        lib = (self.dir / "busylight_gate.kicad_sym").read_text(encoding="utf-8")
+hw/kicad/tests/test_lib_tables.py:131:        self.assertNotIn('"busylight_gate:', lib)
+hw/kicad/tests/test_pcb_finish.py:41:                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light P1 f7ce62b", 0.8, 14.31, 1.46)]
+hw/kicad/tests/test_pcb_finish.py:107:        pos = F.first_free_box("busy-light P1 abc1234", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
+hw/kicad/tests/test_pcb_finish.py:110:        self.assertFalse(F.overlap(F.text_box("busy-light P1 abc1234", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
+hw/kicad/tests/test_pcb_full.py:2:"""PCB spike (ADR-0012 spike, exploratory): the generated board matches the schematic netlist, builds
+hw/kicad/tests/test_pcb_layout_check.py:291:        ident = L.board_identity(str(stored))
+hw/kicad/tests/test_stored_board.py:138:        "busy-light P1 <commit>" on B.SilkS and at least three fiducials on the board (the board before S6a had no text)."""
+scripts/golden_hw.py:387:        r = self.run([py, str(lay.gen / "pcb_finish.py"), str(board)], BOARD_ID="golden")
+scripts/golden_hw.py:527:        (self.out / "identity.json").write_text(ident, encoding="utf-8")
+scripts/tests/test_finish_scripts.py:31:    "busylight_gate.kicad_sym",
+scripts/tests/test_finish_scripts.py:159:    (target / "identity.json").write_text('{"title": "busy-light"}', encoding="utf-8")
+scripts/tests/test_finish_scripts.py:166:    assert (target / "identity.json").read_text(encoding="utf-8") == '{"title": "busy-light"}'
+scripts/tests/test_finish_scripts.py:245:    for f in ("full.kicad_sch", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+scripts/version-names-allow.txt:9:hw/kicad/gen/pcb_finish.py	busy-light P1	board text on B.SilkS: changed by the identity plan (HW-024, ID-02), owner decision D15
+scripts/version-names-allow.txt:10:hw/kicad/gen/run_finish.sh	busy-light P1	board text on B.SilkS: changed by the identity plan (owner decision D15)
+scripts/version-names-allow.txt:11:hw/kicad/tests/test_pcb_finish.py	busy-light P1	board text on B.SilkS: changed by the identity plan (owner decision D15)
+scripts/version-names-allow.txt:12:hw/kicad/tests/test_stored_board.py	busy-light P1|\)\?P1 \[	board text on B.SilkS of the stored board: changed by the identity plan (owner decision D15)
+scripts/version-names-allow.txt:25:hw/kicad/board/README.md	BOARD_ID="busy-light P1 f2abd32"	the command that made the stored board; the board text changes with the identity plan (D15)
+scripts/version-names-allow.txt:26:*README.md	busy-light P1 f2abd32	the silkscreen text on the stored board; it changes with the identity plan (owner decision D15)

@@ -378,3 +378,21 @@
 - **Expected result / pass criteria:** see acceptance criteria of MECH-015
 - **Automated:** TBD (the model in `mech/analysis/light_edge.py` has unit tests; the measurement is manual)
 - **Evidence:** TBD
+
+### TC-220 Board marking on the ordered board
+
+- **Verifies:** HW-024 (1)
+- **Level:** Inspection (bare board, after the first order)
+- **Procedure:** Hold the bare board at arm's length under room light. Read the bottom silkscreen text. Compare it with `hw_revision` in `manifest.json` of the package the board was ordered from.
+- **Expected result / pass criteria:** the text reads `busy-light <tag>`, legible without magnification, and `<tag>` equals the manifest's `hw_revision` and the release tag.
+- **Automated:** no
+- **Evidence:** none; no board is ordered
+
+### TC-221 Revision stamp and order marking of the fab package
+
+- **Verifies:** HW-024 (2), (3)
+- **Level:** Test (unit and end to end)
+- **Procedure:** `scripts/tests/test_fab_identity.py`, `test_fab_package.py`, `test_fab_script.py`, `test_fab_release_workflow.py`, `test_hwq_rules_id.py`, `hw/kicad/tests/test_stored_board.py`; the `fab.sh` runs (a) to (c) of plan 21 section 6.2 in a throwaway clone.
+- **Expected result / pass criteria:** see acceptance criteria (2) and (3) of HW-024; run (a) gives `orderable: true` and the panel check passes; runs (b) and (c) give `NOT-FOR-ORDER.txt` with the reason.
+- **Automated:** yes (tests); runs (a) to (c) once per change of the fab flow
+- **Evidence:** `docs/verification/reports/plan-21-identity.md` (plan 21 S3)
