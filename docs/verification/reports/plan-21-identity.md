@@ -167,3 +167,51 @@ added): 33 items EQUAL. Changed, as plan 6.3 expects: `stored.kicad_sch`, `store
 replaced by `busy-light ${HW_REV}` at (42.2, 24.24), the title block and the `HW_REV` property; the bottom map is
 unchanged), `ci_hw.lines` (the `gate:` line, 21 -> 19 failing rules, 4 -> 6 passing: ID-01 and ID-02 pass),
 `pytest.root` 945 -> 957 passed (13 -> 23 subtests), `pytest.hw` 724 -> 736 passed. Every `*.exit` item 0.
+
+## S3 Fab flow (2026-12-08)
+
+Code (commit 5f1f76d): `scripts/fab_identity.py` (revision, stamp, check-panel, drc-parity); `fab.sh` (usage with
+`--release-tag` or `FAB_RELEASE_TAG`; tool check, `mktemp`, revision and stamp before the out dir; gates on the stored
+board; stamped strict DRC and `drc-parity`; panel tabs and KiKit on the stamped copy; `check-panel`; orderable;
+`fab_package.py not-for-order`; manifest with `hw_revision`, `commit`, `orderable`, `not_orderable_reasons`,
+`tag_signature`; `stamped_busy_light.kicad_pcb` at the package root); `fab_release_notes.sh` (Board identity
+section); `fab-release.yml` (only `hw-` release tags run; tag re-fetch; outputs `orderable`, `hw_revision`; "Fail when a
+release is not orderable"; publish needs `orderable` on a release; `fab-latest` drops old assets);
+`run_in_kicad.sh` and the readme-refresh docker line set `safe.directory`.
+
+Tests: `test_fab_identity.py` 28 (synthetic repositories with their own git config: release ok; no, wrong, lightweight,
+off-main and unrecorded tags; rc tag beside a valid tag; two valid tags exit 2; long tag fields ignored; untracked files
+outside the board folder clean, inside dirty, `.kicad_prl` ignored; 7-character commit; another board path; not a
+repository; a signed tag without gpg `not checked`; panel and parity pass and fail cases; stamp writes text, title block,
+variable, copies the folder without the source `.kicad_prl`; the widest commit stamp fits, a 10-character one does not;
+no identity text and an untracked folder exit 2); `test_fab_package.py` 5; `test_fab_release_notes.py` 3;
+`test_fab_release_workflow.py` (+5: hw- releases only, the release tag only through the environment and no expression in
+a script, history and tag re-fetch, the release gate after the uploads, the draft's asset clean-up);
+`test_fab_script.py` (+6 identity cases); `test_finish_scripts.py` (`safe.directory` after `mkdir -p "$HOME"`).
+Root `pytest` 1007 passed. ruff, format, `mypy scripts` (only the 5 earlier stub errors), version-name lint, REUSE,
+license map, traceability and docs style pass.
+
+Release rehearsal (plan 6.2), in a throwaway clone in the session scratchpad: a commit with the release record
+`docs/verification/releases/hw-0.0.0.md`, an annotated tag `hw-0.0.0` (never pushed), `origin/main` set to that commit,
+the package written inside the clone (`fab-package-<run>`, untracked). Host tools, not the container: KiCad 10.0.8
+(the container's version), KiKit 1.8.1, `build/venv-golden`.
+
+| Run | Command | Board text | Orderable | Reasons | Exit |
+|-----|---------|------------|-----------|---------|------|
+| (a) | `fab.sh --release-tag hw-0.0.0` | `busy-light hw-0.0.0` | yes | none | 0, all gates passed |
+| (b) | (a) with a tracked change (`README.md`) | `busy-light ecbb033-dirty` | no | dirty tree | 0, all gates passed |
+| (c) | no release tag | `busy-light hw-0.0.0` | no | not a release build | 0, all gates passed |
+
+In each run the stamped strict DRC equalled the stored board's (`drc-parity`), and `check-panel` found the literal
+text once on B.SilkS of the 1 x 1 panel. (b) and (c) carry `NOT-FOR-ORDER.txt` and `gerbers-NOT-FOR-ORDER.zip`; (a)
+carries `gerbers.zip` and no marker. Tag signature `unsigned` (an annotated tag without a signature). The untracked
+package folders in the clone did not make the tree dirty (RV-030 F1).
+
+A first set of runs had `origin/main` missing (removing the clone's remote also removed the ref set before it); every
+run then added the reason "origin/main is not available" and none was orderable. The runs above were made after
+setting the ref again.
+
+Assumption A3 (KiKit keeps board texts): the panel file of each run holds the stamped text; the B.SilkS Gerber
+(`gerber/panel-SilkBottom.gbo`) of run (a) (`hw-0.0.0`) differs from run (b) (`ecbb033-dirty`). So the stamp reaches the
+fabricator's files with KiKit 1.8.1. Not covered: a run in the KiCad container and a run on GitHub (the first CI run of
+the release path is the first real `hw-` release, plan risk R6).
