@@ -97,3 +97,6 @@ Uncontrolled working notes (journal). Decisions continue the numbering of `docs/
   Host: `scripts/tests` 698 passed, 1 warning (the same KiCad deprecation); ruff check/format and mypy clean on the new
   test. Committed as e9df0ab (owner: "Commit and push each step"). Not run: the full `hw/kicad/tests` suite in the
   container (CI runs it).
+- Readiness on Draft 5: NO-GO, 1 blocking (the run picker's gate command is invalid, `--only` appends; the picker has no
+  inputs for it; the exit rule indexes the old tuple), 12 non-blocking (footprint-name lookups after the `CUSTOM:` rename;
+  `dc_bias_caps.py` counts U6; two-layer waiver profiles; and others). Resolved in Draft 6. Readiness on Draft 6 started.

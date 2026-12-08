@@ -1,7 +1,7 @@
 # 22 -- Blocking hardware quality gate, and a board that passes it (design doc)
 
-- **Status:** Draft 5 (assistant, 2026-12-08; Draft 2 resolved the RV-031 comprehension and antagonistic findings,
-  Drafts 3 to 5 the readiness findings on Drafts 2 to 4, section 9; not approved)
+- **Status:** Draft 6 (assistant, 2026-12-08; Draft 2 resolved the RV-031 comprehension and antagonistic findings,
+  Drafts 3 to 6 the readiness findings on Drafts 2 to 5, section 9; not approved)
 - **Date:** 2026-12-08  **Owner:** Ben Spoor
 - **Area:** hw (schematic and board generators, the stored board, the quality gate); project (CI)
 - **Requirements addressed:** HW-019 (Draft; amended and approved in S0, D52), HW-008 and HW-009 (Approved: shop rules,
@@ -174,7 +174,8 @@ not turn `main` red.
     `run_full.sh` netlist) and `hw/kicad/tests/data/golden-22-s0-fixed.json` (position and rotation of J1, U9, SW1,
     D1 to D36; outline and tab cut-out segments; from the stored board). Both are committed, their SHA-256 in the
     journal; test `hw/kicad/tests/test_golden_fixtures.py` (round trip on `tests/data` fixtures). The S2a, S2b, S3 and
-    S5 tests read these files, never `build/`.
+    S5 tests read these files, never `build/`. The script reads the board and netlist as text with `scripts/hwq/sexpr.py`
+    (no pcbnew), so it runs on the host.
 
 ### S1 New rules, RQ-06 fix, producer tags (tests first)
 1. `scripts/hwq/sch.py`: `Symbol` gains `in_bom: bool = True` (read from the symbol's `(in_bom no)`; the default keeps
@@ -184,7 +185,8 @@ not turn `main` red.
    (lines 147 and 338 assert 25 rules) updated to 27; the clean fixture of `scripts/tests/hwq_fixtures.py` gains `MPN`
    and `Manufacturer` fields in the same commit.
 2. `scripts/hwq/pcb.py`: the loader reads `gr_text`, `gr_text_box` and footprint user texts on silkscreen layers into
-   `Board.silk_texts: list[SilkText]` (`text`, `layer`, `x`, `y`, `owner_ref: str | None`). `scripts/hwq/rules_dq.py`:
+   `Board.silk_texts: tuple[SilkText, ...] = ()` (a field with a default, as `pcb.Board` is a frozen dataclass built
+   positionally; `SilkText` has `text`, `layer`, `x`, `y`, `owner_ref: str | None`). `scripts/hwq/rules_dq.py`:
    `dq07_silk_refs(board) -> list[Finding]`, run in `gate.run_settings` and listed in `KNOWN_RULES`. Tests in
    `test_hwq_pcb.py` and `test_hwq_rules_dq.py`: a `gr_text "R1"` fails, `" r1 "` fails, a `gr_text_box "C3"` fails,
    a footprint user text `"U9"` fails, a reference field passes, `busy-light ${HW_REV}` passes.
@@ -207,7 +209,8 @@ not turn `main` red.
 `ci.yml` and in `fab-release.yml`. Report `docs/verification/reports/plan-22-canary.md` with a pass or fail per item.
 `drc_strict.py` stays `LOAD_PROVEN = False` in every assistant commit; **G1**: the owner reads the report and makes the
 one-line change himself (or tells the assistant to, recorded in the journal with the report hash). Guardrails section 7
-updated by the result. If an item fails: the plan stops before S5 (TC-218 cannot pass); the owner decides.
+updated by the result. If an item fails: the plan stops before S4 (S4 criterion 1 and TC-218 need `LOAD_PROVEN`); the
+owner decides.
 
 ### S2a Schematic hygiene (no change of parts or connections)
 All in `hw/kicad/gen/layout_full.py` and `hw/kicad/gen/write_sch.py` unless named. After each item `gate.py --only sch`
@@ -236,7 +239,7 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
    refreshed in S2a, S2b and S3 (the `CUSTOM:` footprint fields) from `run_full.sh` (commit message lists the diff). Every test that reads the **stored**
    board or stored schematic and compares it with `board.net` (found by `git grep -l board.net hw/kicad/tests
    scripts/tests`, list in the commit) reads instead `hw/kicad/tests/data/board-stored.net`, a frozen copy of the S0
-   `board.net`, until S5 makes both equal again and deletes the copy. `test_layout_full_board.py:76` (A2 sheet) changes
+   `board.net`, until S5 makes both equal again and deletes the copy. `test_layout_full_board.py:77` (A2 sheet) changes
    with item 5 if the sheet grows. `scripts/tests/test_hwq_policy_board.py` (lines 17, 36-51: the policy refs,
    `diff_pairs` and `protection_refs` must be in `board.net`) is staged: the S2a and S2b generator commits point it at
    `board-stored.net`; the G2 policy commit points it back at `board.net` (the S2b generator netlist). From G2 on, the
@@ -278,15 +281,18 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
    the same commit: `hw/kicad/tests/test_layout_full.py:240-254` (TVS3/TVS4 per CC line) and `:270-273` (U6.5 on
    VBUS) are rewritten for the new part. Also changed in the same commit, where they name U6, TVS3 or TVS4:
    `hw/kicad/tests/test_pcb_full.py:73-103`, `test_led_cells_kicad.py:289`, `test_sourcing.py:126`,
-   `test_proximity_room.py:70-77`, `test_pcb_rules.py:191,551`, `test_pcb_sourcing.py:27-61`. `sourcing.py` gets an entry
-   for the new part (else SQ-19 fails). `board.net` refreshed (S2a item 7).
+   `test_proximity_room.py:70-77`, `test_pcb_rules.py:191,551`. `sourcing.py` gets an entry for the new part (else
+   SQ-19 fails). **VBUS capacitance analysis:** `hw/sim/scripts/dc_bias_caps.py:124-152` counts U6 (35 pF, assumed) in
+   the VBUS budget and has `u6_vbus_break_even()`; the entry is replaced by the new part's VBUS-pin capacitance from its
+   datasheet (or removed if the part has no VBUS pin), the analysis re-run, `test_dc_bias_caps.py` (lines 15, 90) and
+   the stored result updated. `board.net` refreshed (S2a item 7).
 5. Compliance matrix row RED Art. 3(1)(b) updated (evidence: datasheet only; no ESD test).
 
 ### S3 Generator fixes and two-layer tools → G3
 1. **DQ-01:** `pcb_full.write_project` sets every DRC **and ERC** severity of `scripts/hwq/rules/drc_severity_keys.txt`
    (and the ERC keys DQ-01 reads) to `error`; ERC strict run afterwards; a new ERC finding is fixed in the generator.
-2. **DQ-02/DQ-03:** `pcb_rules.py`: `MIN_VIA_DIA = 0.6`, `ANNULAR = 0.15`, `HOLE_TO_HOLE = 0.45`; `FLOOR` values taken from
-   `scripts/hwq/thresholds._floors()` by the map `clearance←min_clearance`, `track←min_track_width`,
+2. **DQ-02/DQ-03:** `pcb_rules.py`: `MIN_VIA_DIA = 0.6`, `ANNULAR = 0.15`, `HOLE_TO_HOLE = 0.45`; `FLOOR` keeps literal values (no
+   import of `scripts/hwq` in the container), equal to `scripts/hwq/thresholds._floors()` by the map `clearance←min_clearance`, `track←min_track_width`,
    `via_diameter←min_via_diameter`, `through_hole←min_through_hole_diameter`, `annular←min_via_annular_width`,
    `hole_clearance←min_hole_clearance`, `hole_to_hole←min_hole_to_hole`, `edge←min_copper_edge_clearance` (test
    `hw/kicad/tests/test_pcb_rules.py::test_floor_equals_thresholds`); the `SPIKE_PROFILE=fine` branch
@@ -307,7 +313,8 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
    pair with equal via count and layer set and skew ≤ 0.5 mm, locked before Freerouting (KEYFIRST pattern). The J1 ties
    (A6 to B6, A7 to B7 through the through-hole pads) are drawn symmetrically on B.Cu for both legs; they count in the
    leg length and layer set of both legs. Before coding, the J1 footprint geometry is checked (`custom_fp.py`) and the
-   result written in the S3 report. The nets `/CC1_IC`, `/CC2_IC` and `Net-(U9-GPIO8_(strap))` (netlist spellings, as `pcb_rules.NET_TRACK` uses) join
+   result written in the S3 report. Call site: `run_pcb.sh` runs `pcb_usb_pair.py` on the placed (and ring) board
+   before the KEYFIRST stage-1 export, then `pcb_dsn.py lock`; covered by `test_run_pcb_script.py`. The nets `/CC1_IC`, `/CC2_IC` and `Net-(U9-GPIO8_(strap))` (netlist spellings, as `pcb_rules.NET_TRACK` uses) join
    `pcb_rules.ROUTE_FIRST`. Test
    `hw/kicad/tests/test_pcb_usb_pair.py` (synthetic board: RQ-06 of `scripts/hwq` passes on the output).
 6. **HW-020 note (3):** `pcb_rules.NET_WIDTH` VBUS and VBUS_IC 0.65 mm (IPC-2221 width for 1.72 A at 10 K); test
@@ -319,11 +326,16 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
      SOT-666, DCK-5, the J1 footprint); Value fields on F.Fab overlapping silk (silk_overlap "Value field of D9");
      footprint silk graphics over pads or over a neighbour's courtyard (C_0402 28, R_0402 64, LED 36 + 156, C_0603 21,
      test point 12, R_1206_Kelvin 4, SOT-353 7, SOT-23-5/6, DCK-5); U9 Fab items 2. The rule `strict_text_height`
-     (`strict.kicad_dru:27-30`) has no layer condition, so Fab texts count. S0 item 8 records this table from
+     (`strict.kicad_dru:27-28`) has no layer condition, so Fab texts count. S0 item 8 records this table from
      `build/golden-22-s0`.
    - `hw/kicad/gen/custom_fp.py` writes project copies in `CUSTOM.pretty` of **all 17 footprint types** of the board
-     (the 15 above, `TestPoint_Pad_D1.5mm`, `ESP32-C3-MINI-1`; U9, J1 and the Kelvin part are already project
-     footprints and are extended), and of the S2b ESD part. In each copy: silk graphics clipped 0.15 mm from pads and
+     **with strict findings** (the 15 above, `TestPoint_Pad_D1.5mm`, `ESP32-C3-MINI-1`; U9, J1 and the Kelvin part are
+     already project footprints and are extended), and of the S2b ESD part. SW1 (`SW_SPST_B3U-1000P`), U1
+     (`CUSTOM:X2QFN-12_RWB`) and the fiducials FID1 to FID6 have no strict finding and stay unchanged. Lookups by
+     footprint name follow the rename: `scripts/check_part_evidence.py:292-295` (`EVIDENCE_REQUIRED_FOOTPRINTS`) and
+     `mech/analysis/render_board_housing.py:32` (`LED_FP`) match on the name after `:`; test in
+     `scripts/tests/test_check_part_evidence.py`: the reverse check still flags an LED without evidence after the
+     rename. In each copy: silk graphics clipped 0.15 mm from pads and
      from the own courtyard (polarity and pin-1 marks kept); the `${REFERENCE}` user text on F.Fab/B.Fab removed (the
      Reference field carries the reference); the Value field hidden. The board uses these copies, so each board
      footprint equals its library footprint (no `lib_footprint_mismatch`); the schematic footprint fields point to
@@ -332,7 +344,8 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
      board with one footprint of each type, spaced apart (container): 0 findings.
    - `pcb_finish.py`: references stay on the Fab layer at 1.0/0.15 mm, except `KEY_REFS = ("J1", "SW1", "U9", "TP1", …,
      "TP12", "TVS2")` (explicit list; LEDs and TVS1 are not in it) at 1.0/0.15 mm on the silkscreen in free space; the
-     bottom map is removed if the owner answers Q4 as recommended. All three `run_finish.sh` passes use the same code.
+     bottom map is removed if the owner answers Q4 as recommended; otherwise the plan stops before this item (DQ-07
+     cannot pass with the bottom map) and the owner decides. All three `run_finish.sh` passes use the same code.
      Tests in `hw/kicad/tests/test_pcb_finish.py`: no free silk text equal to a reference (DQ-07), key refs present,
      sizes. Fallback when 1.0 mm Fab references cannot all be placed without overlap: an overlapping reference is hidden
      on the Fab layer and listed in the finish report; the CPL file of the fab package carries every position, and the
@@ -341,8 +354,10 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
      (`B.Fab,B.SilkS,Edge.Cuts`); `scripts/tests/test_fab_package.py` asserts both files and that every reference of
      the BOM appears in the text of one of them. A Fab-layer overlap check (`pcb_finish.fab_overlaps(board)`) reports
      overlapping Fab references; 0 required. CHANGELOG entry (fab package content).
-8. **Two-layer tools:** `known-open-violations.json` gains `placed-2l`, `routed-2l`, `stitched-2l` profiles with the
-   DEV-004 entries only: `courtyards_overlap` max 4 and `items_not_allowed` max 1 (owner, G3). For the trial, the copy of
+8. **Two-layer tools:** `known-open-violations.json` gains `placed-2l` and `routed-2l` profiles with the class lists
+   and ceilings of `placed-4l` and `routed-4l` (intermediate boards of `run_pcb.sh:49,98`), and `stitched-2l` whose
+   `strict_allow` (the key DQ-05 reads, `rules_dq.py:95`) holds the DEV-004 entries only: `courtyards_overlap` max 4
+   and `items_not_allowed` max 1 (owner, G3). For the trial, the copy of
    the waiver file sets these two ceilings to the counts observed on the trial board when they are at or below 4 and 1
    (a rule frozen in the G3 criteria file), so DQ-05 checks the ratchet and criterion 1 the limits. The profile name
    `stitched-<n>l` is derived from the layer count in `ci_hw.sh`, `fab.sh`, `run_finish.sh` (line 39),
@@ -355,21 +370,26 @@ is run and SQ-06 must still pass (layout budget: the frames may grow the sheet f
    `RING` branch of `pcb_dsn.py export` (lines 37-43) hides the ring's +5V pads from the router. On two layers
    `run_pcb.sh` sets `RING=0` (the router routes the whole ring, as the existing switch does) and `pcb_dsn.py` applies
    the hiding only when the board has an In2 +5V zone. Tests: new `hw/kicad/tests/test_pcb_dsn.py` (two-layer board: no +5V pad
-   hidden), new `hw/kicad/tests/test_run_pcb_script.py` (layer count 2 → `RING=0`). The choice is frozen in the G3 file.
+   hidden), new `hw/kicad/tests/test_run_pcb_script.py` (layer count 2 → `RING=0`; and `pcb_stitch.py` gets `GND`
+   only, as `pcb_full.py:822-823` makes no `+5V` pour on two layers). The choices are frozen in the G3 file.
 9. **`hw/kicad/gen/gnd_coverage.py`** (criterion 5 of S4): `coverage(board) -> Coverage` with `fraction` = filled GND
    copper area on B.Cu (KiCad filled polygons, after refill) divided by the board area minus the antenna strip;
    `islands` = number of GND filled polygons on B.Cu not connected to the main one through copper; `usb_pair_over_gnd`
    = True when every point of the D+/D- tracks, sampled every 0.1 mm, lies over filled GND on the adjacent layer. Test
    `hw/kicad/tests/test_gnd_coverage.py` with synthetic boards (full pour, a slot under the pair, an island).
-10. **`pcb_pick.pick`:** new key order `(gate_not_run, gate_failing_rules, strict_drc_count, power_fails,
-    layout_misses, copper_fails, unconnected, tidiness)`, lowest wins; a run with a NOT RUN rule is never picked.
-    `gate_failing_rules` is the number of rules with status FAIL in the JSON of `python3 -I scripts/hwq/gate.py --only
-    sch pcb dq --policy <policy> --sch <run>/a/busy_light.kicad_sch --pcb <run>/a/final.kicad_pcb --pro
-    <run>/a/final.kicad_pro --dru <run>/a/final.kicad_dru --netlist <full dir>/kicad.net --known-open <waiver file>
+10. **`pcb_pick.py`:** new options `--full <dir>` (for `kicad.net`), `--policy <file>`, `--known-open <file>` and
+    `--layers <n>`; `run_best.sh` passes them (`pcb_pick.py "$OUT" --full "$IN" --policy <policy> --known-open
+    <waiver file> --layers "$LAYERS" $runs`). New key order `(gate_not_run, gate_failing_rules, strict_drc_count,
+    power_fails, layout_misses, copper_fails, unconnected, tidiness)`, lowest wins; a run with a NOT RUN rule is never
+    picked. `gate_failing_rules` is the number of rules with status FAIL in the JSON of `python3 -I scripts/hwq/gate.py
+    --only sch --only pcb --only dq --policy <policy> --sch <run>/a/busy_light.kicad_sch --pcb <run>/a/final.kicad_pcb
+    --pro <run>/a/final.kicad_pro --dru <run>/a/final.kicad_dru --netlist <full>/kicad.net --known-open <waiver file>
     --drc-profile stitched-<n>l --drc-report <run>/a/drc_final.json --out <run>/a/gate.json` (`<run>` = `run$i`,
-    `pcb_pick.py:115`; ID-01, ID-02 and DQ-07 are left to finishing, DQ-06 to G4). `strict_drc_count` is
-    `pcb_pick.strict_fails` (`kicad_strict.py`, the existing count; `drc_strict.py` runs on the finished board only). Tests in
-    `hw/kicad/tests/test_pcb_pick.py`.
+    `pcb_pick.py:115`). On unfinished runs DQ-06 and DQ-07 fail alike for every run, so they do not change the order.
+    `strict_drc_count` is `pcb_pick.strict_fails` (`kicad_strict.py`; `drc_strict.py` runs on the finished board only).
+    Exit rule (replaces the index test at the end of `pcb_pick.main`): exit 0 when the winner has `gate_not_run = 0`,
+    `strict_drc_count = 0` and `unconnected = 0`; else 1. Tests in `hw/kicad/tests/test_pcb_pick.py`: the key order, the
+    exit rule and the CLI options.
 11. **Fixed parts (C3):** `hw/kicad/tests/test_fixed_parts.py` compares position and rotation of J1, U9, SW1, D1 to D36,
     the outline and the tab cut-outs of any board with `hw/kicad/tests/data/golden-22-s0-fixed.json` (0.01 mm). Part
     heights are **not** checked: a KiCad footprint has no height field and the housing has no height table (listed as
@@ -388,13 +408,14 @@ Run: `run_best.sh <full dir> <out> 6 2 B`, SEED_OFFSET 0 and 96, then `run_finis
 3. Power check (two-layer mode): every rail within 50 mV and a full-width path (C6).
 4. HW-005 antenna strip check; HW-018 rules (1) and (2) and the U2/U10 capacitor and ESD-distance parts of the
    statement; the +5V via part of HW-018 is **not applicable** on two layers (no plane) and is replaced in the trial by
-   criterion 3 for `+5V` (drop and full-width path from U7 pin 6); ADR-0036 carries the HW-018 amendment; the
+   criterion 3 for `+5V` (drop and full-width path from U7 pin 6); the HW-018 amendment is written in
+   `docs/requirements/hw.md` for the owner (ADR-0036 cites it); the
    placement rules; `scripts/fab_check.py` PASS.
 5. `gnd_coverage`: `fraction ≥ [0.80]` (Q1), `islands = 0`, `usb_pair_over_gnd = True`.
 Exit 2 of any check: inconclusive (section 4.2). Report `docs/verification/reports/two-layer-trial.md`: runs, seeds,
 jar and tool hashes, criterion results, and the exact text `hw/kicad/board/busy_light.kicad_pcb` as the board the
 trial is for (DQ-06).
-**G4:** all pass → ADR-0036 "Two copper layers" (supersedes ADR-0028 stackup; HW-018 (3) amendment; EMC argument;
+**G4:** all pass → ADR-0036 "Two copper layers" (supersedes ADR-0028 stackup; cites the HW-018 amendment in `hw.md`, which the owner approves with it; EMC argument;
 `regulatory-check` result; cost), `design-review` pass, owner accepts or rejects. Policy diff G4: `layers.count`
 and `layers.adr` (if switched), `two_layer_evidence` = the report path. Any criterion fails → four layers in S5.
 
@@ -437,8 +458,8 @@ and `layers.adr` (if switched), `two_layer_evidence` = the report path. Any crit
 | S5 | TC-218; power check; fixed parts; `ci_mech.sh`; suites | all pass |
 | S6 | `test_ci_hw_script.py`, `test_ci_workflow.py`, `test_fab_gates.py`; a CI run on the PR | pass; `hardware-quality` green |
 
-**Analysis:** the power check is re-run on the new copper. No SPICE model includes U6, TVS3 or TVS4, so no simulation
-changes. **Not run in this plan:** EMC, ESD, thermal, antenna range, bench, JLCPCB DFM upload.
+**Analysis:** the power check is re-run on the new copper. No SPICE model includes U6, TVS3 or TVS4; the VBUS capacitance
+budget of `hw/sim/scripts/dc_bias_caps.py` does (U6) and is re-run in S2b. **Not run in this plan:** EMC, ESD, thermal, antenna range, bench, JLCPCB DFM upload.
 
 ## 7. Risks and open questions
 
@@ -588,3 +609,21 @@ restarted with `RING=0`.
 | 7 `board.net` changes in S3 | S2a item 7 |
 | 8 `/` net prefix | stripped in comparisons |
 | 9 new test files | marked new |
+
+### Readiness on Draft 5: NO-GO (1 blocking, 12 non-blocking), resolved in Draft 6
+
+| Finding | Resolution |
+|---------|------------|
+| B1 picker command invalid (`--only` appends), picker lacks inputs, exit rule indexes the old tuple | S3 item 10: `--only sch --only pcb --only dq`; `pcb_pick.py` options passed by `run_best.sh`; exit rule; tests |
+| 1 footprint-name lookups after the `CUSTOM:` rename | `check_part_evidence.py`, `render_board_housing.py`; test |
+| 2 `dc_bias_caps.py` counts U6 | S2b item 4; section 6 |
+| 3 not every footprint type | "with strict findings"; SW1, U1, fiducials unchanged |
+| 4 two-layer profiles | `placed-2l`/`routed-2l` copy the 4l lists; DEV-004 under `strict_allow` |
+| 5 `pcb_usb_pair.py` call site | `run_pcb.sh` before stage 1, then lock |
+| 6 Q4 fallback | plan stops before S3 item 7 |
+| 7 `FLOOR` import | literal values, equality by test |
+| 8 HW-018 amendment place | `hw.md`, cited by ADR-0036 |
+| 9 canary failure and S4 | plan stops before S4 |
+| 10 two-layer stitching | GND only |
+| 11 citations | fixed; `test_pcb_sourcing.py` dropped from the list |
+| 12 helper details | `golden_fixtures.py` reads with `sexpr.py`; `silk_texts` default |
