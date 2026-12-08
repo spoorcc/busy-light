@@ -3,7 +3,7 @@
 # busy-light
 
 **A Wi-Fi status ring for desks, doors and build rooms.**
-Sixteen RGB LEDs that show your Jenkins build status or any other level, with no app and no cloud account.
+A ring of RGB LEDs that shows your Jenkins build status or any other level, with no app and no cloud account.
 
 [![CI](https://github.com/spoorcc/busy-light/actions/workflows/ci.yml/badge.svg)](https://github.com/spoorcc/busy-light/actions/workflows/ci.yml)
 ![Status: design phase](https://img.shields.io/badge/status-design%20phase-orange)
@@ -28,17 +28,19 @@ Sixteen RGB LEDs that show your Jenkins build status or any other level, with no
 ---
 
 > **Honest status:** busy-light is in the **design phase**. There is no released firmware, no manufactured
-> hardware and no complete approved requirement set yet (33 of 113 requirements are approved). A first prototype board (46 mm)
+> hardware and no complete approved requirement set yet (34 of 118 requirements are approved). A first prototype board (46 mm)
 > was routed and checked by script, but a review (RV-016) found it **not ready to order**. On 2026-11-28 the owner decided a round
-> 58.5 mm successor with 36 LEDs (ADR-0027). Its board was replaced by plan 11 (no hardware current gate, plan 13) and is stored in the repository (2026-12-06); it
-> passes the script checks, but it is **not an order candidate**: no bench test, housing fit or antenna range test has run, and owner decisions are open. A live stock check on 2026-12-06 found 33 of 34 BOM lines buyable for 2 boards and **U5 (TPS3808G01DBVR) at stock 0** ([report](docs/verification/reports/sourcing-check-2026-12-06.md)). On 2026-11-29 four independent reviews (RV-021) answered NO-GO for the gate, the manufacturing package and the layout: see the [order readiness register](docs/verification/reports/order-readiness-p1.md).
+> 58.5 mm successor with 36 LEDs (ADR-0027). Its board (plan 11, without the hardware current gate of plan 13) is stored in the
+> repository (routed 2026-12-06; on 2026-12-08 plan 21 changed only its identity text and title blocks); it passes the script
+> checks, but it is **not an order candidate**: no bench test, housing fit or antenna range test has run, and owner decisions are
+> open. Every order package that is not a published `hw-x.y.z` release is marked NOT-FOR-ORDER (plan 21, ADR-0034); no release exists. A live stock check on 2026-12-06 found 33 of 34 BOM lines buyable for 2 boards and **U5 (TPS3808G01DBVR) at stock 0** ([report](docs/verification/reports/sourcing-check-2026-12-06.md)). On 2026-11-29 four independent reviews (RV-021) answered NO-GO for the gate, the manufacturing package and the layout: see the [order readiness register](docs/verification/reports/order-readiness-p1.md).
 > Everything below describes the **intended** product and
 > what the project has already proved with desk studies, PC prototypes and CAD experiments.
 > Nothing here is certified, and no conformity with any regulation is claimed.
 
 ## What is it?
 
-busy-light is a small round device with a ring of 16 individually controllable RGB LEDs. It joins your Wi-Fi,
+busy-light is a small round device with a ring of individually controllable RGB LEDs. It joins your Wi-Fi,
 listens to your build server or fetches its status over REST, and turns that into a colour or a level you can see
 from across the room.
 
@@ -68,7 +70,7 @@ different set of goals.
 
 These are **planned**, taken from the draft requirements in [`docs/requirements/`](docs/requirements/). None is released.
 
-- **RGB LED ring** (16 LEDs in the current models; 32 in two arcs plus 4 under a centre button decided for the next prototype) with status colours, animations and a level (gauge) mode
+- **RGB LED ring** (the prototype has 32 LEDs in two arcs plus 4 under a centre button, ADR-0027; the draft requirement SYS-001 still carries the count in brackets) with status colours, animations and a level (gauge) mode
 - **Jenkins first:** receive pushed build events, or poll the Jenkins REST API
 - **Mapping without code:** pick a value in the JSON answer, map it to a state or scale it to a level
 - **Own access point for set-up:** the device creates a Wi-Fi network with a unique password printed on a label, you open a web page and enter your Wi-Fi details
@@ -88,18 +90,18 @@ flowchart LR
 
 ## What exists today
 
-The project has done a lot of thinking and some experiments, but **no product code or manufactured hardware yet**.
+The project has requirements, decisions, a firmware module with host tests, a stored prototype board and a housing model, but **no released firmware and no manufactured hardware yet**.
 
 | Area | State |
 |------|-------|
-| Requirements | Written for needs, system, software, hardware and mechanics (113 entries). **33 are approved by the owner** (all 10 mechanical, 12 hardware including the LED ring layout HW-001, the antenna keep-out HW-005, the shop rules HW-008, the local supply and layout rules HW-018 and the supply-limit and readback texts HW-020 and HW-021, 7 software, 4 system); HW-010, the current-limit gate, is superseded by HW-020 and HW-021 (plan 13, 2026-12-05). The rest are drafts, among them SYS-047. |
-| Architecture decisions | 30 decision records. **25 are accepted** by the owner (ADR-0011, the housing, only for the prototype; ADR-0023 for its decisions, its text not yet read by the owner; ADR-0026, the centre-of-ring button, for its working direction only, 2026-11-29), 1 is proposed (ADR-0029 hardware quality gate) and 4 are superseded (ADR-0009, ADR-0013, ADR-0020 by ADR-0028, ADR-0022). Recent decisions: no hardware current gate, the firmware caps the LED current (ADR-0030, accepted 2026-12-05; it partly supersedes ADR-0010, ADR-0016, ADR-0023 and ADR-0024), the gate rework with a stocked hold-off supervisor (ADR-0024, ADR-0025) and the split LED ring on a round 58.5 mm board with the module at the board edge (ADR-0027, 2026-11-28). |
+| Requirements | Written for needs, system, software, hardware and mechanics (118 entries). **34 are approved by the owner** (10 of 14 mechanical, 13 hardware including the LED ring layout HW-001, the antenna keep-out HW-005, the shop rules HW-008, the local supply and layout rules HW-018, the supply-limit and readback texts HW-020 and HW-021 and the board marking HW-024 (2026-12-08), 7 software, 4 system); HW-010, the current-limit gate, is superseded by HW-020 and HW-021 (plan 13, 2026-12-05). The rest are drafts, among them SYS-047 and the centre-button texts MECH-010 to MECH-013. |
+| Architecture decisions | 31 decision records. **26 are accepted** by the owner (ADR-0011, the housing, only for the prototype; ADR-0026, the centre-of-ring button, for its working direction only, 2026-11-29; ADR-0023 is partly superseded by ADR-0030), 1 is proposed (ADR-0029 hardware quality gate) and 4 are superseded (ADR-0009, ADR-0013, ADR-0020 by ADR-0028, ADR-0022). Recent decisions: the board revision is stamped at fab time, so the stored files carry no version (ADR-0034, accepted 2026-12-08); no hardware current gate, the firmware caps the LED current (ADR-0030, accepted 2026-12-05; it partly supersedes ADR-0010, ADR-0016, ADR-0023 and ADR-0024); the gate rework with a stocked hold-off supervisor (ADR-0024, ADR-0025) and the split LED ring on a round 58.5 mm board with the module at the board edge (ADR-0027, 2026-11-28). |
 | Risk register | Open. Each risk has a mitigation and a verification link. |
-| Reviews | 24 review records ([`docs/reviews/`](docs/reviews/)), from the system design to the built board (RV-016: not ready to order), the gate simplification ADR-0023 (RV-017: rejected as written), the centre-button plan (RV-018), the re-placement plan (RV-019) and the plan for the round 58.5 mm board (RV-020: the readiness pass answered GO for its first two steps; the owner approved plan 08 on 2026-11-29), and the order readiness of the stored board (RV-021: gate, manufacturing and layout NO-GO, schematic conditional GO) and plan 13, no hardware current gate (RV-024: the readiness passes 8 and 9 answered NO-GO; the owner approved the plan on 2026-12-05 without a GO verdict, `docs/journal/2026-12-05-owner-approval-plan-13.md`). |
+| Reviews | 28 review records ([`docs/reviews/`](docs/reviews/)), from the system design to the built board (RV-016: not ready to order), the gate simplification ADR-0023 (RV-017: rejected as written), the centre-button plan (RV-018), the re-placement plan (RV-019) and the plan for the round 58.5 mm board (RV-020: the readiness pass answered GO for its first two steps; the owner approved plan 08 on 2026-11-29), and the order readiness of the stored board (RV-021: gate, manufacturing and layout NO-GO, schematic conditional GO) and plan 13, no hardware current gate (RV-024: the readiness passes 8 and 9 answered NO-GO; the owner approved the plan on 2026-12-05 without a GO verdict, `docs/journal/2026-12-05-owner-approval-plan-13.md`), a strict review of the whole repository (RV-027) and the goldfish reviews of plans 18, 20 and 21 (RV-028 to RV-030; plan 21 had readiness GO after five passes). All reviewers are AI reviewers; no human has reviewed the code. |
 | Software | Zephyr 4.5.0 workspace pinned. The power-cap logic (`sw/app/src/power_cap.c`, which replaced the gate logic), the LED current limiter (`led_out.c`) and the Zephyr glue have **94 host unit tests that pass** on `native_sim` (59, 20 and 15, with gcov coverage and the sanitizers; the glue uses fakes for the reset cause, the retained store and the watchdog). The application **builds** for `native_sim`. It was **not built for the ESP32-C3** since the power cap was added (the last target build, of 2026-11-18, predates it), the real LED driver does not exist, and **nothing was flashed or run on a board**. A mapping extractor was tried as a PC-only prototype (results in the reports, code not in `sw/`). |
-| Hardware | A scripted KiCad flow makes the full schematic (USB-C input, CC detection, ESP32-C3 module, 36 LEDs) and the **prototype board, plan 11**: round 58.5 mm, 4 layers, 133 parts, 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P), every assembled part on the top side ([`hw/kicad/board/`](hw/kicad/board/README.md), stored 2026-12-06 from one routing run, ADR-0028; plan 13 removed the 20 hardware current-gate parts). Script checks pass on it: strict ERC 0 findings, strict DRC with **0 unconnected items** (only the 4 tolerated courtyard overlaps and 1 hook-area finding, DEV-004), 21 of 21 placement rules, no via in a pad, supply drops of 5.7 to 7.9 mV on the main rails (analyst currents; the far +3V3 load U2 shows 53.3 mV, report only). The CI job built the order package for this board (`fab.sh` exit 0, 34 BOM lines, 118 placed parts, panel 58.50 x 72.46 mm; Gerbers not opened). The board is **not an order candidate** until the owner items are closed: U5 has no stock (SW1 and R_ILIM1 are in stock on 2026-12-06; prices and fees not read), goldfish review of the changed text, bench tests, housing fit, antenna range test, regulatory items R1 and R2, JLCPCB DFM check. The images below were re-rendered from this board on 2026-12-06. |
+| Hardware | A scripted KiCad flow makes the full schematic (USB-C input, CC detection, ESP32-C3 module, 36 LEDs) and the **prototype board, plan 11**: round 58.5 mm, 4 layers, 133 parts, 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P), every assembled part on the top side ([`hw/kicad/board/`](hw/kicad/board/README.md), stored 2026-12-06 from one routing run, ADR-0028; plan 13 removed the 20 hardware current-gate parts). Script checks pass on it: strict ERC 0 findings, strict DRC with **0 unconnected items** (only the 4 tolerated courtyard overlaps and 1 hook-area finding, DEV-004), 21 of 21 placement rules, no via in a pad, supply drops of 5.7 to 7.9 mV on the main rails (analyst currents; the far +3V3 load U2 shows 53.3 mV, report only). The CI job built the order package for this board (`fab.sh` exit 0, 34 BOM lines, 118 placed parts, panel 58.50 x 72.46 mm; Gerbers not opened). Since plan 21 (2026-12-08) the board carries the text `busy-light ${HW_REV}`: `fab.sh` writes the revision from git into the ordered copy, and only a clean build of an annotated `hw-x.y.z` release tag on `main` with its release record and every gate passed is orderable; any other package is marked NOT-FOR-ORDER (a rehearsal in a throwaway clone showed both cases; no release exists). The board is **not an order candidate** until the owner items are closed: U5 has no stock (SW1 and R_ILIM1 are in stock on 2026-12-06; prices and fees not read), goldfish review of the changed text, bench tests, housing fit, antenna range test, regulatory items R1 and R2, JLCPCB DFM check. The images below were re-rendered from this board on 2026-12-08. |
 | Mechanics | FreeCAD scripts generate the housing (base with USB-C window, PCB posts and snap hooks, annular back bayonet with lock lips and a mating accessory ring, lid with snap bumps and an aperture for the centre button, an 11 mm centre disc with a plunger and a split stop ring; plan 17, Draft), print coupons for the diffuser, the bayonet and the centre button, and a tolerance check with tests. **Nothing printed or fit-tested**; the tolerances are assumptions. Since 2026-12-07 the generators make the 65.5 mm housing of the stored round 58.5 mm board (MECH-001 allows at most 66 mm): hooks and posts sit in the places that the board keeps free, and the model checks that the board, J1, the module and the 36 LEDs clear every part (a model check only, **not a fit test**). Not built yet: the construction A cap, diffuser inserts and light walls of ADR-0027 that make the arc ends sharp (MECH-015). The centre button has a press model (off-centre presses, tolerances) and a FEM of the disc (gmsh and CalculiX); results in [`analysis-button-press-fem.md`](docs/verification/reports/analysis-button-press-fem.md): the disc carries the [20] N overload, but with the worst-case switch an edge press needs 7.3 N (draft target [5] N) and a short stop with a late switch never clicks. Analysis only, nothing measured. |
-| Regulatory | Applicability analysis and compliance matrix started; the board changes and the plan for the 36-LED board have a regulatory check (RV-020: photobiological safety of 36 LEDs, antenna at the board edge, EMC of the long data links, thermal are open items); the matrix row for the antenna of the stored board says that the end LEDs are inside the vendor keep-out area and that the range test is open. No test evidence collected, no declaration made. |
+| Regulatory | Applicability analysis and compliance matrix started; the board changes, the plan for the 36-LED board and the board marking (plan 21: traceability, `technical-file/08-production-and-quality/board-traceability.md`; the product label is separate and open) have a regulatory check (RV-020: photobiological safety of 36 LEDs, antenna at the board edge, EMC of the long data links, thermal are open items); the matrix row for the antenna of the stored board says that the end LEDs are inside the vendor keep-out area and that the range test is open. No test evidence collected, no declaration made. |
 
 The reports behind these lines are in [`docs/verification/reports/`](docs/verification/reports/).
 
@@ -111,7 +113,7 @@ All images are generated from text sources or tool exports; none is hand-drawn. 
 
 ![Proposed software blocks: Jenkins and a phone browser talk to the device; inside the device source adapters, mapping, display engine, network manager, web server and settings store](docs/diagrams/generated/plantuml/arch-system-blocks.svg)
 
-**Prototype board, plan 11, the stored round 58.5 mm board with 36 LEDs (KiCad 10, generated by script, checked by script, 2026-12-06; not an order candidate, see the status above; the 46 mm board before it was not ready to order per RV-016):**
+**Prototype board, plan 11, the stored round 58.5 mm board with 36 LEDs (KiCad 10, generated by script, checked by script; routed 2026-12-06, identity text and title blocks of plan 21 on 2026-12-08; not an order candidate, see the status above; the 46 mm board before it was not ready to order per RV-016):**
 
 | Schematic, 1 of 4: USB-C input, CC detection, ESD array, hold-off supervisor |
 |---|
@@ -159,7 +161,7 @@ Regenerate with [`hw/kicad/gen/render_board_readme_images.sh`](hw/kicad/gen/rend
 |-------|------|-------|
 | **0. Foundation** | Process, requirements, decisions, risks, regulatory outline, CI | in progress |
 | **1. Spikes** | Prove the risky parts on a dev kit: Wi-Fi access point, web page, LED drive, power budget, secure boot | planned, waiting for approval of the spike plan |
-| **2. Prototype** | 10 internal prototypes: schematic, board, housing, first firmware | started: the board of 46 mm was not ready to order (RV-016); the round 58.5 mm board with 36 LEDs, plan 11 without the hardware current gate (plans 08 and 11, approved 2026-11-29 and 2026-12-05), is placed, routed and stored and passes the script checks, but is not an order candidate (owner decisions, bench, housing fit and antenna range test open) |
+| **2. Prototype** | 10 internal prototypes: schematic, board, housing, first firmware | started: the board of 46 mm was not ready to order (RV-016); the round 58.5 mm board with 36 LEDs, plan 11 without the hardware current gate (plans 08 and 11, approved 2026-11-29 and 2026-12-05), is placed, routed and stored and passes the script checks, but is not an order candidate (owner decisions, bench, housing fit and antenna range test open); the release path for an order (plan 21: `hw-x.y.z` tag, release record, orderable package) exists but has not run on GitHub |
 | **3. Verify** | Test cases against approved requirements, pre-compliance tests | planned |
 | **4. Release candidate** | Signed firmware, documentation, technical file | planned |
 
@@ -210,16 +212,20 @@ scripts/build_diagrams.sh --check            # diagrams are up to date
 ```
 
 **Hardware and mechanical checks** run in CI through `scripts/ci_hw.sh` (KiCad 10) and `scripts/ci_mech.sh` (FreeCAD).
-`ci_hw.sh` runs the strict ERC and DRC on the stored boards, and on the board also the no-via-in-pad check and the
-power check. `ci_mech.sh` generates the housing models and runs the tolerance check. A check without input reports
+`ci_hw.sh` runs the strict ERC and DRC on the stored board, the no-via-in-pad check, the power check and the hardware
+quality gate (`scripts/hwq/`, report-only; the identity rules ID-01 and ID-02 pass, most other rules still fail).
+`ci_mech.sh` generates the housing models and runs the tolerance check. A check without input reports
 **NOT RUN** (for example the regeneration check, which has no generator file yet), so a skipped check is never mistaken
 for a pass.
 
-**Order package** (needs KiCad 10 with its Python and KiKit 1.8.1 from `scripts/requirements-fab.txt`):
+**Order package** (needs KiCad 10 with its Python, KiKit 1.8.1 from `scripts/requirements-fab.txt`, and git):
 
 ```sh
 scripts/fab.sh hw/kicad/board/busy_light.kicad_pcb build/fab-package   # gates, panel, JLCPCB files
 ```
+
+A package built this way carries the commit in its board text and is marked NOT-FOR-ORDER. An orderable package comes
+only from the `fab-release` workflow on a published `hw-x.y.z` release (the steps are in process s.9).
 
 ## Contributing
 

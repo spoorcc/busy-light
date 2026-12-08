@@ -19,8 +19,8 @@
 - `analysis-ilim-switch-leakage.md` -- the write-up of `ilim_switch_leakage.py` (a gate-only model, deleted in plan 18 S1; last commit with it: 46b16a2). Kept as a record. The other write-ups are in
   `docs/verification/reports/analysis-*.md`.
 
-The gate analyses of the generated board (hold-off capacitor, current-limit steps, read-back margin, power-up) are in
-`hw/kicad/sim/`. The board checks (strict ERC and DRC, fab minimums, supply drops) are in
+The board-level analyses next to the generators (hold-off capacitor and its tolerance, current-limit steps, supervisor
+options, VDD_U1 clamp, power-up netlist) are in `hw/kicad/sim/`; the read-back margin model went with the gate in plan 18 S1. The board checks (strict ERC and DRC, fab minimums, supply drops) are in
 `hw/kicad/gen/` and run in `scripts/ci_hw.sh`.
 
 Results are referenced by `TC-nnn` and archived per `docs/process/verification-strategy.md`. All analyses use vendor

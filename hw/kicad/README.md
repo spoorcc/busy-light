@@ -6,13 +6,17 @@ folder out of the spike layout: S1 deleted the obsolete material, S2 moved the b
 | Path | Contents |
 |------|----------|
 | `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). The board of plan 11: round 58.5 mm, 36 LEDs ([README](board/README.md)). |
-| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks) and their shell drivers (`run_*.sh`, `store_board.sh`, `render_board_readme_images.sh`). |
+| `gen/` | Generators (schematic, placement, routing preparation, finishing, checks), the board-identity writer `identity.py` (plan 21) and the shell drivers (`run_*.sh`, `store_board.sh`, `render_board_readme_images.sh`). |
 | `tests/` | Tests of the generators and of the stored board; `tests/data/` holds frozen fixtures (netlists, DRC reports, the 46 mm board of the plan 09 button analysis). |
 | `sim/` | Board-level models next to the generators that they import (U7 limit model `ilim_steps.py`, U5 hold-off, supervisor options, VDD_U1 clamp, power-up SPICE). |
 | `path-map.tsv` | Old path → new path, or `deleted@<commit>`. Old paths in controlled texts (requirements, ADRs, risk register) are not edited; they resolve through this map. |
 
 The DRC reports of the finishing passes of the stored board are in `docs/verification/reports/hw-drc/` (HW-009).
 The tools hold one board and no profile (plan 20 S1b and S2): the old `r58` profile, the `P1_PROFILE` switch and the `P1` switch are gone, and a set `P1_PROFILE` stops the tools with exit 2. The board has no version in its file names: its version is the git tag of a release (owner rule of 2026-12-07, single mainline).
+Nor in its content (plan 21, HW-024, ADR-0034): the board text is `busy-light ${HW_REV}`, both title blocks carry `${HW_REV}`
+and the project sets `HW_REV` to `unreleased`; `gen/identity.py` writes these values, the hardware quality rules ID-01 and
+ID-02 check them, and `scripts/fab_identity.py` writes the revision (`hw-x.y.z` or the commit) into the copy that is ordered.
+The symbol library of the generated box symbols is `board/busy_light.kicad_sym` (nickname `busy_light`).
 
 ## Moved in plan 18 S2
 
@@ -43,4 +47,4 @@ and git history keeps it. The last commit that has every file below is **46b16a2
 
 **Kept, against the first plan text:** `gen/button_zone.py`, `tests/test_button_zone.py` and `tests/data/board-46mm.kicad_pcb`.
 Plan 18 listed them as a side-button analysis; they are the plan 09 zone search of the centre-button concepts, the analysis
-behind ADR-0026 (Accepted). The owner decides their fate (journal of 2026-12-07).
+behind ADR-0026 (Accepted). The owner kept them as that evidence (decision D17, journal of 2026-12-07).
