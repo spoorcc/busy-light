@@ -81,3 +81,8 @@ Found in S2:
 - Plan 21 S3 done: code 5f1f76d; release rehearsal (a) orderable, (b) dirty and (c) no release tag not for order; B.SilkS Gerbers of two stamps differ (A3 holds for KiKit 1.8.1). A first rehearsal set had origin/main missing (my setup error), recorded in the report.
 - Plan 21 S4 done: README images and text, last allow rows removed, s.9 release steps, technical-file pointer. Plan 21 implemented (S0 to S4); open for the owner: set plan 21 to Done after reading the report; Q6 signing key and tag protection; TC-220 after the first order.
 - CI: fab-release run 48050133013 (61383ad) passed with the S3 flow in the container: stamped 'busy-light 52b520d' (merge commit), NOT FOR ORDER (no release tag), tree clean.
+- CI green on 966fc64 (head after plan 21 S4, the README refresh and the S3 CI note): ci run 48051853771 and fab-release run 48051853755 both success. This is the first completed ci run since d3bbb1c (later runs were cancelled by newer pushes).
+
+## Hand-off (end of session, 2026-12-08)
+- Plan 21 implemented S0 to S4; head pushed; CI green on 966fc64. PR #17 title and description current.
+- Open for the owner: set plan 21 to Done (report `docs/verification/reports/plan-21-identity.md`); Q6 signing key and `hw-*` tag protection; TC-220 after the first order; plan 22 (ragjarik/envy-ast MISRA evaluation) yes or no; the gate plans of plan 18 part 2 (EGM interview).
