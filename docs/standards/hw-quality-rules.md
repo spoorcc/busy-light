@@ -1,7 +1,7 @@
 # Hardware quality rules: schematic, routing and DRC settings
 
-- **Status:** Draft 3 (plan 22 S0: rows SQ-19 and DQ-07 added, DQ-06 and RQ-06 texts aligned with the checks; proposed
-  for the owner's approval at plan 22 gate G0; until then nothing here is Approved)
+- **Status:** **Approved** (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the
+  assistant). Text: Draft 3 (plan 22 S0: rows SQ-19 and DQ-07 added, DQ-06 and RQ-06 texts aligned with the checks).
 - **Date:** 2026-11-30, revised 2026-12-02 after RV-023
 - **Origin:** an external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) and the
   measurements of plan 12. Plan: `docs/plans/12-stricter-hw-quality-gate.md`. Review record: `docs/reviews/RV-023-plan-12-quality-gate-goldfish.md`.

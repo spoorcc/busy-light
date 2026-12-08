@@ -320,7 +320,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Auditability
 - **Regulatory:** none
 - **Priority:** Must (the gate blocks CI under ADR-0033)
-- **Status:** Draft (plan 12 proposed it; amended by plan 22 S0: stored board on `main`, criterion (5), parent, priority; the owner approves at plan 22 G0)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant; plan 12 proposed it, plan 22 S0 amended it: stored board on `main`, criterion (5), parent, priority)
 
 ### HW-020 Load switch with soft-start and one fixed limit
 

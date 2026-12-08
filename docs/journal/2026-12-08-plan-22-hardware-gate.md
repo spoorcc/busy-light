@@ -121,3 +121,12 @@ Q2 (ESD part) is decided in ADR-0035 in S2b. Next: S0 (G0 documents for the owne
 - `docs/decisions/ADR-0033-all-quality-gates-block.md` (Proposed). DEV-011 (Proposed). DEV-004 status line, location and
   scope updated; DEV-002 status line; DEV-003 and DEV-006 proposed Closed and Withdrawn.
 - Tests: `scripts/tests` 698 passed; traceability 319 items, 0 errors. All of it waits for the owner at G0.
+
+## Owner decisions at plan 22 gate G0 (2026-12-08)
+| # | Question | Answer |
+|---|----------|--------|
+| D66 | Rules standard Draft 3 (SQ-19, DQ-07), HW-019 as amended, ADR-0029, ADR-0033 | **All approved**: standard Approved, HW-019 Approved, ADR-0029 Accepted (report-only clause replaced), ADR-0033 Accepted |
+| D67 | Deviations | **As listed**: DEV-011 Approved; DEV-004 status, location and scope confirmed; DEV-003 Closed; DEV-006 Withdrawn; DEV-002 stays Proposed |
+| D68 | Hashes (HW-019 (5)) | **Approved**: policy after the G0 diff `1c39e104d84caaf318d7fd0c5d924d87ea7258a4cd9b5dfaaa995fafd7dd0d98`; `scripts/hwq/thresholds.py` `7310190e59d1b2a032fe9253f2ddc4ed262af883b5a79ce9e92199c92fac2706`; `scripts/hwq/rules/strict.kicad_dru` `fbf06645fd585f4fbf72b300cb53638e7c50a25f91229407d1ca543276ef7cb2`; `hw/kicad/board/known-open-violations.json` `7c86ff0a291efa9e1d24a66824160f4bcde4b1efd8d7ca483f7ff243bf9930d1` |
+The policy diff shown to the owner: `exposed_nets` BUTTON (reason D57); waiver SQ-07 `CC_OUT1_N/VBUS_IC` DEV-011; `layers.adr`
+ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy.load_policy`.

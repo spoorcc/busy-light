@@ -1,6 +1,6 @@
 # ADR-0029: Hardware quality gate by independent file checks
 
-- **Status:** Proposed (the owner decides; written after the goldfish review RV-023 asked for the choice to be recorded)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant). Its report-only clause no longer applies (ADR-0033). Was Proposed (written after the goldfish review RV-023 asked for the choice to be recorded)
 - **Date:** 2026-12-02
 - **Deciders / reviewers:** Ben Spoor (owner, decides); assistant (author); RV-023 (AI reviewers, not independent of the author)
 - **Related:** HW-019, HW-009, HW-008, plan 12 (`docs/plans/12-stricter-hw-quality-gate.md`), `docs/standards/hw-quality-rules.md`, `docs/process/hw-generated-design-guardrails.md`. ADR number 0028 is reserved by plan 11.

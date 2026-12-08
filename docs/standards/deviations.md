@@ -16,7 +16,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-002 Stand-in footprints on the PCB spike (footprint_symbol_mismatch, net_conflict)
 
-- **Status:** Proposed (status line added in plan 22 S0; the owner approves or closes it at plan 22 gate G0)
+- **Status:** Proposed (status line added in plan 22 S0; the owner kept it Proposed at G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`)
 - **Rule / requirement deviated from:** `docs/process/hw-generated-design-guardrails.md` (strict DRC with schematic parity); plan 06 section 1 item 4
 - **Location:** `hw/kicad/board/known-open-violations.json`, profiles `placed-4l` and `routed-4l`, classes `footprint_symbol_mismatch` (max 29) and `net_conflict` (max 84), both limited to the refs U1, U8, U9, C1, C27, C3, C4, D1 to D16, `TP*` and `H*` (checked by `kicad_strict.py`; any other ref fails)
 - **Justification:** the spike board uses stand-in land patterns (U1, U8, U9, C1, C27, C3, C4), the 2020 LED stand-in for D1 to D16 (the schematic still names the 5 x 5 footprint), test points and mounting holes that exist only on the board. The schematic is not changed by plan 06.
@@ -28,7 +28,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-003 No project library table and unexplained ignored checks (lib_footprint_issues, ignored_checks)
 
-- **Status:** Proposed; plan 22 S0 proposes **Closed**: the stored board shows `lib_footprint_issues` 0 and `ignored_checks` 0, and plan 22 G5 sets the ceilings to the stored board's counts (the owner decides the closure at G0)
+- **Status:** **Closed** (owner, 2026-12-08, plan 22 G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`): the stored board shows `lib_footprint_issues` 0 and `ignored_checks` 0; plan 22 G5 sets the ceilings to the stored board's counts
 - **Rule / requirement deviated from:** `docs/process/hw-generated-design-guardrails.md` (strict DRC); plan 06 section 1 item 4
 - **Location:** `hw/kicad/board/known-open-violations.json`, profile `stitched-4l`, `strict_allow` (number only, no ref check)
 - **Justification:** the generated spike board uses system-library footprints by name without a project footprint library table (`lib_footprint_issues`), and the generated project file ignores some checks (`ignored_checks`, 5); the cause of the second is not explained yet (plan 06 G4).
@@ -39,7 +39,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-004 Antenna keep-out overlap of the module courtyard (courtyards_overlap, items_not_allowed on U9)
 
-- **Status:** Approved (owner, 2026-11-22, see "Approved by"; status line added in plan 22 S0, the owner confirms at G0)
+- **Status:** Approved (owner, 2026-11-22, see "Approved by"; status line, location and scope confirmed by the owner on 2026-12-08, plan 22 G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`)
 - **Rule / requirement deviated from:** HW-005 (antenna keep-out, Approved 2026-11-29); Espressif antenna placement guidance; plan 06 amendment A-1
 - **Location:** `hw/kicad/board/known-open-violations.json`, `strict_allow` of the stored board's profile (`stitched-4l`; `stitched-2l` from plan 22 S3), classes `courtyards_overlap` and `items_not_allowed`, only findings that include U9 (`refs_any`). Ceilings: the counts of the stored board (DQ-05), approved by the owner with their hashes (plan 22 G5); observed on 2026-12-08: 4 and 1 (was 14 since 2026-11-08, 16 before)
 - **Justification:** the library courtyard of ESP32-C6-MINI-1 is the antenna keep-out; the mech design puts ring LEDs and other parts inside it. The courtyard is not shrunk.
@@ -61,7 +61,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-006 Silkscreen findings ignored for five spike footprints
 
-- **Status:** Proposed; plan 22 S0 proposes **Withdrawn** (the owner declined it on 2026-11-08; plan 22 S3 deletes the two `severity ignore` DRU rules it described; the owner decides at G0)
+- **Status:** **Withdrawn** (owner, 2026-12-08, plan 22 G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; the owner had declined it on 2026-11-08; plan 22 S3 deletes the two `severity ignore` DRU rules it described)
 - **Rule / requirement deviated from:** the silk checks of the strict PCB gate (plan 06 section 1 item 3: `silk_edge_clearance`, `silk_over_copper`, `silk_overlap` must be 0)
 - **Location:** `hw/kicad/gen/pcb_rules.py` (`SILK_WAIVER_REFS`, rules `spike_silk_waiver` and `spike_silk_edge_waiver` in the written `.kicad_dru`); footprints U9, U2, U4, TVS2, J1
 - **Justification:** the outline of U9 (module) crosses parts placed inside its courtyard (see DEV-004); J1 silk lies at the board edge; U2, U4 and TVS2 silk touches neighbours. The silk of a prototype board does not change function; fabricators clip silk over pads. The footprints are not edited, so they still match the library.
@@ -134,10 +134,10 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-011 Redundant pull-up R1 with R28 on CC_OUT1_N (SQ-07)
 
-- **Status:** Proposed (written in plan 22 S0; the owner approves at plan 22 gate G0, before the policy waiver that names it is committed)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant)
 - **Rule / requirement deviated from:** hardware quality rule SQ-07 (`docs/standards/hw-quality-rules.md`: one pull resistor per node and rail; two need a waiver that names SQ-07)
 - **Location:** schematic `hw/kicad/board/busy_light.kicad_sch`, R1 and R28 (100 kohm each) between `CC_OUT1_N` and `VBUS_IC`; generator `hw/kicad/gen/layout_full.py` (R28 added by plan 11 C1); gate finding `where` = `CC_OUT1_N/VBUS_IC`; policy waiver `{"rule": "SQ-07", "where": "CC_OUT1_N/VBUS_IC", "dev": "DEV-011"}`
 - **Justification:** the second resistor is deliberate. R1 is the single point of failure of the only level signal of the CC detection (plan 13 section 3); HW-021 (Approved) item (4) tests "R1 open with R28 present (OUT1 stays high)" and "R1 and R28 open". Removing R28 would break an Approved acceptance criterion.
 - **Risk assessment:** both fitted, OUT1_N sinks about 0.1 mA when low (5 V over 50 kohm), inside the TUSB321 sink rating read in plan 11 S1. The waiver names exactly this node and rail; any other parallel pull still fails SQ-07.
 - **Scope & duration:** permanent while HW-021 item (4) asks for the redundant pull-up.
-- **Approved by / date:** not approved (owner approval at plan 22 G0)
+- **Approved by / date:** owner, Ben Spoor, 2026-12-08 (plan 22 G0, D67)

@@ -1,6 +1,6 @@
 # ADR-0033: All quality gates block
 
-- **Status:** Proposed (written in plan 22 S0; the owner accepts or rejects at plan 22 gate G0)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant)
 - **Date:** 2026-12-08
 - **Deciders / reviewers:** Ben Spoor (owner, decides); assistant (author); RV-028 (plan 18) and RV-031 (plan 22) reviewed
   the plans that carry this choice (AI reviewers, not independent of the author)
