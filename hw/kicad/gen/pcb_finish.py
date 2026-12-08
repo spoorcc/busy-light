@@ -7,8 +7,9 @@ Silkscreen: every reference text moves from the Fab layer to the silkscreen of i
 Fiducials: three round 1.0 mm pads with a 2.0 mm mask opening on each side, in copper-free spots far from each other.
 Bottom map (owner answer 13 of 2026-11-17, plan 08 section 4.4; RV-016 row 15): the reference of every top part as mirrored
 1.0 mm text on B.SilkS at the part's position, moved in 0.5 mm steps up to 2 mm to clear bottom pads, vias, the edge and
-other texts, else left out and listed. Identification (RV-016 row 18): one B.SilkS text "busy-light P1 <commit>" (or
-$BOARD_ID) in the first free place.
+other texts, else left out and listed. Identification (RV-016 row 18; plan 21, HW-024): one B.SilkS text
+"busy-light ${HW_REV}" and the title block, written by identity.py; the place is the first one free for the widest stamp
+(identity.RESERVE_TEXT). No room: exit 1 (no shorter text).
 The geometry is in pure functions (tests/test_pcb_finish.py); the DRC of the finished board is the check.
 """
 from __future__ import annotations
@@ -164,20 +165,49 @@ def box_points(r: Rect, step: float = 0.5) -> list[tuple[float, float]]:
     return [(r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny) for i in range(nx + 1) for j in range(ny + 1)]
 
 
-def board_id() -> str:
-    import os  # noqa: PLC0415
-    import subprocess  # noqa: PLC0415
-    if os.environ.get("BOARD_ID"):
-        return os.environ["BOARD_ID"]
-    try:
-        rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True,
-                             cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        rev = ""
-    return ("busy-light P1 " + rev).strip()
-
-
 NM = 1e6
+
+
+def part_box(f) -> Rect:
+    bb = f.GetBoundingBox(False)
+    return (bb.GetLeft() / NM, bb.GetTop() / NM, bb.GetRight() / NM, bb.GetBottom() / NM)
+
+
+def obstacle_boxes(g) -> list[Rect]:
+    """Boxes a text must avoid: the whole box of a small part; only the pads of a large one (the module box covers its antenna area)."""
+    bx = part_box(g)
+    if max(bx[2] - bx[0], bx[3] - bx[1]) <= 8.0:
+        return [bx]
+    pl = g.Pads()
+    out = []
+    for i in range(len(pl)):
+        q = pl[i].GetBoundingBox()
+        out.append((q.GetLeft() / NM, q.GetTop() / NM, q.GetRight() / NM, q.GetBottom() / NM))
+    return out
+
+
+def in_board_test(board):
+    """in_board(x, y, m): the point and its eight neighbours at distance m lie inside the board outline."""
+    import pcbnew  # noqa: PLC0415
+    outline = pcbnew.SHAPE_POLY_SET()
+    board.GetBoardPolygonOutlines(outline, False)
+
+    def in_board(x, y, m):
+        return all(outline.Contains(pcbnew.VECTOR2I(int((x + dx) * NM), int((y + dy) * NM)))
+                   for dx, dy in ((m, 0), (-m, 0), (0, m), (0, -m), (m, m), (-m, -m), (m, -m), (-m, m)))
+    return in_board
+
+
+def board_geometry(board):
+    """(inside_box, bounds): inside_box(r) is true when every grid point of the box lies 0.5 mm inside the outline
+    (slots and cut-outs included); bounds is the box of the board edges (mm)."""
+    in_board = in_board_test(board)
+    bb = board.GetBoardEdgesBoundingBox()
+    bounds = (bb.GetLeft() / NM, bb.GetTop() / NM, bb.GetRight() / NM, bb.GetBottom() / NM)
+
+    def inside_box(r):
+        return all(in_board(x, y, 0.5) for x, y in box_points(r))
+    return inside_box, bounds
 
 
 def main(argv: list[str]) -> int:
@@ -193,35 +223,12 @@ def main(argv: list[str]) -> int:
         b = pcbnew.LoadBoard(argv[1])
     board = b
     _measure = lambda s, height: measure_with_pcbnew(s, height, board=board)      # noqa: E731  the real box of every text, not the estimate
-    outline = pcbnew.SHAPE_POLY_SET()
-    b.GetBoardPolygonOutlines(outline, False)
-
-    def in_board(x, y, m):
-        return all(outline.Contains(pcbnew.VECTOR2I(int((x + dx) * NM), int((y + dy) * NM)))
-                   for dx, dy in ((m, 0), (-m, 0), (0, m), (0, -m), (m, m), (-m, -m), (m, -m), (-m, m)))
-
+    in_board = in_board_test(b)
     fps = list(b.GetFootprints())
-
-    def part_box(f) -> Rect:
-        bb = f.GetBoundingBox(False)
-        return (bb.GetLeft() / NM, bb.GetTop() / NM, bb.GetRight() / NM, bb.GetBottom() / NM)
-
-    def obstacle_boxes(g) -> list[Rect]:
-        """Boxes a text must avoid: the whole box of a small part; only the pads of a large one (the module box covers its antenna area)."""
-        bx = part_box(g)
-        if max(bx[2] - bx[0], bx[3] - bx[1]) <= 8.0:
-            return [bx]
-        pl = g.Pads()
-        out = []
-        for i in range(len(pl)):
-            q = pl[i].GetBoundingBox()
-            out.append((q.GetLeft() / NM, q.GetTop() / NM, q.GetRight() / NM, q.GetBottom() / NM))
-        return out
 
     # fiducials first: their spots depend only on copper and the outline; the designators then avoid them (board p1b13:
     # placed after the texts, a fiducial took the spot of a designator in each of three passes)
-    bb = b.GetBoardEdgesBoundingBox()
-    bounds = (bb.GetLeft() / NM, bb.GetTop() / NM, bb.GetRight() / NM, bb.GetBottom() / NM)
+    inside_box, bounds = board_geometry(b)
     keep_out = [part_box(g) for g in fps if g.GetReference() in ("U9", "J1")]
     za = b.Zones()
     for i in range(len(za)):
@@ -333,9 +340,6 @@ def main(argv: list[str]) -> int:
         b.Add(txt)
         placed["B"].append(text_box(s, pos, h))
 
-    def inside_box(r):        # every grid point of the box 0.5 mm inside the outline (slots and cut-outs included)
-        return all(in_board(x, y, 0.5) for x, y in box_points(r))
-
     bottom_obst = [x for g in fps_all if g.GetLayerName() == "B.Cu" for x in obstacle_boxes(g)]
     bottom_obst += [x for g in fps_all if g.GetReference() == "J1" for x in obstacle_boxes(g)]
     tr = b.Tracks()
@@ -354,20 +358,16 @@ def main(argv: list[str]) -> int:
             map_missing.append(ref)
         else:
             bottom_text(ref, pos, 1.0)
-    ident, id_pos = board_id(), None
-    for text, h in ((ident, 1.0), (ident, 0.8), (ident.replace("busy-light ", ""), 0.8)):
-        id_pos = first_free_box(text, h, bottom_obst + placed["B"], inside_box, bounds, margin=1.0)   # the box is an estimate
-        if id_pos is not None:
-            ident = text
-            bottom_text(text, id_pos, h)
-            break
+    import identity  # noqa: PLC0415
+    identity.set_title_block(b)
+    id_pos = identity.place_board_text(b, bottom_obst + placed["B"])
 
     b.Save(argv[1])
     print("silkscreen designators: %d placed, %d without room %s; fiducials: %d" % (
         n_designators, len(missing), missing, fid_count))
     print("bottom map: %d of the top parts left out %s; identification %r: %s" % (
-        len(map_missing), map_missing, ident, "placed" if id_pos else "NO ROOM"))
-    return 0
+        len(map_missing), map_missing, identity.BOARD_TEXT, "placed" if id_pos else "NO ROOM"))
+    return 0 if id_pos is not None else 1
 
 
 if __name__ == "__main__":

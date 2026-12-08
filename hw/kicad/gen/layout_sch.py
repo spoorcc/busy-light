@@ -21,7 +21,7 @@ from kiutils.utils import sexpr
 import lib_tables
 import write_sch as w
 
-NS_LIB = "busylight_gate"
+NS_LIB = "busy_light"
 SIZE = 1.27
 BUSX = 259.08   # x of the ILIM bus in the gate fragment frame
 

@@ -87,7 +87,7 @@ class Full(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_project_and_tables_are_written(self):
-        for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+        for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
             self.assertTrue((self.dir / n).is_file(), n)
 
     def test_every_used_nickname_resolves(self):
@@ -98,7 +98,7 @@ class Full(unittest.TestCase):
         self.assertEqual(set(st) - sym, set())      # no unused entry
         self.assertEqual(set(ft) - fp, set())
         for n in sym:
-            if HAVE_KICAD or n == "busylight_gate":
+            if HAVE_KICAD or n == "busy_light":
                 self.assertTrue(resolve(st[n], self.dir).is_file(), n)
 
     @unittest.skipUnless(HAVE_KICAD, "kicad-cli or the KiCad libraries are not available")
@@ -114,21 +114,31 @@ class Full(unittest.TestCase):
         for k in LIB_CLASSES:
             self.assertEqual(counts.get(k, 0), 0, f"{k}: {counts}")
 
+    def test_the_project_defines_the_revision_variable(self):
+        """Plan 21: the title block says ${HW_REV}; the project next to the schematic defines it."""
+        pro = json.loads((self.dir / "full.kicad_pro").read_text(encoding="utf-8"))
+        self.assertEqual(pro["text_variables"], {"HW_REV": "unreleased"})
+
+    @unittest.skipUnless(HAVE_KICAD, "kicad-cli is not available")
+    def test_erc_reports_no_unresolved_variable(self):
+        """Plan 21 (RV-030 readiness B1): an undefined ${HW_REV} is an ERC error, unresolved_variable."""
+        self.assertEqual(erc_counts(self.sch).get("unresolved_variable", 0), 0)
+
     def test_two_writes_are_identical(self):
         other = tempfile.TemporaryDirectory()
         try:
             layout_full.write(str(Path(other.name) / "full.kicad_sch"))
-            for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+            for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
                 self.assertEqual((self.dir / n).read_bytes(), (Path(other.name) / n).read_bytes(), n)
         finally:
             other.cleanup()
 
     def test_custom_symbols_are_all_in_the_custom_library(self):
-        lib = (self.dir / "busylight_gate.kicad_sym").read_text(encoding="utf-8")
+        lib = (self.dir / "busy_light.kicad_sym").read_text(encoding="utf-8")
         extra = ("R_SHUNT_KELVIN",)     # plan 11 C5; the switches went with the gate (plan 13)
         for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
-        self.assertNotIn('"busylight_gate:', lib)
+        self.assertNotIn('"busy_light:', lib)
 
 
 class Gate(unittest.TestCase):

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import custom_fp
 
-CUSTOM_SYM = {"busylight_gate"}     # generated box symbols (layout_sch.NS_LIB); file <nick>.kicad_sym in the project
+CUSTOM_SYM = {"busy_light"}     # generated box symbols (layout_sch.NS_LIB); file <nick>.kicad_sym in the project
 CUSTOM_FP = {"CUSTOM"}              # generated footprints (pcb_full); directory <nick>.pretty in the project
 
 _SYM_URI = "${KICAD10_SYMBOL_DIR}/%s.kicad_sym"
@@ -69,9 +69,14 @@ def minimal_project(stem: str) -> dict:
 
 
 def write_minimal_project(outdir: Path, stem: str) -> None:
+    """Write the project file when there is none; in both cases it defines HW_REV (plan 21: without it the title block
+    `${HW_REV}` is an ERC error, unresolved_variable)."""
+    import identity  # noqa: PLC0415
+
     pro = outdir / f"{stem}.kicad_pro"
     if not pro.exists():
         write_text(pro, json.dumps(minimal_project(stem), indent=2) + "\n")
+    identity.apply_to_project(pro)
 
 
 def write_custom_symbol_libs(sch_path: Path, outdir: Path, custom=CUSTOM_SYM) -> None:

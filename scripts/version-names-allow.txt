@@ -6,10 +6,8 @@ scripts/profile_scope.py	.	the scope tool names the removed profile machinery it
 scripts/tests/test_profile_scope.py	.	fixtures of the scope tool
 scripts/tests/test_profile_scope_repo.py	.	names the removed machinery in its docstring
 *	P1_PROFILE	the refused variable (owner decision D20): its name must stay to be refused, removed from environments and asserted absent
-hw/kicad/gen/pcb_finish.py	busy-light P1	board text on B.SilkS: changed by the identity plan (HW-024, ID-02), owner decision D15
-hw/kicad/gen/run_finish.sh	busy-light P1	board text on B.SilkS: changed by the identity plan (owner decision D15)
-hw/kicad/tests/test_pcb_finish.py	busy-light P1	board text on B.SilkS: changed by the identity plan (owner decision D15)
-hw/kicad/tests/test_stored_board.py	busy-light P1|\)\?P1 \[	board text on B.SilkS of the stored board: changed by the identity plan (owner decision D15)
+scripts/hw_set_identity.py	P1	finds and removes the old board text busy-light P1 <commit> (plan 21 S2, owner decision D15)
+scripts/tests/test_hw_set_identity.py	P1	builds the old board text to test its removal (plan 21 S2)
 mech/*	placeholder P1	the plunger placeholder P1 of plan 17, another meaning of P1 (plan 20 F4)
 hw/kicad/tests/test_mech_outline.py	R_MOVE_P1	the test asserts that this old helper name is gone
 hw/kicad/tests/test_mech_outline.py	for value in \("r58", "r46"	the refusal test sets old values on purpose (owner decision D20)

@@ -6,6 +6,7 @@ Each case writes a minimal schematic, board and project file that pass, then cha
 
 from __future__ import annotations
 
+import ast
 import json
 import tempfile
 import unittest
@@ -174,6 +175,30 @@ class Id02Tests(IdentityCase):
 class RegistryTests(unittest.TestCase):
     def test_both_rules_are_registered(self) -> None:
         self.assertEqual(sorted(rules_id.RULES), ["ID-01", "ID-02"])
+
+
+class SameConstantsAsTheWriter(unittest.TestCase):
+    """Plan 21 section 4.4: hwq repeats the constants of the identity writer instead of importing
+    generator code;
+    this test reads the writer's source (AST), so it runs without KiCad."""
+
+    NAMES = (
+        "PRODUCT", "VAR", "PLACEHOLDER", "REVISION", "BOARD_TEXT", "TITLE", "COMPANY", "COMMENT_1",
+        "TEXT_H_MM", "TEXT_STROKE_MM",
+    )  # fmt: skip
+
+    def test_constants_are_equal(self) -> None:
+        source = Path(__file__).resolve().parents[2] / "hw" / "kicad" / "gen" / "identity.py"
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        values = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target = node.targets[0]
+                if isinstance(target, ast.Name) and isinstance(node.value, ast.Constant):
+                    values[target.id] = node.value.value
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(values.get(name), getattr(rules_id, name))
 
 
 if __name__ == "__main__":

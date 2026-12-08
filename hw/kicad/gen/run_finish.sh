@@ -6,8 +6,8 @@
 # <a dir> is <out dir>/<name in best/chosen_run.txt>/a (it holds final.*, busy_light.placement.json, run_meta.json and, after a second
 # router pass, repass/run_meta.json). The work dir ends up with exactly the files that hw/kicad/board/ holds (store_board.sh copies
 # them): busy_light.{kicad_pcb,kicad_pro,kicad_dru,kicad_sch,placement.json} (and kicad_prl when the run has one), run_meta.json, repass_meta.json (when a second
-# pass ran), the libraries (CUSTOM.pretty from the run folder when it has one), and drc1.json to drc3.json with their texts. The silkscreen identification is "busy-light P1 <git commit>" unless
-# BOARD_ID is set. Needs pcbnew (the KiCad container); env PCB_PYTHON (default python3).
+# pass ran), the libraries (CUSTOM.pretty from the run folder when it has one), and drc1.json to drc3.json with their texts. The silkscreen identification is "busy-light ${HW_REV}" and the title
+# block (identity.py; plan 21, ADR-0034). Needs pcbnew (the KiCad container); env PCB_PYTHON (default python3).
 # Exit 0 when the finished board's strict DRC prints no FAIL line, 1 otherwise, 2 on a usage error.
 set -e
 A=$1; NETDIR=$2; W=$3
@@ -17,7 +17,7 @@ PY=${PCB_PYTHON:-python3}
 for f in final.kicad_pcb final.kicad_pro final.kicad_dru busy_light.placement.json run_meta.json; do
   [ -f "$A/$f" ] || { echo "run_finish: no $f in $A"; exit 2; }
 done
-for f in full.kicad_sch sym-lib-table fp-lib-table busylight_gate.kicad_sym; do
+for f in full.kicad_sch sym-lib-table fp-lib-table busy_light.kicad_sym; do
   [ -f "$NETDIR/$f" ] || { echo "run_finish: no $f in $NETDIR"; exit 2; }
 done
 [ -d "$NETDIR/CUSTOM.pretty" ] || { echo "run_finish: no CUSTOM.pretty in $NETDIR"; exit 2; }
@@ -26,7 +26,7 @@ for e in kicad_pcb kicad_pro kicad_dru; do cp "$A/final.$e" "$W/busy_light.$e"; 
 [ -f "$A/final.kicad_prl" ] && cp "$A/final.kicad_prl" "$W/busy_light.kicad_prl"   # git-ignored KiCad side file; optional
 cp "$A/busy_light.placement.json" "$W/"
 cp "$NETDIR/full.kicad_sch" "$W/busy_light.kicad_sch"
-cp -r "$NETDIR/fp-lib-table" "$NETDIR/sym-lib-table" "$NETDIR/busylight_gate.kicad_sym" "$W/"
+cp -r "$NETDIR/fp-lib-table" "$NETDIR/sym-lib-table" "$NETDIR/busy_light.kicad_sym" "$W/"
 # the footprint library of the run (derived U9 footprint of the board, plan 08 S4), else the one of the netlist directory
 if [ -d "$A/CUSTOM.pretty" ]; then cp -r "$A/CUSTOM.pretty" "$W/"; else cp -r "$NETDIR/CUSTOM.pretty" "$W/"; fi
 cp "$A/run_meta.json" "$W/run_meta.json"

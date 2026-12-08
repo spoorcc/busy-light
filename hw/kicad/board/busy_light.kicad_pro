@@ -424,7 +424,9 @@
     ]
   },
   "sheets": [],
-  "text_variables": {},
+  "text_variables": {
+    "HW_REV": "unreleased"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

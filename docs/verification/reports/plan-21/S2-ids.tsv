@@ -1,0 +1,27 @@
+# plan 21 S2: test ids added or renamed by the stored-file step; <item> TAB <old or -> TAB <new or ->
+pytest.ids.root	-	scripts/tests/test_ci_hw_script.py::CiHwBoard::test_the_stored_board_report_is_the_first_fallback
+pytest.ids.root	-	scripts/tests/test_finish_scripts.py::test_container_passes_no_board_id
+pytest.ids.root	-	scripts/tests/test_finish_scripts.py::test_store_copies_the_last_pass_drc_as_the_stored_board_report
+pytest.ids.root	-	scripts/tests/test_finish_scripts.py::test_store_keeps_the_waiver_list_and_drops_other_old_files
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_a_second_run_changes_nothing
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_footprint_library_and_its_table_are_untouched
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_only_the_board_identity_nodes_change
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_schematic_project_and_tables_equal_the_stored_files
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_the_board_carries_the_new_text_and_title_block
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Convert::test_the_conversion_succeeds
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Refuse::test_no_old_and_no_new_text_exits_2
+pytest.ids.root	-	scripts/tests/test_hw_set_identity.py::Refuse::test_two_old_texts_exit_2
+pytest.ids.root	-	scripts/tests/test_hwq_rules_id.py::SameConstantsAsTheWriter::test_constants_are_equal
+pytest.ids.root	scripts/tests/test_finish_scripts.py::test_store_keeps_the_identity_and_the_waiver_list	-
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::Constants::test_the_reserve_is_the_widest_stamp
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::OnTheStoredBoard::test_bottom_obstacles_hold_the_designators_and_the_map
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::OnTheStoredBoard::test_the_placed_text_has_room_for_every_stamp
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::Project::test_apply_adds_the_section_when_it_is_missing
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::Project::test_apply_changes_only_the_variable_and_keeps_the_layout
+pytest.ids.hw	-	hw/kicad/tests/test_identity.py::SchematicTitleBlock::test_title_block_fields
+pytest.ids.hw	-	hw/kicad/tests/test_lib_tables.py::Full::test_erc_reports_no_unresolved_variable
+pytest.ids.hw	-	hw/kicad/tests/test_lib_tables.py::Full::test_the_project_defines_the_revision_variable
+pytest.ids.hw	-	hw/kicad/tests/test_pcb_finish.py::OnABoard::test_no_room_for_the_board_text_exits_1_without_a_shorter_text
+pytest.ids.hw	-	hw/kicad/tests/test_pcb_finish.py::OnABoard::test_the_board_text_and_title_block_are_the_identity
+pytest.ids.hw	-	hw/kicad/tests/test_stored_board.py::StoredBoard::test_every_project_symbol_library_exists
+pytest.ids.hw	-	hw/kicad/tests/test_stored_board.py::StoredBoard::test_title_blocks_and_project_variable_carry_no_revision

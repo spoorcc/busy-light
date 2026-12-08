@@ -950,6 +950,9 @@ def write_project(path, name):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(pro, f, indent=2, sort_keys=True)
         f.write("\n")
+    import identity  # noqa: PLC0415  (plan 21: the board text and title block use ${HW_REV})
+
+    identity.apply_to_project(Path(path))
 
 
 if __name__ == "__main__":

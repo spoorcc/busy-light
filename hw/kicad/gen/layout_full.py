@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Spike: hand-laid-out schematic of the whole board (ADR-0012 spike, exploratory, not a product design).
+"""Hand-laid-out schematic of the whole board (ADR-0012). The title block carries no status and no revision
+(plan 21, ADR-0034): the revision is `${HW_REV}`, filled in at fab time.
 
 Sections: USB-C input, CC detection and the ADR-0016 gate, hold-off supervisor, current-limit switch
 (TPS2553), 3.3 V regulator, ESP32-C3 module, button, buffers, test points, LED chain.
@@ -16,10 +17,11 @@ Usage: layout_full.py <output.kicad_sch> [<intent.json>]
 import json
 import sys
 
-from kiutils.items.common import Position, TitleBlock
+from kiutils.items.common import Position
 from kiutils.items.schitems import SchematicSymbol, SymbolProjectInstance, SymbolProjectPath
 
 import custom_fp
+import identity
 import layout_sch as L
 import led_cells as LC
 import lib_tables
@@ -914,10 +916,7 @@ def _build():
     s.pw("GND", ("C32", "2"))
 
     sch = s.finish()
-    sch.titleBlock = TitleBlock(
-        title="busy-light full board (spike, exploratory)", date="2026-11-04", revision="spike",
-        company="busy-light", comments={1: "Not a product schematic: ADR-0012 is Proposed",
-                                        2: "Placeholders and unread pins are marked; see spike-full-board-schematic.md"})
+    identity.apply_to_schematic(sch)
     return sch, s.intent
 
 

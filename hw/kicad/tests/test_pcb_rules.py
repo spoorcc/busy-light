@@ -292,6 +292,7 @@ class SharedSource(unittest.TestCase):
             p = Path(t) / "x.kicad_pro"
             pcb_full.write_project(str(p), "x")
             pro = json.loads(p.read_text())
+        self.assertEqual(pro["text_variables"], {"HW_REV": "unreleased"})   # plan 21: the board text uses ${HW_REV}
         rules = pro["board"]["design_settings"]["rules"]
         self.assertEqual(rules["min_clearance"], R.CLEARANCE)
         self.assertEqual(rules["min_track_width"], R.MIN_TRACK)

@@ -246,8 +246,8 @@ def copper_checks(board):
 
 
 def revision():
-    """`git describe --always --dirty` of the repository, or "unknown" when git fails (as pcb_finish.board_id; the CI hardware
-    job runs as root on a checkout git may refuse)."""
+    """`git describe --always --dirty` of the repository, or "unknown" when git fails (the CI hardware job runs as root
+    on a checkout git may refuse)."""
     import subprocess  # noqa: PLC0415
     try:
         return subprocess.run(["git", "describe", "--always", "--dirty"], capture_output=True, text=True, check=True,

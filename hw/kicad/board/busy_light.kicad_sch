@@ -5,12 +5,10 @@
   (paper "A2")
 
   (title_block
-    (title "busy-light full board (spike, exploratory)")
-    (date "2026-11-04")
-    (rev "spike")
+    (title "busy-light")
+    (rev "${HW_REV}")
     (company "busy-light")
-    (comment 1 "Not a product schematic: ADR-0012 is Proposed")
-    (comment 2 "Placeholders and unread pins are marked; see spike-full-board-schematic.md")
+    (comment 1 "Revision: the hw-x.y.z tag of the fab package (ADR-0034)")
   )
 
   (lib_symbols
@@ -851,7 +849,7 @@
       )
     )
 
-    (symbol "busylight_gate:CC_IC_TUSB321" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:CC_IC_TUSB321" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -922,7 +920,7 @@
       )
     )
 
-    (symbol "busylight_gate:ESP32_C3_MINI_1" (pin_numbers hide) (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:ESP32_C3_MINI_1" (pin_numbers hide) (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -1101,7 +1099,7 @@
       )
     )
 
-    (symbol "busylight_gate:R_SHUNT_KELVIN" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:R_SHUNT_KELVIN" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "R" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -1140,7 +1138,7 @@
       )
     )
 
-    (symbol "busylight_gate:TLV75733P_DBV" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:TLV75733P_DBV" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -1183,7 +1181,7 @@
       )
     )
 
-    (symbol "busylight_gate:TPS2553_BOX" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:TPS2553_BOX" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -1230,7 +1228,7 @@
       )
     )
 
-    (symbol "busylight_gate:TPS3808G01" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:TPS3808G01" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -1277,7 +1275,7 @@
       )
     )
 
-    (symbol "busylight_gate:USBLC6_2P6" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (symbol "busy_light:USBLC6_2P6" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at 0 0 0)
         (effects (font (size 1.27 1.27)))
       )
@@ -2437,7 +2435,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:USBLC6_2P6") (at 68.58 111.76 0) (unit 1)
+  (symbol (lib_id "busy_light:USBLC6_2P6") (at 68.58 111.76 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 7770721d-7529-5d1e-a870-280a2042980d)
     (property "Reference" "U6" (id 0) (at 60.96 128.76 0)
@@ -2476,7 +2474,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:CC_IC_TUSB321") (at 105.41 71.12 0) (unit 1)
+  (symbol (lib_id "busy_light:CC_IC_TUSB321") (at 105.41 71.12 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 8aacdcd9-3dbd-5206-8042-f5d5c34cc320)
     (property "Reference" "U1" (id 0) (at 97.78999999999999 88.92 0)
@@ -2629,7 +2627,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:TPS3808G01") (at 105.41 137.16 0) (unit 1)
+  (symbol (lib_id "busy_light:TPS3808G01") (at 105.41 137.16 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 538be5c6-02e6-5bf2-b3f0-81aba527ff80)
     (property "Reference" "U5" (id 0) (at 100.33 156.66 0)
@@ -2878,7 +2876,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:TPS2553_BOX") (at 330.2 38.1 0) (unit 1)
+  (symbol (lib_id "busy_light:TPS2553_BOX") (at 330.2 38.1 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid ab1d54ee-3b47-5a3d-9386-d5e1449a8fa8)
     (property "Reference" "U7" (id 0) (at 322.58 55.1 0)
@@ -3057,7 +3055,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:TLV75733P_DBV") (at 335.28 86.36 0) (unit 1)
+  (symbol (lib_id "busy_light:TLV75733P_DBV") (at 335.28 86.36 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid c1334316-823b-501c-8edc-f7624b8b7710)
     (property "Reference" "U8" (id 0) (at 332.78 101.36 0)
@@ -3165,7 +3163,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:ESP32_C3_MINI_1") (at 85.09 222.25 0) (unit 1)
+  (symbol (lib_id "busy_light:ESP32_C3_MINI_1") (at 85.09 222.25 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid e6c76b61-709e-5b31-8c81-1ecfcda518d4)
     (property "Reference" "U9" (id 0) (at 62.230000000000004 182.25 0)
@@ -3733,7 +3731,7 @@
     )
   )
 
-  (symbol (lib_id "busylight_gate:R_SHUNT_KELVIN") (at 416.56 87.63 0) (unit 1)
+  (symbol (lib_id "busy_light:R_SHUNT_KELVIN") (at 416.56 87.63 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 745e6e8b-6560-5cd6-8f89-c86ee5cd7fa5)
     (property "Reference" "R22" (id 0) (at 411.48 96.63 0)

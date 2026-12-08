@@ -56,3 +56,19 @@ Continues `2026-12-07-plan-20-names-one-board.md` (D25 to D27).
 - Scope search: 88 hits in 22 files, all classified. Glyphs: digits widest (20.25 mm reserve). JLCPCB page: line width >= 0.15 mm, text height 1.0 mm, so `TEXT_STROKE_MM` stays 0.15. Generator reproduces the stored schematic byte for byte. Golden `build/golden-21-s0`: 44 items, 44 of 44 EQUAL to plan 20 S3. Report `docs/verification/reports/plan-21-identity.md`.
 - Next: S1 (hwq ID-01, ID-02 rules, tests first).
 - Plan 21 S1 done: ID-01 and ID-02 in hwq (27 tests, red on the stored files as planned); golden S0 -> S1 shows only the gate line and the new tests.
+
+## Hand-off after S1 (2026-12-08)
+- Pushed: 502b1c0 (plan 21 approved), 3ec2958 (S0), d3bbb1c (S1). PR #17 title and description updated (owner: keep them in sync after each push).
+- Golden records: `build/golden-21-s0`, `build/golden-21-s1` (host, `build/venv-golden`).
+- Next: S2 (plan section 5.3): `hw/kicad/gen/identity.py`, `pcb_finish.py` extraction, `pcb_full.write_project` and `lib_tables.write_minimal_project` call `apply_to_project`, `layout_full.py` title block, library rename, `scripts/hw_set_identity.py` with its old-form test, run on `hw/kicad/board/`, `board.net`, strict ERC/DRC and `drc_stored.json`, allow rows 9 to 12 out and two in, AST constant test, golden S1 -> S2 with id map.
+- Owner note (not part of plan 21): consider ragjarik/envy-ast for MISRA checks. Assessment given in the session (Windows x64 only, created 2026-11-29, one maintainer, not qualified; fits the open MISRA-tool question of ADR-0001). Offered: an evaluation plan 22 after plan 21; no owner answer yet.
+
+## Plan 21 S2 (2026-12-08)
+| # | Question | Answer |
+|---|----------|--------|
+| D40 | The kiutils edit of the stored schematic re-formats about 60 numbers (`127.0` -> `127`), so the S2 cross-check against the generator fails. How does `hw_set_identity.py` write the schematic? | **Use the generator**: `layout_full.write` into a temporary folder, copy only the schematic (S0 proved byte-for-byte reproduction). Plan 21 amended (5.2). |
+
+Found in S2:
+- pcbnew writes the project variable into the board file as `(property "HW_REV" "unreleased")`, but only when the project defined it at the first load of that board in the process. `hw_set_identity.py` therefore checks the board state as text (hwq.sexpr) and loads it with pcbnew only after the project edit, so the stored board carries the property every time. When the property and the project disagree, the project wins (pcbnew 10.0.8, scratchpad test). For S3: the stamp's compare must allow this property line (it becomes the stamped value).
+- `hw_set_identity.py` checks the board state and the library files before it changes any file, so exit 2 leaves the folder unchanged (tested).
+- Plan 21 S2 done: stored files converted (ID-01, ID-02 pass; strict DRC and ERC tallies equal; golden S1 -> S2 as planned). Owner D40 (generator for the schematic). Found: pcbnew writes HW_REV as a board property; a test leaked the pcb_finish measure global (fixed).

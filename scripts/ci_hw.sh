@@ -68,7 +68,9 @@ PY
       fi
       # The waiver ceilings (DQ-05) are compared with the DRC report of THIS run, not a stored one.
       drc_report="$OUT/$(basename "$f").drc.json"
-      [[ -f "$drc_report" ]] || drc_report="$(printf '%s\n' docs/verification/reports/hw-drc/drc_pass*.json | sort -V | tail -1)"   # HW-009 reports (plan 18 S2)
+      # HW-009 reports: the DRC of the board as stored first (plan 21), else the newest finishing pass (plan 18 S2)
+      [[ -f "$drc_report" ]] || drc_report=docs/verification/reports/hw-drc/drc_stored.json
+      [[ -f "$drc_report" ]] || drc_report="$(printf '%s\n' docs/verification/reports/hw-drc/drc_pass*.json | sort -V | tail -1)"
       gate_rc=0
       python3 -I scripts/hwq/gate.py --policy scripts/hwq/policy/busy-light.json \
         --sch "$stem.kicad_sch" --pcb "$f" --pro "$stem.kicad_pro" --dru "$stem.kicad_dru" \

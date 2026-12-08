@@ -96,3 +96,74 @@ lines, plan 6.3) and `pytest.root` (918 -> 945 passed, 10 -> 13 subtests). Every
 
 Not in S1 (moved to S2): the test that the constants of `rules_id.py` equal those of `hw/kicad/gen/identity.py` (AST);
 `identity.py` is written in S2.
+
+## S2 Stored files (2026-12-08)
+
+Code: `hw/kicad/gen/identity.py` (new: constants, `apply_to_schematic`, `apply_to_project`, `set_title_block`,
+`bottom_obstacles`, `place_board_text`); `pcb_finish.py` (`board_id()` and its fallbacks removed; `part_box`,
+`obstacle_boxes`, `in_board_test`, `board_geometry` at module level; title block and text through `identity`; exit 1 when
+no place is free); `pcb_full.write_project` and `lib_tables.write_minimal_project` define `HW_REV`; `layout_full.py`
+title block through `identity`; library nickname and file `busy_light` (`layout_sch.NS_LIB`, `lib_tables.CUSTOM_SYM`,
+`run_finish.sh`, `store_board.sh`); `store_board.sh` drops `identity.json` from the keep list and writes
+`drc_stored.json`; `ci_hw.sh` falls back to `drc_stored.json` first; `run_in_kicad.sh` passes no `BOARD_ID`;
+`pcb_layout_check.py:249` docstring; `scripts/hw_set_identity.py` (new); allow rows 9 to 12 out, two rows in.
+
+Amendment D40 (owner): `hw_set_identity.py` writes the schematic with the generator. The planned kiutils edit
+re-formatted about 60 numbers (`127.0` -> `127`) and failed the byte-for-byte cross-check; the generator output equals
+the stored schematic before the change (S0) and after it (S2).
+
+Run of `scripts/hw_set_identity.py hw/kicad/board` (host, `build/venv-golden`):
+
+| File | SHA-256 before | after |
+|------|----------------|-------|
+| `busy_light.kicad_sch` | `6e141758d0c61037` | `65de96a483d4fa34` |
+| `busy_light.kicad_pcb` | `ef0739f4a7f9edeb` | `21a0dfa90479f63a` |
+| `busy_light.kicad_pro` | `ed93cacdb8abc73d` | `be0d7989b5b7e3d3` |
+| `sym-lib-table` | `104cfe03f4850a3b` | `f174eef9a7c2bbf8` |
+| `busylight_gate.kicad_sym` -> `busy_light.kicad_sym` | `d7f08742af8f2de7` | `d7f08742af8f2de7` (renamed, content equal) |
+
+Diffs against HEAD:
+- Schematic: the title block (title `busy-light`, revision `${HW_REV}`, no date, company, comment 1) and the library
+  nickname in 7 `lib_id`s and 7 `lib_symbols` names; byte-equal to the generator output.
+- Board: the new title block; the old text `busy-light P1 f2abd32` at (40.7, 24.24) out; `busy-light ${HW_REV}` in at
+  (42.2, 24.24), mirrored, 1.0 mm / 0.15 mm (the place the RV-030 reviewer predicted); and
+  `(property "HW_REV" "unreleased")`. The property is pcbnew's copy of the project variable, written when the project
+  defines it at the first load; when the two disagree the project wins (pcbnew 10.0.8, scratchpad test). Not planned;
+  recorded in the plan amendment; the S3 stamp compare allows it.
+- Project: `"text_variables": {"HW_REV": "unreleased"}`; the rest byte-equal.
+- `sym-lib-table`: the nickname and file; the unused `Power_Protection` row dropped (as planned).
+- `hw/kicad/tests/data/board.net`: regenerated with `kicad-cli sch export netlist` from the generator output in the
+  session scratchpad; diff: library nickname, URI and `logical` name, title block (`rev` reads `unreleased`, the
+  variable resolved), source path, date, and a new `textvar` `HW_REV`.
+
+Checks on the changed board: hwq `--only id` ID-01 PASS, ID-02 PASS. Strict DRC (`kicad_strict.py drc ... stitched-4l`)
+of the HEAD board and of the changed board: equal text output and equal tallies (5 tolerated findings:
+courtyards_overlap 4, items_not_allowed 1; parity section present with 0 items; 0 unconnected). Strict ERC: 0 findings
+on both. The DRC report of the changed board is `docs/verification/reports/hw-drc/drc_stored.json`.
+
+Tests (test first where the behaviour is new): `hw/kicad/tests/test_identity.py` (new, 6); `test_pcb_finish.py`
+(fixture board 40 x 20 mm, identity text and title block, `BOARD_ID` ignored, no room -> exit 1 on the 20 x 20 mm
+board, measured row `busy-light 0000000-dirty` 1.0 mm 20.25 x 1.70); `test_pcb_rules.py` (`HW_REV` in `write_project`);
+`test_lib_tables.py` (library name, `HW_REV` in the generated project, no `unresolved_variable` in ERC);
+`test_stored_board.py` (identity text, title blocks, project variable, every `${KIPRJMOD}` library exists);
+`scripts/tests/test_hw_set_identity.py` (new, 8: old form built by the test; schematic, project, tables and library equal
+to the stored files; `CUSTOM.pretty` and `fp-lib-table` untouched; only identity nodes change on the board; second run
+changes nothing; two exit-2 cases leave the folder unchanged); `test_hwq_rules_id.py` (AST constant test, 13 subtests);
+`test_finish_scripts.py` (`identity.json` not kept, `drc_stored.json` written, no `BOARD_ID`); `test_ci_hw_script.py`
+(fallback order).
+
+Found and fixed while testing: `place_board_text` set the module global `pcb_finish._measure` and did not restore it,
+so a later test of the pure box estimate got KiCad's measure (1.6965 against the 1.70 it checks). It now restores the
+value; the test that sets it adds a cleanup.
+
+Static checks: ruff check and format clean; `mypy scripts` shows only the 5 errors that exist without this change
+(pcbnew and KiKit stubs in the host venv); `check_version_names.py` 0 findings.
+
+Golden `build/golden-21-s1` -> `build/golden-21-s2` (recorded again after the `_measure` fix) with the id map
+`plan-21/S2-ids.tsv` (root: 13 ids added, 1 renamed away, `test_store_keeps_the_identity_and_the_waiver_list`; hw: 12
+added): 33 items EQUAL. Changed, as plan 6.3 expects: `stored.kicad_sch`, `stored.kicad_pcb`, `stored.kicad_pro`,
+`layout_full.full.kicad_sch` (equal to the stored schematic, `65de96a4...`), `pcb_full.busy_light.kicad_pro` (`HW_REV`),
+`pcb_finish.kicad_pcb.unordered` (only the identity: the golden tool's `BOARD_ID="golden"` text at (38.2, 19.24) is
+replaced by `busy-light ${HW_REV}` at (42.2, 24.24), the title block and the `HW_REV` property; the bottom map is
+unchanged), `ci_hw.lines` (the `gate:` line, 21 -> 19 failing rules, 4 -> 6 passing: ID-01 and ID-02 pass),
+`pytest.root` 945 -> 957 passed (13 -> 23 subtests), `pytest.hw` 724 -> 736 passed. Every `*.exit` item 0.

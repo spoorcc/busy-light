@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests of identity.py, the writer of the board identity (plan 21 S2; HW-024, ADR-0034)."""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gen"))
+import identity as I  # noqa: E402
+
+try:
+    import pcbnew
+except ImportError:      # pragma: no cover
+    pcbnew = None
+
+try:
+    from kiutils.schematic import Schematic
+except ImportError:      # pragma: no cover
+    Schematic = None
+
+BOARD = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
+
+
+class Constants(unittest.TestCase):
+    def test_the_reserve_is_the_widest_stamp(self):
+        self.assertEqual(I.RESERVE_TEXT, "busy-light 0000000-dirty")
+        self.assertEqual(I.BOARD_TEXT, "busy-light " + I.REVISION)
+
+
+class Project(unittest.TestCase):
+    def test_apply_changes_only_the_variable_and_keeps_the_layout(self):
+        with tempfile.TemporaryDirectory() as t:
+            pro = Path(t) / "x.kicad_pro"
+            data = {"meta": {"version": 3}, "text_variables": {}, "net_settings": {"classes": [1, 2]}}
+            pro.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            self.assertTrue(I.apply_to_project(pro))
+            data["text_variables"] = {"HW_REV": "unreleased"}
+            self.assertEqual(pro.read_text(encoding="utf-8"), json.dumps(data, indent=2) + "\n")
+            before = pro.read_bytes()
+            self.assertFalse(I.apply_to_project(pro))           # a second call changes nothing
+            self.assertEqual(pro.read_bytes(), before)
+
+    def test_apply_adds_the_section_when_it_is_missing(self):
+        with tempfile.TemporaryDirectory() as t:
+            pro = Path(t) / "x.kicad_pro"
+            pro.write_text('{"meta": {"version": 3}}\n', encoding="utf-8")
+            I.apply_to_project(pro)
+            self.assertEqual(json.loads(pro.read_text(encoding="utf-8"))["text_variables"], {"HW_REV": "unreleased"})
+
+
+@unittest.skipIf(Schematic is None, "kiutils not available")
+class SchematicTitleBlock(unittest.TestCase):
+    def test_title_block_fields(self):
+        sch = Schematic.create_new()
+        I.apply_to_schematic(sch)
+        tb = sch.titleBlock
+        self.assertEqual((tb.title, tb.date, tb.revision, tb.company), ("busy-light", None, "${HW_REV}", "busy-light"))
+        self.assertEqual(tb.comments, {1: I.COMMENT_1})
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class OnTheStoredBoard(unittest.TestCase):
+    """On a copy of the stored board (the text of S2 is taken off and placed again)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        for f in BOARD.parent.iterdir():
+            if f.is_file():
+                shutil.copy(f, Path(cls.tmp.name) / f.name)
+        cls.path = Path(cls.tmp.name) / BOARD.name
+        cls.board = pcbnew.LoadBoard(str(cls.path))
+        cls.ident = [d for d in cls.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == I.BOARD_TEXT]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_bottom_obstacles_hold_the_designators_and_the_map(self):
+        """14 B-side designators (TP1 to TP12, C4, C32) and 56 bottom-map texts (plan 21 S0 count), plus copper."""
+        obstacles = I.bottom_obstacles(self.board, exclude=self.ident[0])
+        texts = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
+        fields = [f for fp in self.board.GetFootprints() for f in fp.GetFields()
+                  if f.IsVisible() and f.GetLayer() == pcbnew.B_SilkS]
+        self.assertEqual(len(texts) - 1, 56)
+        self.assertEqual(sorted(f.GetText() for f in fields),
+                         sorted(["C32", "C4"] + [f"TP{i}" for i in range(1, 13)]))
+        self.assertGreaterEqual(len(obstacles), 56 + 14)
+
+    def test_the_placed_text_has_room_for_every_stamp(self):
+        """The reserved box (RESERVE_TEXT at the text's centre) clears every other obstacle by the margin; every stamp
+        (7 hex digits plus -dirty, the widest tag hw-99.99.99) is not wider than the reserve."""
+        import pcb_finish as F
+        t = self.ident[0]
+        centre = (pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y))
+        saved = F._measure
+        self.addCleanup(setattr, F, "_measure", saved)   # a module global: other tests use the pure estimate
+        F._measure = lambda s, h: F.measure_with_pcbnew(s, h, thickness=I.TEXT_STROKE_MM, board=self.board)
+        reserve = F.text_box(I.RESERVE_TEXT, centre, I.TEXT_H_MM)
+        for o in I.bottom_obstacles(self.board, exclude=t):
+            self.assertFalse(F.overlap(reserve, o, I.RESERVE_MARGIN_MM), o)
+        width = reserve[2] - reserve[0]
+        for stamp in ("busy-light ffffff0-dirty", "busy-light 9999999", "busy-light hw-99.99.99"):
+            self.assertLessEqual(F.text_size(stamp, I.TEXT_H_MM)[0], width + 1e-6, stamp)
+
+
+if __name__ == "__main__":
+    unittest.main()

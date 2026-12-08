@@ -134,14 +134,34 @@ class StoredBoard(unittest.TestCase):
         self.assertEqual(missed, [])
 
     def test_board_carries_identification_text_and_fiducials(self):
-        """Plan 08 R4 (i), RV-019 pass 2 finding 8 (RV-016 row 18): the finishing step put the board identification
-        "busy-light P1 <commit>" on B.SilkS and at least three fiducials on the board (the board before S6a had no text)."""
-        texts = [d.GetText() for d in self.board.GetDrawings()
-                 if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
-        # the finisher drops "busy-light " when the full text finds no free place (pcb_finish, third fallback): both forms count
-        self.assertTrue(any(re.fullmatch(r"(busy-light )?P1 [0-9a-f]{7,40}", s) for s in texts), texts)
+        """Plan 08 R4 (i), RV-019 pass 2 finding 8 (RV-016 row 18): the board identification on B.SilkS and at least three
+        fiducials. Plan 21 S2 (HW-024): exactly one text "busy-light ${HW_REV}", mirrored, 1.0 mm high."""
+        ident = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+        self.assertEqual(len(ident), 1)
+        self.assertEqual(ident[0].GetLayer(), pcbnew.B_SilkS)
+        self.assertTrue(ident[0].IsMirrored())
+        self.assertAlmostEqual(pcbnew.ToMM(ident[0].GetTextHeight()), 1.0)
         fids = sorted(r for r in self.fps if r.startswith("FID"))
         self.assertGreaterEqual(len(fids), 3, fids)
+
+    def test_title_blocks_and_project_variable_carry_no_revision(self):
+        """Plan 21 S2 (HW-024 (3)): both title blocks name the revision ${HW_REV}; the project defines it as unreleased."""
+        tb = self.board.GetTitleBlock()
+        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetDate()), ("busy-light", "${HW_REV}", ""))
+        sch = BOARD.with_suffix(".kicad_sch").read_text(encoding="utf-8")
+        self.assertIn('(title "busy-light")', sch)
+        self.assertIn('(rev "${HW_REV}")', sch)
+        self.assertNotIn("spike", sch[: sch.index("(lib_symbols")])
+        pro = json.loads(BOARD.with_suffix(".kicad_pro").read_text(encoding="utf-8"))
+        self.assertEqual(pro["text_variables"].get("HW_REV"), "unreleased")
+
+    def test_every_project_symbol_library_exists(self):
+        """Plan 21 S2: every ${KIPRJMOD} library of the stored sym-lib-table is a file in the board folder."""
+        table = (BOARD.parent / "sym-lib-table").read_text(encoding="utf-8")
+        uris = re.findall(r'\(uri "\$\{KIPRJMOD\}/([^"]+)"\)', table)
+        self.assertTrue(uris)
+        for u in uris:
+            self.assertTrue((BOARD.parent / u).is_file(), u)
 
     def test_main_path_is_0_6_mm_wide(self):
         """Plan 08 step 9 and TC-217: the J1-R22-U7 main path has a copper path of tracks at least 0.6 mm wide

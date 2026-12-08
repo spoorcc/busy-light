@@ -4,6 +4,11 @@
   Q3 pre-approved; decisions D32 to D39 in `docs/journal/2026-12-08-board-identity-plan.md`; recorded by the
   assistant). Text: Draft 7 (readiness GO on Draft 6, RV-030; Draft 7 adds its 14 non-blocking points, section 9).
 - **Date:** 2026-12-08  **Owner:** Ben Spoor
+- **Amendment of 2026-12-08 (owner decision D40, S2):** `hw_set_identity.py` writes the schematic with the generator
+  (`layout_full.write` into a temporary folder; only the schematic is copied), not with a kiutils edit: the kiutils edit
+  re-formats about 60 numbers and so fails the byte-for-byte cross-check. Section 5.2 is read with this change. Also
+  found in S2: pcbnew mirrors `HW_REV` into the board file as `(property "HW_REV" "unreleased")`; the S3 stamp compare
+  allows that line (journal of the same day).
 - **Area:** hw (generators, stored board folder, symbol library name); project (fab flow, fab-release workflow, hwq
   rules, plan 18 note)
 - **Requirements addressed:**

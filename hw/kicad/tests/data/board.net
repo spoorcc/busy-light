@@ -1,26 +1,28 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/0407abe9-8cee-4f59-b903-99266a65f736/scratchpad/fullrun/full.kicad_sch")
-		(date "2026-12-07T00:57:13")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/d57de13d-aa84-4e3c-a1f1-b6a1c0acaa9b/scratchpad/netlist/full.kicad_sch")
+		(date "2026-12-08T11:56:10")
 		(tool "Eeschema 10.0.8")
+		(textvar
+			(name "HW_REV") "unreleased")
 		(sheet
 			(number "1")
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title "busy-light full board (spike, exploratory)")
+				(title "busy-light")
 				(company "busy-light")
-				(rev "spike")
-				(date "2026-11-04")
+				(rev "unreleased")
+				(date)
 				(source "full.kicad_sch")
 				(comment
 					(number "1")
-					(value "Not a product schematic: ADR-0012 is Proposed")
+					(value "Revision: the hw-x.y.z tag of the fab package (ADR-0034)")
 				)
 				(comment
 					(number "2")
-					(value "Placeholders and unread pins are marked; see spike-full-board-schematic.md")
+					(value "")
 				)
 				(comment
 					(number "3")
@@ -7410,7 +7412,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "R_SHUNT_KELVIN")
 				(description "")
 			)
@@ -9312,7 +9314,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "CC_IC_TUSB321")
 				(description "")
 			)
@@ -9487,7 +9489,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "TPS3808G01")
 				(description "")
 			)
@@ -9563,7 +9565,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "USBLC6_2P6")
 				(description "")
 			)
@@ -9639,7 +9641,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "TPS2553_BOX")
 				(description "")
 			)
@@ -9715,7 +9717,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "TLV75733P_DBV")
 				(description "")
 			)
@@ -9788,7 +9790,7 @@
 				)
 			)
 			(libsource
-				(lib "busylight_gate")
+				(lib "busy_light")
 				(part "ESP32_C3_MINI_1")
 				(description "")
 			)
@@ -10618,7 +10620,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "CC_IC_TUSB321")
 			(fields
 				(field
@@ -10699,7 +10701,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "ESP32_C3_MINI_1")
 			(fields
 				(field
@@ -10915,7 +10917,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "R_SHUNT_KELVIN")
 			(fields
 				(field
@@ -10956,7 +10958,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "TLV75733P_DBV")
 			(fields
 				(field
@@ -11002,7 +11004,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "TPS2553_BOX")
 			(fields
 				(field
@@ -11053,7 +11055,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "TPS3808G01")
 			(fields
 				(field
@@ -11104,7 +11106,7 @@
 			)
 		)
 		(libpart
-			(lib "busylight_gate")
+			(lib "busy_light")
 			(part "USBLC6_2P6")
 			(fields
 				(field
@@ -11177,8 +11179,8 @@
 			(uri "${KICAD10_SYMBOL_DIR}/Switch.kicad_sym")
 		)
 		(library
-			(logical "busylight_gate")
-			(uri "${KIPRJMOD}/busylight_gate.kicad_sym")
+			(logical "busy_light")
+			(uri "${KIPRJMOD}/busy_light.kicad_sym")
 		)
 	)
 	(nets

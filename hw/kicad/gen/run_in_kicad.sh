@@ -25,5 +25,5 @@ done
 exec docker run --rm -i -u 0:0 -e HOME=/tmp/kc-home -e PYTHONPATH="${KC_PYTHONPATH:-}" -e PATH="$JAVA/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
   -e FREEROUTING_JAR -e PCB_PYTHON -e SPIKE_ALLOW_KNOWN_OPEN -e SEED_OFFSET -e KEYFIRST -e FR_THREADS -e FR_PASSES -e PLACE_GRID -e PLACE_ANT_KEEPOUT \
   -e PLACE_BLOCKS -e PLACE_RULE_PEN -e PLACE_ORIENT -e PLACE_ROWS -e PLACE_STRICT -e PLACE_SEED_START -e GATE_NET -e RING -e OUTER_ONLY -e CLEANUP -e SPIKE_PROFILE \
-  -e PRESTITCH -e PRESTITCH_REUSE -e REPASS -e BOARD_ID $MOUNTS -w "$(pwd)" "$IMAGE" \
+  -e PRESTITCH -e PRESTITCH_REUSE -e REPASS $MOUNTS -w "$(pwd)" "$IMAGE" \
   sh -c 'mkdir -p "$HOME"; exec "$@"' sh "$@"          # HOME must exist for git config (RV-019 pass 3, S1)

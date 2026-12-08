@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for the finishing geometry (pcb_finish.py): silkscreen designators and fiducial spots; the class `OnABoard` needs pcbnew."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -38,7 +39,7 @@ class Rects(unittest.TestCase):
         two bottom texts (R15 and R_SU15, 4 mm apart) were placed overlapping and the DRC reported silk_overlap after three passes.
         Measured with pcbnew.PCB_TEXT.GetBoundingBox() on 2026-11-29 (thickness 0.15 mm, KiCad 10.0.8): (text, height, width, height)."""
         measured = [("R15", 1.0, 3.15, 1.70), ("R_SU15", 1.0, 5.92, 1.70), ("C35", 1.0, 3.15, 1.70), ("TVS4", 1.0, 3.77, 1.70),
-                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light P1 f7ce62b", 0.8, 14.31, 1.46)]
+                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light 0000000-dirty", 1.0, 20.25, 1.70)]   # plan 21 S0
         for text, h, w_real, h_real in measured:
             w, hh = F.text_size(text, h)
             self.assertGreaterEqual(w, w_real, text)
@@ -104,10 +105,10 @@ class Findings(unittest.TestCase):
         self.assertIsNone(F.map_spot("C1", (10.0, 10.0), [wall], lambda r: True, 1.0))
 
     def test_identification_text_takes_the_first_free_place(self):
-        pos = F.first_free_box("busy-light P1 abc1234", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
+        pos = F.first_free_box("busy-light ${HW_REV}", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
                                (0.0, 0.0, 40.0, 40.0))
         self.assertIsNotNone(pos)
-        self.assertFalse(F.overlap(F.text_box("busy-light P1 abc1234", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
+        self.assertFalse(F.overlap(F.text_box("busy-light ${HW_REV}", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
 
     def test_box_points_cover_the_inside_of_a_box(self):
         pts = F.box_points((0.0, 0.0, 2.0, 1.0))
@@ -149,7 +150,10 @@ class OnABoard(unittest.TestCase):
     of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
-    def finish(self):
+    def finish(self, width_mm=40.0, expect_rc=0, env=None):
+        """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
+        (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
+        spot below it. Returns the finished board and the process result."""
         with tempfile.TemporaryDirectory() as t:
             path = Path(t) / "b.kicad_pcb"
             b = pcbnew.BOARD()
@@ -158,7 +162,7 @@ class OnABoard(unittest.TestCase):
             edge.SetShape(pcbnew.SHAPE_T_RECT)
             edge.SetLayer(pcbnew.Edge_Cuts)
             edge.SetStart(pcbnew.VECTOR2I(0, 0))
-            edge.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(20), pcbnew.FromMM(20)))
+            edge.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(width_mm), pcbnew.FromMM(20)))
             edge.SetWidth(pcbnew.FromMM(0.1))
             b.Add(edge)
             fp = pcbnew.FOOTPRINT(b)
@@ -174,12 +178,36 @@ class OnABoard(unittest.TestCase):
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
             pcbnew.SaveBoard(str(path), b)
             (path.parent / "busy_light.placement.json").write_text(json.dumps({"tab_r": None}))
-            res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False)
-            self.assertEqual(res.returncode, 0, res.stderr[-500:])
-            return pcbnew.LoadBoard(str(path))
+            res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False,
+                                 env={**os.environ, **(env or {})})
+            self.assertEqual(res.returncode, expect_rc, res.stdout[-500:] + res.stderr[-500:])
+            return pcbnew.LoadBoard(str(path)), res
+
+    @staticmethod
+    def bottom_texts(b):
+        return [d.GetText() for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
+
+    def test_the_board_text_and_title_block_are_the_identity(self):
+        """Plan 21 S2 (HW-024): one text busy-light ${HW_REV}, mirrored, 1.0 mm; the title block of identity.py.
+        BOARD_ID no longer changes the text."""
+        b, _ = self.finish(env={"BOARD_ID": "busy-light other"})
+        ident = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+        self.assertEqual(len(ident), 1)
+        self.assertEqual(ident[0].GetLayer(), pcbnew.B_SilkS)
+        self.assertTrue(ident[0].IsMirrored())
+        self.assertAlmostEqual(pcbnew.ToMM(ident[0].GetTextHeight()), 1.0)
+        tb = b.GetTitleBlock()
+        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetCompany()), ("busy-light", "${HW_REV}", "busy-light"))
+        self.assertNotIn("busy-light other", self.bottom_texts(b))
+
+    def test_no_room_for_the_board_text_exits_1_without_a_shorter_text(self):
+        """Plan 21 S2: on the 20 mm board the reserved box does not fit; no fallback to a smaller or shorter text."""
+        b, res = self.finish(width_mm=20.0, expect_rc=1)
+        self.assertIn("NO ROOM", res.stdout)
+        self.assertFalse([t for t in self.bottom_texts(b) if "light" in t or "$" in t])
 
     def test_no_designator_on_a_fiducial(self):
-        b = self.finish()
+        b, _ = self.finish()
         fids = [f for f in b.GetFootprints() if f.GetReference().startswith("FID")]
         texts = [f.Reference() for f in b.GetFootprints() if not f.GetReference().startswith("FID") and f.Reference().IsVisible()]
         self.assertTrue(fids)

@@ -7,6 +7,12 @@
 		(legacy_teardrops no)
 	)
 	(paper "A4")
+	(title_block
+		(title "busy-light")
+		(rev "${HW_REV}")
+		(company "busy-light")
+		(comment 1 "Revision: the hw-x.y.z tag of the fab package (ADR-0034)")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" signal)
@@ -89,6 +95,7 @@
 			(outputdirectory "")
 		)
 	)
+	(property "HW_REV" "unreleased")
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
 		(uuid "080fd63c-32d2-5bc8-a9ae-cf0dd284adc0")
@@ -32142,18 +32149,6 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "busy-light P1 f2abd32"
-		(at 40.7 24.238462 0)
-		(layer "B.SilkS")
-		(uuid "6f9792da-5838-4fef-8a49-ecf303af4dd9")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
 	(gr_text "C15"
 		(at 41.3273 14.5697 0)
 		(layer "B.SilkS")
@@ -32182,6 +32177,18 @@
 		(at 41.968178 67.4245 0)
 		(layer "B.SilkS")
 		(uuid "775af0ca-9477-4fb8-bb1c-baad41ea689e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "busy-light ${HW_REV}"
+		(at 42.2 24.238462 0)
+		(layer "B.SilkS")
+		(uuid "b67a5241-150d-4d45-8fbc-b5c80ba24300")
 		(effects
 			(font
 				(size 1 1)

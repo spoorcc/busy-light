@@ -103,6 +103,14 @@ class CiHwBoard(unittest.TestCase):
         for tool in ("gate.py", "drc_strict.py"):
             self.assertIn(f"python3 -I scripts/hwq/{tool}", self.block)
 
+    def test_the_stored_board_report_is_the_first_fallback(self) -> None:
+        """Plan 21 S2: without a DRC report of this run, the DRC of the board as stored comes
+        before the
+        newest finishing pass (drc_stored.json is written by store_board.sh on every store)."""
+        stored = self.block.index("hw-drc/drc_stored.json")
+        passes = self.block.index("hw-drc/drc_pass*.json")
+        self.assertLess(stored, passes)
+
     def test_workflows_do_not_set_the_blocking_switch_before_the_owner_decides(self) -> None:
         for wf in (SCRIPT.parent.parent / ".github" / "workflows").glob("*.yml"):
             self.assertNotIn("HWQ_BLOCKING", wf.read_text(encoding="utf-8"), wf.name)

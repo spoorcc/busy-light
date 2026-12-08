@@ -90,6 +90,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- Board identity without a version: bottom text `busy-light ${HW_REV}` and both title blocks carry the placeholder; the project sets `HW_REV = unreleased`; symbol library `busylight_gate` renamed `busy_light`; `scripts/hw_set_identity.py` (HW-024, ADR-0034; plan 21 S2).
 - No version labels in live names: `scripts/fab.sh`, `busy-light.json`, `tests/data/board.net`, `board-*.png`, CI artefacts `fab-package` and `fab-notes` (plan 20 S3).
 - Hardware tests run on the board; shared builds `board_build.py` and `sheet_build.py` (plan 20 S1a).
 - The stored board is `hw/kicad/board/busy_light.*`; a board version is a git tag.
@@ -135,6 +136,7 @@ hardware paths to current ones.
 
 ### Removed
 
+- The commit-based board text `busy-light P1 <commit>`, its `BOARD_ID` override and the 0.8 mm and short-text fallbacks of `pcb_finish.py` (plan 21 S2).
 - Board-profile machinery and the `P1` switch; a set `P1_PROFILE` stops the tools (plan 20 S2).
 - The old `r58` board profile and its test data (plan 20 S1b).
 - The 46 mm spike board, the hardware current-gate fragment and the gate-only models (plan 18 S1; ADR-0027, ADR-0030).

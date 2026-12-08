@@ -28,7 +28,7 @@ BOARD_FILES = (
     "run_meta.json",
     "fp-lib-table",
     "sym-lib-table",
-    "busylight_gate.kicad_sym",
+    "busy_light.kicad_sym",
 )
 USAGE_EXIT = 2
 PASSES = 3
@@ -152,8 +152,11 @@ def test_store_replaces_the_board_keeps_the_readme_and_renames_the_drc_reports(
     assert not (target / "drc_pass3.json").exists()
 
 
-def test_store_keeps_the_identity_and_the_waiver_list(tmp_path: Path) -> None:
-    """Plan 18 S2: a store must not wipe the board files that the finishing run does not make."""
+def test_store_keeps_the_waiver_list_and_drops_other_old_files(tmp_path: Path) -> None:
+    """Plan 18 S2: a store must not wipe the board files that the finishing run does not make. Plan
+    21 S2: the
+    plan 18 `identity.json` is no longer kept (the identity is written by identity.py into the
+    board files)."""
     target = tmp_path / "board"
     target.mkdir()
     (target / "identity.json").write_text('{"title": "busy-light"}', encoding="utf-8")
@@ -163,8 +166,21 @@ def test_store_keeps_the_identity_and_the_waiver_list(tmp_path: Path) -> None:
         DRC_REPORT_DIR=str(tmp_path / "reports"),
     )
     assert res.returncode == 0, res.stdout + res.stderr
-    assert (target / "identity.json").read_text(encoding="utf-8") == '{"title": "busy-light"}'
+    assert not (target / "identity.json").exists()
     assert (target / "known-open-violations.json").exists()
+
+
+def test_store_copies_the_last_pass_drc_as_the_stored_board_report(tmp_path: Path) -> None:
+    """Plan 21 S2: drc_stored.json is the DRC of the board as stored (the third pass), written on
+    every store."""
+    target = tmp_path / "board"
+    reports = tmp_path / "reports"
+    res = run(
+        ["sh", str(STORE), str(make_work(tmp_path, repass=False)), str(target)],
+        DRC_REPORT_DIR=str(reports),
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert (reports / "drc_stored.json").read_bytes() == (reports / "drc_pass3.json").read_bytes()
 
 
 def test_store_copies_the_second_pass_record_when_it_exists(tmp_path: Path) -> None:
@@ -242,7 +258,7 @@ def make_run(root: Path, *, prl: bool = True, first_pass_kept: bool = False) -> 
         (a / "final_pass1.kicad_pcb").write_text("x", encoding="utf-8")
     net = root / "net"
     (net / "CUSTOM.pretty").mkdir(parents=True)
-    for f in ("full.kicad_sch", "sym-lib-table", "fp-lib-table", "busylight_gate.kicad_sym"):
+    for f in ("full.kicad_sch", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
         (net / f).write_text("x", encoding="utf-8")
     return a, net
 
@@ -413,3 +429,8 @@ def test_container_passes_no_profile_variable(tmp_path: Path) -> None:
     assert "PLACE_RULE_PEN" in args  # the argument list is the one docker gets
     for name in ("P1", "P1_PROFILE", "P1_DIAM"):
         assert name not in args, name
+
+
+def test_container_passes_no_board_id() -> None:
+    # Plan 21 S2: the board text is "busy-light ${HW_REV}" from identity.py; BOARD_ID is gone.
+    assert "BOARD_ID" not in CONTAINER.read_text(encoding="utf-8")
