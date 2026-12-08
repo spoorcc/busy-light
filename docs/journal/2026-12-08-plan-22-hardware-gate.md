@@ -178,8 +178,10 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
   SQ-07 now waived by DEV-011, SQ-09 passes with BUTTON exposed) and the test counts and ids (hardware 736 → 742 passed,
   scripts 957 → 1017 passed; the new ids are the S0 and plan 21 S3 test files).
 - Counts restated from this record: gate 17 rules fail, 0 not run, 8 pass (of 25; SQ-19, DQ-07 do not exist in this tree);
-  failing: SQ-01 133, SQ-02 83, SQ-03 2, SQ-04 3, SQ-05 133, RQ-01 7, RQ-02 56, RQ-03 28, RQ-04 4, RQ-05 3, RQ-06 3, DQ-01 33,
-  DQ-02 6, DQ-03 3, DQ-05 3, DQ-06 1, plus ID-xx 0. Strict DRC (DQ-04): 604 findings (silk_overlap 199, silk_over_copper 144,
+  failing (17): SQ-01 133, SQ-02 83, SQ-03 2, SQ-04 3, SQ-05 133, SQ-08 1, RQ-01 7, RQ-02 56, RQ-03 28, RQ-04 4, RQ-05 3,
+  RQ-06 3, DQ-01 33, DQ-02 6, DQ-03 3, DQ-05 3, DQ-06 1 (the first version of this line left out SQ-08 and listed a
+  meaningless "ID-xx"; corrected from `build/golden-22-s0/items/ci_hw.lines.txt`, which also shows DQ-04 FAIL 604 from
+  `drc_strict.py`, a separate tool). Strict DRC (DQ-04): 604 findings (silk_overlap 199, silk_over_copper 144,
   text_height 128, text_thickness 128, courtyards_overlap 4, items_not_allowed 1). ERC 0; DRC stitched-4l: 5 findings (DEV-004).
 - With S1 (SQ-19 passes, DQ-07 adds 56 bottom-map findings) the stored board has 18 failing rules of 27.
 - S0 is complete. Next: the A2 measurement (tagged four-layer run), then S1b (canary, owner gate G1).
