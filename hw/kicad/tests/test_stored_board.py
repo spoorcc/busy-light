@@ -179,5 +179,14 @@ class StoredBoard(unittest.TestCase):
         self.assertEqual(thin, [])
 
 
+
+class StoredBoardText(unittest.TestCase):
+    """Text checks of the stored board; no pcbnew needed."""
+
+    def test_no_producer_group_is_stored(self):
+        # plan 22 S1 item 4: prod_tags.py groups live in work folders only; run_finish.sh strips them
+        self.assertNotIn('(group "prod:', BOARD.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

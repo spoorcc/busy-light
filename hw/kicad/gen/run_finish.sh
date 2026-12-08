@@ -33,6 +33,7 @@ cp "$A/run_meta.json" "$W/run_meta.json"
 # the record of the second router pass counts only when that pass replaced final.* (run_repass.sh keeps the first-pass board as final_pass1.*)
 [ -f "$A/repass/run_meta.json" ] && [ -f "$A/final_pass1.kicad_pcb" ] && cp "$A/repass/run_meta.json" "$W/repass_meta.json"
 B="$W/busy_light.kicad_pcb"
+"$PY" "$HERE/prod_tags.py" strip "$B" > /dev/null   # producer groups stay in the run folder (plan 22 S1)
 cp "$B" "$W/unfinished.kicad_pcb"
 # exit 1 of the strict DRC (FAIL lines) is a finding, not a stop; 2 (kicad-cli or the report failed) stops the run (RV-019 pass 2)
 drc() {

@@ -56,6 +56,7 @@ if [ -n "$FREEROUTING_JAR" ]; then
   BASE="$A/busy_light.kicad_pcb"
   if [ "${RING:-1}" = 1 ]; then       # the LED ring cells are generated and locked, not routed (src/pcb_ring.py)
     "$PY" "$HERE/pcb_ring.py" "$BASE" "$A/ring.kicad_pcb" 2>&1 | filter || echo "ring cells: some links failed"
+    "$PY" "$HERE/prod_tags.py" tag "$BASE" "$A/ring.kicad_pcb" ring 2>&1 | filter   # plan 22 S1: producer tags (work folder only)
     for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/ring.$e"; done
     "$PY" "$HERE/pcb_dsn.py" lock "$A/ring.kicad_pcb" "$A/ring_locked.kicad_pcb" 2>&1 | filter
     for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/ring_locked.$e"; done
@@ -76,6 +77,7 @@ if [ -n "$FREEROUTING_JAR" ]; then
     java -jar "$FREEROUTING_JAR" -de "$A/s1.dsn" -do "$A/s1.ses" -mp "${FR_PASSES:-60}" -mt "${FR_THREADS:-4}" > "$A/freerouting_s1.log" 2>&1
     grep -E "Auto-routing stage completed" "$A/freerouting_s1.log" | tail -1 | cut -c1-300
     "$PY" "$HERE/pcb_dsn.py" import "$BASE" "$A/s1.ses" "$A/stage1.kicad_pcb" 2>&1 | filter
+    "$PY" "$HERE/prod_tags.py" tag "$BASE" "$A/stage1.kicad_pcb" router 2>&1 | filter
     "$PY" "$HERE/pcb_dsn.py" lock "$A/stage1.kicad_pcb" "$A/stage1_locked.kicad_pcb" 2>&1 | filter
     \cp -f "$A/busy_light.kicad_pro" "$A/stage1_locked.kicad_pro"
     \cp -f "$A/busy_light.kicad_dru" "$A/stage1_locked.kicad_dru"
@@ -93,6 +95,7 @@ if [ -n "$FREEROUTING_JAR" ]; then
   WALL=$(( $(date +%s) - T0 ))
   grep -E "Auto-routing stage completed" "$A/freerouting.log" | tail -1 | cut -c1-300
   "$PY" "$HERE/pcb_dsn.py" import "$BASE" "$A/b.ses" "$A/routed_locked.kicad_pcb" 2>&1 | filter
+  "$PY" "$HERE/prod_tags.py" tag "$BASE" "$A/routed_locked.kicad_pcb" router 2>&1 | filter
   "$PY" "$HERE/pcb_dsn.py" unlock "$A/routed_locked.kicad_pcb" "$A/routed.kicad_pcb" 2>&1 | filter
   \cp -f "$A/busy_light.kicad_pro" "$A/routed.kicad_pro"
   \cp -f "$A/busy_light.kicad_dru" "$A/routed.kicad_dru"
@@ -113,6 +116,7 @@ pcb_replay.write_meta(a[0], placed_board_sha256=a[1], dsn_sha256=a[2], kicad_ver
 PYEOF
   # stitching completes the plane nets (non-zero exit when a pad cannot be stitched)
   "$PY" "$HERE/pcb_stitch.py" "$A/routed.kicad_pcb" "$A/drc_routed.json" "$A/stitched.kicad_pcb" || STATUS=1
+  "$PY" "$HERE/prod_tags.py" tag "$A/routed.kicad_pcb" "$A/stitched.kicad_pcb" stitch 2>&1 | filter
   \cp -f "$A/routed.kicad_pro" "$A/stitched.kicad_pro"
   \cp -f "$A/routed.kicad_dru" "$A/stitched.kicad_dru"
   \cp -f "$A/routed.kicad_sch" "$A/stitched.kicad_sch"
@@ -125,6 +129,7 @@ PYEOF
     FINAL=$("$PY" "$HERE/pcb_fix.py" auto "$A" 2>&1 | filter | sed -n 's/.*"cleanup_final_board": "\(.*\)".*/\1/p' | tail -1)
     FINAL=${FINAL:-stitched}
     for e in kicad_pcb kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/$FINAL.$e" "$A/final.$e"; done
+    "$PY" "$HERE/prod_tags.py" tag "$A/stitched.kicad_pcb" "$A/final.kicad_pcb" fix 2>&1 | filter   # repass copper stays untagged
     "$PY" "$HERE/kicad_strict.py" drc "$A/final.kicad_pcb" "stitched-${LAYERS}l" --out "$A/drc_final.json" || STATUS=1
     echo "M2 unconnected (final board after clean-up, from $FINAL): $("$PY" "$HERE/pcb_check.py" m2 "$A/drc_final.json")"
     if [ "${REPASS:-1}" = 1 ] && [ "$("$PY" "$HERE/pcb_check.py" m2 "$A/drc_final.json")" != 0 ]; then

@@ -157,3 +157,17 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
 - Gate on the stored board (all groups): SQ-19 PASS (0), DQ-07 FAIL 56 (the bottom-map texts; removed in S3 item 7,
   D63), RQ-06 FAIL 3 (as before), SQ-07 PASS (1 waived), SQ-09 PASS; 18 rules fail, 9 pass.
 - Next: S1 item 4 (producer tags, a generator commit of its own).
+
+## Plan 22 S1 item 4: producer tags (generator commit, 2026-12-08)
+- New `hw/kicad/gen/prod_tags.py` (`tag <before> <after> <producer>`, `strip <board>`; KiCad groups `prod:ring|router|stitch|fix`,
+  work folders only) and `hw/kicad/gen/rq_attrib.py` (RQ findings per producer, read from a gate JSON and the board text, no
+  pcbnew). `run_pcb.sh` tags after the ring, both router imports, the stitcher and the clean-up; `run_finish.sh` strips the
+  groups before the finishing passes, so the stored board never holds one.
+- Tests (red first where code did not exist yet): `test_rq_attrib.py` (3), `test_prod_tags.py` (pcbnew: tag then strip; wiring of
+  `run_pcb.sh` and `run_finish.sh`), `test_stored_board.py::StoredBoardText::test_no_producer_group_is_stored`.
+  `hw/kicad/tests` on the host (KiCad 10, `build/venv-golden`): 750 passed, 1 skipped (Freerouting jar).
+- Not run yet: the A2 measurement on a new four-layer run with these tags (next); `run_pcb.sh` end to end with the tags.
+- Probe observation (frozen d85171f, `RING=0`, batch 1 of 6, still running, evidence only, not the S4 trial): run 6 ended with 0
+  unconnected items, 6 `starved_thermal`, DEV-004's 4 + 1 and 1 `silk_overlap`; run 5: 2 unconnected, 2 `starved_thermal`; run 4:
+  23 unconnected and 14 `item_on_disabled_layer` (copper on an inner layer of a two-layer board: a tool without a two-layer mode,
+  plan S3 item 8). No `*-2l` waiver profile exists, so every run exits 1 as expected.
