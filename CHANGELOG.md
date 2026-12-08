@@ -90,6 +90,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- CI actions on Node.js 24: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, `actions/upload-artifact` v7.0.2 (pinned by SHA); the `fab-release` test step no longer names the deleted spike gate.
 - Board identity without a version: bottom text `busy-light ${HW_REV}` and both title blocks carry the placeholder; the project sets `HW_REV = unreleased`; symbol library `busylight_gate` renamed `busy_light`; `scripts/hw_set_identity.py` (HW-024, ADR-0034; plan 21 S2).
 - No version labels in live names: `scripts/fab.sh`, `busy-light.json`, `tests/data/board.net`, `board-*.png`, CI artefacts `fab-package` and `fab-notes` (plan 20 S3).
 - Hardware tests run on the board; shared builds `board_build.py` and `sheet_build.py` (plan 20 S1a).
