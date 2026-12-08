@@ -104,3 +104,12 @@ Uncontrolled working notes (journal). Decisions continue the numbering of `docs/
   regeneration compare of the project file as JSON; two more tests; S4 gate command; canary lint; `profile` parameter
   names; U9 silk vs D15 to D18; one library source; `refs_any`; argparse; small points). Added in Draft 7 as plan
   section 5.1. Plan 22 Draft 7 is ready for the owner (G0 items in S0; open questions Q1 to Q4).
+
+## Owner decisions on plan 22 Draft 7 (2026-12-08)
+| # | Question | Answer |
+|---|----------|--------|
+| D62 | Approve plan 22 Draft 7 | **Approved as written** |
+| D63 | Q4 bottom map (owner answer 13 of 2026-11-17) | **Replaced by the assembly drawing** (`assembly-bottom.pdf` and the CPL file); answer 13 superseded |
+| D64 | Q1 criterion 5 GND coverage on B.Cu | **0.80** |
+| D65 | Q3 KEY_REFS | **J1, SW1, U9, TP1 to TP12, TVS2** |
+Q2 (ESD part) is decided in ADR-0035 in S2b. Next: S0 (G0 documents for the owner; golden record; committed fixtures).

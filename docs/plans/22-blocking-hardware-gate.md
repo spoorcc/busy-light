@@ -1,7 +1,9 @@
 # 22 -- Blocking hardware quality gate, and a board that passes it (design doc)
 
-- **Status:** Draft 7 (assistant, 2026-12-08; readiness **GO** on Draft 6, RV-031; Draft 7 adds its 12 non-blocking
-  points as section 5.1, which overrides the step text where they differ; not approved)
+- **Status:** **Approved** (owner, Ben Spoor, 2026-12-08, "Approve as written"; Q1 0.80, Q3 and Q4 as recommended;
+  decisions D62 to D65 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant). Text: Draft 7
+  (readiness **GO** on Draft 6, RV-031; section 5.1 adds its 12 non-blocking points and overrides the step text where
+  they differ).
 - **Date:** 2026-12-08  **Owner:** Ben Spoor
 - **Area:** hw (schematic and board generators, the stored board, the quality gate); project (CI)
 - **Requirements addressed:** HW-019 (Draft; amended and approved in S0, D52), HW-008 and HW-009 (Approved: shop rules,
