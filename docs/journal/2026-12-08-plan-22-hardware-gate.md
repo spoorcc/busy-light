@@ -136,3 +136,12 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
   waived, SQ-09 PASS), `test_hwq_policy.py` (stored policy waiver). `scripts/tests` 703 passed; ruff clean; mypy
   `scripts`: 5 errors in `kelvin_coupon.py` and `panel_tabs.py`, the same without this change (host environment; CI
   green on them). `check_license_map.py` not run on the host (no `reuse` there; `scripts/**` is covered by REUSE.toml).
+
+## Plan 22 S0b: committed fixtures (2026-12-08)
+- New `hw/kicad/gen/golden_fixtures.py` (reads the netlist and board as text with `scripts/hwq/sexpr.py`, no pcbnew) and
+  `hw/kicad/tests/test_golden_fixtures.py` (6 tests; red before the script and the fixtures existed).
+- Written from `hw/kicad/tests/data/board.net` (equal to the `run_full.sh` netlist of d85171f except the header lines)
+  and the stored board: `hw/kicad/tests/data/golden-22-s0-netgraph.json` (87 nets, SHA-256
+  `9e9dff5cc1aa4321974530593b6113be70a34ab3446a1021eb6d788755c15963`) and `golden-22-s0-fixed.json` (J1, U9, SW1, D1 to
+  D36, 3 Edge.Cuts arcs; SHA-256 `b080b69e362fa64049f9a900a47cb24e816877c925bec1e5d06f365b63bcb9c8`).
+- Golden record `build/golden-22-s0` is running (host, `build/venv-golden`); its counts are restated in a later entry.
