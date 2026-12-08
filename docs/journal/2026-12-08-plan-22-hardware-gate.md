@@ -145,3 +145,15 @@ ADR-0020 → ADR-0028; `_comment` without PROVISIONAL. It loads with `hwq.policy
   `9e9dff5cc1aa4321974530593b6113be70a34ab3446a1021eb6d788755c15963`) and `golden-22-s0-fixed.json` (J1, U9, SW1, D1 to
   D36, 3 Edge.Cuts arcs; SHA-256 `b080b69e362fa64049f9a900a47cb24e816877c925bec1e5d06f365b63bcb9c8`).
 - Golden record `build/golden-22-s0` is running (host, `build/venv-golden`); its counts are restated in a later entry.
+
+## Plan 22 S1 checker commit (2026-12-08)
+- SQ-19 (`rules_sch.sq19_sourcing`; `sch.Symbol.in_bom` with default True), DQ-07 (`rules_dq.dq07_silk_refs`, run in
+  `gate.run_settings`; loader `pcb.Board.silk_texts` with default `()`: board `gr_text`/`gr_text_box` and footprint user
+  texts on F.SilkS/B.SilkS; `${REFERENCE}` expanded to the owner), RQ-06 finding "<net>: not on the board" for a listed
+  net without a pad (the approved text says "no pad"; the RQ-06 fixtures gained pads). Fixtures: `in_bom`, footprint
+  user texts; the clean gate fixture has MPN and Manufacturer. Rule count 25 → 27.
+- Tests first: 12 failed before the code; after: `scripts/tests` 712 passed; ruff clean; mypy only the 5 earlier host
+  errors. `thresholds.py` unchanged (hash as approved).
+- Gate on the stored board (all groups): SQ-19 PASS (0), DQ-07 FAIL 56 (the bottom-map texts; removed in S3 item 7,
+  D63), RQ-06 FAIL 3 (as before), SQ-07 PASS (1 waived), SQ-09 PASS; 18 rules fail, 9 pass.
+- Next: S1 item 4 (producer tags, a generator commit of its own).

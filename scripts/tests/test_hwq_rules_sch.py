@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""One passing and one failing synthetic schematic per rule SQ-01 to SQ-10 (plan 12, S2)."""
+"""One passing and one failing synthetic schematic per rule SQ-01 to SQ-10 (plan 12, S2) and SQ-19
+(plan 22 S1)."""
 
 import tempfile
 import unittest
@@ -469,9 +470,34 @@ class Sq10Tests(unittest.TestCase):
             run(rules_sch.sq10_pin_policy, SchBuilder())
 
 
+def sourced(mpn: str = "TLV75733PDBVR", maker: str = "Texas Instruments") -> dict[str, Field]:
+    return {"MPN": Field(mpn, hidden=True), "Manufacturer": Field(maker, hidden=True)}
+
+
+class Sq19Tests(unittest.TestCase):
+    def test_pass_with_mpn_and_manufacturer(self) -> None:
+        b = SchBuilder()
+        b.symbol("Regulator:LDO", "U1", "LDO", 20, 50, fields=sourced())
+        self.assertEqual(run(rules_sch.sq19_sourcing, b), [])
+
+    def test_fail_each_missing_or_empty_field(self) -> None:
+        b = SchBuilder()
+        b.symbol("Regulator:LDO", "U1", "LDO", 20, 50, fields={"MPN": Field("X1", hidden=True)})
+        b.symbol("Regulator:LDO", "U2", "LDO", 60, 50, fields=sourced(mpn=""))
+        msgs = sorted(f"{f.where}: {f.message}" for f in run(rules_sch.sq19_sourcing, b))
+        self.assertEqual(msgs, ["U1: no Manufacturer", "U2: no MPN"])
+
+    def test_power_flag_and_not_in_bom_symbols_are_skipped(self) -> None:
+        b = SchBuilder()
+        b.symbol("power:+5V", "#PWR001", "+5V", 0, 0)
+        b.flag(10, 10)
+        b.symbol("Regulator:LDO", "TP1", "LDO", 20, 50, in_bom=False)
+        self.assertEqual(run(rules_sch.sq19_sourcing, b), [])
+
+
 class RegistryTests(unittest.TestCase):
     def test_every_rule_is_registered_once(self) -> None:
-        self.assertEqual(sorted(rules_sch.RULES), [f"SQ-{i:02d}" for i in range(1, 11)])
+        self.assertEqual(sorted(rules_sch.RULES), [*(f"SQ-{i:02d}" for i in range(1, 11)), "SQ-19"])
 
 
 if __name__ == "__main__":

@@ -58,6 +58,7 @@ KNOWN_RULES = (
     "DQ-03",
     "DQ-05",
     "DQ-06",
+    "DQ-07",
     *rules_id.RULES,
 )
 DEV_RE = re.compile(r"^#{2,4}\s+(DEV-\d{3})\b")
@@ -163,14 +164,15 @@ def run_settings(args: argparse.Namespace, policy: Policy, th: Thresholds) -> li
     else:
         out.append(_not_run("DQ-05", "no --known-open or --drc-report"))
     if args.pcb is None:
-        out.append(_not_run("DQ-06", "no --pcb"))
+        out += [_not_run("DQ-06", "no --pcb"), _not_run("DQ-07", "no --pcb")]
         return out
     try:
         b = pcb.load(args.pcb)
     except (pcb.UnsupportedVersionError, UnsupportedConstructError) as exc:
-        out.append(_not_run("DQ-06", str(exc)))
+        out += [_not_run("DQ-06", str(exc)), _not_run("DQ-07", str(exc))]
         return out
     out.append(_run("DQ-06", lambda: rules_dq.dq06_layer_evidence(b, policy, args.root)))
+    out.append(_run("DQ-07", lambda: rules_dq.dq07_silk_refs(b)))
     return out
 
 

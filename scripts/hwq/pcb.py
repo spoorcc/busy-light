@@ -84,6 +84,17 @@ class Footprint:
 
 
 @dataclass(frozen=True)
+class SilkText:
+    """A free text on a silkscreen layer: board `gr_text`/`gr_text_box` or a footprint user text."""
+
+    text: str
+    layer: str
+    x: float
+    y: float
+    owner_ref: str | None  # reference of the footprint that holds a user text; None for board texts
+
+
+@dataclass(frozen=True)
 class Board:
     path: Path
     version: int
@@ -91,6 +102,7 @@ class Board:
     segments: list[Segment]
     vias: list[Via]
     footprints: list[Footprint]
+    silk_texts: tuple[SilkText, ...] = ()
 
     def pads_by_net(self) -> dict[str, list[Pad]]:
         out: dict[str, list[Pad]] = {}
@@ -179,6 +191,35 @@ def _read_footprint(fp: list[Any], table: dict[str, str], copper: list[str]) -> 
     )
 
 
+SILK_LAYERS = ("F.SilkS", "B.SilkS")
+
+
+def _text_layer(node: list[Any]) -> str:
+    lay = child(node, "layer")
+    return as_str(lay[1]) if lay and len(lay) > 1 else ""
+
+
+def _silk_texts(root: list[Any]) -> list[SilkText]:
+    """Board texts and footprint user texts on the silkscreen layers (not the reference fields)."""
+    out = []
+    for kind in ("gr_text", "gr_text_box"):
+        for n in children(root, kind):
+            if _text_layer(n) in SILK_LAYERS:
+                x, y = _xy(child(n, "at") or child(n, "start"))
+                out.append(SilkText(as_str(n[1]), _text_layer(n), x, y, None))
+    for fp in children(root, "footprint"):
+        ref = _reference(fp)
+        fx, fy = _xy(child(fp, "at"))
+        for n in [*children(fp, "fp_text"), *children(fp, "fp_text_box")]:
+            if head(n) == "fp_text" and (len(n) < 3 or as_str(n[1]) != "user"):  # noqa: PLR2004
+                continue
+            text = as_str(n[2]) if head(n) == "fp_text" else as_str(n[1])
+            if _text_layer(n) in SILK_LAYERS:
+                x, y = _xy(child(n, "at") or child(n, "start"))
+                out.append(SilkText(text, _text_layer(n), fx + x, fy + y, ref))
+    return out
+
+
 def load(path: Path) -> Board:
     """Read a board file. Raises `UnsupportedVersionError` or `UnsupportedConstructError`."""
     root = parse(Path(path).read_text(encoding="utf-8"))
@@ -232,4 +273,4 @@ def load(path: Path) -> Board:
         for f in children(root, "footprint")
         if head(f) == "footprint"
     ]
-    return Board(Path(path), version, copper, segments, vias, footprints)
+    return Board(Path(path), version, copper, segments, vias, footprints, tuple(_silk_texts(root)))

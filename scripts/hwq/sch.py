@@ -102,6 +102,7 @@ class Symbol:
     body: Box | None
     is_power: bool
     is_flag: bool
+    in_bom: bool = True  # False for `(in_bom no)` (SQ-19, plan 22 S1)
 
 
 @dataclass(frozen=True)
@@ -288,6 +289,7 @@ def _build_symbol(s: list[Any], libs: dict[str, _LibSymbol]) -> Symbol:
     unit_node = child(s, "unit")
     unit = int(as_str(unit_node[1])) if unit_node else 1
     dnp_node = child(s, "dnp")
+    bom_node = child(s, "in_bom")
     fields = _read_fields(s)
     pins: list[Pin] = []
     for p in lib.pins:
@@ -333,6 +335,7 @@ def _build_symbol(s: list[Any], libs: dict[str, _LibSymbol]) -> Symbol:
         body=body,
         is_power=lib.is_power,
         is_flag=lib_id.endswith("PWR_FLAG"),
+        in_bom=not (bom_node is not None and len(bom_node) > 1 and as_str(bom_node[1]) == "no"),
     )
 
 

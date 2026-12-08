@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the settings and DRC rules DQ-01, 02, 03, 05, 06 (plan 12, S4)."""
+"""Tests of the settings and DRC rules DQ-01 to DQ-03, DQ-05 to DQ-07 (plans 12 and 22)."""
 
 import copy
 import json
@@ -11,7 +11,7 @@ from typing import Any
 from hwq import pcb, rules_dq
 from hwq.findings import RuleNotRunError
 from hwq.thresholds import DEFAULT
-from hwq_fixtures import PcbBuilder, make_policy, write
+from hwq_fixtures import PcbBuilder, board_text, make_policy, write
 
 ROOT = Path(__file__).resolve().parents[2]
 BOARD_DIR = ROOT / "hw" / "kicad" / "board"
@@ -214,6 +214,44 @@ class Dq06Tests(unittest.TestCase):
 
     def test_two_layers_need_no_trial(self) -> None:
         self.assertEqual(self._case(2, 2, True, None), [])
+
+
+def dq07(b: PcbBuilder) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        board = pcb.load(write(Path(tmp) / "t.kicad_pcb", b.text()))
+        return sorted(f"{f.where}: {f.message}" for f in rules_dq.dq07_silk_refs(board))
+
+
+class Dq07Tests(unittest.TestCase):
+    def _board(self) -> PcbBuilder:
+        b = PcbBuilder()
+        b.footprint("R1", 0, 0, [("1", 0, 0, "A")])
+        b.footprint("C3", 5, 0, [("1", 0, 0, "A")])
+        b.footprint("U9", 9, 0, [("1", 0, 0, "A")])
+        b.parts.append(board_text())  # busy-light ${HW_REV}
+        return b
+
+    def test_identity_text_and_reference_fields_pass(self) -> None:
+        self.assertEqual(dq07(self._board()), [])
+
+    def test_free_texts_equal_to_a_reference_fail(self) -> None:
+        b = self._board()
+        b.parts += [
+            board_text("R1", layer="F.SilkS"),
+            board_text(" r1 ", layer="F.SilkS"),
+            board_text("C3", kind="gr_text_box"),
+            board_text("R1", layer="F.Fab"),
+        ]
+        b.footprint("D1", 20, 0, [("1", 0, 0, "A")], user_texts=(("U9", "F.SilkS"),))
+        self.assertEqual(len(dq07(b)), 4)
+
+    def test_reference_variable_expands_to_the_owner(self) -> None:
+        b = self._board()
+        b.footprint("D2", 20, 0, [("1", 0, 0, "A")], user_texts=(("${REFERENCE}", "B.SilkS"),))
+        self.assertEqual(len(dq07(b)), 1)
+        b = self._board()
+        b.footprint("D3", 20, 0, [("1", 0, 0, "A")], user_texts=(("${REFERENCE}", "F.Fab"),))
+        self.assertEqual(dq07(b), [])
 
 
 class StoredBoardTests(unittest.TestCase):

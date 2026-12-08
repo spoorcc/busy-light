@@ -8,7 +8,7 @@ from pathlib import Path
 
 from hwq import pcb
 from hwq.sexpr import UnsupportedConstructError
-from hwq_fixtures import PcbBuilder, write
+from hwq_fixtures import PcbBuilder, board_text, write
 
 ROOT = Path(__file__).resolve().parents[2]
 STORED_PCB = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_pcb"
@@ -73,6 +73,23 @@ class LoaderTests(unittest.TestCase):
         p = _load(b).footprints[0].pads[0]
         self.assertAlmostEqual(p.x, 10.0, places=9)
         self.assertAlmostEqual(p.y, 9.0, places=9)
+
+    def test_silk_texts_board_and_footprint_user_texts(self) -> None:
+        # plan 22 S1 item 2: gr_text, gr_text_box and footprint user texts on silkscreen layers
+        b = PcbBuilder()
+        b.footprint(
+            "R1", 0, 0, [("1", 0, 0, "A")], user_texts=(("${REFERENCE}", "F.SilkS"), ("x", "F.Fab"))
+        )
+        b.parts += [
+            board_text("C3", layer="F.SilkS"),
+            board_text("U9", kind="gr_text_box"),
+            board_text("note", layer="F.Fab"),
+        ]
+        got = sorted((t.text, t.layer, t.owner_ref) for t in _load(b).silk_texts)
+        self.assertEqual(
+            got,
+            [("${REFERENCE}", "F.SilkS", "R1"), ("C3", "F.SilkS", None), ("U9", "B.SilkS", None)],
+        )
 
     def test_through_hole_pad_is_marked(self) -> None:
         b = PcbBuilder()

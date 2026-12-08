@@ -51,6 +51,13 @@ class LoaderTests(unittest.TestCase):
         pins = {p.num: (p.x, p.y) for p in s.symbols[0].pins}
         self.assertEqual(pins, {"1": (20.0, 26.19), "2": (20.0, 33.81)})
 
+    def test_in_bom_flag(self) -> None:
+        b = SchBuilder()
+        b.symbol("Regulator:LDO", "U1", "LDO", 20, 50)
+        b.symbol("Regulator:LDO", "TP1", "LDO", 60, 50, in_bom=False)
+        flags = {s.ref: s.in_bom for s in _load(b).symbols}
+        self.assertEqual(flags, {"U1": True, "TP1": False})
+
     def test_old_file_version_is_refused(self) -> None:
         with self.assertRaises(sch.UnsupportedVersionError):
             _load(SchBuilder(version=20211123))

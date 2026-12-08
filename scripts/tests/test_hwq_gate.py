@@ -99,7 +99,18 @@ class GateCase(unittest.TestCase):
         b.frame(0, 0, 100, 100)
         b.note("Controller", 2, 3)
         b.note("Function: runs the firmware of the light", 2, 20)
-        b.symbol("MCU:Module", "U9", "MODULE", 50, 50, fields={"Function": Field(GOOD_FUNCTION)})
+        b.symbol(
+            "MCU:Module",
+            "U9",
+            "MODULE",
+            50,
+            50,
+            fields={
+                "Function": Field(GOOD_FUNCTION),
+                "MPN": Field("ESP32-C3-MINI-1-N4", hidden=True),
+                "Manufacturer": Field("Espressif", hidden=True),
+            },
+        )
         b.parts.append(title_block())
         return write(self.root / "t.kicad_sch", b.text())
 
@@ -144,7 +155,7 @@ class ExitCodeTests(GateCase):
     def test_clean_set_exits_0(self) -> None:
         code, out = self.run_gate()
         self.assertEqual(code, 0, out)
-        self.assertIn("gate: 0 rule(s) fail, 0 not run, 25 pass", out)
+        self.assertIn("gate: 0 rule(s) fail, 0 not run, 27 pass", out)
 
     def test_a_failing_rule_exits_1(self) -> None:
         b = self._clean_board()
@@ -201,7 +212,7 @@ class ExitCodeTests(GateCase):
         write(self.sch, text)
         code, out = self.run_gate()
         self.assertEqual(code, 2)
-        self.assertEqual(out.count("NOT RUN"), 11 + 0, out)  # SQ-00 to SQ-10
+        self.assertEqual(out.count("NOT RUN"), 12, out)  # SQ-00 to SQ-10 and SQ-19
         self.assertIn("'sheet'", out)
 
     def test_a_schematic_element_that_can_join_nets_does_not_stop_the_board_rules(self) -> None:
@@ -335,7 +346,7 @@ class ReportTests(GateCase):
             self.assertIn(name, tool_files)
         self.assertEqual(data["thresholds"]["neck_max_mm"], DEFAULT.neck_max_mm)
         self.assertEqual(data["rules"]["SQ-01"]["status"], "PASS")
-        self.assertEqual(len(data["rules"]), 25)
+        self.assertEqual(len(data["rules"]), 27)
 
 
 class DeviationParserTests(unittest.TestCase):

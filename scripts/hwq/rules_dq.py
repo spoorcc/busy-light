@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Settings and DRC rules DQ-01, 02, 03, 05, 06 (plan 12, S4). DQ-04 is `drc_strict.py` (needs
-kicad-cli)."""
+"""Settings and DRC rules DQ-01, 02, 03, 05, 06 (plan 12, S4) and DQ-07 (plan 22 S1). DQ-04 is
+`drc_strict.py` (needs kicad-cli)."""
 
 from __future__ import annotations
 
@@ -142,6 +142,25 @@ def dq06_layer_evidence(board: Board, policy: Policy, root: Path) -> list[Findin
                     "DQ-06",
                     "evidence",
                     f"{ev} does not name the board {policy.layers.board_file}",
+                )
+            )
+    return out
+
+
+def dq07_silk_refs(board: Board) -> list[Finding]:
+    """No free silkscreen text equals a reference designator of the board (after trimming, case
+    folding and expanding `${REFERENCE}` to the owning footprint's reference)."""
+    refs = {f.ref.casefold() for f in board.footprints if f.ref}
+    out = []
+    for t in board.silk_texts:
+        text = t.text.replace("${REFERENCE}", t.owner_ref or "").strip().casefold()
+        if text in refs:
+            owner = f" of {t.owner_ref}" if t.owner_ref else ""
+            out.append(
+                Finding(
+                    "DQ-07",
+                    f"{t.layer}@{t.x:.3f},{t.y:.3f}",
+                    f"free text{owner} '{t.text}' equals a reference designator",
                 )
             )
     return out

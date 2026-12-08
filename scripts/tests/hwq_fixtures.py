@@ -140,8 +140,9 @@ class SchBuilder:
         dnp: bool = False,
         rot: float = 0,
         field_angle: float = 0,
+        in_bom: bool = True,
     ) -> None:
-        """Place a symbol. `rot` turns it.
+        """Place a symbol. `rot` turns it. `in_bom=False` writes `(in_bom no)`.
 
         `field_angle` is the angle KiCad stores for the text fields (relative to `rot`).
         The pins of a turned symbol are not modelled: use `rot` for text tests."""
@@ -156,7 +157,7 @@ class SchBuilder:
         )
         self.parts.append(
             f'(symbol (lib_id "{lib_id}") (at {x} {y} {rot}) (unit 1) '
-            f"(dnp {'yes' if dnp else 'no'}) {props})"
+            f"(in_bom {'yes' if in_bom else 'no'}) (dnp {'yes' if dnp else 'no'}) {props})"
         )
         for num, px, py, _t, _n in LIBS[lib_id].pins:
             self.pin_xy[(ref, num)] = (x + px, y - py)
@@ -229,8 +230,9 @@ class PcbBuilder:
         size: float = 0.6,
         rot: float = 0,
         through: bool = False,
+        user_texts: tuple[tuple[str, str], ...] = (),
     ) -> None:
-        """Pads are (number, local x, local y, net)."""
+        """Pads are (number, local x, local y, net); `user_texts` are (text, layer) user texts."""
         kind = "thru_hole" if through else "smd"
         layers = '"*.Cu"' if through else '"F.Cu"'
         pad_text = " ".join(
@@ -238,9 +240,13 @@ class PcbBuilder:
             f'(net "{net}"))'
             for num, px, py, net in pads
         )
+        texts = " ".join(
+            f'(fp_text user "{t}" (at 0 0 0) (layer "{lay}") (effects (font (size 1 1))))'
+            for t, lay in user_texts
+        )
         self.parts.append(
             f'(footprint "Lib:{ref}" (layer "F.Cu") (at {x} {y} {rot}) '
-            f'(property "Reference" "{ref}") {pad_text})'
+            f'(property "Reference" "{ref}") {texts} {pad_text})'
         )
 
     def segment(

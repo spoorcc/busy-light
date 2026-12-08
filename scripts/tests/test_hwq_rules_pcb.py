@@ -231,6 +231,7 @@ class Rq06Tests(unittest.TestCase):
 
     def _pair(self, n_end: float = 10.0, n_layer: str = "F.Cu", n_vias: int = 0) -> PcbBuilder:
         b = PcbBuilder()
+        b.footprint("J1", -1, 0, [("1", 0, 0, "P"), ("2", 0, 1, "N")])
         b.segment("P", (0, 0), (10, 0))
         b.segment("N", (0, 1), (n_end, 1), layer=n_layer)
         for i in range(n_vias):
@@ -256,6 +257,9 @@ class Rq06Tests(unittest.TestCase):
 
     def test_a_chain_of_nets_counts_as_one_leg(self) -> None:
         b = PcbBuilder()
+        b.footprint("J1", -1, 0, [("1", 0, 0, "P1"), ("2", 0, 1, "N1")])
+        b.footprint("U6", 4, 0, [("1", 0, 0, "P1"), ("6", 0, 0.5, "P2")])
+        b.footprint("U7", 3, 1, [("3", 0, 0, "N1"), ("4", 0, 0.5, "N2")])
         b.segment("P1", (0, 0), (4, 0))
         b.segment("P2", (4, 0), (10, 0))
         b.segment("N1", (0, 1), (3, 1))
@@ -265,6 +269,12 @@ class Rq06Tests(unittest.TestCase):
         b.segment("N2", (10, 1), (11, 1))  # 1 mm more on the N leg
         f = run(rules_pcb.rq06_diff_pair, b, **chain)
         self.assertEqual([x.where for x in f], ["P1+P2/N1+N2"])
+
+    def test_a_listed_net_without_a_pad_is_a_finding(self) -> None:
+        # plan 22 S1 item 3: a renamed net counted as 0 mm hid half of the chain
+        b = self._pair()
+        f = run(rules_pcb.rq06_diff_pair, b, diff_pairs=[{"p": ["P", "P_OLD"], "n": "N"}])
+        self.assertIn("P_OLD: not on the board", [x.message for x in f])
 
     def test_no_pairs_no_findings(self) -> None:
         self.assertEqual(run(rules_pcb.rq06_diff_pair, self._pair(n_end=14)), [])

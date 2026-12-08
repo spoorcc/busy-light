@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Schematic quality rules SQ-01 to SQ-10 (plan 12, S2).
+"""Schematic quality rules SQ-01 to SQ-10 (plan 12, S2) and SQ-19 (plan 22 S1).
 
 Numbers: `thresholds.py`. Rule text: `docs/standards/hw-quality-rules.md`.
 """
@@ -534,6 +534,22 @@ def _unconnected_gpio(mcu: Symbol, nets: Nets) -> list[str]:
     return tokens
 
 
+SOURCING_FIELDS = ("MPN", "Manufacturer")
+
+
+def sq19_sourcing(sch: Schematic, nets: Nets, policy: Policy, th: Thresholds) -> list[Finding]:
+    """Every symbol that goes to the BOM has non-empty MPN and Manufacturer fields."""
+    out = []
+    for s in sch.symbols:
+        if s.is_power or s.is_flag or not s.in_bom or s.ref.startswith("#"):
+            continue
+        for name in SOURCING_FIELDS:
+            f = s.fields.get(name)
+            if f is None or not f.value.strip():
+                out.append(Finding("SQ-19", s.ref, f"no {name}"))
+    return out
+
+
 RULES: dict[str, Callable[[Schematic, Nets, Policy, Thresholds], list[Finding]]] = {
     "SQ-01": sq01_function,
     "SQ-02": sq02_power_labels,
@@ -545,4 +561,5 @@ RULES: dict[str, Callable[[Schematic, Nets, Policy, Thresholds], list[Finding]]]
     "SQ-08": sq08_esd_consolidation,
     "SQ-09": sq09_protection_exposure,
     "SQ-10": sq10_pin_policy,
+    "SQ-19": sq19_sourcing,
 }

@@ -196,9 +196,13 @@ def rq05_detour(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
 
 def rq06_diff_pair(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
     lengths = _routed_length(board)
+    padded = set(board.pads_by_net())
     out = []
     for pair in policy.diff_pairs:
         where = pair.where
+        for n in (*pair.p, *pair.n):
+            if n not in padded:  # a renamed net would count as 0 mm (plan 22 S1 item 3)
+                out.append(Finding("RQ-06", where, f"{n}: not on the board"))
         skew = abs(
             sum(lengths.get(n, 0.0) for n in pair.p) - sum(lengths.get(n, 0.0) for n in pair.n)
         )
