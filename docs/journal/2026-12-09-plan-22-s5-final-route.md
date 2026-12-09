@@ -22,7 +22,18 @@
 - Gate on that finished board (before G5): RQ-01 13, RQ-02 12, RQ-03 11, RQ-05 2 fail; DQ-05 (ceilings, set at G5) and DQ-06 (the policy
   has no `two_layer_evidence`, set in the G4 policy diff, owner) fail; 21 pass.
 
+## Batch 2 and result: no board passes (plan section 4.2)
+- Batch 2 (`SEED_OFFSET` 96, 22:17Z to 23:38Z), gate rules failing / unconnected: run1 5/7, run2 6/9, run3 6/2, run4 6/1, run5 6/11, run6 7/1.
+  The picker took run1 (fewest failing gate rules, 7 unconnected). Twelve four-layer runs in all; none has 0 unconnected items.
+- I finished the two runs with 1 unconnected item (run4, run6) to see the real counts. Both finished boards keep that 1 unconnected item
+  in the strict DRC (the finishing passes do not route). Gate on them, besides DQ-05 and DQ-06:
+  run4: RQ-01 22, RQ-02 8, RQ-03 23, RQ-06 2 (USB_DP/USB_DN skew 5.16 mm, via count 1 against 6).
+  run6: RQ-02 12, RQ-03 13, RQ-04 2, RQ-05 1, RQ-06 3 (skew 11.67 mm).
+  Batch 1 winner (finished): RQ-01 13, RQ-02 12, RQ-03 11, RQ-05 2, 3 unconnected.
+- Result: no winner passes every check, so nothing is stored. Rules and ceilings are not changed. The owner decides (section 4.2).
+- Folders: `finish-b0r2`, `finish-b96run4`, `finish-b96run6` in the work folder (outside the repository).
+
 ## Not done yet
-- Batch 2; pick; finish; store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
+- Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.
 - The generator's library (`custom_fp.write_library`) still writes silk; the stored library will not equal it until that follows.
