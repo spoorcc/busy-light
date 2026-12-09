@@ -184,10 +184,10 @@ BOXES = {
     "U7": L.box_symbol("TPS2553_BOX", [
         ("1", "IN", "top", -2.54, "power_in"), ("3", "EN", "top", 2.54, "input"),
         ("2", "GND", "bottom", 0, "power_in"), ("5", "ILIM", "left", 5.08, "passive"),
-        ("6", "OUT", "right", 2.54, "passive"), ("4", "FAULT", "right", -2.54, "open_collector")]),
+        ("6", "OUT", "right", 2.54, "power_out"), ("4", "FAULT", "right", -2.54, "open_collector")]),
     "U8": L.box_symbol("TLV75733P_DBV", [
         ("1", "IN", "left", 0, "power_in"), ("3", "EN", "left", -2.54, "input"),
-        ("5", "OUT", "right", 0, "passive"), ("4", "NC", "right", -2.54, "no_connect"),
+        ("5", "OUT", "right", 0, "power_out"), ("4", "NC", "right", -2.54, "no_connect"),
         ("2", "GND", "bottom", 0, "power_in")]),
     "U9": L.box_symbol("ESP32_C3_MINI_1", _numbered("U9", [
         ("3V3", "3V3", "top", 0, "power_in"), ("GND", "GND", "bottom", 0, "power_in"),
@@ -403,11 +403,12 @@ class Full(L.Sheet):
         self.wire(*pts)
         return pts
 
-    def pw(self, net, a, hide=False, rot=0, dy=None):
-        """Power symbol with its pin at a (pin or point); binds the pin."""
+    def pw(self, net, a, hide=False, rot=0, dy=None, left=False):
+        """Power symbol with its pin at a (pin or point); binds the pin. `left`: the name stands left of the symbol."""
         x, y = self.at(a)
         if isinstance(a[0], str):
             self.bind(net, *a)
+        hide = hide and net == "GND"     # plan 22 S2a (SQ-02): only a ground name may be hidden; VBUS, VBUS_IC and +5V look alike
         part = w.RAIL_SYMBOLS.get(net, w.DEFAULT_RAIL_SYMBOL)
         self.lib("power", part)
         ref = f"#PWR{self.n + 1:03d}"
@@ -417,7 +418,7 @@ class Full(L.Sheet):
             libraryNickname="power", entryName=part, position=Position(x, y, rot), unit=1,
             inBom=False, onBoard=False, uuid=self.uid("pwr", net), mirror=None,
             properties=[w.prop("Reference", ref, x, y - 2.54, 0, hide=True),
-                        w.prop("Value", net, x + 1.27, y + off, 1, hide, "left")],
+                        w.prop("Value", net, x - 1.27 if left else x + 1.27, y + off, 1, hide, "right" if left else "left")],
             pins={"1": self.uid("pwrpin")},
             instances=[SymbolProjectInstance(w.PROJECT, [SymbolProjectPath(self.root, ref, 1)])]))
 
@@ -498,16 +499,18 @@ def _build():
     s.caption("U5: TPS3808G01DBVR, reset delay set by C1", gx(38.1), 164.0, 1.27)
     s.caption("ESP32-C3-MINI-1 module (GPIO names, not pad numbers)", 15, 172)
     s.caption("Button (HW-007; GPIO5 is not a strapping pin)", 128, 172)
-    s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0024)", 128, 211)
+    s.caption("GATE_OK_RB = HOLD_OK AND FAULT_N (ADR-0024)", 128, 207)   # above the +3V3 name of C59
     s.caption("3.3 V gate, inputs accept 5 V", 128, 214.5, 1.27)
     s.caption("OE tied to GND (symbol drawn pointing up)", 160.0, 249.5, 1.27)   # not below the 1.27 mm minimum of SQ-06
-    s.caption("LED data buffer, 5 V (HW-002)", 112, 250.5)
-    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 218, 172)
-    s.caption("Rails (sources are in this sheet):", 18, 20, 1.27)
+    s.caption("LED buffer, 5 V (HW-002)", 112, 250.5)   # ends before the +5V name of U11
+    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 218, 159)   # above the +5V names of the capacitors
+    s.caption("Rails with a power flag (+5V and +3V3: the sources are power outputs):", 18, 20, 1.27)
 
     # ------------------------------------------------------------ rails with power flags
     # GND last: its value sits below it, the others above (legibility, HW-019 Draft)
-    for k, net in enumerate(("VBUS_IC", "+5V", "+3V3", "VBUS", "GND")):
+    # plan 22 S2a (SQ-03): U7 pin 6 and U8 pin 5 are power outputs, so +5V and +3V3 take no PWR_FLAG (it would hide a
+    # missing source); only the rails without a power output keep one
+    for k, net in enumerate(("VBUS_IC", "VBUS", "GND")):
         s.rail(net, 20, 28 + 6.5 * k)
 
     # ------------------------------------------------------------ USB-C
@@ -575,6 +578,9 @@ def _build():
     s.pw("GND", ("U6", "2"), True)
     s.stub("USB_DN", ("U6", "6"), 6.6, 0, 0)
     s.stub("USB_DP", ("U6", "4"), 6.6, 0, 0)
+    # plan 22 S2a (SQ-04): the two nets between J1 and U6 have three pins each and carried only an automatic name
+    s.label("USB_DN_RAW", dnx, 95.0)
+    s.label("USB_DP_RAW", 50.32, 100.0, 180)
 
     # ------------------------------------------------------------ CC IC, pull-ups, inverters
     s.stub("VDD_U1", ("U1", "VDD"), 0, -5.08, 90)   # supply through R_SU1 (surge protection)
@@ -758,6 +764,9 @@ def _build():
     PLACE["TP5"] = (38.0, en[1], 0)
     s.put("TP5")
     s.bind("CHIP_EN", "TP5", 1)
+    s.wire((52.07, en[1]), (52.07, en[1] + 5.08))      # plan 22 S2a (SQ-04): a stub for the name, clear of the U9 pin
+    s.junction(52.07, en[1])
+    s.label("CHIP_EN", 52.07, en[1] + 5.08, 270)
     s.bind("CHIP_EN", "R9", 2)
     s.junction(*P("R9", "2"))
     s.pw("+3V3", ("R9", "1"))
@@ -797,13 +806,13 @@ def _build():
     s.bind("GATE_OK_RB", "U10", 4)
     s.wire(y, (y[0] + 6.0, y[1]))
     s.label("GATE_OK_RB", y[0] + 6.0, y[1])
-    s.pw("+3V3", ("U10", "5"), True)
+    s.pw("+3V3", ("U10", "5"), True, left=True)     # left: to the right the name touched the capacitor C59
     s.pw("GND", ("U10", "3"), True)
 
     # ------------------------------------------------------------ supply-pin protection (HW-010 amendment)
     s.caption("Supply pins with 6 V maximum (TUSB321): series resistor, 100 nF, 5.1 V zener", 288, 126.5 - UP, 1.27)
     for rs, dz, vnet, cap in (("R_SU1", "DZ1", "VDD_U1", "C26"),):
-        s.pw("VBUS_IC", (rs, "1"), True)
+        s.pw("VBUS_IC", (rs, "1"), True, left=True)     # left: the value of the resistor stands above the pin
         away = _away(s, rs, "2", "1")
         s.stub(vnet, (rs, "2"), *away, 0)
         s.pw("GND", (dz, "2"), True)          # anode (D_Zener pin 2)
@@ -888,7 +897,7 @@ def _build():
     per_row = sheet["per_row"]
     for k, cell in enumerate(led_chain):
         d, c = cell.led, cell.cap
-        s.pw("+5V", (d, LED_VDD), True)
+        s.pw("+5V", (d, LED_VDD), True, left=True)     # the name on the left: the reference of the LED stands on the right
         s.pw("GND", (d, LED_VSS), True)
         s.pw("+5V", (c, "1"), True)
         s.pw("GND", (c, "2"), True)

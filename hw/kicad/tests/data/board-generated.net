@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/d57de13d-aa84-4e3c-a1f1-b6a1c0acaa9b/scratchpad/netlist/full.kicad_sch")
-		(date "2026-12-08T11:56:10")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen2/full.kicad_sch")
+		(date "2026-12-09T08:36:43")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -10999,7 +10999,7 @@
 				(pin
 					(num "5")
 					(name "OUT")
-					(type "passive")
+					(type "power_out")
 				)
 			)
 		)
@@ -11050,7 +11050,7 @@
 				(pin
 					(num "6")
 					(name "OUT")
-					(type "passive")
+					(type "power_out")
 				)
 			)
 		)
@@ -11250,7 +11250,7 @@
 				(ref "U8")
 				(pin "5")
 				(pinfunction "OUT_5")
-				(pintype "passive")
+				(pintype "power_out")
 			)
 			(node
 				(ref "U9")
@@ -11695,7 +11695,7 @@
 				(ref "U7")
 				(pin "6")
 				(pinfunction "OUT_6")
-				(pintype "passive")
+				(pintype "power_out")
 			)
 			(node
 				(ref "U8")
@@ -11857,6 +11857,33 @@
 		)
 		(net
 			(code "10")
+			(name "/CHIP_EN")
+			(class "Default")
+			(node
+				(ref "C7")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U9")
+				(pin "8")
+				(pinfunction "EN_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "11")
 			(name "/FAULT_N")
 			(class "Default")
 			(node
@@ -11883,7 +11910,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/GATE_OK_RB")
 			(class "Default")
 			(node
@@ -11899,7 +11926,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "/HOLD_OK")
 			(class "Default")
 			(node
@@ -11920,7 +11947,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "/ILIM")
 			(class "Default")
 			(node
@@ -11936,7 +11963,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "/LED_BUF")
 			(class "Default")
 			(node
@@ -11951,7 +11978,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "/LED_DATA")
 			(class "Default")
 			(node
@@ -11978,7 +12005,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "/LED_ROW2")
 			(class "Default")
 			(node
@@ -11995,7 +12022,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "/LED_ROW3")
 			(class "Default")
 			(node
@@ -12012,7 +12039,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "/LED_ROW4")
 			(class "Default")
 			(node
@@ -12029,7 +12056,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "/SUP_CT")
 			(class "Default")
 			(node
@@ -12045,7 +12072,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "/SUP_SENSE")
 			(class "Default")
 			(node
@@ -12071,7 +12098,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/USB_DN")
 			(class "Default")
 			(node
@@ -12088,7 +12115,30 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
+			(name "/USB_DN_RAW")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A7")
+				(pinfunction "D-_A7")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "J1")
+				(pin "B7")
+				(pinfunction "D-_B7")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U6")
+				(pin "1")
+				(pinfunction "I/O1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
 			(name "/USB_DP")
 			(class "Default")
 			(node
@@ -12105,7 +12155,30 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "25")
+			(name "/USB_DP_RAW")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A6")
+				(pinfunction "D+_A6")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "J1")
+				(pin "B6")
+				(pinfunction "D+_B6")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U6")
+				(pin "3")
+				(pinfunction "I/O2_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
 			(name "/VBUS_IC_KS")
 			(class "Default")
 			(node
@@ -12122,7 +12195,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "27")
 			(name "/VBUS_KS")
 			(class "Default")
 			(node
@@ -12139,7 +12212,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "28")
 			(name "/VDD_U1")
 			(class "Default")
 			(node
@@ -12182,7 +12255,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "29")
 			(name "GND")
 			(class "Default")
 			(node
@@ -12937,7 +13010,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "30")
 			(name "Net-(D1-DIN)")
 			(class "Default")
 			(node
@@ -12954,7 +13027,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "31")
 			(name "Net-(D1-DOUT)")
 			(class "Default")
 			(node
@@ -12971,7 +13044,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "32")
 			(name "Net-(D3-DOUT)")
 			(class "Default")
 			(node
@@ -12988,7 +13061,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "33")
 			(name "Net-(D4-DOUT)")
 			(class "Default")
 			(node
@@ -13005,7 +13078,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "34")
 			(name "Net-(D5-DOUT)")
 			(class "Default")
 			(node
@@ -13022,7 +13095,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "35")
 			(name "Net-(D6-DOUT)")
 			(class "Default")
 			(node
@@ -13039,7 +13112,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "36")
 			(name "Net-(D7-DOUT)")
 			(class "Default")
 			(node
@@ -13056,7 +13129,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "37")
 			(name "Net-(D8-DOUT)")
 			(class "Default")
 			(node
@@ -13073,7 +13146,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "38")
 			(name "Net-(D10-DIN)")
 			(class "Default")
 			(node
@@ -13090,7 +13163,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "39")
 			(name "Net-(D10-DOUT)")
 			(class "Default")
 			(node
@@ -13107,7 +13180,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "40")
 			(name "Net-(D12-DOUT)")
 			(class "Default")
 			(node
@@ -13124,7 +13197,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "41")
 			(name "Net-(D13-DOUT)")
 			(class "Default")
 			(node
@@ -13141,7 +13214,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "42")
 			(name "Net-(D14-DOUT)")
 			(class "Default")
 			(node
@@ -13158,7 +13231,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "43")
 			(name "Net-(D15-DOUT)")
 			(class "Default")
 			(node
@@ -13175,7 +13248,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "44")
 			(name "Net-(D16-DOUT)")
 			(class "Default")
 			(node
@@ -13192,7 +13265,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "45")
 			(name "Net-(D17-DIN)")
 			(class "Default")
 			(node
@@ -13208,7 +13281,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "46")
 			(name "Net-(D17-DOUT)")
 			(class "Default")
 			(node
@@ -13225,7 +13298,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "47")
 			(name "Net-(D18-DOUT)")
 			(class "Default")
 			(node
@@ -13242,7 +13315,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "48")
 			(name "Net-(D19-DOUT)")
 			(class "Default")
 			(node
@@ -13259,7 +13332,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "49")
 			(name "Net-(D20-DOUT)")
 			(class "Default")
 			(node
@@ -13276,7 +13349,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "50")
 			(name "Net-(D21-DOUT)")
 			(class "Default")
 			(node
@@ -13293,7 +13366,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "51")
 			(name "Net-(D22-DOUT)")
 			(class "Default")
 			(node
@@ -13310,7 +13383,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "52")
 			(name "Net-(D23-DOUT)")
 			(class "Default")
 			(node
@@ -13327,7 +13400,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "53")
 			(name "Net-(D24-DOUT)")
 			(class "Default")
 			(node
@@ -13344,7 +13417,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "54")
 			(name "Net-(D26-DOUT)")
 			(class "Default")
 			(node
@@ -13361,7 +13434,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "55")
 			(name "Net-(D27-DOUT)")
 			(class "Default")
 			(node
@@ -13378,7 +13451,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "56")
 			(name "Net-(D28-DOUT)")
 			(class "Default")
 			(node
@@ -13395,7 +13468,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "57")
 			(name "Net-(D29-DOUT)")
 			(class "Default")
 			(node
@@ -13412,7 +13485,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "58")
 			(name "Net-(D30-DOUT)")
 			(class "Default")
 			(node
@@ -13429,7 +13502,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "59")
 			(name "Net-(D31-DOUT)")
 			(class "Default")
 			(node
@@ -13446,7 +13519,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "60")
 			(name "Net-(D33-DOUT)")
 			(class "Default")
 			(node
@@ -13463,7 +13536,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "61")
 			(name "Net-(D34-DOUT)")
 			(class "Default")
 			(node
@@ -13480,7 +13553,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "62")
 			(name "Net-(D35-DOUT)")
 			(class "Default")
 			(node
@@ -13497,53 +13570,7 @@
 			)
 		)
 		(net
-			(code "60")
-			(name "Net-(J1-D+-PadA6)")
-			(class "Default")
-			(node
-				(ref "J1")
-				(pin "A6")
-				(pinfunction "D+_A6")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "J1")
-				(pin "B6")
-				(pinfunction "D+_B6")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "U6")
-				(pin "3")
-				(pinfunction "I/O2_3")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "61")
-			(name "Net-(J1-D--PadA7)")
-			(class "Default")
-			(node
-				(ref "J1")
-				(pin "A7")
-				(pinfunction "D-_A7")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "J1")
-				(pin "B7")
-				(pinfunction "D-_B7")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "U6")
-				(pin "1")
-				(pinfunction "I/O1_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "62")
+			(code "63")
 			(name "Net-(R12-Pad2)")
 			(class "Default")
 			(node
@@ -13559,7 +13586,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "Net-(U1-VBUS_DET)")
 			(class "Default")
 			(node
@@ -13572,33 +13599,6 @@
 				(pin "5")
 				(pinfunction "VBUS_DET_5")
 				(pintype "passive")
-			)
-		)
-		(net
-			(code "64")
-			(name "Net-(U9-EN)")
-			(class "Default")
-			(node
-				(ref "C7")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R9")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP5")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U9")
-				(pin "8")
-				(pinfunction "EN_8")
-				(pintype "input")
 			)
 		)
 		(net

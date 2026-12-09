@@ -18,8 +18,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(ROOT / "scripts"))
-import layout_full  # noqa: E402
 from hwq import sch as hwq_sch  # noqa: E402
+from sheet_build import build_sheet  # noqa: E402
 
 GOLDEN = HERE / "data" / "golden-22-s0-netgraph.json"
 # golden net name -> the name the generator gives it after S2a item 4 (SQ-04)
@@ -60,8 +60,7 @@ class Equivalence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
-        sch = Path(cls._tmp.name) / "full.kicad_sch"
-        layout_full.write(str(sch))
+        sch, _intent = build_sheet(cls._tmp.name)   # its own process: a build mutates layout_full.PLACE
         cls.model = model_nets(sch)
         cls.golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
 

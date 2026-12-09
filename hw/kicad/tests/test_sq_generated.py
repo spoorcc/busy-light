@@ -21,8 +21,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(ROOT / "scripts"))
-import layout_full  # noqa: E402
 from hwq import gate  # noqa: E402
+from sheet_build import build_sheet  # noqa: E402
 
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
 NETLIST = HERE / "data" / "board-generated.net"
@@ -35,8 +35,7 @@ class GeneratedSheet(unittest.TestCase):
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
         tmp = Path(cls._tmp.name)
-        sch = tmp / "full.kicad_sch"
-        layout_full.write(str(sch))
+        sch, _intent = build_sheet(tmp)   # its own process: a build mutates layout_full.PLACE
         out = tmp / "gate.json"
         with redirect_stdout(io.StringIO()):
             gate.main(["--policy", str(POLICY), "--sch", str(sch), "--netlist", str(NETLIST),
@@ -58,15 +57,12 @@ class GeneratedSheet(unittest.TestCase):
     def test_sq01_every_part_has_a_function(self):
         self.rule("SQ-01")
 
-    @unittest.expectedFailure
     def test_sq02_power_names_are_visible(self):
         self.rule("SQ-02")
 
-    @unittest.expectedFailure
     def test_sq03_sources_are_power_out_without_a_flag(self):
         self.rule("SQ-03")
 
-    @unittest.expectedFailure
     def test_sq04_nets_with_three_pins_are_named(self):
         self.rule("SQ-04")
 
