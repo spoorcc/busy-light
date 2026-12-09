@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen2/full.kicad_sch")
-		(date "2026-12-09T08:36:43")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen4/full.kicad_sch")
+		(date "2026-12-09T09:34:41")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -68,6 +68,8 @@
 				(field
 					(name "LCSC") "C3847777")
 				(field
+					(name "Function") "68 nF on the CT pin of U5: sets the hold-off time (ADR-0025)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -92,6 +94,10 @@
 			(property
 				(name "LCSC")
 				(value "C3847777")
+			)
+			(property
+				(name "Function")
+				(value "68 nF on the CT pin of U5: sets the hold-off time (ADR-0025)")
 			)
 			(property
 				(name "Sheetname")
@@ -140,6 +146,8 @@
 				(field
 					(name "LCSC") "C19666")
 				(field
+					(name "Function") "Input capacitor of the load switch U7 on VBUS_IC")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -164,6 +172,10 @@
 			(property
 				(name "LCSC")
 				(value "C19666")
+			)
+			(property
+				(name "Function")
+				(value "Input capacitor of the load switch U7 on VBUS_IC")
 			)
 			(property
 				(name "Sheetname")
@@ -212,6 +224,8 @@
 				(field
 					(name "LCSC") "C15850")
 				(field
+					(name "Function") "Output capacitor of the load switch U7 on +5V")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
@@ -236,6 +250,10 @@
 			(property
 				(name "LCSC")
 				(value "C15850")
+			)
+			(property
+				(name "Function")
+				(value "Output capacitor of the load switch U7 on +5V")
 			)
 			(property
 				(name "Sheetname")
@@ -287,6 +305,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Spare, not fitted (HW-016)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -311,6 +331,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Spare, not fitted (HW-016)")
 			)
 			(property
 				(name "Sheetname")
@@ -365,6 +389,8 @@
 				(field
 					(name "LCSC") "C23630")
 				(field
+					(name "Function") "Input capacitor of the 3.3 V regulator U8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -389,6 +415,10 @@
 			(property
 				(name "LCSC")
 				(value "C23630")
+			)
+			(property
+				(name "Function")
+				(value "Input capacitor of the 3.3 V regulator U8")
 			)
 			(property
 				(name "Sheetname")
@@ -437,6 +467,8 @@
 				(field
 					(name "LCSC") "C19702")
 				(field
+					(name "Function") "Output capacitor of the 3.3 V regulator U8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -461,6 +493,10 @@
 			(property
 				(name "LCSC")
 				(value "C19702")
+			)
+			(property
+				(name "Function")
+				(value "Output capacitor of the 3.3 V regulator U8")
 			)
 			(property
 				(name "Sheetname")
@@ -509,6 +545,8 @@
 				(field
 					(name "LCSC") "C52923")
 				(field
+					(name "Function") "Capacitor on the reset input EN of U9: delays the reset release")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -533,6 +571,10 @@
 			(property
 				(name "LCSC")
 				(value "C52923")
+			)
+			(property
+				(name "Function")
+				(value "Capacitor on the reset input EN of U9: delays the reset release")
 			)
 			(property
 				(name "Sheetname")
@@ -581,6 +623,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D1")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -605,6 +649,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D1")
 			)
 			(property
 				(name "Sheetname")
@@ -653,6 +701,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D2")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -677,6 +727,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D2")
 			)
 			(property
 				(name "Sheetname")
@@ -725,6 +779,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D3")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -749,6 +805,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D3")
 			)
 			(property
 				(name "Sheetname")
@@ -797,6 +857,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D4")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -821,6 +883,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D4")
 			)
 			(property
 				(name "Sheetname")
@@ -869,6 +935,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -893,6 +961,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D5")
 			)
 			(property
 				(name "Sheetname")
@@ -941,6 +1013,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D6")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -965,6 +1039,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D6")
 			)
 			(property
 				(name "Sheetname")
@@ -1013,6 +1091,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D7")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1037,6 +1117,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D7")
 			)
 			(property
 				(name "Sheetname")
@@ -1085,6 +1169,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1109,6 +1195,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D8")
 			)
 			(property
 				(name "Sheetname")
@@ -1157,6 +1247,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D9")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1181,6 +1273,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D9")
 			)
 			(property
 				(name "Sheetname")
@@ -1229,6 +1325,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D10")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1253,6 +1351,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D10")
 			)
 			(property
 				(name "Sheetname")
@@ -1301,6 +1403,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D11")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1325,6 +1429,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D11")
 			)
 			(property
 				(name "Sheetname")
@@ -1373,6 +1481,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D12")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1397,6 +1507,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D12")
 			)
 			(property
 				(name "Sheetname")
@@ -1445,6 +1559,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D13")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1469,6 +1585,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D13")
 			)
 			(property
 				(name "Sheetname")
@@ -1517,6 +1637,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D14")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1541,6 +1663,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D14")
 			)
 			(property
 				(name "Sheetname")
@@ -1589,6 +1715,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D15")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1613,6 +1741,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D15")
 			)
 			(property
 				(name "Sheetname")
@@ -1661,6 +1793,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D16")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1685,6 +1819,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D16")
 			)
 			(property
 				(name "Sheetname")
@@ -1733,6 +1871,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF on VDD_U1 (supply-pin protection of the 6 V pins)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1757,6 +1897,10 @@
 			(property
 				(name "LCSC")
 				(value "C1525")
+			)
+			(property
+				(name "Function")
+				(value "100 nF on VDD_U1 (supply-pin protection of the 6 V pins)")
 			)
 			(property
 				(name "Sheetname")
@@ -1808,6 +1952,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Spare, not fitted (HW-016)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -1832,6 +1978,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Spare, not fitted (HW-016)")
 			)
 			(property
 				(name "Sheetname")
@@ -1886,6 +2036,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of U5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1910,6 +2062,10 @@
 			(property
 				(name "LCSC")
 				(value "C1525")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of U5")
 			)
 			(property
 				(name "Sheetname")
@@ -1958,6 +2114,8 @@
 				(field
 					(name "LCSC") "C14442")
 				(field
+					(name "Function") "1 nF bypass on the SENSE node of U5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1982,6 +2140,10 @@
 			(property
 				(name "LCSC")
 				(value "C14442")
+			)
+			(property
+				(name "Function")
+				(value "1 nF bypass on the SENSE node of U5")
 			)
 			(property
 				(name "Sheetname")
@@ -2030,6 +2192,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D17")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2054,6 +2218,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D17")
 			)
 			(property
 				(name "Sheetname")
@@ -2102,6 +2270,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D18")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2126,6 +2296,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D18")
 			)
 			(property
 				(name "Sheetname")
@@ -2174,6 +2348,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D19")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2198,6 +2374,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D19")
 			)
 			(property
 				(name "Sheetname")
@@ -2246,6 +2426,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D20")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2270,6 +2452,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D20")
 			)
 			(property
 				(name "Sheetname")
@@ -2318,6 +2504,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D21")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2342,6 +2530,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D21")
 			)
 			(property
 				(name "Sheetname")
@@ -2390,6 +2582,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D22")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2414,6 +2608,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D22")
 			)
 			(property
 				(name "Sheetname")
@@ -2462,6 +2660,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D23")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2486,6 +2686,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D23")
 			)
 			(property
 				(name "Sheetname")
@@ -2534,6 +2738,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D24")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2558,6 +2764,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D24")
 			)
 			(property
 				(name "Sheetname")
@@ -2606,6 +2816,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D25")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2630,6 +2842,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D25")
 			)
 			(property
 				(name "Sheetname")
@@ -2678,6 +2894,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D26")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2702,6 +2920,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D26")
 			)
 			(property
 				(name "Sheetname")
@@ -2750,6 +2972,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D27")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2774,6 +2998,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D27")
 			)
 			(property
 				(name "Sheetname")
@@ -2822,6 +3050,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D28")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2846,6 +3076,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D28")
 			)
 			(property
 				(name "Sheetname")
@@ -2894,6 +3128,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D29")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2918,6 +3154,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D29")
 			)
 			(property
 				(name "Sheetname")
@@ -2966,6 +3206,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D30")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2990,6 +3232,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D30")
 			)
 			(property
 				(name "Sheetname")
@@ -3038,6 +3284,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D31")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3062,6 +3310,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D31")
 			)
 			(property
 				(name "Sheetname")
@@ -3110,6 +3362,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D32")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3134,6 +3388,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D32")
 			)
 			(property
 				(name "Sheetname")
@@ -3182,6 +3440,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D33")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3206,6 +3466,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D33")
 			)
 			(property
 				(name "Sheetname")
@@ -3254,6 +3518,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D34")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3278,6 +3544,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D34")
 			)
 			(property
 				(name "Sheetname")
@@ -3326,6 +3596,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D35")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3350,6 +3622,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D35")
 			)
 			(property
 				(name "Sheetname")
@@ -3398,6 +3674,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D36")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3422,6 +3700,10 @@
 			(property
 				(name "LCSC")
 				(value "C1591")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D36")
 			)
 			(property
 				(name "Sheetname")
@@ -3470,6 +3752,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the 3V3 pin of the radio module U9 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3494,6 +3778,10 @@
 			(property
 				(name "LCSC")
 				(value "C1525")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass at the 3V3 pin of the radio module U9 (HW-018)")
 			)
 			(property
 				(name "Sheetname")
@@ -3542,6 +3830,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of the inverter U2 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3566,6 +3856,10 @@
 			(property
 				(name "LCSC")
 				(value "C1525")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of the inverter U2 (HW-018)")
 			)
 			(property
 				(name "Sheetname")
@@ -3614,6 +3908,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of the AND gate U10 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3638,6 +3934,10 @@
 			(property
 				(name "LCSC")
 				(value "C1525")
+			)
+			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of the AND gate U10 (HW-018)")
 			)
 			(property
 				(name "Sheetname")
@@ -3686,6 +3986,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D1: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3710,6 +4012,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D1: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -3764,6 +4070,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D2: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3788,6 +4096,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D2: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -3842,6 +4154,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D3: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3866,6 +4180,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D3: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -3920,6 +4238,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D4: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3944,6 +4264,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D4: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -3998,6 +4322,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D5: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4022,6 +4348,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D5: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4076,6 +4406,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D6: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4100,6 +4432,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D6: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4154,6 +4490,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D7: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4178,6 +4516,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D7: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4232,6 +4574,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D8: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4256,6 +4600,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D8: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4310,6 +4658,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D9: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4334,6 +4684,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D9: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4388,6 +4742,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D10: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4412,6 +4768,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D10: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4466,6 +4826,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D11: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4490,6 +4852,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D11: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4544,6 +4910,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D12: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4568,6 +4936,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D12: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4622,6 +4994,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D13: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4646,6 +5020,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D13: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4700,6 +5078,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D14: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4724,6 +5104,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D14: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4778,6 +5162,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D15: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4802,6 +5188,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D15: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4856,6 +5246,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D16: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4880,6 +5272,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D16: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -4934,6 +5330,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D17: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4958,6 +5356,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D17: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5012,6 +5414,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D18: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5036,6 +5440,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D18: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5090,6 +5498,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D19: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5114,6 +5524,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D19: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5168,6 +5582,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D20: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5192,6 +5608,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D20: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5246,6 +5666,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D21: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5270,6 +5692,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D21: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5324,6 +5750,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D22: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5348,6 +5776,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D22: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5402,6 +5834,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D23: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5426,6 +5860,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D23: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5480,6 +5918,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D24: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5504,6 +5944,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D24: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5558,6 +6002,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D25: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5582,6 +6028,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D25: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5636,6 +6086,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D26: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5660,6 +6112,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D26: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5714,6 +6170,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D27: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5738,6 +6196,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D27: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5792,6 +6254,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D28: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5816,6 +6280,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D28: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5870,6 +6338,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D29: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5894,6 +6364,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D29: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -5948,6 +6422,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D30: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5972,6 +6448,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D30: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6026,6 +6506,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D31: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6050,6 +6532,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D31: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6104,6 +6590,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D32: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6128,6 +6616,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D32: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6182,6 +6674,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D33: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6206,6 +6700,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D33: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6260,6 +6758,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D34: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6284,6 +6784,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D34: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6338,6 +6842,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D35: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6362,6 +6868,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D35: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6416,6 +6926,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D36: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6440,6 +6952,10 @@
 			(property
 				(name "LCSC")
 				(value "C52917434")
+			)
+			(property
+				(name "Function")
+				(value "Ring LED D36: one pixel of the 36-LED light ring (HW-001)")
 			)
 			(property
 				(name "Sheetname")
@@ -6494,6 +7010,8 @@
 				(field
 					(name "LCSC") "C545356")
 				(field
+					(name "Function") "VDD_U1 5.1 V clamp (ADR-0021)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -6518,6 +7036,10 @@
 			(property
 				(name "LCSC")
 				(value "C545356")
+			)
+			(property
+				(name "Function")
+				(value "VDD_U1 5.1 V clamp (ADR-0021)")
 			)
 			(property
 				(name "Sheetname")
@@ -6566,6 +7088,8 @@
 				(field
 					(name "LCSC") "C7095263")
 				(field
+					(name "Function") "USB-C receptacle: the 5 V supply and the data input of the light")
+				(field
 					(name "Footprint") "CUSTOM:USB_C_Receptacle_GCT_USB4085_edge")
 				(field
 					(name "Datasheet")
@@ -6590,6 +7114,10 @@
 			(property
 				(name "LCSC")
 				(value "C7095263")
+			)
+			(property
+				(name "Function")
+				(value "USB-C receptacle: the 5 V supply and the data input of the light")
 			)
 			(property
 				(name "Sheetname")
@@ -6683,6 +7211,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "CC_OUT1_N pull-up (HW-021)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6707,6 +7237,10 @@
 			(property
 				(name "LCSC")
 				(value "C25741")
+			)
+			(property
+				(name "Function")
+				(value "CC_OUT1_N pull-up (HW-021)")
 			)
 			(property
 				(name "Sheetname")
@@ -6755,6 +7289,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "HOLD_OK pull-up to VDD_U1")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6779,6 +7315,10 @@
 			(property
 				(name "LCSC")
 				(value "C25741")
+			)
+			(property
+				(name "Function")
+				(value "HOLD_OK pull-up to VDD_U1")
 			)
 			(property
 				(name "Sheetname")
@@ -6827,6 +7367,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "FAULT_N pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6851,6 +7393,10 @@
 			(property
 				(name "LCSC")
 				(value "C25741")
+			)
+			(property
+				(name "Function")
+				(value "FAULT_N pull-up to 3V3")
 			)
 			(property
 				(name "Sheetname")
@@ -6899,6 +7445,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "EN pull-up to 3V3 (reset)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6923,6 +7471,10 @@
 			(property
 				(name "LCSC")
 				(value "C25744")
+			)
+			(property
+				(name "Function")
+				(value "EN pull-up to 3V3 (reset)")
 			)
 			(property
 				(name "Sheetname")
@@ -6971,6 +7523,8 @@
 				(field
 					(name "LCSC") "C25104")
 				(field
+					(name "Function") "Series R, LED data line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6995,6 +7549,10 @@
 			(property
 				(name "LCSC")
 				(value "C25104")
+			)
+			(property
+				(name "Function")
+				(value "Series R, LED data line")
 			)
 			(property
 				(name "Sheetname")
@@ -7043,6 +7601,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "LED_DATA pull-down to GND")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7067,6 +7627,10 @@
 			(property
 				(name "LCSC")
 				(value "C25744")
+			)
+			(property
+				(name "Function")
+				(value "LED_DATA pull-down to GND")
 			)
 			(property
 				(name "Sheetname")
@@ -7115,6 +7679,8 @@
 				(field
 					(name "LCSC") "C11702")
 				(field
+					(name "Function") "Series R, BUTTON to SW1")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7139,6 +7705,10 @@
 			(property
 				(name "LCSC")
 				(value "C11702")
+			)
+			(property
+				(name "Function")
+				(value "Series R, BUTTON to SW1")
 			)
 			(property
 				(name "Sheetname")
@@ -7187,6 +7757,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "GPIO2 pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7211,6 +7783,10 @@
 			(property
 				(name "LCSC")
 				(value "C25744")
+			)
+			(property
+				(name "Function")
+				(value "GPIO2 pull-up to 3V3")
 			)
 			(property
 				(name "Sheetname")
@@ -7259,6 +7835,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "GPIO8 pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7283,6 +7861,10 @@
 			(property
 				(name "LCSC")
 				(value "C25744")
+			)
+			(property
+				(name "Function")
+				(value "GPIO8 pull-up to 3V3")
 			)
 			(property
 				(name "Sheetname")
@@ -7331,6 +7913,8 @@
 				(field
 					(name "LCSC") "C228084")
 				(field
+					(name "Function") "VBUS_DET feed from VBUS_IC")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7355,6 +7939,10 @@
 			(property
 				(name "LCSC")
 				(value "C228084")
+			)
+			(property
+				(name "Function")
+				(value "VBUS_DET feed from VBUS_IC")
 			)
 			(property
 				(name "Sheetname")
@@ -7403,6 +7991,8 @@
 				(field
 					(name "LCSC") "C316225")
 				(field
+					(name "Function") "Kelvin current-sense shunt between VBUS and VBUS_IC (HW-017)")
+				(field
 					(name "Footprint") "CUSTOM:R_1206_Kelvin")
 				(field
 					(name "Datasheet")
@@ -7427,6 +8017,10 @@
 			(property
 				(name "LCSC")
 				(value "C316225")
+			)
+			(property
+				(name "Function")
+				(value "Kelvin current-sense shunt between VBUS and VBUS_IC (HW-017)")
 			)
 			(property
 				(name "Sheetname")
@@ -7473,6 +8067,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "Series R before GPIO0")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7497,6 +8093,10 @@
 			(property
 				(name "LCSC")
 				(value "C25744")
+			)
+			(property
+				(name "Function")
+				(value "Series R before GPIO0")
 			)
 			(property
 				(name "Sheetname")
@@ -7545,6 +8145,8 @@
 				(field
 					(name "LCSC") "C25076")
 				(field
+					(name "Function") "Series R in CC1 line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7569,6 +8171,10 @@
 			(property
 				(name "LCSC")
 				(value "C25076")
+			)
+			(property
+				(name "Function")
+				(value "Series R in CC1 line")
 			)
 			(property
 				(name "Sheetname")
@@ -7617,6 +8223,8 @@
 				(field
 					(name "LCSC") "C25076")
 				(field
+					(name "Function") "Series R in CC2 line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7641,6 +8249,10 @@
 			(property
 				(name "LCSC")
 				(value "C25076")
+			)
+			(property
+				(name "Function")
+				(value "Series R in CC2 line")
 			)
 			(property
 				(name "Sheetname")
@@ -7689,6 +8301,8 @@
 				(field
 					(name "LCSC") "C409936")
 				(field
+					(name "Function") "SENSE divider, upper (U5)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7713,6 +8327,10 @@
 			(property
 				(name "LCSC")
 				(value "C409936")
+			)
+			(property
+				(name "Function")
+				(value "SENSE divider, upper (U5)")
 			)
 			(property
 				(name "Sheetname")
@@ -7761,6 +8379,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "SENSE divider, lower (U5)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7785,6 +8405,10 @@
 			(property
 				(name "LCSC")
 				(value "C25741")
+			)
+			(property
+				(name "Function")
+				(value "SENSE divider, lower (U5)")
 			)
 			(property
 				(name "Sheetname")
@@ -7833,6 +8457,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "Redundant pull-up (HW-021)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7857,6 +8483,10 @@
 			(property
 				(name "LCSC")
 				(value "C25741")
+			)
+			(property
+				(name "Function")
+				(value "Redundant pull-up (HW-021)")
 			)
 			(property
 				(name "Sheetname")
@@ -7905,6 +8535,8 @@
 				(field
 					(name "LCSC") "C728583")
 				(field
+					(name "Function") "Current limit set (HW-020)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7929,6 +8561,10 @@
 			(property
 				(name "LCSC")
 				(value "C728583")
+			)
+			(property
+				(name "Function")
+				(value "Current limit set (HW-020)")
 			)
 			(property
 				(name "Sheetname")
@@ -7977,6 +8613,8 @@
 				(field
 					(name "LCSC") "C25117")
 				(field
+					(name "Function") "Series resistor that feeds VDD_U1 from VBUS_IC (supply-pin protection)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8001,6 +8639,10 @@
 			(property
 				(name "LCSC")
 				(value "C25117")
+			)
+			(property
+				(name "Function")
+				(value "Series resistor that feeds VDD_U1 from VBUS_IC (supply-pin protection)")
 			)
 			(property
 				(name "Sheetname")
@@ -8049,6 +8691,8 @@
 				(field
 					(name "LCSC") "C231329")
 				(field
+					(name "Function") "Centre button: connects R12 to GND when pressed (ADR-0026)")
+				(field
 					(name "Footprint") "Button_Switch_SMD:SW_SPST_B3U-1000P")
 				(field
 					(name "Datasheet")
@@ -8073,6 +8717,10 @@
 			(property
 				(name "LCSC")
 				(value "C231329")
+			)
+			(property
+				(name "Function")
+				(value "Centre button: connects R12 to GND when pressed (ADR-0026)")
 			)
 			(property
 				(name "Sheetname")
@@ -8120,6 +8768,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the +5V rail")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8144,6 +8794,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the +5V rail")
 			)
 			(property
 				(name "Sheetname")
@@ -8195,6 +8849,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the +3V3 rail")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8219,6 +8875,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the +3V3 rail")
 			)
 			(property
 				(name "Sheetname")
@@ -8270,6 +8930,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on GND for the probe return")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8294,6 +8956,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on GND for the probe return")
 			)
 			(property
 				(name "Sheetname")
@@ -8345,6 +9011,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the LED data line (LED_DATA)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8369,6 +9037,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the LED data line (LED_DATA)")
 			)
 			(property
 				(name "Sheetname")
@@ -8420,6 +9092,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the reset input (CHIP_EN)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8444,6 +9118,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the reset input (CHIP_EN)")
 			)
 			(property
 				(name "Sheetname")
@@ -8495,6 +9173,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the boot pin GPIO9 (BOOT)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8519,6 +9199,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the boot pin GPIO9 (BOOT)")
 			)
 			(property
 				(name "Sheetname")
@@ -8570,6 +9254,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the FAULT_N output of U7")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8594,6 +9280,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on the FAULT_N output of U7")
 			)
 			(property
 				(name "Sheetname")
@@ -8645,6 +9335,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on VBUS_IC behind the shunt")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8669,6 +9361,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on VBUS_IC behind the shunt")
 			)
 			(property
 				(name "Sheetname")
@@ -8720,6 +9416,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on CC_OK_1A5, the CC detection result")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8744,6 +9442,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Test point on CC_OK_1A5, the CC detection result")
 			)
 			(property
 				(name "Sheetname")
@@ -8795,6 +9497,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Second GND test point for a probe clip")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8819,6 +9523,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Second GND test point for a probe clip")
 			)
 			(property
 				(name "Sheetname")
@@ -8870,6 +9578,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Kelvin sense point on the VBUS side of R22")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8894,6 +9604,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Kelvin sense point on the VBUS side of R22")
 			)
 			(property
 				(name "Sheetname")
@@ -8945,6 +9659,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Kelvin sense point on the VBUS_IC side of R22")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8969,6 +9685,10 @@
 			(property
 				(name "LCSC")
 				(value "")
+			)
+			(property
+				(name "Function")
+				(value "Kelvin sense point on the VBUS_IC side of R22")
 			)
 			(property
 				(name "Sheetname")
@@ -9017,6 +9737,8 @@
 				(field
 					(name "LCSC") "C19224")
 				(field
+					(name "Function") "ESD clamp on VBUS (HW-003)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9041,6 +9763,10 @@
 			(property
 				(name "LCSC")
 				(value "C19224")
+			)
+			(property
+				(name "Function")
+				(value "ESD clamp on VBUS (HW-003)")
 			)
 			(property
 				(name "Sheetname")
@@ -9089,6 +9815,8 @@
 				(field
 					(name "LCSC") "C51450")
 				(field
+					(name "Function") "ESD clamp, BUTTON (ADR-0026)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9113,6 +9841,10 @@
 			(property
 				(name "LCSC")
 				(value "C51450")
+			)
+			(property
+				(name "Function")
+				(value "ESD clamp, BUTTON (ADR-0026)")
 			)
 			(property
 				(name "Sheetname")
@@ -9161,6 +9893,8 @@
 				(field
 					(name "LCSC") "C19224")
 				(field
+					(name "Function") "CC1 ESD diode (ADR-0024)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9185,6 +9919,10 @@
 			(property
 				(name "LCSC")
 				(value "C19224")
+			)
+			(property
+				(name "Function")
+				(value "CC1 ESD diode (ADR-0024)")
 			)
 			(property
 				(name "Sheetname")
@@ -9233,6 +9971,8 @@
 				(field
 					(name "LCSC") "C19224")
 				(field
+					(name "Function") "CC2 ESD diode (ADR-0024)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9257,6 +9997,10 @@
 			(property
 				(name "LCSC")
 				(value "C19224")
+			)
+			(property
+				(name "Function")
+				(value "CC2 ESD diode (ADR-0024)")
 			)
 			(property
 				(name "Sheetname")
@@ -9305,6 +10049,8 @@
 				(field
 					(name "LCSC") "C139392")
 				(field
+					(name "Function") "CC detection IC: the 5.1 kohm sink resistors and the advertised-current outputs")
+				(field
 					(name "Footprint") "CUSTOM:X2QFN-12_RWB")
 				(field
 					(name "Datasheet")
@@ -9329,6 +10075,10 @@
 			(property
 				(name "LCSC")
 				(value "C139392")
+			)
+			(property
+				(name "Function")
+				(value "CC detection IC: the 5.1 kohm sink resistors and the advertised-current outputs")
 			)
 			(property
 				(name "Sheetname")
@@ -9399,6 +10149,8 @@
 				(field
 					(name "LCSC") "C8207")
 				(field
+					(name "Function") "Inverter: CC_OUT1_N low (1.5 A or more advertised) becomes CC_OK_1A5 high")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")
 				(field
 					(name "Datasheet")
@@ -9423,6 +10175,10 @@
 			(property
 				(name "LCSC")
 				(value "C8207")
+			)
+			(property
+				(name "Function")
+				(value "Inverter: CC_OUT1_N low (1.5 A or more advertised) becomes CC_OK_1A5 high")
 			)
 			(property
 				(name "Sheetname")
@@ -9480,6 +10236,8 @@
 				(field
 					(name "LCSC") "C19653")
 				(field
+					(name "Function") "Supply supervisor: raises HOLD_OK after the hold-off time (HW-021, ADR-0025)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
 					(name "Datasheet")
@@ -9504,6 +10262,10 @@
 			(property
 				(name "LCSC")
 				(value "C19653")
+			)
+			(property
+				(name "Function")
+				(value "Supply supervisor: raises HOLD_OK after the hold-off time (HW-021, ADR-0025)")
 			)
 			(property
 				(name "Sheetname")
@@ -9556,6 +10318,8 @@
 				(field
 					(name "LCSC") "C15999")
 				(field
+					(name "Function") "USB D+/D- ESD (HW-003)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-666")
 				(field
 					(name "Datasheet")
@@ -9580,6 +10344,10 @@
 			(property
 				(name "LCSC")
 				(value "C15999")
+			)
+			(property
+				(name "Function")
+				(value "USB D+/D- ESD (HW-003)")
 			)
 			(property
 				(name "Sheetname")
@@ -9632,6 +10400,8 @@
 				(field
 					(name "LCSC") "C55266")
 				(field
+					(name "Function") "Load switch: limits the current taken from VBUS_IC to the 5 V rail (HW-020)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
 					(name "Datasheet")
@@ -9656,6 +10426,10 @@
 			(property
 				(name "LCSC")
 				(value "C55266")
+			)
+			(property
+				(name "Function")
+				(value "Load switch: limits the current taken from VBUS_IC to the 5 V rail (HW-020)")
 			)
 			(property
 				(name "Sheetname")
@@ -9708,6 +10482,8 @@
 				(field
 					(name "LCSC") "C485517")
 				(field
+					(name "Function") "3.3 V regulator for the module and the logic (ADR-0019)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
 					(name "Datasheet")
@@ -9732,6 +10508,10 @@
 			(property
 				(name "LCSC")
 				(value "C485517")
+			)
+			(property
+				(name "Function")
+				(value "3.3 V regulator for the module and the logic (ADR-0019)")
 			)
 			(property
 				(name "Sheetname")
@@ -9781,6 +10561,8 @@
 				(field
 					(name "LCSC") "C2838502")
 				(field
+					(name "Function") "Radio module: runs the firmware, drives the LED data line, reads the button")
+				(field
 					(name "Footprint") "CUSTOM:ESP32-C3-MINI-1")
 				(field
 					(name "Datasheet")
@@ -9805,6 +10587,10 @@
 			(property
 				(name "LCSC")
 				(value "C2838502")
+			)
+			(property
+				(name "Function")
+				(value "Radio module: runs the firmware, drives the LED data line, reads the button")
 			)
 			(property
 				(name "Sheetname")
@@ -9956,6 +10742,8 @@
 				(field
 					(name "LCSC") "C7832")
 				(field
+					(name "Function") "AND gate: GATE_OK_RB is HOLD_OK and FAULT_N, read by the processor (ADR-0024)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")
 				(field
 					(name "Datasheet")
@@ -9980,6 +10768,10 @@
 			(property
 				(name "LCSC")
 				(value "C7832")
+			)
+			(property
+				(name "Function")
+				(value "AND gate: GATE_OK_RB is HOLD_OK and FAULT_N, read by the processor (ADR-0024)")
 			)
 			(property
 				(name "Sheetname")
@@ -10037,6 +10829,8 @@
 				(field
 					(name "LCSC") "C350557")
 				(field
+					(name "Function") "Level shifter: 5 V buffer for the LED data line (HW-002)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-353_SC-70-5")
 				(field
 					(name "Datasheet")
@@ -10061,6 +10855,10 @@
 			(property
 				(name "LCSC")
 				(value "C350557")
+			)
+			(property
+				(name "Function")
+				(value "Level shifter: 5 V buffer for the LED data line (HW-002)")
 			)
 			(property
 				(name "Sheetname")

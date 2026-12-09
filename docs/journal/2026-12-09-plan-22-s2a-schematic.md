@@ -41,3 +41,34 @@ Continues `docs/journal/2026-12-09-plan-22-s1b-canary.md`. Plan: `docs/plans/22-
   the S5 commit removes. The hardware job of `ci` was still running for dac7450 when this was written.
 - Lesson, as for the mypy break: run the whole `scripts` suite and `hw/kicad/tests` before every push, and read CI after it.
   The hardware suite needs about 4 minutes; `snapsuite.sh` runs it on a snapshot of the tree in the background.
+
+## CI green again (6b7bc3a)
+- `ci` and `fab-release` passed on 6b7bc3a (the identity-test split). The earlier reds (192bc20, dac7450) are explained above.
+
+## SQ-01: Function field of every part (generator commit)
+- `hw/kicad/gen/part_functions.py`: one sentence per part (133), written by the assistant for the owner's spot check (D60).
+  The 25 parts whose text SQ-01 wants drawn (protection parts, pull and series resistors, the two DNP capacitors) carry short
+  texts of 20 to 33 characters; the other 108 are hidden BOM fields up to 80 characters. A protection part cites an ID.
+  `tests/test_part_functions.py` (7 tests, 297 subtests; red before the module existed): every part has exactly one text,
+  length and form, not equal to value or reference, IDs on protection parts, the drawn set equals the SQ-01 set.
+- `layout_full.py` writes the field; `FUNCTION_TEXT` holds the position of each drawn text (dx, dy, justification, and
+  "v" for upright). The positions were found by search against a map made from the real render, because the rule's text
+  boxes are about 0.5 mm smaller than the glyphs KiCad draws and it does not know power-symbol graphics:
+  1. first search against the rule (SQ-06) only: it passed, and the render showed texts touching labels, reference and value
+     texts, a ground symbol and each other (R24, R25, U6, R21);
+  2. second search against an obstacle map made from a render without the Function texts, with margins, the sheet edge,
+     the part's own body and pins, and the other placed texts;
+  3. check on the real render: render with and without the Function texts, select the Function pixels by their purple, count
+     those within 0.4 mm of other content. First result: 3 of 23 text groups touched; after correcting the placements and the
+     angle bug below: 0 of 23.
+  These scratch scripts (`obs_place.py`, `fn_check.py`) are not in the repository (they need poppler, PIL, scipy and a
+  KiCad render); the result above is therefore evidence from this session, not a repeatable test.
+- Bug found by the check: for a symbol turned by 180 degrees (R_ILIM1) the stored field angle was 0, so KiCad drew the text
+  upside down and flipped its justification (it stood on the other side of its anchor). The generator now stores
+  `(effective angle - symbol turn) mod 360` for every turn. `test_sq_generated.py` has two new tests (angle of every drawn text;
+  only the 25 parts draw one); the angle test fails on R_ILIM1 with the old logic (shown) and passes now.
+- Remaining rough spots (seen in the render, not failures): `TVS3` and `TVS4` texts stand 8 to 16 mm from their parts and
+  `R26` 16 mm to the left; both diodes are replaced in S2b. The two purple lines under U6 (U6 and R26) stand close together.
+- Evidence: gate on the generated sheet: SQ-01 PASS (133 texts), SQ-06 PASS; only SQ-05 and SQ-08 fail. `scripts` 799 passed,
+  1 xfailed; ERC strict clean. Hardware suite: see the next entry.
+- Hardware suite on a snapshot of this state: 773 passed, 1 skipped (Freerouting jar), 2 xfailed (SQ-05, SQ-08), 324 subtests.

@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(ROOT / "scripts"))
+import layout_full  # noqa: E402
 from hwq import gate  # noqa: E402
 from sheet_build import build_sheet  # noqa: E402
 
@@ -41,6 +42,7 @@ class GeneratedSheet(unittest.TestCase):
             gate.main(["--policy", str(POLICY), "--sch", str(sch), "--netlist", str(NETLIST),
                        "--only", "sch", "--root", str(ROOT), "--out", str(out)])  # fmt: skip
         cls.report = json.loads(out.read_text(encoding="utf-8"))
+        cls.sch = sch
 
     @classmethod
     def tearDownClass(cls):
@@ -50,10 +52,35 @@ class GeneratedSheet(unittest.TestCase):
         res = self.report["rules"][name]
         self.assertEqual(res["status"], "PASS", f"{name}: {[f['message'] for f in res['findings']][:3]}")
 
+    def test_drawn_function_texts_are_horizontal_or_upright_whatever_the_symbol_turn(self):
+        """A symbol turned by 90, 180 or 270 degrees stores the field angle relative to itself. The text must come out
+        horizontal (or upright for the entries marked "v"): KiCad draws a text that ends up upside down with its
+        justification flipped, so it would stand where the placement did not put it (R_ILIM1 is turned by 180)."""
+        import part_functions
+        from hwq import sch
+
+        model = sch.load(self.sch)
+        upright = {ref for ref, spec in layout_full.FUNCTION_TEXT.items() if len(spec) > 3}
+        for sym in model.symbols:
+            field = sym.fields.get("Function")
+            if field is None or field.hidden:
+                continue
+            self.assertIn(sym.ref, part_functions.VISIBLE)
+            expected = 90 if sym.ref in upright else 0
+            with self.subTest(ref=sym.ref):
+                self.assertEqual((field.angle + sym.rot) % 360, expected)
+
+    def test_only_visible_parts_have_a_drawn_function_text(self):
+        import part_functions
+        from hwq import sch
+
+        model = sch.load(self.sch)
+        drawn = {s.ref for s in model.symbols if "Function" in s.fields and not s.fields["Function"].hidden}
+        self.assertEqual(drawn, set(part_functions.VISIBLE))
+
     def test_sq00_the_net_model_equals_the_generated_netlist(self):
         self.rule("SQ-00")
 
-    @unittest.expectedFailure
     def test_sq01_every_part_has_a_function(self):
         self.rule("SQ-01")
 

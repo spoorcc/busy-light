@@ -26,6 +26,7 @@ import layout_sch as L
 import led_cells as LC
 import lib_tables
 import mech_outline as MO
+import part_functions
 import write_sch as w
 from sourcing import sourcing_fields
 
@@ -134,6 +135,38 @@ def build_parts():
 
 
 PARTS = build_parts()
+# The Function field of every part (SQ-01, plan 22 S2a): one sentence each; it is drawn for the parts in part_functions.VISIBLE
+FUNCTIONS = part_functions.build(
+    [(c.led, c.cap) for c in LC.cell_refs()], {r: v[3] for r, v in PARTS.items() if r.startswith("TP")})
+# where a drawn Function text stands: (dx, dy, justify) from the symbol origin; found with the legibility rule SQ-06
+FUNCTION_TEXT = {
+    'C32': (4.0, -4.0, 'left'),
+    'C4': (-4.0, 0.0, 'right'),
+    'DZ1': (2.0, -4.0, 'left'),
+    'R1': (0.0, 6.0, 'left'),
+    'R10': (0.0, 6.0, 'right'),
+    'R11': (-2.0, 0.0, 'right'),
+    'R12': (0.0, 4.0, 'left'),
+    'R16': (0.0, 8.0, 'left'),
+    'R17': (0.0, 8.0, 'left'),
+    'R21': (2.0, -4.0, 'left'),
+    'R23': (0.0, 6.0, 'left'),
+    'R24': (-10.0, 4.0, 'right'),
+    'R25': (0.0, 16.0, 'right'),
+    'R26': (-16.0, 0.0, 'right'),
+    'R27': (-2.0, 0.0, 'right'),
+    'R28': (0.0, -10.0, 'right'),
+    'R6': (2.0, -4.0, 'left'),
+    'R8': (2.0, -2.0, 'left'),
+    'R9': (-2.0, -2.0, 'right'),
+    'R_ILIM1': (-4.0, 4.0, 'right'),
+    'TVS1': (-8.0, -4.0, 'right'),
+    'TVS2': (-2.0, 0.0, 'right'),
+    'TVS3': (0.0, -8.0, 'left'),
+    'TVS4': (6.0, 16.0, 'left'),
+    'U6': (-4.0, 12.0, 'right'),
+}
+FUNCTION_TEXT_DEFAULT = (0.0, 5.08, "left")
 
 S = L.SIZE
 # Pad numbers of the pins that the layout code names (the box symbols carry these numbers, so the schematic and the
@@ -379,6 +412,13 @@ class Full(L.Sheet):
         sym = self.syms[-1]             # hidden BOM fields from the sourcing table (empty when the part has no recorded source)
         sym.properties.extend(w.prop(k, v, sym.position.X, sym.position.Y, 4 + n, True)
                               for n, (k, v) in enumerate(sourcing_fields(PARTS[ref][3], PARTS[ref][2]).items()))
+        dx, dy, just, *vertical = FUNCTION_TEXT.get(ref, FUNCTION_TEXT_DEFAULT)      # plan 22 S2a (SQ-01)
+        shown = ref in part_functions.VISIBLE
+        # the stored angle is relative to the symbol: it makes the text horizontal (4th element "v": upright), also for a
+        # symbol turned by 180 degrees (KiCad would draw the text upside down and flip its justification)
+        angle = ((90 if vertical else 0) - rot) % 360
+        sym.properties.append(w.prop("Function", FUNCTIONS[ref], sym.position.X + dx, sym.position.Y + dy,
+                                     4 + len(sourcing_fields(PARTS[ref][3], PARTS[ref][2])), not shown, just, angle))
         if ref.startswith("TP"):        # bare test pads: the footprint is excluded from the BOM, so is the symbol
             self.syms[-1].inBom = False
         if ref in HIDE_VALUE:
