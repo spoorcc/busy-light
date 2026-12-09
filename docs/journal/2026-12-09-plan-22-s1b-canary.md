@@ -55,3 +55,9 @@ Continues `docs/journal/2026-12-08-plan-22-hardware-gate.md` (S1b, owner gate G1
   Evidence in the CI-like venv: mypy "no issues found in 95 source files"; `ruff check .` clean; `ruff format --check .`
   133 files formatted; `pytest` 1022 passed, 24 skipped (the canary skips without KiCad).
 - Lesson: after a config change in pyproject, run the python-tools steps in a venv without pcbnew, not only on the host.
+
+## CI green with the canary (41deb83)
+- `ci` run 48246670906 and `fab-release` run 48246670843 passed. In the `hardware` job the step `Canary of the strict DRC`
+  ran with `HWQ_CANARY_REQUIRED=1`: 11 passed, 21 subtests passed in 16.87 s (pinned image, KiCad 10.0.8), the same as the
+  local container run. The hardware suite: 750 passed, 1 skipped (Freerouting jar not set). `python-tools`: green.
+- The canary report said its first GitHub run would be recorded here: it is this one.
