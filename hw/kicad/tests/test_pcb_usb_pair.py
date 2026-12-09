@@ -182,6 +182,13 @@ class PairRouter(unittest.TestCase):
         self.assertEqual(U.check(board), [])
         self.assertLessEqual(rep["skew_mm"], U.SKEW_LIMIT)
 
+    def test_a_large_skew_is_made_equal_with_several_bumps(self):
+        """Real board (plan 22 S3 dry run): the two lines differed by 11 mm. A pad 5 mm closer to the module needs a meander."""
+        rep, board, _ = self.run_build(esd_dn_dy=-5.0)
+        self.assertEqual(U.check(board), [])
+        self.assertLessEqual(rep["skew_mm"], U.SKEW_LIMIT)
+        self.assertEqual(rep["vias"], {"/USB_DP": 1, "/USB_DN": 1})
+
     def test_two_runs_give_the_same_bytes(self):
         a = self.run_build()[2]
         b = self.run_build()[2]

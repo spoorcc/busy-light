@@ -838,6 +838,7 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
         print("PLACEMENT RULE MISSED: %s to %s %.2f mm (rule %.1f mm)" % (a, b, d, lim), file=sys.stderr)
     placement_info["led_caps"] = led_caps
     set_sourcing_fields(fps, comps)
+    set_function_fields(fps, read_functions(netlist))
 
     # ---- outline: the circle with the notch (three arcs)
     for i, seg in enumerate(MO.outline_segments()):
@@ -894,6 +895,29 @@ def build(netlist, outdir, name="busy_light", sa_iters=None, layers=2):
         json.dump(dict(placement_info, sa_iters=sa_iters or SA_ITERS, cx=CX, cy=CY, j1_mouth_r=round(mouth_r, 2), tab_r=None, largest_dim_mm=round(MO.check_largest_dim(mouth_r), 2)), f, indent=1, sort_keys=True)
         f.write("\n")
     return pcb
+
+
+def read_functions(path):
+    """{ref: text} of the `Function` field of every component of the netlist (plan 22 S2a, SQ-01)."""
+    with open(path, encoding="utf-8") as f:
+        root = parse_sexpr(f.read())
+    out = {}
+    for c in _find(_find(root, "components")[0], "comp"):
+        for fl in _find(_find(c, "fields")[0], "field") if _find(c, "fields") else []:
+            if _find(fl, "name")[0][1] == "Function" and len(fl) > 2:
+                out[_find(c, "ref")[0][1]] = fl[2]
+    return out
+
+
+def set_function_fields(fps, functions):
+    """The `Function` field of the schematic symbols on the footprints, hidden on the Fab layer of the part's side: without it the
+    schematic parity of the DRC reports `footprint_symbol_field_mismatch` for every part (plan 22 S3 dry run: 131 findings)."""
+    for ref, fp in fps.items():
+        if ref in functions:
+            fp.SetField("Function", functions[ref])
+            fld = fp.GetField("Function")
+            fld.SetVisible(False)
+            fld.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
 
 
 def set_sourcing_fields(fps, comps):

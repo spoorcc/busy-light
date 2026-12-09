@@ -54,6 +54,33 @@ class Rules(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class FunctionField(unittest.TestCase):
+    """Plan 22 S3 dry run: the symbols carry the field `Function` (SQ-01), so the footprints must too, or the schematic parity of the DRC
+    reports `footprint_symbol_field_mismatch` for each part."""
+
+    NETLIST = HERE / "data" / "board-generated.net"
+
+    def test_every_part_of_the_generated_netlist_has_a_function_text(self):
+        funcs = pcb_full.read_functions(str(self.NETLIST))
+        comps, _ = pcb_full.read_netlist(str(self.NETLIST))
+        self.assertEqual(sorted(funcs), sorted(comps))
+        self.assertTrue(all(len(t) >= 20 for t in funcs.values()))               # SQ-01: 20 to 80 characters
+        self.assertEqual(funcs["C1"], funcs["C1"].strip())
+
+    def test_the_field_is_hidden_on_the_fab_layer_of_the_side(self):
+        b = pcbnew.BOARD()
+        top, bottom = pcbnew.FOOTPRINT(b), pcbnew.FOOTPRINT(b)
+        for fp, ref in ((top, "C1"), (bottom, "C2")):
+            fp.SetReference(ref)
+            b.Add(fp)
+        bottom.Flip(bottom.GetPosition(), False)
+        pcb_full.set_function_fields({"C1": top, "C2": bottom, "C3": top}, {"C1": "one", "C2": "two"})
+        for fp, text, layer in ((top, "one", pcbnew.F_Fab), (bottom, "two", pcbnew.B_Fab)):
+            fld = fp.GetField("Function")
+            self.assertEqual((fld.GetText(), fld.IsVisible(), fld.GetLayer()), (text, False, layer))
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class RuleMisses(unittest.TestCase):
     """RV-016 row 11: the placer keeps its best seed when no seed meets the rules; pcb_full records the misses."""
     def test_a_miss_is_listed_with_its_distance(self):

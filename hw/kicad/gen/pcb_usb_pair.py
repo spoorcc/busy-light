@@ -33,6 +33,7 @@ import pcb_rules as R
 SKEW_LIMIT = 0.5          # mm, thresholds.skew_max_mm of scripts/hwq (RQ-06); test_pcb_usb_pair.py keeps them equal
 SKEW_TARGET = 0.25        # mm: the bumps aim below the limit
 WIDTH = R.TRACK
+SIGHTS = (F.SIGHT, 0.03, 0.0)   # grid margins to try, in this order (pcb_fix.Fixer.route `sight`)
 OUTER = ("F.Cu", "B.Cu")
 J1, ESD, MODULE = "J1", "U16", "U9"
 LAYER_ID = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
@@ -115,7 +116,12 @@ def route_hops(board, order):
         esd, mod = pad_xy(board, ESD, net=net), pad_xy(board, MODULE, net=net)
         for (p0, l0, p1, l1, only) in ((j1, "B.Cu", esd, "F.Cu", OUTER), (esd, "F.Cu", mod, "F.Cu", ("F.Cu",))):
             fx.only = list(only)
-            path = fx.route(net, p0, l0, p1, l1, WIDTH) or fx.route(net, p0, l0, p1, l1, WIDTH, window=2 * F.WINDOW)
+            path = None
+            for sight in SIGHTS:                         # the 0.5 mm pitch of the ESD pads leaves 0.3 mm to the next pad: the grid
+                path = (fx.route(net, p0, l0, p1, l1, WIDTH, sight=sight)          # margin is narrowed step by step, the DRC decides
+                        or fx.route(net, p0, l0, p1, l1, WIDTH, sight=sight, window=2 * F.WINDOW))
+                if path is not None:
+                    break
             if path is None:
                 raise PairError("no path for %s from %s to %s" % (net, p0, p1))
             fx.commit(net, path, p0, p1, WIDTH)
@@ -186,38 +192,56 @@ def bump(a, b, ell, side):
     return [a, p1, apex, p2, b]
 
 
-def lengthen(board, fx, net, extra):
-    """Add `extra` mm to the line `net` with bumps on its longest straight segments outside the J1 ties; returns the length added
-    (less than `extra` when the room ran out)."""
-    added = 0.0
+def _candidates(board, net):
+    """The straight segments of the line `net` that a bump may replace, longest first: (length, track, layer name, a, b); the J1 ties
+    and locked tracks are left out."""
     tr = board.Tracks()
-    layer_tie = R.USB_TIE_LAYER[net]
-    segs = []
+    out = []
     for t in (tr[i] for i in range(tr.size())):
         if t.GetClass() != "PCB_TRACK" or t.GetNetname() != net or t.IsLocked():
             continue
         lay = board.GetLayerName(t.GetLayer())
         a, b = (_mm(t.GetStart().x), _mm(t.GetStart().y)), (_mm(t.GetEnd().x), _mm(t.GetEnd().y))
-        if lay == layer_tie and seg_length(a, b) < 2.0 and _near_j1(board, a, b):
+        if lay == R.USB_TIE_LAYER[net] and seg_length(a, b) < 2.0 and _near_j1(board, a, b):
             continue                                       # a tie
-        segs.append((seg_length(a, b), t, lay, a, b))
-    for L, t, lay, a, b in sorted(segs, key=lambda s: -s[0]):
+        out.append((seg_length(a, b), t, lay, a, b))
+    return sorted(out, key=lambda c: -c[0])
+
+
+BUMP_LEGS = (12.0, 8.0, 6.0, 4.0, 3.0, 2.0, 1.5, 1.0, 0.7, 0.5, 0.35)       # leg lengths tried, largest first (mm)
+
+
+def lengthen(board, fx, net, extra):
+    """Add `extra` mm to the line `net` with 90 degree bumps (a meander when one bump is not enough): each pass takes the longest
+    straight segments, tries the legs of BUMP_LEGS (and the one that adds just what is missing) on both sides, and keeps the first
+    that fits. Returns the length added (less than `extra` when the room ran out)."""
+    added = 0.0
+    for _ in range(40):
         need = extra - added
         if need < 0.02:
             break
-        ell = need / (2 - math.sqrt(2))
-        ell = min(ell, (L - 0.6) / math.sqrt(2))           # the bump takes ell * sqrt 2 of the segment, 0.3 mm stay at each end
-        if ell < 0.2:
-            continue
-        for side in (1, -1):
-            pts = bump(a, b, ell, side)
-            if R.corners_ok([a] + pts[1:-1] + [b]) and all(_clear(fx, lay, p, q, WIDTH, net) for p, q in zip(pts[1:], pts[2:-1])):
-                board.Remove(t)
-                for p, q in zip(pts, pts[1:]):
-                    add_track(board, net, lay, p, q)
-                    fx.stamp_seg(fx.cu[lay], p[0], p[1], q[0], q[1], WIDTH, fx.nets[net])
-                added += ell * (2 - math.sqrt(2))
+        progress = False
+        for L, t, lay, a, b in _candidates(board, net):
+            ell_need = need / (2 - math.sqrt(2))
+            for ell in sorted({min(ell_need, e) for e in BUMP_LEGS if e <= max(ell_need, 0.35)} | {ell_need}, reverse=True):
+                if ell < 0.2 or ell * math.sqrt(2) > L - 0.6:
+                    continue
+                for side in (1, -1):
+                    pts = bump(a, b, ell, side)
+                    if R.corners_ok([a] + pts[1:-1] + [b]) and all(_clear(fx, lay, p, q, WIDTH, net) for p, q in zip(pts[1:], pts[2:-1])):
+                        board.Remove(t)
+                        for p, q in zip(pts, pts[1:]):
+                            add_track(board, net, lay, p, q)
+                            fx.stamp_seg(fx.cu[lay], p[0], p[1], q[0], q[1], WIDTH, fx.nets[net])
+                        added += ell * (2 - math.sqrt(2))
+                        progress = True
+                        break
+                if progress:
+                    break
+            if progress:
                 break
+        if not progress:
+            break
     return added
 
 
