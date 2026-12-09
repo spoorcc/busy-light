@@ -109,14 +109,24 @@ class RunnerCase(unittest.TestCase):
 
 
 class RunnerTests(RunnerCase):
-    def test_clean_report_is_not_run_while_the_load_is_not_proven(self) -> None:
+    def test_the_load_is_proven_by_default_since_gate_g1(self) -> None:
+        self.assertTrue(drc_strict.LOAD_PROVEN)
         code, out = self.run_main(CLEAN)
+        self.assertEqual(code, 0)
+        self.assertNotIn("not proven", out)
+
+    def test_clean_report_is_not_run_while_the_load_is_not_proven(self) -> None:
+        with mock.patch.object(drc_strict, "LOAD_PROVEN", False):
+            code, out = self.run_main(CLEAN)
         self.assertEqual(code, 2)
         self.assertIn("NOT RUN", out)
         self.assertIn("rule file load not proven", out)
 
     def test_findings_still_fail_while_the_load_is_not_proven(self) -> None:
-        code, _ = self.run_main({**CLEAN, "violations": [finding("clearance")]}, {"FAKE_EXIT": "5"})
+        with mock.patch.object(drc_strict, "LOAD_PROVEN", False):
+            code, _ = self.run_main(
+                {**CLEAN, "violations": [finding("clearance")]}, {"FAKE_EXIT": "5"}
+            )
         self.assertEqual(code, 1)
 
     def test_kicad_cli_gets_the_strict_flags_and_the_whole_board_folder(self) -> None:

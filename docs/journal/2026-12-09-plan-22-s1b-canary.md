@@ -61,3 +61,15 @@ Continues `docs/journal/2026-12-08-plan-22-hardware-gate.md` (S1b, owner gate G1
   ran with `HWQ_CANARY_REQUIRED=1`: 11 passed, 21 subtests passed in 16.87 s (pinned image, KiCad 10.0.8), the same as the
   local container run. The hardware suite: 750 passed, 1 skipped (Freerouting jar not set). `python-tools`: green.
 - The canary report said its first GitHub run would be recorded here: it is this one.
+
+## Gate G1 closed on the owner's word (2026-12-09, D73)
+- Owner, in the session: "Choose something for G1 that doesn't need me". The plan lets the assistant make the one-line change
+  on the owner's word, recorded here with the report hash. I read the report first: items (a) to (d), (f) and (g) pass and (e)
+  is recorded (report sections 3 and 8); no item failed, so the stop rule of S1b does not apply.
+- Report `docs/verification/reports/plan-22-canary.md`, SHA-256 `998410ca8689bd56c70b6902b5d3474a7b6f14ba849f7793ab6749a0a51306af`.
+- Change: `LOAD_PROVEN = True` in `scripts/hwq/drc_strict.py`; the tests that relied on the default `False` now patch it.
+  Check: `scripts` suite 792 passed, 26 skipped; ruff check and format clean.
+- Basis and limits: the canary shows that KiCad 10.0.8 loads `strict.kicad_dru` and the sentinel checks it on every run. It does
+  not show that the rule file reports every real defect (report section 7). A change of the KiCad image digest needs a new
+  canary run first.
+- The owner's wording was a delegation, not a reading of the report. If the owner reads it and disagrees, revert this change.

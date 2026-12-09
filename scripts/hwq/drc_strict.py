@@ -14,10 +14,10 @@ or below the observed counts); without it nothing is tolerated.
 Exit codes: 0 pass, 1 findings, 2 not run (no kicad-cli, no report, bad input, or a clean run
 while the rule file load is not proven).
 
-A clean run is not a pass yet: nobody has shown that KiCad loads `strict.kicad_dru` (a rule file
-that KiCad rejects can look like a clean run). Plan 12 step S6 does that with a canary board.
-Until then `LOAD_PROVEN` is False and a clean run exits 2 (NOT RUN) with a line that says why.
-Findings still exit 1.
+A rule file that KiCad rejects can look like a clean run. The canary (plan 22 S1b, report
+`docs/verification/reports/plan-22-canary.md`) shows that KiCad loads `strict.kicad_dru`, and the
+sentinel below checks it again on every run. `LOAD_PROVEN` is True since gate G1; with it False a
+clean run would exit 2 (NOT RUN) with a line that says why. Findings exit 1 in both cases.
 
 KiCad 10.0.8 ignores a rule file it rejects (a bad constraint name or a syntax error) without a
 message and with the same exit code as a normal run (plan 22 S1b canary). The runner therefore
@@ -45,7 +45,8 @@ from typing import Any
 VIOLATION_EXIT = 5
 DEFAULT_DRU = Path(__file__).resolve().parent / "rules" / "strict.kicad_dru"
 REPORT_LISTS = ("violations", "unconnected_items", "schematic_parity")
-LOAD_PROVEN = False  # set True in the change that records the canary result (plan 12, S6)
+# Plan 22 gate G1: set on the owner's word, canary report hash in the S1b journal.
+LOAD_PROVEN = True
 SENTINEL_NAME = "load_sentinel"
 SENTINEL_TYPE = "assertion_failure"
 SENTINEL_RULE = (
