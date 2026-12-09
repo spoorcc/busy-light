@@ -57,6 +57,8 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 # hwq tests: literal expected numbers, and synthetic schematic and board builders with many keywords.
 "scripts/tests/test_hwq_*.py" = ["PLR2004", "PLR0913", "PLR0917"]
 "scripts/tests/hwq_fixtures.py" = ["PLR0913", "PLR0917"]
+# hwq canary (plan 22 S1b): pcbnew only inside KiCad, so imports are lazy; board builders take many coordinates.
+"scripts/hwq/canary/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004"]
 # Plan 13 S2 check-script tests: tree builders with many keywords.
 "scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
 
@@ -79,6 +81,11 @@ filterwarnings = [
 
 [tool.mypy]
 strict = true
+
+# KiCad's pcbnew is installed with the KiCad image only and has no stubs: missing in CI python-tools, untyped in the image.
+[[tool.mypy.overrides]]
+module = ["pcbnew"]
+ignore_missing_imports = true
 
 [tool.ruff.format]
 exclude = ["*.md"]
