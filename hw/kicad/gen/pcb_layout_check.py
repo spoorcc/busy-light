@@ -74,6 +74,13 @@ def stored_all_rules():
     return tuple(pcb_full.layout_rules()) + tuple(pcb_full.stored_input_path_rules())
 
 
+def rules_for(board):
+    """The rule set that fits the parts on `board`: the ESD array U16 (ADR-0035) takes `all_rules()`, a board with the old
+    U6, TVS3 and TVS4 takes `stored_all_rules()`. Staging until S5 stores a board with U16; then this function goes."""
+    has_array = any(fp.GetReference() == "U16" for fp in board.GetFootprints())
+    return all_rules() if has_array else stored_all_rules()
+
+
 # ------------------------------------------------------------------------------------------------ copper checks
 STRIP_NET = "+3V3"
 STRIP_LIMIT_MM = 3.0
@@ -295,7 +302,8 @@ def main(argv):
     if len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--json"):
         print(__doc__, file=sys.stderr)
         return 2
-    doc, code = build_document(pcbnew.LoadBoard(argv[0]), all_rules(), argv[0])
+    board = pcbnew.LoadBoard(argv[0])
+    doc, code = build_document(board, rules_for(board), argv[0])
     missed = [r for r in doc["rules"] if r["met"] is False]
     text = json.dumps(doc, indent=1)
     print(text)

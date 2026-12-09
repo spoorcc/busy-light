@@ -32,6 +32,7 @@ ALLOW: set[str] = {
     "hw/evidence/parts/sw-ksc221.yaml",
     "hw/evidence/parts/tps3808g01.yaml",
     "hw/evidence/parts/tps3808e.yaml",
+    "hw/evidence/parts/tpd4e05u06.yaml",
     "hw/evidence/parts/esp32-c3-mini-1.yaml",
     "hw/evidence/parts/pesd3v3l1ba.yaml",
     "hw/evidence/parts/pesd5v0s1ba.yaml",

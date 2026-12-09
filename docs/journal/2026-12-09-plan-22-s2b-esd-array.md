@@ -77,3 +77,11 @@ Decision record: `docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md` (Prop
   `mypy scripts`, traceability (320 items) and docs style: clean. Not run: the CI workflows on GitHub (read after the push),
   `check_part_evidence.py` for the other part files (74 errors exist on `main` for datasheets that are not in the local folder;
   none for `tpd4e05u06.yaml`), any ERC run of `run_full.sh` (the strict ERC test inside the suite passed).
+
+## CI on 111c042 failed in two jobs (found after the push; fixed in the next commit)
+- `ci` / python-tools: `check_license_map.py` listed `hw/evidence/parts/tpd4e05u06.yaml` as a code file under the documentation licence.
+  Fix: the file joins the `ALLOW` list like the other evidence files. I could not run `reuse` locally (not installed).
+- `fab-release`: `fab.sh` runs `pcb_layout_check.py` on the **stored** board; its `main` used the new rule table, which names U16, so
+  rules were "not measurable" (exit 2). My local runs missed it because no test ran the command-line path on the stored board.
+  Fix: `pcb_layout_check.rules_for(board)` takes the array rules when the board has U16 and the stored rules otherwise (deleted at
+  S5), with a test for both cases. The command on the stored board now reports 0 missed and 0 missing.

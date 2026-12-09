@@ -84,6 +84,10 @@ class Measure(unittest.TestCase):
         self.assertIn(("U16", "J1:VBUS", 4.0), rules)        # ADR-0035: the array in place of U6, TVS3 and TVS4
         self.assertEqual({a for a, _, _ in rules} & {"U6", "TVS3", "TVS4"}, set())
         stored = L.stored_all_rules()                       # the stored board is measured against its own parts until S5
+        self.assertEqual(L.rules_for(self.board), stored)   # no U16 on the board: the old parts' rules (the fab flow reads the stored board)
+        with_array = pcbnew.BOARD()
+        add_part(with_array, "U16", [("1", 0.0, 0.0, "USB_DP")])
+        self.assertEqual(L.rules_for(with_array), rules)    # U16 on the board: the rules of the array
         self.assertIn(("U6", "J1:VBUS", 4.0), stored)
         self.assertEqual(len(stored), len(rules))
 
