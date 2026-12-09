@@ -30,9 +30,7 @@
   "protection_refs": [
     "TVS1",
     "TVS2",
-    "TVS3",
-    "TVS4",
-    "U6"
+    "U16"
   ],
   "exposed_nets": [
     {
@@ -59,11 +57,9 @@
   "diff_pairs": [
     {
       "p": [
-        "Net-(J1-D+-PadA6)",
         "USB_DP"
       ],
       "n": [
-        "Net-(J1-D--PadA7)",
         "USB_DN"
       ]
     }

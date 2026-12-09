@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "scripts/hwq/policy/busy-light.json",
-      "sha256": "1c39e104d84caaf318d7fd0c5d924d87ea7258a4cd9b5dfaaa995fafd7dd0d98",
-      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+      "sha256": "76899bfac3548bf03d672822b346ad2a27da85b4499a0ed22d2bda3a0b0a09ce",
+      "approved": "docs/journal/2026-12-09-plan-22-s2b-esd-array.md#D72"
     },
     {
       "path": "scripts/hwq/thresholds.py",

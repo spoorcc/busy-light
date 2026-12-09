@@ -56,12 +56,16 @@ Decision record: `docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md` (Prop
 3. The plan says S2b refreshes `board.net`; as in S2a it stays the netlist of the stored files, `board-generated.net` is refreshed.
 4. The policy diff (`protection_refs`, `diff_pairs`, `approved-hashes.json`) is the G2 commit; this step does not touch the policy.
 
-## Owner decision at G2 (2026-12-09)
-- D71: the owner accepted ADR-0035 option A ("Ok pick a") after the assistant explained the ADR. Only the ADR is accepted. Still open
-  for the owner: the HW-017, HW-021 and HW-003 amendments below, and the G2 policy diff. The ADR was accepted without an independent
-  reader (RV-032 is the author's self-review).
+## Owner decisions at G2 (2026-12-09)
+| # | Question | Answer |
+|---|----------|--------|
+| D71 | ADR-0035 | **Accepted**, option A ("Ok pick a") after the assistant explained the ADR; accepted without an independent reader (RV-032 is the author's self-review) |
+| D72 | Amendments and policy diff ("Yes" to the assistant's list of four) | **Approved**: (1) HW-017 acceptance criterion: "TVS1 is on the connector side; the ESD array has no VBUS pin"; (2) HW-021 fault list: two rows (array shorted to GND on one line; array open); (3) HW-003 CC protection row names the array TPD4E05U06DQAR; (4) policy diff: `protection_refs` TVS1, TVS2, U16 (TVS3, TVS4, U6 removed); `diff_pairs` `USB_DP` / `USB_DN` (the `Net-(J1-D+-PadA6)` and `Net-(J1-D--PadA7)` legs removed); `approved-hashes.json`; `test_hwq_policy_board.py` reads the generator netlist. Policy after the diff `76899bfac3548bf03d672822b346ad2a27da85b4499a0ed22d2bda3a0b0a09ce` |
 
-## For the owner at G2 (ADR-0035 accepted, see D71; the items below are still not approved)
+The policy now describes the generator netlist. The stored board keeps U6, TVS3 and TVS4 until S5, so on the stored sheet SQ-09
+names exactly those three parts (the gate is report-only in CI until S6; `test_hwq_policy_board.py` asserts the three names).
+
+## Amendment texts (approved at G2 by D72; written into `docs/requirements/hw.md`)
 - Accept or reject ADR-0035. It has had a self-review by its author (RV-032, 11 findings, 4 open) and **no independent reader**;
   the evidence file has had no second reader.
 - Amendments proposed to Approved requirements, text for the owner to confirm:

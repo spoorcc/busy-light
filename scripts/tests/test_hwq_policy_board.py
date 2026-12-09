@@ -16,8 +16,15 @@ from hwq import gate, netlist, policy
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
-NET = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
+NET = (
+    ROOT / "hw" / "kicad" / "tests" / "data" / "board-generated.net"
+)  # plan 22 G2: the policy describes the generator netlist until S5
 SCH = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
+STORED_NET = (
+    ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
+)  # netlist of the stored schematic (until S5)
+# The stored board has the three parts that U16 replaced; until S5 SQ-09 names them (D72).
+STORED_UNLISTED = {"U6", "TVS3", "TVS4"}
 # Waivers the owner approved (plan 22 G0, D67, D68); a new one needs an owner decision.
 APPROVED_WAIVERS = {("SQ-07", "CC_OUT1_N/VBUS_IC", "DEV-011")}
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
@@ -49,7 +56,9 @@ class BoardPolicyTests(unittest.TestCase):
 
     def test_policy_loads_and_dry_runs(self) -> None:
         """The schematic group of the gate runs with this policy: the SQ-07 waiver matches its
-        finding and names an Approved deviation (else the gate refuses it), and SQ-09 passes."""
+        finding and names an Approved deviation (else the gate refuses it). On the stored sheet
+        SQ-09 names exactly the three parts that U16 replaces (until S5); the generated sheet
+        passes SQ-09 in test_sq_generated."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "g.json"
             rc = gate.main(
@@ -59,7 +68,7 @@ class BoardPolicyTests(unittest.TestCase):
                     "--sch",
                     str(SCH),
                     "--netlist",
-                    str(NET),
+                    str(STORED_NET),
                     "--only",
                     "sch",
                     "--root",
@@ -73,7 +82,7 @@ class BoardPolicyTests(unittest.TestCase):
         rules = report["rules"]
         self.assertEqual(rules["SQ-07"]["status"], "PASS")
         self.assertEqual(len(rules["SQ-07"]["waived"]), 1)
-        self.assertEqual(rules["SQ-09"]["status"], "PASS")
+        self.assertEqual({f["where"] for f in rules["SQ-09"]["findings"]}, STORED_UNLISTED)
 
     def test_every_name_exists_in_the_netlist(self) -> None:
         nets, refs, text = board()

@@ -4,8 +4,8 @@
 The gate (scripts/hwq/gate.py, group sch) runs on the generated sheet with the approved policy. The stored schematic
 is unchanged until S5; this test is about what the generator produces. One test per rule so that a step of S2a turns
 exactly one `expectedFailure` into a pass; the decorator is removed in the commit that fixes the rule.
-SQ-08 (two single-channel TVS on the CC lines) turned into a pass in S2b (ESD array U16, ADR-0035). SQ-09 fails until the
-owner-approved policy lists U16 in `protection_refs` (gate G2); it is an expected failure until that commit.
+SQ-08 (two single-channel TVS on the CC lines) turned into a pass in S2b (ESD array U16, ADR-0035). SQ-09 passed once the
+owner-approved policy listed U16 in `protection_refs` (gate G2, D72).
 
 Run: cd hw/kicad && python3 -m pytest tests/test_sq_generated.py
 """
@@ -155,8 +155,7 @@ class GeneratedSheet(unittest.TestCase):
     def test_sq08_one_esd_array_per_connector(self):  # S2b, ADR-0035
         self.rule("SQ-08")
 
-    @unittest.expectedFailure
-    def test_sq09_protection_parts_are_exposed(self):  # G2 policy commit: `protection_refs` names U16 (plan 22 S2b item 3)
+    def test_sq09_protection_parts_are_exposed(self):  # G2 policy (D72): `protection_refs` names U16
         self.rule("SQ-09")
 
     def test_sq10_pin_policy(self):

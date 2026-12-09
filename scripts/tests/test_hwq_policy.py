@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
 BOARD = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
 NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
+GENERATED = ROOT / "hw" / "kicad" / "tests" / "data" / "board-generated.net"
 
 
 def load_data(data: object) -> policy.Policy:
@@ -105,8 +106,12 @@ class StoredPolicyTests(unittest.TestCase):
         s = sch.load(BOARD)
         nets = sch.Nets(s)
         symbols = {x.ref: x for x in s.symbols}
+        generated_refs = {
+            ref for nodes in netlist.load_netlist(GENERATED).values() for ref, _pin in nodes
+        }
         for ref in [*p.connectors, *p.protection_refs, p.mcu.ref]:
-            self.assertIn(ref, symbols, ref)
+            # U16 (plan 22 G2, D72) is in the generator netlist only, until S5
+            self.assertTrue(ref in symbols or (ref == "U16" and ref in generated_refs), ref)
         for src in p.rail_sources:
             self.assertIn(src.pin, {pin.num for pin in symbols[src.ref].pins}, src)
         names = {nets.name_of(n) for n in nets.nets()} | {
