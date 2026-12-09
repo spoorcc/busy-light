@@ -87,11 +87,12 @@ echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source 
 
 # 1. Strict gate of the board (profile and waivers as in scripts/ci_hw.sh) and the fabricator minimums.
 run "strict ERC" "$out/erc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" erc "$sch_rel" full --out "$out/erc.json" || true
-run "strict DRC" "$out/drc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$board_rel" stitched-4l --out "$out/drc.json" || true
+layers="$(python3 -I scripts/hwq/boardlayers.py "$board_rel")"   # the waiver profile follows the copper layer count (plan 22 S3 item 8)
+run "strict DRC" "$out/drc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$board_rel" "stitched-${layers}l" --out "$out/drc.json" || true
 # The ordered board is the stamped copy: its strict DRC must equal the stored board's (plan 21; only drc-parity decides,
 # the findings themselves are counted by the step above).
 echo "== strict DRC of the stamped board"
-env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$stamped" stitched-4l --out "$out/drc_stamped.json" \
+env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$stamped" "stitched-${layers}l" --out "$out/drc_stamped.json" \
   >"$work/drc_stamped.txt" 2>&1 || true
 rc=0
 python3 scripts/fab_identity.py drc-parity "$out/drc.json" "$out/drc_stamped.json" || rc=$?
@@ -184,11 +185,15 @@ else
   blocked+=("kikit panelize")
 fi
 
-# 4. Assembly drawing (top side, scaled to the page, values left out for legibility, DNP parts crossed out)
+# 4. Assembly drawings (top and bottom side, scaled to the page, values left out for legibility, DNP parts crossed out; plan 22 S3
+#    item 7: the references of the parts are on the Fab layer, the drawings are where they are read, owner decision D63)
 #    and full BOM of the board (every part, DNP marked).
 run "assembly PDF" "$work/pdf.log" kicad-cli pcb export pdf --layers F.Fab,F.SilkS,Edge.Cuts --mode-single \
   --scale 0 --exclude-value --crossout-DNP-footprints-on-fab-layers -o "$out/assembly.pdf" "$board_rel" ||
   blocked+=("assembly PDF")
+run "assembly PDF bottom" "$work/pdf_bottom.log" kicad-cli pcb export pdf --layers B.Fab,B.SilkS,Edge.Cuts --mode-single \
+  --scale 0 --exclude-value --crossout-DNP-footprints-on-fab-layers -o "$out/assembly-bottom.pdf" "$board_rel" ||
+  blocked+=("assembly PDF bottom")
 # shellcheck disable=SC2016 # ${DNP} and ${QUANTITY} are kicad-cli field names, not shell variables
 if run "full BOM" "$work/bom.log" kicad-cli sch export bom -o "$work/bom_full_raw.csv" \
   --fields 'Reference,Value,Footprint,${DNP},MPN,Manufacturer,LCSC,${QUANTITY}' \

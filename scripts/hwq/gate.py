@@ -32,6 +32,7 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 
 from hwq import netlist, pcb, rules_dq, rules_id, rules_pcb, rules_sch, sch  # noqa: E402
 from hwq import thresholds as thresholds_module  # noqa: E402
+from hwq.boardlayers import profile_name  # noqa: E402
 from hwq.findings import (  # noqa: E402
     FAIL,
     NOT_RUN,
@@ -201,7 +202,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--policy", type=Path, required=True)
     for name in ("sch", "pcb", "pro", "dru", "netlist", "known_open", "drc_report", "out"):
         ap.add_argument("--" + name.replace("_", "-"), type=Path, dest=name)
-    ap.add_argument("--drc-profile", default="stitched-4l")
+    ap.add_argument(
+        "--drc-profile",
+        default=None,
+        help="waiver profile of the strict DRC; default stitched-<n>l (n: policy layers.count)",
+    )
     ap.add_argument("--deviations", type=Path)
     ap.add_argument("--root", type=Path, default=Path.cwd())
     ap.add_argument("--only", action="append", choices=GROUPS)
@@ -213,6 +218,8 @@ def main(argv: list[str]) -> int:
     th = DEFAULT
     try:
         policy = load_policy(args.policy)
+        if args.drc_profile is None:
+            args.drc_profile = profile_name(policy.layers.count)
         groups = set(args.only or GROUPS)
         results: list[RuleResult] = []
         if "sch" in groups:

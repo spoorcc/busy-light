@@ -208,12 +208,29 @@ def _judge_run(rc: int, report: dict[str, Any], entries: dict[str, dict[str, Any
     return lines
 
 
+def _profile_of(board: Path) -> str:
+    """stitched-<n>l from the copper layers of the board file (plan 22 S3 item 8)."""
+    from hwq.boardlayers import SUPPORTED, copper_layers, profile_name  # noqa: PLC0415
+
+    try:
+        n = copper_layers(board.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise NotRunError(f"cannot read the board: {exc}") from exc
+    if n not in SUPPORTED:
+        raise NotRunError(f"the board has {n} copper layers (2 or 4 expected)")
+    return profile_name(n)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Strict DRC run (plan 12, DQ-04).")
     ap.add_argument("board", type=Path)
     ap.add_argument("--dru", type=Path, default=DEFAULT_DRU)
     ap.add_argument("--allow", type=Path)
-    ap.add_argument("--drc-profile", default="stitched-4l")
+    ap.add_argument(
+        "--drc-profile",
+        default=None,
+        help="waiver profile; default stitched-<n>l, n = the copper layers of the board file",
+    )
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     try:
@@ -222,6 +239,8 @@ def main(argv: list[str]) -> int:
             raise NotRunError("kicad-cli not found")
         if not args.board.is_file() or not args.dru.is_file():
             raise NotRunError("board or rule file missing")
+        if args.drc_profile is None:
+            args.drc_profile = _profile_of(args.board)
         allowed = _load_allowance(args.allow, args.drc_profile)
         rc, report = _run_cli(exe, args.board, args.dru, args.out)
         lines = _judge_run(rc, report, allowed)

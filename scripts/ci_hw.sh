@@ -13,7 +13,7 @@ OUT="${HW_CI_OUT:-$(mktemp -d)}"; mkdir -p "$OUT"
 shopt -s nullglob globstar
 sch=(hw/kicad/**/*.kicad_sch); pcb=(hw/kicad/**/*.kicad_pcb)
 # Test data (hw/kicad/**/tests/data) are frozen analysis inputs, not stored boards: the 46 mm board kept for the plan 09 button analysis
-# (plan 08 S6a) would fail the strict DRC of the stitched-4l profile. Dropped before the "nothing to check" test.
+# (plan 08 S6a) would fail the strict DRC of the stitched-<n>l profile. Dropped before the "nothing to check" test.
 keep() { local f; for f in "$@"; do [[ "$f" == */tests/data/* ]] || printf '%s\n' "$f"; done; }
 mapfile -t sch < <(keep "${sch[@]}"); mapfile -t pcb < <(keep "${pcb[@]}")
 ((${#sch[@]} + ${#pcb[@]})) || { echo "hw: NOT RUN - no .kicad_sch or .kicad_pcb file in hw/kicad"; exit 0; }
@@ -37,7 +37,8 @@ done
 for f in "${pcb[@]}"; do
   echo "== DRC $f"
   if is_product_board "$f"; then
-    SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$f" stitched-4l --out "$OUT/$(basename "$f").drc.json"
+    layers="$(python3 -I scripts/hwq/boardlayers.py "$f")"   # the waiver profile follows the copper layer count (plan 22 S3 item 8)
+    SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" drc "$f" "stitched-${layers}l" --out "$OUT/$(basename "$f").drc.json"
     if [[ "$f" == hw/kicad/board/* ]]; then   # plan 08: no via in an SMD pad (owner answer 9), supply paths
       echo "== fab check and power check $f"
       python3 hw/kicad/gen/pcb_fabcheck.py --no-via-in-pad "$f" > "$OUT/$(basename "$f").fabcheck.json"
@@ -75,10 +76,10 @@ PY
       python3 -I scripts/hwq/gate.py --policy scripts/hwq/policy/busy-light.json \
         --sch "$stem.kicad_sch" --pcb "$f" --pro "$stem.kicad_pro" --dru "$stem.kicad_dru" \
         ${net_args[@]+"${net_args[@]}"} --known-open hw/kicad/board/known-open-violations.json \
-        --drc-profile stitched-4l --drc-report "$drc_report" --out "$OUT/$(basename "$f").hwq.json" || gate_rc=$?
+        --drc-profile "stitched-${layers}l" --drc-report "$drc_report" --out "$OUT/$(basename "$f").hwq.json" || gate_rc=$?
       drc_rc=0
       python3 -I scripts/hwq/drc_strict.py "$f" --allow hw/kicad/board/known-open-violations.json \
-        --drc-profile stitched-4l --out "$OUT/$(basename "$f").strict-drc.json" || drc_rc=$?
+        --drc-profile "stitched-${layers}l" --out "$OUT/$(basename "$f").strict-drc.json" || drc_rc=$?
       # 1 = finding, 2 = not run; each command keeps its own code and both are printed.
       if ((gate_rc || drc_rc)); then
         echo "hw: quality gate for $f: gate.py exit $gate_rc, drc_strict.py exit $drc_rc (1 finding, 2 not run)"

@@ -94,8 +94,12 @@ class FabIdentity(unittest.TestCase):
     def test_the_gates_read_the_stored_board_and_the_panel_the_stamped_one(self) -> None:
         self.assertIn('python3 "$POWER" "$board_rel"', self.text)
         self.assertIn('python3 "$LAYOUT" "$board_rel"', self.text)
-        self.assertIn('drc "$board_rel" stitched-4l --out "$out/drc.json"', self.text)
-        self.assertIn('drc "$stamped" stitched-4l --out "$out/drc_stamped.json"', self.text)
+        self.assertIn('drc "$board_rel" "stitched-${layers}l" --out "$out/drc.json"', self.text)
+        self.assertIn(
+            'drc "$stamped" "stitched-${layers}l" --out "$out/drc_stamped.json"', self.text
+        )
+        self.assertIn('layers="$(python3 -I scripts/hwq/boardlayers.py "$board_rel")"', self.text)
+        self.assertNotIn("stitched-4l", self.text)
         self.assertIn('python3 scripts/panel_tabs.py "$stamped"', self.text)
         self.assertIn('cp "${stamped%.kicad_pcb}.$ext" "$work/tabbed/"', self.text)
         self.assertIn('cp "$stamped" "$out/stamped_$stem.kicad_pcb"', self.text)
@@ -106,6 +110,15 @@ class FabIdentity(unittest.TestCase):
         self.assertIn('blocked+=("stamped DRC")', self.text)
         self.assertIn("fab_identity.py check-panel", self.text)
         self.assertIn('failed+=("panel identity")', self.text)
+
+    def test_the_package_holds_a_top_and_a_bottom_assembly_drawing(self) -> None:
+        """Plan 22 S3 item 7 (D63): top and bottom drawings; each failure blocks."""
+        self.assertIn("--layers F.Fab,F.SilkS,Edge.Cuts", self.text)
+        self.assertIn("--layers B.Fab,B.SilkS,Edge.Cuts", self.text)
+        self.assertIn('-o "$out/assembly.pdf"', self.text)
+        self.assertIn('-o "$out/assembly-bottom.pdf"', self.text)
+        self.assertIn('blocked+=("assembly PDF")', self.text)
+        self.assertIn('blocked+=("assembly PDF bottom")', self.text)
 
     def test_no_kicad_cli_call_gets_a_variable(self) -> None:
         self.assertNotIn("--define-var", self.text)

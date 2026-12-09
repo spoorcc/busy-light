@@ -81,7 +81,7 @@ PLACEMENT_KEYS = ("p1", "profile")
 LAYOUT_VOLATILE = ("board", "board_sha256", "revision")
 _SUMMARY = re.compile(r"(?m)^=*\s*([0-9]+ [a-z][^=\n]*?) in [0-9.]+s")
 _CI_HW_KEEP = re.compile(
-    r"^(ERC full:|DRC stitched-4l:|  tolerated|   [+A-Z0-9_:]+ +[0-9.]+ mV"
+    r"^(ERC full:|DRC stitched-[24]l:|  tolerated|   [+A-Z0-9_:]+ +[0-9.]+ mV"
     r"|[SRD]Q-[0-9]{2} |gate:|DQ-04)"
 )
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?")

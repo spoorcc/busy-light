@@ -21,6 +21,11 @@ from unittest import mock
 
 from hwq import drc_strict
 
+BOARD_TEXT = (
+    '(kicad_pcb\n\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(4 "In1.Cu" signal)\n'
+    '\t\t(6 "In2.Cu" signal)\n\t\t(2 "B.Cu" signal)\n\t)\n)\n'
+)
+
 FAKE = """#!/bin/sh
 # Records its arguments, copies the rule file next to the board, and writes $FAKE_REPORT.
 all="$*"; out=""; board=""
@@ -69,7 +74,7 @@ class RunnerCase(unittest.TestCase):
         self.board_dir = self.tmp / "board"
         self.board_dir.mkdir()
         self.board = self.board_dir / "b.kicad_pcb"
-        self.board.write_text("(kicad_pcb)", encoding="utf-8")
+        self.board.write_text(BOARD_TEXT, encoding="utf-8")
         (self.board_dir / "b.kicad_dru").write_text("(version 1) ; the loose original", "utf-8")
         self.report = self.tmp / "report.json"
         self.env = {
