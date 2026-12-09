@@ -234,13 +234,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     try:
+        if args.drc_profile is None:
+            args.drc_profile = _profile_of(args.board)
         exe = shutil.which("kicad-cli")
         if exe is None:
             raise NotRunError("kicad-cli not found")
         if not args.board.is_file() or not args.dru.is_file():
             raise NotRunError("board or rule file missing")
-        if args.drc_profile is None:
-            args.drc_profile = _profile_of(args.board)
         allowed = _load_allowance(args.allow, args.drc_profile)
         rc, report = _run_cli(exe, args.board, args.dru, args.out)
         lines = _judge_run(rc, report, allowed)

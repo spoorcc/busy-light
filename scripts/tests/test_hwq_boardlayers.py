@@ -97,9 +97,9 @@ def test_drc_strict_default_profile_reaches_the_allowance(tmp_path: Path) -> Non
     seen: list[str] = []
     real = drc_strict._load_allowance
 
-    def spy(path: Path, profile: str) -> dict[str, dict[str, object]]:
-        seen.append(profile)
-        return real(path, profile)
+    def spy(path: Path, prof: str) -> dict[str, dict[str, object]]:
+        seen.append(prof)
+        return real(path, prof)
 
     with (
         mock.patch.object(drc_strict, "_load_allowance", spy),
