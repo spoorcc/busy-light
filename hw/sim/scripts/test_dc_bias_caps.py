@@ -11,9 +11,6 @@ import dc_bias_caps as d  # noqa: E402
 MIN_PROTECTION_ROOM = 3e-6  # F left on VBUS_IC for protection parts
 MIN_X7R_RETENTION = 0.99  # the 100 nF X7R part keeps its value at 5 V
 ROOM_OVER_PROTECTION = 1000  # room divided by the protection-part capacitance
-VBUS_PIN_SENSITIVITY_FACTOR = (
-    1e4  # the U6 VBUS pin would have to be this many times the assumed value
-)
 
 
 def test_low_and_high_factors_by_hand():
@@ -78,16 +75,17 @@ def test_spare_nominal_room_follows_the_headroom():
 
 
 def test_protection_parts_fit_in_the_usb_maximum_with_three_orders_of_margin():
-    # no-gate design (DZ14 and DZ15 go with U14 and U15): 300 pF + 35 pF + 45 pF = 0.38 nF
-    assert d.protection_total() == pytest.approx(0.38e-9, rel=1e-6)
+    # no-gate design (DZ14 and DZ15 go with U14 and U15); the ESD array has no VBUS pin
+    # (plan 22 S2b, ADR-0035): 300 pF + 45 pF = 0.345 nF
+    assert d.protection_total() == pytest.approx(0.345e-9, rel=1e-6)
     assert d.hw015_high_with_protection() < d.USB_MAX
     assert (d.USB_MAX - d.hw015_high()) / d.protection_total() > ROOM_OVER_PROTECTION
 
 
-def test_u6_vbus_pin_capacitance_would_need_to_be_microfarads_to_matter():
-    # 10 uF - 6.07 uF - (0.38 nF - 35 pF) = 3.93 uF
-    assert d.u6_vbus_break_even() == pytest.approx(3.93e-6, rel=0.005)
-    assert d.u6_vbus_break_even() / d.PROTECTION["U6"] > VBUS_PIN_SENSITIVITY_FACTOR
+def test_the_esd_array_has_no_vbus_pin_and_is_not_in_the_vbus_budget():
+    # ADR-0035: TPD4E05U06 has no supply pin; U6 (USBLC6-2P6, assumed 35 pF on its VBUS pin) is gone
+    assert set(d.PROTECTION) == {"DZ1", "TVS1"}
+    assert not hasattr(d, "u6_vbus_break_even")
 
 
 BOARD_LED_CAPS = 36  # C8 to C23, C35 to C50, C51 to C54

@@ -18,7 +18,7 @@ from collections.abc import Iterable
 # Drawn on the sheet: 20 to 33 characters, the sheet is crowded (tests/test_part_functions.py: at most 40).
 _VISIBLE_TEXT = {
     "TVS1": "ESD clamp on VBUS (HW-003)",
-    "U6": "USB D+/D- ESD (HW-003)",
+    "U16": "USB D+, D-, CC ESD (ADR-0035)",
     "R21": "VBUS_DET feed from VBUS_IC",
     "R1": "CC_OUT1_N pull-up (HW-021)",
     "R28": "Redundant pull-up (HW-021)",
@@ -37,8 +37,6 @@ _VISIBLE_TEXT = {
     "DZ1": "VDD_U1 5.1 V clamp (ADR-0021)",
     "R24": "Series R in CC1 line",
     "R25": "Series R in CC2 line",
-    "TVS3": "CC1 ESD diode (ADR-0024)",
-    "TVS4": "CC2 ESD diode (ADR-0024)",
     "R23": "Series R before GPIO0",
     "R16": "GPIO2 pull-up to 3V3",
     "R17": "GPIO8 pull-up to 3V3",

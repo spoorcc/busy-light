@@ -123,7 +123,7 @@ class SchematicFieldsTest(unittest.TestCase):
 
     def test_esd_part_has_its_lcsc_number(self):
         """2026-11-18: U6 USBLC6-2P6 found as LCSC C15999 (web search); U5 is the TPS3808G01DBVR C19653 since ADR-0025 (2026-11-24)."""
-        self.assertEqual(self.fields("U6")["LCSC"].value, "C15999")
+        self.assertEqual(self.fields("U16")["LCSC"].value, "C138714")   # plan 22 S2b, ADR-0035: the array replaces U6 (C15999)
         self.assertEqual(self.fields("U5")["LCSC"].value, "C19653")
 
     def test_every_reference_has_an_mpn_and_the_missing_check_reports_an_empty_one(self):

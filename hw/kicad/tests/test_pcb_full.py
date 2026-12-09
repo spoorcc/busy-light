@@ -32,6 +32,7 @@ except ImportError:           # venv python without KiCad
     pcbnew = None
 
 NETLIST = netlist_path()
+GENERATED = Path(__file__).resolve().parent / "data" / "board-generated.net"   # plan 22 S2b: the rule tables follow the generator until S5
 
 
 def led_ring_refs():
@@ -70,28 +71,29 @@ class RuleMisses(unittest.TestCase):
         """RV-016 row 12: the plan 08 input-path rules reach the placer; "J1:VBUS" becomes J1's VBUS pad points."""
         nets = {"VBUS": [("J1", "A4"), ("J1", "B9"), ("TVS1", "1"), ("R22", "1")], "GND": [("J1", "A1")]}
         fixed_pins = {("J1", "A4"): (1.0, 2.0), ("J1", "B9"): (3.0, 4.0), ("J1", "A1"): (9.0, 9.0)}
-        comps = {r: None for r in ("J1", "TVS1", "U6", "R22", "U7")}
+        comps = {r: None for r in ("J1", "TVS1", "U16", "R22", "U7")}
         rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, comps)
         self.assertIn(("TVS1", ((1.0, 2.0), (3.0, 4.0)), 6.0), rules)
+        self.assertIn(("U16", ((1.0, 2.0), (3.0, 4.0)), 4.0), rules)      # HW-018, ADR-0035: the array replaces U6
         self.assertIn(("R22", "U7", 6.0), rules)
         self.assertEqual(len(rules), 4)
         self.assertEqual(pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, {"J1": None}), [])
 
     def test_cc_protection_rules_resolve_to_the_j1_cc_pads(self):
-        """ADR-0024 (owner decision 4, P3): the CC ESD diodes sit within 6 mm of the connector pad of their line."""
-        nets = {"/CC1": [("J1", "A5"), ("TVS3", "1"), ("R24", "1")], "/CC2": [("J1", "B5"), ("TVS4", "1"), ("R25", "1")]}
+        """ADR-0024 (owner decision 4, P3), ADR-0035: the ESD array sits within 6 mm of the connector pad of each CC line."""
+        nets = {"/CC1": [("J1", "A5"), ("U16", "4"), ("R24", "1")], "/CC2": [("J1", "B5"), ("U16", "5"), ("R25", "1")]}
         fixed_pins = {("J1", "A5"): (1.0, 2.0), ("J1", "B5"): (1.0, 4.5)}
-        comps = {r: None for r in ("J1", "TVS3", "TVS4")}
+        comps = {r: None for r in ("J1", "U16")}
         rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed_pins, comps)
-        self.assertIn(("TVS3", ((1.0, 2.0),), 6.0), rules)
-        self.assertIn(("TVS4", ((1.0, 4.5),), 6.0), rules)
+        self.assertIn(("U16", ((1.0, 2.0),), 6.0), rules)
+        self.assertIn(("U16", ((1.0, 4.5),), 6.0), rules)
         self.assertEqual(len(rules), 2)
 
     def test_every_input_path_partner_net_exists_in_the_real_netlist(self):
-        """RV-019 G1: the CC rules named "J1:CC1" while the netlist net is "/CC1": the placer dropped TVS3 and TVS4 silently and
+        """RV-019 G1: the CC rules named "J1:CC1" while the netlist net is "/CC1": the placer dropped the CC diodes silently and
         pcb_layout_check could not measure them (exit 2). Every "REF:NET" partner must name a net of the real netlist that
-        has a pad of REF."""
-        _, nets = pcb_full.read_netlist(NETLIST)
+        has a pad of REF. Read on the generator netlist: the rule tables name U16, which the stored board has from S5."""
+        _, nets = pcb_full.read_netlist(GENERATED)
         for a, b, _lim in pcb_full.input_path_rules():
             if ":" not in b:
                 continue
@@ -100,8 +102,8 @@ class RuleMisses(unittest.TestCase):
             self.assertTrue([r for r, _ in nets[net] if r == ref], "%s has no pad on %s" % (ref, net))
 
     def test_all_input_path_rules_resolve_on_the_real_netlist(self):
-        """Six rules (TVS1, U6, R22 to J1:VBUS, R22 to U7, TVS3, TVS4) must all reach the placer."""
-        comps, nets = pcb_full.read_netlist(NETLIST)
+        """Six rules (TVS1, U16, R22 to J1:VBUS, R22 to U7, U16 to J1:/CC1 and J1:/CC2) must all reach the placer."""
+        comps, nets = pcb_full.read_netlist(GENERATED)
         fixed = {(r, p): (1.0, 2.0) for r, p in sum((v for v in nets.values()), []) if r == "J1"}
         rules = pcb_full.resolve_rules(pcb_full.input_path_rules(), nets, fixed, comps)
         self.assertEqual(len(rules), len(pcb_full.input_path_rules()))
@@ -135,7 +137,7 @@ class PlacementWeights(unittest.TestCase):
             self.assertGreater(w, 1.0)
 
     def test_blocks_and_twins_name_real_parts_of_the_same_kind(self):
-        comps, _ = pcb_full.read_netlist(str(NETLIST))
+        comps, _ = pcb_full.read_netlist(str(GENERATED))   # the block table names U16 (plan 22 S2b); the stored board has it from S5
         anchors = {a for a, _, _ in pcb_rules.blocks()}
         self.assertTrue(anchors <= set(comps), anchors - set(comps))
         for a, m, rad in pcb_rules.blocks():

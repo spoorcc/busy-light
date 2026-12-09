@@ -207,7 +207,7 @@ _BLOCKS = tuple((anchor, m, rad) for anchor, rad, members in (
     ("U8", 6.0, ("C3", "C5", "C6")),                                              # 5 V to 3.3 V regulator (C4 moved: HW-016)
     ("U5", 10.0, ("C1", "R6", "R26", "R27", "C33", "C34")),                       # supervisor, CT capacitor, HOLD_OK pull-up, SENSE divider (ADR-0024, ADR-0025)
     ("U1", 7.0, ("R_SU1", "C26", "DZ1", "R21", "R1", "R24", "R25")),             # USB-C CC detect, CC series resistors (ADR-0024)
-    ("U7", 9.0, ("C2", "TVS1", "U6", "R_ILIM1", "R22", "C4", "C32", "R8")),       # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
+    ("U7", 9.0, ("C2", "TVS1", "U16", "R_ILIM1", "R22", "C4", "C32", "R8")),       # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
     ("U9", 12.0, ("R9", "C7", "R12", "R16", "R17", "TVS2", "R11", "R23", "U10")),  # module support parts (GPIO0 resistor and GATE_OK_RB AND gate, ADR-0024)
 ) for m in members) + (("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
 

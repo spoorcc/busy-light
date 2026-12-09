@@ -81,6 +81,11 @@ class Measure(unittest.TestCase):
         self.assertIn(("C1", "U5", 8.0), rules)
         self.assertIn(("TVS1", "J1:VBUS", 6.0), rules)
         self.assertIn(("R22", "U7", 6.0), rules)
+        self.assertIn(("U16", "J1:VBUS", 4.0), rules)        # ADR-0035: the array in place of U6, TVS3 and TVS4
+        self.assertEqual({a for a, _, _ in rules} & {"U6", "TVS3", "TVS4"}, set())
+        stored = L.stored_all_rules()                       # the stored board is measured against its own parts until S5
+        self.assertIn(("U6", "J1:VBUS", 4.0), stored)
+        self.assertEqual(len(stored), len(rules))
 
 
 if __name__ == "__main__":
@@ -364,7 +369,7 @@ class StoredBoard(unittest.TestCase):
         self.assertIs(r["met"], True)
 
     def test_the_stored_board_meets_the_21_rules_and_both_copper_checks(self):
-        doc, code = L.build_document(self.board, L.all_rules())
+        doc, code = L.build_document(self.board, L.stored_all_rules())
         self.assertEqual(len(doc["rules"]), 21)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 

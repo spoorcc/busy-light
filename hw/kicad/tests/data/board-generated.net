@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen5/full.kicad_sch")
-		(date "2026-12-09T09:48:57")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/52dc6cf4-a6eb-4dd1-818c-c2e793cbbd74/scratchpad/gen1/full.kicad_sch")
+		(date "2026-12-09T11:00:45")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -9882,162 +9882,6 @@
 			)
 		)
 		(comp
-			(ref "TVS3")
-			(value "TVS")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "MPN") "PESD5V0S1BA,115")
-				(field
-					(name "Manufacturer") "Nexperia")
-				(field
-					(name "LCSC") "C19224")
-				(field
-					(name "Function") "CC1 ESD diode (ADR-0024)")
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_TVS")
-				(description "Bidirectional transient-voltage-suppression diode")
-			)
-			(property
-				(name "MPN")
-				(value "PESD5V0S1BA,115")
-			)
-			(property
-				(name "Manufacturer")
-				(value "Nexperia")
-			)
-			(property
-				(name "LCSC")
-				(value "C19224")
-			)
-			(property
-				(name "Function")
-				(value "CC1 ESD diode (ADR-0024)")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode TVS thyrector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "66e6d824-70b6-531b-bb0b-0c93a7b78a7f")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "TVS4")
-			(value "TVS")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "MPN") "PESD5V0S1BA,115")
-				(field
-					(name "Manufacturer") "Nexperia")
-				(field
-					(name "LCSC") "C19224")
-				(field
-					(name "Function") "CC2 ESD diode (ADR-0024)")
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_TVS")
-				(description "Bidirectional transient-voltage-suppression diode")
-			)
-			(property
-				(name "MPN")
-				(value "PESD5V0S1BA,115")
-			)
-			(property
-				(name "Manufacturer")
-				(value "Nexperia")
-			)
-			(property
-				(name "LCSC")
-				(value "C19224")
-			)
-			(property
-				(name "Function")
-				(value "CC2 ESD diode (ADR-0024)")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode TVS thyrector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "c999c66e-293a-5954-9ebe-583369768bb1")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "U1")
 			(value "TUSB321")
 			(footprint "CUSTOM:X2QFN-12_RWB")
@@ -10298,88 +10142,6 @@
 						)
 						(pin
 							(num "1")
-						)
-						(pin
-							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U6")
-			(value "USBLC6-2P6")
-			(footprint "Package_TO_SOT_SMD:SOT-666")
-			(fields
-				(field
-					(name "MPN") "USBLC6-2P6")
-				(field
-					(name "Manufacturer") "STMicroelectronics")
-				(field
-					(name "LCSC") "C15999")
-				(field
-					(name "Function") "USB D+/D- ESD (HW-003)")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-666")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "busy_light")
-				(part "USBLC6_2P6")
-				(description "")
-			)
-			(property
-				(name "MPN")
-				(value "USBLC6-2P6")
-			)
-			(property
-				(name "Manufacturer")
-				(value "STMicroelectronics")
-			)
-			(property
-				(name "LCSC")
-				(value "C15999")
-			)
-			(property
-				(name "Function")
-				(value "USB D+/D- ESD (HW-003)")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "7770721d-7529-5d1e-a870-280a2042980d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "6")
 						)
 						(pin
 							(num "4")
@@ -10899,6 +10661,100 @@
 						)
 						(pin
 							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U16")
+			(value "TPD4E05U06DQAR")
+			(footprint "CUSTOM:USON-10_DQA")
+			(fields
+				(field
+					(name "MPN") "TPD4E05U06DQAR")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "LCSC") "C138714")
+				(field
+					(name "Function") "USB D+, D-, CC ESD (ADR-0035)")
+				(field
+					(name "Footprint") "CUSTOM:USON-10_DQA")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "busy_light")
+				(part "ESD_TPD4E05U06")
+				(description "")
+			)
+			(property
+				(name "MPN")
+				(value "TPD4E05U06DQAR")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "LCSC")
+				(value "C138714")
+			)
+			(property
+				(name "Function")
+				(value "USB D+, D-, CC ESD (ADR-0035)")
+			)
+			(property
+				(name "Sheetname")
+				(value "full")
+			)
+			(property
+				(name "Sheetfile")
+				(value "full.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "92b8867e-2d8d-5e70-8d92-237ac2d99117")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
 						)
 					)
 				)
@@ -11500,6 +11356,77 @@
 		)
 		(libpart
 			(lib "busy_light")
+			(part "ESD_TPD4E05U06")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "ESD_TPD4E05U06")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "D+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "D-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "CC1")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "CC2")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "7")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "8")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "9")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "10")
+					(name "NC")
+					(type "no_connect")
+				)
+			)
+		)
+		(libpart
+			(lib "busy_light")
 			(part "ESP32_C3_MINI_1")
 			(fields
 				(field
@@ -11900,57 +11827,6 @@
 					(num "6")
 					(name "VDD")
 					(type "power_in")
-				)
-			)
-		)
-		(libpart
-			(lib "busy_light")
-			(part "USBLC6_2P6")
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "USBLC6_2P6")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "I/O1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "GND")
-					(type "power_in")
-				)
-				(pin
-					(num "3")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "VBUS")
-					(type "power_in")
-				)
-				(pin
-					(num "6")
-					(name "I/O1")
-					(type "passive")
 				)
 			)
 		)
@@ -12546,9 +12422,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS3")
-				(pin "1")
-				(pinfunction "A1_1")
+				(ref "U16")
+				(pin "4")
+				(pinfunction "CC1_4")
 				(pintype "passive")
 			)
 		)
@@ -12584,9 +12460,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS4")
-				(pin "2")
-				(pinfunction "A2_2")
+				(ref "U16")
+				(pin "5")
+				(pinfunction "CC2_5")
 				(pintype "passive")
 			)
 		)
@@ -12900,23 +12776,6 @@
 			(name "/USB_DN")
 			(class "Default")
 			(node
-				(ref "U6")
-				(pin "6")
-				(pinfunction "I/O1_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "U9")
-				(pin "26")
-				(pinfunction "GPIO18_USB_D-_26")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "23")
-			(name "/USB_DN_RAW")
-			(class "Default")
-			(node
 				(ref "J1")
 				(pin "A7")
 				(pinfunction "D-_A7")
@@ -12929,32 +12788,21 @@
 				(pintype "bidirectional")
 			)
 			(node
-				(ref "U6")
-				(pin "1")
-				(pinfunction "I/O1_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "24")
-			(name "/USB_DP")
-			(class "Default")
-			(node
-				(ref "U6")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(ref "U16")
+				(pin "2")
+				(pinfunction "D-_2")
 				(pintype "passive")
 			)
 			(node
 				(ref "U9")
-				(pin "27")
-				(pinfunction "GPIO19_USB_D+_27")
+				(pin "26")
+				(pinfunction "GPIO18_USB_D-_26")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "25")
-			(name "/USB_DP_RAW")
+			(code "23")
+			(name "/USB_DP")
 			(class "Default")
 			(node
 				(ref "J1")
@@ -12969,14 +12817,20 @@
 				(pintype "bidirectional")
 			)
 			(node
-				(ref "U6")
-				(pin "3")
-				(pinfunction "I/O2_3")
+				(ref "U16")
+				(pin "1")
+				(pinfunction "D+_1")
 				(pintype "passive")
+			)
+			(node
+				(ref "U9")
+				(pin "27")
+				(pinfunction "GPIO19_USB_D+_27")
+				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "26")
+			(code "24")
 			(name "/VBUS_IC_KS")
 			(class "Default")
 			(node
@@ -12993,7 +12847,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "25")
 			(name "/VBUS_KS")
 			(class "Default")
 			(node
@@ -13010,7 +12864,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "26")
 			(name "/VDD_U1")
 			(class "Default")
 			(node
@@ -13053,7 +12907,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "27")
 			(name "GND")
 			(class "Default")
 			(node
@@ -13604,18 +13458,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS3")
-				(pin "2")
-				(pinfunction "A2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TVS4")
-				(pin "1")
-				(pinfunction "A1_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "U1")
 				(pin "10")
 				(pinfunction "GND_10")
@@ -13645,6 +13487,18 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U16")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U16")
+				(pin "8")
+				(pinfunction "GND_8")
+				(pintype "power_in")
+			)
+			(node
 				(ref "U2")
 				(pin "3")
 				(pinfunction "GND_3")
@@ -13652,12 +13506,6 @@
 			)
 			(node
 				(ref "U5")
-				(pin "2")
-				(pinfunction "GND_2")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U6")
 				(pin "2")
 				(pinfunction "GND_2")
 				(pintype "power_in")
@@ -13808,7 +13656,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "28")
 			(name "Net-(D1-DIN)")
 			(class "Default")
 			(node
@@ -13825,7 +13673,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "29")
 			(name "Net-(D1-DOUT)")
 			(class "Default")
 			(node
@@ -13842,7 +13690,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "30")
 			(name "Net-(D3-DOUT)")
 			(class "Default")
 			(node
@@ -13859,7 +13707,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "31")
 			(name "Net-(D4-DOUT)")
 			(class "Default")
 			(node
@@ -13876,7 +13724,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "32")
 			(name "Net-(D5-DOUT)")
 			(class "Default")
 			(node
@@ -13893,7 +13741,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "33")
 			(name "Net-(D6-DOUT)")
 			(class "Default")
 			(node
@@ -13910,7 +13758,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "34")
 			(name "Net-(D7-DOUT)")
 			(class "Default")
 			(node
@@ -13927,7 +13775,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "35")
 			(name "Net-(D8-DOUT)")
 			(class "Default")
 			(node
@@ -13944,7 +13792,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "36")
 			(name "Net-(D10-DIN)")
 			(class "Default")
 			(node
@@ -13961,7 +13809,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "37")
 			(name "Net-(D10-DOUT)")
 			(class "Default")
 			(node
@@ -13978,7 +13826,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "38")
 			(name "Net-(D12-DOUT)")
 			(class "Default")
 			(node
@@ -13995,7 +13843,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "39")
 			(name "Net-(D13-DOUT)")
 			(class "Default")
 			(node
@@ -14012,7 +13860,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "40")
 			(name "Net-(D14-DOUT)")
 			(class "Default")
 			(node
@@ -14029,7 +13877,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "41")
 			(name "Net-(D15-DOUT)")
 			(class "Default")
 			(node
@@ -14046,7 +13894,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "42")
 			(name "Net-(D16-DOUT)")
 			(class "Default")
 			(node
@@ -14063,7 +13911,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "43")
 			(name "Net-(D17-DIN)")
 			(class "Default")
 			(node
@@ -14079,7 +13927,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "44")
 			(name "Net-(D17-DOUT)")
 			(class "Default")
 			(node
@@ -14096,7 +13944,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "45")
 			(name "Net-(D18-DOUT)")
 			(class "Default")
 			(node
@@ -14113,7 +13961,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "46")
 			(name "Net-(D19-DOUT)")
 			(class "Default")
 			(node
@@ -14130,7 +13978,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "47")
 			(name "Net-(D20-DOUT)")
 			(class "Default")
 			(node
@@ -14147,7 +13995,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "48")
 			(name "Net-(D21-DOUT)")
 			(class "Default")
 			(node
@@ -14164,7 +14012,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "49")
 			(name "Net-(D22-DOUT)")
 			(class "Default")
 			(node
@@ -14181,7 +14029,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "50")
 			(name "Net-(D23-DOUT)")
 			(class "Default")
 			(node
@@ -14198,7 +14046,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "51")
 			(name "Net-(D24-DOUT)")
 			(class "Default")
 			(node
@@ -14215,7 +14063,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "52")
 			(name "Net-(D26-DOUT)")
 			(class "Default")
 			(node
@@ -14232,7 +14080,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "53")
 			(name "Net-(D27-DOUT)")
 			(class "Default")
 			(node
@@ -14249,7 +14097,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "54")
 			(name "Net-(D28-DOUT)")
 			(class "Default")
 			(node
@@ -14266,7 +14114,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "55")
 			(name "Net-(D29-DOUT)")
 			(class "Default")
 			(node
@@ -14283,7 +14131,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "56")
 			(name "Net-(D30-DOUT)")
 			(class "Default")
 			(node
@@ -14300,7 +14148,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "57")
 			(name "Net-(D31-DOUT)")
 			(class "Default")
 			(node
@@ -14317,7 +14165,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "58")
 			(name "Net-(D33-DOUT)")
 			(class "Default")
 			(node
@@ -14334,7 +14182,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "59")
 			(name "Net-(D34-DOUT)")
 			(class "Default")
 			(node
@@ -14351,7 +14199,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "60")
 			(name "Net-(D35-DOUT)")
 			(class "Default")
 			(node
@@ -14368,7 +14216,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "61")
 			(name "Net-(R12-Pad2)")
 			(class "Default")
 			(node
@@ -14384,7 +14232,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "62")
 			(name "Net-(U1-VBUS_DET)")
 			(class "Default")
 			(node
@@ -14400,7 +14248,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "63")
 			(name "Net-(U9-GPIO0)")
 			(class "Default")
 			(node
@@ -14416,7 +14264,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "64")
 			(name "Net-(U9-GPIO2_(strap))")
 			(class "Default")
 			(node
@@ -14432,7 +14280,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "65")
 			(name "Net-(U9-GPIO8_(strap))")
 			(class "Default")
 			(node
@@ -14448,7 +14296,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "66")
 			(name "Net-(U9-GPIO9_(boot))")
 			(class "Default")
 			(node
@@ -14465,7 +14313,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "67")
 			(name "VBUS")
 			(class "Default")
 			(node
@@ -14504,15 +14352,9 @@
 				(pinfunction "A1_1")
 				(pintype "passive")
 			)
-			(node
-				(ref "U6")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "power_in")
-			)
 		)
 		(net
-			(code "70")
+			(code "68")
 			(name "VBUS_IC")
 			(class "Default")
 			(node
@@ -14571,7 +14413,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "69")
 			(name "unconnected-(D36-DOUT-Pad1)")
 			(class "Default")
 			(node
@@ -14582,7 +14424,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "70")
 			(name "unconnected-(J1-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -14593,7 +14435,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "71")
 			(name "unconnected-(J1-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -14604,7 +14446,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "72")
 			(name "unconnected-(U1-CURRENT_MODE-Pad3)")
 			(class "Default")
 			(node
@@ -14615,7 +14457,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "73")
 			(name "unconnected-(U1-DIR-Pad11)")
 			(class "Default")
 			(node
@@ -14626,7 +14468,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "74")
 			(name "unconnected-(U1-ID-Pad9)")
 			(class "Default")
 			(node
@@ -14637,7 +14479,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "75")
 			(name "unconnected-(U1-OUT2_N-Pad8)")
 			(class "Default")
 			(node
@@ -14648,7 +14490,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "76")
 			(name "unconnected-(U1-VCONN_FAULT-Pad6)")
 			(class "Default")
 			(node
@@ -14659,7 +14501,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "77")
 			(name "unconnected-(U2-NC-Pad1)")
 			(class "Default")
 			(node
@@ -14670,7 +14512,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "78")
 			(name "unconnected-(U5-MR-Pad3)")
 			(class "Default")
 			(node
@@ -14681,7 +14523,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "79")
 			(name "unconnected-(U8-NC-Pad4)")
 			(class "Default")
 			(node
@@ -14692,7 +14534,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "80")
 			(name "unconnected-(U9-GPIO1-Pad13)")
 			(class "Default")
 			(node
@@ -14703,7 +14545,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "81")
 			(name "unconnected-(U9-GPIO3-Pad6)")
 			(class "Default")
 			(node
@@ -14714,7 +14556,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "82")
 			(name "unconnected-(U9-GPIO4-Pad18)")
 			(class "Default")
 			(node
@@ -14725,7 +14567,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "83")
 			(name "unconnected-(U9-GPIO10-Pad16)")
 			(class "Default")
 			(node
@@ -14736,7 +14578,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "84")
 			(name "unconnected-(U9-GPIO20_U0RXD-Pad30)")
 			(class "Default")
 			(node
@@ -14747,7 +14589,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "85")
 			(name "unconnected-(U9-GPIO21_U0TXD-Pad31)")
 			(class "Default")
 			(node
@@ -14755,6 +14597,50 @@
 				(pin "31")
 				(pinfunction "GPIO21_U0TXD_31")
 				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "86")
+			(name "unconnected-(U16-NC-Pad6)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "6")
+				(pinfunction "NC_6")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "87")
+			(name "unconnected-(U16-NC-Pad7)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "7")
+				(pinfunction "NC_7")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "88")
+			(name "unconnected-(U16-NC-Pad9)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "9")
+				(pinfunction "NC_9")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "89")
+			(name "unconnected-(U16-NC-Pad10)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "10")
+				(pinfunction "NC_10")
+				(pintype "no_connect")
 			)
 		)
 	)

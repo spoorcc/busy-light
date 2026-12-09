@@ -188,7 +188,7 @@ class MainPathSplit(unittest.TestCase):
         self.assertTrue(R.is_main_path_pad("VBUS", "J1", "A4"))
         self.assertTrue(R.is_main_path_pad("VBUS", "TVS1", "1"))
         self.assertTrue(R.is_main_path_pad("VBUS", "R22", "1"))
-        self.assertFalse(R.is_main_path_pad("VBUS", "U6", "5"))           # ESD reference pin: microamps
+        self.assertFalse(R.is_main_path_pad("VBUS", "U16", "1"))          # the ESD array carries signals, no supply current
         self.assertTrue(R.is_main_path_pad("VBUS_IC", "R22", "2"))
         self.assertTrue(R.is_main_path_pad("VBUS_IC", "U7", "1"))
         self.assertTrue(R.is_main_path_pad("VBUS_IC", "C2", "1"))
@@ -548,7 +548,7 @@ class BoardRuleTables(unittest.TestCase):
             self.assertNotIn(b.split(":")[0], self.gate)
         rules = {(a, b): lim for a, b, lim in self.all_rules}
         for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C56", "U2"), 4.0),
-                         (("C59", "U10"), 4.0), (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U6", "J1:VBUS"), 4.0)):
+                         (("C59", "U10"), 4.0), (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U16", "J1:VBUS"), 4.0)):
             self.assertEqual(rules.get(key), lim, key)
 
     def test_ties_blocks_twins_weights_and_star(self):

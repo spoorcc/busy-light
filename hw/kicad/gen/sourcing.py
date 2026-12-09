@@ -67,6 +67,13 @@ SOURCING.update(
             "Evidence": "ST product page (Active, SOT666); LCSC C15999 listing (ST, SOT-666-6) by web search "
             "2026-11-18, page not opened",
         },
+        "TPD4E05U06DQAR": {
+            "MPN": "TPD4E05U06DQAR",
+            "Manufacturer": "Texas Instruments",
+            "LCSC": "C138714",
+            "Evidence": "LCSC part page 2026-12-09 (22,955 in stock) and JLCPCB part page 2026-12-09 (extended, overseas stock "
+            "39,734); datasheet SLVSBO7O (August 2024) read 2026-12-09, hw/evidence/parts/tpd4e05u06.yaml; ADR-0035 (Proposed)",
+        },
         "74LVC1G04": {
             "MPN": "SN74LVC1G04DCKR",
             "Manufacturer": "Texas Instruments",

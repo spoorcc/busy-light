@@ -43,7 +43,9 @@ class Build(unittest.TestCase):
         """Plan 20 S2: pcb_full writes no "profile" and no "p1" key."""
         self.assertNotIn("profile", self.info)
         self.assertNotIn("p1", self.info)
-        self.assertEqual(self.info["rules_resolved"], 21)
+        # the stored netlist has no U16 yet: 15 layout rules + TVS1, R22 (twice) = 18; the two U16 rules and the U16 VBUS
+        # rule resolve from S5 (plan 22 S2b, ADR-0035), then 21 again
+        self.assertEqual(self.info["rules_resolved"], 18)
 
     def test_the_board_holds_the_133_netlist_parts_and_no_gate_part(self):
         refs = {r for r in self.fps if not r.startswith("FID")}

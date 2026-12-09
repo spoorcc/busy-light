@@ -233,9 +233,20 @@ _LAYOUT_RULES = (("R_ILIM1", "U7", 15.0),
                  ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
 # Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
 # U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py.
-_INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 4.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),   # U6 at [4.0] mm: plan 11 C4
-                     # ADR-0024 (owner decision 4, P3): the CC ESD diodes at the connector pads of CC1 and CC2
-                     ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
+_INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U16", "J1:VBUS", 4.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),   # U16 at [4.0] mm (HW-018; ADR-0035, the array of plan 11 C4's U6)
+                     # ADR-0024 (owner decision 4, P3) and ADR-0035: the ESD array at the connector pads of CC1 and CC2
+                     ("U16", "J1:/CC1", 6.0), ("U16", "J1:/CC2", 6.0))   # net names as in the netlist (RV-019 G1)
+
+
+# The input-path rules of the stored board, which still has U6, TVS3 and TVS4 (plan 22 S2b: the generator has U16 since
+# ADR-0035; S5 stores the regenerated board and deletes this table with the tests that read it).
+_STORED_INPUT_PATH_RULES = (("TVS1", "J1:VBUS", 6.0), ("U6", "J1:VBUS", 4.0), ("R22", "J1:VBUS", 8.0), ("R22", "U7", 6.0),
+                            ("TVS3", "J1:/CC1", 6.0), ("TVS4", "J1:/CC2", 6.0))
+
+
+def stored_input_path_rules():
+    """Input-path rules that the stored board is measured against until S5, 6."""
+    return _STORED_INPUT_PATH_RULES
 
 
 def layout_rules():

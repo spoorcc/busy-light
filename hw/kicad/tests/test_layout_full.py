@@ -229,29 +229,25 @@ class GateOkReadback(unittest.TestCase):
 
 
 class CcProtection(unittest.TestCase):
-    """Owner decision 4 of 2026-11-22 (P3, ADR-0024): a bidirectional ESD diode on each CC line at the connector and
-    100 ohm in series to the CC IC."""
+    """Owner decision 4 of 2026-11-22 (P3, ADR-0024): 100 ohm in series to the CC IC. Plan 22 S2b (ADR-0035): the ESD diodes
+    TVS3 and TVS4 are replaced by the array U16 (`test_esd_array.py` states the array pins); the resistors stay."""
 
     @classmethod
     def setUpClass(cls):
         cls.sch, cls.intent = layout_full.build()
         cls.pin_net = pin_net_of(cls.intent)
 
-    def test_each_line_has_a_diode_and_a_series_resistor(self):
-        for jp, up, net, ic, rs, tv in (("A5", "CC1", "CC1", "CC1_IC", "R24", "TVS3"), ("B5", "CC2", "CC2", "CC2_IC", "R25", "TVS4")):
+    def test_each_line_has_a_series_resistor_and_an_array_channel(self):
+        for jp, up, net, ic, rs, pad in (("A5", "CC1", "CC1", "CC1_IC", "R24", "4"), ("B5", "CC2", "CC2", "CC2_IC", "R25", "5")):
             self.assertEqual(self.pin_net[("J1", jp)], net)
             self.assertEqual(self.pin_net[("U1", up)], ic)
             self.assertEqual({self.pin_net[(rs, "1")], self.pin_net[(rs, "2")]}, {net, ic})
-            self.assertEqual({self.pin_net[(tv, "1")], self.pin_net[(tv, "2")]}, {net, "GND"})
+            self.assertEqual(self.pin_net[("U16", pad)], net)
             self.assertEqual(layout_full.PARTS[rs][3], "100")
-            self.assertEqual(layout_full.PARTS[tv][3], "TVS")
 
     def test_the_cc_ic_sees_the_line_only_through_the_resistor(self):
         for net in ("CC1", "CC2"):
             self.assertFalse({k for k, v in self.pin_net.items() if v == net and k[0] == "U1"})
-
-    def test_diode_is_the_tvs1_part(self):
-        self.assertEqual(layout_full.PARTS["TVS3"], layout_full.PARTS["TVS1"])
 
 
 class DampingLink(unittest.TestCase):
@@ -269,7 +265,7 @@ class DampingLink(unittest.TestCase):
 
     def test_connector_side_members(self):
         members = {k for k, v in self.pin_net.items() if v == "VBUS"}
-        expected = {("J1", p) for p in ("A4", "A9", "B4", "B9")} | {("TVS1", "1"), ("U6", "5")}
+        expected = {("J1", p) for p in ("A4", "A9", "B4", "B9")} | {("TVS1", "1")}
         self.assertEqual(members - {("R22", "1"), ("R22", "2")}, expected)
 
 if __name__ == "__main__":

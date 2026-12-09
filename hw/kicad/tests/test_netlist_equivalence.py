@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""S2a changes no part and no connection (plan 22 S2a item 6).
+"""S2a changes no part and no connection (plan 22 S2a item 6); S2b changes only the ESD parts (plan 22 S2b item 4).
 
 The connectivity of the generated sheet (the net model of scripts/hwq, which equals KiCad's netlist: canary item (f))
 is compared with the golden graph of the S0 board (`data/golden-22-s0-netgraph.json`). The partition of pins into nets
-must be equal. Only the three nets that SQ-04 names may change their name. S2b has its own allow list.
+must be equal to the golden graph after one stated change: the parts U6, TVS3 and TVS4 are replaced by the array U16
+(ADR-0035). The allow list is written below, not read from the generator: the old parts and their pins go, the two raw data
+nets merge with the USB nets, the array pins join D+ (pin 1), D- (pin 2), CC1 (pin 4), CC2 (pin 5) and GND (pins 3 and 8).
+Only the net that SQ-04 names `CHIP_EN` may change its name besides the merged nets.
 
 Run: cd hw/kicad && python3 -m pytest tests/test_netlist_equivalence.py
 """
@@ -23,11 +26,24 @@ from sheet_build import build_sheet  # noqa: E402
 
 GOLDEN = HERE / "data" / "golden-22-s0-netgraph.json"
 # golden net name -> the name the generator gives it after S2a item 4 (SQ-04)
-RENAMES = {
-    "Net-(J1-D+-PadA6)": "USB_DP_RAW",
-    "Net-(J1-D--PadA7)": "USB_DN_RAW",
-    "Net-(U9-EN)": "CHIP_EN",
-}
+RENAMES = {"Net-(U9-EN)": "CHIP_EN"}
+OLD_PARTS = ("U6", "TVS3", "TVS4")           # S2b: replaced by U16 (ADR-0035)
+RAW_MERGES = {"Net-(J1-D+-PadA6)": "USB_DP", "Net-(J1-D--PadA7)": "USB_DN"}   # no separate raw nets: the array is in the line
+NC_PADS = ("6", "7", "9", "10")
+ARRAY_PINS = {"USB_DP": ("U16.1",), "USB_DN": ("U16.2",), "CC1": ("U16.4",), "CC2": ("U16.5",), "GND": ("U16.3", "U16.8")}
+
+
+def s2b_expected(golden):
+    """The golden S0 graph with the S2b change applied (net name -> pin list), written from the allow list above."""
+    out = {}
+    for name, pins in golden.items():
+        kept = [p for p in pins if p.split(".")[0] not in OLD_PARTS]
+        out.setdefault(RAW_MERGES.get(name, name), []).extend(kept)
+    for name, new in ARRAY_PINS.items():
+        out[name].extend(new)
+    for pad in NC_PADS:                      # pins that are not connected inside the part: one-pin nets, as other NC pins of the board
+        out[f"unconnected-(U16-Pad{pad})"] = [f"U16.{pad}"]
+    return out
 
 
 def model_nets(sch_path):
@@ -62,13 +78,14 @@ class Equivalence(unittest.TestCase):
         cls._tmp = tempfile.TemporaryDirectory()
         sch, _intent = build_sheet(cls._tmp.name)   # its own process: a build mutates layout_full.PLACE
         cls.model = model_nets(sch)
-        cls.golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        cls.s0 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        cls.golden = s2b_expected(cls.s0)
 
     @classmethod
     def tearDownClass(cls):
         cls._tmp.cleanup()
 
-    def test_the_connectivity_equals_the_s0_board_up_to_the_three_renames(self):
+    def test_the_connectivity_equals_the_s0_board_with_the_esd_array_change(self):
         self.assertEqual(compare(self.model, self.golden, RENAMES), [])
 
     def test_the_check_sees_a_changed_connection(self):
@@ -85,9 +102,22 @@ class Equivalence(unittest.TestCase):
         self.assertEqual(compare(altered, self.golden, RENAMES), ["net VBUS is now called VBUS_X"])
 
     def test_the_golden_graph_is_the_s0_board(self):
-        self.assertEqual(len(self.golden), 87)
-        for old in RENAMES:
-            self.assertIn(old, self.golden)
+        self.assertEqual(len(self.s0), 87)
+        for old in (*RENAMES, *RAW_MERGES):
+            self.assertIn(old, self.s0)
+
+    def test_the_expected_graph_loses_only_the_old_parts_and_two_nets(self):
+        self.assertEqual(len(self.golden), 87 - 2 + 4)   # two merged nets, four one-pin nets of the array
+        old = {p for pins in self.s0.values() for p in pins if p.split(".")[0] in OLD_PARTS}
+        self.assertEqual(len(old), 6 + 2 + 2)        # U6 has six pins, TVS3 and TVS4 two each
+        self.assertFalse({p for pins in self.golden.values() for p in pins} & old)
+
+    def test_the_array_is_not_one_net_away(self):
+        """Each array pin of the allow list is on the net it is named for, in the generated sheet."""
+        by_pin = {p: n for pins, n in self.model.items() for p in pins}
+        for name, pins in ARRAY_PINS.items():
+            for p in pins:
+                self.assertEqual(by_pin[p], name, p)
 
 
 if __name__ == "__main__":

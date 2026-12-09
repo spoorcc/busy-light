@@ -4,7 +4,8 @@
 The gate (scripts/hwq/gate.py, group sch) runs on the generated sheet with the approved policy. The stored schematic
 is unchanged until S5; this test is about what the generator produces. One test per rule so that a step of S2a turns
 exactly one `expectedFailure` into a pass; the decorator is removed in the commit that fixes the rule.
-SQ-08 (two single-channel TVS on the CC lines) stays open until S2b (ESD part, ADR-0035).
+SQ-08 (two single-channel TVS on the CC lines) turned into a pass in S2b (ESD array U16, ADR-0035). SQ-09 fails until the
+owner-approved policy lists U16 in `protection_refs` (gate G2); it is an expected failure until that commit.
 
 Run: cd hw/kicad && python3 -m pytest tests/test_sq_generated.py
 """
@@ -98,7 +99,7 @@ class GeneratedSheet(unittest.TestCase):
         ring = [(c.led, c.cap) for c in led_cells.chain_order()]      # the rows of the sheet follow the chain
         half = lambda cells: {r for pair in cells for r in pair}  # noqa: E731
         expected = [
-            {"J1", "TVS1", "TVS3", "TVS4", "R24", "R25", "U6", "U1", "R21", "R1", "R28", "U2", "C56", "TP9",
+            {"J1", "TVS1", "R24", "R25", "U16", "U1", "R21", "R1", "R28", "U2", "C56", "TP9",
              "U5", "R26", "R27", "R6", "C33", "C34", "C1"},
             {"U7", "C2", "C3", "R_ILIM1", "R8", "TP7", "TP1", "TP2", "TP3", "TP8", "TP10", "U8", "C5", "C6", "R22",
              "TP11", "TP12", "R_SU1", "C26", "DZ1"},
@@ -151,11 +152,11 @@ class GeneratedSheet(unittest.TestCase):
         self.rule("SQ-07")
         self.assertEqual(len(self.report["rules"]["SQ-07"]["waived"]), 1)
 
-    @unittest.expectedFailure
-    def test_sq08_one_esd_array_per_connector(self):  # S2b
+    def test_sq08_one_esd_array_per_connector(self):  # S2b, ADR-0035
         self.rule("SQ-08")
 
-    def test_sq09_protection_parts_are_exposed(self):
+    @unittest.expectedFailure
+    def test_sq09_protection_parts_are_exposed(self):  # G2 policy commit: `protection_refs` names U16 (plan 22 S2b item 3)
         self.rule("SQ-09")
 
     def test_sq10_pin_policy(self):

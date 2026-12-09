@@ -49,6 +49,39 @@ def kicad_mod() -> str:
     return "\n".join(L) + "\n"
 
 
+USON10_NAME = "USON-10_DQA"
+
+
+def uson10_pads() -> list[tuple[str, float, float, float, float]]:
+    """(number, x, y, width, height) in mm of the TPD4E05U06DQAR land pattern (plan 22 S2b, ADR-0035).
+
+    Read 2026-12-09 from the TI drawing DQA0010A "Example board layout" (SLVSBO7O page 29, rendered and read as an image):
+    10 pads 0.565 mm wide, eight 0.2 mm high and the two ground pads 3 and 8 0.4 mm high, pitch 0.5 mm, outer pad edge
+    0.835 mm from the centre line. Pins 1 to 5 run down the left column, 6 to 10 up the right column. The drawing DQA0010B
+    joins pads 3 and 8 into one exposed pad; this pattern keeps them apart, both are ground. The drawing is an example, not
+    a mandatory pattern; the board house and the paste stencil are not checked."""
+    x = 0.835 - 0.565 / 2
+    left = [(str(n), -x, y) for n, y in zip(range(1, 6), (-1.0, -0.5, 0.0, 0.5, 1.0))]
+    right = [(str(n), x, y) for n, y in zip(range(6, 11), (1.0, 0.5, 0.0, -0.5, -1.0))]
+    return [(n, round(px, 4), py, 0.565, 0.4 if n in ("3", "8") else 0.2) for n, px, py in left + right]
+
+
+def uson10_mod() -> str:
+    L = [f'(footprint "{USON10_NAME}"', "\t(version 20240108)", '\t(generator "busy-light-custom_fp")', '\t(layer "F.Cu")',
+         '\t(descr "TPD4E05U06DQAR USON-10 2.5x1.0 mm, land pattern of drawing DQA0010A")']
+    for key, val, layer in (("Reference", "REF**", "F.SilkS"), ("Value", USON10_NAME, "F.Fab")):
+        L.append(f'\t(property "{key}" "{val}"\n\t\t(at 0 0 0)\n\t\t(layer "{layer}")\n\t\t(uuid "{_id("uson" + key)}")\n'
+                 '\t\t(effects (font (size 1.27 1.27)))\n\t)')
+    L.append("\t(attr smd)")
+    L.append(f'\t(fp_rect (start -1.1 -1.4) (end 1.1 1.4) (stroke (width 0.05) (type default)) (fill no) '
+             f'(layer "F.CrtYd") (uuid "{_id("uson-crtyd")}"))')
+    for num, x, y, w, h in uson10_pads():
+        L.append(f'\t(pad "{num}" smd rect (at {x} {y}) (size {w} {h}) (layers "F.Cu" "F.Mask" "F.Paste") '
+                 f'(uuid "{_id("uson-pad" + num)}"))')
+    L.append(")")
+    return "\n".join(L) + "\n"
+
+
 U9_NAME = "ESP32-C3-MINI-1"
 
 
@@ -159,6 +192,7 @@ def write_library(outdir, fp_root="/usr/share/kicad/footprints/") -> Path:
     pretty = Path(outdir) / f"{NICK}.pretty"
     pretty.mkdir(parents=True, exist_ok=True)
     (pretty / f"{NAME}.kicad_mod").write_text(kicad_mod(), encoding="utf-8")
+    (pretty / f"{USON10_NAME}.kicad_mod").write_text(uson10_mod(), encoding="utf-8")
     stock = Path(fp_root) / "RF_Module.pretty" / "ESP32-C6-MINI-1.kicad_mod"
     if stock.exists():
         (pretty / f"{U9_NAME}.kicad_mod").write_text(u9_mod(stock.read_text(encoding="utf-8")), encoding="utf-8")

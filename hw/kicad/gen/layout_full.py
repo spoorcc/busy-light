@@ -72,7 +72,9 @@ R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_K
 
 _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "J1": ("Connector", "USB_C_Receptacle_USB2.0_16P", "CUSTOM:USB_C_Receptacle_GCT_USB4085_edge", "USB-C receptacle"),
-    "TVS1": (*TVS, "TVS"), "U6": (None, None, "Package_TO_SOT_SMD:SOT-666", "USBLC6-2P6"),   # box symbol (legibility, BOXES)
+    "TVS1": (*TVS, "TVS"),
+    # plan 22 S2b, ADR-0035: one four-channel array for D+, D-, CC1 and CC2 replaces U6 (USBLC6-2P6), TVS3 and TVS4 (SQ-08)
+    "U16": (None, None, "CUSTOM:USON-10_DQA", "TPD4E05U06DQAR"),   # box symbol (BOXES), generated footprint (custom_fp)
     "U1": (None, None, "CUSTOM:X2QFN-12_RWB", "TUSB321"),   # generated footprint, no X2QFN footprint in the KiCad libraries
     "R21": (*R, "887k"), "R1": (*R0402, "100k"),
     "U2": (*G04, "74LVC1G04"),
@@ -85,7 +87,6 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     # ADR-0024: GPIO0 series resistor (owner decision 2) and CC protection (owner decision 4, P3): ESD diode at the connector,
     # 100 ohm in series to the CC IC
     "R23": (*R0402, "10k"), "R24": (*R0402, "100"), "R25": (*R0402, "100"),
-    "TVS3": (*TVS, "TVS"), "TVS4": (*TVS, "TVS"),
     "C1": (*C1206, "68n C0G 5% 50V"),   # ADR-0025: one 68 nF C0G on CT replaces the six 100 nF (hold-off 221.8 to 572.7 ms)
     "U7": (None, None, "Package_TO_SOT_SMD:SOT-23-6", "TPS2553"),
     "C2": (*C, "4.7u 16V X5R"), "C3": (*C0805, "10u 25V X5R"), "R8": (*R0402, "100k"),   # ADR-0024: pull-up of the open-drain FAULT_N of U7 (3V3)
@@ -153,7 +154,7 @@ FUNCTION_TEXT = {
     'R23': (0.0, 6.0, 'left'),
     'R24': (-10.0, 4.0, 'right'),
     'R25': (0.0, 16.0, 'right'),
-    'R26': (-16.0, 0.0, 'right'),
+    'R26': (-18.5, 0.0, 'right'),
     'R27': (-2.0, 0.0, 'right'),
     'R28': (0.0, -10.0, 'right'),
     'R6': (2.0, -4.0, 'left'),
@@ -162,9 +163,7 @@ FUNCTION_TEXT = {
     'R_ILIM1': (0.0, -8.0, 'center'),
     'TVS1': (-8.0, -4.0, 'right'),
     'TVS2': (-2.0, 0.0, 'right'),
-    'TVS3': (0.0, -8.0, 'left'),
-    'TVS4': (6.0, 16.0, 'left'),
-    'U6': (-4.0, 12.0, 'right'),
+    'U16': (-4.0, -15.5, 'left'),
 }
 FUNCTION_TEXT_DEFAULT = (0.0, 5.08, "left")
 # Block frames (SQ-05, plan 22 S2a): (name, (x0, y0, x1, y1), [(text, x, y, size)]). The title of a frame is a text in its top
@@ -266,20 +265,24 @@ def r22_kelvin_symbol():
 
 BOXES["R22"] = r22_kelvin_symbol()
 BOX_LIB["R22"] = "R_SHUNT_KELVIN"
-# USBLC6-2P6 (SOT-666): 1 and 6 are one channel (I/O1), 3 and 4 the other (I/O2), 2 GND, 5 VBUS. A box symbol: the library
-# symbol is 5 mm wide and prints its pin names inside the body on top of each other.
-BOXES["U6"] = L.box_symbol("USBLC6_2P6", [
-    ("5", "VBUS", "top", 0, "power_in"), ("2", "GND", "bottom", 0, "power_in"),
-    ("1", "I/O1", "left", 2.54, "passive"), ("3", "I/O2", "left", -2.54, "passive"),
-    ("6", "I/O1", "right", 2.54, "passive"), ("4", "I/O2", "right", -2.54, "passive")], half_w=7.62, half_h=10.16)
-BOX_LIB["U6"] = "USBLC6_2P6"
+# TPD4E05U06DQAR (SLVSBO7O table 4-2): channels on pins 1 (D1+), 2 (D1-), 4 (D2+), 5 (D2-), GND on 3 and 8, pins 6, 7, 9 and
+# 10 are not connected inside (they exist for straight-through routing). Box symbol named ESD_<part> so that the gate
+# classes it as protection (ADR-0035). Channels on the left, towards the connector.
+ESD_PINS = {"USB_DN": "2", "USB_DP": "1", "CC1": "4", "CC2": "5"}   # net -> pad number
+BOXES["U16"] = L.box_symbol("ESD_TPD4E05U06", [
+    ("2", "D-", "left", 5.08, "passive"), ("1", "D+", "left", 2.54, "passive"),
+    ("4", "CC1", "left", -2.54, "passive"), ("5", "CC2", "left", -5.08, "passive"),
+    ("3", "GND", "bottom", -2.54, "power_in"), ("8", "GND", "bottom", 2.54, "power_in"),
+    ("6", "NC", "right", 5.08, "no_connect"), ("7", "NC", "right", 2.54, "no_connect"),
+    ("9", "NC", "right", -2.54, "no_connect"), ("10", "NC", "right", -5.08, "no_connect")], half_w=7.62, half_h=12.7)   # tall: the GND pin names inside the body must not meet CC2
+BOX_LIB["U16"] = "ESD_TPD4E05U06"
 
 LED_X0, LED_PITCH = 252.0, 20.32     # plan 22 S2a: 34 mm right, clear of the power-input frame (SQ-05)
 # Paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom). Legibility, no
 # white space: rows 33 mm apart (an LED with its GND symbol and the capacitor of the next row need 33 mm), pitch 20.32 mm.
 SHEET = {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 268.0, 301.0)}   # 12 mm between rows 2 and 3: the two ring frames (SQ-05)
 PLACE = {
-    "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
+    "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U16": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
     "U2": (gx(104.14), 66.04, 0),
     "U5": (gx(50.8), 137.16, 0), "R6": (gx(76.2), 130.81, 0), "C1": (gx(78.74), 146.05, 0),
@@ -304,9 +307,9 @@ _PLACE_PLAN11 = {
     "C59": (170.0, 220.0, 0),                         # above U10 (+3V3 pin 5)
     "R22": (400.0, 150.0, 0),                         # Kelvin box symbol, current pins on the upper row
 }
-# Legibility moves of the sheet (HW-019 Draft): U6 up (the net label of C34 no longer runs into it), R21 clear of the pin
+# Legibility moves of the sheet (HW-019 Draft): U16 up (the net label of C34 no longer runs into it), R21 clear of the pin
 # number of U1, U2 and C56 right (room for the label CC_OUT1_N between R28 and U2), U10 right (GATE_OK_RB and HOLD_OK met).
-_PLACE_LEGIBLE = {"U6": (68, 112, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104.14) + 14.0, 66.04, 0),
+_PLACE_LEGIBLE = {"U16": (68, 109.46, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104.14) + 14.0, 66.04, 0),
                   "C56": (gx(118.11) + 14.0, 52.07, 0), "U10": (163.0, 232.0, 0),
                   "C4": (252.0, 328.0, 0), "C32": (272.0, 328.0, 0),
                   # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)
@@ -315,7 +318,7 @@ _PLACE_LEGIBLE = {"U6": (68, 112, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104
 PLACE.update(_PLACE_PLAN11)
 PLACE.update(_PLACE_LEGIBLE)
 TEXT = {
-    "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U6": (6.0, 8.0, "left"),
+    "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U16": (6.0, 8.0, "left"),
     "U1": (-7.62, 20.5, "left"), "U5": (-5.08, 19.5, "left"), "U7": (-7.62, 17.0, "left"),
     "U8": (-7.62, 15.0, "left"), "U9": (-22.86, -40.0, "left"),
     "U2": (3.81, 7.62, "left"), "U10": (3.81, 8.89, "left"), "U11": (3.81, 8.89, "left"),
@@ -326,7 +329,7 @@ TEXT = {
 # HW-019 Draft, legibility of the drawn sheet: text offsets that keep reference and value off wires, pin numbers,
 # net labels and neighbours. Right-justified text of a part turned by 180 degrees is flipped by KiCad.
 _TEXT_LEGIBLE = {
-    "J1": (-12.0, 29.0, "left"), "TVS1": (-3.81, -8.5, "left"), "U6": (-7.62, 17.0, "right"),
+    "J1": (-12.0, 29.0, "left"), "TVS1": (-3.81, -8.5, "left"), "U16": (-7.62, 19.5, "right"),
     "U1": (-7.62, 17.8, "right"), "U8": (-2.5, 15.0, "right"),
     "R_ILIM1": (-2.54, -1.27, "left"), "R8": (-2.54, -1.27, "right"), "C34": (-2.54, -1.27, "right"), "C2": (-2.54, -1.27, "right"), "C5": (-2.54, -1.27, "right"),
     "R24": (-1.0, -5.2, "left"), "R25": (-3.81, 3.0, "left"),
@@ -598,12 +601,13 @@ def _build():
     s.pw("GND", ("J1", "SH"), True)
     s.nc(P("J1", "A8"))
     s.nc(P("J1", "B8"))
-    s.caption("Shield to GND (network not drawn)", 14, 116, 1.27)
-    # CC lines (owner decision 4 of 2026-11-22, P3, ADR-0024): bidirectional ESD diode on the connector side, 100 ohm in series
-    # to the CC IC. The two lines are 2.54 mm apart: the series resistors are staggered, the diodes sit above and below.
-    for jp, up, net, ic_net, rs, tv, rx, tdy, rot_tv, gnd_up in (
-            ("A5", "CC1", "CC1", "CC1_IC", "R24", "TVS3", 74.93, -7.62, 90, True),
-            ("B5", "CC2", "CC2", "CC2_IC", "R25", "TVS4", 85.09, 7.62, 90, False)):
+    s.caption("Shield to GND (network not drawn)", 14, 141, 1.27)
+    # CC lines (owner decision 4 of 2026-11-22, P3, ADR-0024; ESD part changed by ADR-0035): 100 ohm in series to the CC IC.
+    # The ESD array U16 sits on the connector side of the resistor (nets CC1, CC2) and is drawn further down with the data
+    # lines (labelled stubs). The two CC lines are 2.54 mm apart: the series resistors are staggered.
+    for jp, up, net, ic_net, rs, rx, label_up in (
+            ("A5", "CC1", "CC1", "CC1_IC", "R24", 74.93, True),
+            ("B5", "CC2", "CC2", "CC2_IC", "R25", 85.09, False)):
         y = P("J1", jp)[1]
         PLACE[rs] = (rx, y, 90)
         s.put(rs)
@@ -614,20 +618,12 @@ def _build():
         s.bind(net, "J1", jp)
         s.wire(P(rs, far), P("U1", up))
         s.bind(ic_net, "U1", up)
-        PLACE[tv] = (66.04, y + tdy, rot_tv)
-        s.put(tv)
-        top, bottom = sorted(("1", "2"), key=lambda k: P(tv, k)[1])
-        wire_pin, gnd_pin = (bottom, top) if gnd_up else (top, bottom)
-        s.bind(net, tv, wire_pin)
-        s.bind("GND", tv, gnd_pin)
-        s.wire(P(tv, wire_pin), (P(tv, wire_pin)[0], y))
-        s.junction(P(tv, wire_pin)[0], y)
-        s.pw("GND", (tv, gnd_pin), True, 180 if gnd_up else 0)
         s.label(net, 58.42, y)
         # up above CC1, down below CC2: clear of the pin names of U1 (legibility, HW-019 Draft)
-        s.label(ic_net, P(rs, far)[0] + (2.3 if tdy < 0 else 1.55), y, 90 if tdy < 0 else 270)
-    # data lines: tie both receptacle pins, then to the ESD part
-    for pins, net, up, tx in ((("A7", "B7"), "USB_DN_RAW", "1", 55.4), (("A6", "B6"), "USB_DP_RAW", "3", 50.32)):
+        s.label(ic_net, P(rs, far)[0] + (2.3 if label_up else 1.55), y, 90 if label_up else 270)
+    # data lines: tie both receptacle pins, then to the ESD array (ADR-0035: the array is in the line, the nets are USB_DP and
+    # USB_DN on both sides, no separate RAW nets)
+    for pins, net in ((("A7", "B7"), "USB_DN"), (("A6", "B6"), "USB_DP")):
         a, b = P("J1", pins[0]), P("J1", pins[1])
         s.bind(net, "J1", pins[0])
         s.bind(net, "J1", pins[1])
@@ -635,21 +631,22 @@ def _build():
         s.wire(a, (50.32, ya), (50.32, yb))
         s.wire(b, (50.32, yb))
         s.junction(50.32, yb)
-    u6 = {"1": ("USB_DN_RAW", "6"), "3": ("USB_DP_RAW", "4")}
-    s.bind("USB_DN_RAW", "U6", 1)   # pins 1 and 6 (3 and 4) are one channel inside the part, two nets here
-    s.bind("USB_DP_RAW", "U6", 3)
+    s.bind("USB_DN", "U16", ESD_PINS["USB_DN"])
+    s.bind("USB_DP", "U16", ESD_PINS["USB_DP"])
     ydn = P("J1", "B7")[1]
     ydp = P("J1", "B6")[1]
-    dnx = 53.34     # the pin of the wider box U6 would sit on the 55.4 column
-    s.wire((50.32, ydn), (dnx, ydn), (dnx, P("U6", "1")[1]), P("U6", "1"))
-    s.wire((50.32, ydp), (50.32, P("U6", "3")[1]), P("U6", "3"))
-    s.pw("VBUS", ("U6", "5"), True)
-    s.pw("GND", ("U6", "2"), True)
-    s.stub("USB_DN", ("U6", "6"), 6.6, 0, 0)
-    s.stub("USB_DP", ("U6", "4"), 6.6, 0, 0)
-    # plan 22 S2a (SQ-04): the two nets between J1 and U6 have three pins each and carried only an automatic name
-    s.label("USB_DN_RAW", dnx, 95.0)
-    s.label("USB_DP_RAW", 50.32, 100.0, 180)
+    dnx = 53.34     # the D- column, between the D+ column and the box
+    s.wire((50.32, ydn), (dnx, ydn), (dnx, P("U16", ESD_PINS["USB_DN"])[1]), P("U16", ESD_PINS["USB_DN"]))
+    s.wire((50.32, ydp), (50.32, P("U16", ESD_PINS["USB_DP"])[1]), P("U16", ESD_PINS["USB_DP"]))
+    for net in ("CC1", "CC2"):
+        s.stub(net, ("U16", ESD_PINS[net]), -6.6, 0, 180)
+    for pad in ("3", "8"):
+        s.pw("GND", ("U16", pad), True)
+    for pad in ("6", "7", "9", "10"):
+        s.nc(P("U16", pad))
+    # plan 22 S2a (SQ-04): the nets between J1 and U16 carry a visible name
+    s.label("USB_DN", dnx, 95.0)
+    s.label("USB_DP", 50.32, 100.0, 180)
 
     # ------------------------------------------------------------ CC IC, pull-ups, inverters
     s.stub("VDD_U1", ("U1", "VDD"), 0, -5.08, 90)   # supply through R_SU1 (surge protection)
@@ -712,7 +709,7 @@ def _build():
     s.j(("R27", "1"))
     s.pw("GND", ("R27", "2"), True)
     s.stub("SUP_SENSE", ("U5", "5"), -7.62, 0, 180)
-    # 1 nF SENSE bypass (SBVS050N 7.3.1): wired to the divider node, a rotated net label would run up into U6
+    # 1 nF SENSE bypass (SBVS050N 7.3.1): wired to the divider node, a rotated net label would run up into U16
     s.bind("SUP_SENSE", "C34", 1)
     c34 = P("C34", "1")
     s.wire(c34, (P("R26", "2")[0], c34[1]))

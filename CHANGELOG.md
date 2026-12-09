@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- ESD array of the USB-C signal lines: one TPD4E05U06DQAR (U16) replaces U6, TVS3 and TVS4 in the schematic generator, with a generated USON-10 footprint, evidence file `tpd4e05u06.yaml` and sourcing entry C138714; the stored board is unchanged until plan 22 S5 (HW-019 SQ-08, HW-003; ADR-0035 Proposed; plan 22 S2b).
 - Board revision stamped at fab time: `scripts/fab_identity.py` (revision from git, stamp of a work copy, panel and DRC-parity checks); `fab.sh` marks every package that is not an orderable release with `NOT-FOR-ORDER.txt`; `fab-release` publishes a release only for an orderable `hw-x.y.z` package (HW-024, ADR-0034; plan 21 S3).
 - Hardware quality gate: identity rules ID-01 (title blocks, project variable `HW_REV`) and ID-02 (one board text `busy-light ${HW_REV}`), report-only (HW-024; plan 21 S1).
 - Version-name lint `scripts/check_version_names.py` (rules VN-00 to VN-05, allow list with reasons) (plan 20 S3).

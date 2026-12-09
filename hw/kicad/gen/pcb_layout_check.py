@@ -69,6 +69,11 @@ def all_rules():
     return tuple(pcb_full.layout_rules()) + tuple(pcb_full.input_path_rules())
 
 
+def stored_all_rules():
+    """The rules of the stored board until S5 (it still has U6, TVS3 and TVS4; plan 22 S2b)."""
+    return tuple(pcb_full.layout_rules()) + tuple(pcb_full.stored_input_path_rules())
+
+
 # ------------------------------------------------------------------------------------------------ copper checks
 STRIP_NET = "+3V3"
 STRIP_LIMIT_MM = 3.0

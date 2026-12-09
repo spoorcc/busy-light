@@ -121,13 +121,13 @@ def spare_nominal_max_at_0v() -> float:
 # Protection parts on VBUS_IC, upper bounds in F (web search snippets of 2026-11-09, datasheet
 # PDFs not opened):
 # BZX84-C5V1 (DZ1): 300 pF maximum in distributor listings, test condition not stated;
-# USBLC6-2P6 (U6): ST lists 3.5 pF maximum I/O to GND, no figure for the VBUS pin (assumed not
-# above the I/O value
-# times 10: ASSUMPTION); TVS1: PESD5V0S1BA (owner choice 2026-11-09,
+# TVS1: PESD5V0S1BA (owner choice 2026-11-09,
 # surge option S1), 45 pF maximum (datasheet text via search).
+# The ESD array of the USB-C signal lines (U16, TPD4E05U06, ADR-0035) has no VBUS or supply pin,
+# so it adds nothing here; the USBLC6-2P6 (U6) with its assumed 35 pF VBUS-pin value is gone
+# (plan 22 S2b).
 PROTECTION = {
     "DZ1": 300e-12,
-    "U6": 35e-12,
     "TVS1": 45e-12,
 }  # no-gate design: DZ14 and DZ15 go with U14 and U15 (plan 13 S4)
 
@@ -140,16 +140,6 @@ def hw015_high_with_protection(
     n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
 ) -> float:
     return hw015_high(n_behind_r) + protection_total(parts)
-
-
-def u6_vbus_break_even(
-    n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
-) -> float:
-    """Capacitance of the USBLC6-2P6 VBUS pin that would use up the whole room on VBUS_IC at 0
-    V (HW-015).
-    The datasheet gives no VBUS-pin value (claim USBLC6-2P6.c_vbus is source-missing); this is
-    the sensitivity."""
-    return USB_MAX - hw015_high(n_behind_r) - (protection_total(parts) - PROTECTION["U6"])
 
 
 def start_up_bound() -> float:
@@ -170,8 +160,6 @@ def main() -> None:
     print(f"HW-015 protection parts bound {protection_total() * 1e9:.2f} nF;")
     with_prot = hw015_high_with_protection() * u
     print(f"  VBUS_IC at 0 V with them {with_prot:.3f} uF (need <= {USB_MAX * u:.1f})")
-    print(f"HW-015 USBLC6-2P6 VBUS pin could be up to {u6_vbus_break_even() * u:.2f} uF")
-    print(f"  before the 10 uF limit (assumed {PROTECTION['U6'] * 1e12:.0f} pF)")
     print(f"HW-014 C5 effective at 5.5 V: {c5:.2f} uF (need > {LDO_EFFECTIVE_MIN * u:.2f});")
     print(f"  break-even retention {break_even(CAPS['C5'][1], LDO_EFFECTIVE_MIN):.2f}")
     print(f"HW-014 populated sum at 0 V: {hw014_sum_at_0v() * u:.1f} uF;")

@@ -130,7 +130,7 @@ class StoredBoard(unittest.TestCase):
         """Plan 08 section 4.3 placement gate: every ADR-0016 proximity rule and every input-path rule of section 4.2 met
         (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the board meets all 22."""
         import pcb_layout_check
-        missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.all_rules()) if r["met"] is not True]
+        missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.stored_all_rules()) if r["met"] is not True]
         self.assertEqual(missed, [])
 
     def test_board_carries_identification_text_and_fiducials(self):

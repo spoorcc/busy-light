@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for U6, the four-channel ESD array of the USB-C signal lines (D+, D-, CC1, CC2): TI TPD4E05U06DQAR (ADR-0035 Proposed). See hw/evidence/README.md.
+# Source: TI datasheet SLVSBO7O (August 2024), downloaded from ti.com on 2026-12-09. Status of every claim is unverified until a second agent has read the document (plan 22 S2b item 1).
+schema_version: 1
+part:
+  key: TPD4E05U06
+  mpn: TPD4E05U06DQAR
+  manufacturer: Texas Instruments
+  description: Four-channel unidirectional ESD protection array, 5.5 V stand-off, 0.5 pF, USON-10 2.5 x 1.0 mm
+  selection: chosen
+  package:
+    code: USON-10
+    name: DQA (USON, 10 pins, 2.5 mm x 1.0 mm, pitch 0.5 mm)
+    pin_count: 10
+  used_in:
+  - U6
+  schematic_symbol: box ESD_TPD4E05U06
+documents:
+- id: tpd4e05u06-ds
+  title: TPDxE05U06 1, 4, 6 Channel ESD Protection Device for Super-Speed (Up to 6 Gbps) Interface
+  doc_number: SLVSBO7O
+  revision_date: August 2024
+  origin: manufacturer
+  url: https://www.ti.com/lit/gpn/tpd4e05u06
+  file: tpd4e05u06-ti-slvsbo7o.pdf
+  sha256: 798ab5d3cf58d18abb1de446de304b402e794f10dbdba0d04bc40ea256002df8
+  pages: 39
+  retrieved_on: '2026-12-09'
+  notes: Package outline and pad sizes of the DQA package are in the mechanical data at the end of the document, not read for this file.
+defaults:
+  source_document: tpd4e05u06-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: '2026-12-09'
+  status: unverified
+  package: USON-10
+pins:
+- {id: TPD4E05U06.pin.1, pin: '1', name: D1+, pin_type: io, function: ESD protected channel 1, source: {page: 4, locator: Table 4-2, quote: D1+ 1 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.2, pin: '2', name: D1-, pin_type: io, function: ESD protected channel 2, source: {page: 4, locator: Table 4-2, quote: D1– 2 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 3 Ground Ground; Connect to ground}}
+- {id: TPD4E05U06.pin.4, pin: '4', name: D2+, pin_type: io, function: ESD protected channel 3, source: {page: 4, locator: Table 4-2, quote: D2+ 4 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.5, pin: '5', name: D2-, pin_type: io, function: ESD protected channel 4, source: {page: 4, locator: Table 4-2, quote: D2– 5 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.6, pin: '6', name: NC, pin_type: nc, function: 'Not connected inside; for straight-through routing, can be left floating or grounded', source: {page: 4, locator: Table 4-2, quote: NC 6}}
+- {id: TPD4E05U06.pin.7, pin: '7', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 7}}
+- {id: TPD4E05U06.pin.8, pin: '8', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 8}}
+- {id: TPD4E05U06.pin.9, pin: '9', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 9}}
+- {id: TPD4E05U06.pin.10, pin: '10', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 10}}
+claims:
+- id: TPD4E05U06.vrwm
+  parameter: Reverse stand-off voltage VRWM
+  category: electrical
+  condition:
+    iio: {value: 10, unit: uA}
+  max: 5.5
+  unit: V
+  notes: The datasheet gives the stand-off as the voltage at which IIO stays below 10 uA. Leakage between 2.5 V and 5.5 V has no other limit.
+  source: {page: 7, locator: Section 5.4, quote: VRWM Reverse stand-off voltage IIO < 10 µA 5.5 V}
+- id: TPD4E05U06.vbr
+  parameter: Breakdown voltage VBR
+  category: electrical
+  condition:
+    iio: {value: 1, unit: mA}
+  min: 6.5
+  max: 8.5
+  unit: V
+  source: {page: 7, locator: Section 5.4, quote: VBR Break-down voltage IIO = 1 mA 6.5 8.5 V}
+- id: TPD4E05U06.ileak
+  parameter: Leakage current
+  category: electrical
+  condition:
+    vio: {value: 2.5, unit: V}
+  typ: 0.01
+  max: 10
+  unit: nA
+  source: {page: 7, locator: Section 5.4, quote: ILEAK Leakage current VIO = 2.5 V 0.01 10 nA}
+- id: TPD4E05U06.vclamp_1a
+  parameter: Clamp voltage I/O to GND, TLP, IPP = 1 A
+  category: electrical
+  typ: 10
+  unit: V
+  notes: TLP value from the electrical characteristics table, not an IEC waveform peak. The 8 kV IEC waveform of Figure 5-6 was not read numerically.
+  source: {page: 7, locator: Section 5.4, quote: 'IPP = 1 A, TLP, from I/O to GND (1) 10'}
+- id: TPD4E05U06.vclamp_5a
+  parameter: Clamp voltage I/O to GND, TLP, IPP = 5 A
+  category: electrical
+  typ: 14
+  unit: V
+  source: {page: 7, locator: Section 5.4, quote: 'IPP = 5 A, TLP, from I/O to GND (1) 14'}
+- id: TPD4E05U06.cl
+  parameter: Line capacitance I/O to GND, TPD4E05U06 in DQA
+  category: electrical
+  condition:
+    vio: {value: 2.5, unit: V}
+    frequency: {value: 1, unit: MHz}
+  typ: 0.5
+  unit: pF
+  notes: No maximum is given for the DQA package.
+  source: {page: 12, locator: Section 6.3.4 I/O Capacitance, quote: '0.5 pF (TPD4E05U06) or 0.47 pF (TPD6E05U06)'}
