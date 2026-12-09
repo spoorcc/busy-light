@@ -78,6 +78,7 @@ class Fixer:
         self.x0, self.y0 = mmf(bb.GetX()) - 1.0, mmf(bb.GetY()) - 1.0
         self.nx = int(round((mmf(bb.GetRight()) - self.x0 + 1.0) / RES)) + 1
         self.ny = int(round((mmf(bb.GetBottom()) - self.y0 + 1.0) / RES)) + 1
+        self.enabled = {L: board.IsLayerEnabled(LAYER_ID[L]) for L in LAYERS}    # plan 22 S3 item 8: a two-layer board has no In1, In2
         self.nets = {}                                    # name -> id
         for nm, _ in sorted(board.GetNetsByName().items(), key=lambda kv: str(kv[0])):
             if str(nm):
@@ -212,8 +213,8 @@ class Fixer:
             hard_t = ndimage.binary_dilation(self.hard[L], structure=disc(width / 2 + sight)) if self.hard[L].any() else self.hard[L]
             hard_v = ndimage.binary_dilation(self.hard[L], structure=disc(R.VIA_DIA / 2 + sight)) if self.hard[L].any() else self.hard[L]
             ok[L] = (dist >= clr + width / 2) & inside_t & ~hard_t
-            if L not in (self.only or R.layers_allowed(net, LAYERS)):          # plane layers are closed to the outer-only nets
-                ok[L] = np.zeros_like(ok[L])
+            if L not in (self.only or R.layers_allowed(net, LAYERS)) or not self.enabled[L]:    # plane layers are closed to the outer-only nets
+                ok[L] = np.zeros_like(ok[L])                                                     # and every layer the board does not have
             vo = (dist >= clr + R.VIA_DIA / 2) & inside_v & ~hard_v
             via_ok = vo if via_ok is None else (via_ok & vo)
         hole = np.zeros((self.ny, self.nx), dtype=bool)

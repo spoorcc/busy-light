@@ -54,6 +54,32 @@ class RingOnTwoLayers(unittest.TestCase):
         self.assertEqual(self.ring_seen(4, "0"), {"0"})
 
 
+class UsbPairStep(unittest.TestCase):
+    """Plan 22 S3 item 5: the pair is routed and locked after the ring (and the pre-stitch) and before the first router export."""
+
+    def test_the_step_comes_before_the_key_net_export_and_its_result_becomes_the_base(self):
+        text = RUN_PCB.read_text()
+        pair = text.index("pcb_usb_pair.py")
+        self.assertLess(text.index('pcb_ring.py" "$BASE"'), pair)
+        self.assertLess(pair, text.index('pcb_dsn.py" export "$BASE" "$A/s1.dsn"'))
+        self.assertLess(pair, text.index('pcb_dsn.py" export "$BASE" "$A/b.dsn"'))
+        self.assertLess(text.index('pcb_dsn.py" lock "$A/usb.kicad_pcb"'), text.index('pcb_dsn.py" export "$BASE" "$A/b.dsn"'))
+        self.assertIn('BASE="$A/usb_locked.kicad_pcb"', text)
+
+    def test_a_pair_that_cannot_be_routed_stops_the_run_without_a_final_board(self):
+        text = RUN_PCB.read_text()
+        self.assertRegex(text, r'\[ -f "\$A/usb\.kicad_pcb" \] \|\| \{[^}]*exit 1;')
+
+    def test_the_producer_tag_is_a_known_one(self):
+        import sys
+        sys.path.insert(0, str(GEN))
+        try:
+            import prod_tags
+        except ImportError:
+            self.skipTest("pcbnew not available")
+        self.assertIn("usb", prod_tags.PRODUCERS)
+
+
 @unittest.skipIf(shutil.which("sh") is None or shutil.which("grep") is None, "sh or grep not available")
 class FinishProfile(unittest.TestCase):
     """The two lines of run_finish.sh that count the copper layers of the board text."""

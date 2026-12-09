@@ -74,6 +74,15 @@ if [ -n "$FREEROUTING_JAR" ]; then
     for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/prestitch_locked.$e"; done
     BASE="$A/prestitch_locked.kicad_pcb"
   fi
+  # Plan 22 S3 item 5 (RQ-06): the USB pair (J1 ties, J1 to the ESD part to the module) is routed as a pair and locked before the router
+  # runs. No pair within the RQ-06 limits stops the run: it has no final board and cannot be picked (plan 22 section 4.2).
+  if ! "$PY" "$HERE/pcb_usb_pair.py" "$BASE" "$A/usb.kicad_pcb" 2>&1 | filter; then :; fi
+  [ -f "$A/usb.kicad_pcb" ] || { echo "USB pair not routed: the run stops (see above)"; exit 1; }
+  "$PY" "$HERE/prod_tags.py" tag "$BASE" "$A/usb.kicad_pcb" usb 2>&1 | filter
+  for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/usb.$e"; done
+  "$PY" "$HERE/pcb_dsn.py" lock "$A/usb.kicad_pcb" "$A/usb_locked.kicad_pcb" 2>&1 | filter
+  for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$A/busy_light.$e" "$A/usb_locked.$e"; done
+  BASE="$A/usb_locked.kicad_pcb"
   if [ "${KEYFIRST:-0}" = 1 ]; then
     # stage 1: only the nets of pcb_rules.ROUTE_FIRST are routed (the other pads are obstacles); the tracks are then locked
     "$PY" "$HERE/pcb_dsn.py" export "$BASE" "$A/s1.dsn" "$PLANES" keyonly 2>&1 | filter

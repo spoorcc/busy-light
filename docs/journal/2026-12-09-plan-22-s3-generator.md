@@ -1,8 +1,9 @@
-# 2026-12-09: plan 22 S3, generator fixes and two-layer tools (part 1)
+# 2026-12-09: plan 22 S3, generator fixes and two-layer tools
 
 Continues `docs/journal/2026-12-09-plan-22-s2b-esd-array.md`. Plan: `docs/plans/22-blocking-hardware-gate.md` S3 and section 5.1.
-This commit holds the generator side of items 1 to 4, 6, 9, 10, 11 and the generator side of item 8. Not in it: item 5 (USB pair
-router), item 7 (silkscreen), the checker side of item 8 (profile names in `scripts/`), items 12 and 13 (criteria file, dry run).
+Part 1 (commit 57bda26) holds the generator side of items 1 to 4, 6, 9, 10, 11 and of item 8. Part 2 (below, "Part 2") holds item 5 (USB pair
+router), item 7 (silkscreen), the checker side of item 8 (profile names in `scripts/`), item 12 (criteria file, Draft) and item 13 (dry run).
+The waiver profiles and the hashes wait for gate G3.
 
 ## What was done (each with tests written first or in the same change)
 - Item 1 (DQ-01): `pcb_full.write_project` states every DRC key of `scripts/hwq/rules/drc_severity_keys.txt` (62, kept as the literal
@@ -44,3 +45,26 @@ router), item 7 (silkscreen), the checker side of item 8 (profile names in `scri
   default jar path exists; it passed once by hand with the pinned jar), 314 subtests. `scripts` and `hw/sim`: all passed after the fix of `test_finish_scripts.py`
   (fake boards need a layer block). `ruff check`, `ruff format --check` and `mypy scripts`: clean.
 - Not run: the CI workflows on GitHub (read after the push); a dry run of `run_pcb.sh` with Freerouting (item 13); ERC of `run_full.sh`.
+
+## Part 2 (generator commit, then checker commit)
+- Item 5, `pcb_usb_pair.py` (tests `test_pcb_usb_pair.py`, 12 cases on a synthetic board with the real J1 pad rows; RQ-06 of the gate passes on the output and fails
+  when a via is taken away): J1 ties on **opposite layers** (D+ F.Cu, D- B.Cu; the A6-B6 and A7-B7 diagonals cross, shown in a test),
+  the first hop J1 exit pad (B.Cu) to the ESD pad (F.Cu) with one via, the second hop ESD to module on F.Cu, bumps (`bump`, 90 degree apex, 0.586 times the leg
+  length added) for a skew above 0.5 mm, both orders of the two lines tried, exit 1 when neither meets RQ-06. `run_pcb.sh` runs it after the ring and
+  before the first router export, tags the copper `usb` (`prod_tags.PRODUCERS`), locks it and exits 1 when no pair was made. `ROUTE_FIRST` gets `/CC1_IC`, `/CC2_IC`
+  and `Net-(U9-GPIO8_(strap))`. **Assistant's decision, the owner confirms it at G3:** opposite layers instead of "both ties on B.Cu" of the plan text.
+- `pcb_fix.Fixer` never routes on In1 or In2 of a two-layer board (the probe's `item_on_disabled_layer`).
+- Item 7: `custom_fp.silk_clean` (tests `test_custom_fp_silk.py`; strict DRC of a synthetic board with one footprint of each of the 16 stock types and the 5 project
+  types: 0 silk, text, clearance and edge findings, and many on the stock footprints as the negative control; U9 with D15 to D18 at the golden positions: 0).
+  Departures from the plan text, all with the same effect on the gate and fewer moving parts: (1) the copies keep the stock **names and nicknames**; the project `fp-lib-table`
+  maps those nicknames to `CUSTOM.pretty` (no netlist change, no rename in `layout_full`, `check_part_evidence`, `render_board_housing`; `board.net` does not change in S3);
+  (2) the LED copy has **no silk at all**: D15 to D18 lie inside the U9 courtyard (DEV-004), so no LED silk line can keep 0.15 mm from it; (3) a small passive's silk line that
+  is 0.04 mm too far out is moved in, not dropped; 0402 passives lose their two short lines; (4) the IC pin 1 triangles are kept but moved up to 2.2 mm into the
+  free space between the pad rows (one is smaller): a mark can sit away from the pad of pin 1 (not measured against an assembly check; the Fab layer and the CPL still have pin 1);
+  (5) footprint notes under 1.0 mm (J1 `PCB Edge`) are removed on any layer.
+  `pcb_finish.py`: references 1.0/0.15 mm, KEY_REFS on silk, the others on F.Fab or B.Fab, `fab_overlaps`, no bottom map, `scripts/fab.sh` makes `assembly-bottom.pdf`.
+  **Not done:** the test that every BOM reference appears in the text of the two drawings (no PDF text tool is fixed for it); J1 hole-to-hole (A5): the strict DRC of
+  the J1 copy reports no `hole_to_hole` at the floor 0.45 mm (0.85 mm pitch, 0.4 mm drill), so the plan's footprint fix is not needed.
+- Item 8, checker side: `scripts/hwq/boardlayers.py`; `gate.py` and `drc_strict.py` take the profile from the policy layer count and the board; `ci_hw.sh` and
+  `fab.sh` derive it; tests `test_hwq_boardlayers.py`.
+- Item 12: `docs/verification/plan-22-two-layer-criteria.md` (Draft). Item 13: see the section "Dry run" when it is filled.

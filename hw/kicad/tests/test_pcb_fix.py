@@ -187,6 +187,21 @@ class RouteOneConnection(unittest.TestCase):
                 cross = abs(u[0] * v[1] - u[1] * v[0]) / (math.hypot(*u) * math.hypot(*v))
                 self.assertGreater(cross, 0.1, (off, a, e, f))          # not two collinear segments
 
+    def test_a_two_layer_board_gets_no_copper_on_the_inner_layers(self):
+        """Plan 22 S3 item 8 (two-layer probe: `item_on_disabled_layer`): the router never uses In1 or In2 of a two-layer board; on a
+        four-layer board it still may."""
+        for layers in (2, 4):
+            b = small_board()
+            b.SetCopperLayerCount(layers)
+            fx = pcb_fix.Fixer(b)
+            self.assertEqual(fx.enabled, {"F.Cu": True, "In1.Cu": layers == 4, "In2.Cu": layers == 4, "B.Cu": True})
+            cx, cy = pcb_full.CX, pcb_full.CY
+            path = fx.route("A", (cx - 4.0, cy), "F.Cu", (cx + 4.0, cy), "F.Cu", pcb_rules.TRACK)
+            self.assertIsNotNone(path)
+            used = {pcb_fix.LAYERS[li] for _, _, li in path}
+            if layers == 2:
+                self.assertLessEqual(used, {"F.Cu", "B.Cu"})
+
     def test_grid_points_sit_on_the_session_grid(self):
         """Batch p1b10 (2026-11-19): vias of the ring generator and the clean-up at y = ...8913 mm (the board centre is not
         on the 0.1 um grid) came back from the router with off-centre track ends; the clean-up then ripped up ring stubs it

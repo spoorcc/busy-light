@@ -65,7 +65,7 @@ class WiringTests(unittest.TestCase):
 
     def test_run_pcb_tags_each_producer(self):
         text = (HERE.parent / "gen" / "run_pcb.sh").read_text(encoding="utf-8")
-        for producer in ("ring", "router", "stitch", "fix"):
+        for producer in ("ring", "usb", "router", "stitch", "fix"):
             self.assertRegex(text, rf'prod_tags\.py" tag "[^"]+" "[^"]+" {producer}\b', producer)
 
     def test_run_finish_strips_before_finishing(self):

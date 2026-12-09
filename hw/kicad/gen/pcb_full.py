@@ -137,6 +137,10 @@ def derive_u9_footprint(outdir):
     _IO.FootprintSave(pretty, fp)
     mod = os.path.join(pretty, U9_NAME + ".kicad_mod")
     normalise_uuids(mod)
+    with open(mod, encoding="utf-8") as f:           # plan 22 S3 item 7: no Fab reference text, Value hidden, silk clear of the pads
+        cleaned = custom_fp.silk_clean(f.read())[0]
+    with open(mod, "w", encoding="utf-8") as f:
+        f.write(cleaned)
 
 
 def u9_pose(fp):
@@ -176,10 +180,28 @@ def trim_u9_silk(fp):
 _SILK_KEEP = []
 
 
+_TMP_LIBRARY = []
+
+
+def _custom_pretty():
+    """The CUSTOM.pretty directory of the board being built (`build` sets CUSTOM_DIR); without a build (a test that loads a
+    footprint on its own) a library written once into a temporary directory that goes with the process."""
+    if CUSTOM_DIR and os.path.isdir(os.path.join(CUSTOM_DIR, custom_fp.NICK + ".pretty")):
+        return os.path.join(CUSTOM_DIR, custom_fp.NICK + ".pretty")
+    if not _TMP_LIBRARY:
+        import atexit
+        import tempfile
+        tmp = tempfile.TemporaryDirectory(prefix="custom-fp-")
+        atexit.register(tmp.cleanup)
+        _TMP_LIBRARY.append(tmp)
+        custom_fp.write_library(tmp.name)
+    return os.path.join(_TMP_LIBRARY[0].name, custom_fp.NICK + ".pretty")
+
+
 def load_fp(spec):
     lib, name = spec.split(":", 1)
-    if lib == custom_fp.NICK:       # generated library in the project directory (custom_fp.write_library)
-        fp = _IO.FootprintLoad(CUSTOM_DIR + "/" + lib + ".pretty", name)
+    if lib == custom_fp.NICK or (lib, name) in custom_fp.CLEANED_STOCK:       # generated library in the project directory (custom_fp.write_library)
+        fp = _IO.FootprintLoad(_custom_pretty(), name)
     else:
         fp = _IO.FootprintLoad(FP_ROOT + lib + ".pretty", name)
     if fp is None:

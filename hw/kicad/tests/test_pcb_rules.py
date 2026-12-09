@@ -309,6 +309,18 @@ class RouteFirst(unittest.TestCase):
         self.assertFalse(R.is_key_net("vbus_ic"))
         self.assertTrue(set(R.ROUTE_FIRST).isdisjoint(R.PLANE_NETS))
 
+    def test_the_two_pad_nets_of_rq05_are_routed_first_with_the_netlist_spellings(self):
+        for n in ("/CC1_IC", "/CC2_IC", "Net-(U9-GPIO8_(strap))"):
+            self.assertIn(n, R.ROUTE_FIRST)
+            self.assertTrue(R.is_key_net(n))
+            self.assertTrue(R.is_main_path_pad(n, "U9", "1"))        # a net outside MAIN_PATH_NETS keeps every pad in stage 1
+        self.assertFalse(set(R.ROUTE_FIRST) & set(R.MAIN_PATH_NETS) - {"VBUS", "VBUS_IC"})
+
+    def test_the_usb_pair_table(self):
+        self.assertEqual(R.USB_PAIR, ("/USB_DP", "/USB_DN"))
+        self.assertEqual(R.USB_J1_PADS, {"/USB_DP": ("A6", "B6"), "/USB_DN": ("A7", "B7")})
+        self.assertEqual({R.USB_TIE_LAYER[n] for n in R.USB_PAIR}, {"F.Cu", "B.Cu"})      # the ties cross: opposite layers
+
     def test_vbus_path_width_covers_the_top_current_step(self):
         self.assertGreaterEqual(R.NET_WIDTH["VBUS_IC"], R.ipc2221_width_mm(R.I_TOP_STEP_MAX_A) - 0.01)
 

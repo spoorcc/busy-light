@@ -31,7 +31,7 @@ PINNED = {"f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7",
 
 
 def one_net_board():
-    """Pads P1 and P2 of net A, 9.3 mm apart in x and 2.9 mm in y, and an obstacle pad of net B across the straight way."""
+    """Two pads of net A, 9.3 mm apart in x and 2.9 mm in y, and an obstacle pad of net B across the straight way."""
     b = pcbnew.BOARD()
     nets = {}
     for name in ("A", "B"):
@@ -39,8 +39,8 @@ def one_net_board():
         b.Add(n)
         nets[name] = n
     cx, cy = pcb_full.CX, pcb_full.CY
-    for ref, net, x, y, w, h in (("P1", "A", cx - 4.7, cy - 1.3, 0.8, 0.8), ("P2", "A", cx + 4.6, cy + 1.6, 0.8, 0.8),
-                                 ("O1", "B", cx, cy, 0.8, 2.4)):
+    for ref, net, x, y, w, h in (("PA", "A", cx - 4.7, cy - 1.3, 0.8, 0.8), ("PB", "A", cx + 4.6, cy + 1.6, 0.8, 0.8),
+                                 ("OB", "B", cx, cy, 0.8, 2.4)):
         f = pcbnew.FOOTPRINT(b)
         f.SetReference(ref)
         f.SetPosition(pcb_full.vec(x, y))

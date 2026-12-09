@@ -35,10 +35,10 @@ def nicknames(sch_text: str) -> tuple[set[str], set[str]]:
     return sym, fp
 
 
-def _table(tag: str, nicks, custom, stock_uri: str, custom_uri: str) -> str:
+def _table(tag: str, nicks, custom, stock_uri: str, custom_uri: str, redirect=frozenset(), redirect_uri: str = "") -> str:
     lines = [f"({tag}", "  (version 7)"]
     for n in sorted(nicks):
-        uri = custom_uri % n if n in custom else stock_uri % n
+        uri = custom_uri % n if n in custom else redirect_uri if n in redirect else stock_uri % n
         lines.append(f'  (lib (name "{n}")(type "KiCad")(uri "{uri}")(options "")(descr ""))')
     lines.append(")")
     return "\n".join(lines) + "\n"
@@ -49,7 +49,11 @@ def sym_lib_table(nicks, custom=CUSTOM_SYM) -> str:
 
 
 def fp_lib_table(nicks, custom=CUSTOM_FP) -> str:
-    return _table("fp_lib_table", nicks, custom, _FP_URI, "${KIPRJMOD}/%s.pretty")
+    # Plan 22 S3 item 7: the stock nicknames of the cleaned footprints (custom_fp.CLEANED_NICKS) point to the project copies in
+    # CUSTOM.pretty, which hold the same footprint names without the silk and text findings; the other footprints of such a library
+    # (none are used) would not be found there.
+    return _table("fp_lib_table", nicks, custom, _FP_URI, "${KIPRJMOD}/%s.pretty", custom_fp.CLEANED_NICKS,
+                  "${KIPRJMOD}/%s.pretty" % custom_fp.NICK)
 
 
 def write_text(path: Path, text: str) -> None:
@@ -106,5 +110,5 @@ def write_schematic_project(sch_path) -> None:
     write_text(outdir / "sym-lib-table", sym_lib_table(sym))
     write_text(outdir / "fp-lib-table", fp_lib_table(fp))
     write_custom_symbol_libs(sch_path, outdir)
-    if CUSTOM_FP & fp:
+    if (CUSTOM_FP | custom_fp.CLEANED_NICKS) & fp:        # the cleaned stock footprints live in CUSTOM.pretty too (plan 22 S3 item 7)
         custom_fp.write_library(outdir)

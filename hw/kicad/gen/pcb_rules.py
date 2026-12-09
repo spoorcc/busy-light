@@ -434,7 +434,16 @@ def reuse_targets(x, y, vias, net, max_dist):
 # Nets the router lays first, on their own, before the other nets (run_pcb.sh stage 1). Their tracks are locked for stage 2.
 # Chosen from the nets that the single-pass run left open: the 1.5 A USB power path VBUS_IC (the only net still open after the
 # placement change). Plane nets (GND, +5V) are left to the planes and the stitcher. Default off (KEYFIRST=0): see the report.
-ROUTE_FIRST = ("VBUS", "VBUS_IC")   # HW-017 (plan 08): the main path crosses R22 from VBUS to VBUS_IC
+ROUTE_FIRST = ("VBUS", "VBUS_IC",       # HW-017 (plan 08): the main path crosses R22 from VBUS to VBUS_IC
+               # plan 22 S3 item 5 (RQ-05): the two-pad nets whose routed length was over 1.5 times the pad distance (netlist spellings)
+               "/CC1_IC", "/CC2_IC", "Net-(U9-GPIO8_(strap))")
+
+# The USB data pair (plan 22 S3 item 5; policy `diff_pairs`): net names of the KiCad board, the J1 pads that carry each line, and the
+# copper layer of the tie between the two J1 pads of a line. The ties cannot both lie on one layer: the pad rows A6, A7 and B7, B6 of the
+# GCT USB4085 make A6-B6 and A7-B7 cross (see docs/verification/reports/plan-22-s3.md), so each line ties on its own layer.
+USB_PAIR = ("/USB_DP", "/USB_DN")
+USB_J1_PADS = {"/USB_DP": ("A6", "B6"), "/USB_DN": ("A7", "B7")}
+USB_TIE_LAYER = {"/USB_DP": "F.Cu", "/USB_DN": "B.Cu"}
 
 
 def is_key_net(name):

@@ -90,20 +90,6 @@ class Texts(unittest.TestCase):
 
 
 class Findings(unittest.TestCase):
-    def test_map_text_stays_at_the_part_when_free(self):
-        """Owner answer 13 (RV-016 row 15): the bottom map text sits at the top part's position when nothing is there."""
-        self.assertEqual(F.map_spot("C1", (10.0, 10.0), [], lambda r: True, 1.0), (10.0, 10.0))
-
-    def test_map_text_moves_in_steps_up_to_the_reach(self):
-        pad = (9.0, 9.5, 11.0, 10.5)                     # a bottom pad under the part
-        pos = F.map_spot("C1", (10.0, 10.0), [pad], lambda r: True, 1.0)
-        self.assertIsNotNone(pos)
-        self.assertLessEqual(math.hypot(pos[0] - 10.0, pos[1] - 10.0), 2.0 + 1e-9)
-        self.assertFalse(F.overlap(F.text_box("C1", pos, 1.0), pad, F.MARGIN))
-        self.assertAlmostEqual((pos[0] * 2) % 1.0, 0.0)  # on the 0.5 mm grid around the part
-        wall = (0.0, 0.0, 20.0, 20.0)
-        self.assertIsNone(F.map_spot("C1", (10.0, 10.0), [wall], lambda r: True, 1.0))
-
     def test_identification_text_takes_the_first_free_place(self):
         pos = F.first_free_box("busy-light ${HW_REV}", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
                                (0.0, 0.0, 40.0, 40.0))
@@ -129,6 +115,28 @@ class Findings(unittest.TestCase):
         self.assertFalse(F.in_rects(5.0, 1.0, [(0.0, 0.0, 2.0, 2.0)], 1.0))
 
 
+class FabReferences(unittest.TestCase):
+    """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
+
+    def test_the_key_references_are_the_connectors_the_button_the_test_points_and_the_polarity_part(self):
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 13)), "TVS2"))
+        self.assertNotIn("TVS1", F.KEY_REFS)                      # the LEDs and TVS1 are not in the list
+        self.assertFalse([r for r in F.KEY_REFS if r.startswith("D")])
+
+    def test_text_floors_are_those_of_the_gate(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+        from hwq import thresholds  # noqa: PLC0415
+        self.assertEqual((F.REF_HEIGHT, F.REF_THICKNESS), (thresholds.DEFAULT.floors["min_text_height"], thresholds.DEFAULT.floors["min_text_thickness"]))
+
+    def test_overlapping_pairs_finds_exactly_the_overlapping_boxes(self):
+        boxes = {"A": (0.0, 0.0, 2.0, 1.0), "B": (1.5, 0.5, 3.5, 1.5), "C": (10.0, 0.0, 12.0, 1.0)}
+        self.assertEqual(F.overlapping_pairs(boxes), [("A", "B")])
+        self.assertEqual(F.overlapping_pairs({"A": boxes["A"], "C": boxes["C"]}), [])
+
+    def test_the_bottom_map_is_gone(self):
+        self.assertFalse(hasattr(F, "map_spot"))
+
+
 class Fiducials(unittest.TestCase):
     def test_free_spot_keeps_the_clearance_to_every_item_and_the_edge(self):
         items = [(5.0, 5.0, 1.0)]                              # x, y, radius of copper
@@ -150,7 +158,7 @@ class OnABoard(unittest.TestCase):
     of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
-    def finish(self, width_mm=40.0, expect_rc=0, env=None):
+    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=()):
         """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
         (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
         spot below it. Returns the finished board and the process result."""
@@ -176,6 +184,18 @@ class OnABoard(unittest.TestCase):
             fp.Add(pad)
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
+            for k, ref in enumerate(extra_refs):                                        # more parts, further right, mid height
+                g = pcbnew.FOOTPRINT(b)
+                g.SetReference(ref)
+                gp = pcbnew.PAD(g)
+                gp.SetNumber("1")
+                gp.SetShape(pcbnew.PAD_SHAPE_RECT)
+                gp.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+                gp.SetLayerSet(pcbnew.PAD.SMDMask())
+                gp.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
+                g.Add(gp)
+                b.Add(g)
+                g.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(12.0 + 8.0 * k), pcbnew.FromMM(10.0)))
             pcbnew.SaveBoard(str(path), b)
             (path.parent / "busy_light.placement.json").write_text(json.dumps({"tab_r": None}))
             res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False,
@@ -205,6 +225,21 @@ class OnABoard(unittest.TestCase):
         b, res = self.finish(width_mm=20.0, expect_rc=1)
         self.assertIn("NO ROOM", res.stdout)
         self.assertFalse([t for t in self.bottom_texts(b) if "light" in t or "$" in t])
+
+    def test_references_are_1_mm_on_the_fab_layer_and_the_key_ones_on_the_silkscreen(self):
+        """T1 is not a key reference: its text is on F.Fab at 1.0/0.15 mm; a part named TP1 is: its text is on F.SilkS. No bottom map:
+        the only board-level silk text on the bottom is the identification."""
+        b, res = self.finish(extra_refs=("TP1",))
+        by = {f.GetReference(): f.Reference() for f in b.GetFootprints() if not f.GetReference().startswith("FID")}
+        self.assertEqual(by["T1"].GetLayer(), pcbnew.F_Fab)
+        self.assertEqual(by["TP1"].GetLayer(), pcbnew.F_SilkS)
+        for t in by.values():
+            self.assertAlmostEqual(pcbnew.ToMM(t.GetTextHeight()), 1.0)
+            self.assertAlmostEqual(pcbnew.ToMM(t.GetTextThickness()), 0.15)
+            self.assertTrue(t.IsVisible())
+        self.assertEqual(self.bottom_texts(b), ["busy-light ${HW_REV}"])
+        self.assertIn("fab reference overlaps: 0", res.stdout)
+        self.assertNotIn("bottom map", res.stdout)
 
     def test_no_designator_on_a_fiducial(self):
         b, _ = self.finish()

@@ -3,7 +3,7 @@
 
 Usage: python3 prod_tags.py tag <before.kicad_pcb> <after.kicad_pcb> <producer>
            put every track and via of <after> that is not in <before> (by KIID) and in no group yet into a
-           group named "prod:<producer>" (ring, router, stitch, fix); <after> is rewritten
+           group named "prod:<producer>" (ring, usb, router, stitch, fix); <after> is rewritten
        python3 prod_tags.py strip <board.kicad_pcb>
            remove every "prod:*" group (the items stay); run_finish.sh calls it before storing
 Work folders only: the stored board never holds a "prod:" group (test_stored_board.py). Needs pcbnew.
@@ -15,7 +15,7 @@ from __future__ import annotations
 import sys
 
 PREFIX = "prod:"
-PRODUCERS = ("ring", "router", "stitch", "fix")
+PRODUCERS = ("ring", "usb", "router", "stitch", "fix")
 
 
 def track_ids(board) -> set[str]:
