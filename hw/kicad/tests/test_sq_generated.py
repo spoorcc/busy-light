@@ -53,9 +53,10 @@ class GeneratedSheet(unittest.TestCase):
         self.assertEqual(res["status"], "PASS", f"{name}: {[f['message'] for f in res['findings']][:3]}")
 
     def test_drawn_function_texts_are_horizontal_or_upright_whatever_the_symbol_turn(self):
-        """A symbol turned by 90, 180 or 270 degrees stores the field angle relative to itself. The text must come out
-        horizontal (or upright for the entries marked "v"): KiCad draws a text that ends up upside down with its
-        justification flipped, so it would stand where the placement did not put it (R_ILIM1 is turned by 180)."""
+        """How KiCad draws a field of a turned symbol (seen on the render, plan 22 S2a): for a turn of 90 or 270 degrees
+        the orientation is turned, so the stored angle is the negative turn; for 0 and 180 the stored angle is kept
+        (an angle of 180 would draw the text upside down, R_ILIM1 did). For 180 KiCad also flips left and right
+        justification, so the text of such a part is centred. The entries marked "v" stand upright."""
         import part_functions
         from hwq import sch
 
@@ -66,9 +67,14 @@ class GeneratedSheet(unittest.TestCase):
             if field is None or field.hidden:
                 continue
             self.assertIn(sym.ref, part_functions.VISIBLE)
-            expected = 90 if sym.ref in upright else 0
+            vertical = sym.ref in upright
             with self.subTest(ref=sym.ref):
-                self.assertEqual((field.angle + sym.rot) % 360, expected)
+                if sym.rot in (90, 270):
+                    self.assertEqual((field.angle + sym.rot) % 360, 90 if vertical else 0)
+                else:
+                    self.assertEqual(field.angle, 90 if vertical else 0)
+                if sym.rot == 180:
+                    self.assertEqual(field.justify, "", "left and right are flipped by KiCad for a 180 degree turn")
 
     def test_only_visible_parts_have_a_drawn_function_text(self):
         import part_functions
@@ -77,6 +83,48 @@ class GeneratedSheet(unittest.TestCase):
         model = sch.load(self.sch)
         drawn = {s.ref for s in model.symbols if "Function" in s.fields and not s.fields["Function"].hidden}
         self.assertEqual(drawn, set(part_functions.VISIBLE))
+
+    # ---- plan 22 S2a item 5 (SQ-05): the block frames
+    def test_the_frames_hold_exactly_the_five_blocks_of_the_sheet(self):
+        """Five frames (the plan lists ten blocks; blocks that interleave on the sheet share a frame): the power input
+        chain (USB-C input, CC detection, supply supervision), the power rails (current limit, test points, 3.3 V
+        regulator, Kelvin shunt, supply-pin protection), the processor with button and LED drive, and the LED ring in
+        two halves. Every part is in one frame; no frame has more than 40."""
+        from hwq import sch
+        import led_cells
+
+        model = sch.load(self.sch)
+        parts = [s for s in model.symbols if not s.is_power]
+        ring = [(c.led, c.cap) for c in led_cells.chain_order()]      # the rows of the sheet follow the chain
+        half = lambda cells: {r for pair in cells for r in pair}  # noqa: E731
+        expected = [
+            {"J1", "TVS1", "TVS3", "TVS4", "R24", "R25", "U6", "U1", "R21", "R1", "R28", "U2", "C56", "TP9",
+             "U5", "R26", "R27", "R6", "C33", "C34", "C1"},
+            {"U7", "C2", "C3", "R_ILIM1", "R8", "TP7", "TP1", "TP2", "TP3", "TP8", "TP10", "U8", "C5", "C6", "R22",
+             "TP11", "TP12", "R_SU1", "C26", "DZ1"},
+            {"U9", "R23", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U10", "C59", "U11",
+             "R11", "TP4", "R10"},
+            half(ring[:18]),
+            half(ring[18:]) | {"C4", "C32"},
+        ]  # fmt: skip
+        self.assertEqual(sum(len(e) for e in expected), len(parts))
+        found = [{s.ref for s in parts if fr.contains(s.x, s.y)} for fr in model.frames]
+        self.assertEqual(sorted(map(sorted, found)), sorted(map(sorted, expected)))
+        self.assertLessEqual(max(len(f) for f in found), 40)
+
+    def test_the_frames_do_not_overlap_and_stay_inside_the_sheet_border(self):
+        from hwq import sch
+
+        frames = sch.load(self.sch).frames
+        self.assertEqual(len(frames), 5)
+        for i, a in enumerate(frames):
+            self.assertGreaterEqual(a.x0, 12.0)
+            self.assertGreaterEqual(a.y0, 13.5)   # the zone strip of the sheet border ends at 13.5 mm
+            self.assertLessEqual(a.x1, 580.0)
+            self.assertLessEqual(a.y1, 406.0)
+            for b in frames[i + 1 :]:
+                apart = a.x1 < b.x0 or b.x1 < a.x0 or a.y1 < b.y0 or b.y1 < a.y0
+                self.assertTrue(apart, f"frames {a} and {b} overlap")
 
     def test_sq00_the_net_model_equals_the_generated_netlist(self):
         self.rule("SQ-00")
@@ -93,7 +141,6 @@ class GeneratedSheet(unittest.TestCase):
     def test_sq04_nets_with_three_pins_are_named(self):
         self.rule("SQ-04")
 
-    @unittest.expectedFailure
     def test_sq05_every_part_is_in_one_block_frame(self):
         self.rule("SQ-05")
 

@@ -216,15 +216,19 @@ class Sheet(unittest.TestCase):
             self.assertEqual(self.pin_net[(cell.cap, "2")], "GND", cell.cap)
 
     def test_the_led_block_is_four_rows_of_nine_in_chain_order(self):
-        """layout_full.SHEET of the board: 9 LEDs per row, 4 rows 33 mm apart (rows 190, 223, 256, 289 mm, snapped to the
-        1.27 mm grid of the sheet)."""
+        """layout_full.SHEET of the board: 9 LEDs per row, 4 rows (190, 223, 268, 301 mm, snapped to the 1.27 mm grid of
+        the sheet): 33 mm apart, except 45 mm between rows 2 and 3 (plan 22 S2a: room for the boundary of the two ring
+        frames, SQ-05)."""
         pos = {next(p.value for p in s.properties if p.key == "Reference"): (s.position.X, s.position.Y)
                for s in self.sch.schematicSymbols}
         order = [c.led for c in LC.chain_order()]
         rows = sorted({round(pos[d][1], 3) for d in order})
         self.assertEqual(len(rows), 4)
-        for a, b in zip(rows, rows[1:]):
-            self.assertAlmostEqual(b - a, 33.0, delta=0.1)
+        import layout_full
+        expected = [b - a for a, b in zip(layout_full.SHEET["rows"], layout_full.SHEET["rows"][1:])]
+        self.assertEqual(expected, [33.0, 45.0, 33.0])
+        for a, b, want in zip(rows, rows[1:], expected):
+            self.assertAlmostEqual(b - a, want, delta=1.3)
         for k, d in enumerate(order[:-1]):
             if (k + 1) % 9:
                 self.assertEqual(pos[d][1], pos[order[k + 1]][1], d)

@@ -72,3 +72,41 @@ Continues `docs/journal/2026-12-09-plan-22-s1b-canary.md`. Plan: `docs/plans/22-
 - Evidence: gate on the generated sheet: SQ-01 PASS (133 texts), SQ-06 PASS; only SQ-05 and SQ-08 fail. `scripts` 799 passed,
   1 xfailed; ERC strict clean. Hardware suite: see the next entry.
 - Hardware suite on a snapshot of this state: 773 passed, 1 skipped (Freerouting jar), 2 xfailed (SQ-05, SQ-08), 324 subtests.
+
+## CI green on the SQ-01 commit
+- `ci` and `fab-release` passed on 8138a4e.
+
+## SQ-05: five block frames (generator commit)
+- **Five frames, not the ten blocks of the plan text.** Blocks that interleave on the sheet cannot be separated by
+  rectangles without moving parts (U6 of the USB input stands between R26, R27, C34 of the supervisor; the supervisor
+  caption sits between the CC block and the supervisor). So blocks that form one function share a frame:
+  1. power input chain: USB-C input, CC detection, supply supervision (21 parts);
+  2. power rails: current limit, test points, 3.3 V regulator, Kelvin shunt, supply-pin protection (20);
+  3. processor with button, gate readback and LED data buffer (18);
+  4. and 5. the LED ring in two halves, chain positions 1 to 18 (36 parts) and 19 to 36 plus the two spare capacitors (38).
+  All 133 parts are inside exactly one frame, none has more than 40. The test states the expected content of each frame
+  independently of the generator, and that the frames do not overlap and stay inside the sheet border.
+- Layout changes this needed (all in the generator, no part or connection changed): the LED ring moved 34 mm right
+  (`LED_X0` 252) so that the power-input frame and the ring frames cannot touch; a 12 mm gap between ring rows 2 and 3
+  (the boundary of the two ring frames; `test_the_led_block_is_four_rows_of_nine_in_chain_order` states 33, 45, 33 mm); the
+  spare capacitors C4, C32 follow; the sheet captions that stood in the border strip (y 8 to 12) moved to y 14 or below;
+  the CC caption lost its details (they are in the Function texts) so that it ends inside the frame; the note on R28 and C55,
+  C56, C59 is gone (the Function texts say it); the current-limit caption is shorter ("Current limit (ADR-0030)").
+- Titles are sheet captions where one existed (USB-C power input, ESP32-C3-MINI-1 module, the LED chain) and new texts where
+  not; every frame has a short "Function:" note.
+- **Defects found only by looking at the render** (the rule passed in each case):
+  1. `R_ILIM1`'s Function text was upside down. Cause: my own "fix" of the previous commit. KiCad does not add a 180 degree
+     symbol turn to a field angle; it keeps the stored angle and flips left and right justification instead, and turns the
+     orientation only for 90 and 270 degrees. The rule's text model (`hwq.rules_sch.text_box`) does not know the flip and
+     does not model justification of vertical text (its docstring says so), so its boxes for 180 degree parts and vertical
+     texts can be on the wrong side. Now: stored angle 0 for 0 and 180, the negative turn for 90 and 270, and a centred text for
+     the 180 degree part (nothing to flip). `test_sq_generated.py` states these invariants (the earlier test encoded my wrong
+     assumption and was corrected).
+  2. the caption "Current limit (ADR-0030)" touched C2's value text.
+- **Pixel check on the real render** (scratch script, not in the repository: needs poppler, PIL, scipy and a KiCad render):
+  Function texts: 0 of 23 groups touch other content; free texts (captions, titles, notes): 0 of 25 texts. I first wrote a
+  version of the free-text check that could not fail; the final one renders without the free texts and was shown to detect
+  the C2 collision (26 pixels) when the caption is put back.
+- Evidence: gate on the generated sheet: **only SQ-08 fails** (S2b). ERC strict clean; connectivity equal to the S0 board up
+  to the three SQ-04 renames; `scripts` 799 passed, 1 xfailed.
+- Hardware suite on a snapshot of this state: 776 passed, 1 skipped (Freerouting jar), 1 xfailed (SQ-08, S2b), 324 subtests.

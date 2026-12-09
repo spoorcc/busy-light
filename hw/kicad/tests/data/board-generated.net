@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen4/full.kicad_sch")
-		(date "2026-12-09T09:34:41")
+		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/4d0eb190-837b-4eba-88a6-2066c8fd5d67/scratchpad/gen5/full.kicad_sch")
+		(date "2026-12-09T09:48:57")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")

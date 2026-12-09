@@ -17,8 +17,8 @@ Usage: layout_full.py <output.kicad_sch> [<intent.json>]
 import json
 import sys
 
-from kiutils.items.common import Position
-from kiutils.items.schitems import SchematicSymbol, SymbolProjectInstance, SymbolProjectPath
+from kiutils.items.common import Fill, Position, Stroke
+from kiutils.items.schitems import Rectangle, SchematicSymbol, SymbolProjectInstance, SymbolProjectPath
 
 import custom_fp
 import identity
@@ -159,7 +159,7 @@ FUNCTION_TEXT = {
     'R6': (2.0, -4.0, 'left'),
     'R8': (2.0, -2.0, 'left'),
     'R9': (-2.0, -2.0, 'right'),
-    'R_ILIM1': (-4.0, 4.0, 'right'),
+    'R_ILIM1': (0.0, -8.0, 'center'),
     'TVS1': (-8.0, -4.0, 'right'),
     'TVS2': (-2.0, 0.0, 'right'),
     'TVS3': (0.0, -8.0, 'left'),
@@ -167,6 +167,22 @@ FUNCTION_TEXT = {
     'U6': (-4.0, 12.0, 'right'),
 }
 FUNCTION_TEXT_DEFAULT = (0.0, 5.08, "left")
+# Block frames (SQ-05, plan 22 S2a): (name, (x0, y0, x1, y1), [(text, x, y, size)]). The title of a frame is a text in its top
+# 6 mm, the note starts with "Function:". Some titles are the sheet's own captions (USB-C power input, ESP32-C3-MINI-1 module,
+# the LED chain); the texts below are the ones that are new. Every part of the sheet lies in one of the five frames.
+FRAMES = [
+    ("power input", (12.0, 13.8, 224.0, 165.6),
+     [("Function: takes 5 V from USB-C, reads the current, holds the supply off", 18.0, 19.2, 1.27)]),
+    ("power rails", (246.0, 13.8, 480.0, 146.0),
+     [("Power rails", 248.0, 16.0, 1.8), ("Function: 5 V and 3.3 V rails", 248.0, 19.5, 1.27)]),
+    ("processor", (12.0, 167.4, 212.0, 284.0),
+     [("Function: runs the firmware, reads the button, drives the LEDs", 15.0, 176.5, 1.27)]),
+    ("ring, chain 1 to 18", (226.0, 153.0, 440.0, 237.5),
+     [("Function: 36 WS2812B LEDs in one chain, positions 1 to 18", 252.0, 163.5, 1.27)]),
+    ("ring, chain 19 to 36", (226.0, 239.5, 440.0, 340.0),
+     [("LED ring, chain positions 19 to 36", 252.0, 243.0, 1.8),
+      ("Function: second half of the chain, two spare 5 V capacitor footprints", 252.0, 246.2, 1.27)]),
+]
 
 S = L.SIZE
 # Pad numbers of the pins that the layout code names (the box symbols carry these numbers, so the schematic and the
@@ -258,10 +274,10 @@ BOXES["U6"] = L.box_symbol("USBLC6_2P6", [
     ("6", "I/O1", "right", 2.54, "passive"), ("4", "I/O2", "right", -2.54, "passive")], half_w=7.62, half_h=10.16)
 BOX_LIB["U6"] = "USBLC6_2P6"
 
-LED_X0, LED_PITCH = 218.0, 20.32
+LED_X0, LED_PITCH = 252.0, 20.32     # plan 22 S2a: 34 mm right, clear of the power-input frame (SQ-05)
 # Paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom). Legibility, no
 # white space: rows 33 mm apart (an LED with its GND symbol and the capacitor of the next row need 33 mm), pitch 20.32 mm.
-SHEET = {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 256.0, 289.0)}
+SHEET = {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 268.0, 301.0)}   # 12 mm between rows 2 and 3: the two ring frames (SQ-05)
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U6": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
@@ -292,7 +308,7 @@ _PLACE_PLAN11 = {
 # number of U1, U2 and C56 right (room for the label CC_OUT1_N between R28 and U2), U10 right (GATE_OK_RB and HOLD_OK met).
 _PLACE_LEGIBLE = {"U6": (68, 112, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104.14) + 14.0, 66.04, 0),
                   "C56": (gx(118.11) + 14.0, 52.07, 0), "U10": (163.0, 232.0, 0),
-                  "C4": (218.0, 316.0, 0), "C32": (238.0, 316.0, 0),
+                  "C4": (252.0, 328.0, 0), "C32": (272.0, 328.0, 0),
                   # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)
                   "U8": (335.0, 86.0, 0), "C5": (317.0, 89.81, 0), "C6": (353.0, 89.81, 0),
                   "R_SU1": (290.0, 129.0, 90), "C26": (306.0, 135.0, 0), "DZ1": (316.0, 135.0, 270), "R22": (416.0, 88.0, 0)}   # the spares below the LED block: at 205 mm C32 sat under D17 and its +5V arrow on the GND symbol of D17
@@ -414,9 +430,16 @@ class Full(L.Sheet):
                               for n, (k, v) in enumerate(sourcing_fields(PARTS[ref][3], PARTS[ref][2]).items()))
         dx, dy, just, *vertical = FUNCTION_TEXT.get(ref, FUNCTION_TEXT_DEFAULT)      # plan 22 S2a (SQ-01)
         shown = ref in part_functions.VISIBLE
-        # the stored angle is relative to the symbol: it makes the text horizontal (4th element "v": upright), also for a
-        # symbol turned by 180 degrees (KiCad would draw the text upside down and flip its justification)
-        angle = ((90 if vertical else 0) - rot) % 360
+        # KiCad turns the orientation of a field of a symbol turned by 90 or 270 degrees (so the stored angle is -turn),
+        # and keeps the stored angle for 0 and 180; for 180 it flips left and right justification instead (R_ILIM1: the
+        # text is centred, a flip cannot move it). A 4th element "v" makes the text upright.
+        angle = (-rot) % 360 if rot in (90, 270) else 0
+        if vertical:
+            angle = 0 if rot in (90, 270) else 90
+        if rot == 180:
+            just = "center"
+        if just == "center":
+            just = None
         sym.properties.append(w.prop("Function", FUNCTIONS[ref], sym.position.X + dx, sym.position.Y + dy,
                                      4 + len(sourcing_fields(PARTS[ref][3], PARTS[ref][2])), not shown, just, angle))
         if ref.startswith("TP"):        # bare test pads: the footprint is excluded from the BOM, so is the symbol
@@ -493,6 +516,12 @@ class Full(L.Sheet):
     def caption(self, msg, x, y, size=1.8):
         self.text(msg, x, y, size)
 
+    def frame(self, name, x0, y0, x1, y1):
+        """A block frame (SQ-05): an unfilled dashed rectangle; the parts inside it are the block."""
+        self.sch.shapes.append(Rectangle(
+            start=Position(x0, y0), end=Position(x1, y1), stroke=Stroke(width=0.15, type="dash"),
+            fill=Fill(type="none"), uuid=self.uid("frame", name)))
+
 
 def _away(s, ref, pin, other):
     """Stub offset (dx, dy) that points from the other pin of a two-pin part through this pin."""
@@ -529,11 +558,11 @@ def _build():
     P = s.pin
 
     # ------------------------------------------------------------ captions
-    s.caption("USB-C input (HW-003)", 18, 12)
-    s.caption("CC detection: OUT1_N low = 1.5 A or more advertised; R1 and R28 in parallel pull it to VBUS_IC (plan 11 C1)", gx(38.1), 27.0)
+    s.caption("USB-C power input (HW-003, HW-021)", 18, 16)      # title of the first frame (below the zone strip of the border)
+    s.caption("CC detection: OUT1_N low = 1.5 A or more advertised (plan 11 C1)", gx(38.1), 27.0)   # shorter: it ended beyond the frame
     # legibility (HW-019 Draft): HW-010 is Superseded, the caption sits above the labels of the supply nodes
     s.caption("Supply supervisor: HOLD_OK = supply valid (HW-021, ADR-0025)", gx(38.1), 105.5)
-    s.caption("Current limit: TPS2553 with R_ILIM1 only, no gate (ADR-0030); pins per SLVS841G", 262, 8)
+    s.caption("Current limit (ADR-0030)", 248, 31.0)
     s.caption("3.3 V regulator (U8, TLV75733P)", 305, 64)
     s.caption("TUSB321: pins 3, 6, 7, 8, 9, 11 numbered; others named", gx(38.1), 99.0, 1.27)
     s.caption("U5: TPS3808G01DBVR, reset delay set by C1", gx(38.1), 164.0, 1.27)
@@ -543,8 +572,8 @@ def _build():
     s.caption("3.3 V gate, inputs accept 5 V", 128, 214.5, 1.27)
     s.caption("OE tied to GND (symbol drawn pointing up)", 160.0, 249.5, 1.27)   # not below the 1.27 mm minimum of SQ-06
     s.caption("LED buffer, 5 V (HW-002)", 112, 250.5)   # ends before the +5V name of U11
-    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", 218, 159)   # above the +5V names of the capacitors
-    s.caption("Rails with a power flag (+5V and +3V3: the sources are power outputs):", 18, 20, 1.27)
+    s.caption(f"{len(led_chain)} LEDs as a chain; the ring geometry is a PCB matter (HW-001)", LED_X0, 159)   # above the +5V names of the capacitors
+    s.caption("Rails with a power flag (+5V and +3V3: the sources are power outputs):", 18, 22.5, 1.27)
 
     # ------------------------------------------------------------ rails with power flags
     # GND last: its value sits below it, the others above (legibility, HW-019 Draft)
@@ -880,7 +909,7 @@ def _build():
         s.label(net, x + (1.27 if dx > 0 else -1.27), y, 0 if dx > 0 else 180)
 
     # ------------------------------------------------------------ plan 11 additions (C1, C3, C6)
-    s.caption("R28 (100 k) is the redundant CC pull-up of R1; C55, C56, C59 are 100 nF bypass capacitors", 15, 168, 1.27)
+    # (the note on R28 and C55, C56, C59 is gone: every part carries its own Function text, SQ-01)
     # R28 beside R1: pin 1 on VBUS_IC, pin 2 on the CC_OUT1_N wire
     s.pw("VBUS_IC", ("R28", "1"))
     s.bind("CC_OUT1_N", "R28", 2)
@@ -964,6 +993,10 @@ def _build():
     s.pw("+5V", ("C32", "1"))
     s.pw("GND", ("C32", "2"))
 
+    for name, rect, texts in FRAMES:                     # plan 22 S2a (SQ-05): five block frames with a title and a note each
+        s.frame(name, *rect)
+        for msg, x, y, size in texts:
+            s.text(msg, x, y, size)
     sch = s.finish()
     identity.apply_to_schematic(sch)
     return sch, s.intent
