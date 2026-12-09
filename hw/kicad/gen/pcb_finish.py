@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 import sys
+from pathlib import Path
 
 # Text box estimate, calibrated on the boxes that pcbnew.PCB_TEXT.GetBoundingBox() gives (KiCad 10.0.8, thickness 0.15 mm, 2026-11-29): width per
 # character 0.94 to 1.05 of the text height (0.85 at 0.8 mm), box height 1.70 for 1.0 mm text and 1.46 for 0.8 mm text. The earlier 0.8 and 1.0
@@ -48,6 +49,38 @@ def refs_in_silk_findings(drc: dict) -> set[str]:
                 if d.startswith("Reference field of "):
                     out.add(d[len("Reference field of "):].strip())
     return out
+
+
+def strip_library_silk(pretty) -> int:
+    """Plan 22 S5 (owner: no silk in footprints): take every silkscreen graphic off the footprint files of a .pretty folder (the work copy
+    of CUSTOM.pretty), the same strip `strip_footprint_silk` makes on the board, so board and library stay equal (no lib_footprint_mismatch).
+    Returns the number of files that changed; a second run changes none."""
+    import custom_fp  # noqa: PLC0415
+    changed = 0
+    for f in sorted(Path(pretty).glob("*.kicad_mod")):
+        text = f.read_text(encoding="utf-8")
+        new = custom_fp.silk_clean(text, drop_silk=True)[0]
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    return changed
+
+
+def strip_footprint_silk(board, names=None) -> tuple[int, list]:
+    """Remove every silkscreen graphic (lines, polygons, arcs, circles; not the reference text) from the footprints of a pcbnew board whose
+    library name is in `names` (the footprint files of the project's CUSTOM.pretty; None: every footprint). A footprint that comes from a
+    system library stays as it is: the library copy keeps its silk, and a stripped board footprint would not match it.
+    Returns the count and the removed items: the caller keeps them referenced, because freeing them crashed the save (SWIG ownership)."""
+    import pcbnew  # noqa: PLC0415
+    kept = []
+    for f in board.GetFootprints():
+        if names is not None and str(f.GetFPID().GetLibItemName()) not in names:
+            continue
+        for g in list(f.GraphicalItems()):
+            if g.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                f.Remove(g)
+                kept.append(g)
+    return len(kept), kept
 
 
 _measure = None     # set by main(): (text, height) -> (width, height) measured by KiCad; None gives the pure estimate
@@ -225,6 +258,10 @@ def main(argv: list[str]) -> int:
     import pcbnew  # noqa: PLC0415
     global _measure
     b = pcbnew.LoadBoard(argv[1])
+    pretty = Path(argv[1]).parent / "CUSTOM.pretty"
+    n_silk, silk_kept = strip_footprint_silk(b, {f.stem for f in pretty.glob("*.kicad_mod")} if pretty.is_dir() else None)
+    n_lib = strip_library_silk(pretty) if pretty.is_dir() else 0
+    print(f"footprint silk graphics removed: {n_silk} (library files changed: {n_lib})")
     # a later pass replaces the bottom texts of an earlier one: every board-level text on B.SilkS is this script's
     old_texts = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
     if old_texts:

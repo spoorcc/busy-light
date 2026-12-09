@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- Finishing of the board (plan 22 S5, owner D78): the finishing passes run the gate's strict DRC (`scripts/hwq/drc_strict.py`, with the silk clearance) instead of the project rules, and take every silkscreen graphic off the footprints of `CUSTOM.pretty` (board and library copy); the key references, test points and board text stay. The stored board is unchanged until S5 stores a new one.
 - Two-layer trial of plan 22 S4 (HW-019): 12 routing runs and the five frozen criteria; the trial failed (report `docs/verification/reports/two-layer-trial.md`), so the board stays on four layers. The stored board is unchanged.
 - Two-layer trial criteria frozen (plan 22 gate G3, HW-019): the criteria file `docs/verification/plan-22-two-layer-criteria.md` is Approved; the waiver file gains the profiles `placed-2l`, `routed-2l` and `stitched-2l`; the criteria file, `gnd_coverage.py`, `pcb_power_check.py` and `pcb_layout_check.py` join the controlled files of `scripts/hwq/approved-hashes.json`. The trial (S4) has not run.
 - Strict DRC (plan 22 gate G1, HW-019): `LOAD_PROVEN` is `True` in `scripts/hwq/drc_strict.py` after the canary of plan 22 S1b (report `docs/verification/reports/plan-22-canary.md`); a clean strict run now exits 0, and a report without the sentinel finding still exits 2.

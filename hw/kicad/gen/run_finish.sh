@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 # Finish a routed run for storing (plan 08 section 4.4 and step R3; RV-019 G3): three pcb_finish.py passes, each from the unfinished
-# board; pass 2 with the silkscreen findings of the DRC of pass 1, pass 3 with those of passes 1 and 2 merged; the strict DRC after each.
+# board; pass 2 with the silkscreen findings of the DRC of pass 1, pass 3 with those of passes 1 and 2 merged; the strict DRC (`scripts/hwq/drc_strict.py`, the rule file and silk clearance of the gate) after each.
 # Usage: run_finish.sh <a dir of the chosen run> <netlist dir written by run_full.sh> <work dir (new or removed first)>
 # <a dir> is <out dir>/<name in best/chosen_run.txt>/a (it holds final.*, busy_light.placement.json, run_meta.json and, after a second
 # router pass, repass/run_meta.json). The work dir ends up with exactly the files that hw/kicad/board/ holds (store_board.sh copies
@@ -40,7 +40,7 @@ LAYERS=$(grep -cE '^[[:space:]]*\([0-9]+ "(F|B|In[0-9]+)\.Cu" (signal|power|mixe
 case "$LAYERS" in 2|4) ;; *) echo "run_finish: the board has $LAYERS copper layers (2 or 4 expected)"; exit 1;; esac
 # exit 1 of the strict DRC (FAIL lines) is a finding, not a stop; 2 (kicad-cli or the report failed) stops the run (RV-019 pass 2)
 drc() {
-  rc=0; "$PY" "$HERE/kicad_strict.py" drc "$B" "stitched-${LAYERS}l" --out "$W/drc$1.json" > "$W/drc$1.txt" 2>&1 || rc=$?
+  rc=0; "$PY" "$HERE/../../../scripts/hwq/drc_strict.py" "$B" --allow "$HERE/../board/known-open-violations.json" --drc-profile "stitched-${LAYERS}l" --out "$W/drc$1.json" > "$W/drc$1.txt" 2>&1 || rc=$?
   if [ "$rc" -ge 2 ] || [ ! -f "$W/drc$1.json" ]; then echo "run_finish: the strict DRC did not run in pass $1 (exit $rc; drc$1.txt)"; exit 1; fi
 }
 # a crashed finishing pass stops the run; the pipe to tail would hide its exit status

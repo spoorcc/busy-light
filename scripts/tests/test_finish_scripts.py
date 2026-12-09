@@ -238,7 +238,7 @@ out=""
 while [ $# -gt 0 ]; do [ "$1" = "--out" ] && out=$2; shift; done
 case "$script" in
   *pcb_finish.py) [ "$FAKE_FINISH_RC" = 0 ] || { echo "finish crashed"; exit "$FAKE_FINISH_RC"; } ;;
-  *kicad_strict.py) [ -n "$FAKE_LOG" ] && echo "$all" >> "$FAKE_LOG"
+  *drc_strict.py) [ -n "$FAKE_LOG" ] && echo "$all" >> "$FAKE_LOG"
                     [ -n "$out" ] && echo '{"violations": []}' > "$out"
                     [ "$FAKE_DRC_RC" = 0 ] && echo "DRC OK" || echo "DRC NOT RUN: kicad-cli exit 1"
                     exit "$FAKE_DRC_RC" ;;
@@ -314,7 +314,8 @@ def test_the_strict_drc_profile_follows_the_layer_count_of_the_board(
     assert res.returncode == 0, res.stdout
     calls = log.read_text(encoding="utf-8").splitlines()
     assert len(calls) == PASSES
-    assert all(f" stitched-{layers}l " in c for c in calls), calls
+    assert all(f" --drc-profile stitched-{layers}l " in c for c in calls), calls
+    assert all(" --allow " in c and "known-open-violations.json" in c for c in calls), calls
 
 
 def test_finish_refuses_a_board_with_an_unexpected_layer_count(tmp_path: Path) -> None:
@@ -331,6 +332,13 @@ def test_finish_refuses_a_board_with_an_unexpected_layer_count(tmp_path: Path) -
     )
     assert res.returncode == 1
     assert "0 copper layers" in res.stdout
+
+
+def test_finish_uses_the_strict_drc_of_the_gate_not_the_project_rules() -> None:
+    """Plan 22 S5: the passes read `hwq/drc_strict.py` (silk clearance), not the project rules."""
+    text = FINISH.read_text(encoding="utf-8")
+    assert "hwq/drc_strict.py" in text
+    assert "kicad_strict.py" not in text
 
 
 def test_finish_stops_when_a_finishing_pass_crashes(tmp_path: Path) -> None:

@@ -109,6 +109,28 @@ class Findings(unittest.TestCase):
             {"type": "clearance", "items": [{"description": "Reference field of R1"}]}]}
         self.assertEqual(F.refs_in_silk_findings(drc), {"C4", "D3"})
 
+    def test_library_copies_lose_their_silk_graphics_and_keep_the_rest(self):
+        """Plan 22 S5: the work copy of CUSTOM.pretty gets the same strip as the board, so board and library stay equal."""
+        mod = '''(footprint "X"
+\t(layer "F.Cu")
+\t(property "Reference" "REF**" (at 0 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+\t(property "Value" "X" (at 0 1) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+\t(fp_line (start -1 -1) (end 1 -1) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+\t(fp_line (start -1 1) (end 1 1) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
+\t(pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask" "F.Paste"))
+)
+'''
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "CUSTOM.pretty"
+            d.mkdir()
+            (d / "X.kicad_mod").write_text(mod, encoding="utf-8")
+            self.assertEqual(F.strip_library_silk(d), 1)
+            out = (d / "X.kicad_mod").read_text(encoding="utf-8")
+            self.assertNotIn('(fp_line (start -1 -1)', out)
+            self.assertIn('(layer "F.Fab")', out)
+            self.assertIn('(pad "1"', out)
+            self.assertEqual(F.strip_library_silk(d), 0)         # a second run changes nothing
+
     def test_keep_out_rect_blocks_points_near_it(self):
         self.assertTrue(F.in_rects(1.0, 1.0, [(0.0, 0.0, 2.0, 2.0)], 0.0))
         self.assertTrue(F.in_rects(2.5, 1.0, [(0.0, 0.0, 2.0, 2.0)], 1.0))
@@ -158,7 +180,7 @@ class OnABoard(unittest.TestCase):
     of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
-    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=()):
+    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False):
         """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
         (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
         spot below it. Returns the finished board and the process result."""
@@ -182,6 +204,15 @@ class OnABoard(unittest.TestCase):
             pad.SetLayerSet(pcbnew.PAD.SMDMask())
             pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
             fp.Add(pad)
+            if silk_line:                                       # a footprint silk line and a Fab line: the first must go
+                for lay in (pcbnew.F_SilkS, pcbnew.F_Fab):
+                    seg = pcbnew.PCB_SHAPE(fp)
+                    seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+                    seg.SetLayer(lay)
+                    seg.SetStart(pcbnew.VECTOR2I(0, 0))
+                    seg.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), 0))
+                    seg.SetWidth(pcbnew.FromMM(0.15))
+                    fp.Add(seg)
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
             for k, ref in enumerate(extra_refs):                                        # more parts, further right, mid height
@@ -240,6 +271,34 @@ class OnABoard(unittest.TestCase):
         self.assertEqual(self.bottom_texts(b), ["busy-light ${HW_REV}"])
         self.assertIn("fab reference overlaps: 0", res.stdout)
         self.assertNotIn("bottom map", res.stdout)
+
+    def test_footprints_carry_no_silk_graphics_but_keep_their_fab_graphics(self):
+        """Plan 22 S5 (owner: no silk in footprints): the strict silk clearance names footprint silk lines on routed tracks and vias,
+        and a footprint cannot be trimmed per board without a lib_footprint_mismatch. The finishing pass takes every silk graphic off."""
+        b, res = self.finish(silk_line=True)
+        t1 = next(f for f in b.GetFootprints() if f.GetReference() == "T1")
+        layers = [g.GetLayer() for g in t1.GraphicalItems()]
+        self.assertNotIn(pcbnew.F_SilkS, layers)
+        self.assertIn(pcbnew.F_Fab, layers)
+        self.assertIn("footprint silk graphics removed: 1", res.stdout)
+
+    def test_a_footprint_of_a_system_library_keeps_its_silk(self):
+        """Plan 22 S5: only the footprints of the project's CUSTOM.pretty are stripped; SW1 comes from the system library, whose copy keeps
+        its silk, and a stripped board footprint would be a lib_footprint_mismatch."""
+        b = pcbnew.BOARD()
+        for name in ("MINE", "SYSTEM"):
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetFPID(pcbnew.LIB_ID("CUSTOM", name))
+            seg = pcbnew.PCB_SHAPE(fp)
+            seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            seg.SetLayer(pcbnew.F_SilkS)
+            fp.Add(seg)
+            b.Add(fp)
+        n, kept = F.strip_footprint_silk(b, {"MINE"})
+        self.assertEqual(n, 1)
+        left = {str(f.GetFPID().GetLibItemName()): len(list(f.GraphicalItems())) for f in b.GetFootprints()}
+        self.assertEqual(left, {"MINE": 0, "SYSTEM": 1})
+        self.assertTrue(kept)
 
     def test_no_designator_on_a_fiducial(self):
         b, _ = self.finish()
