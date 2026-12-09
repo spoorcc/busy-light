@@ -100,6 +100,42 @@ def fixed(board_text: str, refs: tuple[str, ...] = FIXED_REFS) -> dict[str, Any]
     return {"footprints": dict(sorted(poses.items())), "edge_cuts": edges}
 
 
+def diff_fixed(actual: dict[str, Any], golden: dict[str, Any], tol: float = 0.01) -> list[str]:
+    """Differences between two `fixed` records (plan 22 S3 item 11): a part missing, extra or on the other side; a position or
+    an angle more than `tol` (mm, degrees) away; an Edge.Cuts item that differs by more than `tol` in any coordinate or in
+    kind. Empty list when the housing-fixed parts and the outline are as in the golden record."""
+    out: list[str] = []
+    a_fp, g_fp = actual["footprints"], golden["footprints"]
+    for ref in sorted(set(a_fp) | set(g_fp)):
+        if ref not in a_fp:
+            out.append(f"{ref}: missing from the board")
+            continue
+        if ref not in g_fp:
+            out.append(f"{ref}: not in the golden record")
+            continue
+        a, g = a_fp[ref], g_fp[ref]
+        if a["side"] != g["side"]:
+            out.append(f"{ref}: side {a['side']} instead of {g['side']}")
+        for key in ("x", "y"):
+            if abs(a[key] - g[key]) > tol:
+                out.append(f"{ref}: {key} {a[key]} instead of {g[key]}")
+        turn = abs(((a["rot"] - g["rot"]) + 180.0) % 360.0 - 180.0)
+        if turn > tol:
+            out.append(f"{ref}: rotation {a['rot']} instead of {g['rot']}")
+    a_ed, g_ed = actual["edge_cuts"], golden["edge_cuts"]
+    if len(a_ed) != len(g_ed):
+        out.append(f"edge cuts: {len(a_ed)} items instead of {len(g_ed)}")
+        return out
+    for i, (a, g) in enumerate(zip(a_ed, g_ed)):
+        if a["kind"] != g["kind"] or set(a) != set(g):
+            out.append(f"edge cuts item {i}: {a['kind']} instead of {g['kind']}")
+            continue
+        for key in ("start", "mid", "end", "center"):
+            if key in a and any(abs(p - q) > tol for p, q in zip(a[key], g[key])):
+                out.append(f"edge cuts item {i}: {key} {a[key]} instead of {g[key]}")
+    return out
+
+
 def write(netlist: Path, board: Path, out_dir: Path, tag: str) -> tuple[Path, Path]:
     graph = netgraph(netlist.read_text(encoding="utf-8"))
     fix = fixed(board.read_text(encoding="utf-8"))

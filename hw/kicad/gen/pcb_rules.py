@@ -19,7 +19,18 @@ I_TOP_STEP_MAX_A = 1.577
 # Net widths in mm used by the spike. IPC-2221 external layer, 1 oz, 10 K rise: 1.5 A -> 0.53 mm, 1.577 A -> 0.56 mm,
 # 2.0 A -> 0.78 mm. The spike uses 0.6 mm (>= 0.56 mm for the highest allowed current limit); the earlier run used
 # 0.8 mm (2.0 A) and left the VBUS_IC net unrouted.
-NET_WIDTH = {"VBUS": 0.6, "VBUS_IC": 0.6, "+5V": 0.6, "+3V3": 0.3}   # VBUS: connector side of R22 (HW-017)      # +3V3: 0.3 mm = 1.0 A by IPC-2221 (the TLV757P rating); the ESP32-C3 needs about 0.35 A
+NET_WIDTH = {"VBUS": 0.65, "VBUS_IC": 0.65, "+5V": 0.6, "+3V3": 0.3}   # VBUS: connector side of R22 (HW-017)      # +3V3: 0.3 mm = 1.0 A by IPC-2221 (the TLV757P rating); the ESP32-C3 needs about 0.35 A
+
+
+# The widths of the stored board (plan 22 S3 item 6 changed NET_WIDTH; the stored board keeps its 0.6 mm tracks until S5 replaces
+# it). pcb_power_check uses these on a board that still has U6 (the stored board, as pcb_layout_check.rules_for does). S5 to-do:
+# delete this table and `net_width_for`.
+STORED_NET_WIDTH = {"VBUS": 0.6, "VBUS_IC": 0.6}
+
+
+def net_width_for(net, stored):
+    """Current-based width of `net`: that of the stored board when `stored`, else NET_WIDTH."""
+    return STORED_NET_WIDTH.get(net, NET_WIDTH[net]) if stored else NET_WIDTH[net]
 
 
 # ---- rule values (moved here from pcb_full.py and pcb_stitch.py; the numbers are unchanged)
@@ -27,28 +38,22 @@ CLEARANCE = 0.15            # default net class clearance (the J1 pad gap is 0.1
 TRACK = 0.15                # default signal width (0.2 made the router squeeze wires to 0.10 and 0.12 mm at tight pads)
 MIN_TRACK = 0.15            # smallest track (the CC lines at the 0.4 mm pitch pads of U1)
 VIA_DIA, VIA_DRILL = 0.6, 0.3
-MIN_VIA_DIA = 0.5
+MIN_VIA_DIA = 0.6           # DQ-02 floor (plan 22 S3 item 2)
 MIN_THROUGH_HOLE = 0.3
-ANNULAR = 0.1               # minimum via annular ring
+ANNULAR = 0.15              # minimum via annular ring (DQ-02 floor; the 0.6/0.3 mm via has exactly 0.15 mm)
 HOLE_CLEARANCE = 0.25
-HOLE_TO_HOLE = 0.4
+HOLE_TO_HOLE = 0.45         # DQ-02 floor
 EDGE_CLEARANCE = 0.3        # copper to board edge
 NET_TRACK = {"/CC1": 0.15, "/CC2": 0.15}   # nets at the 0.4 mm pitch pads of U1 use the minimum width
 
 import os as _os
+import sys as _sys
 
-# EXPERIMENT (2026-11-08, not a decision; ADR draft pending the owner): SPIKE_PROFILE=fine uses 0.1 mm track and clearance and
-# 0.5/0.2 mm vias. Basis: JLCPCB capability page, multilayer column, read 2026-11-08 (https://jlcpcb.com/capabilities/pcb-capabilities):
-# track and space 0.09 mm (1 oz), via hole 0.15 mm and via diameter 0.25 mm minimum, annular ring recommended 0.20 and
-# absolute minimum 0.15 mm (the ring here is (0.5 - 0.2) / 2 = 0.15, the absolute minimum), via hole to hole 0.2 mm, pad hole to
-# pad hole 0.45 mm, pad to track 0.1 mm, SMD pad to pad 0.15 mm, copper to routed edge 0.2 mm. Hole clearance, hole to hole and
-# edge keep their stricter spike values. 0.1 mm track is 11 % above the fab minimum, a thin margin. No other fabricator was checked.
-# Below the FLOOR values on purpose; test_pcb_rules checks the default profile only.
-FINE = _os.environ.get("SPIKE_PROFILE", "") == "fine"
-if FINE:
-    CLEARANCE = TRACK = MIN_TRACK = 0.1
-    VIA_DIA, VIA_DRILL, MIN_VIA_DIA, MIN_THROUGH_HOLE, ANNULAR = 0.5, 0.2, 0.5, 0.2, 0.15
-    NET_TRACK = {"/CC1": 0.1, "/CC2": 0.1}
+# Plan 22 S3 item 2: the experiment profile SPIKE_PROFILE=fine (0.1 mm tracks, 0.5 mm vias, below the DQ-02 floors) is gone.
+# As with P1_PROFILE (mech_outline.py, plan 20) an old command line that sets it must not run silently on other rules.
+if "SPIKE_PROFILE" in _os.environ:
+    print("SPIKE_PROFILE is no longer read (plan 22 S3): there is one rule set; unset it", file=_sys.stderr)
+    _sys.exit(2)
 # Signals on In1 (the GND plane): off by default since 2026-11-08; SPIKE_IN1_SIGNALS=1 allows them again (experiment).
 IN1_SIGNALS = _os.environ.get("SPIKE_IN1_SIGNALS", "0") == "1"
 
@@ -60,6 +65,12 @@ STITCH_W_DEFAULT = 0.25
 # Nets that the stitcher completes after routing (the router sees no pour); M1 does not count them.
 PLANE_NET_ORDER = ("GND", "+5V")        # stitching order
 PLANE_NETS = frozenset(PLANE_NET_ORDER)
+
+def plane_net_order(layers):
+    """Plane nets the stitcher completes on a board of `layers` copper layers: GND and +5V on four (two inner planes); GND only
+    on two (pcb_full makes no +5V pour there; plan 22 S3 item 8)."""
+    return PLANE_NET_ORDER if layers >= 4 else ("GND",)
+
 
 # What the router sees as a pour (`planes` argument of pcb_dsn.py export and run_pcb.sh; plan 06 A-7, A-8).
 PLANES_OUTER = ("B", "F", "FB")         # legacy: GND pour on the listed outer layers, inner zones kept
@@ -81,10 +92,83 @@ def router_keeps_zone(planes, layer, net):
         raise ValueError("planes must be one of none, inner, B, F, FB: %r" % planes)
     return layer in p if outer else True
 
-# The values found in write_project and the stitcher at the start of G2 (the then current .kicad_pro). A value looser
-# than its floor is a defect (test_pcb_rules). Guardrails section 3 (hole-to-hole 0.5, annular 0.25) is the stricter target.
-FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.5, "through_hole": 0.3, "annular": 0.1,
-         "hole_clearance": 0.25, "hole_to_hole": 0.4, "edge": 0.3}
+# The floors of the quality gate (scripts/hwq/thresholds._floors, DQ-02), as literals: the KiCad container does not import
+# scripts/hwq. test_pcb_rules.test_floor_equals_thresholds keeps both equal (key map there). A value looser than its
+# floor is a defect (test_pcb_rules).
+FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.3, "annular": 0.15,
+         "hole_clearance": 0.25, "hole_to_hole": 0.45, "edge": 0.3}
+
+# Project settings that DQ-02 checks and that are not minimums of the copper rules (plan 22 S3 item 2).
+SILK_CLEARANCE = 0.15
+TEXT_HEIGHT = 1.0
+TEXT_THICKNESS = 0.15
+
+# DRC severity keys that DQ-01 requires (scripts/hwq/rules/drc_severity_keys.txt, same literal list for the same reason as
+# FLOOR; test_pcb_rules.test_severity_keys_equal_the_gate_file). pcb_full.write_project states every one as `error`.
+DRC_SEVERITY_KEYS = (
+    "annular_width",
+    "clearance",
+    "connection_width",
+    "copper_edge_clearance",
+    "copper_sliver",
+    "courtyards_overlap",
+    "creepage",
+    "diff_pair_gap_out_of_range",
+    "diff_pair_uncoupled_length_too_long",
+    "drill_out_of_range",
+    "duplicate_footprints",
+    "extra_footprint",
+    "footprint",
+    "footprint_filters_mismatch",
+    "footprint_symbol_field_mismatch",
+    "footprint_symbol_mismatch",
+    "footprint_type_mismatch",
+    "hole_clearance",
+    "hole_to_hole",
+    "holes_co_located",
+    "invalid_outline",
+    "isolated_copper",
+    "item_on_disabled_layer",
+    "items_not_allowed",
+    "length_out_of_range",
+    "lib_footprint_issues",
+    "lib_footprint_mismatch",
+    "malformed_courtyard",
+    "microvia_drill_out_of_range",
+    "mirrored_text_on_front_layer",
+    "missing_courtyard",
+    "missing_footprint",
+    "missing_tuning_profile",
+    "net_conflict",
+    "nonmirrored_text_on_back_layer",
+    "npth_inside_courtyard",
+    "padstack",
+    "pth_inside_courtyard",
+    "shorting_items",
+    "silk_edge_clearance",
+    "silk_over_copper",
+    "silk_overlap",
+    "skew_out_of_range",
+    "solder_mask_bridge",
+    "starved_thermal",
+    "text_height",
+    "text_on_edge_cuts",
+    "text_thickness",
+    "through_hole_pad_without_hole",
+    "too_many_vias",
+    "track_angle",
+    "track_dangling",
+    "track_not_centered_on_via",
+    "track_on_post_machined_layer",
+    "track_segment_length",
+    "track_width",
+    "tracks_crossing",
+    "tuning_profile_track_geometries",
+    "unconnected_items",
+    "unresolved_variable",
+    "via_dangling",
+    "zones_intersect",
+)
 
 
 def minimums():
@@ -115,44 +199,22 @@ def net_class_widths():
 _DRU_RULES = (
     ("spike_clearance", "clearance", "CLEARANCE"),
     ("spike_track", "track_width", "MIN_TRACK"),
-    ("spike_via", "via_diameter", "MIN_VIA_DIA"),
-    ("spike_annular", "annular_width", "ANNULAR"),
-    ("spike_hole_to_hole", "hole_to_hole", "HOLE_TO_HOLE"),
+    ("board_via", "via_diameter", "MIN_VIA_DIA"),
+    ("board_annular", "annular_width", "ANNULAR"),
+    ("board_hole_to_hole", "hole_to_hole", "HOLE_TO_HOLE"),
     ("spike_edge", "edge_clearance", "EDGE_CLEARANCE"),
 )
 
 
-# Footprints whose silkscreen findings the DRC ignores (DEV-006, proposed; owner decides).
-SILK_WAIVER_REFS = ("U9", "U2", "TVS2", "J1")     # U4 went with the gate (plan 13 S4)
-
-
-def silk_waiver_refs():
-    """The silk waiver parts of the board."""
-    return SILK_WAIVER_REFS
-
-
-def write_dru(path, layers=4, silk_waiver=None):
+def write_dru(path, layers=4):
     """Write the KiCad custom rules file (`(version 1)` syntax): the same minimums as the project file, as named rules,
-    so a violation names the rule. Deterministic: same input, same bytes. The silk waiver (DEV-006) is written only when
-    `silk_waiver` is true or the environment variable SPIKE_SILK_WAIVER is 1; the owner did not approve it (2026-11-08),
-    so the default is off and the silk findings show."""
-    import os
+    so a violation names the rule. Deterministic: same input, same bytes. No rule has `severity ignore` (plan 22 S3 item 2;
+    DEV-006, the silk waiver, was withdrawn)."""
     g = globals()
-    if silk_waiver is None:
-        silk_waiver = os.environ.get("SPIKE_SILK_WAIVER", "0") == "1"
-    lines = ["(version 1)", "# written by pcb_rules.write_dru (spike, plan 06 G2); do not edit by hand; layers: %d" % layers]
+    lines = ["(version 1)", "# written by pcb_rules.write_dru (plan 06 G2, plan 22 S3); do not edit by hand; layers: %d" % layers]
     for name, constraint, const in _DRU_RULES:
         lines.append('(rule "%s"' % name)
         lines.append("\t(constraint %s (min %gmm)))" % (constraint, g[const]))
-    cond = " || ".join("A.memberOfFootprint('%s')" % ref for ref in silk_waiver_refs())
-    if not silk_waiver:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        return
-    lines.append("# silk of the stand-in and crowded footprints (DEV-006, proposed): the outline of U9 crosses parts inside its courtyard,")
-    lines.append("# J1 sits at the board edge; fabricators clip silk over pads; the rule ignores only these footprints")
-    lines.append('(rule "spike_silk_waiver"\n\t(severity ignore)\n\t(condition "(A.Layer == \'F.Silkscreen\' || A.Layer == \'B.Silkscreen\') && (%s)")\n\t(constraint silk_clearance))' % cond)
-    lines.append('(rule "spike_silk_edge_waiver"\n\t(severity ignore)\n\t(condition "A.Layer == \'F.Silkscreen\' && A.memberOfFootprint(\'J1\')")\n\t(constraint edge_clearance))')
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -250,6 +312,78 @@ def star():
 # ---- post-route clean-up helpers (pure functions; used by pcb_dsn.py import and pcb_stitch.py; tested in test_pcb_rules)
 import math as _math
 import re as _re
+
+
+# ---- 45 degree geometry (plan 22 S3 item 3; RQ-02 and RQ-03 of scripts/hwq)
+def octilinear(a, b, bend_first):
+    """Points of a path from `a` to `b` that uses only the eight 45 degree directions: one diagonal and one axis-parallel
+    segment (one segment when `a` and `b` are on a line of those directions). `bend_first` True: the diagonal is first.
+    The corner of the two segments is 135 degrees, never below 90. Returns [a, b] or [a, corner, b]."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ax, ay = abs(dx), abs(dy)
+    if ax < 1e-9 or ay < 1e-9 or abs(ax - ay) < 1e-9:
+        return [tuple(a), tuple(b)]
+    sx, sy = (1.0 if dx > 0 else -1.0), (1.0 if dy > 0 else -1.0)
+    d = min(ax, ay)
+    if bend_first:
+        corner = (a[0] + sx * d, a[1] + sy * d)
+    elif ax > ay:
+        corner = (a[0] + sx * (ax - d), a[1])
+    else:
+        corner = (a[0], a[1] + sy * (ay - d))
+    return [tuple(a), corner, tuple(b)]
+
+
+def _heading(p, q):
+    return _math.atan2(q[1] - p[1], q[0] - p[0])
+
+
+def corners_ok(points, min_deg=90.0):
+    """True when no corner of the polyline `points` has an interior angle below `min_deg` (RQ-03)."""
+    for i in range(1, len(points) - 1):
+        u = (points[i - 1][0] - points[i][0], points[i - 1][1] - points[i][1])
+        v = (points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1])
+        nu, nv = _math.hypot(*u), _math.hypot(*v)
+        if nu == 0 or nv == 0:
+            continue
+        c = max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)))
+        if _math.degrees(_math.acos(c)) < min_deg - 0.5:
+            return False
+    return True
+
+
+def anchor_ends(vertices, start, end):
+    """The corner points of a grid path (`vertices`: first and last point plus every direction change, all directions
+    multiples of 45 degrees) moved so that the path starts at the exact point `start` and ends at `end`, which are off the
+    grid by up to half a grid step. Each run keeps its direction; the first run passes through `start`, the last through
+    `end`, and each corner is where two neighbouring run lines meet. Returns the new point list (all segments still on the
+    45 degree grid), or None when the ends are too close for that (a run would turn round): the caller then keeps the old
+    path. Two points: `octilinear(start, end)`."""
+    v = [tuple(p) for p in vertices]
+    if len(v) < 2:
+        return None
+    if len(v) == 2:
+        return octilinear(start, end, True)
+    runs = []                                   # (point on the line, unit direction)
+    for i in range(len(v) - 1):
+        n = _math.hypot(v[i + 1][0] - v[i][0], v[i + 1][1] - v[i][1])
+        if n == 0:
+            return None
+        runs.append((v[i], ((v[i + 1][0] - v[i][0]) / n, (v[i + 1][1] - v[i][1]) / n)))
+    runs[0] = (tuple(start), runs[0][1])
+    runs[-1] = (tuple(end), runs[-1][1])
+    out = [tuple(start)]
+    for (p, u), (q, w) in zip(runs, runs[1:]):
+        det = u[0] * w[1] - u[1] * w[0]
+        if abs(det) < 1e-9:
+            return None
+        t = ((q[0] - p[0]) * w[1] - (q[1] - p[1]) * w[0]) / det
+        out.append((p[0] + t * u[0], p[1] + t * u[1]))
+    out.append(tuple(end))
+    for (p, q), (_, u) in zip(zip(out, out[1:]), runs):          # no run may turn round or vanish
+        if (q[0] - p[0]) * u[0] + (q[1] - p[1]) * u[1] < 1e-6:
+            return None
+    return out
 
 
 def clamp_track_width(width_mm):

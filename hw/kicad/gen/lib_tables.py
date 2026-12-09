@@ -64,7 +64,7 @@ ERC_ON = ("single_global_label", "four_way_junction", "simulation_model_issue", 
 def minimal_project(stem: str) -> dict:
     return {
         "meta": {"filename": f"{stem}.kicad_pro", "version": 3},
-        "erc": {"rule_severities": {k: "warning" for k in ERC_ON}},
+        "erc": {"rule_severities": {k: "error" for k in ERC_ON}},
     }
 
 

@@ -7,7 +7,8 @@ into a resistor network (sheet resistance of copper 0.5 mOhm/square at 35 um out
 via barrel 1 mOhm); the effective resistance between the source pads and the load pads follows from one sparse solve.
 The drop is R x the stated current. The currents and the 50 mV target are the analyst's assumptions, not requirements.
 Full-width path: each case is solved again without the tracks narrower than WIDTH_SHARE x NET_WIDTH (`full_width_path`).
-Plane cut: the number of separate pieces and the share of the board area removed from the In1 (GND) and In2 (+5V) fills.
+Plane cut: the number of separate pieces and the share of the board area removed from the In1 (GND) and In2 (+5V) fills. On a two-layer board
+(plan 22 S3 item 8) there are no planes: `mode` is `two-layer`, `planes` says not applicable, and the cases run on the two outer layers.
 Not covered: temperature, copper thickness tolerance, current crowding at pads (the grid resolves 0.1 mm), AC behaviour.
 """
 from __future__ import annotations
@@ -33,10 +34,15 @@ TARGET_V = 0.050
 WIDTH_SHARE = 0.75
 
 
-def min_path_width(net):
+def is_stored_board(board):
+    """True for the stored board of before plan 22 S5 (it still has U6): its main path is 0.6 mm wide (`pcb_rules.STORED_NET_WIDTH`)."""
+    return board is not None and board.FindFootprintByReference("U6") is not None
+
+
+def min_path_width(net, board=None):
     """Narrowest track (mm) that counts for the full-width path of a case net."""
     import pcb_rules  # noqa: PLC0415
-    return WIDTH_SHARE * pcb_rules.NET_WIDTH[net]
+    return WIDTH_SHARE * pcb_rules.net_width_for(net, is_stored_board(board))
 # Highest current that U7 may pass: the maximum of the HW-020 limit bracket, [1.72] A (owner answer Q12, 2026-12-04; plan 13 S1). It replaces the
 # HW-010 step limits of 1.5 A and 1.577 A, so this check is no longer tied to a gate step (`hw/sim/scripts/power_budget.py` BRACKET_MA).
 HW020_MAX_A = 1.72
@@ -352,15 +358,16 @@ def case_result(board, ras, layers, key, case):
     src, dst, amps, basis = case
     ring = key != net             # a ring case: the plane carries the current and the stubs one LED, so no full-width rule applies
     r = effective_resistance(board, ras, net, src, dst, layers)
-    rw = None if ring else effective_resistance(board, ras, net, src, dst, layers, min_path_width(net))
-    rn = effective_resistance(board, ras, net, src, dst, layers, pcb_rules.NET_WIDTH[net] - 0.001) if key in INPUT_PATH else None
+    rw = None if ring else effective_resistance(board, ras, net, src, dst, layers, min_path_width(net, board))
+    rn = (effective_resistance(board, ras, net, src, dst, layers, pcb_rules.net_width_for(net, is_stored_board(board)) - 0.001)
+          if key in INPUT_PATH else None)
     return {"resistance_mohm": None if r is None else round(r * 1000, 2), "current_a": amps,
             "drop_mv": None if r is None else round(r * amps * 1000, 1), "basis": basis,
             "within_50mv": None if r is None else r * amps <= TARGET_V,
             "full_width_path": None if rw is None else rw != float("inf"),
             # the main path (VBUS, VBUS_IC) has copper tracks at least the net's width (0.6 mm) all the way: plan 08 R4 (e)
             "nominal_width_path": None if key not in INPUT_PATH else (rn is not None and rn != float("inf")),
-            "min_path_width_mm": None if ring else round(min_path_width(net), 3)}
+            "min_path_width_mm": None if ring else round(min_path_width(net, board), 3)}
 
 
 def main(path, out=None):
@@ -377,19 +384,23 @@ def main(path, out=None):
         for key, case in rep.items():
             res["report"][key] = {**case_result(board, ras, layers, key, case),
                                   "trunk_length_mm": trunk_length_mm(board, case_net(key), case[0], case[1])}
-    for net, layer in (("GND", "In1.Cu"), ("+5V", "In2.Cu")):
-        c = plane_cuts(board, net, layer)
-        res["planes"][layer] = {"net": net, "pieces": None if c is None else c[0],
-                                "removed_share": None if c is None or c[1] is None else round(c[1], 3)}
-    for L in ("In1.Cu", "In2.Cu"):                              # tracks of other nets on the plane layers
-        lid = board.GetLayerID(L)
-        per = {}
-        tr = board.Tracks()
-        for i in range(tr.size()):
-            t = tr[i]
-            if t.GetClass() != "PCB_VIA" and t.GetLayer() == lid:
-                per[t.GetNetname()] = per.get(t.GetNetname(), 0.0) + mm(t.GetLength())
-        res["planes"][L]["track_length_mm_by_net"] = {k: round(v, 1) for k, v in sorted(per.items())}
+    res["mode"] = "two-layer" if len(layers) == 2 else "four-layer"
+    if res["mode"] == "two-layer":                               # plan 22 S3 item 8: no In1/In2 planes to report
+        res["planes"] = {"not_applicable": "no In1/In2 planes on a two-layer board"}
+    else:
+        for net, layer in (("GND", "In1.Cu"), ("+5V", "In2.Cu")):
+            c = plane_cuts(board, net, layer)
+            res["planes"][layer] = {"net": net, "pieces": None if c is None else c[0],
+                                    "removed_share": None if c is None or c[1] is None else round(c[1], 3)}
+        for L in ("In1.Cu", "In2.Cu"):                          # tracks of other nets on the plane layers
+            lid = board.GetLayerID(L)
+            per = {}
+            tr = board.Tracks()
+            for i in range(tr.size()):
+                t = tr[i]
+                if t.GetClass() != "PCB_VIA" and t.GetLayer() == lid:
+                    per[t.GetNetname()] = per.get(t.GetNetname(), 0.0) + mm(t.GetLength())
+            res["planes"][L]["track_length_mm_by_net"] = {k: round(v, 1) for k, v in sorted(per.items())}
     text = json.dumps(res, indent=1, sort_keys=True)
     print(text)
     if out:

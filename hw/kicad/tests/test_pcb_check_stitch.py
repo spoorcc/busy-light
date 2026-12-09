@@ -131,6 +131,36 @@ class StitcherExit(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class StitchedNetsFollowTheLayerCount(unittest.TestCase):
+    """Plan 22 S3 item 8: pcb_full makes no +5V pour on two layers, so the stitcher takes GND only there."""
+
+    def test_the_table(self):
+        self.assertEqual(pcb_rules.plane_net_order(4), ("GND", "+5V"))
+        self.assertEqual(pcb_rules.plane_net_order(2), ("GND",))
+
+    def nets_used(self, layers):
+        from unittest import mock
+        seen = []
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            src = t / "b.kicad_pcb"
+            fixture_board(src, [(pcb_full.CX, pcb_full.CY)])
+            b = pcbnew.LoadBoard(str(src))
+            b.SetCopperLayerCount(layers)
+            pcbnew.SaveBoard(str(src), b)
+            (t / "b.placement.json").write_text(json.dumps({"tab_r": None}))
+            (t / "drc.json").write_text(json.dumps({"unconnected_items": [], "violations": []}))
+            with mock.patch.object(pcb_stitch, "unconnected_pads", lambda drc, nets: seen.append(tuple(nets)) or {}), \
+                    mock.patch.object(pcb_stitch, "vialess_island_pads", lambda board, nets: {}):
+                pcb_stitch.main(str(src), str(t / "drc.json"), str(t / "out.kicad_pcb"))
+        return seen[0]
+
+    def test_main_takes_gnd_only_on_two_layers_and_both_on_four(self):
+        self.assertEqual(self.nets_used(2), ("GND",))
+        self.assertEqual(self.nets_used(4), ("GND", "+5V"))
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StitcherNoViaInPad(unittest.TestCase):
     """Before plan 08 the U9 ground pads got a via at the pad centre, and a 1 mm pad got its via 0.8 mm from the centre
     (the via edge 0.2 mm inside the pad copper): the same-net pad was never an obstacle."""
@@ -242,7 +272,8 @@ class StitcherDogleg(unittest.TestCase):
                 return first_leg_free and math.hypot(p1[0] - cx, p1[1] - cy) <= 0.6
             return True
         st.track_free = track_free
-        st.via_ok = lambda x, y, net: math.hypot(x - cx, y - cy) >= 0.8
+        st.via_ok = lambda x, y, net: (math.hypot(x - cx, y - cy) >= 0.8       # as via_ok: and no via on an SMD pad
+                                       and not pcb_rules.via_hits_smd_pad(x, y, pcb_stitch.VIA_D, st.pad_boxes))
         return cx, cy
 
     def test_boxed_in_pad_gets_a_track_with_one_corner(self):
@@ -252,11 +283,23 @@ class StitcherDogleg(unittest.TestCase):
             self.assertTrue(st.stitch_pad("T1", "1", "GND", pcbnew.F_Cu, cx, cy))
             self.assertEqual(st.failed, [])
             via = st.vias[-1]
-            corner = (st.segs[-2][2], st.segs[-2][3])
-            self.assertAlmostEqual(math.hypot(corner[0] - cx, corner[1] - cy), pcb_stitch.DOG_FIRST[0])
+            first = st.segs[0]
+            corner = (first[2], first[3])
+            # the first leg is short (the mock frees only tracks up to 0.6 mm from the pad); since plan 22 S3 the straight stage
+            # already tries a path with one 135 degree corner, so the dogleg itself is covered by test_dogleg_is_deterministic
+            self.assertLessEqual(math.hypot(corner[0] - cx, corner[1] - cy), 0.6 + 1e-9)
             self.assertGreaterEqual(math.hypot(via[0] - cx, via[1] - cy), pcb_stitch.DIST[0])
-            self.assertEqual((st.segs[-1][0], st.segs[-1][1]), corner)              # the second leg starts at the corner
-            self.assertEqual((st.segs[-1][2], st.segs[-1][3]), (via[0], via[1]))   # and ends on the via
+            self.assertEqual((first[0], first[1]), (cx, cy))
+            self.assertEqual((st.segs[-1][2], st.segs[-1][3]), (via[0], via[1]))   # the last leg ends on the via
+            for a, b in zip(st.segs, st.segs[1:]):                                  # one connected path
+                self.assertEqual((a[2], a[3]), (b[0], b[1]))
+            self.assert_octilinear(st.segs)
+
+    @staticmethod
+    def assert_octilinear(segs):
+        for x0, y0, x1, y1, *_ in segs:
+            dx, dy = abs(x1 - x0), abs(y1 - y0)
+            assert dx < 1e-3 or dy < 1e-3 or abs(dx - dy) < 1e-3, (x0, y0, x1, y1)
 
     def test_dogleg_is_deterministic(self):
         got = []
@@ -268,12 +311,43 @@ class StitcherDogleg(unittest.TestCase):
         self.assertIsNotNone(got[0])
         self.assertEqual(got[0], got[1])
 
+    def test_dogleg_path_is_45_degrees_with_no_acute_corner(self):
+        with tempfile.TemporaryDirectory() as t:
+            st = self.stitcher(t)
+            cx, cy = self.boxed_in(st)
+            pts, via = st.dogleg(cx, cy, 0.25, "GND", "F.Cu")
+        self.assertEqual(pts[0], (cx, cy))
+        self.assertEqual(pts[-1], via)
+        self.assert_octilinear([(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:])])
+        self.assertTrue(pcb_rules.corners_ok(pts), pts)
+
     def test_pad_without_a_free_first_leg_still_fails(self):
         with tempfile.TemporaryDirectory() as t:
             st = self.stitcher(t)
             cx, cy = self.boxed_in(st, first_leg_free=False)
             self.assertFalse(st.stitch_pad("T1", "1", "GND", pcbnew.F_Cu, cx, cy))
             self.assertEqual(st.failed, [("T1", "1", "GND")])
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class StitchTracksAre45Degrees(unittest.TestCase):
+    """Plan 22 S3 item 3 (RQ-02, RQ-03): the track from a pad to its via, or to a via that exists already, has 45 degree
+    segments only and no corner below 90 degrees, wherever the via spot is."""
+
+    def test_new_via_tracks_and_reuse_tracks(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        for reuse in (False, True):
+            with tempfile.TemporaryDirectory() as t:
+                src = Path(t) / "b.kicad_pcb"
+                fixture_board(src, [(cx, cy)])
+                st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
+                if reuse:
+                    st.vias.append((cx + 2.0, cy + 0.9, pcb_stitch.VIA_D, "GND"))
+                self.assertTrue(st.stitch_pad("T1", "1", "GND", pcbnew.F_Cu, cx, cy))
+                self.assertTrue(st.segs)
+                StitcherDogleg.assert_octilinear(st.segs)
+                pts = [(st.segs[0][0], st.segs[0][1])] + [(s[2], s[3]) for s in st.segs]
+                self.assertTrue(pcb_rules.corners_ok(pts), pts)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

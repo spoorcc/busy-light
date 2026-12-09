@@ -949,12 +949,13 @@ def write_project(path, name):
             "min_through_hole_diameter": R.MIN_THROUGH_HOLE, "min_via_annular_width": R.ANNULAR,
             "min_copper_edge_clearance": R.EDGE_CLEARANCE,
             "min_hole_clearance": R.HOLE_CLEARANCE, "min_hole_to_hole": R.HOLE_TO_HOLE, "min_connection": 0.1,
-            "min_silk_clearance": 0.0,
-            "min_text_height": 0.8, "min_text_thickness": 0.08, "min_resolved_spokes": 2},
-            # checks KiCad ignores by default; the strict gate counts ignored checks, so they are on (2026-11-07)
-            "rule_severities": {k: "warning" for k in DRC_ON}}},
+            "min_silk_clearance": R.SILK_CLEARANCE,
+            "min_text_height": R.TEXT_HEIGHT, "min_text_thickness": R.TEXT_THICKNESS, "min_resolved_spokes": 2},
+            # DQ-01 (plan 22 S3 item 1): every key the gate reads is stated, every severity is `error`. DRC_ON are checks
+            # KiCad ignores by default; the strict gate counts ignored checks, so they are on (2026-11-07).
+            "rule_severities": {k: "error" for k in sorted(set(R.DRC_SEVERITY_KEYS) | set(DRC_ON))}}},
         "meta": {"filename": name + ".kicad_pro", "version": 3},
-        "erc": {"rule_severities": {k: "warning" for k in lib_tables.ERC_ON}},
+        "erc": {"rule_severities": {k: "error" for k in lib_tables.ERC_ON}},
         "net_settings": {"classes": classes, "meta": {"version": 3}, "net_colors": None,
                          "netclass_assignments": None, "netclass_patterns": patterns},
     }

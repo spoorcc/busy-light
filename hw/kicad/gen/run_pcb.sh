@@ -5,7 +5,7 @@
 # Usage: run_pcb.sh <dir written by run_full.sh> <out dir> [layers 2|4] [planes]
 #   layers  2 (default) or 4
 #   planes  what the router sees as GND pour: 2 layers: B (default), FB or none; 4 layers: none (default) or inner (only the In1 GND plane is visible to the router, plan 06 A-8)
-# Env: RING (default 1; 0 leaves the LED ring to the router), OUTER_ONLY (default 1; 0 lets VBUS_IC and +3V3 use the inner layers), CLEANUP (default 1; 0 skips the post-route clean-up of src/pcb_fix.py), REPASS (default 1; 0 skips the second router pass of run_repass.sh when the clean-up leaves an unconnected item),KEYFIRST (default 0; 1 = route the nets of pcb_rules.ROUTE_FIRST first, lock them, then the rest), PRESTITCH (default 0; 1 = stitch the plane pads before the router and lock the vias, reuse limit PRESTITCH_REUSE mm, default 1.6), FR_THREADS (default 4).
+# Env: RING (default 1; 0 leaves the LED ring to the router; always 0 on two layers), OUTER_ONLY (default 1; 0 lets VBUS_IC and +3V3 use the inner layers), CLEANUP (default 1; 0 skips the post-route clean-up of src/pcb_fix.py), REPASS (default 1; 0 skips the second router pass of run_repass.sh when the clean-up leaves an unconnected item),KEYFIRST (default 0; 1 = route the nets of pcb_rules.ROUTE_FIRST first, lock them, then the rest), PRESTITCH (default 0; 1 = stitch the plane pads before the router and lock the vias, reuse limit PRESTITCH_REUSE mm, default 1.6), FR_THREADS (default 4).
 #      FREEROUTING_JAR  path of a Freerouting v2.5.0 jar, one of two pinned files (not part of the repository):
 #        sha256 f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  freerouting-2.5.0.jar, official GitHub release
 #        sha256 7f8c62471f46ccd165bd0e1d20096404602d56d0480af2da59f31b8c5224a976  freerouting-2.5.0-executable.jar, Maven Central
@@ -33,6 +33,10 @@ if [ -z "$PLANES" ]; then [ "$LAYERS" = 4 ] && PLANES=none || PLANES=B; fi
 case "$PLANES" in none|inner|B|F|FB) ;; *) echo "planes: not one of none, inner, B, F, FB: $PLANES"; exit 1;; esac
 if [ "$PLANES" = inner ] && [ "$LAYERS" != 4 ]; then echo "planes inner needs 4 layers"; exit 1; fi
 
+# Plan 22 S3 item 8 (B2): the ring cells reach +5V through the In2 plane, which two layers do not have; on two layers the router
+# routes the whole ring (pcb_dsn.py also hides the ring pads only when the board has an In2 +5V zone).
+if [ "$LAYERS" = 2 ]; then RING=0; fi
+export RING
 rm -rf "$OUT/a" "$OUT/b"
 "$PY" "$HERE/pcb_full.py" "$NET" "$OUT/a" busy_light "$LAYERS" 2>&1 | filter
 "$PY" "$HERE/pcb_full.py" "$NET" "$OUT/b" busy_light "$LAYERS" 2>&1 | filter

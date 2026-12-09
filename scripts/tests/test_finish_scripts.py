@@ -233,11 +233,13 @@ def test_container_script_without_a_command_prints_usage() -> None:
 PCB_PY_FAKE = """#!/bin/sh
 # stands for python3 in run_finish.sh: the three tools it calls are told apart by the script name
 script=$1; shift
+all="$*"
 out=""
 while [ $# -gt 0 ]; do [ "$1" = "--out" ] && out=$2; shift; done
 case "$script" in
   *pcb_finish.py) [ "$FAKE_FINISH_RC" = 0 ] || { echo "finish crashed"; exit "$FAKE_FINISH_RC"; } ;;
-  *kicad_strict.py) [ -n "$out" ] && echo '{"violations": []}' > "$out"
+  *kicad_strict.py) [ -n "$FAKE_LOG" ] && echo "$all" >> "$FAKE_LOG"
+                    [ -n "$out" ] && echo '{"violations": []}' > "$out"
                     [ "$FAKE_DRC_RC" = 0 ] && echo "DRC OK" || echo "DRC NOT RUN: kicad-cli exit 1"
                     exit "$FAKE_DRC_RC" ;;
   *merge_drc.py) cp "$1" "$3" 2>/dev/null; exit 0 ;;
@@ -246,11 +248,27 @@ exit 0
 """
 
 
-def make_run(root: Path, *, prl: bool = True, first_pass_kept: bool = False) -> tuple[Path, Path]:
+FOUR_LAYERS = 4
+
+
+def board_text(layers: int) -> str:
+    """A board file head with its copper layer block (run_finish.sh counts the layers)."""
+    inner = '\t\t(4 "In1.Cu" signal)\n\t\t(6 "In2.Cu" signal)\n' if layers == FOUR_LAYERS else ""
+    return (
+        f'(kicad_pcb\n\t(layers\n\t\t(0 "F.Cu" signal)\n{inner}'
+        '\t\t(2 "B.Cu" signal)\n\t\t(9 "F.Adhes" user "F.Adhesive")\n\t)\n)\n'
+    )
+
+
+def make_run(
+    root: Path, *, prl: bool = True, first_pass_kept: bool = False, layers: int = 4
+) -> tuple[Path, Path]:
     a = root / "a"
     (a / "repass").mkdir(parents=True)
     for f in ("pcb", "pro", "dru") + (("prl",) if prl else ()):
-        (a / f"final.kicad_{f}").write_text("x", encoding="utf-8")
+        (a / f"final.kicad_{f}").write_text(
+            board_text(layers) if f == "pcb" else "x", encoding="utf-8"
+        )
     (a / "busy_light.placement.json").write_text("{}", encoding="utf-8")
     (a / "run_meta.json").write_text("{}", encoding="utf-8")
     (a / "repass" / "run_meta.json").write_text("{}", encoding="utf-8")
@@ -274,6 +292,45 @@ def finish(root: Path, finish_rc: int, drc_rc: int, **kw: bool) -> subprocess.Co
         FAKE_FINISH_RC=str(finish_rc),
         FAKE_DRC_RC=str(drc_rc),
     )
+
+
+@pytest.mark.parametrize("layers", [2, 4])
+def test_the_strict_drc_profile_follows_the_layer_count_of_the_board(
+    tmp_path: Path, layers: int
+) -> None:
+    """Plan 22 S3 item 8: the DRC calls use stitched-<n>l, n from the board (not fixed)."""
+    log = tmp_path / "calls.log"
+    fake = tmp_path / "fakepy"
+    fake.write_text(PCB_PY_FAKE, encoding="utf-8")
+    fake.chmod(0o755)
+    a, net = make_run(tmp_path, layers=layers)
+    res = run(
+        ["sh", str(FINISH), str(a), str(net), str(tmp_path / "w")],
+        PCB_PYTHON=str(fake),
+        FAKE_FINISH_RC="0",
+        FAKE_DRC_RC="0",
+        FAKE_LOG=str(log),
+    )
+    assert res.returncode == 0, res.stdout
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert len(calls) == PASSES
+    assert all(f" stitched-{layers}l " in c for c in calls), calls
+
+
+def test_finish_refuses_a_board_with_an_unexpected_layer_count(tmp_path: Path) -> None:
+    fake = tmp_path / "fakepy"
+    fake.write_text(PCB_PY_FAKE, encoding="utf-8")
+    fake.chmod(0o755)
+    a, net = make_run(tmp_path)
+    (a / "final.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
+    res = run(
+        ["sh", str(FINISH), str(a), str(net), str(tmp_path / "w")],
+        PCB_PYTHON=str(fake),
+        FAKE_FINISH_RC="0",
+        FAKE_DRC_RC="0",
+    )
+    assert res.returncode == 1
+    assert "0 copper layers" in res.stdout
 
 
 def test_finish_stops_when_a_finishing_pass_crashes(tmp_path: Path) -> None:

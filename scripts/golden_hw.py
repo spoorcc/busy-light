@@ -100,7 +100,8 @@ PROBE_ITEMS: dict[str, str] = {
         "import pcb_rules as R\n"
         "for n in ('pin_ties', 'blocks', 'multi_via', 'twins', 'net_weight', 'star',"
         " 'silk_waiver_refs'):\n"
-        "    out(n, getattr(R, n)())\n"
+        "    if hasattr(R, n):\n"
+        "        out(n, getattr(R, n)())\n"
     ),
     "power_cases.txt": (
         "import pcb_power_check as P\n"

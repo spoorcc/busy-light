@@ -158,6 +158,35 @@ class RouteOneConnection(unittest.TestCase):
         self.assertTrue(any(a[0] == "via" for a in fx.added) or any(t[2] != "F.Cu" for t in tracks) or
                         any(abs(t[3][1] - cy) > 3.0 or abs(t[4][1] - cy) > 3.0 for t in tracks))
 
+    def test_committed_tracks_are_octilinear_with_off_grid_ends(self):
+        """Plan 22 S3 item 3 (RQ-02, RQ-03, RQ-04): a path whose end points sit off the 0.05 mm grid still gets only 45 degree
+        segments, no corner below 90 degrees and no two collinear fragments."""
+        for off in ((0.013, 0.021), (-0.02, 0.011), (0.0, 0.0), (0.024, -0.024)):
+            b = small_board()
+            fx = pcb_fix.Fixer(b)
+            cx, cy = pcb_full.CX, pcb_full.CY
+            w = pcb_rules.TRACK
+            p0, p1 = (cx - 4.0 + off[0], cy + off[1]), (cx + 4.0 - off[1], cy - off[0])
+            path = fx.route("A", p0, "F.Cu", p1, "F.Cu", w)
+            self.assertIsNotNone(path)
+            fx.commit("A", path, p0, p1, w)
+            tracks = [t for t in fx.added if t[0] == "track" and t[2] == "F.Cu"]
+            self.assertTrue(tracks)
+            self.assertEqual(tracks[0][3], p0)
+            self.assertEqual(tracks[-1][4], p1)
+            for _, _, _, a, e in tracks:
+                dx, dy = abs(e[0] - a[0]), abs(e[1] - a[1])
+                self.assertTrue(dx < 1e-4 or dy < 1e-4 or abs(dx - dy) < 1e-4, (off, a, e))
+            for t0, t1 in zip(tracks, tracks[1:]):
+                if t0[4] == t1[3]:
+                    self.assertTrue(pcb_rules.corners_ok([t0[3], t0[4], t1[4]]), (off, t0, t1))
+            for (a, e), (e2, f) in zip(((t[3], t[4]) for t in tracks), ((t[3], t[4]) for t in tracks[1:])):
+                if e != e2:                                              # the next track starts after a via
+                    continue
+                u, v = (e[0] - a[0], e[1] - a[1]), (f[0] - e2[0], f[1] - e2[1])
+                cross = abs(u[0] * v[1] - u[1] * v[0]) / (math.hypot(*u) * math.hypot(*v))
+                self.assertGreater(cross, 0.1, (off, a, e, f))          # not two collinear segments
+
     def test_grid_points_sit_on_the_session_grid(self):
         """Batch p1b10 (2026-11-19): vias of the ring generator and the clean-up at y = ...8913 mm (the board centre is not
         on the 0.1 um grid) came back from the router with off-centre track ends; the clean-up then ripped up ring stubs it
@@ -175,6 +204,200 @@ class RouteOneConnection(unittest.TestCase):
         for L in pcb_fix.LAYERS:
             fx.hard[L][:, :] = True
         self.assertIsNone(fx.route("A", (cx - 4.0, cy), "F.Cu", (cx + 4.0, cy), "F.Cu", pcb_rules.TRACK))
+
+
+def tracks_board(segs, pads=(), vias=()):
+    """Synthetic board: `segs` = [(x0, y0, x1, y1, width, net)] on F.Cu; `pads` = [(x, y, net)] (0.5 mm square, F.Cu);
+    `vias` = [(x, y, net)]. Net names are created as needed."""
+    b = pcbnew.BOARD()
+    nets = {}
+
+    def net(name):
+        if name not in nets:
+            nets[name] = pcbnew.NETINFO_ITEM(b, name)
+            b.Add(nets[name])
+        return nets[name]
+    for x0, y0, x1, y1, w, n in segs:
+        t = pcbnew.PCB_TRACK(b)
+        t.SetStart(pcb_full.vec(x0, y0))
+        t.SetEnd(pcb_full.vec(x1, y1))
+        t.SetWidth(pcb_full.mm(w))
+        t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(net(n))
+        b.Add(t)
+    for k, (x, y, n) in enumerate(pads):
+        f = pcbnew.FOOTPRINT(b)
+        f.SetReference("P%d" % k)
+        f.SetPosition(pcb_full.vec(x, y))
+        p = pcbnew.PAD(f)
+        p.SetNumber("1")
+        p.SetShape(pcbnew.PAD_SHAPE_RECT)
+        p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+        ls = pcbnew.LSET()
+        ls.AddLayer(pcbnew.F_Cu)
+        p.SetLayerSet(ls)
+        p.SetSize(pcbnew.VECTOR2I(pcb_full.mm(0.5), pcb_full.mm(0.5)))
+        p.SetPosition(pcb_full.vec(x, y))
+        p.SetNet(net(n))
+        f.Add(p)
+        b.Add(f)
+    for x, y, n in vias:
+        v = pcbnew.PCB_VIA(b)
+        v.SetPosition(pcb_full.vec(x, y))
+        v.SetViaType(pcbnew.VIATYPE_THROUGH)
+        v.SetNet(net(n))
+        b.Add(v)
+    return b
+
+
+def track_list(b):
+    tr = b.Tracks()
+    return sorted((round(pcbnew.ToMM(t.GetStart().x), 3), round(pcbnew.ToMM(t.GetStart().y), 3),
+                   round(pcbnew.ToMM(t.GetEnd().x), 3), round(pcbnew.ToMM(t.GetEnd().y), 3), round(pcbnew.ToMM(t.GetWidth()), 3))
+                  for t in (tr[i] for i in range(tr.size())) if t.GetClass() == "PCB_TRACK")
+
+
+POLICY = Path(__file__).resolve().parents[3] / "scripts" / "hwq" / "policy" / "busy-light.json"
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class MergeCollinear(unittest.TestCase):
+    """Plan 22 S3 item 4 (RQ-04)."""
+
+    def test_two_collinear_segments_of_one_width_become_one(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 3, cy, 0.15, "A")])
+        self.assertEqual(pcb_fix.merge_collinear(b), 1)
+        self.assertEqual(track_list(b), [(cx, cy, cx + 3, cy, 0.15)])
+
+    def test_a_chain_of_three_becomes_one_in_either_order_of_the_ends(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx + 2, cy + 2, cx + 3, cy + 3, 0.2, "A"), (cx, cy, cx + 1, cy + 1, 0.2, "A"),
+                          (cx + 2, cy + 2, cx + 1, cy + 1, 0.2, "A")])
+        self.assertEqual(pcb_fix.merge_collinear(b), 2)
+        (t,) = track_list(b)
+        self.assertEqual({(t[0], t[1]), (t[2], t[3])}, {(cx, cy), (cx + 3, cy + 3)})
+
+    def test_a_corner_a_different_width_a_pad_a_via_and_a_branch_keep_their_segments(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        keep = {
+            "corner": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy + 1, 0.15, "A")], (), ()),
+            "width": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.2, "A")], (), ()),
+            "pad": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "A")], [(cx + 1, cy, "A")], ()),
+            "via": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "A")], (), [(cx + 1, cy, "A")]),
+            "branch": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "A"), (cx + 1, cy, cx + 1, cy + 1, 0.15, "A")], (), ()),
+            "nets": ([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "B")], (), ()),
+        }
+        for name, (segs, pads, vias) in keep.items():
+            b = tracks_board(segs, pads, vias)
+            before = track_list(b)
+            self.assertEqual(pcb_fix.merge_collinear(b), 0, name)
+            self.assertEqual(track_list(b), before, name)
+
+    def test_the_gate_rule_rq04_sees_nothing_after_the_merge(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+        from hwq import pcb as hwpcb, rules_pcb, thresholds, policy as hwpolicy                # noqa: PLC0415
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "x.kicad_pcb"
+            pcbnew.SaveBoard(str(f), b)
+            before = rules_pcb.rq04_fragmentation(hwpcb.load(f), hwpolicy.load_policy(POLICY), thresholds.DEFAULT)
+            pcb_fix.merge_collinear(b)
+            pcbnew.SaveBoard(str(f), b)
+            after = rules_pcb.rq04_fragmentation(hwpcb.load(f), hwpolicy.load_policy(POLICY), thresholds.DEFAULT)
+        self.assertEqual((len(before), len(after)), (1, 0))
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class DefaultProfile(unittest.TestCase):
+    """Plan 22 S3 item 8: the waiver profile of the clean-up's strict DRC follows the copper layer count."""
+
+    def test_profile_from_the_layer_count(self):
+        with tempfile.TemporaryDirectory() as t:
+            for layers in (2, 4):
+                b = pcbnew.BOARD()
+                b.SetCopperLayerCount(layers)
+                f = Path(t) / ("b%d.kicad_pcb" % layers)
+                pcbnew.SaveBoard(str(f), b)
+                self.assertEqual(pcb_fix.default_profile(str(f)), "stitched-%dl" % layers)
+
+    def test_auto_has_no_fixed_profile_default(self):
+        import inspect
+        self.assertIsNone(inspect.signature(pcb_fix.auto).parameters["profile"].default)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class TidyTracksStep(unittest.TestCase):
+    """The clean-up step keeps `fixt` only when the DRC findings did not rise."""
+
+    def run_step(self, findings_after):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 3, cy, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+            Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+            aux_names = []
+
+            def drc(src, out):
+                Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * findings_after}))
+            got = pcb_fix.tidy_tracks(t, "cur", aux_names.append, drc)
+            return got, aux_names, Path("%s/fixt.kicad_pcb" % t).exists()
+
+    def test_kept_when_nothing_gets_worse(self):
+        self.assertEqual(self.run_step(0), ("fixt", ["fixt"], True))
+
+    def test_dropped_when_a_connection_is_lost(self):
+        self.assertEqual(self.run_step(1)[0], "cur")
+
+    def test_nothing_to_do_keeps_the_board(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+            self.assertEqual(pcb_fix.tidy_tracks(t, "cur", lambda n: None, lambda a, o: None), "cur")
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class SmoothWidthSteps(unittest.TestCase):
+    """Plan 22 S3 item 4 (RQ-01): a width changes only at a pad, a via or a branch."""
+
+    def test_a_step_inside_a_run_is_removed_to_the_narrow_width_of_a_signal_net(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.2, "A"), (cx + 1, cy, cx + 2, cy + 1, 0.15, "A"), (cx + 2, cy + 1, cx + 3, cy + 1, 0.25, "A")])
+        self.assertEqual(pcb_fix.smooth_width_steps(b), 2)
+        self.assertEqual({w for *_, w in track_list(b)}, {0.15})
+
+    def test_a_power_net_takes_the_wide_width(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.65, "VBUS"), (cx + 1, cy, cx + 2, cy + 1, 0.3, "VBUS")])
+        pcb_fix.smooth_width_steps(b)
+        self.assertEqual({w for *_, w in track_list(b)}, {0.65})
+
+    def test_a_step_at_a_pad_a_via_or_a_branch_stays(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        two = [(cx, cy, cx + 1, cy, 0.3, "A"), (cx + 1, cy, cx + 2, cy, 0.15, "A")]
+        cases = {"pad": (two, [(cx + 1, cy, "A")], ()), "via": (two, (), [(cx + 1, cy, "A")]),
+                 "branch": (two + [(cx + 1, cy, cx + 1, cy + 1, 0.15, "A")], (), ())}
+        for name, (segs, pads, vias) in cases.items():
+            b = tracks_board(segs, pads, vias)
+            before = track_list(b)
+            self.assertEqual(pcb_fix.smooth_width_steps(b), 0, name)
+            self.assertEqual(track_list(b), before, name)
+
+    def test_the_gate_rule_rq01_sees_nothing_after_the_smoothing(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+        from hwq import pcb as hwpcb, rules_pcb, thresholds, policy as hwpolicy                # noqa: PLC0415
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.2, "A"), (cx + 1, cy, cx + 2, cy + 1, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "x.kicad_pcb"
+            pcbnew.SaveBoard(str(f), b)
+            before = rules_pcb.rq01_width_continuity(hwpcb.load(f), hwpolicy.load_policy(POLICY), thresholds.DEFAULT)
+            pcb_fix.smooth_width_steps(b)
+            pcbnew.SaveBoard(str(f), b)
+            after = rules_pcb.rq01_width_continuity(hwpcb.load(f), hwpolicy.load_policy(POLICY), thresholds.DEFAULT)
+        self.assertEqual((len(before), len(after)), (1, 0))
 
 
 if __name__ == "__main__":

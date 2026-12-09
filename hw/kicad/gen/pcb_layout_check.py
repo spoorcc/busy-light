@@ -9,7 +9,8 @@ the board file itself. A part position is the centre of the placer's part extent
 
 Copper checks (plan 11 S3, C2 and C7; HW-009 amendment criterion 3; every board, the document gets `copper` and
 `copper_failed`): `strip` (no +3V3 copper closer than 3.0 mm, edge of copper to the antenna strip, any layer) and `vias` (at least
-2 +5V vias on the main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone). A missing item gives `met: null`, counts in
+2 +5V vias on the main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone; on a two-layer board there is no +5V plane and the row says
+`not_applicable: no +5V plane`, outside `missing` and `copper_failed`). A missing item gives `met: null`, counts in
 `missing` and makes the exit code 2. The document names the board: `board`, `board_sha256`, `revision` (criterion 4; plan 20).
 
 Usage: python3 pcb_layout_check.py <board.kicad_pcb> [--json <out>]
@@ -209,6 +210,9 @@ def via_check(board, ref="U7", pad_num="6", limit=VIA_MIN):
     """Row of check `vias`: +5V vias on the main In2 fill reached from the pad over F.Cu tracks of its net alone, without
     crossing another pad."""
     row = {"name": "vias", "limit": limit, "measured": None, "met": None}
+    if board.GetCopperLayerCount() < 4:                       # plan 22 S3 item 8: HW-018 (3) needs the In2 +5V plane
+        row["not_applicable"] = "no +5V plane"
+        return row
     fps = {f.GetReference(): f for f in board.GetFootprints()}
     start = next((p for p in fps[ref].Pads() if p.GetNumber() == pad_num), None) if ref in fps else None
     if start is None or not start.GetNetname():
@@ -292,9 +296,10 @@ def build_document(board, rules, board_path=None):
     doc = {**board_identity(board_path), "rules": rows, "missed": len(missed), "missing": len(missing)}
     copper = copper_checks(board)
     failed = sum(1 for r in copper if r["met"] is False)
-    doc["missing"] += sum(1 for r in copper if r["met"] is None)
+    doc["missing"] += sum(1 for r in copper if r["met"] is None and "not_applicable" not in r)     # not applicable is not missing
     doc["copper"] = copper
     doc["copper_failed"] = failed
+    doc["not_applicable"] = [{"name": r["name"], "reason": r["not_applicable"]} for r in copper if "not_applicable" in r]
     return doc, (2 if doc["missing"] else (1 if doc["missed"] or failed else 0))
 
 
@@ -313,8 +318,10 @@ def main(argv):
     for r in missed:
         print("MISSED %s to %s: %.2f mm (rule %.1f mm)" % (r["part"], r["partner"], r["distance_mm"], r["limit_mm"]),
               file=sys.stderr)
+    for r in doc.get("not_applicable", []):
+        print("NOT APPLICABLE %s: %s" % (r["name"], r["reason"]), file=sys.stderr)
     for r in doc.get("copper", []):
-        if r["met"] is not True:
+        if r["met"] is not True and "not_applicable" not in r:
             print("COPPER %s: %s (limit %s)" % (r["name"], "not measurable" if r["met"] is None else r["measured"], r["limit"]),
                   file=sys.stderr)
     return code

@@ -165,7 +165,8 @@ class StoredBoard(unittest.TestCase):
 
     def test_main_path_is_0_6_mm_wide(self):
         """Plan 08 step 9 and TC-217: the J1-R22-U7 main path has a copper path of tracks at least 0.6 mm wide
-        (pcb_rules.NET_WIDTH) on both nets (the board before S6a had 0.45 mm segments on VBUS and VBUS_IC, RV-016 row 13)."""
+        (pcb_rules.STORED_NET_WIDTH, the table of the stored board: plan 22 S3 item 6 raised NET_WIDTH to 0.65 mm, the stored board follows in S5) on
+        both nets (the board before S6a had 0.45 mm segments on VBUS and VBUS_IC, RV-016 row 13)."""
         import pcb_power_check as P
         import pcb_rules
         ras = P.Raster(self.board)
@@ -173,7 +174,7 @@ class StoredBoard(unittest.TestCase):
         thin = []
         for net in ("VBUS", "VBUS_IC"):
             src, dst = P.CASES[net][0], P.CASES[net][1]
-            r = P.effective_resistance(self.board, ras, net, src, dst, layers, pcb_rules.NET_WIDTH[net] - 0.001)
+            r = P.effective_resistance(self.board, ras, net, src, dst, layers, pcb_rules.STORED_NET_WIDTH[net] - 0.001)
             if r is None or r == float("inf"):
                 thin.append(net)
         self.assertEqual(thin, [])

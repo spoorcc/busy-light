@@ -318,8 +318,39 @@ class CopperDocument(unittest.TestCase):
         self.assertEqual(doc["copper_failed"], 0)
 
     def test_a_missing_copper_item_is_exit_2_and_counts_as_missing(self):
-        doc, code = L.build_document(pcbnew.BOARD(), [])
+        b = pcbnew.BOARD()
+        b.SetCopperLayerCount(4)
+        doc, code = L.build_document(b, [])
         self.assertEqual((doc["missing"], code), (2, 2))
+        self.assertEqual(doc["not_applicable"], [])
+
+    def test_a_two_layer_board_has_no_plane_so_the_vias_row_is_not_applicable_and_not_missing(self):
+        """Plan 22 S3 item 8: HW-018 (3) needs the In2 +5V plane; the row is reported apart from `missing` and `copper_failed`."""
+        b = pcbnew.BOARD()
+        b.SetCopperLayerCount(2)
+        doc, code = L.build_document(b, [])
+        vias = next(r for r in doc["copper"] if r["name"] == "vias")
+        self.assertEqual((vias["met"], vias["not_applicable"]), (None, "no +5V plane"))
+        self.assertEqual(doc["not_applicable"], [{"name": "vias", "reason": "no +5V plane"}])
+        self.assertEqual(doc["missing"], 1)                    # the strip check still needs its +3V3 copper
+        self.assertEqual(doc["copper_failed"], 0)
+        # with the +3V3 copper far from the strip the board is clean: exit 0
+        b = net_board("+3V3")
+        b.SetCopperLayerCount(2)
+        s = strip_rect()
+        add_track(b, s[2] + 3.20, s[1], s[2] + 3.20, s[3], "+3V3")                 # the track edge is 3.05 mm from the strip
+        doc, code = L.build_document(b, [])
+        self.assertEqual((doc["missing"], doc["copper_failed"], code), (0, 0, 0))
+
+    def test_the_layout_gate_labels_ignore_the_not_applicable_row(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+        import layout_gate  # noqa: PLC0415
+        b = net_board("+3V3")
+        b.SetCopperLayerCount(2)
+        s = strip_rect()
+        add_track(b, s[2] + 3.20, s[1], s[2] + 3.20, s[3], "+3V3")
+        doc, _ = L.build_document(b, [])
+        self.assertEqual(layout_gate.labels(doc), [])
 
     def test_a_failed_copper_check_is_exit_1_and_counted_apart_from_the_rules(self):
         b = net_board("+3V3", "+5V")

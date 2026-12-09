@@ -26,14 +26,36 @@ except ImportError:  # venv python without KiCad
     pcbnew = None
 
 # The values of write_project and the stitcher at the start of G2 (the current .kicad_pro). Nothing may be looser.
-EXPECTED_FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.5, "through_hole": 0.3, "annular": 0.1,
-                  "hole_clearance": 0.25, "hole_to_hole": 0.4, "edge": 0.3}
-DRU_RULES = ("spike_clearance", "spike_track", "spike_via", "spike_annular", "spike_hole_to_hole", "spike_edge")
+EXPECTED_FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.3, "annular": 0.15,
+                  "hole_clearance": 0.25, "hole_to_hole": 0.45, "edge": 0.3}
+DRU_RULES = ("spike_clearance", "spike_track", "board_via", "board_annular", "board_hole_to_hole", "spike_edge")
 
 
 class Constants(unittest.TestCase):
     def test_floor_is_the_values_found_at_g2(self):
         self.assertEqual(R.FLOOR, EXPECTED_FLOOR)
+
+    def test_floor_equals_thresholds(self):
+        """Plan 22 S3 item 2: FLOOR keeps literal values (the container does not import scripts/hwq) and equals the
+        floors of the quality gate under the key map below."""
+        sys.path.insert(0, str(HERE.parents[2] / "scripts"))
+        try:
+            from hwq import thresholds
+        finally:
+            sys.path.pop(0)
+        key_map = {"clearance": "min_clearance", "track": "min_track_width", "via_diameter": "min_via_diameter",
+                   "through_hole": "min_through_hole_diameter", "annular": "min_via_annular_width",
+                   "hole_clearance": "min_hole_clearance", "hole_to_hole": "min_hole_to_hole",
+                   "edge": "min_copper_edge_clearance"}
+        floors = thresholds.DEFAULT.floors
+        self.assertEqual(set(key_map), set(R.FLOOR))
+        for mine, theirs in key_map.items():
+            self.assertEqual(R.FLOOR[mine], floors[theirs], mine)
+
+    def test_severity_keys_equal_the_gate_file(self):
+        keys = [k.strip() for k in (HERE.parents[2] / "scripts" / "hwq" / "rules" / "drc_severity_keys.txt").read_text().splitlines()
+                if k.strip() and not k.startswith("#")]
+        self.assertEqual(list(R.DRC_SEVERITY_KEYS), keys)
 
     def test_no_minimum_is_looser_than_the_floor(self):
         for key, val in R.minimums().items():
@@ -61,6 +83,72 @@ class Constants(unittest.TestCase):
         for n, width in R.NET_WIDTH.items():
             self.assertEqual(w["PWR_" + n.strip("+")], width)
         self.assertEqual(len(w), 1 + len(R.NET_WIDTH))
+
+
+class Octilinear(unittest.TestCase):
+    """Plan 22 S3 item 3 (RQ-02, RQ-03): paths use the eight 45 degree directions, no corner below 90 degrees."""
+
+    @staticmethod
+    def directions_ok(pts):
+        for p, q in zip(pts, pts[1:]):
+            dx, dy = abs(q[0] - p[0]), abs(q[1] - p[1])
+            if not (dx < 1e-9 or dy < 1e-9 or abs(dx - dy) < 1e-9):
+                return False
+        return True
+
+    def test_straight_cases_are_one_segment(self):
+        self.assertEqual(R.octilinear((0, 0), (3, 0), True), [(0, 0), (3, 0)])
+        self.assertEqual(R.octilinear((0, 0), (0, -2), False), [(0, 0), (0, -2)])
+        self.assertEqual(R.octilinear((1, 1), (3, 3), True), [(1, 1), (3, 3)])
+
+    def test_two_segments_one_diagonal_one_axis(self):
+        got = R.octilinear((0, 0), (3, 1), True)
+        self.assertEqual(got, [(0, 0), (1, 1), (3, 1)])
+        got = R.octilinear((0, 0), (3, 1), False)
+        self.assertEqual(got, [(0, 0), (2, 0), (3, 1)])
+        got = R.octilinear((0, 0), (-1, 3), False)
+        self.assertEqual(got, [(0, 0), (0, 2), (-1, 3)])
+
+    def test_every_direction_and_both_bends_are_octilinear_without_acute_corners(self):
+        for dx in (-3.7, -1.0, 0.2, 2.9):
+            for dy in (-2.2, -0.4, 1.0, 4.1):
+                for bend in (True, False):
+                    pts = R.octilinear((0.3, -0.7), (0.3 + dx, -0.7 + dy), bend)
+                    self.assertTrue(self.directions_ok(pts), (dx, dy, bend, pts))
+                    self.assertTrue(R.corners_ok(pts), (dx, dy, bend, pts))
+                    self.assertEqual(pts[0], (0.3, -0.7))
+                    self.assertAlmostEqual(pts[-1][0], 0.3 + dx)
+                    self.assertAlmostEqual(pts[-1][1], -0.7 + dy)
+
+    def test_corners_ok_rejects_a_45_degree_corner(self):
+        self.assertFalse(R.corners_ok([(0, 0), (2, 0), (0, 2)]))        # 45 degrees interior
+        self.assertTrue(R.corners_ok([(0, 0), (2, 0), (3, 1)]))         # 135 degrees
+        self.assertTrue(R.corners_ok([(0, 0), (2, 0), (2, 2)]))         # 90 degrees
+
+    def test_anchor_ends_moves_the_corners_not_the_directions(self):
+        grid = [(0.0, 0.0), (1.0, 0.0), (2.0, 1.0)]                      # east, then north-east
+        got = R.anchor_ends(grid, (0.02, 0.03), (2.01, 0.98))
+        self.assertIsNotNone(got)
+        self.assertEqual(got[0], (0.02, 0.03))
+        self.assertEqual(got[-1], (2.01, 0.98))
+        self.assertTrue(self.directions_ok(got), got)
+        self.assertTrue(R.corners_ok(got))
+        self.assertLess(max(abs(a - b) for p, q in zip(got[1:-1], grid[1:-1]) for a, b in zip(p, q)), 0.06)
+
+    def test_anchor_ends_of_one_run_gets_a_bend(self):
+        got = R.anchor_ends([(0.0, 0.0), (1.0, 1.0)], (0.02, 0.0), (1.0, 1.03))
+        self.assertTrue(self.directions_ok(got), got)
+        self.assertEqual((got[0], got[-1]), ((0.02, 0.0), (1.0, 1.03)))
+
+    def test_anchor_ends_refuses_a_run_that_would_turn_round(self):
+        grid = [(0.0, 0.0), (0.05, 0.0), (0.1, 0.05)]
+        self.assertIsNone(R.anchor_ends(grid, (0.2, 0.0), (0.1, 0.05)))
+
+    def test_snap_angle_helper_inputs_stay_on_the_grid(self):
+        grid = [(0.0, 0.0), (0.5, 0.0), (0.5, 0.5), (1.5, 1.5)]
+        got = R.anchor_ends(grid, (-0.01, 0.02), (1.52, 1.49))
+        self.assertTrue(self.directions_ok(got), got)
+        self.assertTrue(R.corners_ok(got))
 
 
 class RunMeta(unittest.TestCase):
@@ -100,7 +188,7 @@ class CleanUpHelpers(unittest.TestCase):
 
     def test_hole_gap_ok_needs_hole_edge_distance(self):
         vias = [(0.0, 0.0, R.VIA_DIA, "GND")]
-        need = R.VIA_DRILL + R.HOLE_TO_HOLE          # drill 0.3 each: centre distance 0.7 mm
+        need = R.VIA_DRILL + R.HOLE_TO_HOLE          # drill 0.3 each: centre distance 0.75 mm
         self.assertFalse(R.hole_gap_ok(need - 0.01, 0.0, vias))
         self.assertTrue(R.hole_gap_ok(need, 0.0, vias))
         self.assertTrue(R.hole_gap_ok(5.0, 5.0, vias))
@@ -201,7 +289,7 @@ class MainPathSplit(unittest.TestCase):
             self.assertIn(n, R.MAIN_PATH_NETS)
             self.assertIn(n, R.ROUTE_FIRST)
             self.assertIn(n, R.OUTER_ONLY)
-            self.assertEqual(R.NET_WIDTH[n], 0.6)
+            self.assertEqual(R.NET_WIDTH[n], 0.65)
 
     def test_branch_width_is_a_legal_narrow_track(self):
         self.assertGreaterEqual(R.BRANCH_WIDTH, R.MIN_TRACK)
@@ -224,6 +312,11 @@ class RouteFirst(unittest.TestCase):
     def test_vbus_path_width_covers_the_top_current_step(self):
         self.assertGreaterEqual(R.NET_WIDTH["VBUS_IC"], R.ipc2221_width_mm(R.I_TOP_STEP_MAX_A) - 0.01)
 
+    def test_vbus_width_at_least_ipc(self):
+        """Plan 22 S3 item 6 (HW-020 note 3): VBUS and VBUS_IC carry the HW-020 maximum, 1.72 A, at 10 K rise (0.635 mm)."""
+        for n in ("VBUS", "VBUS_IC"):
+            self.assertGreaterEqual(R.NET_WIDTH[n], R.ipc2221_width_mm(1.72), n)
+
     def test_3v3_width_covers_the_regulator_rating(self):
         self.assertGreaterEqual(R.NET_WIDTH["+3V3"], R.ipc2221_width_mm(1.0) - 0.01)     # TLV757P: 1 A
 
@@ -231,22 +324,44 @@ class RouteFirst(unittest.TestCase):
         self.assertGreater(R.NET_WEIGHT["VBUS_IC"], 1.0)
 
 
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class ProjectSeverities(unittest.TestCase):
+    """Plan 22 S3 item 1 (DQ-01): every DRC and ERC severity the gate reads is `error` in the written project file."""
+
+    @classmethod
+    def setUpClass(cls):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "x.kicad_pro"
+            pcb_full.write_project(str(p), "x")
+            cls.pro = json.loads(p.read_text())
+
+    def test_every_drc_key_of_the_gate_is_stated_as_error(self):
+        keys = [k.strip() for k in (HERE.parents[2] / "scripts" / "hwq" / "rules" / "drc_severity_keys.txt").read_text().splitlines()
+                if k.strip() and not k.startswith("#")]
+        sev = self.pro["board"]["design_settings"]["rule_severities"]
+        self.assertGreater(len(keys), 40)
+        self.assertEqual({k: sev.get(k) for k in keys}, {k: "error" for k in keys})
+        self.assertEqual(set(sev.values()), {"error"})
+
+    def test_every_erc_key_is_error(self):
+        sev = self.pro["erc"]["rule_severities"]
+        self.assertTrue(sev)
+        self.assertEqual(set(sev.values()), {"error"})
+        for k in ("single_global_label", "four_way_junction", "simulation_model_issue", "footprint_filter"):
+            self.assertEqual(sev.get(k), "error", k)
+
+
 class Dru(unittest.TestCase):
-    def test_silk_waiver_names_only_the_listed_footprints(self):
+    def test_no_rule_ignores_a_finding(self):
+        """Plan 22 S3 item 2 (A24): the silk waiver rules of DEV-006 (Withdrawn) are gone; no rule has `severity ignore`."""
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "x.kicad_dru"
-            R.write_dru(str(p), 4, silk_waiver=True)
+            R.write_dru(str(p), 4)
             text = p.read_text()
-            q = Path(t) / "y.kicad_dru"
-            R.write_dru(str(q), 4, silk_waiver=False)
-            self.assertNotIn("severity ignore", q.read_text())          # default: no waiver (DEV-006 not approved)
-        self.assertIn('(rule "spike_silk_waiver"', text)
-        self.assertIn("(severity ignore)", text)
-        import mech_outline
-        for ref in R.silk_waiver_refs():
-            self.assertIn("memberOfFootprint('%s')" % ref, text)
-        self.assertEqual(text.count("(severity ignore)"), 2)      # silk clearance and the J1 silk edge rule only
-        self.assertNotIn("(severity ignore)\n\t(condition \"A.Layer == 'F.Cu'", text)
+        self.assertNotIn("severity", text)
+        self.assertNotIn("silk_waiver", text)
+        self.assertFalse(hasattr(R, "silk_waiver_refs"))
+        self.assertFalse(hasattr(R, "SILK_WAIVER_REFS"))
 
     def test_write_dru_is_deterministic_and_complete(self):
         with tempfile.TemporaryDirectory() as t:
@@ -302,6 +417,9 @@ class SharedSource(unittest.TestCase):
         self.assertEqual(rules["min_hole_clearance"], R.HOLE_CLEARANCE)
         self.assertEqual(rules["min_hole_to_hole"], R.HOLE_TO_HOLE)
         self.assertEqual(rules["min_copper_edge_clearance"], R.EDGE_CLEARANCE)
+        self.assertEqual(rules["min_silk_clearance"], 0.15)      # plan 22 S3 item 2: the floors of DQ-02
+        self.assertEqual(rules["min_text_height"], 1.0)
+        self.assertEqual(rules["min_text_thickness"], 0.15)
         widths = {c["name"]: c["track_width"] for c in pro["net_settings"]["classes"]}
         self.assertEqual(widths, R.net_class_widths())
 
@@ -464,28 +582,28 @@ class OuterOnly(unittest.TestCase):
         self.assertLess(out.index("use_layer F.Cu In2.Cu B.Cu"), out.index("PWR_VBUS_IC"))   # the default class got the In2 rule
 
 
-class FineProfile(unittest.TestCase):
-    """SPIKE_PROFILE=fine stays inside the JLCPCB multilayer minimums (capability page read 2026-11-08) and is off by default."""
+class ProfileVariable(unittest.TestCase):
+    """Plan 22 S3 item 2: the SPIKE_PROFILE=fine branch is gone; a set SPIKE_PROFILE stops the tools with exit 2."""
 
-    def values(self, env):
+    def run_py(self, env):
         import os
-        e = dict(os.environ, **env)
-        e.pop("SPIKE_PROFILE", None) if not env else None
-        out = subprocess.run([sys.executable, "-c", "import json, pcb_rules as R; print(json.dumps([R.CLEARANCE, R.MIN_TRACK, R.VIA_DIA, R.VIA_DRILL, R.ANNULAR]))"],
-                             cwd=str(Path(__file__).resolve().parent.parent / "gen"), env=e, capture_output=True, text=True, check=True)
-        return json.loads(out.stdout)
+        e = dict(os.environ)
+        e.pop("SPIKE_PROFILE", None)
+        e.update(env)
+        return subprocess.run([sys.executable, "-c", "import json, pcb_rules as R; print(json.dumps([R.CLEARANCE, R.MIN_TRACK, R.VIA_DIA, R.VIA_DRILL, R.ANNULAR]))"],
+                              cwd=str(Path(__file__).resolve().parent.parent / "gen"), env=e, capture_output=True, text=True, check=False)
 
-    def test_default_is_the_spike_profile(self):
-        self.assertEqual(self.values({}), [0.15, 0.15, 0.6, 0.3, 0.1])
+    def test_default_values(self):
+        out = self.run_py({})
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [0.15, 0.15, 0.6, 0.3, 0.15])
 
-    def test_fine_is_inside_the_fab_minimums(self):
-        clr, trk, via, drill, ring = self.values({"SPIKE_PROFILE": "fine"})
-        self.assertGreaterEqual(clr, 0.09)                      # track and space 0.09 mm
-        self.assertGreaterEqual(trk, 0.09)
-        self.assertGreaterEqual(drill, 0.15)                    # via hole
-        self.assertGreaterEqual(via, 0.25)                      # via diameter
-        self.assertGreaterEqual((via - drill) / 2 + 1e-9, 0.15)  # annular ring absolute minimum
-        self.assertGreaterEqual(ring, 0.15)
+    def test_a_set_variable_stops_the_import_with_exit_2(self):
+        for value in ("fine", "", "anything"):
+            out = self.run_py({"SPIKE_PROFILE": value})
+            self.assertEqual(out.returncode, 2, (value, out.stderr))
+            self.assertIn("SPIKE_PROFILE", out.stderr)
+
 
 
 class ReadSegments(unittest.TestCase):
@@ -565,9 +683,6 @@ class BoardRuleTables(unittest.TestCase):
         self.assertEqual(R.twins(), ())
         self.assertNotIn("/ILIM_STEP2_EN", R.net_weight())
         self.assertEqual(R.star(), {})
-
-    def test_the_silk_waiver_has_no_gate_part(self):
-        self.assertNotIn("U4", R.silk_waiver_refs())
 
     def test_pin_ties_returns_a_copy(self):
         ties = R.pin_ties()

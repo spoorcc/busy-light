@@ -8,7 +8,7 @@ the antenna strip) with a short track from the pad to the via. No via touches an
 included (pcb_rules.via_hits_smd_pad; plan 08 section 4.3, HW-008): the module ground pads of U9 also get a via beside
 the pad, not in it. Deterministic. Exploratory.
 
-Usage: python3 pcb_stitch.py <in.kicad_pcb> <drc.json> <out.kicad_pcb> [nets, default GND,+5V] [--reuse-max=<mm>]
+Usage: python3 pcb_stitch.py <in.kicad_pcb> <drc.json> <out.kicad_pcb> [nets, default: GND,+5V on four layers, GND on two] [--reuse-max=<mm>]
   --reuse-max  longest track from a pad to a via of its net that exists already (default 5.0 mm). run_pcb.sh PRESTITCH=1 runs
                the stitcher once before the router (fan-out first) with a short limit, so no long track crosses unrouted space.
 """
@@ -29,6 +29,7 @@ VIA_D, VIA_DRILL = R.VIA_DIA, R.VIA_DRILL
 CLR = R.CLEARANCE + R.STITCH_MARGIN            # DRC clearance plus a margin
 DIST = (0.8, 1.0, 1.25, 1.6, 2.0, 2.5, 3.2, 4.0, 5.0)
 ANG = [i * 11.25 for i in range(32)]
+ANG_AXIS = [i * 45.0 for i in range(8)]           # directions of the first leg of a dogleg (RQ-02)
 DOG_FIRST = (0.5, 0.7, 1.0, 1.4)                 # first leg of a one-corner escape (dogleg), mm
 DOG_SECOND_MAX = 2.5                             # longest second leg, mm
 SES_GRID_MM = 0.0001                             # KiCad's Specctra export writes (resolution um 10): new stitch vias sit
@@ -151,6 +152,20 @@ class Stitcher:
         return all(self.free(p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n, w / 2, net, layer)
                    for i in range(1, n + 1))
 
+    def route_pts(self, p0, p1, w, net, lname):
+        """Plan 22 S3 item 3 (RQ-02, RQ-03): the 45 degree path from p0 to p1 (`pcb_rules.octilinear`, diagonal first, then
+        the other order) whose every segment is free, as a list of points; None when neither order is free."""
+        for bend_first in (True, False):
+            pts = R.octilinear(p0, p1, bend_first)
+            if all(self.track_free(a, b, w, net, lname) for a, b in zip(pts, pts[1:])):
+                return pts
+        return None
+
+    def add_path(self, ref, num, net, layer, pts, w):
+        """Add the segments of the path `pts` (a track each); the uuid key of the n-th segment is `num` or `num:sn`."""
+        for n, (a, b) in enumerate(zip(pts, pts[1:])):
+            self.add_track(ref, num if n == 0 else "%s:s%d" % (num, n), net, layer, a, b, w)
+
     @staticmethod
     def widths(net):
         """Stitch track widths to try, in order: the net's width (stitch_width); for a net without a current rating
@@ -220,34 +235,40 @@ class Stitcher:
         for d in DIST:
             for a in ANG:
                 x, y = snap(cx + d * math.cos(math.radians(a))), snap(cy + d * math.sin(math.radians(a)))
-                if self.via_ok(x, y, net) and self.track_free((cx, cy), (x, y), w, net, lname):
+                if not self.via_ok(x, y, net):
+                    continue
+                pts = self.route_pts((cx, cy), (x, y), w, net, lname)
+                if pts is not None:
                     self.put_via(ref, num, net, x, y)
-                    self.add_track(ref, num, net, layer, (cx, cy), (x, y), w)
+                    self.add_path(ref, num, net, layer, pts, w)
                     self.added.append((ref, num, net, round(d, 2)))
                     return True
         return False
 
     def stitch_at(self, ref, num, net, layer, lname, cx, cy, w):
         for v in R.reuse_targets(cx, cy, self.vias, net, self.reuse_max):   # join a via of the net that exists already
-            if self.track_free((cx, cy), (v[0], v[1]), w, net, lname):
-                self.add_track(ref, num, net, layer, (cx, cy), (v[0], v[1]), w)
+            pts = self.route_pts((cx, cy), (v[0], v[1]), w, net, lname)
+            if pts is not None:
+                self.add_path(ref, num, net, layer, pts, w)
                 self.added.append((ref, num, net, round(math.hypot(v[0] - cx, v[1] - cy), 2)))
                 return True
         for d in DIST:
             for a in ANG:
                 x, y = snap(cx + d * math.cos(math.radians(a))), snap(cy + d * math.sin(math.radians(a)))
-                if self.via_ok(x, y, net) and self.track_free((cx, cy), (x, y), w, net, lname):
+                if not self.via_ok(x, y, net):
+                    continue
+                pts = self.route_pts((cx, cy), (x, y), w, net, lname)
+                if pts is not None:
                     self.put_via(ref, num, net, x, y)
-                    self.add_track(ref, num, net, layer, (cx, cy), (x, y), w)
+                    self.add_path(ref, num, net, layer, pts, w)
                     self.added.append((ref, num, net, round(d, 2)))
                     return True
         corner = self.dogleg(cx, cy, w, net, lname)
         if corner is not None:
-            (mx, my), (x, y) = corner
+            pts, (x, y) = corner
             self.put_via(ref, num, net, x, y)
-            self.add_track(ref, num, net, layer, (cx, cy), (mx, my), w)
-            self.add_track(ref, "%s:b" % num, net, layer, (mx, my), (x, y), w)
-            self.added.append((ref, num, net, round(math.hypot(mx - cx, my - cy) + math.hypot(x - mx, y - my), 2)))
+            self.add_path(ref, num, net, layer, pts, w)
+            self.added.append((ref, num, net, round(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])), 2)))
             return True
         return False
 
@@ -256,7 +277,7 @@ class Stitcher:
         try a track with one corner: pad -> corner (DOG_FIRST) -> via (DIST up to DOG_SECOND_MAX), both legs on the pad
         layer. First fit in a fixed order (deterministic); ((corner), (via)) or None."""
         for d1 in DOG_FIRST:
-            for a1 in ANG:
+            for a1 in ANG_AXIS:                              # the first leg is axis-parallel or diagonal itself
                 mx, my = snap(cx + d1 * math.cos(math.radians(a1))), snap(cy + d1 * math.sin(math.radians(a1)))
                 if not self.track_free((cx, cy), (mx, my), w, net, lname):
                     continue
@@ -265,8 +286,12 @@ class Stitcher:
                         x, y = snap(mx + d2 * math.cos(math.radians(a2))), snap(my + d2 * math.sin(math.radians(a2)))
                         if math.hypot(x - cx, y - cy) < DIST[0]:
                             continue                     # a via this close to the pad was a straight candidate already
-                        if self.via_ok(x, y, net) and self.track_free((mx, my), (x, y), w, net, lname):
-                            return (mx, my), (x, y)
+                        if not self.via_ok(x, y, net):
+                            continue
+                        for bend_first in (True, False):
+                            pts = [(cx, cy)] + R.octilinear((mx, my), (x, y), bend_first)
+                            if (R.corners_ok(pts) and all(self.track_free(a, b, w, net, lname) for a, b in zip(pts[1:], pts[2:]))):
+                                return pts, (x, y)
         return None
 
 
@@ -373,8 +398,10 @@ def remove_dangling_vias(board, drc):
     return n
 
 
-def main(src, drc, dst, nets=R.PLANE_NET_ORDER, reuse_max=None):
+def main(src, drc, dst, nets=None, reuse_max=None):
     board = pcbnew.LoadBoard(src)
+    if nets is None:                       # the plane nets of the board's layer count (plan 22 S3 item 8: GND only on two layers)
+        nets = R.plane_net_order(board.GetCopperLayerCount())
     report = json.load(open(drc, encoding="utf-8"))
     tidy = {"dangling_vias_removed": remove_dangling_vias(board, report)}
     pcbnew.SaveBoard(dst, board)             # the stitcher reads the copper back from the saved text
@@ -421,6 +448,6 @@ if __name__ == "__main__":
     opt = [float(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--reuse-max=")]
     if len(args) < 3:
         sys.exit(__doc__)
-    rep = main(args[0], args[1], args[2], tuple((args[3] if len(args) > 3 else ",".join(R.PLANE_NET_ORDER)).split(",")),
+    rep = main(args[0], args[1], args[2], tuple(args[3].split(",")) if len(args) > 3 else None,
                reuse_max=opt[-1] if opt else None)
     sys.exit(1 if rep["failed"] else 0)      # a pad that could not be stitched is a failure (plan 06 G3)

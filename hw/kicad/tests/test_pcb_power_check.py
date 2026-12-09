@@ -274,6 +274,31 @@ class RingCases(unittest.TestCase):
         self.assertGreater(res["drop_mv"], 50.0)
         self.assertAlmostEqual(res["current_a"], 1.72)
 
+    def main_result(self, layers):
+        import contextlib
+        import io
+        import pcbnew
+        import tempfile
+        b = self.board(thin_track=False, plane=layers == 4)
+        b.SetCopperLayerCount(layers)
+        with tempfile.TemporaryDirectory() as t:
+            f = str(Path(t) / "b.kicad_pcb")
+            pcbnew.SaveBoard(f, b)
+            with contextlib.redirect_stdout(io.StringIO()):
+                return PC.main(f)
+
+    def test_a_two_layer_board_reports_no_planes_and_runs_the_cases_on_the_outer_layers(self):
+        """Plan 22 S3 item 8: no In1/In2 planes; `mode` says two-layer and `planes` says not applicable."""
+        res = self.main_result(2)
+        self.assertEqual(res["mode"], "two-layer")
+        self.assertEqual(list(res["planes"]), ["not_applicable"])
+        self.assertIn("nets", res)
+
+    def test_a_four_layer_board_keeps_the_plane_report(self):
+        res = self.main_result(4)
+        self.assertEqual(res["mode"], "four-layer")
+        self.assertEqual(set(res["planes"]), {"In1.Cu", "In2.Cu"})
+
     def test_an_intact_plane_gives_a_short_path_under_the_target(self):
         res = self.result(self.board(thin_track=False, plane=True))
         self.assertIs(res["within_50mv"], True, res)
@@ -365,3 +390,16 @@ class FullWidthPath(unittest.TestCase):
         import pcb_rules
         for net in PC.CASES:
             self.assertAlmostEqual(PC.min_path_width(net), PC.WIDTH_SHARE * pcb_rules.NET_WIDTH[net])
+
+    def test_the_stored_board_is_measured_against_its_own_0_6_mm_until_s5(self):
+        """Plan 22 S3 item 6 made NET_WIDTH 0.65 mm for VBUS and VBUS_IC; a board that still has U6 (the stored board) keeps the
+        0.6 mm of `pcb_rules.STORED_NET_WIDTH`. S5 deletes the table."""
+        import pcb_rules
+        import pcbnew
+        stored = pcbnew.LoadBoard(str(Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"))
+        self.assertTrue(PC.is_stored_board(stored))
+        self.assertFalse(PC.is_stored_board(pcbnew.BOARD()))
+        self.assertAlmostEqual(PC.min_path_width("VBUS", stored), PC.WIDTH_SHARE * 0.6)
+        self.assertAlmostEqual(PC.min_path_width("VBUS", pcbnew.BOARD()), PC.WIDTH_SHARE * pcb_rules.NET_WIDTH["VBUS"])
+        self.assertEqual(pcb_rules.NET_WIDTH["VBUS"], 0.65)
+        self.assertEqual(pcb_rules.net_width_for("+5V", True), pcb_rules.NET_WIDTH["+5V"])

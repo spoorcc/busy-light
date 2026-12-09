@@ -278,52 +278,78 @@ class Fixer:
         return path
 
     def commit(self, net, path, p0, p1, width):
-        """Add tracks and vias for a path; merge collinear steps; extend to the exact end points."""
+        """Add tracks and vias for a path. Plan 22 S3 item 3 (RQ-02, RQ-03, RQ-04): the grid path has 45 degree steps; its
+        runs are merged, and the two end points p0 and p1 (pad centres, off the grid) are reached by moving the first and the
+        last corner (`pcb_rules.anchor_ends`), so that every segment stays on the 45 degree grid and no short stub with an
+        odd angle is left at a pad. When the ends are too close for that, the old way is used: the end replaces the first
+        or last grid point."""
         nid = self.nets[net]
         ni = self.b.GetNetsByName()[net]
-        pts = [(self.xy(x, y), LAYERS[li]) for x, y, li in path]
-        pts[0] = (p0, pts[0][1])
-        pts[-1] = (p1, pts[-1][1])
-        i = 0
-        while i < len(pts) - 1:
-            (a, la), (c, lb) = pts[i], pts[i + 1]
-            if la != lb:                                       # layer change at the same point: a via
+        grid = [(self.xy(x, y), LAYERS[li]) for x, y, li in path]
+        groups, cur = [], [grid[0]]                            # runs of one layer; a layer change at one point is a via
+        for k in range(1, len(grid)):
+            if grid[k][1] != grid[k - 1][1]:
+                groups.append(cur)
+                cur = []
+            cur.append(grid[k])
+        groups.append(cur)
+        n_seg = 0
+        pos = 0                                                # index of the group's first point in `grid`
+        for gi, grp in enumerate(groups):
+            la = grp[0][1]
+            if gi > 0:                                         # the via between the groups sits at the group's first point
+                a = p0 if pos == 0 else grid[pos][0]
                 if R.via_hits_smd_pad(a[0], a[1], R.VIA_DIA, self.pad_boxes):     # guard: route() keeps vias off pads
                     raise ValueError("via in an SMD pad at (%.3f, %.3f) on net %s" % (a[0], a[1], net))
-                v = pcbnew.PCB_VIA(self.b)
-                v.SetPosition(P.vec(*a))
-                v.SetViaType(pcbnew.VIATYPE_THROUGH)
-                v.SetWidth(pcbnew.PADSTACK.ALL_LAYERS, P.mm(R.VIA_DIA)) if hasattr(pcbnew, "PADSTACK") else v.SetWidth(P.mm(R.VIA_DIA))
-                v.SetDrill(P.mm(R.VIA_DRILL))
-                v.SetNet(ni)
-                v.SetUuid(P.det_uuid("fix:via:%s:%d:%d" % (net, len(self.added), i)))
-                self.b.Add(v)
-                self.via_pts.append(a)
-                for L in LAYERS:
-                    self.stamp_disc(self.cu[L], a[0], a[1], R.VIA_DIA / 2, nid)
-                self.added.append(("via", net, a))
-                i += 1
+                self.add_via(net, a, ni, nid, n_seg)
+            if gi == 0 and len(groups) > 1 and len(grp) == 1:  # a path that starts with a via: the via sits at p0 itself
+                pos += len(grp)
                 continue
-            j = i + 1                                          # extend along one direction
-            d = (round(c[0] - a[0], 6), round(c[1] - a[1], 6))
-            while j < len(pts) - 1 and pts[j + 1][1] == la:
-                e = (round(pts[j + 1][0][0] - pts[j][0][0], 6), round(pts[j + 1][0][1] - pts[j][0][1], 6))
-                if e != d:
-                    break
-                j += 1
-            end = pts[j][0]
-            t = pcbnew.PCB_TRACK(self.b)
-            t.SetStart(P.vec(*a))
-            t.SetEnd(P.vec(*end))
-            t.SetWidth(P.mm(width))
-            t.SetLayer(LAYER_ID[la])
-            t.SetNet(ni)
-            t.SetUuid(P.det_uuid("fix:trk:%s:%d:%d" % (net, len(self.added), i)))
-            self.b.Add(t)
-            self.stamp_seg(self.cu[la], a[0], a[1], end[0], end[1], width, nid)
-            self.segs.append((la, a[0], a[1], end[0], end[1], width, net))
-            self.added.append(("track", net, la, a, end))
-            i = j
+            start = p0 if gi == 0 else grp[0][0]
+            end = p1 if gi == len(groups) - 1 else grp[-1][0]
+            verts = [grp[0][0]]
+            def heading(p, q):                                 # the grid step as one of the eight directions (the cell
+                return tuple((q[i] - p[i] > 1e-3) - (q[i] - p[i] < -1e-3) for i in (0, 1))      # centres are rounded to 0.1 um)
+            for k in range(1, len(grp) - 1):
+                if heading(grp[k - 1][0], grp[k][0]) != heading(grp[k][0], grp[k + 1][0]):
+                    verts.append(grp[k][0])
+            if len(grp) > 1:
+                verts.append(grp[-1][0])
+            else:
+                verts = [start, end]
+            line = R.anchor_ends(verts, start, end) if len(verts) >= 2 else None
+            if line is None:
+                line = [start] + verts[1:-1] + [end]
+            for q0, q1 in zip(line, line[1:]):
+                if abs(q0[0] - q1[0]) < 1e-6 and abs(q0[1] - q1[1]) < 1e-6:
+                    continue
+                t = pcbnew.PCB_TRACK(self.b)
+                t.SetStart(P.vec(*q0))
+                t.SetEnd(P.vec(*q1))
+                t.SetWidth(P.mm(width))
+                t.SetLayer(LAYER_ID[la])
+                t.SetNet(ni)
+                t.SetUuid(P.det_uuid("fix:trk:%s:%d:%d" % (net, len(self.added), n_seg)))
+                n_seg += 1
+                self.b.Add(t)
+                self.stamp_seg(self.cu[la], q0[0], q0[1], q1[0], q1[1], width, nid)
+                self.segs.append((la, q0[0], q0[1], q1[0], q1[1], width, net))
+                self.added.append(("track", net, la, q0, q1))
+            pos += len(grp)
+
+    def add_via(self, net, a, ni, nid, i):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(P.vec(*a))
+        v.SetViaType(pcbnew.VIATYPE_THROUGH)
+        v.SetWidth(pcbnew.PADSTACK.ALL_LAYERS, P.mm(R.VIA_DIA)) if hasattr(pcbnew, "PADSTACK") else v.SetWidth(P.mm(R.VIA_DIA))
+        v.SetDrill(P.mm(R.VIA_DRILL))
+        v.SetNet(ni)
+        v.SetUuid(P.det_uuid("fix:via:%s:%d:%d" % (net, len(self.added), i)))
+        self.b.Add(v)
+        self.via_pts.append(a)
+        for L in LAYERS:
+            self.stamp_disc(self.cu[L], a[0], a[1], R.VIA_DIA / 2, nid)
+        self.added.append(("via", net, a))
 
     # ----------------------------------------------------------------- items of the report
     def locate(self, item, other_pt):
@@ -706,13 +732,40 @@ def centre_ends(folder, cur, aux, drc):
     return "fixv" if ok else cur
 
 
-def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
+def default_profile(board_path):
+    """Waiver profile of the strict DRC for a board: stitched-<n>l from its copper layer count (plan 22 S3 item 8)."""
+    return "stitched-%dl" % pcbnew.LoadBoard(board_path).GetCopperLayerCount()
+
+
+def tidy_tracks(folder, cur, aux, drc):
+    """Cleanup step after `centre_ends` (plan 22 S3 item 4): `merge_collinear` and `smooth_width_steps`. The new board `fixt` is
+    kept only when the findings did not rise and no connection was lost; else (and when nothing changes) `cur` stays.
+    Returns the stem of the board to use."""
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    js = "%s/drc_%s.json" % (folder, cur)
+    board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+    if merge_collinear(board) + smooth_width_steps(board) == 0:
+        return cur
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard("%s/fixt.kicad_pcb" % folder, board)
+    P.normalise_uuids("%s/fixt.kicad_pcb" % folder)
+    aux("fixt")
+    drc("%s/fixt.kicad_pcb" % folder, "%s/drc_fixt.json" % folder)
+    ok = (count("%s/drc_fixt.json" % folder, kinds) <= count(js, kinds)
+          and count("%s/drc_fixt.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+    return "fixt" if ok else cur
+
+
+def auto(folder, stem="stitched", profile=None, rounds=5):
     """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
     findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
-    returns the stem of the last board. Stops when no clearance finding and no unconnected item is left."""
+    returns the stem of the last board. Stops when no clearance finding and no unconnected item is left. `profile` is the waiver
+    profile of the strict DRC; None takes stitched-<n>l from the copper layer count of the board (plan 22 S3 item 8)."""
     import shutil
     import subprocess
     here = __file__.rsplit("/", 1)[0]
+    if profile is None:
+        profile = default_profile("%s/%s.kicad_pcb" % (folder, stem))
 
     def drc(board, out):
         subprocess.run([sys.executable, here + "/kicad_strict.py", "drc", board, profile, "--out", out],
@@ -741,8 +794,119 @@ def auto(folder, stem="stitched", profile="stitched-4l", rounds=5):
         cur = name
     cur = last_pass(folder, cur, aux, drc)
     cur = centre_ends(folder, cur, aux, drc)
+    cur = tidy_tracks(folder, cur, aux, drc)
     print(json.dumps({"cleanup_final_board": cur}))
     return cur
+
+
+# ---- width and fragment clean-up (plan 22 S3 item 4; RQ-01 width steps, RQ-04 collinear fragments of scripts/hwq)
+NODE_TOL = 0.05               # mm: a via or pad centre this close to a segment end touches it (RQ nodes, thresholds.node_tol_mm)
+
+
+def _run_nodes(board):
+    """Segments and the node table of the board's tracks: ({id: (track, net, layer name, (ax, ay), (bx, by))}, nodes), nodes
+    maps (net, layer name, x_nm, y_nm) to [(segment id, 'a' or 'b')]; coordinates in nm are exact board units."""
+    tr = board.Tracks()
+    items = [tr[i] for i in range(tr.size())]
+    segs = {}
+    nodes = {}
+    for k, t in enumerate([i for i in items if i.GetClass() == "PCB_TRACK"]):
+        lay = board.GetLayerName(t.GetLayer())
+        a, b = (t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)
+        segs[k] = (t, t.GetNetname(), lay, a, b)
+        nodes.setdefault((t.GetNetname(), lay, a[0], a[1]), []).append((k, "a"))
+        nodes.setdefault((t.GetNetname(), lay, b[0], b[1]), []).append((k, "b"))
+    return segs, nodes
+
+
+def _touched(board, net, layer_name, x_nm, y_nm):
+    """True when a via of `net`, or a pad of `net` on the layer, is at the point (as `Nodes.touches` of scripts/hwq)."""
+    x, y = mmf(x_nm), mmf(y_nm)
+    tr = board.Tracks()
+    for i in range(tr.size()):
+        t = tr[i]
+        if t.GetClass() == "PCB_VIA" and t.GetNetname() == net and math.hypot(mmf(t.GetPosition().x) - x, mmf(t.GetPosition().y) - y) <= NODE_TOL:
+            return True
+    lid = LAYER_ID.get(layer_name)
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetNetname() != net or lid is None or not p.IsOnLayer(lid):
+                continue
+            bb = p.GetBoundingBox()
+            reach = max(max(mmf(bb.GetWidth()), mmf(bb.GetHeight())) / 2, NODE_TOL) + 0.01
+            if math.hypot(mmf(p.GetPosition().x) - x, mmf(p.GetPosition().y) - y) <= reach:
+                return True
+    return False
+
+
+def merge_collinear(board, min_deg=179.9):
+    """Plan 22 S3 item 4 (RQ-04): two segments of one net, layer and width that meet at a node with no via, no pad and no third
+    segment, and that continue in one direction (interior angle above `min_deg`), become one segment. Repeats until none is left.
+    Returns the number of segments removed."""
+    removed = 0
+    while True:
+        segs, nodes = _run_nodes(board)
+        done = False
+        for (net, lay, x, y), ends in sorted(nodes.items(), key=lambda kv: kv[0]):
+            if len(ends) != 2 or ends[0][0] == ends[1][0]:
+                continue
+            (i, ei), (j, ej) = ends
+            ti, tj = segs[i][0], segs[j][0]
+            if ti.GetWidth() != tj.GetWidth() or _touched(board, net, lay, x, y):
+                continue
+            far_i = segs[i][4] if ei == "a" else segs[i][3]
+            far_j = segs[j][4] if ej == "a" else segs[j][3]
+            u, v = (far_i[0] - x, far_i[1] - y), (far_j[0] - x, far_j[1] - y)
+            nu, nv = math.hypot(*u), math.hypot(*v)
+            if nu == 0 or nv == 0:
+                continue
+            ang = math.degrees(math.acos(max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)))))
+            if ang <= min_deg:
+                continue
+            if ei == "a":                          # keep segment i, move its end at the node to the far end of j
+                ti.SetStart(pcbnew.VECTOR2I(*far_j))
+            else:
+                ti.SetEnd(pcbnew.VECTOR2I(*far_j))
+            board.Remove(tj)
+            removed += 1
+            done = True
+            break
+        if not done:
+            return removed
+
+
+def smooth_width_steps(board):
+    """Plan 22 S3 item 4 (RQ-01): a width changes only at a pad, a via or a branch. Segments of one net and layer that meet in
+    plain two-segment nodes form a chain; every chain gets one width: the widest for a net with a current-based width
+    (`pcb_rules.NET_WIDTH`, the current needs it), the narrowest for the others (the clearance was routed for it). A neck of a
+    narrow segment at a pad is not a chain member (the pad node ends the chain). Returns the number of segments changed."""
+    segs, nodes = _run_nodes(board)
+    parent = {k: k for k in segs}
+
+    def find(k):
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+
+    for (net, lay, x, y), ends in nodes.items():
+        if len(ends) == 2 and ends[0][0] != ends[1][0] and not _touched(board, net, lay, x, y):
+            parent[find(ends[0][0])] = find(ends[1][0])
+    chains = {}
+    for k in segs:
+        chains.setdefault(find(k), []).append(k)
+    changed = 0
+    for members in chains.values():
+        widths = {segs[k][0].GetWidth() for k in members}
+        if len(widths) < 2:
+            continue
+        net = segs[members[0]][1]
+        w = max(widths) if net in R.NET_WIDTH else min(widths)
+        for k in members:
+            if segs[k][0].GetWidth() != w:
+                segs[k][0].SetWidth(w)
+                changed += 1
+    return changed
 
 
 def pair_refs(v):

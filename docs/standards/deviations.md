@@ -61,7 +61,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-006 Silkscreen findings ignored for five spike footprints
 
-- **Status:** **Withdrawn** (owner, 2026-12-08, plan 22 G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; the owner had declined it on 2026-11-08; plan 22 S3 deletes the two `severity ignore` DRU rules it described)
+- **Status:** **Withdrawn** (owner, 2026-12-08, plan 22 G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; the owner had declined it on 2026-11-08; plan 22 S3 item 2 deleted the two `severity ignore` DRU rules it described, `SILK_WAIVER_REFS` and the `SPIKE_SILK_WAIVER` switch)
 - **Rule / requirement deviated from:** the silk checks of the strict PCB gate (plan 06 section 1 item 3: `silk_edge_clearance`, `silk_over_copper`, `silk_overlap` must be 0)
 - **Location:** `hw/kicad/gen/pcb_rules.py` (`SILK_WAIVER_REFS`, rules `spike_silk_waiver` and `spike_silk_edge_waiver` in the written `.kicad_dru`); footprints U9, U2, U4, TVS2, J1
 - **Justification:** the outline of U9 (module) crosses parts placed inside its courtyard (see DEV-004); J1 silk lies at the board edge; U2, U4 and TVS2 silk touches neighbours. The silk of a prototype board does not change function; fabricators clip silk over pads. The footprints are not edited, so they still match the library.
