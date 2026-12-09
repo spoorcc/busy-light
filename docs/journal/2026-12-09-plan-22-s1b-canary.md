@@ -44,3 +44,14 @@ Continues `docs/journal/2026-12-08-plan-22-hardware-gate.md` (S1b, owner gate G1
 - `LOAD_PROVEN` is still `False`. The canary report is ready to read. The one-line change in `scripts/hwq/drc_strict.py` is
   the owner's (or the assistant's on the owner's word, recorded here with the report's SHA-256).
 - Next after G1: S2a (schematic hygiene), which does not need G1; S4 needs it.
+
+## CI red on ed391d3: mypy in python-tools (2026-12-09)
+- `python-tools` failed at `mypy scripts`: `scripts/panel_tabs.py:262: Unused "type: ignore" comment`. Cause: my mypy
+  override for `pcbnew` (`ignore_missing_imports`) makes the old `# type: ignore[import-not-found]` unused where pcbnew is
+  absent (CI). It passed on the host because pcbnew is installed there. `fab-release` was green.
+- Reproduced in a clean venv with the CI dependency groups and no pcbnew (`--group hw --group dev`): the same error, plus a
+  second one hidden behind it at `panel_tabs.py:268` (`kikit` installed without stubs: `import-untyped`).
+- Fix: both import ignores now carry `import-not-found,import-untyped,unused-ignore`, the repo's pattern for these imports.
+  Evidence in the CI-like venv: mypy "no issues found in 95 source files"; `ruff check .` clean; `ruff format --check .`
+  133 files formatted; `pytest` 1022 passed, 24 skipped (the canary skips without KiCad).
+- Lesson: after a config change in pyproject, run the python-tools steps in a venv without pcbnew, not only on the host.

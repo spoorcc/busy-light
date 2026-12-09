@@ -259,13 +259,13 @@ def _pt(v: Any) -> tuple[float, float]:
 
 
 def _pcbnew() -> Any:
-    import pcbnew  # type: ignore[import-not-found]  # noqa: PLC0415
+    import pcbnew  # type: ignore[import-not-found,unused-ignore]  # noqa: PLC0415
 
     return pcbnew
 
 
 def _add_annotations(board: Any, tabs: Sequence[Tab]) -> None:
-    import kikit  # type: ignore[import-not-found]  # noqa: PLC0415
+    import kikit  # type: ignore[import-not-found,import-untyped,unused-ignore]  # noqa: PLC0415
 
     pcbnew = _pcbnew()
     lib = str(Path(kikit.__file__).parent / "resources" / "kikit.pretty")
