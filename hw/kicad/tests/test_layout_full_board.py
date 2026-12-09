@@ -270,9 +270,12 @@ class Sheet(unittest.TestCase):
         self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 70)
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
-    def test_regenerated_netlist_equals_the_stored_one(self):
+    def test_regenerated_netlist_equals_the_generated_one(self):
+        """Plan 22 S2a: `board-generated.net` is the netlist of the generator, `board.net` that of the stored
+        files (they differ from S2a until S5 stores the regenerated board and both are equal again)."""
         net = export_netlist(self.sch_path, Path(self.tmp.name) / "kicad.net")
-        self.assertEqual(strip_design(net), strip_design(netlist_path().read_text()))
+        generated = HERE / "data" / "board-generated.net"
+        self.assertEqual(strip_design(net), strip_design(generated.read_text()))
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
     def test_strict_erc_has_no_error(self):
