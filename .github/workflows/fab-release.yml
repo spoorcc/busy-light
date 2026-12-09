@@ -64,6 +64,13 @@ jobs:
             grep -h '^SKIPPED' pytest-hw.txt pytest-sim-fab.txt | sed 's/^/- /' || echo "- none"
           } >> "$GITHUB_STEP_SUMMARY"
           exit $rc
+      # Plan 22 S1b: the strict DRC rule file is loaded by KiCad (same canary as the hardware job of ci.yml); a missing
+      # pcbnew or kicad-cli fails it, it does not skip.
+      - name: Canary of the strict DRC (KiCad loads the strict rule file)
+        if: always()
+        env:
+          HWQ_CANARY_REQUIRED: "1"
+        run: python3 -m pytest -q -rs -p no:cacheprovider scripts/hwq/canary
   build:
     needs: test
     runs-on: ubuntu-24.04

@@ -22,3 +22,25 @@ Continues `docs/journal/2026-12-08-plan-22-hardware-gate.md` (S1b, owner gate G1
 - KiCad ignores a rejected rule file silently (see the 2026-12-08 journal); the sentinel in `drc_strict.py` closes that.
 - Not run yet: items (d) flipped pad net, (e) native constraint names of RQ-01 to RQ-06, (f) mirrored and KiCad-saved
   schematic against the net model, (g) `sch export netlist`; the report `plan-22-canary.md`; the CI step.
+
+## Items (d) to (g), CI step and report (same day)
+- (d) flipped pad net: stored board 0 parity items; R1 pad 1 (VBUS_IC to GND) gives 1 `net_conflict`.
+- (e) native constraint names: `track_angle` loads with a plain number and is rejected with the `deg` suffix;
+  `track_segment_length`, `length`, `skew`, `via_count`, `diff_pair_gap`, `diff_pair_uncoupled` load;
+  `min_resolved_spokes` and `angle` are rejected. Pinned by `NativeConstraintTests`, so an image change fails the test.
+- (f) net model against KiCad's netlist: 87 nets, 0 differences; `kicad-cli sch upgrade` gives file version 20260306, which
+  the loader refuses (the refusal stays) while KiCad's own netlists are equal; a mirrored symbol (R6, `mirror x`) gives 0
+  differences and changes the connectivity. (g) the export runs, exit 0.
+- CI: the step `Canary of the strict DRC` in the `hardware` job of `ci.yml` and in the `test` job of `fab-release.yml`
+  (`HWQ_CANARY_REQUIRED=1`, `if: always()`, no `continue-on-error`); `test_ci_workflow.py` asserts it (2 tests red before).
+  pyproject: mypy override also for `kiutils.*`.
+- Report `docs/verification/reports/plan-22-canary.md`. Container: 11 passed, 21 subtests. Host: `scripts` 798 passed; ruff and
+  format clean; mypy unchanged (3 earlier errors in `kelvin_coupon.py`). actionlint, zizmor and yamllint are not installed
+  on the host: not run (CI runs them).
+- Found: KiCad's `silk_clearance` reports silk against pads only, and at a gap above the 0.15 mm floor (report section 4).
+  This matters for plan 22 S3 item 7 (silkscreen clipping): the strict DRC of the synthetic board decides, not the number.
+
+## State for the owner (gate G1)
+- `LOAD_PROVEN` is still `False`. The canary report is ready to read. The one-line change in `scripts/hwq/drc_strict.py` is
+  the owner's (or the assistant's on the owner's word, recorded here with the report's SHA-256).
+- Next after G1: S2a (schematic hygiene), which does not need G1; S4 needs it.

@@ -67,6 +67,13 @@ jobs:
           pip install --break-system-packages --ignore-installed --require-hashes -r scripts/requirements-fab.txt -r scripts/requirements-fab-test.txt
       - run: scripts/ci_hw.sh
         env: {HW_CI_OUT: hw-reports}
+      # Plan 22 S1b: KiCad 10.0.8 ignores a rule file it rejects (no message, same exit code). The canary shows that
+      # scripts/hwq/rules/strict.kicad_dru is loaded and that every strict floor is reported; HWQ_CANARY_REQUIRED=1
+      # makes a missing pcbnew or kicad-cli a failure, not a skip.
+      - name: Canary of the strict DRC (KiCad loads the strict rule file)
+        if: always()
+        env: {HWQ_CANARY_REQUIRED: "1"}
+        run: python3 -m pytest -q -rs -p no:cacheprovider scripts/hwq/canary
       # RV-016 row 26: the board, placement, rule and sourcing tests ran only in fab-release.yml (main only); 2026-11-22:
       # 430 passed, 1 skipped (Freerouting jar not set) in 149 s in this image.
       # Plan 20 S1b: one board, one hardware test step (the old profile and its second step are gone).

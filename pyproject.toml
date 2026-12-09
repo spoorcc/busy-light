@@ -84,7 +84,7 @@ strict = true
 
 # KiCad's pcbnew is installed with the KiCad image only and has no stubs: missing in CI python-tools, untyped in the image.
 [[tool.mypy.overrides]]
-module = ["pcbnew"]
+module = ["pcbnew", "kiutils.*"]
 ignore_missing_imports = true
 
 [tool.ruff.format]

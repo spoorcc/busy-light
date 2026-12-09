@@ -45,6 +45,18 @@ class HardwareJob(unittest.TestCase):
         self.assertIn("ngspice", self.runs[inst])
         self.assertLess(inst, suite)
 
+    def test_the_canary_of_the_strict_drc_runs_and_may_not_skip(self) -> None:
+        """Plan 22 S1b: KiCad ignores a rule file it rejects, so the canary shows that the strict
+        rule file is loaded. It needs pcbnew and kicad-cli (this container); with
+        HWQ_CANARY_REQUIRED=1 a missing KiCad fails instead of skipping."""
+        steps = [s for s in self.job["steps"] if "scripts/hwq/canary" in s.get("run", "")]
+        self.assertEqual(len(steps), 1)
+        self.assertEqual(steps[0].get("env", {}).get("HWQ_CANARY_REQUIRED"), "1")
+        self.assertNotIn("continue-on-error", steps[0])
+        self.assertEqual(steps[0].get("if"), "always()")  # a failing earlier step does not hide it
+        inst = next(i for i, r in enumerate(self.runs) if "requirements-fab-test.txt" in r)
+        self.assertLess(inst, self.job["steps"].index(steps[0]))
+
     def test_image_pinned_by_digest_like_fab_release(self) -> None:
         fab = yaml.safe_load((WF.parent / "fab-release.yml").read_text(encoding="utf-8"))
         self.assertIn("@sha256:", self.job["container"]["image"])
@@ -85,6 +97,14 @@ class ProfileSteps(unittest.TestCase):
             "the suite step must run when ci_hw.sh fails",
         )
         self.check_one_run([s["run"] for s in steps])
+
+    def test_fab_release_runs_the_canary_and_may_not_skip(self) -> None:
+        steps = yaml.safe_load(FAB.read_text(encoding="utf-8"))["jobs"]["test"]["steps"]
+        canary = [s for s in steps if "scripts/hwq/canary" in s.get("run", "")]
+        self.assertEqual(len(canary), 1)
+        self.assertEqual(canary[0].get("env", {}).get("HWQ_CANARY_REQUIRED"), "1")
+        self.assertNotIn("continue-on-error", canary[0])
+        self.assertEqual(canary[0].get("if"), "always()")
 
     def test_fab_release_runs_the_suite_once(self) -> None:
         steps = yaml.safe_load(FAB.read_text(encoding="utf-8"))["jobs"]["test"]["steps"]
