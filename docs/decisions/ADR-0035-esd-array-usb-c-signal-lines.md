@@ -1,6 +1,9 @@
 # ADR-0035: ESD protection of the USB-C signal lines (one four-channel array)
 
-- **Status:** Proposed (written by the assistant for gate G2 of plan 22; only the owner accepts). If accepted, it supersedes
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-09, "Ok pick a" in the working session after the assistant's summary of the ADR;
+  recorded by the assistant). The owner accepted option A only: the requirement amendments (HW-017, HW-021, HW-003) and the G2
+  policy diff are **not** approved by this decision and stay for the owner to confirm. Accepted without an independent reader: the
+  only review is the author's self-review RV-032 (4 findings open) and the evidence file has had no second reader. It supersedes
   decision 3 (CC1 and CC2 protection, option 3A) of ADR-0024 and the "U6 on D+ and D-" part of the ADR-0018 realisation.
 - **Date:** 2026-12-09
 - **Deciders / reviewers:** owner (Ben Spoor) at G2; written by the assistant; `design-review` pass and a second-agent check of

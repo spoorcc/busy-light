@@ -56,7 +56,12 @@ Decision record: `docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md` (Prop
 3. The plan says S2b refreshes `board.net`; as in S2a it stays the netlist of the stored files, `board-generated.net` is refreshed.
 4. The policy diff (`protection_refs`, `diff_pairs`, `approved-hashes.json`) is the G2 commit; this step does not touch the policy.
 
-## For the owner at G2 (nothing here is approved)
+## Owner decision at G2 (2026-12-09)
+- D71: the owner accepted ADR-0035 option A ("Ok pick a") after the assistant explained the ADR. Only the ADR is accepted. Still open
+  for the owner: the HW-017, HW-021 and HW-003 amendments below, and the G2 policy diff. The ADR was accepted without an independent
+  reader (RV-032 is the author's self-review).
+
+## For the owner at G2 (ADR-0035 accepted, see D71; the items below are still not approved)
 - Accept or reject ADR-0035. It has had a self-review by its author (RV-032, 11 findings, 4 open) and **no independent reader**;
   the evidence file has had no second reader.
 - Amendments proposed to Approved requirements, text for the owner to confirm:
