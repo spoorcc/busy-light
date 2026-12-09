@@ -28,3 +28,16 @@ Continues `docs/journal/2026-12-09-plan-22-s1b-canary.md`. Plan: `docs/plans/22-
   parts twice (`R16, R16`). The new tests use `sheet_build.build_sheet` (own process), as the older ones do.
 - Evidence: hardware suite on a snapshot of this state: 763 passed, 1 skipped, 3 xfailed (SQ-01, SQ-05, SQ-08); ERC strict
   error-free (`test_strict_erc_has_no_error`); connectivity equal to the S0 board up to the three renames.
+
+## CI red after the S2a pushes (found 2026-12-09)
+- **192bc20** (the S2a test commit): `ci` hardware and `fab-release` failed with 2 tests (SQ-06 and SQ-07 of
+  `test_sq_generated.py`). I had pushed after running only three test files, and did not check CI. Cause: the tests built
+  the sheet in-process, after other tests had built it, so parts were placed twice (`layout_full.PLACE` is mutated by a
+  build). dac7450 had already switched both new tests to `sheet_build.build_sheet` (own process).
+- **dac7450** (SQ-02/03/04): `fab-release` failed with 1 test: `scripts/tests/test_hw_set_identity.py` demands that the
+  schematic written by `hw_set_identity.py` equals the stored schematic byte for byte (plan 21's "stored equals generated").
+  Plan 22 breaks that on purpose between S2a and S5 and the plan did not list the test. Fix: the test now asserts that the
+  script writes the generator's schematic (its contract) and keeps "stored equals generated" as an `expectedFailure` that
+  the S5 commit removes. The hardware job of `ci` was still running for dac7450 when this was written.
+- Lesson, as for the mypy break: run the whole `scripts` suite and `hw/kicad/tests` before every push, and read CI after it.
+  The hardware suite needs about 4 minutes; `snapsuite.sh` runs it on a snapshot of the tree in the background.

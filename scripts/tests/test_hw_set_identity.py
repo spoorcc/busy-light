@@ -133,15 +133,27 @@ class Convert(unittest.TestCase):
         self.assertEqual(self.first.returncode, 0, self.first.stdout + self.first.stderr)
         self.assertIn("changed", self.first.stdout)
 
-    def test_schematic_project_and_tables_equal_the_stored_files(self) -> None:
-        for name in (
-            "busy_light.kicad_sch",
-            "busy_light.kicad_pro",
-            "sym-lib-table",
-            "busy_light.kicad_sym",
-        ):
+    def test_project_and_tables_equal_the_stored_files(self) -> None:
+        for name in ("busy_light.kicad_pro", "sym-lib-table", "busy_light.kicad_sym"):
             self.assertEqual(self.after[name], (BOARD_DIR / name).read_bytes(), name)
         self.assertNotIn(f"{OLD_LIB}.kicad_sym", self.after)
+
+    def test_the_schematic_is_what_the_generator_writes(self) -> None:
+        """The script's contract (plan 21 D40): the schematic of the folder is the generator's."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "busy_light.kicad_sch"
+            gen = ROOT / "hw" / "kicad" / "gen" / "layout_full.py"
+            subprocess.run([sys.executable, str(gen), str(out)], check=True, capture_output=True)
+            self.assertEqual(self.after["busy_light.kicad_sch"], out.read_bytes())
+
+    @unittest.expectedFailure
+    def test_the_stored_schematic_is_what_the_generator_writes(self) -> None:
+        """Plan 21 S0 showed stored == generated. Plan 22 S2a changes the generator (Function
+        fields, frames, power names, pin types) before S5 stores the regenerated board, so this is
+        a known failure from S2a to S5. The S5 commit removes the decorator."""
+        self.assertEqual(
+            self.after["busy_light.kicad_sch"], (BOARD_DIR / "busy_light.kicad_sch").read_bytes()
+        )
 
     def test_footprint_library_and_its_table_are_untouched(self) -> None:
         names = [n for n in self.before if n.startswith("CUSTOM.pretty") or n == "fp-lib-table"]
