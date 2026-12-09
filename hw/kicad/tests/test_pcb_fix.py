@@ -344,26 +344,34 @@ class DefaultProfile(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class TidyTracksStep(unittest.TestCase):
-    """The clean-up step keeps `fixt` only when the DRC findings did not rise."""
+    """The clean-up step keeps each part (`fixm` merge, `fixw` widths) only when the DRC findings did not rise."""
 
-    def run_step(self, findings_after):
+    def run_step(self, findings_after, segs=None):
         cx, cy = pcb_full.CX, pcb_full.CY
-        b = tracks_board([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 3, cy, 0.15, "A")])
+        segs = segs or [(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 3, cy, 0.15, "A")]
+        b = tracks_board(segs)
         with tempfile.TemporaryDirectory() as t:
             pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
             Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
             aux_names = []
 
             def drc(src, out):
-                Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * findings_after}))
+                Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * findings_after.get(Path(src).stem, 0)}))
             got = pcb_fix.tidy_tracks(t, "cur", aux_names.append, drc)
-            return got, aux_names, Path("%s/fixt.kicad_pcb" % t).exists()
+            return got, aux_names
 
     def test_kept_when_nothing_gets_worse(self):
-        self.assertEqual(self.run_step(0), ("fixt", ["fixt"], True))
+        self.assertEqual(self.run_step({}), ("fixm", ["fixm"]))
 
     def test_dropped_when_a_connection_is_lost(self):
-        self.assertEqual(self.run_step(1)[0], "cur")
+        self.assertEqual(self.run_step({"fixm": 1})[0], "cur")
+
+    def test_a_part_that_costs_a_finding_does_not_take_the_other_with_it(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        segs = [(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 3, cy, 0.15, "A"),       # a collinear pair, merged by fixm
+                (cx, cy + 5, cx + 1, cy + 5, 0.2, "B"), (cx + 1, cy + 5, cx + 2, cy + 6, 0.15, "B")]   # a width step, smoothed by fixw
+        self.assertEqual(self.run_step({"fixw": 1}, segs), ("fixm", ["fixm", "fixw"]))
+        self.assertEqual(self.run_step({}, segs), ("fixw", ["fixm", "fixw"]))
 
     def test_nothing_to_do_keeps_the_board(self):
         cx, cy = pcb_full.CX, pcb_full.CY

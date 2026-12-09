@@ -739,22 +739,97 @@ def default_profile(board_path):
 
 
 def tidy_tracks(folder, cur, aux, drc):
-    """Cleanup step after `centre_ends` (plan 22 S3 item 4): `merge_collinear` and `smooth_width_steps`. The new board `fixt` is
-    kept only when the findings did not rise and no connection was lost; else (and when nothing changes) `cur` stays.
-    Returns the stem of the board to use."""
+    """Cleanup step after `centre_ends` (plan 22 S3 item 4), in two parts so that a part that costs a finding does not take the other
+    with it: `merge_collinear` (board `fixm`), then `smooth_width_steps` (board `fixw`; a wider track can touch a neighbour). Each new
+    board is kept only when the findings did not rise and no connection was lost; else (and when nothing changes) the board before
+    stays. Returns the stem of the board to use."""
     kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
-    js = "%s/drc_%s.json" % (folder, cur)
-    board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
-    if merge_collinear(board) + smooth_width_steps(board) == 0:
-        return cur
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-    pcbnew.SaveBoard("%s/fixt.kicad_pcb" % folder, board)
-    P.normalise_uuids("%s/fixt.kicad_pcb" % folder)
-    aux("fixt")
-    drc("%s/fixt.kicad_pcb" % folder, "%s/drc_fixt.json" % folder)
-    ok = (count("%s/drc_fixt.json" % folder, kinds) <= count(js, kinds)
-          and count("%s/drc_fixt.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
-    return "fixt" if ok else cur
+    for name, step in (("fixm", merge_collinear), ("fixw", smooth_width_steps)):
+        js = "%s/drc_%s.json" % (folder, cur)
+        board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+        if step(board) == 0:
+            continue
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard("%s/%s.kicad_pcb" % (folder, name), board)
+        P.normalise_uuids("%s/%s.kicad_pcb" % (folder, name))
+        aux(name)
+        drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
+        ok = (count("%s/drc_%s.json" % (folder, name), kinds) <= count(js, kinds)
+              and count("%s/drc_%s.json" % (folder, name), ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+        if ok:
+            cur = name
+    return cur
+
+
+def auto(folder, stem="stitched", profile=None, rounds=5):
+    """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
+    findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
+    returns the stem of the last board. Stops when no clearance finding and no unconnected item is left. `profile` is the waiver
+    profile of the strict DRC; None takes stitched-<n>l from the copper layer count of the board (plan 22 S3 item 8)."""
+    import shutil
+    import subprocess
+    here = __file__.rsplit("/", 1)[0]
+    if profile is None:
+        profile = default_profile("%s/%s.kicad_pcb" % (folder, stem))
+
+    def drc(board, out):
+        subprocess.run([sys.executable, here + "/kicad_strict.py", "drc", board, profile, "--out", out],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+    def aux(name):
+        for ext in ("kicad_pro", "kicad_dru", "kicad_sch", "placement.json"):
+            shutil.copyfile("%s/%s.%s" % (folder, stem, ext), "%s/%s.%s" % (folder, name, ext))
+
+    cur = stem
+    for n in range(1, rounds + 1):
+        js = "%s/drc_%s.json" % (folder, cur)
+        if count(js, ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS) == 0:
+            break
+        src = "%s/%s.kicad_pcb" % (folder, cur)
+        if count(js, RIPUP_KINDS):
+            rip = "fix%dr" % n
+            ripup_clearance(src, js, "%s/%s.kicad_pcb" % (folder, rip))
+            aux(rip)
+            drc("%s/%s.kicad_pcb" % (folder, rip), "%s/drc_%s.json" % (folder, rip))
+            cur, src, js = rip, "%s/%s.kicad_pcb" % (folder, rip), "%s/drc_%s.json" % (folder, rip)
+        name = "fix%d" % n
+        main(src, js, "%s/%s.kicad_pcb" % (folder, name))
+        aux(name)
+        drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
+        cur = name
+    cur = last_pass(folder, cur, aux, drc)
+    cur = centre_ends(folder, cur, aux, drc)
+    cur = tidy_tracks(folder, cur, aux, drc)
+    print(json.dumps({"cleanup_final_board": cur}))
+    return cur
+
+
+def default_profile(board_path):
+    """Waiver profile of the strict DRC for a board: stitched-<n>l from its copper layer count (plan 22 S3 item 8)."""
+    return "stitched-%dl" % pcbnew.LoadBoard(board_path).GetCopperLayerCount()
+
+
+def tidy_tracks(folder, cur, aux, drc):
+    """Cleanup step after `centre_ends` (plan 22 S3 item 4), in two parts so that a part that costs a finding does not take the other
+    with it: `merge_collinear` (board `fixm`), then `smooth_width_steps` (board `fixw`; a wider track can touch a neighbour). Each new
+    board is kept only when the findings did not rise and no connection was lost; else (and when nothing changes) the board before
+    stays. Returns the stem of the board to use."""
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    for name, step in (("fixm", merge_collinear), ("fixw", smooth_width_steps)):
+        js = "%s/drc_%s.json" % (folder, cur)
+        board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+        if step(board) == 0:
+            continue
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard("%s/%s.kicad_pcb" % (folder, name), board)
+        P.normalise_uuids("%s/%s.kicad_pcb" % (folder, name))
+        aux(name)
+        drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
+        ok = (count("%s/drc_%s.json" % (folder, name), kinds) <= count(js, kinds)
+              and count("%s/drc_%s.json" % (folder, name), ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+        if ok:
+            cur = name
+    return cur
 
 
 def auto(folder, stem="stitched", profile=None, rounds=5):
@@ -801,6 +876,7 @@ def auto(folder, stem="stitched", profile=None, rounds=5):
 
 
 # ---- width and fragment clean-up (plan 22 S3 item 4; RQ-01 width steps, RQ-04 collinear fragments of scripts/hwq)
+_REMOVED = []
 NODE_TOL = 0.05               # mm: a via or pad centre this close to a segment end touches it (RQ nodes, thresholds.node_tol_mm)
 
 
@@ -820,24 +896,28 @@ def _run_nodes(board):
     return segs, nodes
 
 
-def _touched(board, net, layer_name, x_nm, y_nm):
-    """True when a via of `net`, or a pad of `net` on the layer, is at the point (as `Nodes.touches` of scripts/hwq)."""
-    x, y = mmf(x_nm), mmf(y_nm)
-    tr = board.Tracks()
-    for i in range(tr.size()):
-        t = tr[i]
-        if t.GetClass() == "PCB_VIA" and t.GetNetname() == net and math.hypot(mmf(t.GetPosition().x) - x, mmf(t.GetPosition().y) - y) <= NODE_TOL:
+class _Touch:
+    """Vias and pads of the board by net, read once: `at(net, layer name, x_nm, y_nm)` is True when a via of `net`, or a pad of `net` on
+    the layer, is at the point (as `Nodes.touches` of scripts/hwq)."""
+
+    def __init__(self, board):
+        self.vias = {}
+        for t in board.GetTracks():
+            if t.GetClass() == "PCB_VIA":
+                self.vias.setdefault(t.GetNetname(), []).append((mmf(t.GetPosition().x), mmf(t.GetPosition().y)))
+        self.pads = {}
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                bb = p.GetBoundingBox()
+                reach = max(max(mmf(bb.GetWidth()), mmf(bb.GetHeight())) / 2, NODE_TOL) + 0.01
+                self.pads.setdefault(p.GetNetname(), []).append((mmf(p.GetPosition().x), mmf(p.GetPosition().y), reach, p))
+
+    def at(self, net, layer_name, x_nm, y_nm):
+        x, y = mmf(x_nm), mmf(y_nm)
+        if any(math.hypot(vx - x, vy - y) <= NODE_TOL for vx, vy in self.vias.get(net, ())):
             return True
-    lid = LAYER_ID.get(layer_name)
-    for f in board.GetFootprints():
-        for p in f.Pads():
-            if p.GetNetname() != net or lid is None or not p.IsOnLayer(lid):
-                continue
-            bb = p.GetBoundingBox()
-            reach = max(max(mmf(bb.GetWidth()), mmf(bb.GetHeight())) / 2, NODE_TOL) + 0.01
-            if math.hypot(mmf(p.GetPosition().x) - x, mmf(p.GetPosition().y) - y) <= reach:
-                return True
-    return False
+        lid = LAYER_ID.get(layer_name)
+        return lid is not None and any(p.IsOnLayer(lid) and math.hypot(px - x, py - y) <= r for px, py, r, p in self.pads.get(net, ()))
 
 
 def merge_collinear(board, min_deg=179.9):
@@ -847,13 +927,17 @@ def merge_collinear(board, min_deg=179.9):
     removed = 0
     while True:
         segs, nodes = _run_nodes(board)
-        done = False
+        touch = _Touch(board)
+        used = set()                                   # segments changed in this pass: their nodes are read again in the next one
+        merged = 0
         for (net, lay, x, y), ends in sorted(nodes.items(), key=lambda kv: kv[0]):
             if len(ends) != 2 or ends[0][0] == ends[1][0]:
                 continue
             (i, ei), (j, ej) = ends
+            if i in used or j in used:
+                continue
             ti, tj = segs[i][0], segs[j][0]
-            if ti.GetWidth() != tj.GetWidth() or _touched(board, net, lay, x, y):
+            if ti.GetWidth() != tj.GetWidth() or touch.at(net, lay, x, y):
                 continue
             far_i = segs[i][4] if ei == "a" else segs[i][3]
             far_j = segs[j][4] if ej == "a" else segs[j][3]
@@ -864,15 +948,16 @@ def merge_collinear(board, min_deg=179.9):
             ang = math.degrees(math.acos(max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)))))
             if ang <= min_deg:
                 continue
-            if ei == "a":                          # keep segment i, move its end at the node to the far end of j
+            if ei == "a":                              # keep segment i, move its end at the node to the far end of j
                 ti.SetStart(pcbnew.VECTOR2I(*far_j))
             else:
                 ti.SetEnd(pcbnew.VECTOR2I(*far_j))
             board.Remove(tj)
-            removed += 1
-            done = True
-            break
-        if not done:
+            _REMOVED.append(tj)                        # a removed item stays referenced (the Python wrapper would free it twice)
+            used.update((i, j))
+            merged += 1
+        removed += merged
+        if not merged:
             return removed
 
 
@@ -882,6 +967,7 @@ def smooth_width_steps(board):
     (`pcb_rules.NET_WIDTH`, the current needs it), the narrowest for the others (the clearance was routed for it). A neck of a
     narrow segment at a pad is not a chain member (the pad node ends the chain). Returns the number of segments changed."""
     segs, nodes = _run_nodes(board)
+    touch = _Touch(board)
     parent = {k: k for k in segs}
 
     def find(k):
@@ -891,7 +977,7 @@ def smooth_width_steps(board):
         return k
 
     for (net, lay, x, y), ends in nodes.items():
-        if len(ends) == 2 and ends[0][0] != ends[1][0] and not _touched(board, net, lay, x, y):
+        if len(ends) == 2 and ends[0][0] != ends[1][0] and not touch.at(net, lay, x, y):
             parent[find(ends[0][0])] = find(ends[1][0])
     chains = {}
     for k in segs:

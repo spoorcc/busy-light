@@ -32,6 +32,7 @@ import pcb_rules as R
 
 SKEW_LIMIT = 0.5          # mm, thresholds.skew_max_mm of scripts/hwq (RQ-06); test_pcb_usb_pair.py keeps them equal
 SKEW_TARGET = 0.25        # mm: the bumps aim below the limit
+_REMOVED = []
 WIDTH = R.TRACK
 SIGHTS = (F.SIGHT, 0.03, 0.0)   # grid margins to try, in this order (pcb_fix.Fixer.route `sight`)
 OUTER = ("F.Cu", "B.Cu")
@@ -131,8 +132,7 @@ def route_hops(board, order):
 def measure(board):
     """{net: (length mm, via count, layer set)} of the pair nets (all tracks and vias of the net, ties included)."""
     out = {}
-    tr = board.Tracks()
-    items = [tr[i] for i in range(tr.size())]
+    items = list(board.GetTracks())
     for net in R.USB_PAIR:
         length, vias, layers = 0.0, 0, set()
         for t in items:
@@ -195,9 +195,8 @@ def bump(a, b, ell, side):
 def _candidates(board, net):
     """The straight segments of the line `net` that a bump may replace, longest first: (length, track, layer name, a, b); the J1 ties
     and locked tracks are left out."""
-    tr = board.Tracks()
     out = []
-    for t in (tr[i] for i in range(tr.size())):
+    for t in board.GetTracks():
         if t.GetClass() != "PCB_TRACK" or t.GetNetname() != net or t.IsLocked():
             continue
         lay = board.GetLayerName(t.GetLayer())
@@ -230,6 +229,7 @@ def lengthen(board, fx, net, extra):
                     pts = bump(a, b, ell, side)
                     if R.corners_ok([a] + pts[1:-1] + [b]) and all(_clear(fx, lay, p, q, WIDTH, net) for p, q in zip(pts[1:], pts[2:-1])):
                         board.Remove(t)
+                        _REMOVED.append(t)                 # a removed item stays referenced (the Python wrapper would free it twice)
                         for p, q in zip(pts, pts[1:]):
                             add_track(board, net, lay, p, q)
                             fx.stamp_seg(fx.cu[lay], p[0], p[1], q[0], q[1], WIDTH, fx.nets[net])

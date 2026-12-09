@@ -94,8 +94,7 @@ def _islands(board, layer: int) -> int:
             i = parent[i]
         return i
 
-    tr = board.Tracks()
-    for t in (tr[i] for i in range(tr.size())):
+    for t in board.GetTracks():
         if t.GetClass() != "PCB_TRACK" or t.GetNetname() != GND or t.GetLayer() != layer:
             continue
         ends = (_mm(t.GetStart().x), _mm(t.GetStart().y)), (_mm(t.GetEnd().x), _mm(t.GetEnd().y))
@@ -132,8 +131,7 @@ def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int]:
             if p.GetNetname() in pair_nets:
                 bb = p.GetBoundingBox()
                 skip.append((p.GetNetname(), _mm(p.GetPosition().x), _mm(p.GetPosition().y), max(_mm(bb.GetWidth()), _mm(bb.GetHeight())) / 2))
-    tr = board.Tracks()
-    items = [tr[i] for i in range(tr.size())]
+    items = list(board.GetTracks())
     for v in items:
         if v.GetClass() == "PCB_VIA" and v.GetNetname() in pair_nets:
             skip.append((v.GetNetname(), _mm(v.GetPosition().x), _mm(v.GetPosition().y), _mm(v.GetWidth(pcbnew.F_Cu)) / 2))
