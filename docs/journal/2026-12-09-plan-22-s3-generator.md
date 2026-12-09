@@ -68,3 +68,17 @@ The waiver profiles and the hashes wait for gate G3.
 - Item 8, checker side: `scripts/hwq/boardlayers.py`; `gate.py` and `drc_strict.py` take the profile from the policy layer count and the board; `ci_hw.sh` and
   `fab.sh` derive it; tests `test_hwq_boardlayers.py`.
 - Item 12: `docs/verification/plan-22-two-layer-criteria.md` (Draft). Item 13: see the section "Dry run" when it is filled.
+
+## Gate G3 (2026-12-09)
+Owner, in the session: asked for two layers "if possible", then chose "Approve as written" for the criteria file, the tool hashes,
+the waiver profiles and the opposite-layer USB ties. Wanting two layers does not change any criterion: they are frozen as written,
+and a failed criterion in S4 means four layers (S5).
+
+| # | Question | Answer |
+|---|----------|--------|
+| D74 | Criteria file `docs/verification/plan-22-two-layer-criteria.md` | **Approved** as written (status line now Approved). SHA-256 `58dade39bf5842e6ad121e7c8092e2442d4cff830b47a5c1959c393e5448ebc8` |
+| D75 | Waiver profiles `placed-2l`, `routed-2l`, `stitched-2l` in `hw/kicad/board/known-open-violations.json` | **Approved**: `placed-2l` and `routed-2l` copy `placed-4l` and `routed-4l`; `stitched-2l` holds the 14 classes of `stitched-4l` without DEV-002/DEV-003 entries, `courtyards_overlap` max 4 and `items_not_allowed` max 1 (DEV-004, `refs_any` U9). SHA-256 of the file `e6c57a1d8bea60bb279264be96c62baf54f0c320c5da73c4f545be77264fb54d` |
+| D76 | USB pair on opposite layers (D+ on F.Cu, D- on B.Cu) | **Confirmed**; the two J1 ties cross |
+| D77 | Tool hashes | **Approved**: `hw/kicad/gen/gnd_coverage.py` `30085ee54b7a008d65c55a7025d049ed93dbb148e5fe062b03cfec890cca5f4a`; `hw/kicad/gen/pcb_power_check.py` `dae38c985a5098640a9d900d40d1fc2c244093aadebd3464b30000c406e51f8c`; `hw/kicad/gen/pcb_layout_check.py` `4a3dbddcd22e4b597281d63278354faf089cd4e2941f5d32c19722ee5d563b34` |
+
+Not yet run: the S4 trial. The dry run in `docs/verification/reports/plan-22-s3.md` was four layers, so it does not predict the result.

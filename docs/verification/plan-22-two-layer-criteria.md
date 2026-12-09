@@ -1,7 +1,7 @@
 # Criteria of the two-layer trial (plan 22 S4)
 
-- **Status:** Draft. The owner approves this file and the hashes of the tools it names at gate G3 (plan 22 section 4.1);
-  after that it is frozen, and the trial (S4) reads it as written.
+- **Status:** Approved by the owner at gate G3 on 2026-12-09 (decision D74 in `docs/journal/2026-12-09-plan-22-s3-generator.md`),
+  together with the hashes of the tools it names (plan 22 section 4.1). It is frozen: the trial (S4) reads it as written.
 - **Traces to:** HW-019 (criteria (2) and (5)), HW-005, HW-017, HW-018, ADR-0028, ADR-0033, ADR-0036 (only if the
   trial passes), plan 22 S3 item 12 and S4, decisions D54, D58, D64 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`.
 - **What it decides:** whether the board can have two copper layers. All five criteria must hold on the finished
@@ -63,9 +63,9 @@ gate, as for `scripts/hwq/approved-hashes.json`):
 - `hw/kicad/gen/pcb_power_check.py`
 - `hw/kicad/gen/pcb_layout_check.py`
 
-## 5. Proposed waiver profiles (the waiver file changes only after the owner approves, at G3)
+## 5. Waiver profiles (added by the G3 commit, approved by the owner at G3, D75)
 
-`hw/kicad/board/known-open-violations.json` is a controlled file (`scripts/hwq/approved-hashes.json`). The G3 commit adds:
+`hw/kicad/board/known-open-violations.json` is a controlled file (`scripts/hwq/approved-hashes.json`). The G3 commit added:
 
 - `drc.placed-2l` and `drc.routed-2l`: the class lists and ceilings of `placed-4l` and `routed-4l`;
 - `drc.stitched-2l.strict_allow`: every class with `max` 0 of `stitched-4l`, plus the DEV-004 entries `courtyards_overlap`

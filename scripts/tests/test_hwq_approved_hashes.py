@@ -21,6 +21,10 @@ CONTROLLED = {
     "scripts/hwq/thresholds.py",
     "scripts/hwq/rules/strict.kicad_dru",
     "hw/kicad/board/known-open-violations.json",
+    "docs/verification/plan-22-two-layer-criteria.md",
+    "hw/kicad/gen/gnd_coverage.py",
+    "hw/kicad/gen/pcb_power_check.py",
+    "hw/kicad/gen/pcb_layout_check.py",
 }
 APPROVAL_RE = re.compile(r"^(docs/journal/[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+\.md)#(D[0-9]+)$")
 
