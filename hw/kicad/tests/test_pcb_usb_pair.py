@@ -220,6 +220,67 @@ class PairRouter(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class PairAfterCleanUp(unittest.TestCase):
+    """Plan 22 S5 (RQ-06): the clean-up rounds can rip up the pair; `pcb_fix.usb_pair_again` lays it again."""
+
+    @staticmethod
+    def folder(t, damage, wall=False):
+        import pcb_fix  # noqa: PLC0415
+        src, dst = saved(usb_board(), t), Path(t) / "good.kicad_pcb"
+        U.build(str(src), str(dst))
+        b = pcbnew.LoadBoard(str(dst))
+        if damage:                                     # what a rip-up and a grid re-route do: one line loses a via
+            gone = [x for x in tracks(b) if x.GetNetname() == "/USB_DP" and x.GetClass() == "PCB_VIA"]
+            for x in gone:
+                b.Remove(x)
+            pcb_fix._KEEP.extend(gone)
+        pcbnew.SaveBoard(str(Path(t) / "cur.kicad_pcb"), b)
+        Path(t, "drc_cur.json").write_text(json.dumps({"violations": [], "unconnected_items": []}))
+        return b
+
+    @staticmethod
+    def drc(worse):
+        def run(src, out):
+            Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * worse}))
+        return run
+
+    def test_a_pair_that_meets_the_limits_is_left_alone(self):
+        import pcb_fix  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as t:
+            self.folder(t, damage=False)
+            self.assertEqual(pcb_fix.usb_pair_again(t, "cur", lambda n: None, self.drc(0)), "cur")
+            self.assertFalse((Path(t) / "fixu.kicad_pcb").exists())
+
+    def test_a_damaged_pair_is_laid_again_and_meets_the_limits(self):
+        import pcb_fix  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as t:
+            self.assertNotEqual(U.check(self.folder(t, damage=True)), [])
+            aux = []
+            self.assertEqual(pcb_fix.usb_pair_again(t, "cur", aux.append, self.drc(0)), "fixu")
+            self.assertEqual(aux, ["fixu"])
+            self.assertEqual(U.check(pcbnew.LoadBoard(str(Path(t) / "fixu.kicad_pcb"))), [])
+
+    def test_the_new_pair_is_dropped_when_it_costs_a_connection(self):
+        import pcb_fix  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as t:
+            self.folder(t, damage=True)
+            self.assertEqual(pcb_fix.usb_pair_again(t, "cur", lambda n: None, self.drc(1)), "cur")
+            self.assertTrue((Path(t) / "fixu.kicad_pcb").exists())     # made, then judged worse
+
+    def test_a_pair_that_cannot_be_laid_again_keeps_the_board(self):
+        import pcb_fix  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as t:
+            good = self.folder(t, damage=True)
+            wall = usb_board(wall=True)                    # the keep-out across the way: no path for the pair
+            for x in tracks(good):
+                if x.GetNetname() not in R.USB_PAIR:
+                    wall.Add(x.Duplicate())
+            wall_path = Path(t) / "cur.kicad_pcb"
+            pcbnew.SaveBoard(str(wall_path), wall)
+            self.assertEqual(pcb_fix.usb_pair_again(t, "cur", lambda n: None, self.drc(0)), "cur")
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class Geometry(unittest.TestCase):
     def test_skew_limit_equals_the_gate_threshold(self):
         from hwq import thresholds  # noqa: PLC0415

@@ -34,7 +34,8 @@ SKEW_LIMIT = 0.5          # mm, thresholds.skew_max_mm of scripts/hwq (RQ-06); t
 SKEW_TARGET = 0.25        # mm: the bumps aim below the limit
 _REMOVED = []
 WIDTH = R.TRACK
-SIGHTS = (F.SIGHT, 0.03, 0.0)   # grid margins to try, in this order (pcb_fix.Fixer.route `sight`)
+SIGHTS = (F.SIGHT, 0.05, 0.04, 0.03, 0.02, 0.01, 0.0)   # grid margins to try, in this order (pcb_fix.Fixer.route `sight`); steps of 0.01 mm
+# because the grid is 0.05 mm: a margin that is too small put a via 0.5 mm from the other line's track, 0.025 mm short (plan 22 S5)
 OUTER = ("F.Cu", "B.Cu")
 J1, ESD, MODULE = "J1", "U16", "U9"
 LAYER_ID = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
@@ -250,9 +251,33 @@ def _near_j1(board, a, b):
     return min(_point_segment_distance(c, a, b), seg_length(c, a)) < 3.0
 
 
+def clearance_problems(board):
+    """Copper of the pair that is closer than the clearance to copper of another net on the same layer (tracks, vias and pads), as a
+    list of strings. The clean-up rounds rip up a run at a clearance finding, and a pair that is ripped up is no longer matched
+    (plan 22 S5), so a pair with a finding here is the second choice of `build`."""
+    clear = int(round((R.CLEARANCE - 0.001) * 1e6))
+    items = list(board.GetTracks())
+    pads = [p for f in board.GetFootprints() for p in f.Pads()]
+    out = []
+    for t in items:
+        if t.GetNetname() not in R.USB_PAIR:
+            continue
+        for lid in [x for x in (pcbnew.F_Cu, pcbnew.B_Cu) if t.IsOnLayer(x)]:
+            sh = F.item_shape(t, lid)
+            for o in items:
+                if o is not t and o.GetNetname() != t.GetNetname() and o.IsOnLayer(lid):
+                    if sh.Collide(F.item_shape(o, lid), clear):
+                        out.append("%s %s too close to %s" % (t.GetNetname(), t.GetClass(), o.GetNetname()))
+            for p in pads:
+                if p.GetNetname() != t.GetNetname() and p.IsOnLayer(lid) and sh.Collide(p.GetEffectiveShape(lid), clear):
+                    out.append("%s %s too close to pad %s" % (t.GetNetname(), t.GetClass(), p.GetNetname()))
+    return out
+
+
 def build(src, dst):
-    """Route the pair on the placed board `src` and save it as `dst`. Returns the report; raises PairError."""
-    last = None
+    """Route the pair on the placed board `src` and save it as `dst`. Returns the report; raises PairError. The first order that
+    meets the RQ-06 limits and keeps the clearance is used; when none keeps the clearance, the first that meets the limits."""
+    last, second = None, None
     for order in (R.USB_PAIR, tuple(reversed(R.USB_PAIR))):
         board = pcbnew.LoadBoard(src)
         try:
@@ -268,13 +293,25 @@ def build(src, dst):
             last = str(exc)
             continue
         if not problems:
-            pcbnew.SaveBoard(dst, board)
-            P.normalise_uuids(dst)
             m = measure(board)
-            return {"order": list(order), "ties": {n: len(p) - 1 for n, p in ties.items()},
-                    "length_mm": {n: round(m[n][0], 3) for n in R.USB_PAIR}, "vias": {n: m[n][1] for n in R.USB_PAIR},
-                    "layers": {n: sorted(m[n][2]) for n in R.USB_PAIR}, "skew_mm": round(abs(m[R.USB_PAIR[0]][0] - m[R.USB_PAIR[1]][0]), 3)}
+            rep = {"order": list(order), "ties": {n: len(p) - 1 for n, p in ties.items()},
+                   "length_mm": {n: round(m[n][0], 3) for n in R.USB_PAIR}, "vias": {n: m[n][1] for n in R.USB_PAIR},
+                   "layers": {n: sorted(m[n][2]) for n in R.USB_PAIR}, "skew_mm": round(abs(m[R.USB_PAIR[0]][0] - m[R.USB_PAIR[1]][0]), 3)}
+            close = clearance_problems(board)
+            if not close:
+                pcbnew.SaveBoard(dst, board)
+                P.normalise_uuids(dst)
+                return rep
+            if second is None:
+                rep["clearance_problems"] = len(close)
+                second = (board, rep)
+            last = "; ".join(close[:3])
+            continue
         last = "; ".join(problems)
+    if second is not None:
+        pcbnew.SaveBoard(dst, second[0])
+        P.normalise_uuids(dst)
+        return second[1]
     raise PairError(last or "no pair")
 
 

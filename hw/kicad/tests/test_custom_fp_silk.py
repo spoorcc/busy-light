@@ -26,7 +26,7 @@ except ImportError:
 FP_ROOT = Path("/usr/share/kicad/footprints")
 NETLIST = HERE / "data" / "board-generated.net"
 GOLDEN_FIXED = HERE / "data" / "golden-22-s0-fixed.json"
-NOT_CLEANED = {"Button_Switch_SMD:SW_SPST_B3U-1000P"}          # SW1: no strict finding, stays the stock footprint
+NOT_CLEANED = set()          # every stock footprint of the board has a cleaned copy (SW1 joined in plan 22 S5)
 
 
 def stock(nick, name):
@@ -122,9 +122,10 @@ class CleanedCopies(unittest.TestCase):
             pretty = C.write_library(t)
             names = {p.stem for p in pretty.glob("*.kicad_mod")}
             self.assertTrue({n for _, n in C.CLEANED_STOCK if stock(_, n) is not None} <= names)
-            table = LT.fp_lib_table(["Capacitor_SMD", "CUSTOM", "Button_Switch_SMD"])
+            table = LT.fp_lib_table(["Capacitor_SMD", "CUSTOM", "Button_Switch_SMD", "Package_DFN_QFN"])
         self.assertIn('(name "Capacitor_SMD")(type "KiCad")(uri "${KIPRJMOD}/CUSTOM.pretty")', table)
-        self.assertIn('(name "Button_Switch_SMD")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Button_Switch_SMD.pretty")', table)
+        self.assertIn('(name "Button_Switch_SMD")(type "KiCad")(uri "${KIPRJMOD}/CUSTOM.pretty")', table)
+        self.assertIn('(name "Package_DFN_QFN")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Package_DFN_QFN.pretty")', table)
 
     def test_every_stock_footprint_of_the_generated_netlist_is_cleaned_or_listed_as_unchanged(self):
         names = set(re.findall(r'\(footprint "([^":]+:[^"]+)"\)', NETLIST.read_text(encoding="utf-8")))

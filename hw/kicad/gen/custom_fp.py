@@ -200,8 +200,9 @@ MIN_SEGMENT = 0.10         # mm: a silk piece shorter than this is dropped
 MIN_TEXT_HEIGHT = 1.0      # mm, `min_text_height` of scripts/hwq/thresholds.py: a footprint note below it is removed (any layer)
 SILK_LAYERS = ("F.SilkS", "B.SilkS")
 COURTYARD_LAYERS = ("F.CrtYd", "B.CrtYd")
-# The stock footprints of the board with strict findings (the board's stock types except the switch SW1, U1, the fiducials and the
-# already generated ones). test_custom_fp_silk.py checks the list against the generated netlist.
+# The stock footprints of the board with strict findings (the board's stock types except U1, the fiducials and the already generated
+# ones). The switch SW1 joined the list in plan 22 S5: its silk lay on a routed GND track and via (`silk_overlap` after the routing,
+# owner D78: no silk in footprints). test_custom_fp_silk.py checks the list against the generated netlist.
 CLEANED_STOCK = (
     ("Capacitor_SMD", "C_0402_1005Metric"), ("Capacitor_SMD", "C_0603_1608Metric"), ("Capacitor_SMD", "C_0805_2012Metric"),
     ("Capacitor_SMD", "C_1206_3216Metric"), ("Diode_SMD", "D_SOD-323"),
@@ -209,6 +210,7 @@ CLEANED_STOCK = (
     ("Package_TO_SOT_SMD", "SOT-353_SC-70-5"), ("Package_TO_SOT_SMD", "SOT-363_SC-70-6"), ("Package_TO_SOT_SMD", "SOT-666"),
     ("Package_TO_SOT_SMD", "Texas_R-PDSO-G5_DCK-5"), ("Resistor_SMD", "R_0402_1005Metric"), ("Resistor_SMD", "R_0603_1608Metric"),
     ("Resistor_SMD", "R_1206_3216Metric"), ("TestPoint", "TestPoint_Pad_D1.5mm"),
+    ("Button_Switch_SMD", "SW_SPST_B3U-1000P"),
 )
 CLEANED_NICKS = frozenset(n for n, _ in CLEANED_STOCK)
 # Footprints that keep no silk at all. The ring LEDs sit next to their capacitors, and D15 to D18 inside the courtyard of the module

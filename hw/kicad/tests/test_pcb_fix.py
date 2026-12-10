@@ -382,6 +382,91 @@ class TidyTracksStep(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class OctilinearJogs(unittest.TestCase):
+    """Plan 22 S5 (RQ-02): an off-grid piece of 0.3 to 1.5 mm becomes a diagonal and an axis-parallel piece."""
+
+    def pieces(self, segs, pads=()):
+        b = tracks_board(segs, pads)
+        n = pcb_fix.octilinear_jogs(b)
+        return n, track_list(b)
+
+    @staticmethod
+    def on_grid(seg):
+        dx, dy = abs(seg[2] - seg[0]), abs(seg[3] - seg[1])
+        return dx < 1e-3 or dy < 1e-3 or abs(dx - dy) < 1e-3
+
+    def test_an_off_grid_piece_becomes_two_pieces_on_the_grid_with_the_same_ends(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.pieces([(cx, cy, cx + 1.0, cy + 0.4, 0.15, "A")])
+        self.assertEqual(n, 1)
+        self.assertEqual(len(got), 2)
+        self.assertTrue(all(self.on_grid(s) for s in got), got)
+        ends = {(s[0], s[1]) for s in got} ^ {(s[2], s[3]) for s in got}
+        self.assertEqual(ends, {(round(cx, 3), round(cy, 3)), (round(cx + 1.0, 3), round(cy + 0.4, 3))})
+        self.assertTrue(all(s[4] == 0.15 for s in got))
+
+    def test_short_long_straight_and_diagonal_pieces_and_the_pair_nets_are_left_alone(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        for name, seg in (("jog", (cx, cy, cx + 0.28, cy + 0.1, 0.15, "A")), ("long", (cx, cy, cx + 3.0, cy + 1.2, 0.15, "A")),
+                          ("axis", (cx, cy, cx + 1.0, cy, 0.15, "A")), ("diagonal", (cx, cy, cx + 1.0, cy + 1.0, 0.15, "A")),
+                          ("pair", (cx, cy, cx + 1.0, cy + 0.4, 0.15, "/USB_DP"))):
+            n, got = self.pieces([seg])
+            self.assertEqual((n, len(got)), (0, 1), name)
+
+    def test_the_other_order_is_used_when_the_first_one_is_too_close_to_another_net(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        wall = (cx + 0.3, cy - 0.3, cx + 0.7, cy - 0.3, 0.15, "B")     # beside the axis-first leg (y = cy), not beside the diagonal-first one
+        n, got = self.pieces([(cx, cy, cx + 1.0, cy + 0.4, 0.15, "A"), wall])
+        self.assertEqual(n, 1)
+        a = [s for s in got if s[:4] != tuple(round(v, 3) for v in wall[:4])]
+        self.assertEqual(len(a), 2)
+        self.assertTrue(any(abs(s[2] - cx - 0.4) < 1e-3 and abs(s[3] - cy - 0.4) < 1e-3 or abs(s[0] - cx - 0.4) < 1e-3 and abs(s[1] - cy - 0.4) < 1e-3
+                            for s in a), a)                            # the corner is at (cx + 0.4, cy + 0.4): the diagonal comes first
+
+    def test_a_piece_with_a_neighbour_on_each_side_stays_when_both_orders_are_blocked(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        segs = [(cx, cy, cx + 1.0, cy + 0.4, 0.15, "A"), (cx + 0.3, cy - 0.3, cx + 0.7, cy - 0.3, 0.15, "B"),
+                (cx + 0.5, cy + 0.65, cx + 0.9, cy + 0.65, 0.15, "B")]
+        n, got = self.pieces(segs)
+        self.assertEqual((n, len(got)), (0, 3))
+
+    def test_a_sharper_corner_at_an_end_is_not_made(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        # The next piece of the net leaves the end of the off-grid piece straight up. The corner there is 68 degrees now. The
+        # axis-first order would make it 45 degrees (the last leg is a diagonal), the diagonal-first order makes it 90.
+        segs = [(cx, cy, cx + 1.0, cy + 0.4, 0.15, "A"), (cx + 1.0, cy + 0.4, cx + 1.0, cy - 0.6, 0.15, "A")]
+        n, got = self.pieces(segs)
+        self.assertEqual(n, 1)
+        self.assertIn((round(cx, 3), round(cy, 3), round(cx + 0.4, 3), round(cy + 0.4, 3), 0.15), got)
+
+    def test_off_grid_angle_and_interior_helpers(self):
+        self.assertAlmostEqual(pcb_fix._off_grid((0, 0), (1, 0.4)), math.degrees(math.atan(0.4)), places=6)
+        self.assertAlmostEqual(pcb_fix._off_grid((0, 0), (1, 1)), 0.0, places=6)
+        self.assertAlmostEqual(pcb_fix._interior((1, 0), (0, 0), (0, 1)), 90.0, places=6)
+        self.assertAlmostEqual(pcb_fix._interior((1, 0), (0, 0), (-1, 0)), 180.0, places=6)
+
+    def test_the_clean_up_part_is_kept_only_when_the_findings_did_not_rise(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        for worse, want in ((0, "fixo"), (1, "cur")):
+            b = tracks_board([(cx, cy, cx + 1.0, cy + 0.4, 0.15, "A")])
+            with tempfile.TemporaryDirectory() as t:
+                pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+                Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+
+                def drc(src, out, worse=worse):
+                    Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * worse}))
+                self.assertEqual(pcb_fix.octilinear_step(t, "cur", lambda n: None, drc), want)
+
+    def test_nothing_to_do_keeps_the_board(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1.0, cy, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+            Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+            self.assertEqual(pcb_fix.octilinear_step(t, "cur", lambda n: None, lambda a, o: None), "cur")
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class SmoothWidthSteps(unittest.TestCase):
     """Plan 22 S3 item 4 (RQ-01): a width changes only at a pad, a via or a branch."""
 

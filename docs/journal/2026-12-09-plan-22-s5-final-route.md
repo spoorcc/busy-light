@@ -36,10 +36,14 @@
 ## More seeds (owner: "Option 1"), batches 192 and 288 (2026-12-10 00:06Z to 02:40Z)
 - Gate rules failing / unconnected. Batch 192: run1 6/8, run2 6/10, run3 5/9, run4 6/3, run5 no result, run6 4/4. Batch 288: run1 6/1,
   run2 6/5, run3 6/5, run4 7/0, run5 6/6, run6 6/5. In all, 24 four-layer runs (one without result).
-- b288/run4 is the first run with 0 unconnected items; its finished board (`finish-b288run4`) has a clean strict DRC (only the tolerated
-  DEV-004 findings). b192/run6 (4 gate rules failing) finishes with 4 unconnected items.
+- b288/run4 is the first run with 0 unconnected items. **Correction (2026-12-10):** I finished it, and the b96 runs, with the scripts of the
+  `src/` archive (`b3f3c13`), which has neither the strict DRC nor the silk strip of `c36253f`. The "clean strict DRC" that I reported for
+  `finish-b288run4` was the old project-rule DRC; `drc_strict.py` finds 199 `silk_overlap` on it. Finished again with the repository
+  scripts (`finish2-b288run4`): `silk_overlap` 22, 9, 4 after the three passes; the 4 are SW1 silk on a routed GND track and via.
+  b192/run6 (4 gate rules failing) finishes with 4 unconnected items.
 - Gate on the finished b288/run4: RQ-01 17, RQ-02 10, RQ-03 12, RQ-05 1 (GPIO8 strap 8.2 mm for pads 4.3 mm apart), RQ-06 2 (USB skew 9.23 mm,
-  3 vias against 1); DQ-05 and DQ-06 as before; 20 rules pass. Not stored: a gate rule fails.
+  3 vias against 1); DQ-05 and DQ-06 as before; 20 rules pass. Not stored: a gate rule fails (the gate numbers stand: the gate reads
+  only the copper).
 - Observation: some RQ-02/RQ-03 findings sit at the same coordinates on every finished board (+5V@29.276,64.305, +5V@62.709,26.215,
   GND@63.538,49.721), whatever the seed. They do not come from the router's choices, so more seeds cannot remove them.
   This supports option 2 of the owner question (placement or generator change, needs an approved change).
@@ -65,6 +69,24 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   (2) re-run `pcb_usb_pair.py` after the clean-up, or keep the USB pair out of the rip-up; (3) `fixw` per net instead of per board, so that one
   clearance finding does not reject all width steps. Expected: RQ-02 and RQ-03 near 0, RQ-06 0, RQ-01 lower; RQ-05 and the unconnected items
   stay seed dependent. Not shown yet that the DRC stays clean after (1).
+
+## Option 2, part 1: owner chose the pad-exit step and the USB pair (2026-12-10, question "Which of the three changes")
+- Owner answer: 1 (pad-exit step) and 2 (keep the USB pair intact); 3 (width smoothing per net) not chosen.
+- Root cause of RQ-06 (found while building 2): `pcb_usb_pair.py` itself leaves two clearance findings (a DN via 0.125 mm from the DP track; the
+  fine margins 0.03 and 0.0 let the 0.05 mm grid put the via 0.5 mm away where 0.525 is needed). Clean-up round 1 rips up a run at every
+  clearance finding, so it ripped up the pair and the grid router laid it again (D+ 5.4 mm, D- 53 mm; later 47.2 and 56.8 mm, 3 vias against 1).
+- Changes: `pcb_usb_pair.py` margins in 0.01 mm steps and `clearance_problems` (the pair is accepted only without findings, else the first
+  RQ-06-valid one); on the real b288/run4 input it now gives skew 0.0 mm, 1 via per line and no clearance problem (the old output had 2).
+  `pcb_fix.usb_pair_again` lays the pair again after the rounds when it no longer meets the limits. `pcb_fix.octilinear_jogs` and
+  `octilinear_step` (board `fixo`): off-grid pieces of 0.3 to 1.5 mm become a diagonal and an axis piece, with a local clearance test (SHAPE
+  collide) and the DRC rule of `tidy_tracks`; on the finished b288/run4 board RQ-02 goes 10 to 0 and RQ-03 12 to 11 (RQ-04 1 new, which `fixm`
+  merges). The duplicated block `default_profile`, `tidy_tracks`, `auto` in `pcb_fix.py` (from 8e207b1) is removed.
+- SW1 (`SW_SPST_B3U-1000P`) joins `custom_fp.CLEANED_STOCK`, so the finishing strip takes its silk off too (its silk lay on a routed GND
+  track; the D78 rule applies to it; D78 had left system-library footprints alone only because of `lib_footprint_mismatch`).
+- Tests: `OctilinearJogs` (8) in `test_pcb_fix.py`, `PairAfterCleanUp` (4) in `test_pcb_usb_pair.py`, `test_custom_fp_silk.py` adjusted.
+  Hardware suite on a snapshot: 920 passed, 1 skipped, 314 subtests.
+- Not yet shown: that the whole chain gives a gate-passing board. Batch `c288` (seed offset 288, 6 runs, new clean-up, new library) runs from
+  17:04Z in `~/Programming/busy-light-tools/s5-2026-12-09/` (`run2.status`, `c288.log`; sources `src2/`).
 
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files

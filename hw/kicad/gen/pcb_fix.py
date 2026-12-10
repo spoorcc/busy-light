@@ -799,77 +799,8 @@ def auto(folder, stem="stitched", profile=None, rounds=5):
         cur = name
     cur = last_pass(folder, cur, aux, drc)
     cur = centre_ends(folder, cur, aux, drc)
-    cur = tidy_tracks(folder, cur, aux, drc)
-    print(json.dumps({"cleanup_final_board": cur}))
-    return cur
-
-
-def default_profile(board_path):
-    """Waiver profile of the strict DRC for a board: stitched-<n>l from its copper layer count (plan 22 S3 item 8)."""
-    return "stitched-%dl" % pcbnew.LoadBoard(board_path).GetCopperLayerCount()
-
-
-def tidy_tracks(folder, cur, aux, drc):
-    """Cleanup step after `centre_ends` (plan 22 S3 item 4), in two parts so that a part that costs a finding does not take the other
-    with it: `merge_collinear` (board `fixm`), then `smooth_width_steps` (board `fixw`; a wider track can touch a neighbour). Each new
-    board is kept only when the findings did not rise and no connection was lost; else (and when nothing changes) the board before
-    stays. Returns the stem of the board to use."""
-    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
-    for name, step in (("fixm", merge_collinear), ("fixw", smooth_width_steps)):
-        js = "%s/drc_%s.json" % (folder, cur)
-        board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
-        if step(board) == 0:
-            continue
-        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-        pcbnew.SaveBoard("%s/%s.kicad_pcb" % (folder, name), board)
-        P.normalise_uuids("%s/%s.kicad_pcb" % (folder, name))
-        aux(name)
-        drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
-        ok = (count("%s/drc_%s.json" % (folder, name), kinds) <= count(js, kinds)
-              and count("%s/drc_%s.json" % (folder, name), ("unconnected_items",)) <= count(js, ("unconnected_items",)))
-        if ok:
-            cur = name
-    return cur
-
-
-def auto(folder, stem="stitched", profile=None, rounds=5):
-    """Rounds of clean-up in `folder` starting from <stem>.kicad_pcb and <stem> DRC json: remove the track runs at clearance
-    findings, route the unconnected pairs, check again. Writes fix<N>.kicad_pcb (+ project files, drc_fix<N>.json) and
-    returns the stem of the last board. Stops when no clearance finding and no unconnected item is left. `profile` is the waiver
-    profile of the strict DRC; None takes stitched-<n>l from the copper layer count of the board (plan 22 S3 item 8)."""
-    import shutil
-    import subprocess
-    here = __file__.rsplit("/", 1)[0]
-    if profile is None:
-        profile = default_profile("%s/%s.kicad_pcb" % (folder, stem))
-
-    def drc(board, out):
-        subprocess.run([sys.executable, here + "/kicad_strict.py", "drc", board, profile, "--out", out],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-
-    def aux(name):
-        for ext in ("kicad_pro", "kicad_dru", "kicad_sch", "placement.json"):
-            shutil.copyfile("%s/%s.%s" % (folder, stem, ext), "%s/%s.%s" % (folder, name, ext))
-
-    cur = stem
-    for n in range(1, rounds + 1):
-        js = "%s/drc_%s.json" % (folder, cur)
-        if count(js, ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS) == 0:
-            break
-        src = "%s/%s.kicad_pcb" % (folder, cur)
-        if count(js, RIPUP_KINDS):
-            rip = "fix%dr" % n
-            ripup_clearance(src, js, "%s/%s.kicad_pcb" % (folder, rip))
-            aux(rip)
-            drc("%s/%s.kicad_pcb" % (folder, rip), "%s/drc_%s.json" % (folder, rip))
-            cur, src, js = rip, "%s/%s.kicad_pcb" % (folder, rip), "%s/drc_%s.json" % (folder, rip)
-        name = "fix%d" % n
-        main(src, js, "%s/%s.kicad_pcb" % (folder, name))
-        aux(name)
-        drc("%s/%s.kicad_pcb" % (folder, name), "%s/drc_%s.json" % (folder, name))
-        cur = name
-    cur = last_pass(folder, cur, aux, drc)
-    cur = centre_ends(folder, cur, aux, drc)
+    cur = octilinear_step(folder, cur, aux, drc)
+    cur = usb_pair_again(folder, cur, aux, drc)
     cur = tidy_tracks(folder, cur, aux, drc)
     print(json.dumps({"cleanup_final_board": cur}))
     return cur
@@ -994,6 +925,171 @@ def smooth_width_steps(board):
                 segs[k][0].SetWidth(w)
                 changed += 1
     return changed
+
+
+# ---- off-grid pieces and the USB pair after the clean-up (plan 22 S5, owner option 2 of 2026-12-10)
+OFFGRID_MIN = 0.3             # mm: RQ-02 allows an off-grid piece up to this length (a pad jog)
+OFFGRID_MAX = 1.5             # mm: a longer piece is left alone (a real detour, not a pad exit)
+ANGLE_TOL = 0.5               # degrees, thresholds.angle_tol_deg of scripts/hwq (RQ-02, RQ-03)
+CLEAR_MARGIN = 0.01           # mm added to the clearance when a new piece is tested against the copper around it
+
+
+def _off_grid(a, b):
+    """Degrees by which the line a to b is off the nearest multiple of 45 degrees."""
+    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 45.0
+    return min(ang, 45.0 - ang)
+
+
+def _interior(p, node, q):
+    """Interior angle in degrees at `node` between the lines to p and q (180: straight on)."""
+    u, v = (p[0] - node[0], p[1] - node[1]), (q[0] - node[0], q[1] - node[1])
+    nu, nv = math.hypot(*u), math.hypot(*v)
+    if nu == 0 or nv == 0:
+        return 180.0
+    return math.degrees(math.acos(max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)))))
+
+
+def octilinear_jogs(board):
+    """Plan 22 S5 (RQ-02): a track piece of one net that is longer than `OFFGRID_MIN` and at most `OFFGRID_MAX` and off the 45 degree
+    grid (the router leaves such pieces where it leaves an LED pad) becomes two pieces on the grid, one diagonal and one axis-parallel
+    (`pcb_rules.octilinear`, both orders tried). The ends stay where they are, so no connection changes. A candidate is used only when
+    the new pieces keep the clearance to every copper item of another net on the layer, and no corner at an end gets sharper than
+    90 degrees or than it was. The pair nets are left alone (their length is matched). Returns the number of pieces replaced."""
+    segs, nodes = _run_nodes(board)
+    items = [t for t in board.GetTracks()]
+    pads = [(p, f) for f in board.GetFootprints() for p in f.Pads()]
+    clear = mm_to_nm(R.CLEARANCE + CLEAR_MARGIN)
+    done = 0
+    added = []                       # (net name, layer id, SHAPE) of the pieces made in this call
+    for k in sorted(segs):
+        t, net, lay, a, b = segs[k]
+        if net in R.USB_PAIR:
+            continue
+        pa, pb = (mmf(a[0]), mmf(a[1])), (mmf(b[0]), mmf(b[1]))
+        length = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+        if not (OFFGRID_MIN + 1e-6 < length <= OFFGRID_MAX) or _off_grid(pa, pb) <= ANGLE_TOL:
+            continue
+        lid = t.GetLayer()
+        others = {0: [], 1: []}      # the segments that meet this piece at its end a (0) and its end b (1)
+        for which, pt in ((0, a), (1, b)):
+            for kk, _end in nodes.get((net, lay, pt[0], pt[1]), ()):
+                if kk != k:
+                    q = segs[kk]
+                    far = q[4] if (q[3] == pt) else q[3]
+                    others[which].append((mmf(far[0]), mmf(far[1])))
+        for bend_first in (True, False):
+            path = R.octilinear(pa, pb, bend_first)
+            if len(path) != 3:
+                continue
+            ok = True
+            for which, node, new_far, old_far in ((0, pa, path[1], pb), (1, pb, path[1], pa)):
+                for far in others[which]:
+                    old = _interior(far, node, old_far)
+                    new = _interior(far, node, new_far)
+                    if new < min(90.0, old) - ANGLE_TOL:
+                        ok = False
+            if not ok:
+                continue
+            width = t.GetWidth()
+            new_shapes = [pcbnew.SHAPE_SEGMENT(pcbnew.VECTOR2I(mm_to_nm(p[0]), mm_to_nm(p[1])),
+                                               pcbnew.VECTOR2I(mm_to_nm(q[0]), mm_to_nm(q[1])), width)
+                          for p, q in zip(path, path[1:])]
+            blocked = False
+            for it in items:
+                if it is t or it.GetNetname() == net or not it.IsOnLayer(lid):
+                    continue
+                if any(s.Collide(item_shape(it, lid), clear) for s in new_shapes):
+                    blocked = True
+                    break
+            if not blocked:
+                for p, f in pads:
+                    if p.GetNetname() != net and p.IsOnLayer(lid) and any(s.Collide(p.GetEffectiveShape(lid), clear) for s in new_shapes):
+                        blocked = True
+                        break
+            if not blocked:
+                blocked = any(n != net and l == lid and any(s.Collide(sh, clear) for s in new_shapes) for n, l, sh in added)
+            if blocked:
+                continue
+            c = path[1]
+            t.SetEnd(pcbnew.VECTOR2I(mm_to_nm(c[0]), mm_to_nm(c[1])))
+            second = pcbnew.PCB_TRACK(board)
+            second.SetStart(pcbnew.VECTOR2I(mm_to_nm(c[0]), mm_to_nm(c[1])))
+            second.SetEnd(pcbnew.VECTOR2I(b[0], b[1]))
+            second.SetWidth(width)
+            second.SetLayer(lid)
+            second.SetNet(t.GetNet())
+            second.SetUuid(P.det_uuid("octilinear:%s:%s:%.4f:%.4f" % (net, lay, c[0], c[1])))
+            board.Add(second)
+            added.extend((net, lid, s) for s in new_shapes)
+            done += 1
+            break
+    return done
+
+
+def mm_to_nm(v):
+    return int(round(v * 1e6))
+
+
+def item_shape(it, lid):
+    """Copper shape of a track or via on layer `lid` (a via from its width on that layer: `PCB_VIA.GetEffectiveShape` asks the width
+    without a layer and KiCad prints a warning for each call)."""
+    if it.GetClass() == "PCB_VIA":
+        return pcbnew.SHAPE_SEGMENT(it.GetPosition(), it.GetPosition(), it.GetWidth(lid))     # a segment of no length: a disc
+    return it.GetEffectiveShape()
+
+
+def octilinear_step(folder, cur, aux, drc):
+    """The step `octilinear_jogs` as a clean-up part (board `fixo`), kept only when the findings did not rise and no connection was
+    lost (the rule of `tidy_tracks`). Returns the stem of the board to use."""
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    js = "%s/drc_%s.json" % (folder, cur)
+    board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+    if octilinear_jogs(board) == 0:
+        return cur
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard("%s/fixo.kicad_pcb" % folder, board)
+    P.normalise_uuids("%s/fixo.kicad_pcb" % folder)
+    aux("fixo")
+    drc("%s/fixo.kicad_pcb" % folder, "%s/drc_fixo.json" % folder)
+    ok = (count("%s/drc_fixo.json" % folder, kinds) <= count(js, kinds)
+          and count("%s/drc_fixo.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+    return "fixo" if ok else cur
+
+
+def usb_pair_again(folder, cur, aux, drc):
+    """Plan 22 S5 (RQ-06): the clean-up rounds rip up and re-route any run at a clearance finding, the USB pair included, and
+    the pair then differs in length and via count (`run_pcb.sh` made the pair before the router, not after the rounds). When the
+    pair of the board `cur` no longer meets the three RQ-06 limits (`pcb_usb_pair.check`), its tracks and vias are taken off and
+    `pcb_usb_pair.build` lays it again between the copper that is there (board `fixu`). Kept only when the findings did not rise
+    and no connection was lost. Returns the stem of the board to use."""
+    import pcb_usb_pair as U  # noqa: PLC0415  (it imports this module)
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    js = "%s/drc_%s.json" % (folder, cur)
+    board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+    try:
+        if not U.check(board):
+            return cur
+    except (KeyError, ValueError):
+        return cur
+    gone = [t for t in board.GetTracks() if t.GetNetname() in R.USB_PAIR]
+    for t in gone:
+        board.Remove(t)
+    _KEEP.extend(gone)
+    bare = "%s/fixu_bare.kicad_pcb" % folder
+    pcbnew.SaveBoard(bare, board)
+    try:
+        U.build(bare, "%s/fixu.kicad_pcb" % folder)
+    except U.PairError:
+        return cur
+    board = pcbnew.LoadBoard("%s/fixu.kicad_pcb" % folder)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard("%s/fixu.kicad_pcb" % folder, board)
+    P.normalise_uuids("%s/fixu.kicad_pcb" % folder)
+    aux("fixu")
+    drc("%s/fixu.kicad_pcb" % folder, "%s/drc_fixu.json" % folder)
+    ok = (count("%s/drc_fixu.json" % folder, kinds) <= count(js, kinds)
+          and count("%s/drc_fixu.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
+    return "fixu" if ok else cur
 
 
 def pair_refs(v):
