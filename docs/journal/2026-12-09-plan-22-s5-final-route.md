@@ -94,6 +94,18 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   own track), "corner of 45.0 degrees" a sharp turn. These are the next class.
 - Not done: finish and gate of the picked run; store; G5. Nothing is stored.
 
+## Option 2, part 2: corner step (owner: "RQ-03 corner step", 2026-12-10)
+- `pcb_fix.tidy_corners` and `corner_step` (board `fixc`; after the pair step, before `tidy_tracks`): a piece with no length, a fold-back or a
+  copy, and a stub or jog under 0.1 mm at an acute corner of two pieces of one net. Not near a via (the router leaves pieces of 0.1
+  micrometre that centre a track end on a via; removing them gave `track_not_centered_on_via` on four of six runs in my first versions),
+  not on the pair nets. Kept under the rule of `tidy_tracks`; a second attempt without the moves of piece ends.
+- Applied to the six finals of batch c288 (`post.py`, `postall.sh`: the steps, then the finishing passes with the repository scripts), gate
+  RQ counts of the finished boards: y1 RQ-01 24, RQ-03 7; y2 22, 7 (RQ-02 1); y3 15, 8 (RQ-04 1); y4 16, 7 (RQ-02 1); y5 0, 10 (RQ-02 1); y6 11, 5.
+  RQ-05 1 or 2 and RQ-06 0 on all six; unconnected items 4, 4, 8, 1, 5, 5. The strict DRC of the finished boards shows only the
+  unconnected items, the tolerated DEV-004 findings and, on y5, one `track_dangling`. No board passes: the remaining findings are RQ-01 (width
+  steps), the sharp corners with long pieces on both sides (RQ-03), RQ-05 and the unconnected items.
+- This is a post-processing check on the c288 finals, not a new routing batch.
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.

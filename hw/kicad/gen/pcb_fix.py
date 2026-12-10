@@ -801,6 +801,7 @@ def auto(folder, stem="stitched", profile=None, rounds=5):
     cur = centre_ends(folder, cur, aux, drc)
     cur = octilinear_step(folder, cur, aux, drc)
     cur = usb_pair_again(folder, cur, aux, drc)
+    cur = corner_step(folder, cur, aux, drc)
     cur = tidy_tracks(folder, cur, aux, drc)
     print(json.dumps({"cleanup_final_board": cur}))
     return cur
@@ -1054,6 +1055,135 @@ def octilinear_step(folder, cur, aux, drc):
     ok = (count("%s/drc_fixo.json" % folder, kinds) <= count(js, kinds)
           and count("%s/drc_fixo.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",)))
     return "fixo" if ok else cur
+
+
+TINY_MM = 0.1                 # mm: a piece shorter than this at a corner is a stub or a jog, not a route
+ZERO_MM = 0.0005              # mm: a piece shorter than this has no length (a longer one can still be the bridge from a track end to a via centre)
+FOLD_DEG = 1.0                # degrees: two pieces that leave a node this close to one direction run over each other (a fold-back)
+
+
+def tidy_corners(board, moves=True):
+    """Plan 22 S5 (RQ-03, owner choice of 2026-12-10): corners that the router and the clean-up leave at a node with exactly two pieces
+    of one net and layer. (1) A piece shorter than `ZERO_MM` is removed, unless a via is nearby (the router leaves pieces of 0.1 micrometre that centre a
+    track end on a via; without them the DRC reports `track_not_centered_on_via`). (2) A fold-back (the two pieces leave the node in one
+    direction, interior angle below `FOLD_DEG`): the longer piece starts where the shorter one ends, so no copper lies twice. (3) An
+    acute corner with a piece under `TINY_MM`: a dead-end stub is removed; when the far end of the tiny piece meets one other
+    piece, the tiny piece is removed and that piece starts at the node. A node keeps its pad or via contact (the node itself does not
+    move). The pair nets are left alone. `moves` False leaves out the move of a piece's end (the third kind of change with a
+    continuation). Returns the number of changes."""
+    changed = 0
+    pieces = [x for x in board.GetTracks() if x.GetClass() == "PCB_TRACK"]
+    touch = _Touch(board)
+    vias = {}
+    for x in board.GetTracks():
+        if x.GetClass() == "PCB_VIA":
+            vias.setdefault(x.GetNetname(), []).append(x.GetPosition())
+
+    def near_via(net, pt):
+        return any(math.hypot(mmf(v.x) - pt[0], mmf(v.y) - pt[1]) < 0.06 for v in vias.get(net, ()))
+
+    def key(net, lay, p):
+        return (net, lay, round(p.x / 1000.0), round(p.y / 1000.0))      # 1 um, as scripts/hwq groups ends
+
+    def build():
+        ends = {}
+        for k, s in enumerate(pieces):
+            if s is None:
+                continue
+            lay = s.GetLayer()
+            ends.setdefault(key(s.GetNetname(), lay, s.GetStart()), []).append((k, "a"))
+            ends.setdefault(key(s.GetNetname(), lay, s.GetEnd()), []).append((k, "b"))
+        return ends
+
+    def drop(k):
+        _KEEP.append(pieces[k])
+        board.Remove(pieces[k])
+        pieces[k] = None
+
+    for k, s in enumerate(pieces):
+        if (s is not None and math.hypot(mmf(s.GetEnd().x - s.GetStart().x), mmf(s.GetEnd().y - s.GetStart().y)) < ZERO_MM
+                and not near_via(s.GetNetname(), (mmf(s.GetStart().x), mmf(s.GetStart().y)))):
+            drop(k)
+            changed += 1
+    for _round in range(6):
+        again = False
+        dirty = set()                       # pieces changed in this round: the node table is stale for them
+        ends = build()
+        for nk, es in ends.items():
+            if len(es) != 2 or es[0][0] == es[1][0] or nk[0] in R.USB_PAIR:      # the pair keeps its matched length
+                continue
+            (k1, e1), (k2, e2) = es
+            s1, s2 = pieces[k1], pieces[k2]
+            if s1 is None or s2 is None or k1 in dirty or k2 in dirty:
+                continue
+            node = (mmf(s1.GetStart().x), mmf(s1.GetStart().y)) if e1 == "a" else (mmf(s1.GetEnd().x), mmf(s1.GetEnd().y))
+            far1 = (mmf(s1.GetEnd().x), mmf(s1.GetEnd().y)) if e1 == "a" else (mmf(s1.GetStart().x), mmf(s1.GetStart().y))
+            far2 = (mmf(s2.GetEnd().x), mmf(s2.GetEnd().y)) if e2 == "a" else (mmf(s2.GetStart().x), mmf(s2.GetStart().y))
+            l1, l2 = math.dist(node, far1), math.dist(node, far2)
+            corner = _interior(far1, node, far2)
+            if corner >= 90.0 - ANGLE_TOL:
+                continue
+            if any(near_via(nk[0], pt) for pt in (node, far1, far2)):
+                continue                                          # a via nearby: its centre and the track ends are not touched
+            if corner < FOLD_DEG and min(l1, l2) > 0.0:
+                # fold-back: the longer piece now starts at the far end of the shorter one; a piece of the same length is a copy
+                (long_k, long_e, short_k, short_far) = (k1, e1, k2, far2) if l1 >= l2 else (k2, e2, k1, far1)
+                if abs(l1 - l2) < 0.002:
+                    drop(long_k)
+                else:
+                    pt = pcbnew.VECTOR2I(mm_to_nm(short_far[0]), mm_to_nm(short_far[1]))
+                    (pieces[long_k].SetStart if long_e == "a" else pieces[long_k].SetEnd)(pt)
+                dirty.update((k1, k2))
+                changed += 1
+                again = True
+            elif min(l1, l2) < TINY_MM:
+                tk, tfar, other = (k1, far1, k2) if l1 <= l2 else (k2, far2, k1)
+                tiny = pieces[tk]
+                tkey = key(tiny.GetNetname(), tiny.GetLayer(), pcbnew.VECTOR2I(mm_to_nm(tfar[0]), mm_to_nm(tfar[1])))
+                rest = [e for e in ends.get(tkey, []) if e[0] != tk]
+                if not rest and touch.at(tiny.GetNetname(), board.GetLayerName(tiny.GetLayer()), mm_to_nm(tfar[0]), mm_to_nm(tfar[1])):
+                    continue                                      # it ends in a via or a pad: it is the way to it, not a stub
+                if not rest:                                      # a dead-end stub
+                    drop(tk)
+                    dirty.update((k1, k2))
+                    changed += 1
+                    again = True
+                elif moves and len(rest) == 1 and rest[0][0] != other and rest[0][0] not in dirty:
+                    j, je = rest[0]
+                    so, e_other = (s1, e1) if other == k1 else (s2, e2)        # the end of the kept piece is the node, to the nanometre
+                    oe = so.GetStart() if e_other == "a" else so.GetEnd()
+                    pt = pcbnew.VECTOR2I(oe.x, oe.y)
+                    for v in vias.get(tiny.GetNetname(), ()):          # a via at the node: its centre, exactly
+                        if math.hypot(mmf(v.x - pt.x), mmf(v.y - pt.y)) < 0.01:
+                            pt = pcbnew.VECTOR2I(v.x, v.y)
+                    (pieces[j].SetStart if je == "a" else pieces[j].SetEnd)(pt)
+                    drop(tk)
+                    dirty.update((k1, k2, j))
+                    changed += 1
+                    again = True
+        if not again:
+            break
+    return changed
+
+
+def corner_step(folder, cur, aux, drc):
+    """The step `tidy_corners` as a clean-up part (board `fixc`), kept under the rule of `tidy_tracks`. When the full step costs a
+    finding, the step without the moves of piece ends is tried (board `fixc` again). Returns the stem to use."""
+    kinds = ("unconnected_items", "track_dangling", "via_dangling") + RIPUP_KINDS
+    js = "%s/drc_%s.json" % (folder, cur)
+    for moves in (True, False):
+        board = pcbnew.LoadBoard("%s/%s.kicad_pcb" % (folder, cur))
+        if tidy_corners(board, moves) == 0:
+            return cur
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard("%s/fixc.kicad_pcb" % folder, board)
+        P.normalise_uuids("%s/fixc.kicad_pcb" % folder)
+        aux("fixc")
+        drc("%s/fixc.kicad_pcb" % folder, "%s/drc_fixc.json" % folder)
+        if (count("%s/drc_fixc.json" % folder, kinds) <= count(js, kinds)
+                and count("%s/drc_fixc.json" % folder, ("unconnected_items",)) <= count(js, ("unconnected_items",))):
+            return "fixc"
+    return cur
 
 
 def usb_pair_again(folder, cur, aux, drc):

@@ -467,6 +467,118 @@ class OctilinearJogs(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class TidyCorners(unittest.TestCase):
+    """Plan 22 S5 (RQ-03): fold-backs, copies and tiny pieces at acute corners."""
+
+    def run_it(self, segs):
+        b = tracks_board(segs)
+        n = pcb_fix.tidy_corners(b)
+        return n, track_list(b)
+
+    def test_a_zero_length_piece_is_removed(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.run_it([(cx, cy, cx + 1, cy, 0.15, "A"), (cx + 1, cy, cx + 1, cy, 0.15, "A")])
+        self.assertEqual((n, got), (1, [(cx, cy, cx + 1, cy, 0.15)]))
+
+    def test_a_fold_back_makes_the_longer_piece_start_where_the_shorter_one_ends(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.run_it([(cx, cy, cx + 1.0, cy, 0.15, "A"), (cx, cy, cx + 0.4, cy, 0.15, "A")])
+        self.assertEqual(n, 1)
+        self.assertEqual(got, [(cx, cy, cx + 0.4, cy, 0.15), (cx + 0.4, cy, cx + 1.0, cy, 0.15)])
+
+    def test_a_copy_of_a_piece_is_removed(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.run_it([(cx, cy, cx + 0.5, cy + 0.5, 0.15, "A"), (cx, cy, cx + 0.5, cy + 0.5, 0.15, "A")])
+        self.assertEqual((n, len(got)), (1, 1))
+
+    def test_a_dead_end_stub_at_an_acute_corner_is_removed(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.run_it([(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 0.05, cy + 0.05, 0.15, "A")])
+        self.assertEqual((n, got), (1, [(cx, cy, cx + 2.0, cy, 0.15)]))
+
+    def test_a_tiny_piece_with_a_continuation_is_removed_and_the_continuation_starts_at_the_node(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        n, got = self.run_it([(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 0.05, cy + 0.05, 0.15, "A"),
+                              (cx + 0.05, cy + 0.05, cx + 0.05, cy + 1.05, 0.15, "A")])
+        self.assertEqual(n, 1)
+        self.assertEqual(got, [(cx, cy, cx + 0.05, cy + 1.05, 0.15), (cx, cy, cx + 2.0, cy, 0.15)])
+
+    def test_a_piece_of_no_length_at_a_via_is_kept(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx + 2.0, cy, cx + 2.0000001, cy, 0.15, "A")], vias=[(cx + 2.0, cy, "A")])
+        self.assertEqual(pcb_fix.tidy_corners(b), 0)
+
+    def test_a_corner_near_a_via_is_left_alone(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1.0, cy, 0.15, "A"), (cx, cy, cx + 0.4, cy, 0.15, "A")], vias=[(cx + 0.4, cy, "A")])
+        self.assertEqual(pcb_fix.tidy_corners(b), 0)
+
+    def test_a_tiny_piece_that_ends_in_a_via_or_a_pad_is_not_a_stub(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 0.05, cy + 0.05, 0.15, "A")], vias=[(cx + 0.05, cy + 0.05, "A")])
+        self.assertEqual(pcb_fix.tidy_corners(b), 0)
+        self.assertEqual(len(track_list(b)), 2)
+
+    def test_a_bridge_of_a_micrometre_to_a_via_centre_stays(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx + 2.0, cy, cx + 2.0016, cy, 0.15, "A")], vias=[(cx + 2.0016, cy, "A")])
+        self.assertEqual(pcb_fix.tidy_corners(b), 0)
+        self.assertEqual(len(track_list(b)), 2)
+
+    def test_a_real_corner_a_right_angle_a_junction_and_the_pair_nets_are_left_alone(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        keep = {
+            "sharp but long": [(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 1.0, cy + 1.0, 0.15, "A")],
+            "right angle": [(cx, cy, cx + 1.0, cy, 0.15, "A"), (cx, cy, cx, cy + 1.0, 0.15, "A")],
+            "junction": [(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 0.4, cy, 0.15, "A"), (cx, cy, cx, cy + 1.0, 0.15, "A")],
+            "pair": [(cx, cy, cx + 1.0, cy, 0.15, "/USB_DP"), (cx, cy, cx + 0.4, cy, 0.15, "/USB_DP")],
+        }
+        for name, segs in keep.items():
+            n, got = self.run_it(segs)
+            self.assertEqual((n, len(got)), (0, len(segs)), name)
+
+    def test_the_clean_up_part_is_kept_only_when_the_findings_did_not_rise(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        for worse, want in ((0, "fixc"), (1, "cur")):
+            b = tracks_board([(cx, cy, cx + 1.0, cy, 0.15, "A"), (cx, cy, cx + 0.4, cy, 0.15, "A")])
+            with tempfile.TemporaryDirectory() as t:
+                pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+                Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+
+                def drc(src, out, worse=worse):
+                    Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * worse}))
+                self.assertEqual(pcb_fix.corner_step(t, "cur", lambda n: None, drc), want)
+
+    def test_without_the_moves_when_the_full_step_costs_a_finding(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        segs = [(cx, cy, cx + 2.0, cy, 0.15, "A"), (cx, cy, cx + 0.05, cy + 0.05, 0.15, "A"),       # a tiny piece with a continuation
+                (cx + 0.05, cy + 0.05, cx + 0.05, cy + 1.05, 0.15, "A"),
+                (cx, cy + 5, cx + 1.0, cy + 5, 0.15, "B"), (cx, cy + 5, cx + 0.4, cy + 5, 0.15, "B")]   # a fold-back
+        b = tracks_board(segs)
+        with tempfile.TemporaryDirectory() as t:
+            pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+            Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+            calls = []
+
+            def drc(src, out):
+                calls.append(out)
+                Path(out).write_text(json.dumps({"violations": [], "unconnected_items": [{}] * (1 if len(calls) == 1 else 0)}))
+            self.assertEqual(pcb_fix.corner_step(t, "cur", lambda n: None, drc), "fixc")
+            self.assertEqual(len(calls), 2)
+            kept = track_list(pcbnew.LoadBoard("%s/fixc.kicad_pcb" % t))
+        self.assertIn((cx + 0.05, cy + 0.05, cx + 0.05, cy + 1.05, 0.15), kept)       # the piece with the continuation was not moved
+        self.assertNotIn((cx, cy + 5, cx + 1.0, cy + 5, 0.15), kept)                    # the fold-back was dealt with
+
+    def test_nothing_to_do_keeps_the_board(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1.0, cy, 0.15, "A")])
+        with tempfile.TemporaryDirectory() as t:
+            pcbnew.SaveBoard("%s/cur.kicad_pcb" % t, b)
+            Path("%s/drc_cur.json" % t).write_text(json.dumps({"violations": [], "unconnected_items": []}))
+            self.assertEqual(pcb_fix.corner_step(t, "cur", lambda n: None, lambda a, o: None), "cur")
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class SmoothWidthSteps(unittest.TestCase):
     """Plan 22 S3 item 4 (RQ-01): a width changes only at a pad, a via or a branch."""
 
