@@ -85,8 +85,14 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   track; the D78 rule applies to it; D78 had left system-library footprints alone only because of `lib_footprint_mismatch`).
 - Tests: `OctilinearJogs` (8) in `test_pcb_fix.py`, `PairAfterCleanUp` (4) in `test_pcb_usb_pair.py`, `test_custom_fp_silk.py` adjusted.
   Hardware suite on a snapshot: 920 passed, 1 skipped, 314 subtests.
-- Not yet shown: that the whole chain gives a gate-passing board. Batch `c288` (seed offset 288, 6 runs, new clean-up, new library) runs from
-  17:04Z in `~/Programming/busy-light-tools/s5-2026-12-09/` (`run2.status`, `c288.log`; sources `src2/`).
+- Batch c288 (seed offset 288, 6 runs, new clean-up and library; 17:04Z to 19:26Z, longer than before because of the extra DRC steps):
+  gate rules failing / unconnected: run1 5/4, run2 5/4, run3 5/8, run4 5/1, run5 4/5, run6 5/4 (two of the failing rules are DQ-05 and DQ-06 on
+  every run); the picker took run5. The earlier batches had 5 to 7 failing rules.
+- Gate RQ counts on the six final boards (before the finishing passes): RQ-02 0 on all six (was 10), RQ-06 0 on all six (was 2 to 3), RQ-04 0 on
+  all six; RQ-01 24, 23, 14, 16, 0, 11; RQ-03 16, 14, 15, 18, 20, 13; RQ-05 1 or 2. No board is fully connected (best: run4 with 1 unconnected item).
+- RQ-03 on run4 and run5: mostly GND (7 and 10) and +5V (3 and 4); "corner of 0.0 degrees" is a fold-back (a spur that doubles back on its
+  own track), "corner of 45.0 degrees" a sharp turn. These are the next class.
+- Not done: finish and gate of the picked run; store; G5. Nothing is stored.
 
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
