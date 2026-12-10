@@ -44,6 +44,28 @@
   GND@63.538,49.721), whatever the seed. They do not come from the router's choices, so more seeds cannot remove them.
   This supports option 2 of the owner question (placement or generator change, needs an approved change).
 
+## Option 2 (owner: "Yes option 2"): where the gate findings come from (2026-12-10)
+Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work folder (`--only pcb`), and every finding mapped to the nearest part.
+- `ring.kicad_pcb` (LED cells and chain laid by `pcb_ring.py`): RQ-01 to RQ-06 all 0. `usb.kicad_pcb`: 1 RQ-03 only.
+  So the ring generator is clean; the findings appear later.
+- `routed` (after Freerouting): RQ-01 19, RQ-02 10, RQ-03 10, RQ-04 18, RQ-05 2, RQ-06 0.
+- RQ-02 (10 of 10) and 8 of 12 RQ-03 findings sit 0.6 to 1.1 mm from an LED centre, that is at an LED pad: the Freerouting pieces that leave
+  an LED pad (the 0.6 mm +5V trunk, GND, the long data links D16 to D33 and D32 to D1) end at an angle off the 45 degree grid
+  (21.8, 20.5, 11.8, 4.4 degrees; 0.8 to 1.1 mm long, above the 0.3 mm jog that RQ-02 allows). They are the same places on every finished
+  board whatever the seed (six RQ-02 and six RQ-03 findings are in all three boards I compared), so seeds cannot remove them.
+  `snap_angle fortyfive_degree` in the DSN does not prevent them at the pad exit. No later step straightens them.
+- RQ-06 passes in `routed` and `stitched` and fails from `fix1` on (clean-up round 1 ripped up and re-routed pieces; the USB pair ends with
+  skew 9.23 mm and 3 vias against 1). `pcb_usb_pair.py` does not run again after the clean-up.
+- RQ-01 17: `tidy_tracks` makes `fixw` (width smoothing) only after `fixm`, and keeps it only when the DRC findings do not rise; `fixw` alone
+  gets RQ-01 to 0 but costs clearance findings, so the board keeps the steps (width 0.45 to 0.6 mm on +5V, 0.225 to 0.3 mm on +3V3, VBUS).
+  RQ-04 passes in `final` (fixm kept).
+- RQ-05 (GPIO8 strap detour, 8.2 mm for 4.3 mm) and the number of RQ-01 steps depend on the seed (Freerouting).
+- Proposed generator changes (not made, owner approval first): (1) a pad-exit step in `pcb_fix.py`: replace an off-grid piece of at most about
+  1.2 mm that starts at a pad by a 45 degree and axis dog-leg, kept only when the DRC findings do not rise (the `tidy_tracks` rule);
+  (2) re-run `pcb_usb_pair.py` after the clean-up, or keep the USB pair out of the rip-up; (3) `fixw` per net instead of per board, so that one
+  clearance finding does not reject all width steps. Expected: RQ-02 and RQ-03 near 0, RQ-06 0, RQ-01 lower; RQ-05 and the unconnected items
+  stay seed dependent. Not shown yet that the DRC stays clean after (1).
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.
