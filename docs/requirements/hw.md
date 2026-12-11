@@ -402,4 +402,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Testability
 - **Regulatory:** none (RED radio performance does not depend on it; the USB data link does)
 - **Priority:** Should
-- **Status:** Draft (plan 24 proposes it; owner decision P24-D1 asked for the rule; the owner approves the text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-11, chat answer "Approve" to "Do you approve HW-025 as written?"; decision D80 in `docs/journal/2026-12-11-in2-gnd-plane-experiment.md`; recorded by the assistant; the value in square brackets stays a working value; the stored board does not meet criterion (1) yet)
