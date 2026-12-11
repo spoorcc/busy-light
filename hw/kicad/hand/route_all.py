@@ -32,6 +32,9 @@ RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
 VIA_DIST = (0.85, 0.95, 1.05, 1.2, 1.4, 1.7, 2.1, 2.6)
 SAMPLE = 0.6
+WIDE_FROM = 1.1                                  # connect(): a first path longer than 1.1 x the straight distance triggers the wide search
+WIDE_REACH = 8.0                                 # middle leg of a 3-leg path up to 8 mm in that search (3 mm in the normal one)
+TP_KEEP_ID = (24.0, 53.5, 52.0, 59.0)             # x0, y0, x1, y1: bottom strip kept free of test points for the identification text of the finishing step
 EARLY_FANOUT = (("U7", "2"), ("U1", "4"))      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
 TP_SPACING = 2.7       # centre distance of two test points: their courtyards are 2.59 mm squares
 TP_HALF = 1.3          # half the courtyard of a test point footprint (2.59 mm)
@@ -224,6 +227,12 @@ class Router:
                 for layer in ("F.Cu", "B.Cu"):
                     if layer in laya and layer in lay:
                         got = kit.best_path(self.model, net, layer, pa, pt, w, reach=3.0, accept=acc)
+                        straight = math.hypot(pt[0] - pa[0], pt[1] - pa[1])
+                        if straight > 6.0 and (not got or kit.length(got[0]) > WIDE_FROM * straight):
+                            # a detour around a blocked area needs a long middle leg: search again with a wider reach, keep it when it is shorter
+                            alt = kit.best_path(self.model, net, layer, pa, pt, w, reach=WIDE_REACH, accept=acc)
+                            if alt and (not got or kit.length(alt[0]) < kit.length(got[0]) - 0.3):
+                                got = alt
                         if got:
                             self.draw(net, layer, got[0], w)
                             return "kit %s %dl%s" % (layer, len(got[0]) - 1, "" if capped else " long")
@@ -389,6 +398,9 @@ class Router:
         for poly in self.model.keepouts:
             if kit.seg_poly(P, P, poly) - rad < 0.1:
                 return False
+        kx0, ky0, kx1, ky1 = TP_KEEP_ID
+        if kx0 - rad < P[0] < kx1 + rad and ky0 - rad < P[1] < ky1 + rad:
+            return False
         for ref, (x0, y0, x1, y1) in self.model.courtyards_b:                       # the courtyard of a test point is a square of 2.6 mm
             if x0 - TP_HALF < P[0] < x1 + TP_HALF and y0 - TP_HALF < P[1] < y1 + TP_HALF:
                 return False

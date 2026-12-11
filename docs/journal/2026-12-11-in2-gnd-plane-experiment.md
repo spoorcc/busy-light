@@ -73,3 +73,11 @@ Strict DRC of the finishing passes on the full-flow board (`run_hand.sh`): t24 2
 - Finishing passes (`fin5.sh`, pinned KiCad container): pass 1 had 19 silk overlaps (fixed by the finishing step, as before), pass 3 reports `DQ-04 PASS 5 finding(s)` (the 5 allowed findings) and no FAIL line.
 - USB pair check on the finished board (`gc_detail.py` with the amended `gnd_coverage.py`): 0 points beyond the 0.35 mm ring and outside the J1 pad field.
 - Not done: the hardware quality gate (ERC, power check, layout check) on this board; the board is not stored and not approved. No unit test covers the wider test point search (it needs a full Router board); the full-flow result above is the evidence.
+
+## Hand-routing flow: owner review of the picture (2026-12-11, work folders t32 to t37, nothing stored)
+The owner looked at the finished board and marked three things.
+- **Top arc (net /CC_OK_1A5, 28 to 31 mm for 20.8 mm):** the straight way is crossed by five short tracks at U2. Cause found by probing the stage B board with the net removed: `connect()` limits the middle leg of a 3-leg path to 3 mm; with 8 mm a 26.6 mm path exists. A tiered length cap (t32) changed nothing and was reverted; the wider search (t33 on) gives 29.5 mm in the final board. The kink remover was not the cause.
+- **Varying width (VBUS):** the repair step gave every VBUS and VBUS_IC island the 0.2 mm branch width. Now `repair.join_width` and a fallback (full width first, neck only where it does not fit; t35 failed with 2 unconnected items without the fallback) and the new `widen.py`.
+- **"Lines could be straight":** `simplify.py` skipped chains of two segments; a V between two thermal pads of the module is now one straight piece (test fails without the fix).
+- **Side effect found by the finishing step:** the wider search moved three test points into the strip where the identification text goes (`NO ROOM`); the strip is now reserved in `place_tps`.
+- **Result (t37):** 0 unconnected items, `DQ-04 PASS 5 finding(s)`, USB pair 0 points not over GND, 34 tests. Not answered: the owner's yellow marks (fields that look unfilled); the left one is probably the clearance gap inside the VBUS_IC loop around ground pad U7.2. Not done: the hardware quality gate, power check and ERC on this board; nothing stored.

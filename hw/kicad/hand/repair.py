@@ -159,6 +159,17 @@ def drop_dangling(board):
     return len(removed)
 
 
+def join_width(net, pads, track_widths):
+    """Width of the track that joins an island to its net. A current-carrying net (MAIN_PATH_PADS) gets the branch width only when the
+    island has no main-path pad and no track wider than the branch width; any other island is part of the current path (a 0.2 mm piece
+    in the VBUS path of J1 to TVS1 was the fault this replaces). `pads` = [(ref, num)], `track_widths` in mm."""
+    if net not in RA.R.MAIN_PATH_PADS:
+        return RA.width_of(net)
+    on_main = any(RA.R.is_main_path_pad(net, ref, num) for ref, num in pads)
+    wide = any(w > RA.R.BRANCH_WIDTH + 1e-6 for w in track_widths)
+    return RA.width_of(net) if on_main or wide else RA.width_of(net, branch=True)
+
+
 def main(src, dst, report=None, dangling_only=False):
     board = pcbnew.LoadBoard(src)
     if dangling_only:                        # a separate process: after board.Remove pcbnew hands out broken objects (the router would crash)
@@ -186,7 +197,7 @@ def main(src, dst, report=None, dangling_only=False):
             allow = g.points(main_i)
             pads = [x for x in island if x[0] == "pad"]
             done = False
-            w = RA.width_of(net, branch=True) if net in RA.R.MAIN_PATH_PADS else RA.width_of(net)
+            w = join_width(net, [(g.pads[k][1], g.pads[k][2]) for _, k in pads], [g.trks[k][3] for kind, k in island if kind == "trk"])
             if net in PLANE_NETS:
                 for _, k in pads:
                     poly, ref, num, lay = g.pads[k]
@@ -209,11 +220,14 @@ def main(src, dst, report=None, dangling_only=False):
                     for q, e in enumerate((a, b)):
                         starts.append(("_", "%d_%d" % (k, q), e, {ly}))
             starts.sort(key=lambda s_: min(math.hypot(s_[2][0] - p[0], s_[2][1] - p[1]) for p in allow))
-            for st in starts[:6]:
-                how = rt.connect(net, st, w, allow=allow)
-                if how:
-                    res["joined"].append("%s %s.%s %s" % (net, st[0], st[1], how))
-                    done = True
+            for ww in (w, RA.R.BRANCH_WIDTH) if w > RA.R.BRANCH_WIDTH else (w,):          # the full width first; a narrow neck only where it does not fit (fine-pitch pins)
+                for st in starts[:6]:
+                    how = rt.connect(net, st, ww, allow=allow)
+                    if how:
+                        res["joined"].append("%s %s.%s %s" % (net, st[0], st[1], how))
+                        done = True
+                        break
+                if done:
                     break
             if not done:
                 res["failed"].append("%s island %s" % (net, [(g.pads[k][1], g.pads[k][2]) for _, k in pads][:3] or "tracks"))

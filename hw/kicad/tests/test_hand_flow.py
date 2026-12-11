@@ -20,6 +20,7 @@ try:
     import hand_place
     import kit
     import simplify
+    import widen
     import repair
     import usb_gnd_patch as UP
 except ImportError:
@@ -242,6 +243,23 @@ class HoleToHole(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class JoinWidth(unittest.TestCase):
+    """The width of the repair step's join: the full width for an island on the current path, the branch width only for a true branch."""
+
+    def test_an_island_with_a_main_path_pad_gets_the_full_width(self):
+        self.assertEqual(repair.join_width("VBUS", [("TVS1", "1")], []), 0.65)
+        self.assertEqual(repair.join_width("VBUS", [("J1", "A9")], []), 0.65)
+
+    def test_an_island_with_a_wide_track_gets_the_full_width(self):
+        self.assertEqual(repair.join_width("VBUS_IC", [], [0.65, 0.2]), 0.65)
+
+    def test_a_branch_island_gets_the_branch_width(self):
+        self.assertEqual(repair.join_width("VBUS", [("C9", "1")], [0.2]), 0.2)
+
+    def test_a_signal_net_keeps_its_own_width(self):
+        self.assertEqual(repair.join_width("/FAULT_N", [("R1", "1")], []), 0.15)
+
+
 class Islands(unittest.TestCase):
     def two_pads(self, gap):
         b = new_board()
@@ -385,6 +403,61 @@ class GndPatch(unittest.TestCase):
         self.assertEqual(len(areas), 1)
         self.assertTrue(areas[0].GetDoNotAllowVias())
         self.assertFalse(areas[0].GetDoNotAllowTracks())
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class KinkRemover(unittest.TestCase):
+    def run_simplify(self, b):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst, rep = os.path.join(d, "in.kicad_pcb"), os.path.join(d, "out.kicad_pcb"), os.path.join(d, "r.json")
+            pcbnew.SaveBoard(src, b)
+            code = "import sys; sys.argv = ['simplify.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "simplify.py"))
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out = pcbnew.LoadBoard(dst)
+            return [(round(pcbnew.ToMM(t.GetStart().x), 2), round(pcbnew.ToMM(t.GetStart().y), 2), round(pcbnew.ToMM(t.GetEnd().x), 2), round(pcbnew.ToMM(t.GetEnd().y), 2))
+                    for t in out.GetTracks() if t.GetClass() == "PCB_TRACK"]
+
+    def test_a_v_between_two_pads_becomes_one_straight_leg(self):
+        """The wedge between two thermal pads of one net (one corner, two segments) is a straight piece when one fits."""
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 40, 42, [("1", 0, 0, "S")])
+        track(b, 40, 40, 39, 41, "S", pcbnew.F_Cu)
+        track(b, 39, 41, 40, 42, "S", pcbnew.F_Cu)
+        tracks = self.run_simplify(b)
+        self.assertEqual(len(tracks), 1, tracks)
+        (x0, y0, x1, y1), = tracks
+        self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (40.0, 42.0)])
+
+    def test_a_corner_that_a_straight_leg_cannot_replace_stays(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 43, 42, [("1", 0, 0, "S")])              # not on a straight 45 degree or axis line: needs two legs
+        track(b, 40, 40, 41, 40, "S", pcbnew.F_Cu)
+        track(b, 41, 40, 43, 42, "S", pcbnew.F_Cu)
+        self.assertEqual(len(self.run_simplify(b)), 2)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class Widen(unittest.TestCase):
+    def test_a_narrow_vbus_piece_gets_the_net_width_where_it_fits_and_stays_where_it_does_not(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "VBUS")])
+        smd(b, "R2", 50, 40, [("1", 0, 0, "VBUS")])
+        smd(b, "R3", 45, 52, [("1", 0, 0, "GND")])
+        free = track(b, 40, 40, 44, 40, "VBUS", pcbnew.F_Cu, w=0.2)
+        near = track(b, 44, 40, 50, 40, "VBUS", pcbnew.F_Cu, w=0.2)
+        track(b, 46, 40.5, 49, 40.5, "GND", pcbnew.F_Cu, w=0.2)          # 0.3 mm from the second piece: the full width does not fit there
+        smd(b, "R4", 47.5, 40.5, [("1", 0, 0, "GND")])
+        sig = track(b, 40, 36, 44, 36, "SIG", pcbnew.F_Cu, w=0.15)
+        plane = track(b, 40, 34, 41, 34, "+5V", pcbnew.F_Cu, w=0.25)       # a stub of a plane net stays narrow
+        done = widen.widen(b)
+        self.assertEqual(done, {"VBUS": 1})
+        self.assertAlmostEqual(pcbnew.ToMM(free.GetWidth()), 0.65)
+        self.assertAlmostEqual(pcbnew.ToMM(near.GetWidth()), 0.2)
+        self.assertAlmostEqual(pcbnew.ToMM(sig.GetWidth()), 0.15)          # a net without a current width is left alone
+        self.assertAlmostEqual(pcbnew.ToMM(plane.GetWidth()), 0.25)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

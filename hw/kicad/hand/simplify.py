@@ -221,7 +221,7 @@ def main(src, dst, report=None, skip_ring=False):
         stats["chains"] += 1
         corners = len(seq) - 1
         stats["corners_before"] += corners
-        if len(seq) < 3:
+        if len(seq) < 2:                                   # one segment has no corner; a chain of two (one corner) can become a straight leg
             stats["corners_after"] += corners
             continue
         # fixed vertices: contact points inserted into the vertex list
