@@ -28,8 +28,8 @@
     },
     {
       "path": "hw/kicad/gen/gnd_coverage.py",
-      "sha256": "30085ee54b7a008d65c55a7025d049ed93dbb148e5fe062b03cfec890cca5f4a",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D77"
+      "sha256": "bd6290803cc79fc0851d538c6447fb8d357bb981c0dd3472f295ca2d8787bb53",
+      "approved": "docs/journal/2026-12-11-in2-gnd-plane-experiment.md#D79"
     },
     {
       "path": "hw/kicad/gen/pcb_power_check.py",

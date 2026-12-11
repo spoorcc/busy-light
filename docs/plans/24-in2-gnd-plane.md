@@ -1,6 +1,6 @@
 # 24 -- A GND reference for the USB pair, and In2 as a GND plane with +5V only where it is needed (design doc)
 
-- **Status:** Draft 2, amended 2026-12-11 with official references (sections 2 F8 to F10 and 4.6) and the owner's five answers (section 7a); the plan as a whole is **not yet approved** (for the owner; nothing here is approved; no generator, check, hash, requirement or ADR has changed). Draft 1 was reviewed by four
+- **Status:** **Approved** for the first steps (owner, Ben Spoor, 2026-12-11, chat answer "Approve" to "Do you approve plan 24 as it now stands (the first steps: fix the broken check, write the ground-reference rule for you to approve, then design the small ground patch)? The bigger In2 change stays on hold."; recorded by the assistant). The approval covers part B, the requirement text of P24-D1 (for the owner to approve separately) and the design of the A6 patch; **part C (the In2 split) stays on hold and is not approved**. Text: Draft 2, amended 2026-12-11 with official references (sections 2 F8 to F10 and 4.6) and the owner's five answers (section 7a). At the time of approval no generator, check, hash, requirement or ADR had changed). Draft 1 was reviewed by four
   stateless reviewers (record RV-034). Draft 2 **changes the recommendation**: the review showed that the owner's question has two parts and that
   the cheaper part answers the stated goal.
 - **Date:** 2026-12-11 **Owner:** Ben Spoor (decides); written by the assistant
@@ -184,7 +184,7 @@ Open questions for the owner:
 - **P24-D3 (question 3):** the assistant **may fix `gnd_coverage.py`** (test first, fail closed, re-run criterion 5, correct `two-layer-trial.md`); the new hash needs a separate owner approval with the diff (hash rule of `approved-hashes.json`).
 - **P24-D4 (question 4):** option **A6**: the pair on the top layer plus a small GND patch on In2 under the bottom-layer hop near J1, so that every point of the pair is over GND. Part C (A1, the In2 split) stays **not started**.
 - **P24-D5 (question 5):** **50 mV** is kept as the limit for any future plane change (it is still the analyst's figure; the owner chose to keep it).
-Consequence for the plan: the first step is part B plus the requirement text (P24-D1) plus the A6 patch design (a small zone on In2 near J1, with the clearance and island checks of P6, the HW-018 (3) "main fill" question of F7 and the GND return vias of 4.6). The plan itself is still a Draft until the owner approves it.
+Consequence for the plan: the first step is part B plus the requirement text (P24-D1) plus the A6 patch design (a small zone on In2 near J1, with the clearance and island checks of P6, the HW-018 (3) "main fill" question of F7 and the GND return vias of 4.6). The plan was approved by the owner on 2026-12-11 for these first steps (header).
 
 ## 8. Rollout / rollback and traceability
 

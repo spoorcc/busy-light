@@ -68,9 +68,9 @@ class Synth:
         t.SetNet(self.net(net))
         self.b.Add(t)
 
-    def pair(self):
-        self.track(X0 + 3, Y0 + 9, X0 + 17, Y0 + 9, "USB_DP")
-        self.track(X0 + 3, Y0 + 10, X0 + 17, Y0 + 10, "USB_DN")
+    def pair(self, names=("USB_DP", "USB_DN")):
+        self.track(X0 + 3, Y0 + 9, X0 + 17, Y0 + 9, names[0])
+        self.track(X0 + 3, Y0 + 10, X0 + 17, Y0 + 10, names[1])
 
     def antenna(self, x0, y0, x1, y1):
         z = pcbnew.ZONE(self.b)
@@ -161,6 +161,42 @@ class CoverageNumbers(unittest.TestCase):
         s.b.Add(f)
         s.pair()
         self.assertTrue(GC.coverage(s.b).usb_pair_over_gnd)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class PairNamesAndFailClosed(unittest.TestCase):
+    """Plan 24 part B (owner D3 of 2026-12-11): the generated and the stored board name the pair `/USB_DP` and `/USB_DN`; the check looked for the
+    names without the slash, found no pair track and returned True (the two-layer trial recorded that as a pass). A check that finds nothing must fail."""
+
+    def test_the_slash_names_of_the_generated_board_are_found_not_over_gnd(self):
+        s = Synth()
+        s.pair(("/USB_DP", "/USB_DN"))                         # no pour at all: the pair is not over GND
+        c = GC.coverage(s.b)
+        self.assertEqual(c.pair_tracks, 2)
+        self.assertFalse(c.usb_pair_over_gnd)
+        self.assertGreater(c.pair_points_not_over_gnd, 100)
+
+    def test_the_slash_names_over_a_full_pour_pass(self):
+        s = Synth()
+        s.full_pour()
+        s.pair(("/USB_DP", "/USB_DN"))
+        c = GC.coverage(s.b)
+        self.assertEqual(c.pair_tracks, 2)
+        self.assertTrue(c.usb_pair_over_gnd)
+        self.assertEqual(c.pair_points_not_over_gnd, 0)
+
+    def test_a_board_without_any_pair_track_fails(self):
+        s = Synth()
+        s.full_pour()                                         # a good pour, but no pair track: nothing was checked
+        c = GC.coverage(s.b)
+        self.assertEqual(c.pair_tracks, 0)
+        self.assertFalse(c.usb_pair_over_gnd)
+
+    def test_other_net_names_are_not_taken_for_the_pair(self):
+        s = Synth()
+        s.full_pour()
+        s.pair(("/CC1", "/CC2"))
+        self.assertEqual(GC.coverage(s.b).pair_tracks, 0)
 
 
 if __name__ == "__main__":

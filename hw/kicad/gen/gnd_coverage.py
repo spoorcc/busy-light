@@ -12,7 +12,9 @@ or a pair part not over GND; exit 2 on a usage error.
   layer);
 - `usb_pair_over_gnd`: True when every point of the tracks of the nets of the USB pair, sampled every 0.1 mm, lies over filled
   GND on an adjacent copper layer (the layer next to it in the stack; on two layers the other outer layer). Points inside a pad
-  or via of the pair itself are skipped: the pour has a clearance hole there by construction.
+  or via of the pair itself are skipped: the pour has a clearance hole there by construction. The pair nets are found with and without
+  the sheet prefix (`/USB_DP`); when no pair track is found at all, the value is False (nothing was checked; `pair_tracks` says how many
+  were found). Plan 24 part B, owner decision P24-D3 of 2026-12-11.
 Needs pcbnew (the KiCad container or a venv with system packages)."""
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from dataclasses import dataclass
 import pcbnew
 
 GND = "GND"
-PAIR_NETS = ("USB_DP", "USB_DN")
+PAIR_NETS = ("USB_DP", "USB_DN")      # the names of the pair without the sheet prefix; `_is_pair` also takes "/USB_DP" and "/USB_DN" (plan 24 part B)
 SAMPLE_MM = 0.1
 ANTENNA_RULE_AREA = "antenna_strip"
 MIN_FRACTION = 0.80
@@ -38,6 +40,7 @@ class Coverage:
     board_area_mm2: float
     antenna_area_mm2: float
     pair_points_not_over_gnd: int
+    pair_tracks: int          # track segments of the pair nets found on the copper layers (plan 24 part B): 0 means nothing was checked, and the check fails
 
 
 def _mm(v: int) -> float:
@@ -46,6 +49,12 @@ def _mm(v: int) -> float:
 
 def _area_mm2(poly) -> float:
     return poly.Area() / 1e12                  # nm^2 to mm^2
+
+
+def _is_pair(net: str, pair_nets) -> bool:
+    """True when `net` is one of `pair_nets`, with or without a leading slash (the generated and the stored board name the pair `/USB_DP` and `/USB_DN`)."""
+    names = {n.lstrip("/") for n in pair_nets}
+    return net.lstrip("/") in names
 
 
 def _stack(board) -> list[int]:
@@ -123,22 +132,24 @@ def _antenna_area(board, outline) -> float:
     return total
 
 
-def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int]:
+def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int, int]:
     fills = {lay: [ps for ps in _gnd_fills(board, lay)] for lay in stack}
     skip = []                                          # (net, x, y, radius) of the pads and vias of the pair
     for f in board.GetFootprints():
         for p in f.Pads():
-            if p.GetNetname() in pair_nets:
+            if _is_pair(p.GetNetname(), pair_nets):
                 bb = p.GetBoundingBox()
                 skip.append((p.GetNetname(), _mm(p.GetPosition().x), _mm(p.GetPosition().y), max(_mm(bb.GetWidth()), _mm(bb.GetHeight())) / 2))
     items = list(board.GetTracks())
     for v in items:
-        if v.GetClass() == "PCB_VIA" and v.GetNetname() in pair_nets:
+        if v.GetClass() == "PCB_VIA" and _is_pair(v.GetNetname(), pair_nets):
             skip.append((v.GetNetname(), _mm(v.GetPosition().x), _mm(v.GetPosition().y), _mm(v.GetWidth(pcbnew.F_Cu)) / 2))
     bad = 0
+    found = 0
     for t in items:
-        if t.GetClass() != "PCB_TRACK" or t.GetNetname() not in pair_nets or t.GetLayer() not in stack:
+        if t.GetClass() != "PCB_TRACK" or not _is_pair(t.GetNetname(), pair_nets) or t.GetLayer() not in stack:
             continue
+        found += 1
         i = stack.index(t.GetLayer())
         adjacent = [stack[j] for j in (i - 1, i + 1) if 0 <= j < len(stack)]
         x0, y0, x1, y1 = _mm(t.GetStart().x), _mm(t.GetStart().y), _mm(t.GetEnd().x), _mm(t.GetEnd().y)
@@ -149,7 +160,7 @@ def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int]:
                 continue
             if not any(_contains(ps, x, y) for lay in adjacent for ps in fills[lay]):
                 bad += 1
-    return bad == 0, bad
+    return bad == 0 and found > 0, bad, found          # no pair track found: nothing was checked, so the check fails (plan 24 part B)
 
 
 def coverage(board, pair_nets: tuple[str, ...] = PAIR_NETS, layer: int = pcbnew.B_Cu) -> Coverage:
@@ -160,7 +171,7 @@ def coverage(board, pair_nets: tuple[str, ...] = PAIR_NETS, layer: int = pcbnew.
     antenna = _antenna_area(board, outline)
     gnd = sum(c[2] for c in _components(_gnd_fills(board, layer)))
     usable = board_area - antenna
-    ok, bad = _over_gnd(board, pair_nets, _stack(board))
+    ok, bad, found = _over_gnd(board, pair_nets, _stack(board))
     return Coverage(
         fraction=gnd / usable if usable > 0 else 0.0,
         islands=_islands(board, layer),
@@ -169,6 +180,7 @@ def coverage(board, pair_nets: tuple[str, ...] = PAIR_NETS, layer: int = pcbnew.
         board_area_mm2=board_area,
         antenna_area_mm2=antenna,
         pair_points_not_over_gnd=bad,
+        pair_tracks=found,
     )
 
 
@@ -183,7 +195,7 @@ def main(argv: list[str]) -> int:
         return 2
     c = coverage(pcbnew.LoadBoard(args[0]))
     print(f"gnd_coverage: fraction {c.fraction:.3f} (limit {limit:.2f}), islands {c.islands}, "
-          f"usb_pair_over_gnd {c.usb_pair_over_gnd} ({c.pair_points_not_over_gnd} points not over GND); "
+          f"usb_pair_over_gnd {c.usb_pair_over_gnd} ({c.pair_points_not_over_gnd} points not over GND, {c.pair_tracks} pair tracks found); "
           f"GND {c.gnd_area_mm2:.1f} mm2 of {c.board_area_mm2:.1f} mm2 minus antenna strip {c.antenna_area_mm2:.1f} mm2")
     return 0 if c.fraction >= limit and c.islands == 0 and c.usb_pair_over_gnd else 1
 

@@ -48,7 +48,7 @@ USB pair router found no path.
 | 2 | `gate.py` with no `--only`, policy with `layers.count = 2`, exits 0 | **FAIL** | exit 1: 4 rules fail, 0 not run, 23 pass. RQ-01 60 findings (width steps on +5V), RQ-02 120 (off the 45 degree grid), RQ-03 21 (acute corners), RQ-05 1 (`Net-(U9-GPIO8_(strap))`, ratio 2.05). RQ-04, RQ-06 (USB pair) and all SQ, DQ and ID rules in the run pass |
 | 3 | Power check, two-layer mode: every rail within 50 mV, full-width path | **FAIL** | `+5V`: drop infinite (the net is not connected: D1, D16, D17, D32, D34, D35 have no path), no full-width path. `VBUS_IC`: within 50 mV (13.8 mV) but no full-width path. `+3V3` 8.9 mV and `VBUS` 6.7 mV pass |
 | 4 | HW-005 strip, HW-018 (1) and (2), placement rules, `fab_check.py` | **FAIL** (one placement rule), `fab_check` **NOT RUN** | `pcb_layout_check.py` exit 1: `MISSED U8 to U9:+3V3: 8.21 mm (rule 8.0 mm)`; all other rules, `copper_failed` 0, antenna strip pass; the +5V via rule is reported `not applicable: no +5V plane`. `fab_check.py` needs a fab package that the trial did not build |
-| 5 | `gnd_coverage`: fraction at least 0.80, 0 islands, USB pair over GND | **FAIL** | fraction 0.873 (pass), `usb_pair_over_gnd` True (pass), islands **3** (needs 0) |
+| 5 | `gnd_coverage`: fraction at least 0.80, 0 islands, USB pair over GND | **FAIL** | fraction 0.873 (pass), `usb_pair_over_gnd` **False** (420 points not over GND, 96 pair tracks; **corrected 2026-12-11**, see the note below), islands **3** (needs 0) |
 
 Criterion 1 fails on its first clause alone, and criteria 2, 3 and 5 each fail on their own, so the verdict does not depend on the
 silk finding below.
@@ -64,3 +64,9 @@ silk finding below.
 - **What this does not show:** it does not prove two layers are impossible; it shows that this pipeline, with 12 runs and the frozen criteria,
   does not produce a board that passes them. Other routing strategies, more seeds or a changed design were not tried and are outside the frozen plan.
 - Not run: `fab_check.py`, EMC and thermal analysis, any run beyond the 12.
+
+## Correction of 2026-12-11 (plan 24 part B, owner decision P24-D3)
+The first version of this report recorded `usb_pair_over_gnd` as "True (pass)" in criterion 5. That value was **empty**: `gnd_coverage.py` looked for the pair nets as `USB_DP` and `USB_DN`, the board names them `/USB_DP` and
+`/USB_DN`, so it found no pair track and returned True. After the fix (names with and without the slash accepted; a check that finds no pair track fails) the same finished board (`finish/busy_light.kicad_pcb`, SHA-256
+`bbac28a8860308cc6a1fc00b1247daa1363df73c76b89c330b04fdf587261124`, matched by hash in the work folder) gives: fraction 0.873, islands 3, `usb_pair_over_gnd` False (420 points not over GND, 96 pair tracks found).
+Criterion 5 therefore fails on two counts, not one. The trial's overall result (FAIL, four layers stay) does not change. The stored four-layer board (`hw/kicad/board/busy_light.kicad_pcb`) gives, with the fixed check: 19 pair tracks found, 14 points not over GND (fraction and islands are not meaningful there: no B.Cu pour).
