@@ -31,3 +31,8 @@ same blind spot; not checked here.
 One board, one placement; hand-routed experiment tools, not repository code; the 50 mV target and the currents are the analyst's assumptions of the power check; no
 impedance, thermal, fabricator-CAM or EMC analysis; the four centre-LED power cases had no path on all variants (experiment board defect); the pair on F.Cu was not
 tried.
+
+## Official references checked after the review (owner request: "Check official references")
+Read on 2026-12-11 by a web-fetch agent and by search: Espressif hardware design guidelines for ESP32-C3 (schematic checklist, PCB layout), JLCPCB capabilities and impedance pages, search results for USB 2.0 layout guidance.
+Results are in `docs/plans/24-in2-gnd-plane.md` F8 to F10 and 4.6. **Not read:** the ESP32-C3 and ESP32-C3-MINI-1 datasheets and the TRM (the fetch returned PDF binary; the harness saved the files and no text could be extracted), the JLCPCB stack-up help article (HTTP 404),
+the JLCPCB impedance calculator, the USB-IF specification (only secondary sources). The impedance numbers are the assistant's estimate with the common microstrip formula, not a field solver.

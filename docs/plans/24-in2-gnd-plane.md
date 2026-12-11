@@ -1,6 +1,6 @@
 # 24 -- A GND reference for the USB pair, and In2 as a GND plane with +5V only where it is needed (design doc)
 
-- **Status:** Draft 2 (for the owner; nothing here is approved; no generator, check, hash, requirement or ADR has changed). Draft 1 was reviewed by four
+- **Status:** Draft 2, amended 2026-12-11 with official references (sections 2 F8 to F10 and 4.6; the recommendation does not change; for the owner; nothing here is approved; no generator, check, hash, requirement or ADR has changed). Draft 1 was reviewed by four
   stateless reviewers (record RV-034). Draft 2 **changes the recommendation**: the review showed that the owner's question has two parts and that
   the cheaper part answers the stated goal.
 - **Date:** 2026-12-11 **Owner:** Ben Spoor (decides); written by the assistant
@@ -45,10 +45,21 @@ Facts (checked in the repository; file and line are given where the review neede
   defect, whatever is decided about the planes.
 - F6. No Approved requirement asks for a GND reference of the pair on four layers. Criterion 5 of `plan-22-two-layer-criteria.md` is written for the two-layer trial, which did not pass; four layers stay.
   `docs/standards/design-hw.md` line 29 says "Solid return paths". RQ-06's text says "USB full speed does not need length matching by the USB ..." (`hw-quality-rules.md` line 80). That the
-  ESP32-C3 USB is full speed only is the assistant's belief and **not read in the repository** (see question 2).
+  ESP32-C3 USB is full speed only is the assistant's belief and **not read in the repository**; the vendor guideline of F8 says "full-speed device" (the datasheet and the TRM could not be read, 4.6).
 - F7. `pcb_layout_check.py` (hash-controlled) counts the U7 pad 6 vias on the **largest single filled +5V polygon on In2** (`_main_fill`, lines 194-208) for HW-018 (3);
   `pcb_power_check.plane_cuts` reads only the **first** +5V zone it finds on In2 (`next(...)`, line 331), which is why its numbers for a split plane are not meaningful
   (the stored `removed_share` of the four variants, 0.139 / 0.398 / 0.062 / 0.105, is not monotone).
+- F8. **Espressif's official hardware design guidelines** (HTML pages read 2026-12-11; the PDFs of the datasheet, the MINI-1 datasheet and the TRM returned binary and were **not read**): USB: "ESP32-C3 integrates a USB Serial/JTAG controller that supports USB 2.0 full-speed device."
+  (Schematic checklist, USB). Layout (PCB layout design, USB): "Maintain a differential pair impedance of 90 Ohm with a tolerance of +-10%."; "Use differential pairs and route them in parallel at equal lengths."
+  (no numeric length tolerance); "Ensure there is a continuous reference layer (a ground layer is recommended) beneath the USB traces."; "Surround the USB traces with ground copper."; "USB differential traces should minimize via transitions as much
+  as possible" and "If vias are necessary, add a pair of ground return vias at each transition point." Their four-layer example keeps layer 2 (GND) free of signal traces. The guide has no "do not route over splits" sentence and no USB stub or ESD placement rule.
+  These are vendor **recommendations** for the chip, not requirements of this project, and not read for the ESP32-C3-MINI-1 module.
+- F9. **JLCPCB official pages** (capabilities and impedance pages read; the help article on stack-up returned 404; the impedance calculator not read): the stackup `JLC04161H-7628` is confirmed on the impedance page: outer copper 0.035 mm, prepreg 7628 0.2104 mm (Dk 4.4), core 1.065 mm
+  with inner copper 0.0152 mm; "Finished copper weight of inner layer is 0.5oz by default."; inner copper options "0.5oz / 1oz / 2oz" (no price or condition on these pages); multilayer 0.09/0.09 mm track and space; copper to routed board edge at least 0.2 mm;
+  inner-layer via hole to copper 0.2 mm; inner-layer PTH pad hole to copper **0.3 mm** (the project's DRC `strict_hole_clearance` is 0.25 mm: to be checked for the J1 through-hole pads on the inner planes); impedance tolerance +-10% (+-5% on request);
+  no USB statement; no thermal-relief, sliver or minimum-isolated-copper rule found.
+- F10. **USB-IF specification not obtained.** The searches returned secondary sources only (vendor datasheets and tutorials): 90 Ohm differential, +-15 % in the specification as quoted by them, TI asks +-10 % and "a solid ground plane, avoid crossing a plane split" for its own parts.
+  The assistant's rough estimate (IPC-2141 microstrip formula, stackup of F9, **not a field solver**): 0.15 mm tracks with 0.2 mm gap give about 120 Ohm differential; about 0.25 mm tracks with 0.15 mm gap give about 90 Ohm. The generator's pair uses 0.15 mm (`pcb_usb_pair.WIDTH`), so it would be well above the vendor's 90 Ohm +-10 %.
 
 Assumptions (labelled As1 to As5 so that they do not clash with the option names):
 - As1. The measurements in 4.2 are from **one** board and placement, the hand-routed experiment board of 2026-12-11, which is in the assistant's work folder and **not committed**. The board is not
@@ -112,10 +123,16 @@ In2 would also have to be closed to routed tracks, as In1 is, or the new GND pla
 ### 4.5 Prerequisites for part C (P1 to P6)
 - P1. A complete experiment board (every power case has a path, the four centre LEDs, VBUS and `+3V3` included), re-measured for each variant; a distributed-load model for bridge and fingers; a hot, thin-copper case.
 - P2. Minimum widths of bridge and fingers from `ampacity.py` (3.8 mm at 1.72 A, 10 K); the 3 mm and 2.4 mm variants are dropped as candidates. Thermal-relief spokes (0.3 mm) at the U7 vias: solid connection or a spoke calculation.
-- P3. The stackup and the fabricator's inner-layer rules read and confirmed (ADR-0028 step 2; inner copper weight and the option A8).
+- P3. The stackup and the fabricator's inner-layer rules: **partly done** (F9: thicknesses and limits read; the thermal-relief, sliver and isolated-copper rules not found; the 1 oz inner price not found; the calculator and the help article not read); ADR-0028 step 2 (the `(stackup ...)` block) still open.
 - P4. The dependency list of 4.4 turned into a decision for each item (router, stitcher, layers, hash files).
 - P5. The evidence reproducible from the repository: the experiment script and a documented board path with hashes, DRC and `gnd_coverage` outputs for every variant, and a rendered image of the In2 zones.
 - P6. The In2 GND plane itself analysed: components and islands after the fill (the bridge cuts the GND disc in two halves; the antenna strip and the J1 gap are the ties), stitching vias between In1 and In2, and a GND-return drop case beside the +5V cases.
+
+### 4.6 What the official references change (added 2026-12-11)
+- Q1 gets a **source**: Espressif recommends a ground reference layer under the USB traces and ground return vias at every layer transition. That is a vendor recommendation, not a project requirement; the owner can adopt it as a requirement (question 1). It supports A5 (pair on F.Cu over In1) and argues against a pair on B.Cu over a +5V plane (A2, the hand-routed experiment).
+- New requirement-like items for any pair route, generator or hand: a **pair of GND return vias beside every pair via** (the generator's J1 hop via, a T-tap or end via of a hand route): not in the generator and not in any check today.
+- **Impedance:** the vendor asks for 90 Ohm +-10 %; the generator's 0.15 mm pair is estimated at 115 to 120 Ohm, and the coupled hand pair (0.15 / 0.2 mm) at about 120 Ohm. A matching pair would be about 0.25 mm wide at 0.15 mm gap on F.Cu (the pin pitch of U16 is 0.5 mm, so the fan-in needs care). This needs the fabricator's calculator or a field solver before any number is used; the draft claims no impedance control.
+- Stack-up facts are confirmed for the thicknesses and the 0.5 oz inner default; the 1 oz inner option exists (A8) with no cost found. The fabricator's inner PTH hole clearance (0.3 mm) is larger than the project's DRC value (0.25 mm): a separate check, not part of this decision.
 
 ## 5. Detailed implementation plan
 
@@ -155,7 +172,7 @@ planes become reference data only.
 
 Open questions for the owner:
 1. Is a GND reference for the USB pair a **requirement** (and which one), or a design preference? Nothing Approved asks for it on four layers (F6).
-2. Which USB mode does the product use? The assistant believes full speed only (ESP32-C3 datasheet not read); at full speed the signal-integrity gain of the whole topic is small and the argument is return-path hygiene and EMC.
+2. Which USB mode does the product use? Espressif's guideline says the controller supports USB 2.0 full-speed device (F8); the datasheet and TRM could not be read. Even at full speed the vendor asks for 90 Ohm, a ground reference and ground return vias.
 3. May the assistant fix `gnd_coverage.py` (part B) and re-run criterion 5, accepting that the earlier "pass" was vacuous?
 4. Q1: A5 (recommended), A6, or something else? Q2: wait (recommended), or start part C with P1 to P6 first?
 5. Is 50 mV at the ring ends an acceptable limit, or what drop is acceptable? (Needed before any A1 number means anything.)

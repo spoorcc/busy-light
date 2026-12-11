@@ -52,5 +52,8 @@ artefact; P5 asks for a documented path with hashes, which is the smaller step).
 The reviewer verified (file and line): the `gnd_coverage.py` net-name defect and its unit test, the "True (pass)" line of the two-layer trial report, the existence of `ampacity.py`, the results file, the data folder, the journal entry and the criteria file, and that no ADR-0036 or ADR-0037 exists. It did not re-verify F7, `pcb_dsn.py` and `pcb_stitch.py`, which the integration reviewer had cited.
 **Part B alone is implementable as written** once the owner approves it (a failing regression test with the slash names, a test that no pair track found fails, the `gnd_coverage.py` fix, a re-run of criterion 5, corrections to `two-layer-trial.md`, a CHANGELOG entry, a new hash entry); the pcbnew-dependent test needs the KiCad container. A second readiness check was not run on part B alone.
 
+## After the review
+On 2026-12-11 the owner asked for official references; sections F8 to F10 and 4.6 and P3 of the plan were added (Espressif guidelines, JLCPCB pages, USB sources). No finding of this record changes and the recommendation is unchanged; the added text was not reviewed by a goldfish.
+
 ## Outcome
 Approved with actions: the proposal text is revised (draft 2) and its recommendation reversed. The decisions (A5, part B, wait on part C) are the owner's and have not been taken.
