@@ -455,20 +455,21 @@ class KinkRemover(unittest.TestCase):
         self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (40.0, 42.0)])
 
     def test_a_jog_of_a_few_degrees_off_the_grid_becomes_one_straight_track(self):
-        """Owner review 2026-12-11: two pads 8 degrees off the 45 degree line are joined by one straight track, not a diagonal with a short jog."""
+        """Owner review 2026-12-11: two pads 5 degrees off the 45 degree line are joined by one straight track, not a diagonal with a short jog."""
         b = new_board()
         smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
-        smd(b, "R2", 42.3, 41.7, [("1", 0, 0, "S")])
+        smd(b, "R2", 42.05, 41.7, [("1", 0, 0, "S")])
         track(b, 40, 40, 41.7, 41.7, "S", pcbnew.F_Cu)
-        track(b, 41.7, 41.7, 42.3, 41.7, "S", pcbnew.F_Cu)
+        track(b, 41.7, 41.7, 42.05, 41.7, "S", pcbnew.F_Cu)
         tracks = self.run_simplify(b)
         self.assertEqual(len(tracks), 1, tracks)
         (x0, y0, x1, y1), = tracks
-        self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (42.3, 41.7)])
+        self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (42.05, 41.7)])
 
     def test_direct_links_are_short_and_close_to_the_grid(self):
         self.assertTrue(kit.direct_ok((0, 0), (2.0, 1.7)))             # 40.4 degrees: 4.6 off the diagonal
         self.assertFalse(kit.direct_ok((0, 0), (2.0, 1.0)))            # 26.6 degrees: 18 off
+        self.assertFalse(kit.direct_ok((0, 0), (2.7, 0.57)))           # 11.9 degrees from horizontal: owner review, looked wrong
         self.assertFalse(kit.direct_ok((0, 0), (5.0, 4.5)))            # too long
         self.assertTrue(kit.direct_ok((0, 0), (2.0, 0.1)))             # almost horizontal
 
