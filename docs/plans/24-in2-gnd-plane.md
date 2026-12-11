@@ -45,7 +45,7 @@ Facts (checked in the repository; file and line are given where the review neede
   defect, whatever is decided about the planes.
 - F6. No Approved requirement asks for a GND reference of the pair on four layers. Criterion 5 of `plan-22-two-layer-criteria.md` is written for the two-layer trial, which did not pass; four layers stay.
   `docs/standards/design-hw.md` line 29 says "Solid return paths". RQ-06's text says "USB full speed does not need length matching by the USB ..." (`hw-quality-rules.md` line 80). That the
-  ESP32-C3 USB is full speed only is the assistant's belief and **not read in the repository**; the vendor guideline of F8 says "full-speed device" (the datasheet and the TRM could not be read, 4.6).
+  ESP32-C3 USB is full speed only is the assistant's belief and **not read in the repository**; the datasheet says full speed only (F8; settled 2026-12-11).
 - F7. `pcb_layout_check.py` (hash-controlled) counts the U7 pad 6 vias on the **largest single filled +5V polygon on In2** (`_main_fill`, lines 194-208) for HW-018 (3);
   `pcb_power_check.plane_cuts` reads only the **first** +5V zone it finds on In2 (`next(...)`, line 331), which is why its numbers for a split plane are not meaningful
   (the stored `removed_share` of the four variants, 0.139 / 0.398 / 0.062 / 0.105, is not monotone).
@@ -53,7 +53,8 @@ Facts (checked in the repository; file and line are given where the review neede
   (Schematic checklist, USB). Layout (PCB layout design, USB): "Maintain a differential pair impedance of 90 Ohm with a tolerance of +-10%."; "Use differential pairs and route them in parallel at equal lengths."
   (no numeric length tolerance); "Ensure there is a continuous reference layer (a ground layer is recommended) beneath the USB traces."; "Surround the USB traces with ground copper."; "USB differential traces should minimize via transitions as much
   as possible" and "If vias are necessary, add a pair of ground return vias at each transition point." Their four-layer example keeps layer 2 (GND) free of signal traces. The guide has no "do not route over splits" sentence and no USB stub or ESD placement rule.
-  These are vendor **recommendations** for the chip, not requirements of this project, and not read for the ESP32-C3-MINI-1 module.
+  These are vendor **recommendations** for the chip, not requirements of this project. **Datasheets read afterwards** (the saved PDFs were converted to text, 2026-12-11): ESP32-C3 Series Datasheet v2.5, section 4.2.1.5: "USB 2.0 full speed compliant, capable of up to 12 Mbit/s transfer speed (Note that this controller does not support the faster 480 Mbit/s high-speed transfer mode)" and "A full-speed USB PHY integrated in the chip";
+  ESP32-C3-MINI-1 Datasheet v2.3, pin table: IO18 = pin 26 = GPIO18, USB_D-; IO19 = pin 27 = GPIO19, USB_D+ (matches U9 pads 26 and 27). The TRM (903 pages) was not read.
 - F9. **JLCPCB official pages** (capabilities and impedance pages read; the help article on stack-up returned 404; the impedance calculator not read): the stackup `JLC04161H-7628` is confirmed on the impedance page: outer copper 0.035 mm, prepreg 7628 0.2104 mm (Dk 4.4), core 1.065 mm
   with inner copper 0.0152 mm; "Finished copper weight of inner layer is 0.5oz by default."; inner copper options "0.5oz / 1oz / 2oz" (no price or condition on these pages); multilayer 0.09/0.09 mm track and space; copper to routed board edge at least 0.2 mm;
   inner-layer via hole to copper 0.2 mm; inner-layer PTH pad hole to copper **0.3 mm** (the project's DRC `strict_hole_clearance` is 0.25 mm: to be checked for the J1 through-hole pads on the inner planes); impedance tolerance +-10% (+-5% on request);
@@ -172,7 +173,7 @@ planes become reference data only.
 
 Open questions for the owner:
 1. Is a GND reference for the USB pair a **requirement** (and which one), or a design preference? Nothing Approved asks for it on four layers (F6).
-2. Which USB mode does the product use? Espressif's guideline says the controller supports USB 2.0 full-speed device (F8); the datasheet and TRM could not be read. Even at full speed the vendor asks for 90 Ohm, a ground reference and ground return vias.
+2. ~~Which USB mode does the product use?~~ **Settled by the datasheet (F8):** the chip's USB is full speed only (12 Mbit/s); there is no high-speed choice. Even at full speed the vendor asks for 90 Ohm, a ground reference and ground return vias. (The owner answered "I don't know"; the assistant read the datasheet.)
 3. May the assistant fix `gnd_coverage.py` (part B) and re-run criterion 5, accepting that the earlier "pass" was vacuous?
 4. Q1: A5 (recommended), A6, or something else? Q2: wait (recommended), or start part C with P1 to P6 first?
 5. Is 50 mV at the ring ends an acceptable limit, or what drop is acceptable? (Needed before any A1 number means anything.)
