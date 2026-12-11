@@ -1,0 +1,33 @@
+# 2026-12-11 Experiment: In2 as a GND plane with +5V bands (owner question; plan 24)
+
+Owner question (chat, 2026-12-11): "Wouldn't it be better to make the 5V plane big planes GND where possible, route only the 5V where necessary and
+make the rest GND?" Owner answer to the offered test: "Yes". Owner request after the first result: "Review with egm first, feels like I don't know enough to judge."
+This note records the experiment. It is not a design decision; the proposal is `docs/plans/24-in2-gnd-plane.md`.
+
+## What was built (work folder, not committed)
+- Board: the hand-routed experiment board of the same day (functional placement, hand-routed ring cells, hand-routed nets, a coupled USB pair on
+  B.Cu), file `t18/sS.kicad_pcb` in `~/Programming/busy-light-tools/s5-2026-12-09/`.
+- Script `hand/split_in2.py` (work folder): gives the In2 zone of net +5V to GND (priority 1) and adds +5V zones on In2 with higher priority:
+  band A (azimuth 22.5 to 157.5 degrees) and band B (202.5 to 337.5 degrees), radius 21.6 to 28.5 mm around (40, 40); a bridge strip at x = 40 mm
+  (width 3, 8 or 12 mm); fingers (2.4, 4 or 6 mm) from each +5V via that lies outside the bands and the bridge to the nearest +5V copper (nearest point of a band edge,
+  the bridge or an earlier finger). Seven fingers were generated: four near U8, one near the top left, one at the top right and one from the U7 side (9.4 mm).
+- Zones were filled in a separate step (filling an edited board crashed pcbnew once).
+
+## What was measured
+1. `hw/kicad/gen/pcb_power_check.py <board> out.json` on each variant (raw JSON in `docs/verification/reports/plan-24-data/`).
+2. `gnd_coverage.coverage(board, pair_nets=("/USB_DP", "/USB_DN"))` on each variant (the default names find no pair track, see finding below).
+3. `kicad-cli pcb drc` with the board's rule file: identical violation counts and 26 unconnected items on the baseline and the 3 mm variant (the other two variants were not
+   run through DRC).
+
+Results are in `docs/verification/reports/plan-24-in2-split-results.json` and in section 4.2 of the plan.
+
+## Finding (not a decision): `gnd_coverage.py` is vacuous on slash-named boards
+`PAIR_NETS = ("USB_DP", "USB_DN")` but the nets of the generated board are `/USB_DP` and `/USB_DN`. On the experiment board the check found 0 pair tracks and
+returned `usb_pair_over_gnd True` with 0 points. With the slash names it finds 923 of 1040 pair points not over GND (In2 = +5V). The file is listed in
+`scripts/hwq/approved-hashes.json`; I did not touch it. Evidence earlier in the project that used this check (plan 22 S4 trial report, criteria file) may have the
+same blind spot; not checked here.
+
+## Limits of this experiment
+One board, one placement; hand-routed experiment tools, not repository code; the 50 mV target and the currents are the analyst's assumptions of the power check; no
+impedance, thermal, fabricator-CAM or EMC analysis; the four centre-LED power cases had no path on all variants (experiment board defect); the pair on F.Cu was not
+tried.

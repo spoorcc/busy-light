@@ -1,0 +1,175 @@
+{
+ "input_path": {
+  "budget_mv": 100.0,
+  "copper_drop_mv": Infinity,
+  "current_a": 1.72,
+  "drop_with_r22_10_mohm_mv": Infinity,
+  "drop_with_r22_20_mohm_mv": Infinity,
+  "nets": [
+   "VBUS",
+   "VBUS_IC"
+  ],
+  "within_budget": false
+ },
+ "mode": "four-layer",
+ "nets": {
+  "+3V3": {
+   "basis": "regulator output to the module; analyst assumption 0.5 A",
+   "current_a": 0.5,
+   "drop_mv": 4.1,
+   "full_width_path": true,
+   "min_path_width_mm": 0.225,
+   "nominal_width_path": null,
+   "resistance_mohm": 8.19,
+   "within_50mv": true
+  },
+  "+5V": {
+   "basis": "TPS2553 output to the 3V3 regulator input; analyst assumption 1.0 A",
+   "current_a": 1.0,
+   "drop_mv": 27.9,
+   "full_width_path": false,
+   "min_path_width_mm": 0.45,
+   "nominal_width_path": null,
+   "resistance_mohm": 27.9,
+   "within_50mv": true
+  },
+  "+5V:D1": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D1; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": 24.4,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": 14.19,
+   "within_50mv": true
+  },
+  "+5V:D16": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D16; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": 40.1,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": 23.33,
+   "within_50mv": true
+  },
+  "+5V:D17": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D17; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": 47.1,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": 27.37,
+   "within_50mv": true
+  },
+  "+5V:D32": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D32; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": 47.3,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": 27.52,
+   "within_50mv": true
+  },
+  "+5V:D33": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D33; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "within_50mv": false
+  },
+  "+5V:D34": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D34; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "within_50mv": false
+  },
+  "+5V:D35": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D35; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "within_50mv": false
+  },
+  "+5V:D36": {
+   "basis": "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of D36; point-to-point screening bound",
+   "current_a": 1.72,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "within_50mv": false
+  },
+  "VBUS": {
+   "basis": "J1 VBUS pins to the damping link R22; HW-020 limit maximum, HW-017",
+   "current_a": 1.72,
+   "drop_mv": Infinity,
+   "full_width_path": false,
+   "min_path_width_mm": 0.488,
+   "nominal_width_path": false,
+   "resistance_mohm": Infinity,
+   "within_50mv": false
+  },
+  "VBUS_IC": {
+   "basis": "R22 to the TPS2553 input; HW-020 limit maximum, HW-017",
+   "current_a": 1.72,
+   "drop_mv": 4.8,
+   "full_width_path": true,
+   "min_path_width_mm": 0.488,
+   "nominal_width_path": true,
+   "resistance_mohm": 2.79,
+   "within_50mv": true
+  }
+ },
+ "planes": {
+  "In1.Cu": {
+   "net": "GND",
+   "pieces": 1,
+   "removed_share": 0.127,
+   "track_length_mm_by_net": {}
+  },
+  "In2.Cu": {
+   "net": "+5V",
+   "pieces": 1,
+   "removed_share": 0.105,
+   "track_length_mm_by_net": {}
+  }
+ },
+ "report": {
+  "+3V3:U10": {
+   "basis": "report only: regulator output to the +3V3 pad of U10, 0.5 A as the +3V3 case; not a gate",
+   "current_a": 0.5,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "trunk_length_mm": null,
+   "within_50mv": false
+  },
+  "+3V3:U2": {
+   "basis": "report only: regulator output to the +3V3 pad of U2, 0.5 A as the +3V3 case; not a gate",
+   "current_a": 0.5,
+   "drop_mv": Infinity,
+   "full_width_path": null,
+   "min_path_width_mm": null,
+   "nominal_width_path": null,
+   "resistance_mohm": Infinity,
+   "trunk_length_mm": null,
+   "within_50mv": false
+  }
+ }
+}
