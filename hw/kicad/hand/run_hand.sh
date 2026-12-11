@@ -4,7 +4,8 @@
 # corridor for the B.Cu hop of the USB pair, fine-pitch escapes, the USB pair of the generator, the GND patch under its B.Cu part,
 # all nets (key nets first), test points, island repair, via pruning, kink remover, final patch step (return vias), zone fill.
 # Usage: run_hand.sh <work dir>      Environment: PY (default python3, with pcbnew), BOX (corridor x0,y0,x1,y1 in mm),
-#   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept)
+#   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept),
+#   FROM=C (start at stage C with the sB.kicad_pcb of an earlier run: test points and everything after)
 # Input: hw/kicad/hand/inputs/ring.* (the board with the LED ring cells drawn, see README.md); output: <work dir>/sF.kicad_pcb
 D=$1; H=$(cd "$(dirname "$0")" && pwd); G=$H/../gen; PY=${PY:-python3}
 [ -n "$D" ] || { echo "usage: run_hand.sh <work dir>"; exit 2; }
@@ -18,7 +19,7 @@ $PY $G/pcb_usb_pair.py s00.kicad_pcb pair.kicad_pcb > pair.log 2>&1
 $PY $H/usb_gnd_patch.py pair.kicad_pcb s0.kicad_pcb patch.json > patch.log 2>&1
 for e in kicad_pro kicad_dru placement.json; do \cp -f in.$e s0.$e; done
 fi
-STAGE=B $PY $H/route_all.py s0.kicad_pcb sB.kicad_pcb sB.json > sB.log 2>&1
+[ "${FROM:-0}" = C ] || STAGE=B $PY $H/route_all.py s0.kicad_pcb sB.kicad_pcb sB.json > sB.log 2>&1
 STAGE=C $PY $H/route_all.py sB.kicad_pcb sC.kicad_pcb sC.json > sC.log 2>&1
 $PY $H/repair.py sC.kicad_pcb sD.kicad_pcb --dangling > sD.log 2>&1
 $PY $H/repair.py sD.kicad_pcb sR.kicad_pcb repair.json > sR.log 2>&1

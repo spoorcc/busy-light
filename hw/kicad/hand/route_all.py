@@ -339,7 +339,7 @@ class Router:
             for A, kind in anchors:
                 if math.hypot(A[0] - 40, A[1] - 40) > 25.5:
                     continue
-                for dist in (1.3, 1.6, 2.0, 2.5):
+                for dist in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0):
                     for k in range(16):
                         ang = math.radians(k * 22.5)
                         P = kit.r4((A[0] + dist * math.cos(ang), A[1] + dist * math.sin(ang)))
