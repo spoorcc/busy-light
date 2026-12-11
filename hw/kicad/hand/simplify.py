@@ -257,8 +257,11 @@ def main(src, dst, report=None, skip_ring=False):
                     break
             for j in range(jmax, i + 1, -1):                       # the farthest first
                 old_len = sum(math.hypot(verts[k + 1][0] - verts[k][0], verts[k + 1][1] - verts[k][1]) for k in range(i, j))
+                need = kit.pull_need(model, net, layer, verts[i:j + 1], w)
                 for legs in (1, 2, 3):
                     cands = kit.octi_paths(verts[i], verts[j], legs, three_leg_max=2.0)
+                    if legs == 1 and not cands and kit.direct_ok(verts[i], verts[j]):
+                        cands = [[verts[i], verts[j]]]                 # a few degrees off the grid: one straight track instead of a jog
                     cands.sort(key=kit.length)
                     for c in cands:
                         if kit.length(c) > old_len * 1.12 + 0.3:
@@ -272,7 +275,7 @@ def main(src, dst, report=None, skip_ring=False):
                             # interior angle at the joint: between the way back along the last leg and the way on
                             if not interior_angle_ok((last_dir[0], last_dir[1]), d0):
                                 continue
-                        if model.path_gap(net, layer, c, w) < kit.CL:
+                        if model.path_gap(net, layer, c, w) < need:
                             continue
                         best = c
                         break

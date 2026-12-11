@@ -14,6 +14,9 @@ import pcbnew
 import pcb_rules as R
 
 CL = R.CLEARANCE + 0.01          # gate clearance plus a rounding margin (the ring cells use the wider margin, see ring_cells.RING_CL)
+CL_PREF = 0.21                   # preferred gap of a track to other copper (owner review 2026-12-11: gaps at the 0.15 mm floor feel risky); used where it costs little
+PREF_SLACK = 1.10                # a path with the preferred gap may be this much longer (plus PREF_ADD mm) than the shortest one that only keeps CL
+PREF_ADD = 0.3
 MIN_LEG = 0.25                   # no leg shorter than this (RQ-02 exempts legs below 0.3 mm, but short stubs are ugly)
 S2 = math.sqrt(0.5)
 DIRS = [(1, 0), (S2, S2), (0, 1), (-S2, S2), (-1, 0), (-S2, -S2), (0, -1), (S2, -S2)]
@@ -294,27 +297,59 @@ def octi_paths(a, b, legs, three_leg_step=0.2, three_leg_max=2.0, jogs=False):
     return out
 
 
+DIRECT_DEG = 12.0                # a short link may leave the 45 degree grid by up to this angle when it then becomes one straight track
+DIRECT_MAX = 3.0                 # mm; longer links stay on the grid
+
+
+def direct_ok(a, b):
+    """True when the straight link a-b is short and within DIRECT_DEG of a multiple of 45 degrees (owner review 2026-12-11: no jog for a few degrees)."""
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    if d < 1e-6 or d > DIRECT_MAX:
+        return False
+    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 45.0
+    return min(ang, 45.0 - ang) <= DIRECT_DEG
+
+
 def length(pts):
     return sum(math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1))
 
 
 def best_path(model, net, layer, a, b, w, extra_gap=0.0, max_legs=4, reach=2.0, accept=None, jogs=False):
     """Best clear candidate between the points a and b: fewest legs, then shortest, then the widest gap; None when none keeps
-    CL + extra_gap. Tiers are tried in order, so a 3-leg path is only built when no shorter one fits."""
+    CL + extra_gap. Tiers are tried in order, so a 3-leg path is only built when no shorter one fits.
+    A path that keeps the preferred gap CL_PREF wins over the shortest one when it is at most PREF_SLACK longer."""
+    tight = _best_path(model, net, layer, a, b, w, CL + extra_gap, max_legs, reach, accept, jogs)
+    if tight is None or tight[1] >= CL_PREF + extra_gap:
+        return tight
+    roomy = _best_path(model, net, layer, a, b, w, CL_PREF + extra_gap, max_legs, reach, accept, jogs, tiered=False)
+    if roomy is not None and length(roomy[0]) <= length(tight[0]) * PREF_SLACK + PREF_ADD:
+        return roomy
+    return tight
+
+
+def _best_path(model, net, layer, a, b, w, need, max_legs, reach, accept, jogs, tiered=True):
+    """The best path keeping the gap `need`: tiered = the first leg count that has one, else the shortest over all leg counts."""
+    best = None
     for legs in range(1, max_legs + 1):
-        best = None
+        if tiered:
+            best = None
         for pts in octi_paths(a, b, legs, three_leg_max=reach, jogs=jogs):
             if accept is not None and not accept(pts):
                 continue
             g = model.path_gap(net, layer, pts, w)
-            if g < CL + extra_gap:
+            if g < need:
                 continue
             key = (round(length(pts), 3), -round(g, 3))
             if best is None or key < best[0]:
                 best = (key, pts, g)
-        if best is not None:
+        if tiered and best is not None:
             return best[1], best[2]
-    return None
+    return (best[1], best[2]) if best is not None else None
+
+
+def pull_need(model, net, layer, old_pts, w):
+    """Gap a replacement of the polyline old_pts must keep: CL_PREF, but never more than the old polyline had (and at least CL)."""
+    return max(CL, min(CL_PREF, model.path_gap(net, layer, old_pts, w)))
 
 
 def pull(model, net, layer, verts, w, slack=1.12):
@@ -328,6 +363,7 @@ def pull(model, net, layer, verts, w, slack=1.12):
         best, jbest = None, i + 1
         for j in range(n - 1, i + 1, -1):
             old = sum(math.hypot(verts[k + 1][0] - verts[k][0], verts[k + 1][1] - verts[k][1]) for k in range(i, j))
+            need = pull_need(model, net, layer, verts[i:j + 1], w)
             for legs in (1, 2, 3):
                 cands = octi_paths(verts[i], verts[j], legs, three_leg_max=2.0, jogs=True)
                 cands.sort(key=length)
@@ -337,7 +373,7 @@ def pull(model, net, layer, verts, w, slack=1.12):
                     d0 = (c[1][0] - c[0][0], c[1][1] - c[0][1])
                     if last is not None and (last[0] * d0[0] + last[1] * d0[1]) < -1e-6 * math.hypot(*last) * math.hypot(*d0):
                         continue
-                    if model.path_gap(net, layer, c, w) < CL:
+                    if model.path_gap(net, layer, c, w) < need:
                         continue
                     best, jbest = c, j
                     break

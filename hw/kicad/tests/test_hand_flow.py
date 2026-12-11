@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 HAND = Path(__file__).resolve().parent.parent / "hand"
@@ -20,6 +21,7 @@ try:
     import hand_place
     import kit
     import simplify
+    import drop_loops
     import widen
     import repair
     import usb_gnd_patch as UP
@@ -180,6 +182,28 @@ class Paths(unittest.TestCase):
         track(b, 43.0, 30.5, 43.0, 59.5, "B", pcbnew.F_Cu)
         m = kit.Model(b)
         self.assertIsNone(kit.best_path(m, "A", "F.Cu", (40.0, 40.0), (46.0, 40.0), 0.2, max_legs=3, reach=2.0))
+
+    class FakeModel:
+        """Gap of a straight path 0.17 mm (above the floor CL, below CL_PREF), of every path with a corner 0.5 mm."""
+
+        @staticmethod
+        def path_gap(net, layer, pts, w):
+            return 0.17 if len(pts) == 2 else 0.5
+
+    def test_best_path_prefers_the_roomy_gap_when_it_costs_little(self):
+        got = kit.best_path(self.FakeModel, "A", "F.Cu", (0.0, 0.0), (6.0, 0.0), 0.2, max_legs=3)
+        self.assertGreaterEqual(got[1], kit.CL_PREF)
+        self.assertLess(kit.length(got[0]), 6.0 * kit.PREF_SLACK + kit.PREF_ADD)
+
+    def test_best_path_keeps_the_tight_path_when_the_roomy_one_is_much_longer(self):
+        with mock.patch.object(kit, "PREF_SLACK", 1.0), mock.patch.object(kit, "PREF_ADD", 0.0):
+            got = kit.best_path(self.FakeModel, "A", "F.Cu", (0.0, 0.0), (6.0, 0.0), 0.2, max_legs=3)
+        self.assertEqual(got[0], [(0.0, 0.0), (6.0, 0.0)])
+
+    def test_pull_need_never_asks_for_more_than_the_old_path_had(self):
+        self.assertAlmostEqual(kit.pull_need(self.FakeModel, "A", "F.Cu", [(0, 0), (6, 0)], 0.2), 0.17)
+        self.assertEqual(kit.pull_need(self.FakeModel, "A", "F.Cu", [(0, 0), (3, 0), (6, 3)], 0.2), kit.CL_PREF)
+        self.assertEqual(kit.pull_need(self.FakeModel, "A", "F.Cu", [(0, 0), (1, 0)], 0.2), 0.17)
 
     def test_string_pulling_removes_a_needless_corner(self):
         b = new_board()
@@ -430,6 +454,24 @@ class KinkRemover(unittest.TestCase):
         (x0, y0, x1, y1), = tracks
         self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (40.0, 42.0)])
 
+    def test_a_jog_of_a_few_degrees_off_the_grid_becomes_one_straight_track(self):
+        """Owner review 2026-12-11: two pads 8 degrees off the 45 degree line are joined by one straight track, not a diagonal with a short jog."""
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 42.3, 41.7, [("1", 0, 0, "S")])
+        track(b, 40, 40, 41.7, 41.7, "S", pcbnew.F_Cu)
+        track(b, 41.7, 41.7, 42.3, 41.7, "S", pcbnew.F_Cu)
+        tracks = self.run_simplify(b)
+        self.assertEqual(len(tracks), 1, tracks)
+        (x0, y0, x1, y1), = tracks
+        self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (42.3, 41.7)])
+
+    def test_direct_links_are_short_and_close_to_the_grid(self):
+        self.assertTrue(kit.direct_ok((0, 0), (2.0, 1.7)))             # 40.4 degrees: 4.6 off the diagonal
+        self.assertFalse(kit.direct_ok((0, 0), (2.0, 1.0)))            # 26.6 degrees: 18 off
+        self.assertFalse(kit.direct_ok((0, 0), (5.0, 4.5)))            # too long
+        self.assertTrue(kit.direct_ok((0, 0), (2.0, 0.1)))             # almost horizontal
+
     def test_a_corner_that_a_straight_leg_cannot_replace_stays(self):
         b = new_board()
         smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
@@ -502,6 +544,55 @@ class MergeExits(unittest.TestCase):
     def test_exits_that_part_at_once_are_left_alone(self):
         tracks, merged = self.run_merge(self.two_exits(41.5))
         self.assertEqual(merged, [])
+
+
+class LoopChains(unittest.TestCase):
+    """The graph part of drop_loops.py needs no pcbnew: edges are (node, node, length)."""
+
+    def test_the_longer_of_two_paths_between_two_pads_goes(self):
+        edges = {"top1": ("P", "t", 1.0), "top2": ("t", "Q", 1.0), "low1": ("P", "Q", 1.5)}
+        self.assertEqual(sorted(drop_loops.redundant(edges, {"P", "Q"})), ["top1", "top2"])
+
+    def test_a_tree_and_a_stub_inside_one_pad_stay(self):
+        edges = {"a": ("P", "j", 1.0), "b": ("j", "Q", 1.0), "c": ("j", "V", 1.0), "stub": ("P", "P", 0.3)}
+        self.assertEqual(drop_loops.redundant(edges, {"P", "Q", "V"}), [])
+
+    def test_a_branch_point_ends_a_chain_and_the_loop_chain_not_the_trunk_goes(self):
+        edges = {"trunk": ("j", "T", 5.0), "l1": ("P", "j", 1.0), "l2": ("P", "m", 1.0), "l3": ("m", "j", 1.0)}
+        self.assertEqual(sorted(drop_loops.redundant(edges, {"P", "T"})), ["l2", "l3"])
+
+    def test_nothing_is_disconnected(self):
+        edges = {"a": ("P", "Q", 1.0), "b": ("P", "Q", 1.0), "c": ("P", "Q", 2.0), "d": ("Q", "R", 1.0)}
+        gone = drop_loops.redundant(edges, {"P", "Q", "R"})
+        rest = {k: v for k, v in edges.items() if k not in gone}
+        self.assertEqual(len(rest), 2)
+        self.assertTrue(drop_loops.connected(rest, set(), "P", "R"))
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class DropLoops(unittest.TestCase):
+    def test_two_paths_between_two_pads_leave_one(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 44, 40, [("1", 0, 0, "S")])
+        track(b, 40, 40, 40, 41, "S", pcbnew.F_Cu)                       # the lower path, with a corner
+        track(b, 40, 41, 44, 41, "S", pcbnew.F_Cu)
+        track(b, 44, 41, 44, 40, "S", pcbnew.F_Cu)
+        track(b, 40, 40, 40, 38, "S", pcbnew.F_Cu)                       # the upper path, longer
+        track(b, 40, 38, 44, 38, "S", pcbnew.F_Cu)
+        track(b, 44, 38, 44, 40, "S", pcbnew.F_Cu)
+        with tempfile.TemporaryDirectory() as d:
+            src, dst, rep = os.path.join(d, "in.kicad_pcb"), os.path.join(d, "out.kicad_pcb"), os.path.join(d, "r.json")
+            pcbnew.SaveBoard(src, b)
+            code = "import sys; sys.argv = ['drop_loops.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "drop_loops.py"))
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out = pcbnew.LoadBoard(dst)
+            ys = sorted({round(pcbnew.ToMM(t.GetStart().y), 1) for t in out.GetTracks() if t.GetClass() == "PCB_TRACK"})
+            with open(rep) as fh:
+                self.assertEqual(len(json.load(fh)["removed"]), 3)
+        self.assertNotIn(38.0, ys)
+        self.assertIn(41.0, ys)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
