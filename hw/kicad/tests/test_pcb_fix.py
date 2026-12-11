@@ -605,6 +605,47 @@ class SmoothWidthSteps(unittest.TestCase):
             self.assertEqual(pcb_fix.smooth_width_steps(b), 0, name)
             self.assertEqual(track_list(b), before, name)
 
+    # Plan 22 S5 (owner choice of 2026-12-11): width smoothing per chain, clearance checked for every piece that gets wider.
+    def test_a_chain_that_does_not_fit_stays_and_the_other_chains_are_widened(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        blocked = [(cx, cy, cx + 1, cy, 0.65, "VBUS"), (cx + 1, cy, cx + 2, cy, 0.49, "VBUS"),
+                   (cx + 1.2, cy + 0.5, cx + 1.8, cy + 0.5, 0.15, "OTHER")]       # 0.18 mm from the narrow piece, 0.10 mm from a wide one
+        free = [(cx, cy + 10, cx + 1, cy + 10, 0.65, "VBUS_IC"), (cx + 1, cy + 10, cx + 2, cy + 10, 0.49, "VBUS_IC")]
+        b = tracks_board(blocked + free)
+        self.assertEqual(pcb_fix.smooth_width_steps(b), 1)
+        rows = {}
+        for x0, y0, x1, y1, w in track_list(b):
+            if w != 0.15:                                                           # not the blocking track
+                rows.setdefault(round(y0 - cy), set()).add(w)
+        self.assertEqual(rows[0], {0.65, 0.49})                                     # the blocked chain keeps both widths
+        self.assertEqual(rows[10], {0.65})                                          # the free chain got one width
+
+    def test_a_chain_that_fits_is_widened_as_before(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx, cy, cx + 1, cy, 0.65, "VBUS"), (cx + 1, cy, cx + 2, cy, 0.49, "VBUS"),
+                          (cx + 1.2, cy + 1.0, cx + 1.8, cy + 1.0, 0.15, "OTHER")])
+        self.assertEqual(pcb_fix.smooth_width_steps(b), 1)
+        self.assertEqual({w for x0, y0, x1, y1, w in track_list(b) if y0 == y1 == cy}, {0.65})
+
+    def test_a_blocked_neck_at_a_pad_stays_narrow_and_the_rest_of_the_chain_is_widened(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx - 1, cy, cx, cy, 0.49, "VBUS"), (cx, cy, cx + 1, cy, 0.65, "VBUS"),
+                          (cx + 1, cy, cx + 1.5, cy, 0.49, "VBUS"),               # 0.5 mm long, a pad of VBUS at its end
+                          (cx + 1.1, cy + 0.5, cx + 1.4, cy + 0.5, 0.15, "OTHER")],
+                         pads=[(cx + 1.5, cy, "VBUS")])
+        self.assertEqual(pcb_fix.smooth_width_steps(b), 1)
+        widths = {(round(x0 - cx, 1), w) for x0, y0, x1, y1, w in track_list(b) if y0 == y1 == cy}
+        self.assertEqual(widths, {(-1.0, 0.65), (0.0, 0.65), (1.0, 0.49)})
+
+    def test_a_blocked_piece_that_is_not_a_neck_keeps_the_whole_chain(self):
+        cx, cy = pcb_full.CX, pcb_full.CY
+        b = tracks_board([(cx - 1, cy, cx, cy, 0.49, "VBUS"), (cx, cy, cx + 1, cy, 0.65, "VBUS"),
+                          (cx + 1, cy, cx + 2, cy, 0.49, "VBUS"),
+                          (cx + 1.2, cy + 0.5, cx + 1.8, cy + 0.5, 0.15, "OTHER")])
+        before = track_list(b)
+        self.assertEqual(pcb_fix.smooth_width_steps(b), 0)
+        self.assertEqual(track_list(b), before)
+
     def test_the_gate_rule_rq01_sees_nothing_after_the_smoothing(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
         from hwq import pcb as hwpcb, rules_pcb, thresholds, policy as hwpolicy                # noqa: PLC0415

@@ -121,6 +121,24 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   What remains is the same as for c288: RQ-01 width steps (0 to 25), sharp RQ-03 corners (3 to 11), RQ-05 (0 to 2), unconnected items.
   Plan section 4.2 applies: stop and ask the owner. Nothing is stored.
 
+## Width smoothing per chain (owner: "Yes", 2026-12-11)
+- Before building, where the RQ-01 steps come from (d288/run4, 25 findings): all 25 exist when the router finishes (stage 1 has 5 on VBUS, the
+  routed board 25); the clean-up changes nothing. The narrow pieces are 75 % of the rail width every time (0.4874 / 0.65, 0.45 / 0.6,
+  0.23 / 0.3): the router narrows a track at a tight spot by itself (`pcb_rules.clamp_track_width` already mentions it). Over the 12 runs the
+  194 findings are: 64 % a narrow piece within 2 mm of a pad, 26 % in open track, 10 % a neck at a pad longer than 0.6 mm. RQ-01 already
+  allows a neck of at most 0.6 mm at a pad (`rules_pcb.rq01_width_continuity`).
+- Power first (owner idea): `ROUTE_FIRST` already routes VBUS and VBUS_IC alone in stage 1, and VBUS still has 5 steps there. An experiment
+  (work copy `src4/`, `ROUTE_FIRST` plus +5V and +3V3, seed 288, folder e288) is running; not in the repository.
+- Built: `smooth_width_steps` checks the clearance (`R.CLEARANCE + CLEAR_MARGIN`, tracks, vias and pads of other nets on the layer) for every piece of a
+  power chain that gets wider; a piece that does not fit may stay narrow only when it is a neck (at most `NECK_MM` = 0.6 mm, one end on a pad of its
+  net), else the chain stays as it is. Signal chains still take the narrowest width. Four tests in `SmoothWidthSteps`.
+- Applied to the 12 finals (`post2.py`, `post2all.sh`: `tidy_tracks` on a copy of final.*; the DRC comparison accepted 11 of 12): RQ-01 per run
+  20, 19, 15, 25, 0, 11 (d288) and 24, 14, 24, 12, 15, 15 (d0) fall to 7, 7, 8, 19, 0, 5 and 19, 9, 21, 7, 7, 7: 194 to 116.
+- The remaining 116 are chains where the full width does not fit (+3V3 0.23/0.3: 39, +5V 0.45/0.6: 33, VBUS 0.49/0.65: 18, others): the router
+  narrowed the track because the neighbouring copper is too close. Widening them needs room (move the neighbour) or a narrower
+  rail (power check, current rating) or a changed rule (owner). Not built.
+- Not run: gate or finishing of the smoothed boards (only RQ-01 counts and the DRC comparison of `tidy_tracks`).
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.

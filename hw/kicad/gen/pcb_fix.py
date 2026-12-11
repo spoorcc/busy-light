@@ -844,12 +844,17 @@ class _Touch:
                 reach = max(max(mmf(bb.GetWidth()), mmf(bb.GetHeight())) / 2, NODE_TOL) + 0.01
                 self.pads.setdefault(p.GetNetname(), []).append((mmf(p.GetPosition().x), mmf(p.GetPosition().y), reach, p))
 
+    def pad_at(self, net, layer_name, x_nm, y_nm):
+        """True when a pad of `net` on the layer is at the point."""
+        x, y = mmf(x_nm), mmf(y_nm)
+        lid = LAYER_ID.get(layer_name)
+        return lid is not None and any(p.IsOnLayer(lid) and math.hypot(px - x, py - y) <= r for px, py, r, p in self.pads.get(net, ()))
+
     def at(self, net, layer_name, x_nm, y_nm):
         x, y = mmf(x_nm), mmf(y_nm)
         if any(math.hypot(vx - x, vy - y) <= NODE_TOL for vx, vy in self.vias.get(net, ())):
             return True
-        lid = LAYER_ID.get(layer_name)
-        return lid is not None and any(p.IsOnLayer(lid) and math.hypot(px - x, py - y) <= r for px, py, r, p in self.pads.get(net, ()))
+        return self.pad_at(net, layer_name, x_nm, y_nm)
 
 
 def merge_collinear(board, min_deg=179.9):
@@ -893,13 +898,34 @@ def merge_collinear(board, min_deg=179.9):
             return removed
 
 
+NECK_MM = 0.6                 # mm: a narrower piece this short at a pad is a neck, which RQ-01 allows (thresholds.neck_max_mm of scripts/hwq)
+
+
+def _widening_blocked(board_items, pads, track, net, lid, width_nm, clear):
+    """True when `track` at `width_nm` comes closer than `clear` to copper of another net on layer `lid` (tracks, vias, pads)."""
+    shape = pcbnew.SHAPE_SEGMENT(track.GetStart(), track.GetEnd(), width_nm)
+    for it in board_items:
+        if it is track or it.GetNetname() == net or not it.IsOnLayer(lid):
+            continue
+        if shape.Collide(item_shape(it, lid), clear):
+            return True
+    return any(p.GetNetname() != net and p.IsOnLayer(lid) and shape.Collide(p.GetEffectiveShape(lid), clear) for p in pads)
+
+
 def smooth_width_steps(board):
     """Plan 22 S3 item 4 (RQ-01): a width changes only at a pad, a via or a branch. Segments of one net and layer that meet in
     plain two-segment nodes form a chain; every chain gets one width: the widest for a net with a current-based width
     (`pcb_rules.NET_WIDTH`, the current needs it), the narrowest for the others (the clearance was routed for it). A neck of a
-    narrow segment at a pad is not a chain member (the pad node ends the chain). Returns the number of segments changed."""
+    narrow segment at a pad is not a chain member (the pad node ends the chain).
+    Plan 22 S5 (owner choice of 2026-12-11, width smoothing per chain): a chain is widened only when every piece that would get wider
+    keeps the clearance to the copper of other nets. A piece that cannot be widened may stay narrow when it is a neck (at most
+    `NECK_MM` long, one end on a pad of its net); else the chain stays as it is. One chain that does not fit no longer stops the others
+    (the whole board used to be rejected by the DRC comparison of `tidy_tracks`). Returns the number of segments changed."""
     segs, nodes = _run_nodes(board)
     touch = _Touch(board)
+    items = [t for t in board.GetTracks()]
+    pads = [p for f in board.GetFootprints() for p in f.Pads()]
+    clear = mm_to_nm(R.CLEARANCE + CLEAR_MARGIN)
     parent = {k: k for k in segs}
 
     def find(k):
@@ -914,15 +940,32 @@ def smooth_width_steps(board):
     chains = {}
     for k in segs:
         chains.setdefault(find(k), []).append(k)
+
+    def is_neck(k):
+        t, net, lay, a, b = segs[k]
+        length = math.hypot(mmf(b[0] - a[0]), mmf(b[1] - a[1]))
+        return length <= NECK_MM + 1e-6 and any(touch.pad_at(net, lay, *e) for e in (a, b))
+
     changed = 0
     for members in chains.values():
         widths = {segs[k][0].GetWidth() for k in members}
         if len(widths) < 2:
             continue
         net = segs[members[0]][1]
-        w = max(widths) if net in R.NET_WIDTH else min(widths)
-        for k in members:
-            if segs[k][0].GetWidth() != w:
+        if net not in R.NET_WIDTH:
+            w = min(widths)
+            for k in members:
+                if segs[k][0].GetWidth() != w:
+                    segs[k][0].SetWidth(w)
+                    changed += 1
+            continue
+        w = max(widths)
+        todo = [k for k in members if segs[k][0].GetWidth() != w]
+        stuck = [k for k in todo if _widening_blocked(items, pads, segs[k][0], net, segs[k][0].GetLayer(), w, clear)]
+        if any(not is_neck(k) for k in stuck):
+            continue                                   # the chain stays as it is
+        for k in todo:
+            if k not in stuck:
                 segs[k][0].SetWidth(w)
                 changed += 1
     return changed
