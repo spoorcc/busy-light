@@ -6,7 +6,8 @@ Two stages of the flow can draw two tracks out of one pad (for example the escap
 They leave the pad together and run a fraction of a millimetre apart, which looks like a mistake and wastes clearance. For every pad with
 two or more exit chains of one net and layer: when the second chain stays within PARALLEL_MM of the first for its first vertices, its
 beginning is replaced by a short branch that starts at a corner of the first chain (kit.best_path, at most two legs, the clearance of the
-kit model). The branch is used only when it is not longer than the part it replaces plus SLACK_MM.
+kit model). The branch is used only when it is not longer than the part it replaces plus SLACK_MM. A chain that stays beside the first one
+over its whole length (a short exit to a via) is replaced up to its last vertex.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ import pcbnew  # noqa: E402
 
 import kit  # noqa: E402
 
-PARALLEL_MM = 0.35        # a vertex closer than this to the other chain counts as running beside it
+PARALLEL_MM = 0.45        # a vertex closer than this to the other chain counts as running beside it
 SLACK_MM = 0.5            # the branch may be this much longer than the part it replaces
 
 
@@ -136,7 +137,12 @@ def merge(board):
                 x_verts, x_ids = chains[0]
                 for y_verts, y_ids in chains[1:]:
                     k = next((j for j in range(1, len(y_verts)) if poly_dist(y_verts[j], x_verts) >= PARALLEL_MM and j >= 2), None)
-                    if k is None or all(poly_dist(y_verts[j], x_verts) >= PARALLEL_MM for j in range(1, k)):
+                    if k is None:
+                        # the whole chain stays beside the first one (a short exit to a via): it is replaced up to its last vertex
+                        if len(y_verts) < 3 or poly_dist(y_verts[1], x_verts) >= PARALLEL_MM:
+                            continue
+                        k = len(y_verts) - 1
+                    elif all(poly_dist(y_verts[j], x_verts) >= PARALLEL_MM for j in range(1, k)):
                         continue                              # not side by side
                     w = width[y_ids[0]]
                     best = None
@@ -144,7 +150,7 @@ def merge(board):
                         rest = plen(y_verts[j:])
                         old = plen(y_verts[: j + 1])
                         for P, piece, is_vertex in attach_points(x_verts, y_verts[j]):
-                            if piece is not None and piece in split_done:
+                            if piece is not None and (net, layer, pi, piece) in split_done:
                                 continue
                             got = kit.best_path(model, net, layer, P, y_verts[j], w, max_legs=2)
                             if not got:
@@ -164,7 +170,7 @@ def merge(board):
                             removals.append((net, layer, sid))
                     if piece is not None:
                         xid = x_ids[piece]
-                        split_done.add(piece)
+                        split_done.add((net, layer, pi, piece))
                         removals.append((net, layer, xid))
                         additions.append((net, layer, [segs[xid][0], P, segs[xid][1]] if rnd(segs[xid][0]) == rnd(x_verts[piece]) else [segs[xid][1], P, segs[xid][0]], width[xid]))
                     additions.append((net, layer, path, w))

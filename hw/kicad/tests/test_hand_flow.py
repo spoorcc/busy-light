@@ -22,6 +22,8 @@ try:
     import kit
     import simplify
     import drop_loops
+    import pair_match
+    import tidy
     import widen
     import repair
     import usb_gnd_patch as UP
@@ -431,11 +433,12 @@ class GndPatch(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class KinkRemover(unittest.TestCase):
-    def run_simplify(self, b):
+    def run_simplify(self, b, direct_deg=None):
         with tempfile.TemporaryDirectory() as d:
             src, dst, rep = os.path.join(d, "in.kicad_pcb"), os.path.join(d, "out.kicad_pcb"), os.path.join(d, "r.json")
             pcbnew.SaveBoard(src, b)
-            code = "import sys; sys.argv = ['simplify.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "simplify.py"))
+            pre = "" if direct_deg is None else "import sys; sys.path[:0] = [%r, %r]; import kit; kit.DIRECT_DEG = %r; " % (str(HAND), str(HAND.parent / "gen"), direct_deg)
+            code = pre + "import sys; sys.argv = ['simplify.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "simplify.py"))
             r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             out = pcbnew.LoadBoard(dst)
@@ -461,17 +464,20 @@ class KinkRemover(unittest.TestCase):
         smd(b, "R2", 42.05, 41.7, [("1", 0, 0, "S")])
         track(b, 40, 40, 41.7, 41.7, "S", pcbnew.F_Cu)
         track(b, 41.7, 41.7, 42.05, 41.7, "S", pcbnew.F_Cu)
-        tracks = self.run_simplify(b)
+        tracks = self.run_simplify(b, direct_deg=7.0)
         self.assertEqual(len(tracks), 1, tracks)
         (x0, y0, x1, y1), = tracks
         self.assertEqual(sorted([(x0, y0), (x1, y1)]), [(40.0, 40.0), (42.05, 41.7)])
+        self.assertEqual(len(self.run_simplify(b)), 2)                    # off by default: RQ-02 allows an off-grid segment of at most 0.3 mm
 
     def test_direct_links_are_short_and_close_to_the_grid(self):
-        self.assertTrue(kit.direct_ok((0, 0), (2.0, 1.7)))             # 40.4 degrees: 4.6 off the diagonal
+        with mock.patch.object(kit, "DIRECT_DEG", 7.0):
+            self.assertTrue(kit.direct_ok((0, 0), (2.0, 1.7)))         # 40.4 degrees: 4.6 off the diagonal
+            self.assertTrue(kit.direct_ok((0, 0), (2.0, 0.1)))         # almost horizontal
+            self.assertFalse(kit.direct_ok((0, 0), (2.7, 0.57)))       # 11.9 degrees from horizontal: owner review, looked wrong
+        self.assertFalse(kit.direct_ok((0, 0), (2.0, 1.7)))            # off by default
         self.assertFalse(kit.direct_ok((0, 0), (2.0, 1.0)))            # 26.6 degrees: 18 off
-        self.assertFalse(kit.direct_ok((0, 0), (2.7, 0.57)))           # 11.9 degrees from horizontal: owner review, looked wrong
         self.assertFalse(kit.direct_ok((0, 0), (5.0, 4.5)))            # too long
-        self.assertTrue(kit.direct_ok((0, 0), (2.0, 0.1)))             # almost horizontal
 
     def test_a_corner_that_a_straight_leg_cannot_replace_stays(self):
         b = new_board()
@@ -564,6 +570,19 @@ class MergeExits(unittest.TestCase):
         self.assertFalse(any(abs(t[0] - 40.1) < 0.01 or abs(t[2] - 40.1) < 0.01 for t in tracks), tracks)       # nothing runs at x = 40.1 any more
         self.assertTrue(any(abs(t[2] - 38.05) < 0.01 or abs(t[0] - 38.05) < 0.01 for t in tracks))             # the via is still reached
 
+    def test_a_short_exit_to_a_via_that_stays_beside_the_first_becomes_a_branch(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 43, 46, [("1", 0, 0, "S")])
+        track(b, 40, 40, 40.5, 40, "S", pcbnew.F_Cu)                      # first exit: east, then a long way on
+        track(b, 40.5, 40, 43, 46, "S", pcbnew.F_Cu)
+        via(b, 40.7, 40.4, "S")
+        track(b, 40, 40, 40.38, 40.38, "S", pcbnew.F_Cu)                  # second exit: south-east, then east to the via; all of it within 0.45 mm of the first
+        track(b, 40.38, 40.38, 40.7, 40.38, "S", pcbnew.F_Cu)
+        tracks, merged = self.run_merge(b)
+        self.assertEqual(len(merged), 1, merged)
+        self.assertFalse(any(abs(t[0] - 40.38) < 0.01 and abs(t[1] - 40.38) < 0.01 for t in tracks), tracks)
+
     def test_exits_that_part_at_once_are_left_alone(self):
         tracks, merged = self.run_merge(self.two_exits(41.5))
         self.assertEqual(merged, [])
@@ -590,6 +609,96 @@ class LoopChains(unittest.TestCase):
         rest = {k: v for k, v in edges.items() if k not in gone}
         self.assertEqual(len(rest), 2)
         self.assertTrue(drop_loops.connected(rest, set(), "P", "R"))
+
+
+class TidyPieces(unittest.TestCase):
+    """The geometry of tidy.py needs no pcbnew: pieces are (net, layer, a, b, width)."""
+
+    @staticmethod
+    def nothing(net, layer, pt):
+        return False
+
+    def test_a_track_drawn_twice_is_one_track(self):
+        got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (2.0, 0.0), 0.2), ("S", "F.Cu", (2.0, 0.0), (0.0, 0.0), 0.2)], self.nothing)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(sorted([got[0][2], got[0][3]]), [(0.0, 0.0), (2.0, 0.0)])
+
+    def test_two_exits_that_leave_a_pad_in_one_direction_share_their_first_part(self):
+        pieces = [("S", "F.Cu", (0.0, 0.0), (1.0, 0.0), 0.2), ("S", "F.Cu", (0.0, 0.0), (3.0, 0.0), 0.2), ("S", "F.Cu", (1.0, 0.0), (1.0, 1.0), 0.2)]
+        got = tidy.tidy(pieces, lambda net, layer, pt: pt == (0.0, 0.0))
+        self.assertEqual(sum(tidy.dist_to((0, 0), g[2], g[3]) == 0 for g in got), 1)         # one piece starts at the pad
+        self.assertEqual(sum(math.hypot(g[3][0] - g[2][0], g[3][1] - g[2][1]) for g in got), 5.0 - 1.0)       # 3 + 1 of the branch, the overlap counted once
+
+    def test_collinear_pieces_in_a_plain_node_join_but_not_at_a_pad_or_a_branch(self):
+        flat = [("S", "F.Cu", (0.0, 0.0), (1.0, 0.0), 0.2), ("S", "F.Cu", (1.0, 0.0), (2.0, 0.0), 0.2)]
+        self.assertEqual(len(tidy.tidy(flat, self.nothing)), 1)
+        self.assertEqual(len(tidy.tidy(flat, lambda net, layer, pt: pt == (1.0, 0.0))), 2)
+        self.assertEqual(len(tidy.tidy(flat + [("S", "F.Cu", (1.0, 0.0), (1.0, 1.0), 0.2)], self.nothing)), 3)
+        self.assertEqual(len(tidy.tidy([flat[0], ("S", "F.Cu", (1.0, 0.0), (2.0, 0.0), 0.3)], lambda net, layer, pt: pt == (1.0, 0.0))), 2)       # a width step at a pad stays
+
+    def test_a_piece_beside_a_parallel_piece_moves_onto_it(self):
+        pieces = [("S", "F.Cu", (0.0, 0.0), (0.0, 3.0), 0.6), ("S", "F.Cu", (-1.0, 0.0), (0.06, 0.0), 0.6), ("S", "F.Cu", (0.06, 0.0), (0.06, 2.0), 0.6),
+                  ("S", "F.Cu", (0.06, 2.0), (-1.0, 2.0), 0.6)]
+        got = tidy.tidy(pieces, lambda net, layer, pt: pt in ((0.0, 0.0), (-1.0, 0.0), (-1.0, 2.0), (0.0, 3.0)))
+        xs = {round(e[0], 3) for g in got for e in (g[2], g[3]) if g[2][0] == g[3][0]}
+        self.assertEqual(xs, {0.0})                                  # no vertical piece is left at x = 0.06
+
+    def test_a_plain_node_between_two_widths_takes_the_narrower_width_but_not_on_a_power_net(self):
+        pieces = [("S", "F.Cu", (0.0, 0.0), (1.0, 1.0), 0.2), ("S", "F.Cu", (1.0, 1.0), (1.0, 2.0), 0.15)]
+        self.assertEqual({g[4] for g in tidy.tidy(pieces, self.nothing)}, {0.15})
+        self.assertEqual({g[4] for g in tidy.tidy(pieces, lambda net, layer, pt: pt == (1.0, 1.0))}, {0.15, 0.2})        # a neck-down at a pad stays
+        power = [("VBUS", "F.Cu", (0.0, 0.0), (1.0, 1.0), 0.65), ("VBUS", "F.Cu", (1.0, 1.0), (1.0, 2.0), 0.2)]
+        self.assertEqual({g[4] for g in tidy.tidy(power, self.nothing, keep={"VBUS"})}, {0.2, 0.65})
+
+    def test_the_end_of_a_track_snaps_to_the_centre_of_its_via(self):
+        got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (1.0000004, 0.0), 0.2)], self.nothing, [(1.0, 0.0)])
+        self.assertIn((1.0, 0.0), (got[0][2], got[0][3]))
+
+
+class PairBumps(unittest.TestCase):
+    def test_bumps_add_the_planned_length_and_keep_the_ends_and_the_grid(self):
+        n, h = pair_match.bump_plan(2.0)
+        pts = pair_match.bump_path((0.0, 0.0), (20.0, 0.0), n, h, 1)
+        self.assertEqual((pts[0], pts[-1]), ((0.0, 0.0), (20.0, 0.0)))
+        self.assertAlmostEqual(kit.length(pts) - 20.0, 2.0, places=6)
+        for p, q in zip(pts, pts[1:]):
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            self.assertTrue(abs(dx) < 1e-9 or abs(dy) < 1e-9 or abs(abs(dx) - abs(dy)) < 1e-9, (p, q))
+        diag = pair_match.bump_path((0.0, 0.0), (14.0, 14.0), n, h, -1)               # a diagonal run works the same way
+        self.assertAlmostEqual(kit.length(diag) - 14.0 * 2 ** 0.5, 2.0, places=6)
+
+    def test_collinear_vertices_are_dropped(self):
+        self.assertEqual(pair_match.drop_collinear([(0, 0), (1, 0), (2, 0), (2, 1)]), [(0, 0), (2, 0), (2, 1)])
+        self.assertEqual(pair_match.drop_collinear([(0, 0), (0, 0), (2, 0), (2, 0)]), [(0, 0), (2, 0)])               # and no zero-length piece (a dangling track)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class PairMatch(unittest.TestCase):
+    def run_match(self, b):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst, rep = os.path.join(d, "in.kicad_pcb"), os.path.join(d, "out.kicad_pcb"), os.path.join(d, "r.json")
+            pcbnew.SaveBoard(src, b)
+            code = "import sys; sys.argv = ['pair_match.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "pair_match.py"))
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with open(rep) as fh:
+                return json.load(fh)
+
+    def pair(self, dn_len):
+        b = new_board()
+        track(b, 35, 40, 65, 40, "/USB_DP", pcbnew.F_Cu, w=0.15)
+        track(b, 35, 40.35, 35 + dn_len, 40.35, "/USB_DN", pcbnew.F_Cu, w=0.15)
+        return b
+
+    def test_the_shorter_leg_gets_bumps_away_from_the_other_leg(self):
+        res = self.run_match(self.pair(27.5))                               # skew 2.5 mm
+        self.assertIn("bumps", res["done"])
+        self.assertLessEqual(abs(res["after"]["/USB_DP"] - res["after"]["/USB_DN"]), 0.2)
+
+    def test_a_pair_within_the_limit_is_left_alone(self):
+        res = self.run_match(self.pair(29.7))
+        self.assertIsNone(res["done"])
+        self.assertEqual(res["before"], res["after"])
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

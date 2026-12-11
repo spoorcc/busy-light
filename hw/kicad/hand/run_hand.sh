@@ -34,8 +34,11 @@ $PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json --pair > sS.log 2>&1
 $PY $H/repair.py sS.kicad_pcb sS1.kicad_pcb --dangling > sD2.log 2>&1
 $PY $H/repair.py sS1.kicad_pcb sS2.kicad_pcb repair2.json > sR2.log 2>&1
 $PY $H/merge_exits.py sS2.kicad_pcb sM.kicad_pcb merge.json > merge.log 2>&1            # two exits side by side from one pad become one exit with a branch
-$PY $H/drop_loops.py sM.kicad_pcb sL.kicad_pcb loops.json > loops.log 2>&1            # two paths between the same two nodes of a net: the longer goes
-$PY $H/widen.py sL.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
+$PY $H/tidy.py sM.kicad_pcb sT.kicad_pcb tidy.json > tidy.log 2>&1            # overlapping and collinear pieces, near-parallel pieces of one net become clean runs
+$PY $H/drop_loops.py sT.kicad_pcb sL.kicad_pcb loops.json > loops.log 2>&1            # two paths between the same two nodes of a net: the longer goes
+$PY $H/tidy.py sL.kicad_pcb sL2.kicad_pcb tidy2.json > tidy2.log 2>&1            # the removal of a loop can leave collinear pieces
+$PY $H/pair_match.py sL2.kicad_pcb sMa.kicad_pcb match.json > match.log 2>&1            # equal length of the two legs of the USB pair (bumps in the shorter one)
+$PY $H/widen.py sMa.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
 $PY $H/usb_gnd_patch.py sW.kicad_pcb sF.kicad_pcb final.json --final > final.log 2>&1
 $PY $H/fill_zones.py sF.kicad_pcb sF.kicad_pcb > /dev/null 2>&1
 for e in kicad_pro kicad_dru; do \cp -f in.$e sF.$e; done

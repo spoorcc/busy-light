@@ -297,7 +297,8 @@ def octi_paths(a, b, legs, three_leg_step=0.2, three_leg_max=2.0, jogs=False):
     return out
 
 
-DIRECT_DEG = 7.0                 # a short link may leave the 45 degree grid by up to this angle when it then becomes one straight track
+DIRECT_DEG = 0.0                 # a short link may leave the 45 degree grid by up to this angle when it then becomes one straight track. 0 = off: RQ-02 of the quality gate allows an
+                                 # off-grid segment only up to 0.3 mm (the owner's wish for straight links between rotated pads conflicts with it, 2026-12-11)
 DIRECT_MAX = 3.0                 # mm; longer links stay on the grid
 
 
