@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Hand-routing flow (plan 22 S5, owner request of 2026-12-11): hand placement of the parts behind the connector, a reserved no-via
 # corridor for the B.Cu hop of the USB pair, fine-pitch escapes, the USB pair of the generator, the GND patch under its B.Cu part,
-# all nets (key nets first), test points, island repair, via pruning, kink remover, widening, final patch step (return vias), zone fill.
+# all nets (key nets first), test points, island repair, via pruning, kink remover, merged pad exits, widening, final patch step (return vias), zone fill.
 # Usage: run_hand.sh <work dir>      Environment: PY (default python3, with pcbnew), BOX (corridor x0,y0,x1,y1 in mm),
 #   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept),
 #   FROM=C (start at stage C with the sB.kicad_pcb of an earlier run: test points and everything after)
@@ -30,7 +30,8 @@ $PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json --pair > sS.log 2>&1
 # second repair pass on the simplified board: what did not fit between the kinks of the first pass often fits now
 $PY $H/repair.py sS.kicad_pcb sS1.kicad_pcb --dangling > sD2.log 2>&1
 $PY $H/repair.py sS1.kicad_pcb sS2.kicad_pcb repair2.json > sR2.log 2>&1
-$PY $H/widen.py sS2.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
+$PY $H/merge_exits.py sS2.kicad_pcb sM.kicad_pcb merge.json > merge.log 2>&1            # two exits side by side from one pad become one exit with a branch
+$PY $H/widen.py sM.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
 $PY $H/usb_gnd_patch.py sW.kicad_pcb sF.kicad_pcb final.json --final > final.log 2>&1
 $PY $H/fill_zones.py sF.kicad_pcb sF.kicad_pcb > /dev/null 2>&1
 for e in kicad_pro kicad_dru; do \cp -f in.$e sF.$e; done

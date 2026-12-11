@@ -467,6 +467,44 @@ class Widen(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class MergeExits(unittest.TestCase):
+    def run_merge(self, b):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst, rep = os.path.join(d, "in.kicad_pcb"), os.path.join(d, "out.kicad_pcb"), os.path.join(d, "r.json")
+            pcbnew.SaveBoard(src, b)
+            code = "import sys; sys.argv = ['merge_exits.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "merge_exits.py"))
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out = pcbnew.LoadBoard(dst)
+            tracks = [(round(pcbnew.ToMM(t.GetStart().x), 2), round(pcbnew.ToMM(t.GetStart().y), 2), round(pcbnew.ToMM(t.GetEnd().x), 2), round(pcbnew.ToMM(t.GetEnd().y), 2))
+                      for t in out.GetTracks() if t.GetClass() == "PCB_TRACK"]
+            with open(rep) as fh:
+                return tracks, json.load(fh)["merged"]
+
+    def two_exits(self, y_x):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 43, 46, [("1", 0, 0, "S")])
+        track(b, 40, 40, 40, 43, "S", pcbnew.F_Cu)                       # first exit: down, then a diagonal to R2
+        track(b, 40, 43, 43, 46, "S", pcbnew.F_Cu)
+        via(b, 38.05, 43.0, "S")
+        track(b, y_x, 40, y_x, 42, "S", pcbnew.F_Cu)                      # second exit, beside the first, to a via
+        track(b, y_x, 42, y_x - 1.0, 43.0, "S", pcbnew.F_Cu)
+        track(b, y_x - 1.0, 43.0, 38.05, 43.0, "S", pcbnew.F_Cu)
+        return b
+
+    def test_two_exits_side_by_side_become_a_branch_of_the_first(self):
+        tracks, merged = self.run_merge(self.two_exits(40.1))
+        self.assertEqual(len(merged), 1, merged)
+        self.assertFalse(any(abs(t[0] - 40.1) < 0.01 or abs(t[2] - 40.1) < 0.01 for t in tracks), tracks)       # nothing runs at x = 40.1 any more
+        self.assertTrue(any(abs(t[2] - 38.05) < 0.01 or abs(t[0] - 38.05) < 0.01 for t in tracks))             # the via is still reached
+
+    def test_exits_that_part_at_once_are_left_alone(self):
+        tracks, merged = self.run_merge(self.two_exits(41.5))
+        self.assertEqual(merged, [])
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class PruneAndPlace(unittest.TestCase):
     def test_a_via_used_by_one_layer_only_is_removed_and_a_via_between_two_layers_stays(self):
         b = new_board()

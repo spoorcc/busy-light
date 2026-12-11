@@ -13,6 +13,7 @@ Plan 24 added the GND patch under the USB pair (HW-025).
 | `prune.py`, `simplify.py` | Remove vias that one layer uses; kink remover (fewest corners per chain; `--pair` includes the USB pair) |
 | `usb_gnd_patch.py` | `--reserve x0,y0,x1,y1`: no-via area for the hop corridor; default step: GND zone on In2 under the B.Cu part of the pair and GND return vias; `--final`: remove the no-via areas, add missing return vias |
 | `fill_zones.py` | Fills the zones of a saved board in a fresh load |
+| `merge_exits.py` | Two exits side by side from one pad (two stages drew a track out of the same pad) become one exit with a short branch |
 | `widen.py` | Full net width for the narrow pieces of VBUS, VBUS_IC and +3V3 where the clearance allows it (the repair step joins with a narrow piece where the full width does not fit) |
 | `run_hand.sh` | The whole flow: `sh hw/kicad/hand/run_hand.sh <work dir>` (needs pcbnew; about 30 minutes); `FROM=B` restarts at stage B, `FROM=C` at stage C (test points); result `<work dir>/sF.kicad_pcb` |
 | `plan.json` | Hand placement poses (x, y in mm, rotation in degrees) |
