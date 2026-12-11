@@ -146,6 +146,12 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   read; the text of IPC-2221/2152 was not available, and no source was found for a detour limit or for the heating of a short narrow piece.
 - Nothing in the rules, thresholds or hashes changed.
 
+- Review of the proposal (owner: "Yes run egm review", 2026-12-11): record `docs/reviews/RV-033-plan-23-goldfish.md`. Three stateless reviews found 22 issues; the
+  largest: the power check does not test heat, the 0.75 share was circular, VBUS has 2 % current margin, findings were counted per segment not per piece
+  (draft 1's A cleared 60 findings, not 84). Draft 2 keeps A for +3V3 only (116 to 83 findings of RQ-01), withdraws B, narrows C to three named nets (RQ-05
+  17 to 5, checked on 29 earlier boards); no board would pass. The readiness check said NO-GO pending the owner's decision and details, added as section 10. New
+  committed analysis: `hw/sim/scripts/neck_pieces.py`, `detour_excess.py` (+ tests), data in `docs/verification/reports/plan-23-data/`.
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.
