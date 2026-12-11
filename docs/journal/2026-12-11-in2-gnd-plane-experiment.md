@@ -55,3 +55,7 @@ Board: the hand-placed stage-0 board with the generator's own pair router (`pcb_
 - **The patch helps but is not finished.** With the first patch the count falls from 204 to 168 (87 to 58 beyond the 0.35 mm ring and outside the J1 pad field). The filler splits the patch into pieces; only one GND via could be placed (the second pair via has no free place within 2 mm); pieces without a connection are removed by the filler. A clean rectangle and more stitching vias are needed.
 - **Question for the owner (asked in chat):** amend HW-025 so that the clearance ring around the vias and pads of the pair and the pad field of J1 are exempt? Needs a changed `gnd_coverage.py` (new hash approval) and an amendment block on HW-025.
 
+| ID | Question | Owner answer | Note |
+|----|----------|--------------|------|
+| D81 | Amend HW-025 so that the unavoidable plane holes (0.35 mm around the pair's own vias and pads, and the connector's pin field) are exempt, everything else strict? | "Yes, exempt only those holes" | the assistant drafted the amendment block on HW-025 and changed `gnd_coverage.py` (test first, 5 new tests); the amendment text and the new hash wait for the owner's approval |
+| D82 | Approve (1) the amendment text on HW-025 (exempt ring and connector pad field) and (2) the new SHA-256 of `hw/kicad/gen/gnd_coverage.py`? | "Approve both" | new hash `2b76d00ff4809b3dd75833609a7a35606dc5dfd02104da93278a152ab3367f5f`; previous hash (D79) `bd6290803cc79fc0851d538c6447fb8d357bb981c0dd3472f295ca2d8787bb53`; the amendment block of HW-025 is Approved |

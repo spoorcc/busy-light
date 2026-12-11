@@ -199,5 +199,80 @@ class PairNamesAndFailClosed(unittest.TestCase):
         self.assertEqual(GC.coverage(s.b).pair_tracks, 0)
 
 
+def tht_part(s, ref, pads):
+    """A through-hole part at the origin of its first pad; pads = [(number, x, y, net)] in board mm."""
+    f = pcbnew.FOOTPRINT(s.b)
+    f.SetReference(ref)
+    f.SetPosition(vec(pads[0][1], pads[0][2]))
+    for num, x, y, net in pads:
+        p = pcbnew.PAD(f)
+        p.SetNumber(num)
+        p.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+        p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        p.SetLayerSet(pcbnew.LSET.AllCuMask())
+        p.SetSize(pcbnew.VECTOR2I(mm(0.7), mm(0.7)))
+        p.SetDrillSize(pcbnew.VECTOR2I(mm(0.4), mm(0.4)))
+        p.SetPosition(vec(x, y))
+        p.SetNet(s.net(net))
+        f.Add(p)
+    s.b.Add(f)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class ExemptHoles(unittest.TestCase):
+    """HW-025 amendment (owner decision D81 of 2026-12-11): the clearance ring around the vias and pads of the pair and the field of
+    through-hole pads of a part that carries a pair pad are exempt, because the plane has a hole there; everything else stays strict."""
+
+    def zone_with_hole_free_pair(self):
+        s = Synth()
+        s.zone([(X0 + 0.5, Y0 + 0.5), (X0 + W - 0.5, Y0 + 0.5), (X0 + W - 0.5, Y0 + 5), (X0 + 0.5, Y0 + 5)])      # GND only in the top strip
+        return s
+
+    def test_a_point_inside_the_ring_of_a_pair_via_is_exempt(self):
+        s = self.zone_with_hole_free_pair()
+        v = pcbnew.PCB_VIA(s.b)
+        v.SetPosition(vec(X0 + 10, Y0 + 10))
+        v.SetWidth(mm(0.6))
+        v.SetDrill(mm(0.3))
+        v.SetNet(s.net("/USB_DP"))
+        s.b.Add(v)
+        s.track(X0 + 10, Y0 + 10, X0 + 10.6, Y0 + 10, "/USB_DP", pcbnew.F_Cu)    # ends 0.6 mm from the via centre: 0.3 mm outside its edge
+        c = GC.coverage(s.b)
+        self.assertEqual(c.pair_points_not_over_gnd, 0)
+        self.assertTrue(c.usb_pair_over_gnd)
+
+    def test_a_point_beyond_the_ring_is_not_exempt(self):
+        s = self.zone_with_hole_free_pair()
+        v = pcbnew.PCB_VIA(s.b)
+        v.SetPosition(vec(X0 + 10, Y0 + 10))
+        v.SetWidth(mm(0.6))
+        v.SetDrill(mm(0.3))
+        v.SetNet(s.net("/USB_DP"))
+        s.b.Add(v)
+        s.track(X0 + 10, Y0 + 10, X0 + 12, Y0 + 10, "/USB_DP", pcbnew.F_Cu)
+        c = GC.coverage(s.b)
+        self.assertGreater(c.pair_points_not_over_gnd, 5)                          # 1.35 mm of the track is outside the ring
+        self.assertFalse(c.usb_pair_over_gnd)
+
+    def test_the_pad_field_of_a_through_hole_part_with_a_pair_pad_is_exempt(self):
+        s = self.zone_with_hole_free_pair()
+        tht_part(s, "J1", [("A6", X0 + 10, Y0 + 10, "/USB_DP"), ("A7", X0 + 10, Y0 + 11, "/USB_DN"), ("A4", X0 + 10, Y0 + 13, "VBUS")])
+        s.track(X0 + 10, Y0 + 10, X0 + 10, Y0 + 13.2, "/USB_DP", pcbnew.F_Cu)     # inside the field (pads down to y 13) and its margin
+        c = GC.coverage(s.b)
+        self.assertEqual(c.pair_points_not_over_gnd, 0)
+
+    def test_a_point_outside_the_field_and_its_margin_is_not_exempt(self):
+        s = self.zone_with_hole_free_pair()
+        tht_part(s, "J1", [("A6", X0 + 10, Y0 + 10, "/USB_DP"), ("A7", X0 + 10, Y0 + 11, "/USB_DN"), ("A4", X0 + 10, Y0 + 13, "VBUS")])
+        s.track(X0 + 10, Y0 + 10, X0 + 10, Y0 + 15, "/USB_DP", pcbnew.F_Cu)
+        c = GC.coverage(s.b)
+        self.assertGreater(c.pair_points_not_over_gnd, 5)
+
+    def test_a_surface_mount_part_has_no_exempt_field(self):
+        s = self.zone_with_hole_free_pair()
+        s.track(X0 + 10, Y0 + 10, X0 + 10, Y0 + 12, "/USB_DP", pcbnew.F_Cu)        # no pad, no via: strict
+        self.assertGreater(GC.coverage(s.b).pair_points_not_over_gnd, 5)
+
+
 if __name__ == "__main__":
     unittest.main()

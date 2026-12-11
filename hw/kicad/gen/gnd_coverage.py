@@ -12,7 +12,9 @@ or a pair part not over GND; exit 2 on a usage error.
   layer);
 - `usb_pair_over_gnd`: True when every point of the tracks of the nets of the USB pair, sampled every 0.1 mm, lies over filled
   GND on an adjacent copper layer (the layer next to it in the stack; on two layers the other outer layer). Points inside a pad
-  or via of the pair itself are skipped: the pour has a clearance hole there by construction. The pair nets are found with and without
+  or via of the pair itself, within 0.35 mm of their edge (`RING_MM`), and inside the field of through-hole pads (bounding box of the
+  through-hole pads plus the same ring) of a part that carries a pair pad (the connector) are skipped: the plane has a clearance
+  hole there by construction (HW-025 amendment, owner decision D81 of 2026-12-11). The pair nets are found with and without
   the sheet prefix (`/USB_DP`); when no pair track is found at all, the value is False (nothing was checked; `pair_tracks` says how many
   were found). Plan 24 part B, owner decision P24-D3 of 2026-12-11.
 Needs pcbnew (the KiCad container or a venv with system packages)."""
@@ -29,6 +31,7 @@ PAIR_NETS = ("USB_DP", "USB_DN")      # the names of the pair without the sheet 
 SAMPLE_MM = 0.1
 ANTENNA_RULE_AREA = "antenna_strip"
 MIN_FRACTION = 0.80
+RING_MM = 0.35          # exempt ring around the vias and pads of the pair: the plane has a clearance hole there (HW-025 amendment, owner decision D81)
 
 
 @dataclass(frozen=True)
@@ -144,6 +147,18 @@ def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int, int]:
     for v in items:
         if v.GetClass() == "PCB_VIA" and _is_pair(v.GetNetname(), pair_nets):
             skip.append((v.GetNetname(), _mm(v.GetPosition().x), _mm(v.GetPosition().y), _mm(v.GetWidth(pcbnew.F_Cu)) / 2))
+    skip = [(net, x, y, r + RING_MM) for net, x, y, r in skip]
+    fields = []                                        # (x0, y0, x1, y1) of the through-hole pad field of each part that carries a pair pad
+    for f in board.GetFootprints():
+        if any(_is_pair(p.GetNetname(), pair_nets) and p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH) for p in f.Pads()):
+            xs, ys = [], []
+            for p in f.Pads():
+                if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                    bb = p.GetBoundingBox()
+                    xs += [_mm(bb.GetLeft()), _mm(bb.GetRight())]
+                    ys += [_mm(bb.GetTop()), _mm(bb.GetBottom())]
+            if xs:
+                fields.append((min(xs) - RING_MM, min(ys) - RING_MM, max(xs) + RING_MM, max(ys) + RING_MM))
     bad = 0
     found = 0
     for t in items:
@@ -157,6 +172,8 @@ def _over_gnd(board, pair_nets, stack: list[int]) -> tuple[bool, int, int]:
         for k in range(n + 1):
             x, y = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
             if any(net == t.GetNetname() and math.hypot(x - sx, y - sy) <= r for net, sx, sy, r in skip):
+                continue
+            if any(fx0 <= x <= fx1 and fy0 <= y <= fy1 for fx0, fy0, fx1, fy1 in fields):
                 continue
             if not any(_contains(ps, x, y) for lay in adjacent for ps in fills[lay]):
                 bad += 1

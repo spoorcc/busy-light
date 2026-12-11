@@ -401,7 +401,7 @@
 
 - **Verifies:** HW-025
 - **Level:** Test (script) and Analysis
-- **Procedure (drafted 2026-12-11, plan 24; not run):** (1) Run `hw/kicad/tests/test_gnd_coverage.py` (unit tests on synthetic boards, with the slash names and the no-pair-track case). (2) Fill the zones of the board and run `python3 hw/kicad/gen/gnd_coverage.py <board>`; read `usb_pair_over_gnd` and `pair_tracks`. (3) Check the GND return vias of the layer changes of the pair (check to be written, plan 24 section 4.6).
+- **Procedure (drafted 2026-12-11, plan 24; not run):** (1) Run `hw/kicad/tests/test_gnd_coverage.py` (unit tests on synthetic boards, with the slash names, the no-pair-track case and the exempt ring and pad field of the proposed amendment). (2) Fill the zones of the board and run `python3 hw/kicad/gen/gnd_coverage.py <board>`; read `usb_pair_over_gnd` and `pair_tracks`. (3) Check the GND return vias of the layer changes of the pair (check to be written, plan 24 section 4.6).
 - **Expected result / pass criteria:** see acceptance criteria of HW-025; `pair_tracks` above 0 and `usb_pair_over_gnd` True; every pair layer change has a GND via within the limit.
 - **Automated:** steps 1 and 2 (the script exists); step 3 not yet
-- **Evidence:** none for the stored board, which does not meet (1) today (14 points not over GND, 2026-12-11); unit tests pass (`hw/kicad/tests/test_gnd_coverage.py`, 10 tests)
+- **Evidence:** unit tests pass (`hw/kicad/tests/test_gnd_coverage.py`, 15 tests); the stored board gives 0 points not over GND with the amended check, 19 pair tracks (2026-12-11)
