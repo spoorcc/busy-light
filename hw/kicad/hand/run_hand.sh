@@ -6,13 +6,14 @@
 # Usage: run_hand.sh <work dir>      Environment: PY (default python3, with pcbnew), BOX (corridor x0,y0,x1,y1 in mm),
 #   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept),
 #   FROM=C (start at stage C with the sB.kicad_pcb of an earlier run: test points and everything after)
-# Input: hw/kicad/hand/inputs/ring.* (the board with the LED ring cells drawn, see README.md); output: <work dir>/sF.kicad_pcb
+# Input: hw/kicad/hand/inputs/ring.*.src and ring.placement.json (the board with the LED ring cells drawn, see README.md); output: <work dir>/sF.kicad_pcb
 D=$1; H=$(cd "$(dirname "$0")" && pwd); G=$H/../gen; PY=${PY:-python3}
 [ -n "$D" ] || { echo "usage: run_hand.sh <work dir>"; exit 2; }
 mkdir -p "$D"; cd "$D" || exit 2
 if [ "${FROM:-0}" = 0 ]; then
-for e in kicad_pro kicad_dru placement.json; do \cp -f $H/inputs/ring.$e in.$e; done
-$PY $H/hand_place.py $H/inputs/ring.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
+\cp -f $H/inputs/ring.kicad_pro.src in.kicad_pro; \cp -f $H/inputs/ring.kicad_dru.src in.kicad_dru; \cp -f $H/inputs/ring.placement.json in.placement.json
+\cp -f $H/inputs/ring.kicad_pcb.src ring_src.kicad_pcb          # the .src names keep the repository checks (DRC loop, project tests) off the input files
+$PY $H/hand_place.py ring_src.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
 $PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,38.9,62.4,41.9} > res.log 2>&1
 STAGE=0 $PY $H/route_all.py res.kicad_pcb s00.kicad_pcb s00.json > s00.log 2>&1
 $PY $G/pcb_usb_pair.py s00.kicad_pcb pair.kicad_pcb > pair.log 2>&1

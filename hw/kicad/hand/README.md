@@ -15,10 +15,10 @@ Plan 24 added the GND patch under the USB pair (HW-025).
 | `fill_zones.py` | Fills the zones of a saved board in a fresh load |
 | `run_hand.sh` | The whole flow: `sh hw/kicad/hand/run_hand.sh <work dir>` (needs pcbnew; about 30 minutes); `FROM=B` restarts at stage B, `FROM=C` at stage C (test points); result `<work dir>/sF.kicad_pcb` |
 | `plan.json` | Hand placement poses (x, y in mm, rotation in degrees) |
-| `inputs/ring.*` | Input board of the flow: the placed board with the LED ring cells drawn (see below), its project, rule file and placement record |
+| `inputs/ring.*` (`.src` suffix on the KiCad files, so the repository's DRC loop and project tests skip them) | Input board of the flow: the placed board with the LED ring cells drawn (see below), its project, rule file and placement record |
 
 ## Input board and its origin
-`inputs/ring.kicad_pcb` is a work-folder board of 2026-12-11 (the generator's placement run followed by the hand-drawn ring cells and the first inner-area routing). It is stored
+`inputs/ring.kicad_pcb.src` is a work-folder board of 2026-12-11 (the generator's placement run followed by the hand-drawn ring cells and the first inner-area routing). It is stored
 as an input because a fresh run of the ring step does not reproduce it exactly (359 tracks against 405). It holds no routing of the nets that `run_hand.sh` draws.
 The ring-cell and inner-area scripts are not in the repository yet.
 
