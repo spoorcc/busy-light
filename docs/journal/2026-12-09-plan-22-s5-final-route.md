@@ -139,6 +139,13 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   rail (power check, current rating) or a changed rule (owner). Not built.
 - Not run: gate or finishing of the smoothed boards (only RQ-01 counts and the DRC comparison of `tidy_tracks`).
 
+## Proposal for the routing rules RQ-01 and RQ-05 (owner: "Write proposal ... documented sources", 2026-12-11)
+- Written as `docs/plans/23-routing-rule-review-proposal.md` (Draft, owner decides): a second neck-down kind for rails (at least 75 % of the class width,
+  at most 1.0 / 2.0 mm), a 1 micrometre tolerance for the power check's `WIDTH_SHARE` (the best board's VBUS fails `full_width_path` at 0.4874 against
+  0.4875 mm, drop 10 mV), and an absolute 5 mm allowance next to the RQ-05 ratio. Sources are labelled primary, secondary or commercial, with what was
+  read; the text of IPC-2221/2152 was not available, and no source was found for a detour limit or for the heating of a short narrow piece.
+- Nothing in the rules, thresholds or hashes changed.
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.
