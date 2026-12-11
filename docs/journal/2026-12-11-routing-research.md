@@ -35,3 +35,16 @@ what it means for plan 22 step S5. It is a literature check, not a design decisi
 - Not verified: whether KiCad 10's push-and-shove router can be driven headless from the project's scripts (PCBRouteAgent and PCBWorld say they use KiCad's native
   operations; the access path was not read). This is the first thing to check before any plan.
 - Not done: the CADET human-layout appendix, the OmniRouting and survey papers, GridLess's code, any IEEE or ACM paper (not searched beyond arXiv results).
+
+## Feasibility of the push-and-shove router from our scripts (owner: "Yes", 2026-12-11)
+- **Installed KiCad 10.0.8, SWIG `pcbnew` module:** no push-and-shove router. `dir(pcbnew)` has one match for ROUTER, PNS, SHOVE, WALKAROUND or AUTOROUT: `ROUTER_TRANSIENT`
+  (a flag). The Python IPC client `kipy` is not installed; the IPC API talks to a running KiCad (not tested here whether it can start the router).
+- **How the papers do it** (PCBWorld repository and its engine repository, read through the GitHub API on 2026-12-11): a **patched KiCad 9.0.8** is built from
+  source with cmake and ninja (`build_rl_router.sh`; patched KiCad files plus C++ sources, pybind11 module `kicad_rl_router`, a server process on a unix
+  socket). The engine repository is [LGAI-Research/PCBWorld-Engine](https://github.com/LGAI-Research/PCBWorld-Engine): GPL-3.0, 6 stars, last push 2026-11-11, "Derived from
+  KiCad 9.0.8". PCBWorld itself is BSD-3-Clause; [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent) is BSD-3-Clause and runs on PCBWorld.
+  The papers say the interface is headless; neither says that stock KiCad can do it.
+- **Consequences if the project wanted this:** a new pinned tool built from source (hours of build, research-grade code, a GPL program used as a tool, not shipped with the
+  product); the engine is KiCad 9 and our boards are KiCad 10 (board file version 20260206), so a conversion step and a check that nothing is lost would be needed (not tested);
+  it needs an ADR and the owner's approval like the pinned Freerouting jar; the planner side in the papers calls a paid LLM API, but a deterministic planner could replace it.
+- **Not done:** no build of the engine, no test of the KiCad 10 IPC API, no test of the engine on our board.
