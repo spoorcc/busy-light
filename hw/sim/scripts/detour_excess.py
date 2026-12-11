@@ -36,8 +36,14 @@ def flagged(path: Path) -> list[dict]:
     for f in findings:
         a, b = pads[f.where]
         dist = math.hypot(a.x - b.x, a.y - b.y)
-        out.append({"net": f.where, "pad_distance_mm": round(dist, 2), "routed_mm": round(lengths[f.where], 2),
-                    "excess_mm": round(lengths[f.where] - dist, 2)})
+        out.append(
+            {
+                "net": f.where,
+                "pad_distance_mm": round(dist, 2),
+                "routed_mm": round(lengths[f.where], 2),
+                "excess_mm": round(lengths[f.where] - dist, 2),
+            }
+        )
     return out
 
 

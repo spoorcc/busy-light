@@ -30,14 +30,21 @@ from hwq import pcb as hwpcb  # noqa: E402
 from hwq.rules_pcb import WIDTH_EPS, Nodes, _pt  # noqa: E402
 from hwq.thresholds import DEFAULT  # noqa: E402
 
-CLASS_WIDTH = {"VBUS": 0.65, "VBUS_IC": 0.65, "+5V": 0.6, "+3V3": 0.3}  # copy of pcb_rules.NET_WIDTH
+CLASS_WIDTH = {
+    "VBUS": 0.65,
+    "VBUS_IC": 0.65,
+    "+5V": 0.6,
+    "+3V3": 0.3,
+}  # copy of pcb_rules.NET_WIDTH
 TOL_MM = 0.001
 # Variant "share" (first draft of plan 23, A): a piece of at least 75 % of the class width, all four rails.
 SHARE = 0.75
 SHARE_LIMIT_MM = {"VBUS": 1.0, "VBUS_IC": 1.0, "+5V": 2.0, "+3V3": 2.0}
 # Variant "current" (plan 23, revised A): +3V3 only; the minimum width is 1.5 times the IPC-2221 width for the +3V3 case
 # current of `pcb_power_check` (0.5 A, 10 K rise, outer layer: 0.115 mm, see ampacity.width_mm), the limit 2.0 mm.
-CURRENT_RULE = {"+3V3": (0.173, 2.0)}  # rail: (minimum width in mm, limit of the summed piece length in mm)
+CURRENT_RULE = {
+    "+3V3": (0.173, 2.0)
+}  # rail: (minimum width in mm, limit of the summed piece length in mm)
 OUTER = ("F.Cu", "B.Cu")
 
 
@@ -83,13 +90,19 @@ def analyse(path: Path, variant: str = "current") -> dict:
         if net not in CLASS_WIDTH or abs(s1.width - s2.width) <= WIDTH_EPS or nodes.touches(key):
             continue
         narrow = s1 if s1.width < s2.width else s2
-        far = (narrow.bx, narrow.by) if _pt(narrow.ax, narrow.ay) == _pt(key[2], key[3]) else (narrow.ax, narrow.ay)
+        far = (
+            (narrow.bx, narrow.by)
+            if _pt(narrow.ax, narrow.ay) == _pt(key[2], key[3])
+            else (narrow.ax, narrow.ay)
+        )
         if narrow.length <= DEFAULT.neck_max_mm and nodes.pad_at(net, key[1], *far) is not None:
             continue  # the neck at a pad that RQ-01 already allows
         findings += 1
         idx = board.segments.index(narrow)
         chain = tuple(_chain(nodes, board, idx))
-        piece = pieces.setdefault(chain, {"net": net, "layer": key[1], "width": narrow.width, "findings": 0})
+        piece = pieces.setdefault(
+            chain, {"net": net, "layer": key[1], "width": narrow.width, "findings": 0}
+        )
         piece["findings"] += 1
         piece["length_mm"] = sum(board.segments[i].length for i in chain)
         piece["segments"] = len(chain)
@@ -118,11 +131,21 @@ def main(argv: list[str]) -> int:
     results = [analyse(p, args.variant) for p in args.boards]
     by_net: dict[str, int] = defaultdict(int)
     for r in results:
-        print(f"{r['board']}: findings {r['findings']}, pieces {r['pieces']}, left after A {r['findings_left_after_A']}")
+        print(
+            f"{r['board']}: findings {r['findings']}, pieces {r['pieces']}, left after A {r['findings_left_after_A']}"
+        )
         for p in r["detail"]:
             by_net[p["net"]] += p["findings"]
-    print("findings per net:", dict(by_net), "total", sum(r["findings"] for r in results),
-          "pieces", sum(r["pieces"] for r in results), "left", sum(r["findings_left_after_A"] for r in results))
+    print(
+        "findings per net:",
+        dict(by_net),
+        "total",
+        sum(r["findings"] for r in results),
+        "pieces",
+        sum(r["pieces"] for r in results),
+        "left",
+        sum(r["findings_left_after_A"] for r in results),
+    )
     if args.json:
         args.json.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     return 0

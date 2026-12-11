@@ -59,6 +59,8 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 "scripts/tests/hwq_fixtures.py" = ["PLR0913", "PLR0917"]
 # hwq canary (plan 22 S1b): pcbnew only inside KiCad, so imports are lazy; board builders take many coordinates.
 "scripts/hwq/canary/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004"]
+# Plan 23 evidence scripts and their tests (hw/sim/scripts): long explanatory comment lines, literal expected counts, helpers with many parameters.
+"hw/sim/scripts/*.py" = ["E501", "PLR2004", "PLR0913", "PLR0917"]
 # Plan 13 S2 check-script tests: tree builders with many keywords.
 "scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
 

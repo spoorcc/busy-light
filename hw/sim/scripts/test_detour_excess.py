@@ -25,4 +25,8 @@ def test_the_excess_is_routed_length_minus_pad_distance(tmp_path):
     f.write_text(BOARD, encoding="utf-8")
     items = d.flagged(f)
     assert len(items) == 1 and items[0]["net"] == "SIG"
-    assert items[0]["pad_distance_mm"] == 10.0 and items[0]["routed_mm"] == 20.0 and items[0]["excess_mm"] == 10.0
+    assert (
+        items[0]["pad_distance_mm"] == 10.0
+        and items[0]["routed_mm"] == 20.0
+        and items[0]["excess_mm"] == 10.0
+    )
