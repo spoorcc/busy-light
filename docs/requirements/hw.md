@@ -390,3 +390,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED/EMCD traceability *(guidance)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-08, pre-approved with plan 21, decision D34 in `docs/journal/2026-12-08-board-identity-plan.md`; text of plan 21 section 4.6; recorded by the assistant)
+
+### HW-025 Ground reference under the USB data pair
+
+- **Statement:** On the stored board and on each released hardware revision, every point of the copper of the nets `/USB_DP` and `/USB_DN` (tracks, outside the pads and vias of the pair) shall lie over filled GND copper on an adjacent copper layer, and each layer change of the pair shall have a GND via within [2] mm of the pair via.
+- **Rationale:** Owner decision P24-D1 of 2026-12-11 (plan 24): a GND reference under the USB pair becomes a rule. The ESP32-C3 USB is full speed only, 12 Mbit/s (ESP32-C3 datasheet v2.5, 4.2.1.5), so this is not a high-speed rule; Espressif's hardware design guidelines ask for a continuous ground reference under the pair, 90 ohm differential impedance and ground return vias at each layer change. The vendor figures are recommendations for the chip, not a standard for this product. The 2 mm limit is a judgement value. The USB-IF specification was not read.
+- **Parent:** SYS-023 (Draft), SYS-022 (the owner confirms; no Approved requirement is a complete parent)
+- **Acceptance criteria:** (1) `hw/kicad/gen/gnd_coverage.py` on the board, with the zones filled, finds at least one pair track (`pair_tracks`) and reports `usb_pair_over_gnd` True (zero points not over filled GND on an adjacent layer). A board with no pair track fails. (2) Every via of `/USB_DP` and `/USB_DN` that changes layer has a GND via within the stated distance (check not written yet; plan 24 section 4.6). (3) The output is stored next to the revision. The bracketed value stays a working value until the owner confirms it. **Known state when drafted (2026-12-11):** the stored board does **not** meet (1): 14 points of 19 pair tracks are not over GND (the short hop on B.Cu next to the +5V plane). Plan 24 option A6 (a small GND patch on In2 under the hop) is the proposed change.
+- **Verification method:** Analysis (script on the filled board)
+- **Verified by:** TC-320
+- **Category:** Testability
+- **Regulatory:** none (RED radio performance does not depend on it; the USB data link does)
+- **Priority:** Should
+- **Status:** Draft (plan 24 proposes it; owner decision P24-D1 asked for the rule; the owner approves the text)

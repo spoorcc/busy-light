@@ -184,7 +184,7 @@ Open questions for the owner:
 - **P24-D3 (question 3):** the assistant **may fix `gnd_coverage.py`** (test first, fail closed, re-run criterion 5, correct `two-layer-trial.md`); the new hash needs a separate owner approval with the diff (hash rule of `approved-hashes.json`).
 - **P24-D4 (question 4):** option **A6**: the pair on the top layer plus a small GND patch on In2 under the bottom-layer hop near J1, so that every point of the pair is over GND. Part C (A1, the In2 split) stays **not started**.
 - **P24-D5 (question 5):** **50 mV** is kept as the limit for any future plane change (it is still the analyst's figure; the owner chose to keep it).
-Consequence for the plan: the first step is part B plus the requirement text (P24-D1) plus the A6 patch design (a small zone on In2 near J1, with the clearance and island checks of P6, the HW-018 (3) "main fill" question of F7 and the GND return vias of 4.6). The plan was approved by the owner on 2026-12-11 for these first steps (header).
+Consequence for the plan: the first step is part B plus the requirement text (P24-D1) plus the A6 patch design (a small zone on In2 near J1, with the clearance and island checks of P6, the HW-018 (3) "main fill" question of F7 and the GND return vias of 4.6). The plan was approved by the owner on 2026-12-11 for these first steps (header). **Step status:** part B done (commit e7d803f, hash D79); the requirement text for P24-D1 is drafted as `HW-025` (Draft, with TC-320) and waits for the owner's approval; the A6 patch design and the GND return vias are next.
 
 ## 8. Rollout / rollback and traceability
 
