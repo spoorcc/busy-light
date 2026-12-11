@@ -106,6 +106,21 @@ Method: gate rules RQ-01 to RQ-06 on every stage board of the b288/run4 work fol
   steps), the sharp corners with long pieces on both sides (RQ-03), RQ-05 and the unconnected items.
 - This is a post-processing check on the c288 finals, not a new routing batch.
 
+## Fresh batches d288 and d0 with the full clean-up (owner: "1", 2026-12-11)
+- Code: HEAD 50553c8 (snapshot `src3/`), netlist folder `full2/`, `run_best.sh <full2> d<offset> 6 4 inner`, seed offsets 288 and 0,
+  six runs each; 2 h 20 min and 2 h 17 min. Both batches exit 1 (the picker has no winner that passes every check).
+- Gate rules failing per run (RQ counts; DQ-05 3 and DQ-06 1 are the G5 and G4 items on every run):
+  - d288: run1 RQ-01 20, RQ-03 6, RQ-05 2; run2 RQ-01 19, RQ-02 1, RQ-03 8, RQ-05 2; run3 RQ-01 15, RQ-03 10, RQ-04 1, RQ-05 1;
+    run4 RQ-01 25, RQ-02 1, RQ-03 7, RQ-05 2; run5 RQ-02 1, RQ-03 11, RQ-04 1, RQ-05 1; run6 RQ-01 11, RQ-03 4, RQ-05 1.
+  - d0: run1 RQ-01 24, RQ-03 9; run2 RQ-01 14, RQ-03 3, RQ-05 2; run3 RQ-01 24, RQ-03 4, RQ-04 2, RQ-05 2, RQ-06 3;
+    run4 RQ-01 12, RQ-02 1, RQ-03 6, RQ-05 2; run5 RQ-01 15, RQ-03 9, RQ-05 1; run6 RQ-01 15, RQ-03 4, RQ-05 1.
+- Unconnected items after clean-up, d288 runs 1 to 6: 2, 4, 9, 0, 5, 5; d0: 6, 2, 3, 7, 7, 5. Only d288/run4 has 0 (strict FAIL 0), and it
+  still fails RQ-01 25, RQ-02 1, RQ-03 7, RQ-05 2 and the power check (1 failing item; not examined).
+- Not run: finishing of any of these boards (no run is close enough to pass; the finish does not change the RQ counts by much, see y1 to y6).
+- Result: no board passes. RQ-06 is 0 on 11 of 12 runs (d0/run3 has 3: the pair clean-up was not kept there). RQ-02 and RQ-04 are almost 0.
+  What remains is the same as for c288: RQ-01 width steps (0 to 25), sharp RQ-03 corners (3 to 11), RQ-05 (0 to 2), unconnected items.
+  Plan section 4.2 applies: stop and ask the owner. Nothing is stored.
+
 ## Not done yet
 - Store; G5 (ceilings and hashes); the S5 to-do list of the memory notes (U16 replaces U6, TVS3 and TVS4 in the stored files
   and their tests); `readme-refresh`. The G4 policy diff (`layers.two_layer_evidence` = the trial report) needs the owner.
