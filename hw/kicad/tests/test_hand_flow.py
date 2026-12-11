@@ -20,6 +20,7 @@ try:
     import hand_place
     import kit
     import simplify
+    import repair
     import usb_gnd_patch as UP
 except ImportError:
     pcbnew = None
@@ -211,6 +212,89 @@ class ModelGaps(unittest.TestCase):
         self.assertGreater(m.via_gap("GND", (43, 42)), kit.CL)           # a ground via is a return via of the patch
         self.assertGreater(m.via_gap("+5V", (50, 42)), kit.CL)
         self.assertEqual(m.keepouts, [])                                  # tracks may cross the area
+
+
+def tht(b, ref, x, y, name, drill=0.4):
+    f = pcbnew.FOOTPRINT(b)
+    f.SetReference(ref)
+    f.SetPosition(vec(x, y))
+    p = pcbnew.PAD(f)
+    p.SetNumber("1")
+    p.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+    p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+    p.SetLayerSet(pcbnew.LSET.AllCuMask())
+    p.SetSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
+    p.SetDrillSize(pcbnew.VECTOR2I(mm(drill), mm(drill)))
+    p.SetPosition(vec(x, y))
+    p.SetNet(net(b, name))
+    f.Add(p)
+    b.Add(f)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class HoleToHole(unittest.TestCase):
+    def test_a_via_keeps_the_hole_to_hole_distance_to_the_drill_of_a_pad(self):
+        b = new_board()
+        tht(b, "J9", 45, 40, "VBUS", 0.4)
+        m = kit.Model(b)
+        self.assertEqual(m.via_gap("A", (45.6, 40.0)), -1.0)          # 0.6 - 0.2 - 0.15 = 0.25 mm between the holes, the rule is 0.45
+        self.assertGreater(m.via_gap("A", (46.5, 40.0)), 0.0)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class Islands(unittest.TestCase):
+    def two_pads(self, gap):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "S")])
+        smd(b, "R2", 50, 40, [("1", 0, 0, "S")])
+        track(b, 40, 40, 44, 40, "S", pcbnew.F_Cu)
+        track(b, 44 + gap, 40, 50, 40, "S", pcbnew.F_Cu)
+        return b
+
+    def test_a_gap_in_a_net_gives_two_islands_and_no_gap_one(self):
+        self.assertEqual(len(repair.Graph(kit.Model(self.two_pads(2.0)), "S").islands()), 2)
+        self.assertEqual(len(repair.Graph(kit.Model(self.two_pads(0.0)), "S").islands()), 1)
+
+    def test_a_track_that_ends_on_the_inside_of_another_belongs_to_its_island(self):
+        b = self.two_pads(0.0)
+        track(b, 47, 40, 47, 44, "S", pcbnew.F_Cu)                    # a branch that starts on the middle of the run
+        self.assertEqual(len(repair.Graph(kit.Model(b), "S").islands()), 1)
+
+    def test_vias_and_through_hole_pads_of_a_plane_net_join_its_plane(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "GND")])
+        smd(b, "R2", 50, 40, [("1", 0, 0, "GND")])
+        via(b, 41, 40, "GND")
+        via(b, 51, 40, "GND")
+        tht(b, "J9", 60, 40, "GND")
+        g = repair.Graph(kit.Model(b), "GND")
+        plane = [i for i in g.islands() if ("plane", 0) in i]
+        self.assertEqual(len(plane), 1)
+        self.assertEqual(sum(1 for x in plane[0] if x[0] == "via"), 2)          # both vias are on the plane
+        self.assertEqual(sum(1 for x in plane[0] if x[0] == "pad"), 1)          # and the through-hole pad
+        self.assertEqual(len(g.islands()), 3)                                   # the two surface pads are islands of their own
+
+    def test_a_dangling_track_is_removed_and_a_track_between_two_pads_stays(self):
+        b = self.two_pads(0.0)
+        track(b, 47, 40, 47, 44, "S", pcbnew.F_Cu)                    # starts on the run, ends on nothing
+        self.assertEqual(repair.drop_dangling(b), 1)
+        self.assertEqual(len([t for t in b.GetTracks() if t.GetClass() != "PCB_VIA"]), 2)
+
+    def test_the_repair_step_joins_two_islands_of_a_signal_net(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst, rep = (os.path.join(d, n) for n in ("in.kicad_pcb", "out.kicad_pcb", "r.json"))
+            b = self.two_pads(3.0)
+            track(b, 44, 40, 44, 41, "S", pcbnew.F_Cu)                # the run ends are given pieces that touch each other's island
+            smd(b, "J9", 35, 55, [("1", 0, 0, "GND"), ("2", 1, 0, "+5V")])
+            pcbnew.SaveBoard(src, b)
+            code = "import sys; sys.argv = ['repair.py', %r, %r, %r]; import runpy; runpy.run_path(%r, run_name='__main__')" % (src, dst, rep, str(HAND / "repair.py"))
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            res = json.load(open(rep))
+            self.assertEqual(res["failed"], [])
+            self.assertTrue(any(j.startswith("S ") for j in res["joined"]))
+            out = pcbnew.LoadBoard(dst)
+            self.assertEqual(len(repair.Graph(kit.Model(out), "S").islands()), 1)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

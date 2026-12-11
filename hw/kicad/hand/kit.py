@@ -76,8 +76,17 @@ class Model:
                 for i in range(z.Outline().OutlineCount()):
                     ch = z.Outline().COutline(i)
                     self.via_keepouts.append([(pcbnew.ToMM(ch.CPoint(k).x), pcbnew.ToMM(ch.CPoint(k).y)) for k in range(ch.PointCount())])
+        self.holes = []          # ((x, y), drill diameter) of the drilled pads: a via keeps the hole-to-hole distance to them
+        self.courtyards_b = []   # (ref, (x0, y0, x1, y1)) of the courtyards of the bottom-side parts other than test points
         for fp in board.GetFootprints():
+            if fp.GetLayer() == pcbnew.B_Cu and not fp.GetReference().startswith("TP"):
+                bb = fp.GetCourtyard(pcbnew.B_CrtYd).BBox()
+                if bb.GetWidth() > 0:
+                    self.courtyards_b.append((fp.GetReference(), tuple(pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom()))))
             for p in fp.Pads():
+                if p.GetDrillSize().x > 0:
+                    c = p.GetPosition()
+                    self.holes.append(((pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)), pcbnew.ToMM(min(p.GetDrillSize().x, p.GetDrillSize().y))))
                 self.pads.append((p.GetNetname(), self._poly(p), fp.GetReference(), p.GetNumber(), {board.GetLayerName(l) for l in p.GetLayerSet().Seq()}))
         for t in board.GetTracks():
             if t.GetClass() == "PCB_VIA":
@@ -150,6 +159,9 @@ class Model:
         for n, ly, a, b, ww in self.tracks:
             if n != net:
                 g = min(g, pt_seg(c, a, b) - dia / 2 - ww / 2)
+        for c2, d2 in self.holes:
+            if math.hypot(c[0] - c2[0], c[1] - c2[1]) - drill / 2 - d2 / 2 < R.HOLE_TO_HOLE:
+                return -1.0
         for n, c2, d2, dr2 in self.vias:
             dist = math.hypot(c[0] - c2[0], c[1] - c2[1])
             if dist - drill / 2 - dr2 / 2 < R.HOLE_TO_HOLE:

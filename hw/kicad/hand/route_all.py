@@ -32,6 +32,9 @@ RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
 VIA_DIST = (0.85, 0.95, 1.05, 1.2, 1.4, 1.7, 2.1, 2.6)
 SAMPLE = 0.6
+EARLY_FANOUT = (("U7", "2"), ("U1", "4"))      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
+TP_SPACING = 2.7       # centre distance of two test points: their courtyards are 2.59 mm squares
+TP_HALF = 1.3          # half the courtyard of a test point footprint (2.59 mm)
 
 
 def is_ring(ref):
@@ -56,6 +59,7 @@ class Router:
         self.fx = F.Fixer(board)
         self.fx.only = ["F.Cu", "B.Cu"]
         self.model = kit.Model(board)
+        self.fx.via_pts.extend(c for c, d in self.model.holes)        # the drilled holes of through-hole pads count for the hole-to-hole distance of new vias
         self.log = {}
 
     # ---- bookkeeping shared by the kit and the grid search
@@ -96,8 +100,10 @@ class Router:
         return out
 
     # ---- fan-out of a plane pad
-    def fanout(self, net, ref, num):
+    def fanout(self, net, ref, num, layer="F.Cu", center=None):
         _, c, poly = self.model.pad(ref, num)
+        if center is not None:                         # parts with several pads of one number (the module ground pads): the pad at this centre
+            c = center
         best = None
         for dist in VIA_DIST:
             for k in range(16):
@@ -105,7 +111,7 @@ class Router:
                 v = (c[0] + dist * math.cos(ang), c[1] + dist * math.sin(ang))
                 if self.model.via_gap(net, v) < kit.CL:
                     continue
-                got = kit.best_path(self.model, net, "F.Cu", c, v, STUB, max_legs=2)
+                got = kit.best_path(self.model, net, layer, c, v, STUB, max_legs=2)
                 if got is None:
                     continue
                 pts = got[0]
@@ -118,7 +124,7 @@ class Router:
                 break
         if best is None:
             return False
-        self.draw(net, "F.Cu", best[1], STUB)
+        self.draw(net, layer, best[1], STUB)
         self.via(net, best[2])
         return True
 
@@ -199,14 +205,15 @@ class Router:
             return True
         return ok
 
-    def connect(self, net, a, w):
-        """Join the pad centre of `a` = (ref, num, (x, y), layers) to the nearest part of its net. Returns how, or None."""
+    def connect(self, net, a, w, allow=None):
+        """Join the pad centre of `a` = (ref, num, (x, y), layers) to the nearest part of its net. Returns how, or None.
+        `allow` (a set of kit.r4 points) limits the targets to those points (the repair step joins an island to the main island)."""
         ref, num, pa, laya = a
         own = "F.Cu" if "F.Cu" in laya else "B.Cu"
-        tg = [t for t in self.targets(net) if t[1] != "pad:%s.%s" % (ref, num)]
+        tg = [t for t in self.targets(net) if t[1] != "pad:%s.%s" % (ref, num) and (allow is None or kit.r4(t[0]) in allow)]
         tg.sort(key=lambda t: math.hypot(t[0][0] - pa[0], t[0][1] - pa[1]))
         tg = [t for t in tg if math.hypot(t[0][0] - pa[0], t[0][1] - pa[1]) >= 0.05]
-        esc_a = self.escape_dir(ref, num)
+        esc_a = self.escape_dir(ref, num) if ref != "_" else None
         for capped in (True, False):
             for pt, kind, lay in tg[:8]:
                 esc_t = None
@@ -338,7 +345,7 @@ class Router:
                         P = kit.r4((A[0] + dist * math.cos(ang), A[1] + dist * math.sin(ang)))
                         if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
                             continue
-                        if any(math.hypot(P[0] - q[0], P[1] - q[1]) < 3.0 for q in placed):
+                        if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
                             continue
                         if not self.tp_clear(net, P, R_TP):
                             continue
@@ -381,6 +388,9 @@ class Router:
                 return False
         for poly in self.model.keepouts:
             if kit.seg_poly(P, P, poly) - rad < 0.1:
+                return False
+        for ref, (x0, y0, x1, y1) in self.model.courtyards_b:                       # the courtyard of a test point is a square of 2.6 mm
+            if x0 - TP_HALF < P[0] < x1 + TP_HALF and y0 - TP_HALF < P[1] < y1 + TP_HALF:
                 return False
         return True
 
@@ -499,6 +509,12 @@ def main(src, dst, report=None):
                 continue
             w = STUB if n in ("GND", "+5V") else width_of(n)
             (esc["ok"] if rt.escape(ref, num, n, w) else esc["failed"]).append("%s.%s %s" % (ref, num, n))
+        for ref, num in EARLY_FANOUT:                  # ground pads that later nets would wall in
+            n, c, poly = rt.model.pad(ref, num)
+            if rt.fanout(n, ref, num, "F.Cu", center=c):
+                esc["ok"].append("%s.%s %s early" % (ref, num, n))
+            else:
+                esc["failed"].append("%s.%s %s early" % (ref, num, n))
         res["escape"] = esc
         print("escape ok", len(esc["ok"]), "failed", esc["failed"], flush=True)
     elif stage == "C":
@@ -511,7 +527,7 @@ def main(src, dst, report=None):
             run_net(net)
         others = {}
         for n, poly, ref, num, lay in rt.model.pads:
-            if n and n not in SKIP and n not in KEY and n not in ("/CC1", "/CC2") and not n.startswith("unconnected-") and not is_ring(ref) and not ref.startswith("TP"):
+            if n and n not in SKIP and n not in KEY and n not in ("/CC1", "/CC2") and not n.startswith("unconnected-") and (not is_ring(ref) or n.startswith("Net-(D")) and not ref.startswith("TP"):          # the LED data links the ring step did not draw (centre LEDs, ring ends) are routed here
                 others.setdefault(n, []).append((sum(p[0] for p in poly) / 4, sum(p[1] for p in poly) / 4))
         order = sorted(others, key=lambda n: -max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in others[n] for b in others[n]))
         for net in order:
@@ -524,9 +540,10 @@ def main(src, dst, report=None):
         for net in ("GND", "+5V"):
             done = connected_pads(rt, net)
             for ref, num, c, lay in pads_of(rt, net):
-                if is_ring(ref) or (ref, num) in done or "*.Cu" in lay or "B.Cu" in lay:
+                bottom = "B.Cu" in lay and "F.Cu" not in lay and "*.Cu" not in lay
+                if is_ring(ref) or (ref, num) in done or "*.Cu" in lay or ("B.Cu" in lay and not bottom):
                     continue
-                if rt.fanout(net, ref, num):
+                if rt.fanout(net, ref, num, "B.Cu" if bottom else "F.Cu", center=c):
                     fo["ok"] += 1
                 elif rt.connect(net, (ref, num, c, lay), STUB):
                     fo["ok"] += 1

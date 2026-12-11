@@ -9,10 +9,11 @@ Plan 24 added the GND patch under the USB pair (HW-025).
 | `kit.py` | Exact clearance model of a pcbnew board (pad polygons, tracks, vias, keep-outs, no-via areas), 45 degree candidate paths (`octi_paths`, `best_path`), string pulling (`pull`) |
 | `hand_place.py` | Moves the parts behind the connector to the poses of `plan.json` (functional clusters) and reports courtyard overlaps |
 | `route_all.py` | `STAGE=0` fine-pitch escapes (stub and via); `STAGE=B` key nets, CC, other nets longest first, plane fan-out; `STAGE=C` test points |
+| `repair.py` | Joins the islands of every net (grid and kit paths, plane fan-out for pads without a via), removes dangling tracks and redundant T stubs (`--dangling`, own process); run before and after the kink remover |
 | `prune.py`, `simplify.py` | Remove vias that one layer uses; kink remover (fewest corners per chain; `--pair` includes the USB pair) |
 | `usb_gnd_patch.py` | `--reserve x0,y0,x1,y1`: no-via area for the hop corridor; default step: GND zone on In2 under the B.Cu part of the pair and GND return vias; `--final`: remove the no-via areas, add missing return vias |
 | `fill_zones.py` | Fills the zones of a saved board in a fresh load |
-| `run_hand.sh` | The whole flow: `sh hw/kicad/hand/run_hand.sh <work dir>` (needs pcbnew; about 10 minutes); result `<work dir>/sF.kicad_pcb` |
+| `run_hand.sh` | The whole flow: `sh hw/kicad/hand/run_hand.sh <work dir>` (needs pcbnew; about 30 minutes); `FROM=B` restarts at stage B; result `<work dir>/sF.kicad_pcb` |
 | `plan.json` | Hand placement poses (x, y in mm, rotation in degrees) |
 | `inputs/ring.*` | Input board of the flow: the placed board with the LED ring cells drawn (see below), its project, rule file and placement record |
 
