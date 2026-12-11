@@ -3,7 +3,8 @@
 
 Usage: python3 widen.py <in.kicad_pcb> <out.kicad_pcb> [report.json]
 The repair step joins islands with the branch width when the full width does not fit at a fine-pitch pin; most of such a join has room
-for the full width. A chain of a net in NET_WIDTH (not a plane net: its stubs to the plane vias stay at the stitch width) that is
+for the full width. A chain of a net in NET_WIDTH (not a plane net: its stubs to the plane vias stay at the stitch width, except on the
+pads of PLANE_MAIN_PADS, the source and load of the plane net in the power check) that is
 narrower than the net's width gets the full width as a whole, when no copper of another net comes closer than the clearance
 (pcb_fix._widening_blocked, the check of the width smoothing step) and no pad at its ends is narrower than the width (unless the router already ended a track of the full width on that pad). A chain that
 does not fit stays as it is.
@@ -22,6 +23,12 @@ import pcbnew  # noqa: E402
 
 import pcb_fix as F  # noqa: E402
 import pcb_rules as R  # noqa: E402
+
+
+# Plane nets keep their short stubs to the plane vias at the stitch width, except the stubs on the pads that the power check
+# (pcb_power_check.CASES) uses as source or load of a plane net: the 1 A path of the +5V net needs a full-width way into the plane
+# (owner request 2026-12-11: run the power check on the hand-routed board; "full_width_path" was false with 0.25 mm stubs).
+PLANE_MAIN_PADS = {"+5V": {("U7", "6"), ("U8", "1")}}
 
 
 def widen(board):
@@ -64,10 +71,20 @@ def widen(board):
                     return True
         return False
 
+    def on_main_pad(net, lay, point):
+        x, y = F.mmf(point[0]), F.mmf(point[1])
+        wanted = PLANE_MAIN_PADS.get(net, ())
+        return any(
+            p.IsOnLayer(F.LAYER_ID[lay]) and math.hypot(px - x, py - y) <= reach and (p.GetParentFootprint().GetReference(), p.GetNumber()) in wanted
+            for px, py, reach, p in touch.pads.get(net, ())
+        )
+
     done = {}
     for members in chains.values():
         net, lay = segs[members[0]][1], segs[members[0]][2]
-        if net not in R.NET_WIDTH or net in R.PLANE_NETS:
+        if net not in R.NET_WIDTH:
+            continue
+        if net in R.PLANE_NETS and not any(on_main_pad(net, lay, e) for k in members for e in (segs[k][3], segs[k][4])):
             continue
         w_mm = R.NET_WIDTH[net]
         w = F.mm_to_nm(w_mm)

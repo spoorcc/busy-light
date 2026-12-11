@@ -500,6 +500,28 @@ class Widen(unittest.TestCase):
         for t, w in ((free_a, 0.65), (free_b, 0.65), (near, 0.2), (sig, 0.15), (plane, 0.25)):
             self.assertAlmostEqual(pcbnew.ToMM(t.GetWidth()), w)
 
+    def test_a_plane_stub_widens_only_on_a_pad_of_the_power_check_path(self):
+        b = new_board()
+        smd(b, "U7", 40, 40, [("6", 0, 0, "+5V")])
+        smd(b, "R9", 40, 46, [("1", 0, 0, "+5V")])
+        via(b, 43, 40, "+5V")
+        via(b, 43, 46, "+5V")
+        main = track(b, 40, 40, 43, 40, "+5V", pcbnew.F_Cu, w=0.25)
+        other = track(b, 40, 46, 43, 46, "+5V", pcbnew.F_Cu, w=0.25)
+        self.assertEqual(widen.widen(b), {"+5V": 1})
+        self.assertAlmostEqual(pcbnew.ToMM(main.GetWidth()), 0.6)
+        self.assertAlmostEqual(pcbnew.ToMM(other.GetWidth()), 0.25)
+
+    def test_the_plane_main_pads_are_the_plane_cases_of_the_power_check(self):
+        import pcb_power_check as PC
+
+        want = {}
+        for net in widen.R.PLANE_NETS:
+            case = PC.CASES.get(net)
+            if case:
+                want[net] = {(case[0][0], case[0][1]), (case[1][0], case[1][1])}
+        self.assertEqual(widen.PLANE_MAIN_PADS, want)
+
     def test_a_chain_that_ends_on_a_pad_narrower_than_the_width_stays(self):
         b = new_board()
         smd(b, "R1", 40, 40, [("1", 0, 0, "VBUS")])                              # the pad is 0.6 mm wide
