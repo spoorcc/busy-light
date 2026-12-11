@@ -1,0 +1,27 @@
+# hw/kicad/hand
+
+The hand-routing flow of plan 22 S5 (owner request of 2026-12-11, "move it to the repository"). The autorouter (Freerouting) did not meet the strict DRC rules, so
+the flow draws the copper the way a person does: exact clearance checks, 45 degree candidate paths, no grid search for the nets outside the LED ring.
+Plan 24 added the GND patch under the USB pair (HW-025).
+
+| File | What it does |
+|------|--------------|
+| `kit.py` | Exact clearance model of a pcbnew board (pad polygons, tracks, vias, keep-outs, no-via areas), 45 degree candidate paths (`octi_paths`, `best_path`), string pulling (`pull`) |
+| `hand_place.py` | Moves the parts behind the connector to the poses of `plan.json` (functional clusters) and reports courtyard overlaps |
+| `route_all.py` | `STAGE=0` fine-pitch escapes (stub and via); `STAGE=B` key nets, CC, other nets longest first, plane fan-out; `STAGE=C` test points |
+| `prune.py`, `simplify.py` | Remove vias that one layer uses; kink remover (fewest corners per chain; `--pair` includes the USB pair) |
+| `usb_gnd_patch.py` | `--reserve x0,y0,x1,y1`: no-via area for the hop corridor; default step: GND zone on In2 under the B.Cu part of the pair and GND return vias; `--final`: remove the no-via areas, add missing return vias |
+| `fill_zones.py` | Fills the zones of a saved board in a fresh load |
+| `run_hand.sh` | The whole flow: `sh hw/kicad/hand/run_hand.sh <work dir>` (needs pcbnew; about 10 minutes); result `<work dir>/sF.kicad_pcb` |
+| `plan.json` | Hand placement poses (x, y in mm, rotation in degrees) |
+| `inputs/ring.*` | Input board of the flow: the placed board with the LED ring cells drawn (see below), its project, rule file and placement record |
+
+## Input board and its origin
+`inputs/ring.kicad_pcb` is a work-folder board of 2026-12-11 (the generator's placement run followed by the hand-drawn ring cells and the first inner-area routing). It is stored
+as an input because a fresh run of the ring step does not reproduce it exactly (359 tracks against 405). It holds no routing of the nets that `run_hand.sh` draws.
+The ring-cell and inner-area scripts are not in the repository yet.
+
+## What is verified
+`hw/kicad/tests/test_hand_flow.py` tests the geometry, the candidate paths, the clearance model, the patch step, the via pruning and the placement on synthetic boards.
+The result of a full run is judged by the strict DRC (`scripts/hwq/drc_strict.py`), by `hw/kicad/gen/gnd_coverage.py` (HW-025) and by the hardware quality gate; the numbers are in the journal.
+Nothing here stores a board: the stored board changes only through the finishing and store scripts and the owner's approval.

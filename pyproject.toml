@@ -41,6 +41,7 @@ extend-exclude = [
     # Generator code of hw/kicad (moved from the spike folder by plan 18 S2): not yet under the lint
     # policy (3207 findings, plan 18 section 2). Plan 18 S3 brings it under ruff once it is approved.
     "hw/kicad/gen",
+    "hw/kicad/hand",
     "hw/kicad/tests",
     "hw/kicad/sim",
 ]
