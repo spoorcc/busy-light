@@ -441,23 +441,29 @@ class KinkRemover(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class Widen(unittest.TestCase):
-    def test_a_narrow_vbus_piece_gets_the_net_width_where_it_fits_and_stays_where_it_does_not(self):
+    def test_a_narrow_vbus_chain_gets_the_net_width_as_a_whole_where_it_fits(self):
         b = new_board()
-        smd(b, "R1", 40, 40, [("1", 0, 0, "VBUS")])
-        smd(b, "R2", 50, 40, [("1", 0, 0, "VBUS")])
         smd(b, "R3", 45, 52, [("1", 0, 0, "GND")])
-        free = track(b, 40, 40, 44, 40, "VBUS", pcbnew.F_Cu, w=0.2)
+        for x in (40, 44, 50):
+            via(b, x, 40, "VBUS")
+        free_a = track(b, 40, 40, 42, 40, "VBUS", pcbnew.F_Cu, w=0.2)           # one chain of two pieces, via to via
+        free_b = track(b, 42, 40, 44, 40, "VBUS", pcbnew.F_Cu, w=0.2)
         near = track(b, 44, 40, 50, 40, "VBUS", pcbnew.F_Cu, w=0.2)
-        track(b, 46, 40.5, 49, 40.5, "GND", pcbnew.F_Cu, w=0.2)          # 0.3 mm from the second piece: the full width does not fit there
-        smd(b, "R4", 47.5, 40.5, [("1", 0, 0, "GND")])
+        smd(b, "R4", 47.5, 40.5, [("1", 0, 0, "GND")])                           # 0.2 mm from the chain: the full width does not fit
         sig = track(b, 40, 36, 44, 36, "SIG", pcbnew.F_Cu, w=0.15)
-        plane = track(b, 40, 34, 41, 34, "+5V", pcbnew.F_Cu, w=0.25)       # a stub of a plane net stays narrow
+        plane = track(b, 40, 34, 41, 34, "+5V", pcbnew.F_Cu, w=0.25)
         done = widen.widen(b)
-        self.assertEqual(done, {"VBUS": 1})
-        self.assertAlmostEqual(pcbnew.ToMM(free.GetWidth()), 0.65)
-        self.assertAlmostEqual(pcbnew.ToMM(near.GetWidth()), 0.2)
-        self.assertAlmostEqual(pcbnew.ToMM(sig.GetWidth()), 0.15)          # a net without a current width is left alone
-        self.assertAlmostEqual(pcbnew.ToMM(plane.GetWidth()), 0.25)
+        self.assertEqual(done, {"VBUS": 2})
+        for t, w in ((free_a, 0.65), (free_b, 0.65), (near, 0.2), (sig, 0.15), (plane, 0.25)):
+            self.assertAlmostEqual(pcbnew.ToMM(t.GetWidth()), w)
+
+    def test_a_chain_that_ends_on_a_pad_narrower_than_the_width_stays(self):
+        b = new_board()
+        smd(b, "R1", 40, 40, [("1", 0, 0, "VBUS")])                              # the pad is 0.6 mm wide
+        via(b, 44, 40, "VBUS")
+        t = track(b, 40, 40, 44, 40, "VBUS", pcbnew.F_Cu, w=0.2)
+        self.assertEqual(widen.widen(b), {})
+        self.assertAlmostEqual(pcbnew.ToMM(t.GetWidth()), 0.2)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
