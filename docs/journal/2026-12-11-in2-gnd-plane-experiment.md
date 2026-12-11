@@ -36,3 +36,12 @@ tried.
 Read on 2026-12-11 by a web-fetch agent and by search: Espressif hardware design guidelines for ESP32-C3 (schematic checklist, PCB layout), JLCPCB capabilities and impedance pages, search results for USB 2.0 layout guidance.
 Results are in `docs/plans/24-in2-gnd-plane.md` F8 to F10 and 4.6. **Read afterwards:** the ESP32-C3 datasheet v2.5 and the ESP32-C3-MINI-1 datasheet v2.3 (the harness had saved the PDFs; `pdftotext` extracted the text): USB full speed only. **Not read:** the TRM (903 pages), the JLCPCB stack-up help article (HTTP 404),
 the JLCPCB impedance calculator, the USB-IF specification (only secondary sources). The impedance numbers are the assistant's estimate with the common microstrip formula, not a field solver.
+
+## Owner decisions on plan 24 (chat, 2026-12-11; asked one by one in plain words)
+| ID | Question | Owner answer | Note |
+|----|----------|--------------|------|
+| P24-D1 | Should a GND reference under the USB wires become a rule? | "Yes, make it a rule" | the assistant drafts the requirement (source: Espressif guideline); not yet written or approved |
+| P24-D2 | Is slow (full-speed) USB all the product needs? | "I don't know" | the assistant read the datasheets: the chip is full speed only (ESP32-C3 datasheet v2.5, 4.2.1.5); no choice exists |
+| P24-D3 | May the assistant fix the `gnd_coverage.py` net-name bug and correct the trial report? | "Yes, fix it" | test first; the new hash needs a separate approval with the diff and a decision row here |
+| P24-D4 | Where should the USB wires run? | "Top layer plus a small ground patch under the hop" (A6) | In2 split (part C) not started |
+| P24-D5 | Keep 50 mV as the voltage-loss limit? | "Keep 50 mV as the limit" | applies to any future plane change; the figure is the power check's assumption |
