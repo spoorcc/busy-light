@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hwq import gate, netlist, policy
+from hwq import gate, netlist, pcb, policy, rules_dq
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
@@ -44,6 +44,26 @@ class BoardPolicyTests(unittest.TestCase):
         text = POLICY.read_text(encoding="utf-8")
         self.assertNotIn("PROVISIONAL", text)
         self.assertIn("approved-hashes.json", text)
+
+    def test_dq06_finds_the_stored_two_layer_trial(self) -> None:
+        """DQ-06 passes on the stored board with the stored policy (owner decision D83, 2026-12-12).
+
+        The rule checks that the evidence file exists, lies in the report folder and names the
+        board file. It does not check that the trial passed: the stored trial FAILED, which is
+        the reason for four layers (ADR-0028)."""
+        p = policy.load_policy(POLICY)
+        board_file = pcb.load(ROOT / p.layers.board_file)
+        self.assertEqual(rules_dq.dq06_layer_evidence(board_file, p, ROOT), [])
+
+    def test_dq05_ceilings_equal_the_stored_drc_report(self) -> None:
+        """No waiver ceiling of the stored board is above its observed count (D84, 2026-12-12)."""
+        known = json.loads(
+            (ROOT / "hw" / "kicad" / "board" / "known-open-violations.json").read_text("utf-8")
+        )
+        report = json.loads(
+            (ROOT / "docs/verification/reports/hw-drc/drc_stored.json").read_text("utf-8")
+        )
+        self.assertEqual(rules_dq.dq05_waiver_ratchet(known, "stitched-4l", report), [])
 
     def test_button_is_an_exposed_net(self) -> None:
         p = policy.load_policy(POLICY)

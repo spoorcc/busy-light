@@ -40,10 +40,8 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   `items_not_allowed` 1 (U9 in the hook rule area; DEV-004). 0 unconnected items, 0 schematic-parity findings. The three finishing
   passes are stored as `drc_pass1.json` to `drc_pass3.json` (all three have 5 findings; the plan 11 board had 15 silk overlaps in pass 1).
   Strict ERC `full`: 0 findings (the schematic is the generator output of the S3 run, `ci_hw.sh`).
-- Quality gate (`scripts/hwq/gate.py`, report-only in CI): 25 of 27 rules PASS, among them RQ-01 to RQ-07 (routing form: track grid, corner
-  angles, detours at most 1.5, USB pair length match) and all SQ rows. **DQ-05 FAILS** (the waiver ceilings of `known-open-violations.json`
-  are above the 4 observed findings) and **DQ-06 FAILS** (no stored two-layer trial for this board). Both are owner items; no waiver was added and no
-  threshold was changed.
+- Quality gate (`scripts/hwq/gate.py`, report-only in CI): 26 rules PASS, 0 fail (SQ-00 was not run on 2026-12-12 after D83 and D84: it needs the exported netlist, which CI makes), among them RQ-01 to RQ-07 (routing form: track grid, corner
+  angles, detours at most 1.5, USB pair length match) and all SQ rows. DQ-05 and DQ-06 passed after the owner decisions D83 (the policy names the stored two-layer trial, which FAILED and is the reason for four layers) and D84 (three waiver ceilings of `stitched-4l` lowered to the observed counts: `courtyards_overlap` 4, `lib_footprint_issues` 0, `footprint_filters_mismatch` 0); the 4 courtyard overlaps stay tolerated under DEV-004.
 - `../gen/pcb_fabcheck.py --no-via-in-pad`: PASS. 221 vias, 668 tracks (590 on F.Cu, 78 on B.Cu), 0 vias in an SMD pad; track 0.15 mm
   minimum; via 0.6 / 0.3 mm; annular ring 0.15 mm (the minimum, below the recommended ring; ADR-0020 is Superseded).
 - `../gen/pcb_layout_check.py`: 21 of 21 placement rules measured and met; copper checks 2 of 2: `strip` (no +3V3 copper closer than 3.0 mm
@@ -59,7 +57,7 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 - `../tests/test_stored_board.py` and the suites: see the report, section "Update 2026-12-12".
 
 ## Open (owner)
-- Not an order candidate before the owner items: **DQ-05 and DQ-06 of the quality gate** (see above), the stock and price of R_ILIM1 (Extended part, number
+- Not an order candidate before the owner items: the stock and price of R_ILIM1 (Extended part, number
   C728583), the Yageo drift record for the 16.2k resistor, TC-210 and TC-219 on a bench, the regulatory items R1 and R2, the housing hook and post
   azimuths, the antenna range test (SYS-038), no JLCPCB DFM check and no price check on the order day. The owner has not approved this board as a design.
 - Not run: an electrical check of the shortened ILIM trace (R_ILIM1 value unchanged), a DFM check of the Gerbers, signal integrity of the USB pair (full

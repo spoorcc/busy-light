@@ -87,3 +87,9 @@ Defects of the first hand board that the stored-board checks found, and their fi
 
 Not run: the order package in CI (the GitHub job), JLCPCB DFM check, bench tests, an electrical check of the shorter ILIM trace, housing fit, antenna range, thermal. The owner has not approved this board as a design. The comparison with the board of 2026-12-06 above is by the numbers in this report only.
 
+
+## Update 2026-12-12 (later): DQ-05 and DQ-06 closed by the owner
+
+- D83 (`docs/journal/2026-12-12-dq-05-dq-06.md`): the policy `layers.two_layer_evidence` names `docs/verification/reports/two-layer-trial.md`. The trial FAILED (all five criteria); DQ-06 checks only that the file exists and names the board. The trial ran on a generated board of commit `2a43997`, not on this hand-routed board.
+- D84: the `stitched-4l` ceilings `courtyards_overlap` 14 to 4, `lib_footprint_issues` 93 to 0, `footprint_filters_mismatch` 16 to 0 (observed counts of `drc_stored.json`). The 4 overlaps stay tolerated under DEV-004.
+- Observed (host, KiCad 10.0.8): `gate.py` with the stored DRC report and no netlist: 26 rules pass, 0 fail, 1 not run (SQ-00, needs the exported netlist); `drc_strict.py` `stitched-4l`: DQ-04 PASS with 5 findings; `scripts/tests` and `hw/sim/scripts`: see the commit. Not run: `scripts/ci_hw.sh` as a whole, `scripts/fab.sh`.

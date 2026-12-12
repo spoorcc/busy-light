@@ -67,7 +67,7 @@
   "layers": {
     "count": 4,
     "adr": "ADR-0028",
-    "two_layer_evidence": null,
+    "two_layer_evidence": "docs/verification/reports/two-layer-trial.md",
     "board_file": "hw/kicad/board/busy_light.kicad_pcb"
   },
   "waivers": [

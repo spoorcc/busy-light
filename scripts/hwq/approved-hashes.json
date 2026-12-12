@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "scripts/hwq/policy/busy-light.json",
-      "sha256": "76899bfac3548bf03d672822b346ad2a27da85b4499a0ed22d2bda3a0b0a09ce",
-      "approved": "docs/journal/2026-12-09-plan-22-s2b-esd-array.md#D72"
+      "sha256": "6a2e34ba487154b7bf3a7986694b1d323217a0a09259f714a23d228822a4af56",
+      "approved": "docs/journal/2026-12-12-dq-05-dq-06.md#D83"
     },
     {
       "path": "scripts/hwq/thresholds.py",
@@ -18,8 +18,8 @@
     },
     {
       "path": "hw/kicad/board/known-open-violations.json",
-      "sha256": "e6c57a1d8bea60bb279264be96c62baf54f0c320c5da73c4f545be77264fb54d",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D75"
+      "sha256": "662e2ba24745d69a284b937a62dfb6275cbc99e2602f7ff396edf20024034a13",
+      "approved": "docs/journal/2026-12-12-dq-05-dq-06.md#D84"
     },
     {
       "path": "docs/verification/plan-22-two-layer-criteria.md",
