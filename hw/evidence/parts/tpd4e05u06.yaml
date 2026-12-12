@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
-# Evidence for U6, the four-channel ESD array of the USB-C signal lines (D+, D-, CC1, CC2): TI TPD4E05U06DQAR (ADR-0035 Proposed). See hw/evidence/README.md.
+# Evidence for U16, the four-channel ESD array of the USB-C signal lines (D+, D-, CC1, CC2): TI TPD4E05U06DQAR (ADR-0035). See hw/evidence/README.md.
 # Source: TI datasheet SLVSBO7O (August 2024), downloaded from ti.com on 2026-12-09. Status of every claim is unverified until a second agent has read the document (plan 22 S2b item 1).
 schema_version: 1
 part:
@@ -13,7 +13,7 @@ part:
     name: DQA (USON, 10 pins, 2.5 mm x 1.0 mm, pitch 0.5 mm)
     pin_count: 10
   used_in:
-  - U6
+  - U16
   schematic_symbol: box ESD_TPD4E05U06
 documents:
 - id: tpd4e05u06-ds
