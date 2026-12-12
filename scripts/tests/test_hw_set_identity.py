@@ -146,11 +146,10 @@ class Convert(unittest.TestCase):
             subprocess.run([sys.executable, str(gen), str(out)], check=True, capture_output=True)
             self.assertEqual(self.after["busy_light.kicad_sch"], out.read_bytes())
 
-    @unittest.expectedFailure
     def test_the_stored_schematic_is_what_the_generator_writes(self) -> None:
-        """Plan 21 S0 showed stored == generated. Plan 22 S2a changes the generator (Function
-        fields, frames, power names, pin types) before S5 stores the regenerated board, so this is
-        a known failure from S2a to S5. The S5 commit removes the decorator."""
+        """Plan 21 S0 showed stored == generated. Plan 22 S2a changed the generator (Function fields,
+        frames, power names, pin types); plan 22 S5 stored the regenerated board, so the two are
+        equal again."""
         self.assertEqual(
             self.after["busy_light.kicad_sch"], (BOARD_DIR / "busy_light.kicad_sch").read_bytes()
         )
