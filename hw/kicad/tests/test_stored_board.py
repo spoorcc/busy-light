@@ -38,16 +38,16 @@ class StoredBoard(unittest.TestCase):
         p = [q for q in self.fps[ref].Pads() if q.GetNumber() == num][0]
         return pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
 
-    def test_built_one_sided_with_no_overlap(self):
-        self.assertIs(self.info["p1"], True)
+    def test_built_with_no_overlap(self):
+        """The placement record of the stored board: no part overlap (the hand flow, plan 22 S5, writes no `p1` key)."""
         self.assertEqual(self.info["overlap_mm2"], 0.0)
 
     def test_the_stored_board_record(self):
-        """Plan 11 S6: the stored board is the plan 11 board: 58.5 mm, 133 parts, 36 LEDs, no tab and no slot
-        (ADR-0027, ADR-0028)."""
+        """Plan 11 S6 and plan 22 S5: 58.5 mm, 36 LEDs, no tab and no slot (ADR-0027, ADR-0028); 131 parts: the ESD array
+        U16 replaces U6, TVS3 and TVS4 (ADR-0035)."""
         self.assertEqual((self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), (29.25, 36, None))
         parts = [r for r in self.fps if not r.startswith("FID")]
-        self.assertEqual(len(parts), 133)                          # the finisher adds the fiducials FID1 and up
+        self.assertEqual(len(parts), 131)                          # the finisher adds the fiducials FID1 and up
         radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in self.board.GetDrawings()
                  if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC}
         self.assertIn(29.25, radii)
@@ -128,9 +128,11 @@ class StoredBoard(unittest.TestCase):
 
     def test_placement_rules_met(self):
         """Plan 08 section 4.3 placement gate: every ADR-0016 proximity rule and every input-path rule of section 4.2 met
-        (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the board meets all 22."""
+        (pcb_layout_check.py). The board before S6a missed nine rules (RV-016 rows 11 and 12); the rule set follows the parts
+        on the board (U16: plan 22 S5 board)."""
         import pcb_layout_check
-        missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.stored_all_rules()) if r["met"] is not True]
+        missed = [r for r in pcb_layout_check.measure(self.board, pcb_layout_check.rules_for(self.board)) if r["met"] is not True]
+        self.assertGreaterEqual(len(pcb_layout_check.rules_for(self.board)), 20)
         self.assertEqual(missed, [])
 
     def test_board_carries_identification_text_and_fiducials(self):

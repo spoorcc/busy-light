@@ -286,7 +286,7 @@ def _court_or_pad_box(fp_text):
 STORED_NETLIST = HERE / "data" / "board.net"
 RING_PARTS = {"J1", "U9", "SW1"} | {c.led for c in LC.cell_refs()} | {c.cap for c in LC.cell_refs()}
 # plan 08 section 4.2 input path (pcb_full.INPUT_PATH_RULES): part, J1 net or pin name, limit mm from the part centre
-J1_SIDE_RULES = (("TVS1", "VBUS", 6.0), ("U6", "VBUS", 8.0), ("R22", "VBUS", 8.0), ("TVS3", "CC1", 6.0), ("TVS4", "CC2", 6.0))
+J1_SIDE_RULES = (("TVS1", "VBUS", 6.0), ("U16", "VBUS", 4.0), ("R22", "VBUS", 8.0), ("U16", "CC1", 6.0), ("U16", "CC2", 6.0))   # U16: ADR-0035
 
 
 @unittest.skipUnless(HAVE_LIB and STORED_NETLIST.exists(), "the KiCad footprint library or the stored netlist is missing")
@@ -308,10 +308,10 @@ class LandAndJ1Side(unittest.TestCase):
             names = [pin for pin, net in self.j1_pins.items() if net == "/" + net_or_pin]
         return [MO.j1_to_mech(*self.j1_pad_xy[n]) for n in names]
 
-    def _legal_area(self, ref, limit):
+    def _legal_area(self, ref, net, limit):
         x0, y0, x1, y1 = _pad_box(_footprint_file(self.comps[ref]).read_text())
         hx, hy = (x1 - x0) / 2.0 + 0.3, (y1 - y0) / 2.0 + 0.3
-        targets = self._targets(dict((r, n) for r, n, _ in J1_SIDE_RULES)[ref])
+        targets = self._targets(net)
         self.assertTrue(targets, ref)
         step, n = self.STEP, 0
         x = 10.0
@@ -326,8 +326,8 @@ class LandAndJ1Side(unittest.TestCase):
         return n * step * step
 
     def test_j1_side_metric_is_reported_and_reproducible(self):
-        first = {ref: round(self._legal_area(ref, lim), 2) for ref, _, lim in J1_SIDE_RULES}
-        second = {ref: round(self._legal_area(ref, lim), 2) for ref, _, lim in J1_SIDE_RULES}
+        first = {"%s:%s" % (ref, net): round(self._legal_area(ref, net, lim), 2) for ref, net, lim in J1_SIDE_RULES}
+        second = {"%s:%s" % (ref, net): round(self._legal_area(ref, net, lim), 2) for ref, net, lim in J1_SIDE_RULES}
         print("J1-side metric, area of legal part-centre positions (mm2, 0.1 mm cells):", first)
         self.assertEqual(first, second)
         for ref, area in first.items():
@@ -335,7 +335,7 @@ class LandAndJ1Side(unittest.TestCase):
 
     def test_movable_part_courtyards_against_the_land(self):
         movable = [r for r in self.comps if r not in RING_PARTS]
-        self.assertEqual(len(movable), 133 - 36 - 36 - 3)    # the 133 netlist parts of the board (test_layout_full_board.py) minus the ring parts
+        self.assertEqual(len(movable), 131 - 36 - 36 - 3)    # the 131 netlist parts of the board (test_layout_full_board.py) minus the ring parts
         total = 0.0
         for ref in movable:
             x0, y0, x1, y1 = _court_or_pad_box(_footprint_file(self.comps[ref]).read_text())

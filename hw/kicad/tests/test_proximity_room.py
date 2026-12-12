@@ -67,14 +67,14 @@ class StoredBoardRoom(unittest.TestCase):
         cls.fig = R.report(pcbnew.LoadBoard(str(BOARD)))
 
     def test_areas_pinned(self):
-        for ref, want in {"U8": 13.4, "C6": 13.3, "C55": 6.4, "U6": 11.5}.items():
+        for ref, want in {"U8": 13.4, "C6": 13.3, "C55": 6.4, "U16": 11.5}.items():
             self.assertAlmostEqual(self.fig["area_mm2"][ref], want, delta=1.0, msg=ref)
 
     def test_grid_centres_pinned(self):
-        self.assertEqual(self.fig["centres"], {"U8": 14, "C6": 15, "C55": 6, "U6": 9})
+        self.assertEqual(self.fig["centres"], {"U8": 14, "C6": 15, "C55": 6, "U16": 9})
 
     def test_floor_each_part_has_a_legal_centre(self):
-        for ref in ("U8", "C6", "C55", "U6"):
+        for ref in ("U8", "C6", "C55", "U16"):
             self.assertGreaterEqual(self.fig["centres"][ref], 1, ref)
 
     def test_floor_module_rules_have_a_joint_combination(self):

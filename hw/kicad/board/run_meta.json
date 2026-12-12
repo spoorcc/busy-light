@@ -1,12 +1,11 @@
 {
- "created": "2026-12-06T12:13:08Z",
- "dsn_sha256": "541c79671ae3eb7a8270c4fa37bcec12009e7c05c38bb73cdca78e3735b8f352",
- "fr_passes": 60,
- "fr_threads": 1,
- "jar_sha256": "f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7",
- "java_version": "openjdk version \"27.0.1.0.3\" 2026-10-24",
+ "router": "hw/kicad/hand/run_hand.sh (plan 22 S5; no autorouter), then hw/kicad/gen/run_finish.sh",
+ "created": "2026-12-12T06:49:22Z",
+ "flow_commit": "6bc4415",
+ "input_board_sha256": "52bbd49234cb684beb594b3cf0a53a941143e9303a118a52c3da838df915de65",
+ "hand_plan_sha256": "2906d854a698b3f03c67f443c8af421926fb313efa224ee6bb63de16fc07f9f3",
+ "routed_board_sha256": "a559bc6316ce7e7a324f8ecf21d4edd9db4398fc877647f8e51e873f37271345",
  "kicad_version": "10.0.8",
- "placed_board_sha256": "5bb0b944814eeb509e193498ee3efa754f887d53cbbd16f9dd246b8f5e1d442f",
  "planes": "inner",
- "wall_time_s": 257.0
+ "note": "Replaces the Freerouting run_meta.json of the earlier stored board. The routed board is the work-folder file sF.kicad_pcb of run t55 (stage 0 and C55 of run t54, stages B to the end of run t55)."
 }

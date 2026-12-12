@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 11 S2 = plan 13 S4: the counts of the stored board netlist (red until S2 regenerates `board.net`).
+"""Plan 11 S2 = plan 13 S4: the counts of the stored board netlist (`board.net` is the netlist of the stored schematic since plan 22 S5).
 
 Targets (plan 11 Draft 5, arithmetic in its section "Arithmetic of the Draft 5 counts"; the generator wins on a
-recount, then this file and the plan change together): 133 parts, 70 named nets, 118 assembled references.
+recount, then this file and the plan change together): 131 parts (U16 replaces U6, TVS3 and TVS4, ADR-0035), 68 named nets, 116 assembled references.
 Assembled = parts minus test points (TP*), fiducials (FID*), J1 (through-hole) and the two DNP spares C4 and C32.
 The netlist of the board before plan 13 S4 had 144 parts and 78 named nets.
 """
@@ -37,14 +37,14 @@ class BoardCounts(unittest.TestCase):
         cls.refs, cls.named = _read()
 
     def test_part_count(self):
-        self.assertEqual(len(self.refs), 133)
+        self.assertEqual(len(self.refs), 131)
 
     def test_named_net_count(self):
-        self.assertEqual(len(self.named), 70)
+        self.assertEqual(len(self.named), 68)
 
     def test_assembled_references(self):
         assembled = [r for r in self.refs if not r.startswith(("TP", "FID")) and r not in ("J1", "C4", "C32")]
-        self.assertEqual(len(assembled), 118)
+        self.assertEqual(len(assembled), 116)
 
     def test_the_twenty_gate_parts_are_gone_and_the_new_ones_exist(self):
         self.assertEqual(sorted(set(GATE_PARTS) & set(self.refs)), [])

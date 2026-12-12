@@ -1,7 +1,7 @@
 {
  "cx": 40.0,
  "cy": 40.0,
- "hpwl_mm": 786.0,
+ "hpwl_mm": 805.0,
  "j1_mouth_r": 31.65,
  "largest_dim_mm": 65.5,
  "layout_rule_misses": [],
@@ -262,12 +262,11 @@
  "n_cap": 36,
  "n_led": 36,
  "overlap_mm2": 0.0,
- "p1": true,
- "profile": "r58r8",
+ "placement": "hw/kicad/hand/plan.json (hand placement, plan 22 S5); layout rules measured by pcb_layout_check.py: 21 of 21 met",
  "r_move": 22.72,
  "r_pcb": 29.25,
- "rules_resolved": 21,
+ "rules_resolved": 33,
  "sa_iters": 160000,
- "seed": 86,
+ "seed": 2,
  "tab_r": null
 }

@@ -5,7 +5,7 @@ folder out of the spike layout: S1 deleted the obsolete material, S2 moved the b
 
 | Path | Contents |
 |------|----------|
-| `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). The board of plan 11: round 58.5 mm, 36 LEDs ([README](board/README.md)). |
+| `board/` | The stored board: `busy_light.kicad_{pro,sch,pcb,dru}`, its placement record, libraries, `run_meta.json` and the waiver list `known-open-violations.json` (DEV-004). Round 58.5 mm, 36 LEDs, hand-routed (plan 22 S5, stored 2026-12-12; [README](board/README.md)). |
 | `gen/` | Generators (schematic, placement, routing preparation, finishing, checks), the board-identity writer `identity.py` (plan 21) and the shell drivers (`run_*.sh`, `store_board.sh`, `render_board_readme_images.sh`). |
 | `tests/` | Tests of the generators and of the stored board; `tests/data/` holds frozen fixtures (netlists, DRC reports, the 46 mm board of the plan 09 button analysis). |
 | `sim/` | Board-level models next to the generators that they import (U7 limit model `ilim_steps.py`, U5 hold-off, supervisor options, VDD_U1 clamp, power-up SPICE). |

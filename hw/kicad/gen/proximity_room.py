@@ -87,12 +87,13 @@ def joint_combinations(parts, state_lists):
 
 def stored_geometry(board):
     """Parts and pads the room figures need, from a board file: ({ref: {'w','h'}}, u9_mask, {'+3V3': pads, 'VBUS': pads}).
-    C55 does not exist before S2: it takes the extent of C33 (the 100 nF 0402 of the same table). Pads are SA-frame points of U9
+    C55 does not exist on a board before plan 11 S2: it then takes the extent of C33 (the 100 nF 0402 of the same table). Pads are SA-frame points of U9
     (net +3V3) and J1 (net VBUS). Footprints are copied by rotating to 0 on side F as the placer does."""
     import pcbnew
     fps = {f.GetReference(): f for f in board.GetFootprints()}
     parts = {}
-    for ref, src in (("U8", "U8"), ("C6", "C6"), ("C55", "C33"), ("U6", "U6")):
+    esd = "U16" if "U16" in fps else "U6"             # the ESD part near J1: the array U16 since plan 22 S5 (ADR-0035), U6 on older boards
+    for ref, src in (("U8", "U8"), ("C6", "C6"), ("C55", "C55" if "C55" in fps else "C33"), (esd, esd)):
         fp = fps[src]
         pcb_full.orient(fp, 0, "F")
         x0, y0, x1, y1 = pcb_full.pad_extent_mm(fp, pcb_full.MARGIN_EXT)
@@ -108,7 +109,8 @@ def report(board):
     """The figures of plan 11 C2 and C4 as a dict (areas in mm2, counts of grid centres, joint combinations)."""
     parts, ok, pads = stored_geometry(board)
     out = {"area_mm2": {}, "centres": {}, "states": {}}
-    cases = [("U8", "+3V3", 8.0), ("C6", "+3V3", 6.0), ("C55", "+3V3", 4.0), ("U6", "VBUS", 4.0)]
+    esd = "U16" if "U16" in parts else "U6"
+    cases = [("U8", "+3V3", 8.0), ("C6", "+3V3", 6.0), ("C55", "+3V3", 4.0), (esd, "VBUS", 4.0)]
     lists = {}
     for ref, net, lim in cases:
         out["area_mm2"][ref] = round(room_mm2(parts[ref], pads[net], lim, ok), 1)

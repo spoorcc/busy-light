@@ -54,11 +54,11 @@ class StoredBoard(unittest.TestCase):
             pcb, sch = Path(t) / "b.kicad_pcb", Path(t) / "b.kicad_sch"
             shutil.copy(BOARD_DIR / "busy_light.kicad_pcb", pcb)
             text = (BOARD_DIR / "busy_light.kicad_sch").read_text(encoding="utf-8")
-            sch.write_text(text.replace('(property "LCSC" "C15999"', '(property "LCSC" "C999999"', 1), encoding="utf-8")
+            sch.write_text(text.replace('(property "LCSC" "C138714"', '(property "LCSC" "C999999"', 1), encoding="utf-8")
             subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_sourcing.py"), str(pcb), str(sch)],
                            capture_output=True, text=True, check=True)
             b = pcbnew.LoadBoard(str(pcb))
-            self.assertEqual(b.FindFootprintByReference("U6").GetField("LCSC").GetText(), "C999999")
+            self.assertEqual(b.FindFootprintByReference("U16").GetField("LCSC").GetText(), "C999999")
 
 
 if __name__ == "__main__":

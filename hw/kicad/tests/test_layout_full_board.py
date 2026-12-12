@@ -270,8 +270,8 @@ class Sheet(unittest.TestCase):
     # ---- stored netlist
     def test_counts_of_the_stored_netlist(self):
         text = netlist_path().read_text()
-        self.assertEqual(len(re.findall(r"\(comp\b", text)), 133)
-        self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 70)
+        self.assertEqual(len(re.findall(r"\(comp\b", text)), 131)
+        self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 68)
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
     def test_regenerated_netlist_equals_the_generated_one(self):

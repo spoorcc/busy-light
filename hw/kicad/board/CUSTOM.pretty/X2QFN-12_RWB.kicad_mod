@@ -13,6 +13,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(uuid "76031e4f-a791-5a66-9f50-1d4a18318e06")
+		(hide yes)
 		(effects (font (size 1.27 1.27)))
 	)
 	(attr smd)

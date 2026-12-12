@@ -20,6 +20,7 @@
 		(at 2.975 9.925 0)
 		(layer "F.Fab")
 		(uuid "00ab8c3f-f9c4-43a6-b2b8-0a2c9ea1efae")
+		(hide yes)
 		(effects
 			(font
 				(size 1 1)
@@ -55,36 +56,6 @@
 	)
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
-	(fp_line
-		(start -1.62 2.4)
-		(end -1.62 3.3)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "d6f6f1fa-27cc-4a13-8a90-f2263b6a3adb")
-	)
-	(fp_line
-		(start -1.5 -0.68)
-		(end 7.45 -0.68)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "1ef0aceb-1b9e-42f4-b0c6-696445a3a27f")
-	)
-	(fp_line
-		(start 7.57 2.4)
-		(end 7.57 3.3)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "e6dbd2b7-00ee-4d5a-8d56-55b70378cca8")
-	)
 	(fp_line
 		(start -2.3 -1.06)
 		(end -2.3 9.11)
@@ -174,28 +145,6 @@
 		)
 		(layer "F.Fab")
 		(uuid "c3f11037-f8b0-42f9-818a-4f3daefcf7ca")
-	)
-	(fp_text user "PCB Edge"
-		(at 2.975 6.1 0)
-		(layer "Dwgs.User")
-		(uuid "67b623c5-dcce-4948-9705-8bbb63602c5b")
-		(effects
-			(font
-				(size 0.5 0.5)
-				(thickness 0.1)
-			)
-		)
-	)
-	(fp_text user "${REFERENCE}"
-		(at 2.975 4.025 0)
-		(layer "F.Fab")
-		(uuid "b33636e6-e4b8-44f1-96cd-5fdd0645e656")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
 	)
 	(pad "A1" thru_hole circle
 		(at 0 0)

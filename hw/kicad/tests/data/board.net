@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/-home-ben-Programming-busy-light/d57de13d-aa84-4e3c-a1f1-b6a1c0acaa9b/scratchpad/netlist/full.kicad_sch")
-		(date "2026-12-08T11:56:10")
+		(source "/home/ben/Programming/busy-light/hw/kicad/board/busy_light.kicad_sch")
+		(date "2026-12-12T07:10:33")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -15,7 +15,7 @@
 				(company "busy-light")
 				(rev "unreleased")
 				(date)
-				(source "full.kicad_sch")
+				(source "busy_light.kicad_sch")
 				(comment
 					(number "1")
 					(value "Revision: the hw-x.y.z tag of the fab package (ADR-0034)")
@@ -68,6 +68,8 @@
 				(field
 					(name "LCSC") "C3847777")
 				(field
+					(name "Function") "68 nF on the CT pin of U5: sets the hold-off time (ADR-0025)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -94,12 +96,16 @@
 				(value "C3847777")
 			)
 			(property
+				(name "Function")
+				(value "68 nF on the CT pin of U5: sets the hold-off time (ADR-0025)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -140,6 +146,8 @@
 				(field
 					(name "LCSC") "C19666")
 				(field
+					(name "Function") "Input capacitor of the load switch U7 on VBUS_IC")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -166,12 +174,16 @@
 				(value "C19666")
 			)
 			(property
+				(name "Function")
+				(value "Input capacitor of the load switch U7 on VBUS_IC")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -212,6 +224,8 @@
 				(field
 					(name "LCSC") "C15850")
 				(field
+					(name "Function") "Output capacitor of the load switch U7 on +5V")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
@@ -238,12 +252,16 @@
 				(value "C15850")
 			)
 			(property
+				(name "Function")
+				(value "Output capacitor of the load switch U7 on +5V")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -287,6 +305,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Spare, not fitted (HW-016)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -313,12 +333,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Spare, not fitted (HW-016)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -365,6 +389,8 @@
 				(field
 					(name "LCSC") "C23630")
 				(field
+					(name "Function") "Input capacitor of the 3.3 V regulator U8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -391,12 +417,16 @@
 				(value "C23630")
 			)
 			(property
+				(name "Function")
+				(value "Input capacitor of the 3.3 V regulator U8")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -437,6 +467,8 @@
 				(field
 					(name "LCSC") "C19702")
 				(field
+					(name "Function") "Output capacitor of the 3.3 V regulator U8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -463,12 +495,16 @@
 				(value "C19702")
 			)
 			(property
+				(name "Function")
+				(value "Output capacitor of the 3.3 V regulator U8")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -509,6 +545,8 @@
 				(field
 					(name "LCSC") "C52923")
 				(field
+					(name "Function") "Capacitor on the reset input EN of U9: delays the reset release")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -535,12 +573,16 @@
 				(value "C52923")
 			)
 			(property
+				(name "Function")
+				(value "Capacitor on the reset input EN of U9: delays the reset release")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -581,6 +623,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D1")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -607,12 +651,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D1")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -653,6 +701,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D2")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -679,12 +729,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D2")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -725,6 +779,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D3")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -751,12 +807,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D3")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -797,6 +857,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D4")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -823,12 +885,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D4")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -869,6 +935,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -895,12 +963,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D5")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -941,6 +1013,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D6")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -967,12 +1041,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D6")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1013,6 +1091,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D7")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1039,12 +1119,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D7")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1085,6 +1169,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D8")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1111,12 +1197,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D8")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1157,6 +1247,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D9")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1183,12 +1275,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D9")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1229,6 +1325,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D10")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1255,12 +1353,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D10")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1301,6 +1403,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D11")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1327,12 +1431,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D11")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1373,6 +1481,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D12")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1399,12 +1509,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D12")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1445,6 +1559,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D13")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1471,12 +1587,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D13")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1517,6 +1637,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D14")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1543,12 +1665,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D14")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1589,6 +1715,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D15")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1615,12 +1743,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D15")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1661,6 +1793,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D16")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -1687,12 +1821,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D16")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1733,6 +1871,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF on VDD_U1 (supply-pin protection of the 6 V pins)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1759,12 +1899,16 @@
 				(value "C1525")
 			)
 			(property
+				(name "Function")
+				(value "100 nF on VDD_U1 (supply-pin protection of the 6 V pins)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1808,6 +1952,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Spare, not fitted (HW-016)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
@@ -1834,12 +1980,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Spare, not fitted (HW-016)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -1886,6 +2036,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of U5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1912,12 +2064,16 @@
 				(value "C1525")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of U5")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -1958,6 +2114,8 @@
 				(field
 					(name "LCSC") "C14442")
 				(field
+					(name "Function") "1 nF bypass on the SENSE node of U5")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -1984,12 +2142,16 @@
 				(value "C14442")
 			)
 			(property
+				(name "Function")
+				(value "1 nF bypass on the SENSE node of U5")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2030,6 +2192,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D17")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2056,12 +2220,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D17")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2102,6 +2270,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D18")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2128,12 +2298,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D18")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2174,6 +2348,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D19")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2200,12 +2376,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D19")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2246,6 +2426,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D20")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2272,12 +2454,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D20")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2318,6 +2504,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D21")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2344,12 +2532,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D21")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2390,6 +2582,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D22")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2416,12 +2610,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D22")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2462,6 +2660,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D23")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2488,12 +2688,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D23")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2534,6 +2738,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D24")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2560,12 +2766,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D24")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2606,6 +2816,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D25")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2632,12 +2844,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D25")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2678,6 +2894,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D26")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2704,12 +2922,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D26")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2750,6 +2972,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D27")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2776,12 +3000,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D27")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2822,6 +3050,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D28")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2848,12 +3078,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D28")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2894,6 +3128,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D29")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2920,12 +3156,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D29")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -2966,6 +3206,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D30")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2992,12 +3234,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D30")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3038,6 +3284,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D31")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3064,12 +3312,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D31")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3110,6 +3362,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D32")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3136,12 +3390,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D32")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3182,6 +3440,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D33")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3208,12 +3468,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D33")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3254,6 +3518,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D34")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3280,12 +3546,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D34")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3326,6 +3596,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D35")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3352,12 +3624,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D35")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3398,6 +3674,8 @@
 				(field
 					(name "LCSC") "C1591")
 				(field
+					(name "Function") "100 nF bypass capacitor of the ring LED D36")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3424,12 +3702,16 @@
 				(value "C1591")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass capacitor of the ring LED D36")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3470,6 +3752,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the 3V3 pin of the radio module U9 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3496,12 +3780,16 @@
 				(value "C1525")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass at the 3V3 pin of the radio module U9 (HW-018)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3542,6 +3830,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of the inverter U2 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3568,12 +3858,16 @@
 				(value "C1525")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of the inverter U2 (HW-018)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3614,6 +3908,8 @@
 				(field
 					(name "LCSC") "C1525")
 				(field
+					(name "Function") "100 nF bypass at the supply pin of the AND gate U10 (HW-018)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3640,12 +3936,16 @@
 				(value "C1525")
 			)
 			(property
+				(name "Function")
+				(value "100 nF bypass at the supply pin of the AND gate U10 (HW-018)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3686,6 +3986,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D1: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3712,12 +4014,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D1: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3764,6 +4070,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D2: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3790,12 +4098,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D2: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3842,6 +4154,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D3: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3868,12 +4182,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D3: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3920,6 +4238,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D4: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -3946,12 +4266,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D4: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3998,6 +4322,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D5: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4024,12 +4350,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D5: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4076,6 +4406,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D6: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4102,12 +4434,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D6: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4154,6 +4490,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D7: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4180,12 +4518,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D7: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4232,6 +4574,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D8: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4258,12 +4602,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D8: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4310,6 +4658,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D9: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4336,12 +4686,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D9: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4388,6 +4742,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D10: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4414,12 +4770,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D10: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4466,6 +4826,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D11: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4492,12 +4854,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D11: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4544,6 +4910,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D12: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4570,12 +4938,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D12: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4622,6 +4994,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D13: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4648,12 +5022,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D13: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4700,6 +5078,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D14: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4726,12 +5106,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D14: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4778,6 +5162,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D15: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4804,12 +5190,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D15: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4856,6 +5246,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D16: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4882,12 +5274,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D16: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4934,6 +5330,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D17: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -4960,12 +5358,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D17: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5012,6 +5414,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D18: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5038,12 +5442,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D18: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5090,6 +5498,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D19: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5116,12 +5526,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D19: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5168,6 +5582,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D20: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5194,12 +5610,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D20: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5246,6 +5666,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D21: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5272,12 +5694,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D21: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5324,6 +5750,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D22: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5350,12 +5778,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D22: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5402,6 +5834,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D23: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5428,12 +5862,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D23: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5480,6 +5918,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D24: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5506,12 +5946,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D24: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5558,6 +6002,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D25: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5584,12 +6030,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D25: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5636,6 +6086,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D26: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5662,12 +6114,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D26: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5714,6 +6170,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D27: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5740,12 +6198,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D27: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5792,6 +6254,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D28: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5818,12 +6282,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D28: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5870,6 +6338,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D29: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5896,12 +6366,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D29: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5948,6 +6422,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D30: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -5974,12 +6450,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D30: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6026,6 +6506,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D31: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6052,12 +6534,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D31: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6104,6 +6590,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D32: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6130,12 +6618,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D32: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6182,6 +6674,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D33: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6208,12 +6702,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D33: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6260,6 +6758,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D34: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6286,12 +6786,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D34: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6338,6 +6842,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D35: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6364,12 +6870,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D35: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6416,6 +6926,8 @@
 				(field
 					(name "LCSC") "C52917434")
 				(field
+					(name "Function") "Ring LED D36: one pixel of the 36-LED light ring (HW-001)")
+				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")
 				(field
 					(name "Datasheet")
@@ -6442,12 +6954,16 @@
 				(value "C52917434")
 			)
 			(property
+				(name "Function")
+				(value "Ring LED D36: one pixel of the 36-LED light ring (HW-001)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6494,6 +7010,8 @@
 				(field
 					(name "LCSC") "C545356")
 				(field
+					(name "Function") "VDD_U1 5.1 V clamp (ADR-0021)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -6520,12 +7038,16 @@
 				(value "C545356")
 			)
 			(property
+				(name "Function")
+				(value "VDD_U1 5.1 V clamp (ADR-0021)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6566,6 +7088,8 @@
 				(field
 					(name "LCSC") "C7095263")
 				(field
+					(name "Function") "USB-C receptacle: the 5 V supply and the data input of the light")
+				(field
 					(name "Footprint") "CUSTOM:USB_C_Receptacle_GCT_USB4085_edge")
 				(field
 					(name "Datasheet")
@@ -6592,12 +7116,16 @@
 				(value "C7095263")
 			)
 			(property
+				(name "Function")
+				(value "USB-C receptacle: the 5 V supply and the data input of the light")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6683,6 +7211,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "CC_OUT1_N pull-up (HW-021)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6709,12 +7239,16 @@
 				(value "C25741")
 			)
 			(property
+				(name "Function")
+				(value "CC_OUT1_N pull-up (HW-021)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6755,6 +7289,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "HOLD_OK pull-up to VDD_U1")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6781,12 +7317,16 @@
 				(value "C25741")
 			)
 			(property
+				(name "Function")
+				(value "HOLD_OK pull-up to VDD_U1")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6827,6 +7367,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "FAULT_N pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6853,12 +7395,16 @@
 				(value "C25741")
 			)
 			(property
+				(name "Function")
+				(value "FAULT_N pull-up to 3V3")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6899,6 +7445,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "EN pull-up to 3V3 (reset)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6925,12 +7473,16 @@
 				(value "C25744")
 			)
 			(property
+				(name "Function")
+				(value "EN pull-up to 3V3 (reset)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6971,6 +7523,8 @@
 				(field
 					(name "LCSC") "C25104")
 				(field
+					(name "Function") "Series R, LED data line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6997,12 +7551,16 @@
 				(value "C25104")
 			)
 			(property
+				(name "Function")
+				(value "Series R, LED data line")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7043,6 +7601,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "LED_DATA pull-down to GND")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7069,12 +7629,16 @@
 				(value "C25744")
 			)
 			(property
+				(name "Function")
+				(value "LED_DATA pull-down to GND")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7115,6 +7679,8 @@
 				(field
 					(name "LCSC") "C11702")
 				(field
+					(name "Function") "Series R, BUTTON to SW1")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7141,12 +7707,16 @@
 				(value "C11702")
 			)
 			(property
+				(name "Function")
+				(value "Series R, BUTTON to SW1")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7187,6 +7757,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "GPIO2 pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7213,12 +7785,16 @@
 				(value "C25744")
 			)
 			(property
+				(name "Function")
+				(value "GPIO2 pull-up to 3V3")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7259,6 +7835,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "GPIO8 pull-up to 3V3")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7285,12 +7863,16 @@
 				(value "C25744")
 			)
 			(property
+				(name "Function")
+				(value "GPIO8 pull-up to 3V3")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7331,6 +7913,8 @@
 				(field
 					(name "LCSC") "C228084")
 				(field
+					(name "Function") "VBUS_DET feed from VBUS_IC")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7357,12 +7941,16 @@
 				(value "C228084")
 			)
 			(property
+				(name "Function")
+				(value "VBUS_DET feed from VBUS_IC")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7403,6 +7991,8 @@
 				(field
 					(name "LCSC") "C316225")
 				(field
+					(name "Function") "Kelvin current-sense shunt between VBUS and VBUS_IC (HW-017)")
+				(field
 					(name "Footprint") "CUSTOM:R_1206_Kelvin")
 				(field
 					(name "Datasheet")
@@ -7429,12 +8019,16 @@
 				(value "C316225")
 			)
 			(property
+				(name "Function")
+				(value "Kelvin current-sense shunt between VBUS and VBUS_IC (HW-017)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -7473,6 +8067,8 @@
 				(field
 					(name "LCSC") "C25744")
 				(field
+					(name "Function") "Series R before GPIO0")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7499,12 +8095,16 @@
 				(value "C25744")
 			)
 			(property
+				(name "Function")
+				(value "Series R before GPIO0")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7545,6 +8145,8 @@
 				(field
 					(name "LCSC") "C25076")
 				(field
+					(name "Function") "Series R in CC1 line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7571,12 +8173,16 @@
 				(value "C25076")
 			)
 			(property
+				(name "Function")
+				(value "Series R in CC1 line")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7617,6 +8223,8 @@
 				(field
 					(name "LCSC") "C25076")
 				(field
+					(name "Function") "Series R in CC2 line")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7643,12 +8251,16 @@
 				(value "C25076")
 			)
 			(property
+				(name "Function")
+				(value "Series R in CC2 line")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7689,6 +8301,8 @@
 				(field
 					(name "LCSC") "C409936")
 				(field
+					(name "Function") "SENSE divider, upper (U5)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7715,12 +8329,16 @@
 				(value "C409936")
 			)
 			(property
+				(name "Function")
+				(value "SENSE divider, upper (U5)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7761,6 +8379,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "SENSE divider, lower (U5)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7787,12 +8407,16 @@
 				(value "C25741")
 			)
 			(property
+				(name "Function")
+				(value "SENSE divider, lower (U5)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7833,6 +8457,8 @@
 				(field
 					(name "LCSC") "C25741")
 				(field
+					(name "Function") "Redundant pull-up (HW-021)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7859,12 +8485,16 @@
 				(value "C25741")
 			)
 			(property
+				(name "Function")
+				(value "Redundant pull-up (HW-021)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7905,6 +8535,8 @@
 				(field
 					(name "LCSC") "C728583")
 				(field
+					(name "Function") "Current limit set (HW-020)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7931,12 +8563,16 @@
 				(value "C728583")
 			)
 			(property
+				(name "Function")
+				(value "Current limit set (HW-020)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7977,6 +8613,8 @@
 				(field
 					(name "LCSC") "C25117")
 				(field
+					(name "Function") "Series resistor that feeds VDD_U1 from VBUS_IC (supply-pin protection)")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8003,12 +8641,16 @@
 				(value "C25117")
 			)
 			(property
+				(name "Function")
+				(value "Series resistor that feeds VDD_U1 from VBUS_IC (supply-pin protection)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8049,6 +8691,8 @@
 				(field
 					(name "LCSC") "C231329")
 				(field
+					(name "Function") "Centre button: connects R12 to GND when pressed (ADR-0026)")
+				(field
 					(name "Footprint") "Button_Switch_SMD:SW_SPST_B3U-1000P")
 				(field
 					(name "Datasheet")
@@ -8075,12 +8719,16 @@
 				(value "C231329")
 			)
 			(property
+				(name "Function")
+				(value "Centre button: connects R12 to GND when pressed (ADR-0026)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8120,6 +8768,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the +5V rail")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8146,12 +8796,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the +5V rail")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8195,6 +8849,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the +3V3 rail")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8221,12 +8877,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the +3V3 rail")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8270,6 +8930,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on GND for the probe return")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8296,12 +8958,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on GND for the probe return")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8345,6 +9011,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the LED data line (LED_DATA)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8371,12 +9039,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the LED data line (LED_DATA)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8420,6 +9092,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the reset input (CHIP_EN)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8446,12 +9120,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the reset input (CHIP_EN)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8495,6 +9173,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the boot pin GPIO9 (BOOT)")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8521,12 +9201,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the boot pin GPIO9 (BOOT)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8570,6 +9254,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on the FAULT_N output of U7")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8596,12 +9282,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on the FAULT_N output of U7")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8645,6 +9335,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on VBUS_IC behind the shunt")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8671,12 +9363,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on VBUS_IC behind the shunt")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8720,6 +9416,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Test point on CC_OK_1A5, the CC detection result")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8746,12 +9444,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Test point on CC_OK_1A5, the CC detection result")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8795,6 +9497,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Second GND test point for a probe clip")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8821,12 +9525,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Second GND test point for a probe clip")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8870,6 +9578,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Kelvin sense point on the VBUS side of R22")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8896,12 +9606,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Kelvin sense point on the VBUS side of R22")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -8945,6 +9659,8 @@
 					(name "LCSC")
 				)
 				(field
+					(name "Function") "Kelvin sense point on the VBUS_IC side of R22")
+				(field
 					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
 				(field
 					(name "Datasheet")
@@ -8971,12 +9687,16 @@
 				(value "")
 			)
 			(property
+				(name "Function")
+				(value "Kelvin sense point on the VBUS_IC side of R22")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "exclude_from_bom")
@@ -9017,6 +9737,8 @@
 				(field
 					(name "LCSC") "C19224")
 				(field
+					(name "Function") "ESD clamp on VBUS (HW-003)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9043,12 +9765,16 @@
 				(value "C19224")
 			)
 			(property
+				(name "Function")
+				(value "ESD clamp on VBUS (HW-003)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9089,6 +9815,8 @@
 				(field
 					(name "LCSC") "C51450")
 				(field
+					(name "Function") "ESD clamp, BUTTON (ADR-0026)")
+				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet")
@@ -9115,12 +9843,16 @@
 				(value "C51450")
 			)
 			(property
+				(name "Function")
+				(value "ESD clamp, BUTTON (ADR-0026)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9150,150 +9882,6 @@
 			)
 		)
 		(comp
-			(ref "TVS3")
-			(value "TVS")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "MPN") "PESD5V0S1BA,115")
-				(field
-					(name "Manufacturer") "Nexperia")
-				(field
-					(name "LCSC") "C19224")
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_TVS")
-				(description "Bidirectional transient-voltage-suppression diode")
-			)
-			(property
-				(name "MPN")
-				(value "PESD5V0S1BA,115")
-			)
-			(property
-				(name "Manufacturer")
-				(value "Nexperia")
-			)
-			(property
-				(name "LCSC")
-				(value "C19224")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode TVS thyrector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "66e6d824-70b6-531b-bb0b-0c93a7b78a7f")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "TVS4")
-			(value "TVS")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "MPN") "PESD5V0S1BA,115")
-				(field
-					(name "Manufacturer") "Nexperia")
-				(field
-					(name "LCSC") "C19224")
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_TVS")
-				(description "Bidirectional transient-voltage-suppression diode")
-			)
-			(property
-				(name "MPN")
-				(value "PESD5V0S1BA,115")
-			)
-			(property
-				(name "Manufacturer")
-				(value "Nexperia")
-			)
-			(property
-				(name "LCSC")
-				(value "C19224")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode TVS thyrector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "c999c66e-293a-5954-9ebe-583369768bb1")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "U1")
 			(value "TUSB321")
 			(footprint "CUSTOM:X2QFN-12_RWB")
@@ -9304,6 +9892,8 @@
 					(name "Manufacturer") "Texas Instruments")
 				(field
 					(name "LCSC") "C139392")
+				(field
+					(name "Function") "CC detection IC: the 5.1 kohm sink resistors and the advertised-current outputs")
 				(field
 					(name "Footprint") "CUSTOM:X2QFN-12_RWB")
 				(field
@@ -9331,12 +9921,16 @@
 				(value "C139392")
 			)
 			(property
+				(name "Function")
+				(value "CC detection IC: the 5.1 kohm sink resistors and the advertised-current outputs")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -9399,6 +9993,8 @@
 				(field
 					(name "LCSC") "C8207")
 				(field
+					(name "Function") "Inverter: CC_OUT1_N low (1.5 A or more advertised) becomes CC_OK_1A5 high")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")
 				(field
 					(name "Datasheet")
@@ -9425,12 +10021,16 @@
 				(value "C8207")
 			)
 			(property
+				(name "Function")
+				(value "Inverter: CC_OUT1_N low (1.5 A or more advertised) becomes CC_OK_1A5 high")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9480,6 +10080,8 @@
 				(field
 					(name "LCSC") "C19653")
 				(field
+					(name "Function") "Supply supervisor: raises HOLD_OK after the hold-off time (HW-021, ADR-0025)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
 					(name "Datasheet")
@@ -9506,12 +10108,16 @@
 				(value "C19653")
 			)
 			(property
+				(name "Function")
+				(value "Supply supervisor: raises HOLD_OK after the hold-off time (HW-021, ADR-0025)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -9545,82 +10151,6 @@
 			)
 		)
 		(comp
-			(ref "U6")
-			(value "USBLC6-2P6")
-			(footprint "Package_TO_SOT_SMD:SOT-666")
-			(fields
-				(field
-					(name "MPN") "USBLC6-2P6")
-				(field
-					(name "Manufacturer") "STMicroelectronics")
-				(field
-					(name "LCSC") "C15999")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-666")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "busy_light")
-				(part "USBLC6_2P6")
-				(description "")
-			)
-			(property
-				(name "MPN")
-				(value "USBLC6-2P6")
-			)
-			(property
-				(name "Manufacturer")
-				(value "STMicroelectronics")
-			)
-			(property
-				(name "LCSC")
-				(value "C15999")
-			)
-			(property
-				(name "Sheetname")
-				(value "full")
-			)
-			(property
-				(name "Sheetfile")
-				(value "full.kicad_sch")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "7770721d-7529-5d1e-a870-280a2042980d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "U7")
 			(value "TPS2553")
 			(footprint "Package_TO_SOT_SMD:SOT-23-6")
@@ -9631,6 +10161,8 @@
 					(name "Manufacturer") "Texas Instruments")
 				(field
 					(name "LCSC") "C55266")
+				(field
+					(name "Function") "Load switch: limits the current taken from VBUS_IC to the 5 V rail (HW-020)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -9658,12 +10190,16 @@
 				(value "C55266")
 			)
 			(property
+				(name "Function")
+				(value "Load switch: limits the current taken from VBUS_IC to the 5 V rail (HW-020)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -9708,6 +10244,8 @@
 				(field
 					(name "LCSC") "C485517")
 				(field
+					(name "Function") "3.3 V regulator for the module and the logic (ADR-0019)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
 					(name "Datasheet")
@@ -9734,12 +10272,16 @@
 				(value "C485517")
 			)
 			(property
+				(name "Function")
+				(value "3.3 V regulator for the module and the logic (ADR-0019)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -9781,6 +10323,8 @@
 				(field
 					(name "LCSC") "C2838502")
 				(field
+					(name "Function") "Radio module: runs the firmware, drives the LED data line, reads the button")
+				(field
 					(name "Footprint") "CUSTOM:ESP32-C3-MINI-1")
 				(field
 					(name "Datasheet")
@@ -9807,12 +10351,16 @@
 				(value "C2838502")
 			)
 			(property
+				(name "Function")
+				(value "Radio module: runs the firmware, drives the LED data line, reads the button")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(sheetpath
 				(names "/")
@@ -9956,6 +10504,8 @@
 				(field
 					(name "LCSC") "C7832")
 				(field
+					(name "Function") "AND gate: GATE_OK_RB is HOLD_OK and FAULT_N, read by the processor (ADR-0024)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")
 				(field
 					(name "Datasheet")
@@ -9982,12 +10532,16 @@
 				(value "C7832")
 			)
 			(property
+				(name "Function")
+				(value "AND gate: GATE_OK_RB is HOLD_OK and FAULT_N, read by the processor (ADR-0024)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10037,6 +10591,8 @@
 				(field
 					(name "LCSC") "C350557")
 				(field
+					(name "Function") "Level shifter: 5 V buffer for the LED data line (HW-002)")
+				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-353_SC-70-5")
 				(field
 					(name "Datasheet")
@@ -10063,12 +10619,16 @@
 				(value "C350557")
 			)
 			(property
+				(name "Function")
+				(value "Level shifter: 5 V buffer for the LED data line (HW-002)")
+			)
+			(property
 				(name "Sheetname")
-				(value "full")
+				(value "busy_light")
 			)
 			(property
 				(name "Sheetfile")
-				(value "full.kicad_sch")
+				(value "busy_light.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10101,6 +10661,100 @@
 						)
 						(pin
 							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U16")
+			(value "TPD4E05U06DQAR")
+			(footprint "CUSTOM:USON-10_DQA")
+			(fields
+				(field
+					(name "MPN") "TPD4E05U06DQAR")
+				(field
+					(name "Manufacturer") "Texas Instruments")
+				(field
+					(name "LCSC") "C138714")
+				(field
+					(name "Function") "USB D+, D-, CC ESD (ADR-0035)")
+				(field
+					(name "Footprint") "CUSTOM:USON-10_DQA")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "busy_light")
+				(part "ESD_TPD4E05U06")
+				(description "")
+			)
+			(property
+				(name "MPN")
+				(value "TPD4E05U06DQAR")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Texas Instruments")
+			)
+			(property
+				(name "LCSC")
+				(value "C138714")
+			)
+			(property
+				(name "Function")
+				(value "USB D+, D-, CC ESD (ADR-0035)")
+			)
+			(property
+				(name "Sheetname")
+				(value "busy_light")
+			)
+			(property
+				(name "Sheetfile")
+				(value "busy_light.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "92b8867e-2d8d-5e70-8d92-237ac2d99117")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
 						)
 					)
 				)
@@ -10702,6 +11356,77 @@
 		)
 		(libpart
 			(lib "busy_light")
+			(part "ESD_TPD4E05U06")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "ESD_TPD4E05U06")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "D+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "D-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "CC1")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "CC2")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "7")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "8")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "9")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "10")
+					(name "NC")
+					(type "no_connect")
+				)
+			)
+		)
+		(libpart
+			(lib "busy_light")
 			(part "ESP32_C3_MINI_1")
 			(fields
 				(field
@@ -10999,7 +11724,7 @@
 				(pin
 					(num "5")
 					(name "OUT")
-					(type "passive")
+					(type "power_out")
 				)
 			)
 		)
@@ -11050,7 +11775,7 @@
 				(pin
 					(num "6")
 					(name "OUT")
-					(type "passive")
+					(type "power_out")
 				)
 			)
 		)
@@ -11105,57 +11830,6 @@
 				)
 			)
 		)
-		(libpart
-			(lib "busy_light")
-			(part "USBLC6_2P6")
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "USBLC6_2P6")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "I/O1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "GND")
-					(type "power_in")
-				)
-				(pin
-					(num "3")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "I/O2")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "VBUS")
-					(type "power_in")
-				)
-				(pin
-					(num "6")
-					(name "I/O1")
-					(type "passive")
-				)
-			)
-		)
 	)
 	(libraries
 		(library
@@ -11187,7 +11861,7 @@
 		(net
 			(code "1")
 			(name "+3V3")
-			(class "Default")
+			(class "PWR_3V3")
 			(node
 				(ref "C55")
 				(pin "1")
@@ -11250,7 +11924,7 @@
 				(ref "U8")
 				(pin "5")
 				(pinfunction "OUT_5")
-				(pintype "passive")
+				(pintype "power_out")
 			)
 			(node
 				(ref "U9")
@@ -11262,7 +11936,7 @@
 		(net
 			(code "2")
 			(name "+5V")
-			(class "Default")
+			(class "PWR_5V")
 			(node
 				(ref "C10")
 				(pin "1")
@@ -11695,7 +12369,7 @@
 				(ref "U7")
 				(pin "6")
 				(pinfunction "OUT_6")
-				(pintype "passive")
+				(pintype "power_out")
 			)
 			(node
 				(ref "U8")
@@ -11748,9 +12422,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS3")
-				(pin "1")
-				(pinfunction "A1_1")
+				(ref "U16")
+				(pin "4")
+				(pinfunction "CC1_4")
 				(pintype "passive")
 			)
 		)
@@ -11786,9 +12460,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS4")
-				(pin "2")
-				(pinfunction "A2_2")
+				(ref "U16")
+				(pin "5")
+				(pinfunction "CC2_5")
 				(pintype "passive")
 			)
 		)
@@ -11857,6 +12531,33 @@
 		)
 		(net
 			(code "10")
+			(name "/CHIP_EN")
+			(class "Default")
+			(node
+				(ref "C7")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U9")
+				(pin "8")
+				(pinfunction "EN_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "11")
 			(name "/FAULT_N")
 			(class "Default")
 			(node
@@ -11883,7 +12584,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/GATE_OK_RB")
 			(class "Default")
 			(node
@@ -11899,7 +12600,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "/HOLD_OK")
 			(class "Default")
 			(node
@@ -11920,7 +12621,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "/ILIM")
 			(class "Default")
 			(node
@@ -11936,7 +12637,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "/LED_BUF")
 			(class "Default")
 			(node
@@ -11951,7 +12652,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "/LED_DATA")
 			(class "Default")
 			(node
@@ -11978,7 +12679,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "/LED_ROW2")
 			(class "Default")
 			(node
@@ -11995,7 +12696,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "/LED_ROW3")
 			(class "Default")
 			(node
@@ -12012,7 +12713,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "/LED_ROW4")
 			(class "Default")
 			(node
@@ -12029,7 +12730,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "/SUP_CT")
 			(class "Default")
 			(node
@@ -12045,7 +12746,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "/SUP_SENSE")
 			(class "Default")
 			(node
@@ -12071,13 +12772,25 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/USB_DN")
 			(class "Default")
 			(node
-				(ref "U6")
-				(pin "6")
-				(pinfunction "I/O1_6")
+				(ref "J1")
+				(pin "A7")
+				(pinfunction "D-_A7")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "J1")
+				(pin "B7")
+				(pinfunction "D-_B7")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U16")
+				(pin "2")
+				(pinfunction "D-_2")
 				(pintype "passive")
 			)
 			(node
@@ -12088,13 +12801,25 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/USB_DP")
 			(class "Default")
 			(node
-				(ref "U6")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(ref "J1")
+				(pin "A6")
+				(pinfunction "D+_A6")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "J1")
+				(pin "B6")
+				(pinfunction "D+_B6")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U16")
+				(pin "1")
+				(pinfunction "D+_1")
 				(pintype "passive")
 			)
 			(node
@@ -12105,7 +12830,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/VBUS_IC_KS")
 			(class "Default")
 			(node
@@ -12122,7 +12847,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/VBUS_KS")
 			(class "Default")
 			(node
@@ -12139,7 +12864,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/VDD_U1")
 			(class "Default")
 			(node
@@ -12182,7 +12907,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "GND")
 			(class "Default")
 			(node
@@ -12733,18 +13458,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "TVS3")
-				(pin "2")
-				(pinfunction "A2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TVS4")
-				(pin "1")
-				(pinfunction "A1_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "U1")
 				(pin "10")
 				(pinfunction "GND_10")
@@ -12774,6 +13487,18 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U16")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U16")
+				(pin "8")
+				(pinfunction "GND_8")
+				(pintype "power_in")
+			)
+			(node
 				(ref "U2")
 				(pin "3")
 				(pinfunction "GND_3")
@@ -12781,12 +13506,6 @@
 			)
 			(node
 				(ref "U5")
-				(pin "2")
-				(pinfunction "GND_2")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U6")
 				(pin "2")
 				(pinfunction "GND_2")
 				(pintype "power_in")
@@ -12937,7 +13656,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "Net-(D1-DIN)")
 			(class "Default")
 			(node
@@ -12954,7 +13673,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "Net-(D1-DOUT)")
 			(class "Default")
 			(node
@@ -12971,7 +13690,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "Net-(D3-DOUT)")
 			(class "Default")
 			(node
@@ -12988,7 +13707,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "Net-(D4-DOUT)")
 			(class "Default")
 			(node
@@ -13005,7 +13724,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "Net-(D5-DOUT)")
 			(class "Default")
 			(node
@@ -13022,7 +13741,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "Net-(D6-DOUT)")
 			(class "Default")
 			(node
@@ -13039,7 +13758,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "Net-(D7-DOUT)")
 			(class "Default")
 			(node
@@ -13056,7 +13775,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "Net-(D8-DOUT)")
 			(class "Default")
 			(node
@@ -13073,7 +13792,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "Net-(D10-DIN)")
 			(class "Default")
 			(node
@@ -13090,7 +13809,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "Net-(D10-DOUT)")
 			(class "Default")
 			(node
@@ -13107,7 +13826,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "Net-(D12-DOUT)")
 			(class "Default")
 			(node
@@ -13124,7 +13843,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "Net-(D13-DOUT)")
 			(class "Default")
 			(node
@@ -13141,7 +13860,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "Net-(D14-DOUT)")
 			(class "Default")
 			(node
@@ -13158,7 +13877,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "Net-(D15-DOUT)")
 			(class "Default")
 			(node
@@ -13175,7 +13894,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "Net-(D16-DOUT)")
 			(class "Default")
 			(node
@@ -13192,7 +13911,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "Net-(D17-DIN)")
 			(class "Default")
 			(node
@@ -13208,7 +13927,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "Net-(D17-DOUT)")
 			(class "Default")
 			(node
@@ -13225,7 +13944,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "Net-(D18-DOUT)")
 			(class "Default")
 			(node
@@ -13242,7 +13961,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "Net-(D19-DOUT)")
 			(class "Default")
 			(node
@@ -13259,7 +13978,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "Net-(D20-DOUT)")
 			(class "Default")
 			(node
@@ -13276,7 +13995,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "Net-(D21-DOUT)")
 			(class "Default")
 			(node
@@ -13293,7 +14012,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "Net-(D22-DOUT)")
 			(class "Default")
 			(node
@@ -13310,7 +14029,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "Net-(D23-DOUT)")
 			(class "Default")
 			(node
@@ -13327,7 +14046,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "Net-(D24-DOUT)")
 			(class "Default")
 			(node
@@ -13344,7 +14063,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "Net-(D26-DOUT)")
 			(class "Default")
 			(node
@@ -13361,7 +14080,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "Net-(D27-DOUT)")
 			(class "Default")
 			(node
@@ -13378,7 +14097,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "Net-(D28-DOUT)")
 			(class "Default")
 			(node
@@ -13395,7 +14114,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "Net-(D29-DOUT)")
 			(class "Default")
 			(node
@@ -13412,7 +14131,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "Net-(D30-DOUT)")
 			(class "Default")
 			(node
@@ -13429,7 +14148,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "Net-(D31-DOUT)")
 			(class "Default")
 			(node
@@ -13446,7 +14165,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "Net-(D33-DOUT)")
 			(class "Default")
 			(node
@@ -13463,7 +14182,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "Net-(D34-DOUT)")
 			(class "Default")
 			(node
@@ -13480,7 +14199,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "Net-(D35-DOUT)")
 			(class "Default")
 			(node
@@ -13497,53 +14216,7 @@
 			)
 		)
 		(net
-			(code "60")
-			(name "Net-(J1-D+-PadA6)")
-			(class "Default")
-			(node
-				(ref "J1")
-				(pin "A6")
-				(pinfunction "D+_A6")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "J1")
-				(pin "B6")
-				(pinfunction "D+_B6")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "U6")
-				(pin "3")
-				(pinfunction "I/O2_3")
-				(pintype "passive")
-			)
-		)
-		(net
 			(code "61")
-			(name "Net-(J1-D--PadA7)")
-			(class "Default")
-			(node
-				(ref "J1")
-				(pin "A7")
-				(pinfunction "D-_A7")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "J1")
-				(pin "B7")
-				(pinfunction "D-_B7")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "U6")
-				(pin "1")
-				(pinfunction "I/O1_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "62")
 			(name "Net-(R12-Pad2)")
 			(class "Default")
 			(node
@@ -13559,7 +14232,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "62")
 			(name "Net-(U1-VBUS_DET)")
 			(class "Default")
 			(node
@@ -13575,34 +14248,7 @@
 			)
 		)
 		(net
-			(code "64")
-			(name "Net-(U9-EN)")
-			(class "Default")
-			(node
-				(ref "C7")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R9")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP5")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U9")
-				(pin "8")
-				(pinfunction "EN_8")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "65")
+			(code "63")
 			(name "Net-(U9-GPIO0)")
 			(class "Default")
 			(node
@@ -13618,7 +14264,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "64")
 			(name "Net-(U9-GPIO2_(strap))")
 			(class "Default")
 			(node
@@ -13634,7 +14280,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "65")
 			(name "Net-(U9-GPIO8_(strap))")
 			(class "Default")
 			(node
@@ -13650,7 +14296,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "66")
 			(name "Net-(U9-GPIO9_(boot))")
 			(class "Default")
 			(node
@@ -13667,9 +14313,9 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "67")
 			(name "VBUS")
-			(class "Default")
+			(class "PWR_VBUS")
 			(node
 				(ref "J1")
 				(pin "A4")
@@ -13706,17 +14352,11 @@
 				(pinfunction "A1_1")
 				(pintype "passive")
 			)
-			(node
-				(ref "U6")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "power_in")
-			)
 		)
 		(net
-			(code "70")
+			(code "68")
 			(name "VBUS_IC")
-			(class "Default")
+			(class "PWR_VBUS_IC")
 			(node
 				(ref "C2")
 				(pin "1")
@@ -13773,7 +14413,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "69")
 			(name "unconnected-(D36-DOUT-Pad1)")
 			(class "Default")
 			(node
@@ -13784,7 +14424,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "70")
 			(name "unconnected-(J1-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -13795,7 +14435,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "71")
 			(name "unconnected-(J1-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -13806,7 +14446,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "72")
 			(name "unconnected-(U1-CURRENT_MODE-Pad3)")
 			(class "Default")
 			(node
@@ -13817,7 +14457,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "73")
 			(name "unconnected-(U1-DIR-Pad11)")
 			(class "Default")
 			(node
@@ -13828,7 +14468,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "74")
 			(name "unconnected-(U1-ID-Pad9)")
 			(class "Default")
 			(node
@@ -13839,7 +14479,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "75")
 			(name "unconnected-(U1-OUT2_N-Pad8)")
 			(class "Default")
 			(node
@@ -13850,7 +14490,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "76")
 			(name "unconnected-(U1-VCONN_FAULT-Pad6)")
 			(class "Default")
 			(node
@@ -13861,7 +14501,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "77")
 			(name "unconnected-(U2-NC-Pad1)")
 			(class "Default")
 			(node
@@ -13872,7 +14512,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "78")
 			(name "unconnected-(U5-MR-Pad3)")
 			(class "Default")
 			(node
@@ -13883,7 +14523,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "79")
 			(name "unconnected-(U8-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13894,7 +14534,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "80")
 			(name "unconnected-(U9-GPIO1-Pad13)")
 			(class "Default")
 			(node
@@ -13905,7 +14545,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "81")
 			(name "unconnected-(U9-GPIO3-Pad6)")
 			(class "Default")
 			(node
@@ -13916,7 +14556,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "82")
 			(name "unconnected-(U9-GPIO4-Pad18)")
 			(class "Default")
 			(node
@@ -13927,7 +14567,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "83")
 			(name "unconnected-(U9-GPIO10-Pad16)")
 			(class "Default")
 			(node
@@ -13938,7 +14578,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "84")
 			(name "unconnected-(U9-GPIO20_U0RXD-Pad30)")
 			(class "Default")
 			(node
@@ -13949,7 +14589,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "85")
 			(name "unconnected-(U9-GPIO21_U0TXD-Pad31)")
 			(class "Default")
 			(node
@@ -13957,6 +14597,50 @@
 				(pin "31")
 				(pinfunction "GPIO21_U0TXD_31")
 				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "86")
+			(name "unconnected-(U16-NC-Pad6)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "6")
+				(pinfunction "NC_6")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "87")
+			(name "unconnected-(U16-NC-Pad7)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "7")
+				(pinfunction "NC_7")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "88")
+			(name "unconnected-(U16-NC-Pad9)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "9")
+				(pinfunction "NC_9")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "89")
+			(name "unconnected-(U16-NC-Pad10)")
+			(class "Default")
+			(node
+				(ref "U16")
+				(pin "10")
+				(pinfunction "NC_10")
+				(pintype "no_connect")
 			)
 		)
 	)

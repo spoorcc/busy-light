@@ -78,16 +78,16 @@ class OnTheStoredBoard(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_bottom_obstacles_hold_the_designators_and_the_map(self):
-        """14 B-side designators (TP1 to TP12, C4, C32) and 56 bottom-map texts (plan 21 S0 count), plus copper."""
+    def test_bottom_obstacles_hold_the_designators_and_the_copper(self):
+        """No bottom map any more (D63): the board holds only the identification text on B.SilkS. Plan 22 S5: the designator texts keep off
+        tracks and vias, so seven of the 14 B-side parts (TP1 to TP4, TP6, TP8, TP9) have a silkscreen text; the rest have no room clear of copper."""
         obstacles = I.bottom_obstacles(self.board, exclude=self.ident[0])
         texts = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
         fields = [f for fp in self.board.GetFootprints() for f in fp.GetFields()
                   if f.IsVisible() and f.GetLayer() == pcbnew.B_SilkS]
-        self.assertEqual(len(texts) - 1, 56)
-        self.assertEqual(sorted(f.GetText() for f in fields),
-                         sorted(["C32", "C4"] + [f"TP{i}" for i in range(1, 13)]))
-        self.assertGreaterEqual(len(obstacles), 56 + 14)
+        self.assertEqual(len(texts) - 1, 0)
+        self.assertEqual(sorted(f.GetText() for f in fields), ["TP1", "TP2", "TP3", "TP4", "TP6", "TP8", "TP9"])
+        self.assertGreaterEqual(len(obstacles), 100)
 
     def test_the_placed_text_has_room_for_every_stamp(self):
         """The reserved box (RESERVE_TEXT at the text's centre) clears every other obstacle by the margin; every stamp

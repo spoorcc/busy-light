@@ -8,7 +8,7 @@ Plan 24 added the GND patch under the USB pair (HW-025).
 |------|--------------|
 | `kit.py` | Exact clearance model of a pcbnew board (pad polygons, tracks, vias, keep-outs, no-via areas), 45 degree candidate paths (`octi_paths`, `best_path`), string pulling (`pull`) |
 | `hand_place.py` | Moves the parts behind the connector to the poses of `plan.json` (functional clusters) and reports courtyard overlaps |
-| `route_all.py` | `STAGE=0` fine-pitch escapes (stub and via); `STAGE=B` key nets, CC, `EARLY_NETS` (the U9 strap), other nets longest first, plane fan-out; `STAGE=C` test points (near their net, no acute join to a track end) |
+| `route_all.py` | `STAGE=0` fine-pitch escapes (stub and via); `STAGE=B` key nets, CC, `EARLY_NETS` (the U9 strap), other nets longest first, plane fan-out, `MULTI_VIA` (a second +5V via at U7 pad 6, HW-018 (3)); `STAGE=C` test points (near their net, no acute join to a track end) |
 | `repair.py` | Joins the islands of every net (grid and kit paths, plane fan-out for pads without a via), removes dangling tracks and redundant T stubs (`--dangling`, own process); run before and after the kink remover |
 | `prune.py`, `simplify.py` | Remove vias that one layer uses; kink remover (fewest corners per chain; `--pair` includes the USB pair) |
 | `usb_gnd_patch.py` | `--reserve x0,y0,x1,y1`: no-via area for the hop corridor; default step: GND zone on In2 under the B.Cu part of the pair and GND return vias; `--final`: remove the no-via areas, add missing return vias |
@@ -30,4 +30,4 @@ The ring-cell and inner-area scripts are not in the repository yet.
 ## What is verified
 `hw/kicad/tests/test_hand_flow.py` tests the geometry, the candidate paths, the clearance model, the patch step, the via pruning and the placement on synthetic boards.
 The result of a full run is judged by the strict DRC (`scripts/hwq/drc_strict.py`), by `hw/kicad/gen/gnd_coverage.py` (HW-025) and by the hardware quality gate; the numbers are in the journal.
-Nothing here stores a board: the stored board changes only through the finishing and store scripts and the owner's approval.
+The stored board (`hw/kicad/board/`) is the output of this flow followed by `gen/run_finish.sh` and `gen/store_board.sh` (2026-12-12, owner request; `run_meta.json` records the commit and the hashes). The flow itself stores nothing: a new board is stored only through the finishing and store scripts and on the owner's word.

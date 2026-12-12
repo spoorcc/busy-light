@@ -385,8 +385,8 @@ class CopperDocument(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class StoredBoard(unittest.TestCase):
-    """The stored board (the board since plan 11 S6) passes both copper checks and every rule. Before S6 the same calls on the
-    old board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
+    """The stored board (the hand-routed board of plan 22 S5, with U16) passes both copper checks and every rule. Before plan 11 S6 the
+    same calls on the old board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
     PCB = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
 
     @classmethod
@@ -404,7 +404,7 @@ class StoredBoard(unittest.TestCase):
         self.assertIs(r["met"], True)
 
     def test_the_stored_board_meets_the_21_rules_and_both_copper_checks(self):
-        doc, code = L.build_document(self.board, L.stored_all_rules())
+        doc, code = L.build_document(self.board, L.rules_for(self.board))
         self.assertEqual(len(doc["rules"]), 21)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 

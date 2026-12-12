@@ -43,13 +43,13 @@ class Build(unittest.TestCase):
         """Plan 20 S2: pcb_full writes no "profile" and no "p1" key."""
         self.assertNotIn("profile", self.info)
         self.assertNotIn("p1", self.info)
-        # the stored netlist has no U16 yet: 15 layout rules + TVS1, R22 (twice) = 18; the two U16 rules and the U16 VBUS
-        # rule resolve from S5 (plan 22 S2b, ADR-0035), then 21 again
-        self.assertEqual(self.info["rules_resolved"], 18)
+        # the stored netlist has the ESD array U16 since plan 22 S5: 15 layout rules + TVS1, R22 (twice) = 18, plus the two U16
+        # rules and the U16 VBUS rule (ADR-0035) = 21
+        self.assertEqual(self.info["rules_resolved"], 21)
 
-    def test_the_board_holds_the_133_netlist_parts_and_no_gate_part(self):
+    def test_the_board_holds_the_131_netlist_parts_and_no_gate_part(self):
         refs = {r for r in self.fps if not r.startswith("FID")}
-        self.assertEqual(len(refs), 133)
+        self.assertEqual(len(refs), 131)
         for gone in ("U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3", "C24", "C25"):
             self.assertNotIn(gone, refs)
         for new in ("R28", "C55", "C56", "C59", "TP8", "TP9", "TP10", "TP11", "TP12"):

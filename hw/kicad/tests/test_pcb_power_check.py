@@ -391,15 +391,20 @@ class FullWidthPath(unittest.TestCase):
         for net in PC.CASES:
             self.assertAlmostEqual(PC.min_path_width(net), PC.WIDTH_SHARE * pcb_rules.NET_WIDTH[net])
 
-    def test_the_stored_board_is_measured_against_its_own_0_6_mm_until_s5(self):
-        """Plan 22 S3 item 6 made NET_WIDTH 0.65 mm for VBUS and VBUS_IC; a board that still has U6 (the stored board) keeps the
-        0.6 mm of `pcb_rules.STORED_NET_WIDTH`. S5 deletes the table."""
+    def test_the_stored_board_is_measured_against_the_generator_widths(self):
+        """Plan 22 S3 item 6 made NET_WIDTH 0.65 mm for VBUS and VBUS_IC. The stored board has U16 since plan 22 S5, so it is measured
+        against that table; a board that still has U6 (an old board) keeps the 0.6 mm of `pcb_rules.STORED_NET_WIDTH`."""
         import pcb_rules
         import pcbnew
         stored = pcbnew.LoadBoard(str(Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"))
-        self.assertTrue(PC.is_stored_board(stored))
+        self.assertFalse(PC.is_stored_board(stored))
+        old = pcbnew.BOARD()
+        fp = pcbnew.FOOTPRINT(old)
+        fp.SetReference("U6")
+        old.Add(fp)
+        self.assertTrue(PC.is_stored_board(old))
         self.assertFalse(PC.is_stored_board(pcbnew.BOARD()))
-        self.assertAlmostEqual(PC.min_path_width("VBUS", stored), PC.WIDTH_SHARE * 0.6)
-        self.assertAlmostEqual(PC.min_path_width("VBUS", pcbnew.BOARD()), PC.WIDTH_SHARE * pcb_rules.NET_WIDTH["VBUS"])
+        self.assertAlmostEqual(PC.min_path_width("VBUS", old), PC.WIDTH_SHARE * 0.6)
+        self.assertAlmostEqual(PC.min_path_width("VBUS", stored), PC.WIDTH_SHARE * pcb_rules.NET_WIDTH["VBUS"])
         self.assertEqual(pcb_rules.NET_WIDTH["VBUS"], 0.65)
         self.assertEqual(pcb_rules.net_width_for("+5V", True), pcb_rules.NET_WIDTH["+5V"])
