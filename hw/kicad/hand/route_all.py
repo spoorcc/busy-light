@@ -27,9 +27,13 @@ import pcb_fix as F  # noqa: E402
 import pcb_rules as R  # noqa: E402
 
 KEY = ["/CC1_IC", "/CC2_IC", "Net-(U9-GPIO8_(strap))", "VBUS_IC", "VBUS"]
+# Routed before the long nets: pad 5 of U9 lies between pin 3 (+3V3) and the decoupling capacitor C6 of that net. When the long +3V3 net comes
+# first, its track walls the strap in and the strap needs two vias and 6.5 mm for pads 3.8 mm apart (RQ-05); first, it passes between the pads of C6.
+EARLY_NETS = ("Net-(U9-GPIO2_(strap))",)
 SKIP = {"GND", "+5V", "/USB_DP", "/USB_DN"}
 RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
+ACUTE_TOL_DEG = 0.5      # the quality gate tolerates 0.5 degrees below its 90 degree minimum corner (scripts/hwq/rules_pcb.py)
 VIA_DIST = (0.85, 0.95, 1.05, 1.2, 1.4, 1.7, 2.1, 2.6)
 SAMPLE = 0.6
 WIDE_FROM = 1.1                                  # connect(): a first path longer than 1.1 x the straight distance triggers the wide search
@@ -48,6 +52,34 @@ def is_ring(ref):
         return int(m.group(2)) <= 36
     n = int(m.group(3))
     return 8 <= n <= 23 or 35 <= n <= 54
+
+
+TP_NEAR_MM = 2.9      # a test point within this distance of a pad of its net keeps the net outside RQ-05 (pads closer than 3 mm are not checked)
+TP_FAR_PENALTY = 5.0
+
+
+def tp_far_penalty(p, pad_pts):
+    """Added to the score of a test point position: a position farther than TP_NEAR_MM from every pad of its net makes a two-pad net
+    a net that the detour rule checks, and the stub must then be nearly straight. Such a position is used only when no near one fits."""
+    if not pad_pts or any(math.hypot(p[0] - c[0], p[1] - c[1]) <= TP_NEAR_MM for c in pad_pts):
+        return 0.0
+    return TP_FAR_PENALTY
+
+
+def round_pad_poly(c, r, n=8):
+    """Polygon around the round pad (centre c, radius r) that contains the whole disc: the vertices lie at r / cos(180/n) degrees,
+    so the straight sides touch the circle. A polygon with its vertices on the circle (the diamond used before) leaves up to 0.22 mm
+    of a 0.75 mm radius pad outside the model, and a track routed against it ended 0.13 mm from the real pad."""
+    rv = r / math.cos(math.pi / n)
+    return [(c[0] + rv * math.cos(math.pi * (2 * k + 1) / n), c[1] + rv * math.sin(math.pi * (2 * k + 1) / n)) for k in range(n)]
+
+
+def net_order(others):
+    """Nets of `others` ({net: [pad centres]}): EARLY_NETS first, then the rest from the longest to the shortest."""
+    def spread(n):
+        return max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in others[n] for b in others[n])
+    longest_first = sorted(others, key=lambda n: -spread(n))
+    return [n for n in longest_first if n in EARLY_NETS] + [n for n in longest_first if n not in EARLY_NETS]
 
 
 def width_of(net, branch=False):
@@ -345,6 +377,7 @@ class Router:
                     if n == net:
                         anchors.append((c, "via"))
             best = None
+            pad_pts = [c for _, _, c, _ in pads_of(self, net)]
             for A, kind in anchors:
                 if math.hypot(A[0] - 40, A[1] - 40) > 25.5:
                     continue
@@ -362,9 +395,9 @@ class Router:
                         if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
                             continue
                         got = kit.best_path(self.model, net, "B.Cu", P, V, w, max_legs=2)
-                        if not got:
+                        if not got or self.acute_join(net, got[0]):
                             continue
-                        score = (kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8))
+                        score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts)
                         if best is None or score < best[0]:
                             best = (score, P, V, kind, got[0])
                 if best and best[0] < 2.0:
@@ -377,11 +410,28 @@ class Router:
             self.draw(net, "B.Cu", stub, w)
             if kind == "trk":
                 self.via(net, V)
-            poly = [(P[0] + R_TP * math.cos(math.radians(a)), P[1] + R_TP * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]
+            poly = round_pad_poly(P, R_TP)
             self.model.pads.append((net, poly, ref, "1", {"B.Cu"}))
             placed.append(P)
             out["ok"].append("%s at (%.1f, %.1f) %s" % (ref, P[0], P[1], kind))
         return out
+
+    def acute_join(self, net, pts):
+        """True when the last leg of the B.Cu stub `pts` (test point first, anchor last) meets a B.Cu track end of the same net
+        at the anchor with an angle under 90 degrees: the gate (RQ-03) rejects such a corner."""
+        v, u = pts[-1], pts[-2]
+        d1 = (u[0] - v[0], u[1] - v[1])
+        for n, ly, a, b, ww in self.model.tracks:
+            if n != net or ly != "B.Cu":
+                continue
+            for e, o in ((a, b), (b, a)):
+                if math.hypot(e[0] - v[0], e[1] - v[1]) > 0.002:
+                    continue
+                d2 = (o[0] - e[0], o[1] - e[1])
+                n1, n2 = math.hypot(*d1), math.hypot(*d2)
+                if n1 > 0 and n2 > 0 and (d1[0] * d2[0] + d1[1] * d2[1]) / (n1 * n2) > math.cos(math.radians(90 - ACUTE_TOL_DEG)):
+                    return True
+        return False
 
     def tp_clear(self, net, P, rad):
         """The round test pad (radius rad, on B.Cu) keeps the clearance to other-net copper of the bottom side and to the keep-outs."""
@@ -541,7 +591,7 @@ def main(src, dst, report=None):
         for n, poly, ref, num, lay in rt.model.pads:
             if n and n not in SKIP and n not in KEY and n not in ("/CC1", "/CC2") and not n.startswith("unconnected-") and (not is_ring(ref) or n.startswith("Net-(D")) and not ref.startswith("TP"):          # the LED data links the ring step did not draw (centre LEDs, ring ends) are routed here
                 others.setdefault(n, []).append((sum(p[0] for p in poly) / 4, sum(p[1] for p in poly) / 4))
-        order = sorted(others, key=lambda n: -max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in others[n] for b in others[n]))
+        order = net_order(others)
         for net in order:
             if len(others[net]) < 2:
                 continue

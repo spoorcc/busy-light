@@ -26,6 +26,7 @@ try:
     import tidy
     import widen
     import repair
+    import route_all
     import usb_gnd_patch as UP
 except ImportError:
     pcbnew = None
@@ -759,6 +760,45 @@ class PruneAndPlace(unittest.TestCase):
         c4 = b.FindFootprintByReference("C4")                  # follows U7 (FOLLOW): moved by the same shift (+1, +2)
         self.assertAlmostEqual(pcbnew.ToMM(c4.GetPosition().x), 43.0, places=3)
         self.assertAlmostEqual(pcbnew.ToMM(c4.GetPosition().y), 42.0, places=3)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class RouteOrder(unittest.TestCase):
+    def test_the_strap_net_goes_before_longer_nets_and_the_rest_stays_longest_first(self):
+        others = {"LONG": [(0, 0), (30, 0)], "MID": [(0, 0), (10, 0)], "Net-(U9-GPIO2_(strap))": [(0, 0), (3.8, 0)], "SHORT": [(0, 0), (1, 0)]}
+        self.assertEqual(route_all.net_order(others), ["Net-(U9-GPIO2_(strap))", "LONG", "MID", "SHORT"])
+
+    def test_the_polygon_of_a_round_test_pad_contains_the_whole_disc(self):
+        c, r = (10.0, 20.0), 0.75
+        poly = route_all.round_pad_poly(c, r)
+        for k in range(360):                                    # every point of the circle lies inside the polygon (or on its side)
+            a = math.radians(k)
+            q = (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+            self.assertLessEqual(kit.seg_poly(q, q, poly), 1e-9, "point at %d degrees is outside" % k)
+        self.assertLess(max(math.hypot(x - c[0], y - c[1]) for x, y in poly), r * 1.1)   # and it stays close to the circle
+
+    def test_a_test_point_far_from_every_pad_of_its_net_scores_worse_than_a_near_one(self):
+        pads = [(10.0, 10.0), (20.0, 10.0)]
+        self.assertEqual(route_all.tp_far_penalty((12.0, 10.0), pads), 0.0)
+        self.assertEqual(route_all.tp_far_penalty((17.2, 10.0), pads), 0.0)           # near the second pad
+        self.assertGreater(route_all.tp_far_penalty((15.0, 14.0), pads), 0.0)
+        self.assertEqual(route_all.tp_far_penalty((15.0, 14.0), []), 0.0)             # a net without a pad is not judged
+
+    def test_the_strap_net_is_a_net_of_the_board_design(self):
+        self.assertEqual(route_all.EARLY_NETS, ("Net-(U9-GPIO2_(strap))",))
+
+    def test_a_test_point_stub_is_refused_where_it_would_meet_a_track_end_under_90_degrees(self):
+        class R:                                              # the part of the router that acute_join reads
+            class model:
+                tracks = [("N", "B.Cu", (10.0, 11.0), (10.0, 10.0), 0.15)]   # a track that ends at the anchor (10, 10), coming from the south
+        anchor = (10.0, 10.0)
+        diag = [(10.9, 10.9), anchor]                         # stub arriving from the south-east: 45 degrees to the track
+        right = [(11.0, 10.0), anchor]                        # stub arriving from the east: 90 degrees, allowed
+        opposite = [(10.0, 9.0), anchor]                      # stub arriving from the north: 180 degrees
+        self.assertTrue(route_all.Router.acute_join(R, "N", diag))
+        self.assertFalse(route_all.Router.acute_join(R, "N", right))
+        self.assertFalse(route_all.Router.acute_join(R, "N", opposite))
+        self.assertFalse(route_all.Router.acute_join(R, "OTHER", diag))     # another net: no join
 
 
 if __name__ == "__main__":
