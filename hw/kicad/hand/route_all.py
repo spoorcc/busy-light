@@ -34,6 +34,8 @@ SKIP = {"GND", "+5V", "/USB_DP", "/USB_DN"}
 RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
 ACUTE_TOL_DEG = 0.5      # the quality gate tolerates 0.5 degrees below its 90 degree minimum corner (scripts/hwq/rules_pcb.py)
+MULTI_VIA = (("U7", "6", "+5V", 2),)             # HW-018 (3): at least two +5V vias from the output pad of the switch to the In2 plane
+VIA_APART = 1.0                                  # centre distance of two vias of one pad (mm)
 VIA_DIST = (0.85, 0.95, 1.05, 1.2, 1.4, 1.7, 2.1, 2.6)
 SAMPLE = 0.6
 WIDE_FROM = 1.1                                  # connect(): a first path longer than 1.1 x the straight distance triggers the wide search
@@ -135,7 +137,8 @@ class Router:
         return out
 
     # ---- fan-out of a plane pad
-    def fanout(self, net, ref, num, layer="F.Cu", center=None):
+    def fanout(self, net, ref, num, layer="F.Cu", center=None, apart=()):
+        """Stub and via from a pad; `apart`: via centres that the new via keeps VIA_APART away from (a second via of one pad). Returns the via centre."""
         _, c, poly = self.model.pad(ref, num)
         if center is not None:                         # parts with several pads of one number (the module ground pads): the pad at this centre
             c = center
@@ -145,6 +148,8 @@ class Router:
                 ang = math.radians(k * 22.5)
                 v = (c[0] + dist * math.cos(ang), c[1] + dist * math.sin(ang))
                 if self.model.via_gap(net, v) < kit.CL:
+                    continue
+                if any(math.hypot(v[0] - a[0], v[1] - a[1]) < VIA_APART for a in apart):
                     continue
                 got = kit.best_path(self.model, net, layer, c, v, STUB, max_legs=2)
                 if got is None:
@@ -161,7 +166,20 @@ class Router:
             return False
         self.draw(net, layer, best[1], STUB)
         self.via(net, best[2])
-        return True
+        return best[2]
+
+    def more_vias(self, net, ref, num, want):
+        """HW-018 (3): `want` vias in all join the pad to the plane. The vias of the net within VIA_DIST[-1] of the pad count as the first ones.
+        A new via hangs off the first via by a short track (the pad end of the first stub already fills the space around the pad of a
+        fine-pitch part), so it keeps VIA_APART from every via of the pad. Returns the number of vias the pad has now."""
+        _, c, _ = self.model.pad(ref, num)
+        have = [v for n, v, _d, _r in self.model.vias if n == net and math.hypot(v[0] - c[0], v[1] - c[1]) <= VIA_DIST[-1] + 0.2]
+        while len(have) < want:
+            v = self.fanout(net, ref, num, "F.Cu", center=have[0] if have else c, apart=have)
+            if not v:
+                break
+            have.append(v)
+        return len(have)
 
     # ---- one connection
     def end_ok(self, net, point, away):
@@ -611,6 +629,10 @@ def main(src, dst, report=None):
                     fo["ok"] += 1
                 else:
                     fo["failed"].append("%s %s.%s" % (net, ref, num))
+        for ref, num, net, want in MULTI_VIA:
+            got = rt.more_vias(net, ref, num, want)
+            if got < want:
+                fo["failed"].append("%s %s.%s: %d of %d vias" % (net, ref, num, got, want))
         res["fanout"] = fo
         print("fan-out ok", fo["ok"], "failed", fo["failed"], flush=True)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())

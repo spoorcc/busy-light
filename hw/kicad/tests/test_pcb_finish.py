@@ -89,6 +89,28 @@ class Texts(unittest.TestCase):
         self.assertLess(d, 3.0)
 
 
+class CopperObstacles(unittest.TestCase):
+    """Plan 22 S5: tracks and vias are obstacles of a designator text (the hand-routed board had 15 silk_overlap findings in pass 1)."""
+
+    def test_a_track_gives_boxes_along_its_whole_length(self):
+        boxes = F.segment_boxes(0.0, 0.0, 4.0, 0.0, 0.2)
+        self.assertGreaterEqual(len(boxes), 8)
+        self.assertEqual((min(b[0] for b in boxes), max(b[2] for b in boxes)), (-0.1, 4.1))
+        self.assertTrue(all(abs((b[3] - b[1]) - 0.2) < 1e-9 for b in boxes))
+
+    def test_a_via_gives_one_box_of_its_diameter(self):
+        (box,) = F.segment_boxes(1.0, 2.0, 1.0, 2.0, 0.6)
+        self.assertEqual(tuple(round(v, 6) for v in box), (0.7, 1.7, 1.3, 2.3))
+
+    def test_the_text_moves_off_a_track_beside_the_part(self):
+        part = (0.0, 0.0, 2.0, 1.0)
+        free = F.place_text("C1", part, obstacles=[], inside=lambda r: True, height=1.0)
+        track = F.segment_boxes(-6.0, free[1], 8.0, free[1], 0.2)        # a track right through the free spot
+        pos = F.place_text("C1", part, obstacles=track, inside=lambda r: True, height=1.0)
+        self.assertIsNotNone(pos)
+        self.assertFalse(any(F.overlap(F.text_box("C1", pos, 1.0), b, F.MARGIN) for b in track))
+
+
 class Findings(unittest.TestCase):
     def test_identification_text_takes_the_first_free_place(self):
         pos = F.first_free_box("busy-light ${HW_REV}", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,

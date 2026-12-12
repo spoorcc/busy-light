@@ -208,6 +208,31 @@ def obstacle_boxes(g) -> list[Rect]:
     return out
 
 
+def segment_boxes(x0: float, y0: float, x1: float, y1: float, w: float, step: float = 0.5) -> list[Rect]:
+    """Boxes (mm) along a track or a via (a segment of length 0): a text that avoids them keeps off the copper. Plan 22 S5: the finishing
+    pass named only pads and courtyards, so the texts of the hand-routed board sat on tracks and vias (silk_overlap)."""
+    length = math.hypot(x1 - x0, y1 - y0)
+    n = max(1, int(length / step)) if length > 0 else 0
+    r = w / 2
+    if n == 0:
+        return [(x0 - r, y0 - r, x0 + r, y0 + r)]
+    return [(x0 + (x1 - x0) * k / n - r, y0 + (y1 - y0) * k / n - r, x0 + (x1 - x0) * k / n + r, y0 + (y1 - y0) * k / n + r) for k in range(n + 1)]
+
+
+def copper_boxes(board, layer_name: str) -> list[Rect]:
+    """`segment_boxes` of every track on `layer_name` and of every via (a via is on both sides)."""
+    import pcbnew  # noqa: PLC0415
+    out = []
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            c = t.GetPosition()
+            out += segment_boxes(c.x / NM, c.y / NM, c.x / NM, c.y / NM, pcbnew.Cast_to_PCB_VIA(t).GetWidth(board.GetLayerID(layer_name)) / NM)
+        elif t.GetLayerName() == layer_name:
+            s, e = t.GetStart(), t.GetEnd()
+            out += segment_boxes(s.x / NM, s.y / NM, e.x / NM, e.y / NM, t.GetWidth() / NM)
+    return out
+
+
 def in_board_test(board):
     """in_board(x, y, m): the point and its eight neighbours at distance m lie inside the board outline."""
     import pcbnew  # noqa: PLC0415
@@ -339,6 +364,7 @@ def main(argv: list[str]) -> int:
             pad.SetLayerSet(ls)
             fid_count += 1
     fps_all = list(b.GetFootprints())                     # the parts and the new fiducials: obstacles for the texts
+    copper = {"F": copper_boxes(b, "F.Cu"), "B": copper_boxes(b, "B.Cu")}     # tracks and vias are obstacles too (silk_overlap)
     import json  # noqa: PLC0415
     skip = refs_in_silk_findings(json.load(open(argv[2], encoding="utf-8"))) if len(argv) > 2 else set()
     placed, missing = {"F": [], "B": []}, []
@@ -347,7 +373,7 @@ def main(argv: list[str]) -> int:
         ref = f.GetReference()
         if f.GetAttributes() & pcbnew.FP_BOARD_ONLY:
             continue
-        boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]
+        boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)] + (copper[side] if ref in KEY_REFS else [])   # only silkscreen texts keep off copper; the Fab layer is not printed
         own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
         if own is None:
             pads = obstacle_boxes(f)

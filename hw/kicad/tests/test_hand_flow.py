@@ -800,6 +800,34 @@ class RouteOrder(unittest.TestCase):
         self.assertFalse(route_all.Router.acute_join(R, "N", opposite))
         self.assertFalse(route_all.Router.acute_join(R, "OTHER", diag))     # another net: no join
 
+    def test_hw018_two_vias_at_the_switch_output_pad(self):
+        """HW-018 (3): the router adds vias to U7 pad 6 until two are there; each new via hangs off the first one and keeps away from the ones that exist."""
+        self.assertIn(("U7", "6", "+5V", 2), route_all.MULTI_VIA)
+        calls = []
+
+        class R:
+            class model:
+                vias = [("+5V", (10.5, 10.0), 0.6, 0.3), ("+5V", (30.0, 30.0), 0.6, 0.3), ("GND", (10.0, 10.8), 0.6, 0.3)]
+
+                @staticmethod
+                def pad(ref, num):
+                    return ("+5V", (10.0, 10.0), [])
+
+            def fanout(self, net, ref, num, layer="F.Cu", center=None, apart=()):
+                calls.append((list(apart), center))
+                return (9.0, 10.0)
+        n = route_all.Router.more_vias(R(), "+5V", "U7", "6", 2)
+        self.assertEqual(n, 2)                                 # the far via and the GND via do not count
+        self.assertEqual(calls, [([(10.5, 10.0)], (10.5, 10.0))])      # from the first via, keeping away from it
+        calls.clear()
+        self.assertEqual(route_all.Router.more_vias(R(), "+5V", "U7", "6", 1), 1)     # one is there already: nothing is added
+        self.assertEqual(calls, [])
+
+        class Stuck(R):
+            def fanout(self, *a, **k):
+                return False
+        self.assertEqual(route_all.Router.more_vias(Stuck(), "+5V", "U7", "6", 3), 1)  # no room: the count is reported, not faked
+
 
 if __name__ == "__main__":
     unittest.main()
