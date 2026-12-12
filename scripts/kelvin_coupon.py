@@ -99,8 +99,9 @@ def build(outdir: Path, fp_root: str) -> Path:  # noqa: PLR0915 - one linear boa
     txt.SetText(LABEL)
     txt.SetLayer(pcbnew.F_SilkS)
     txt.SetPosition(pcbnew.VECTOR2I(cx, mm(1.8)))
-    txt.SetTextSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))  # the text floors of the product board rules (min_text_height 1.0 mm)
-    txt.SetTextThickness(mm(0.15))  # and min_text_thickness 0.15 mm (plan 22: the stored project has them)
+    # the text floors of the product board rules: min_text_height 1.0 mm, min_text_thickness 0.15 mm
+    txt.SetTextSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+    txt.SetTextThickness(mm(0.15))
     brd.Add(txt)
     out = outdir / "kelvin_coupon.kicad_pcb"
     pcbnew.SaveBoard(str(out), brd)

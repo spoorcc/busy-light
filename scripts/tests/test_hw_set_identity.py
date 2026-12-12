@@ -147,9 +147,9 @@ class Convert(unittest.TestCase):
             self.assertEqual(self.after["busy_light.kicad_sch"], out.read_bytes())
 
     def test_the_stored_schematic_is_what_the_generator_writes(self) -> None:
-        """Plan 21 S0 showed stored == generated. Plan 22 S2a changed the generator (Function fields,
-        frames, power names, pin types); plan 22 S5 stored the regenerated board, so the two are
-        equal again."""
+        """Plan 21 S0 showed stored == generated. Plan 22 S2a changed the generator (Function
+        fields, frames, power names, pin types); plan 22 S5 stored the regenerated board, so the
+        two are equal again."""
         self.assertEqual(
             self.after["busy_light.kicad_sch"], (BOARD_DIR / "busy_light.kicad_sch").read_bytes()
         )
