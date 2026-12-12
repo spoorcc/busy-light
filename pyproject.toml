@@ -38,10 +38,12 @@ extend-exclude = [
     "zephyr",
     "bootloader",
     "tools",
-    # Spike code (ADR-0012 is Proposed): exploratory, not yet under the lint policy.
-    # 449 findings at consolidation (docs/verification/reports/consolidation-2026-11-05.md).
-    # Bring it under ruff before it is promoted out of spike-gate.
-    "hw/kicad/spike-gate",
+    # Generator code of hw/kicad (moved from the spike folder by plan 18 S2): not yet under the lint
+    # policy (3207 findings, plan 18 section 2). Plan 18 S3 brings it under ruff once it is approved.
+    "hw/kicad/gen",
+    "hw/kicad/hand",
+    "hw/kicad/tests",
+    "hw/kicad/sim",
 ]
 target-version = "py311"
 
@@ -51,13 +53,42 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.ruff.lint.per-file-ignores]
 # Existing repository check scripts: branch count is accepted until they are split.
 "scripts/check_traceability.py" = ["PLR0912"]
+# Tests compare against literal fixture values and build page fixtures with many keywords.
+"scripts/tests/test_sourcing_check.py" = ["PLR2004", "PLR0913", "PLR0917"]
+# hwq tests: literal expected numbers, and synthetic schematic and board builders with many keywords.
+"scripts/tests/test_hwq_*.py" = ["PLR2004", "PLR0913", "PLR0917"]
+"scripts/tests/hwq_fixtures.py" = ["PLR0913", "PLR0917"]
+# hwq canary (plan 22 S1b): pcbnew only inside KiCad, so imports are lazy; board builders take many coordinates.
+"scripts/hwq/canary/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004"]
+# Plan 23 evidence scripts and their tests (hw/sim/scripts): long explanatory comment lines, literal expected counts, helpers with many parameters.
+"hw/sim/scripts/*.py" = ["E501", "PLR2004", "PLR0913", "PLR0917"]
+# Plan 13 S2 check-script tests: tree builders with many keywords.
+"scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
+
+# Plan 13 S1 analysis tests: the expected values are hand calculations and plan or annex figures, written as literals.
+"hw/sim/scripts/test_power_budget.py" = ["PLR2004"]
+"hw/sim/scripts/test_u7_thermal.py" = ["PLR2004"]
+"hw/sim/scripts/test_ampacity.py" = ["PLR2004"]
 
 [tool.pytest.ini_options]
-testpaths = ["scripts", "hw/kicad/src", "mech/analysis", "hw/sim/scripts"]
+testpaths = ["scripts", "mech/analysis", "hw/sim/scripts"]
 pythonpath = ["scripts"]
+# KiCad's SWIG-built _pcbnew (KiCad 10.0.8, Python 3.13) warns about SWIG's own builtin types at import. Not project
+# code and not fixable here; exactly these three messages are hidden. KiCad's warning that the SWIG interface itself is
+# deprecated (move to the IPC API) stays visible. Kept narrow by scripts/tests/test_pytest_warning_filters.py.
+filterwarnings = [
+    'ignore:builtin type SwigPyPacked has no __module__ attribute$:DeprecationWarning',
+    'ignore:builtin type SwigPyObject has no __module__ attribute$:DeprecationWarning',
+    'ignore:builtin type swigvarlink has no __module__ attribute$:DeprecationWarning',
+]
 
 [tool.mypy]
 strict = true
+
+# KiCad's pcbnew is installed with the KiCad image only and has no stubs: missing in CI python-tools, untyped in the image.
+[[tool.mypy.overrides]]
+module = ["pcbnew", "kiutils.*"]
+ignore_missing_imports = true
 
 [tool.ruff.format]
 exclude = ["*.md"]

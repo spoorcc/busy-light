@@ -223,7 +223,7 @@ r_min_k, r_max_k = rilim.min, rilim.max                        # 15.0, 232.0 and
 `Quantity`). It refuses a claim whose status is not `verified`, and always refuses `source-missing`.
 A script that passes `allow_unverified=True` shall print the status next to the result.
 
-How the spike scripts (`hw/kicad/spike-gate/sim/` on branch `spike/hw-gate`) would use it. Nothing is changed there yet.
+How the spike scripts (`hw/kicad/sim/` on branch `spike/hw-gate`) would use it. Nothing is changed there yet.
 
 | Script | Constant now | Claim to load | Today |
 |--------|--------------|---------------|-------|
@@ -232,8 +232,6 @@ How the spike scripts (`hw/kicad/spike-gate/sim/` on branch `spike/hw-gate`) wou
 | `ilim_steps.py` | `RDS_ON_MAX_OHM` (assumed 15 ohm at 3.3 V) | `2N7002.rds_on.vgs_3v3` | `source-missing`: the datasheet gives 7.5 ohm max only at 5 V and 10 V (`2N7002.rds_on.vgs_5v`). The assumption stays labelled |
 | `ilim_steps.py` | `I_LEAK_A` (1 uA) | `2N7002.idss.25c`, `2N7002.idss.125c` | present, unverified (1 uA at 25 degC, 500 uA at 125 degC) |
 | `ilim_steps.py` | `V_ILIM_V` (assumed 1.0 V) | none | not in the claims: not found in the text read |
-| `readback_margin.py` | `VTH_MIN`, `VTH_MAX_COLD` (pin thresholds) | `ESP32-C3-MINI-1.vih`, `ESP32-C3-MINI-1.vil` (factors of VDD) | present, unverified |
-| `readback_margin.py` | `rpu` (30k, 45k, 70k) | `ESP32-C3-MINI-1.rpu` | typ 45 kohm only; the 30k and 70k bounds are not in the document |
 | `holdoff_cap.py` | `TC_PPM` and the capacitor tolerance | `CAPACITORS.c1_tolerance` | `source-missing` (no Murata datasheet) |
 | `holdoff_cap.py` | RCT, tD equations | `TPS3840DL40.rct`, `TPS3840DL40.t_d_min_eq6`, `TPS3840DL40.t_d_max_eq7` | present, unverified |
 

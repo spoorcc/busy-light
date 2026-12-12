@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -328,7 +328,7 @@
+ 
+ uint32_t power_cap_budget_ua(const struct power_cap_ctx *c)
+ {
+-	if (edge_pending(c)) {
++	if ((edge_pending(c) && (c->cfg.read_period_ms == 0U))) {
+ 		return c->cfg.budget_ua[POWER_LEVEL_DEFAULT];
+ 	}
+ 	return c->cfg.budget_ua[c->level];

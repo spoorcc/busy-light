@@ -61,3 +61,29 @@ is `P1 0f999ea`, not "busy-light P1 ..." (the test accepts both forms with a com
 - No bench test (TC-208, TC-210, TC-216, TC-217), no housing fit, no antenna range test, no ESD or EMC test, no JLCPCB DFM upload, no price or live stock check, no thermal run.
 - Open owner items: HW-001 and HW-005 amendment texts (the stored board contradicts their old wording), SYS-001/028/032 texts, HW-010 amendment items (R26 and R27 fault rows are in the ADR-0025 amendment text and in the Draft TC-210 addition), LED current basis, hook and post azimuths (plan 05), antenna range test, ADR-0026, plan 09 gates O0 to O8. DEV-008 stays open. **Update, same day after this report:** the owner approved HW-001, HW-005, SYS-001, SYS-028 and SYS-032 and confirmed the HW-010 amendments (`docs/journal/2026-11-29-owner-decisions-requirement-texts.md`); open before an order: a goldfish review of the final gate text, TC-210 on a bench, the Yageo RT drift deviation record, the antenna range test, the LED current basis, hook and post azimuths, ADR-0026, plan 09 gates O0 to O8.
 - The README images were re-rendered from the stored board in S6c (package manifest hash equal to the stored board, `786e726e...7231`); the r46 code and tests were deleted in S6b (`p1-r46-removal.md`).
+
+## Revision 8 (plan 11 S6, 2026-12-06)
+
+The stored board is replaced by revision 8: 133 parts (the 20 gate parts removed, R28, C55, C56, C59 and TP8 to TP12 added, four-pad Kelvin R22,
+R_ILIM1 16.2 kohm, SW1 the Omron B3U-1000P at the centre, ADR-0028/ADR-0030). Placement seed 86, routing run 2 of batch e1; details, tool
+versions and the deviation (OpenJDK 27 instead of 25) are in `hw/kicad/spike-gate/board-p1/README.md`. Batches c1 to c3 (old button SW1) and
+d1 (B3U, no usable board) are not the stored board.
+
+Observed on the stored files (host KiCad 10.0.8): strict ERC 0 findings; strict DRC 5 tolerated findings (4 `courtyards_overlap`,
+1 `items_not_allowed`, DEV-004), 0 unconnected items; `pcb_fabcheck --no-via-in-pad` PASS (202 vias, 1528 tracks, 0 via in pad);
+`pcb_layout_check` 21 of 21 rules and 2 of 2 copper checks; `pcb_power_check` passes its gates (+3V3 5.7 mV, +5V 7.9 mV, VBUS 6.1 mV,
+VBUS_IC 6.6 mV; report only: +3V3:U2 53.3 mV over a 62 mm trunk, above the 50 mV target); `pcb_testpoints` PASS.
+Tests: `test_board_p1.py` 8 passed, 1 failed on this host (`test_panel_tabs_keep_3_mm_from_every_capacitor` needs KiKit, not installed here,
+and failed the same way before this change); `test_pcb_rules`, `test_pcb_layout_check`, `test_pcb_fabcheck`, `scripts/tests/test_hwq_pcb.py` pass.
+Not run: the order package (CI container job), KiKit panel, JLCPCB DFM check, bench tests, a stock and price check of R_ILIM1 and SW1.
+
+## Update 2026-12-12: the stored board is replaced by the hand-routed board (plan 22 S5)
+
+The stored board of 2026-12-06 (Freerouting, 133 parts) is replaced by the output of the hand flow `hw/kicad/hand/run_hand.sh` and the finishing passes (`run_finish.sh`), at the owner's request of 2026-12-12. It has 131 parts (the ESD array U16, ADR-0035, replaces U6, TVS3 and TVS4), 221 vias and 668 tracks. Placement, routing and the checks are described in `hw/kicad/board/README.md`; the work folder of the run is not stored, `run_meta.json` holds the hashes of the input board, the plan and the routed board and the commit of the flow (6bc4415).
+
+Observed on the stored files (host KiCad 10.0.8): strict ERC 0 findings; strict DRC 5 tolerated findings (4 `courtyards_overlap`, 1 `items_not_allowed`, DEV-004), 0 unconnected items, the same 5 in all three finishing passes; `pcb_fabcheck --no-via-in-pad` PASS; `pcb_layout_check` 21 of 21 rules and 2 of 2 copper checks (`vias` 2); `pcb_power_check` (analyst currents) +3V3 8.3 mV, +5V 8.6 mV, VBUS 10.9 mV, VBUS_IC 5.4 mV, each with a full-width path, input path 16.3 mV copper (33.5 mV with R22 at 10 mohm of 100 mV), report only +3V3:U2 39.5 mV and +3V3:U10 32.3 mV; `gnd_coverage` (HW-025) 0 points not over GND on 46 pair tracks; quality gate (`scripts/hwq/gate.py`): 25 of 27 rules pass, among them RQ-01 to RQ-07 and SQ-00 to SQ-10; **DQ-05 and DQ-06 fail** (waiver ceilings above the observed counts; no stored two-layer trial), both owner items, no waiver added, no threshold changed; `drc_strict.py` exit 0. `scripts/fab.sh` in the pinned KiCad container with KiKit 1.8.1: exit 0, all gates passed, 33 BOM lines, 116 placed parts, panel 58.50 x 72.46 mm, package marked NOT-FOR-ORDER (dirty tree, no release tag). Tests: the `hw/kicad/tests` suite in the KiCad container (pytest 9.2 with KiKit, kiutils and the other pins of the work folder): 1013 passed, 3 skipped (they need the Freerouting jar, not set); `scripts/tests` and `hw/sim/scripts` on the host: 843 passed, 16 skipped; `ruff`, `mypy scripts`, `check_traceability` (322 items, 0 errors) and `check_version_names` clean. The tests that pinned the old board (133 parts, 70 nets, U6) were changed to the new board's numbers (131 parts, 68 nets, U16).
+
+Defects of the first hand board that the stored-board checks found, and their fixes: one +5V via at U7 pad 6 (HW-018 (3) needs 2); C55 4.2 mm from U9 pin 3 (limit 4.0); designators placed over tracks and vias (J1 and U9 had none; 7 of 12 test point labels missing, now 5 of 12).
+
+Not run: the order package in CI (the GitHub job), JLCPCB DFM check, bench tests, an electrical check of the shorter ILIM trace, housing fit, antenna range, thermal. The owner has not approved this board as a design. The comparison with the board of 2026-12-06 above is by the numbers in this report only.
+

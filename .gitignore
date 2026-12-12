@@ -19,7 +19,6 @@ hw/kicad/**/*-rescue.*
 # SKiDL / KiCad ERC tool output
 hw/kicad/**/*.erc
 hw/kicad/**/skidl_REPL.*
-hw/kicad/**/gen_gate.log
 
 # FreeCAD
 *.FCStd1

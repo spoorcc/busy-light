@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check a JLCPCB order package made from the P1 panel (plan 08 section 4.5; HW-008, HW-009).
+"""Check a JLCPCB order package made from the board panel (plan 08 section 4.5; HW-008, HW-009).
 
 Usage:
   fab_check.py <out dir> <board.kicad_pcb> [--allow-missing-lcsc REF,...]
@@ -18,7 +18,7 @@ Checks (each failure is listed):
   4. Every CPL point is inside the panel outline (Edge.Cuts Gerber; same origin and y direction as
      the CPL).
   5. No excluded ref (see `exclusion_reason`) is in the BOM or the CPL.
-  6. R_ILIM1, R_ILIM2 and R_ILIM3 are in the BOM with exactly the values of `ILIM_VALUES`
+  6. The ILIM resistors of the board are in the BOM with exactly the values of `ilim_values`
      (HW-010, ADR-0023; RV-016 row 28: a "0.1%" substring test let a wrong value pass).
   7. Every BOM line with an empty LCSC number is listed. It fails unless each of its refs is named
      by --allow-missing-lcsc or by the list file (one ref per line, then the reason; `#` starts a
@@ -56,19 +56,29 @@ from pathlib import Path
 BOM_FILE = "jlcpcb_bom.csv"
 CPL_FILE = "jlcpcb_cpl.csv"
 GERBER_ZIP = "gerbers.zip"
-ILIM_REFS = ("R_ILIM1", "R_ILIM2", "R_ILIM3")
-# HW-010 as amended by ADR-0023: step 3 = both switches, R_ILIM3 equals R_ILIM2. The test
-# test_ilim_values_equal_the_generator_and_the_model keeps this equal to
-# ilim_steps.candidate_both_on() and to the generator (layout_full.PARTS).
-ILIM_VALUES = {"R_ILIM1": "47.0k 0.1%", "R_ILIM2": "56.2k 0.1%", "R_ILIM3": "54.9k 0.1%"}
-# Parts whose absence leaves the HW-010 gate open or undefined, or the board without power: the CC
-# IC and its inverter and pull-up, both ANDs, the supervisor and its delay capacitors, the
-# gate-node pull-up, the limiter, both select switches, the ILIM resistors, the HW-017 link
-# (ADR-0016, ADR-0023, HW-017). The fail-direction table of RV-016 row 7 may add parts.
+# Plan 13 S4 (ADR-0030): no gate; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value
+# equal to layout_full.ILIM1_VALUE, a test keeps both equal).
+ILIM_VALUES = {"R_ILIM1": "16.2k 0.1%"}
+# Parts whose absence leaves the board without its supply-valid chain, its current limit or power:
+# the CC IC and its inverter and pull-up, the supervisor and its delay capacitor and SENSE divider,
+# the FAULT_N pull-up, the limiter and its resistor, the HW-017 link (ADR-0016, ADR-0023, ADR-0025,
+# ADR-0030, HW-017). R28 is not a must-place part. The fail-direction table of RV-016 row 7 may add
+# parts.
 MUST_PLACE = frozenset(
-    {"U1", "U2", "R1", "U3", "U4", "U5", "C1", "R26", "R27", "R8", "U7"}
-    | {"U14", "U15", "R_ILIM1", "R_ILIM2", "R_ILIM3", "R22"}
+    {"U1", "U2", "R1", "U5", "C1", "R26", "R27", "R8", "U7"} | {"R_ILIM1", "R22"}
 )
+
+
+def ilim_values() -> dict[str, str]:
+    """Exact BOM value of every ILIM resistor of the board."""
+    return dict(ILIM_VALUES)
+
+
+def must_place() -> frozenset[str]:
+    """Refs that fail the LCSC check even when listed."""
+    return MUST_PLACE
+
+
 BOTTOM_PASTE = re.compile(r"(B_Paste|BPaste|\.gbp$)", re.IGNORECASE)
 TOP_LAYERS = ("T", "TOP")
 
@@ -438,15 +448,17 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
         )
     )
 
+    ilim = ilim_values()
+    must = must_place()
     values = {r: line.value for line in bom for r in line.refs}
-    bad_ilim = [r for r in ILIM_REFS if values.get(r) != ILIM_VALUES[r]]
+    bad_ilim = [r for r, want in ilim.items() if values.get(r) != want]
     res.append(
         Result(
             "ilim_values",
             not bad_ilim,
             "; ".join(
-                f"{r}={values.get(r, 'not in the BOM')!r} (expected {ILIM_VALUES[r]!r})"
-                for r in ILIM_REFS
+                f"{r}={values.get(r, 'not in the BOM')!r} (expected {want!r})"
+                for r, want in ilim.items()
             ),
         )
     )
@@ -456,9 +468,9 @@ def run_checks(  # noqa: PLR0913, PLR0917 - one argument per package input, as r
     lines: list[str] = []
     not_allowed = []
     for r in missing:
-        if r in MUST_PLACE and r in waivers:
+        if r in must and r in waivers:
             lines.append(f"  {r}: must-place part, OWNER WAIVER ({waivers[r]})")
-        elif r in MUST_PLACE:
+        elif r in must:
             why = f"listed ({allowed_missing[r]}), but " if r in allowed_missing else ""
             lines.append(f"  {r}: {why}a must-place part (HW-010 gate or HW-017 path): NOT ALLOWED")
             not_allowed.append(r)

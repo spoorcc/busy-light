@@ -51,7 +51,7 @@
 
 - **Verifies:** HW-006
 - **Level:** Prototype
-- **Procedure:** TBD
+- **Procedure:** Approved (owner, 2026-12-05; not run). Part A, layout (no hardware): run `hw/kicad/tests/test_testpoints_rev8.py` on the finished board; for TP1 to TP12 it checks net, layer, pad size (at least [1.0] mm), exclusion from BOM and CPL, a reference text on the silkscreen, and a centre spacing of at least [2.5] mm. Part B, bench (unpowered): for each of TP8 to TP12 touch a probe to the pad and read continuity to its net (`VBUS_IC`, `CC_OK_1A5`, GND, `/VBUS_KS`, `/VBUS_IC_KS`); read each sense pad to its power pad within the shunt plus meter tolerance. Part C, bench (powered, one board from USB-C): program and run the self-test through the USB-C cable alone. The probe rule for the two R_ILIM1 pads is in the bring-up procedure.
 - **Expected result / pass criteria:** see acceptance criteria of HW-006
 - **Automated:** TBD
 - **Evidence:** TBD
@@ -155,6 +155,7 @@
 - **Evidence:** TBD
 - **Proposed procedure outline (Draft, 2026-11-05, owner decision; proposal P6 of `docs/verification/reports/analysis-sw005-holdoff-timing.md`; it belongs to the Proposed amendment of HW-010 and is not Approved; "Procedure: TBD" above stays until the owner approves the amendment):** Add to the points listed in the procedure above: (a) hold-off measured as the time from VBUS_IC passing [4.3] V to the rise of each enable output through [1.65] V, with a VBUS ramp of at most [10] ms, on at least [10] units or [10] repeats, against the window 203.2 to 553.2 ms of the capacitor set 6 x 100 nF C0G 5 % (owner choice 2026-11-06, HW-010 Proposed revision, table of current values; the set 220 + 220 + 100 + 68 nF gave 205.9 to 560.6 ms), and against the CC IC debounce (scope on the CC IC outputs at plug-in and at a source change; margin of at least [20] ms); (b) each limit step measured with an electronic load: step 1 at most 623 mA, step 2 within 850 to 1150 mA, step 3 within 1366 to 1577 mA (calculated: 504.2 to 616.6, 934.9 to 1091.7 and 1381.2 to 1566.6 mA), also at 70 C ambient if the setup allows (leakage of the select switches); (c) truth table of the exclusive steps: no input pattern turns Q2 and Q3 on together; (d) with a scope, VBUS_IC, +5V, 3V3 and the ILIM node (one high-impedance probe) at plug-in and at VBUS dropout, for each build: time with 3V3 below 0.5 V, peak of the ILIM node minus 3V3, and the limit error in that window (evidence for DEV-001 and RISK-045; fallback TS5A3166 if not acceptable); (e) ramp VBUS_IC slowly from 3.5 V to 5 V with a default-current source: no enable output rises; (f) VBUS_IC, +5V, 3V3 and FAULT_N during the unplug decay and with 5 V on TP1 only; (g) the VBUS dip of 10 us to 100 ms and the full-restart question (RISK-044). Not run: nothing was measured.
 - **Proposed addition to step 8 (Draft, 2026-11-29, plan 08 S6a; follows the HW-010 amendments of ADR-0024 and ADR-0025, which are for the owner to confirm; not Approved; not run):** fault rows to add, expected state written before the run: SENSE divider resistor R26 open (the threshold rises: the hold-off ends early or the gate never opens); R27 open (SENSE high: the gate opens early); FAULT_N forced low with the gate open (GATE_OK_RB falls, the step does not); GPIO6 driven high during the hold-off (the step stays low); GPIO0 driven high with a default-current source (the step stays low); VBUS_IC below 1 V with 3V3 up (HOLD_OK low, the step low); R6 open (HOLD_OK floats after the release; not covered); R8 open (FAULT_N floats; GATE_OK_RB undefined); U5 missing (the gate opens without a hold-off; not covered, RISK-047). Expected states are those of the amendment texts in HW-010; the stored board has R26, R27, R6, R8 and U5 placed (`docs/verification/reports/p1-board.md`).
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Superseded with HW-010 by TC-219: its fault rows move to TC-219 and no link to TC-210 remains in a requirement that is not history (annex B).
 
 ### TC-211 Orientation sensor
 
@@ -201,6 +202,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-013
 - **Automated:** TBD
 - **Evidence:** TBD
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** step (4) is rewritten: "Cap-not-applied run: a test build sends full white at every level whatever the cap, on a source that does not limit, so that U7 limits at the HW-020 maximum; run for [10] min; every part at or below its rating (a pass criterion of HW-020 (6)); the margin is stated." The run at the top step comes first at HIGH_LOCKED; the result unlocks HIGH.
 
 ### TC-214 Bulk capacitance of the +5V rail
 
@@ -210,6 +212,7 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-014
 - **Automated:** partly (`hw/sim/scripts/test_bulk_cap_bounds.py` checks the bound arithmetic only)
 - **Evidence:** `docs/verification/reports/analysis-5v-bulk-capacitance.md` (bounds, draft); no bench data
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Bounds re-derived at both corners (annex A.6): the minimum limit for the FAULT deglitch and the source side for the plug-in inrush; the 100 uF is not relaxed.
 
 ### TC-215 Capacitance on VBUS before the current-limit switch
 
@@ -219,12 +222,13 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-015
 - **Automated:** no
 - **Evidence:** none yet
+- **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Bounds re-derived at both corners (annex A.6): the source side (500 mA default, 10 uF rule) for the plug-in inrush; C24 and C25 are removed from the count.
 
 ### TC-216 Spare capacitor footprints on the +5V rail of the prototype
 
 - **Verifies:** HW-016
 - **Level:** Inspection
-- **Procedure (drafted 2026-11-17, plan 08):** run `tests/test_board_p1.py` in `hw/kicad/spike-gate` on the stored P1 board. It
+- **Procedure (drafted 2026-11-17, plan 08):** run `tests/test_board_p1.py` in `hw/kicad/` on the stored P1 board. It
   measures the distance from the pad centres of C4 and C32 to U7 pad 6, checks their nets (+5V, GND) and that both are
   do-not-populate in the BOM. Run the strict DRC on the same board.
 - **Expected result / pass criteria:** see acceptance criteria of HW-016 ([10] mm, owner 2026-11-17)
@@ -258,12 +262,111 @@
 - **Automated:** no
 - **Evidence:** none yet
 
+### TC-218 Hardware quality gate
+
+- **Verifies:** HW-019
+- **Level:** Test (script), with an inspection step
+- **Procedure (drafted 2026-12-02, plan 12; not run on a released revision):** (1) Export the netlist: `kicad-cli sch export netlist --format kicadsexpr`. (2) Run `python3 -I scripts/hwq/gate.py` with every input of the call in `scripts/ci_hw.sh` and no `--only`. (3) Run `python3 -I scripts/hwq/drc_strict.py` on the board. (4) Store the text outputs of steps 2 and 3 and the JSON of step 2 next to the revision (its `inputs` and `tool_files` hold the SHA-256 of the board files, the policy, the thresholds, the strict rule file and the deviation register; the report of `drc_strict.py` is the raw KiCad report without hashes). (5) Read each waiver in the policy and its `DEV-nnn` entry. (6) Read the rendered schematic blocks and layer pictures against section 5 of `docs/standards/hw-quality-rules.md` (the review items no script checks); this step is not part of the pass criterion of HW-019, it is how a human catches what the proxies miss.
+- **Expected result / pass criteria:** see acceptance criteria of HW-019. TC-218 is not passed while `drc_strict.py` exits 2 with "rule file load not proven" (plan 12 step S6).
+- **Automated:** steps 1 to 3 run in `scripts/ci_hw.sh` (report-only until plan 22 S6 makes the `hardware-quality` CI job blocking, ADR-0033); step (5) of HW-019 is checked by `scripts/tests/test_hwq_approved_hashes.py` against `scripts/hwq/approved-hashes.json` (plan 22 S0); steps 5 and 6 are inspection
+- **Evidence:** none for a released revision; baseline on the stored P1 files: `docs/verification/reports/hw-quality-gate-baseline-2026-11-30.md`
+
+### TC-219 Load switch limit, hold-off and supply-valid level on the P1 board
+
+- **Verifies:** HW-020, HW-021
+- **Level:** Bench (P1 board); not run, no hardware
+- **Procedure:** the table below; open values stay in brackets (plan 13 annex B)
+- **Expected result / pass criteria:** see acceptance criteria of HW-020 and HW-021
+- **Automated:** no (bench)
+- **Evidence:** none; no board exists
+
+| No | Row (criterion) | Stimulus and set-up | Expected result | Pass value |
+|----|-----------------|---------------------|-----------------|------------|
+| 1 | HW-020 (2) limit at 25 degC | three boards, source for at least 2 A, electronic load ramped on +5V until the switch limits | limit current | inside [1.45] to [1.72] A |
+| 2 | HW-020 (2) limit at 70 degC | one board in a chamber at 70 degC, as row 1 | limit current | inside the bracket |
+| 3 | HW-020 (2) R_ILIM1 per board | in-circuit resistance after reflow on every P1 board | resistance | inside the S1 band |
+| 4 | HW-020 (3) soft-start, plug-in | scope on VBUS_IC and +5V, plug-in on a source emulator limited to 500 mA | rise time recorded, peak current | peak at most [value from S1 and the USB-IF text] |
+| 5 | HW-020 (4) reverse current | +5V at 5.0 V, VBUS_IC at 0 V | reverse current, blocking delay recorded | at most [datasheet value] |
+| 6 | HW-020 (5) LED-supply short | short +5V after U7 to GND for [1] h | input current, thermal cycling, recovery after the short is removed | at most the bracket maximum; no damage; every part below its rating |
+| 7 | HW-020 (6) cap not applied | build that sends full white at every level whatever the cap, a source that does not limit, closed housing at [25] degC room ambient, [10] min | part temperatures logged | every part at or below its rating; CC IC ambient at most [70] degC |
+| 8 | HW-021 (1) level thresholds | CC held at 0.55 V and at 0.75 V | OUT1 level | default and "1.5 A or more"; nothing required from 0.61 to 0.70 V |
+| 9 | HW-021 (2) PORT open | reworked board | behaviour recorded | record |
+| 10 | HW-021 (3) hold-off | VBUS_IC ramp at most [10] ms; OUT1 forced low in the hold-off; loss of the IC supply | time from [4.3] V to GATE_OK_RB at [1.65] V | [200] to [600] ms, restarts after the loss, minimum exceeds the measured debounce by [20] ms |
+| 11 | HW-021 (4) IC unpowered, 3V3 up |  | level reads high, GATE_OK_RB low | cap DEFAULT |
+| 12 | HW-021 (4) OUT1 stuck low |  | reads "1.5 A" | not detectable: cap in force and input current recorded |
+| 13 | HW-021 (4) OUT1 stuck high |  | reads default | cap DEFAULT |
+| 14 | HW-021 (4) R1 open with R28; R1 and R28 open |  | OUT1 stays high; second case recorded | first: cap DEFAULT; second: record |
+| 15 | HW-021 (4) VBUS dip with 3V3 up | dips of 10 us, 10 ms and 100 ms | GATE_OK_RB falls | cap in force DEFAULT within [100] ms of the edge (logic analyser, GPIO in the loop) |
+| 16 | HW-021 (4) FAULT_N forced low |  | GATE_OK_RB falls, load shed, event counted | as row 15; event count plus one |
+| 17 | HW-021 (4) U5 chain | supervisor output stuck high and low; C1 open and short; IC supply 4.0 to 4.5 V; 3V3 absent with VBUS present; R26 open; R27 open | GATE_OK_RB and cap as in HW-010 criterion 7 | cap DEFAULT, or recorded where HW-010 recorded it |
+| 18 | HW-021 (4) U10 output stuck high | dip or FAULT_N low | no fall edge, no shed | recorded as not detected |
+| 19 | HW-021 (4) R6 or R8 open; U5 missing |  | not covered | recorded (RISK-047) |
+| 20 | HW-021 (5) power-on order | all orders of VBUS and 3V3 | both levels at or below the processor input rating | pass |
+| 21 | HW-021 (6) slow ramp and sag | VBUS_IC 3.5 to 5 V; sag to 4.2 V and to 4.4 V | GATE_OK_RB stays low | pass; M4 recorded |
+| 22 | HW-021 (7) advertisement change | Rp default to 1.5 A and back; cable wobble | cap DEFAULT on the edge; raise after six equal reads only | pass |
+| 23 | HW-021 (8) unplug decay | cable unplugged | VBUS_IC, +5V, 3V3 and FAULT_N decay | record |
+| 24 | RISK-043 CC IC temperature | board at 0 degC and at 70 degC ambient | level and GATE_OK_RB behaviour | record |
+
+### TC-318 Route lint
+
+- **Verifies:** HW-023
+- **Level:** Test (script)
+- **Procedure (drafted 2026-12-04, plan 14; not run):** (1) Run the unit tests of rules RQ-08 to RQ-15, the spec loader, the generator-match test, the picker test and the store-script test (plan 14 section 6). (2) Run `python3 -I scripts/hwq/route_lint.py` on the board of the revision with its policy and ratchet. (3) Run the same command on a copy of the board with one rail width changed; the count must rise. (4) Store the outputs next to the revision.
+- **Expected result / pass criteria:** see acceptance criteria of HW-023
+- **Automated:** steps 1 to 3 (planned in `scripts/ci_hw.sh`); step 4 manual
+- **Evidence:** none; code and baseline do not exist yet
+
+### TC-319 Strict schematic lint
+
+- **Verifies:** HW-022
+- **Level:** Test (script)
+- **Procedure (drafted 2026-12-04, plan 16; not run):** (1) Run the unit tests of `svg_geom.py` and of rules SQ-00b and SQ-11 to SQ-17 (plan 16 section 6). (2) In the CI image, render the synthetic fixtures and the stored schematic with `kicad-cli sch export svg`; render twice and compare the SHA-256. (3) Run `python3 -I scripts/hwq/gate.py --only sch --svg ...` on the fixtures: each failing fixture gives its named finding, each passing fixture gives none. (4) Run it on the stored schematic and compare with the baseline report. (5) Store the outputs next to the revision.
+- **Expected result / pass criteria:** see acceptance criteria of HW-022
+- **Automated:** steps 1 to 4 (planned in `scripts/ci_hw.sh` and `ci.yml`); step 5 manual
+- **Evidence:** none; code and baseline do not exist yet
+
 ### TC-309 PCB retention and reopening
 
 - **Verifies:** MECH-009
 - **Level:** Prototype
 - **Procedure:** TBD
 - **Expected result / pass criteria:** see acceptance criteria of MECH-009
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-310 Button actuation force and position map
+
+- **Verifies:** MECH-010
+- **Level:** Coupon, then prototype
+- **Procedure:** TBD (outline in plan 09 section 6: [4] mm probe with a 1 mm pad, 1 mm/s, gauge accuracy 0.1 N, actuation read from the button net on a scope)
+- **Expected result / pass criteria:** see acceptance criteria of MECH-010
+- **Automated:** TBD (the model checks of plan 17 run in `scripts/ci_mech.sh`; the measurement is manual)
+- **Evidence:** TBD
+
+### TC-311 Button click and life
+
+- **Verifies:** MECH-013
+- **Level:** Prototype
+- **Procedure:** TBD (servo jig to define)
+- **Expected result / pass criteria:** see acceptance criteria of MECH-013
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-313 No unintended button actuation
+
+- **Verifies:** MECH-012
+- **Level:** Prototype
+- **Procedure:** TBD
+- **Expected result / pass criteria:** see acceptance criteria of MECH-012
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-315 Button overload
+
+- **Verifies:** MECH-011
+- **Level:** Prototype
+- **Procedure:** TBD
+- **Expected result / pass criteria:** see acceptance criteria of MECH-011
 - **Automated:** TBD
 - **Evidence:** TBD
 
@@ -275,3 +378,30 @@
 - **Expected result / pass criteria:** see acceptance criteria of MECH-015
 - **Automated:** TBD (the model in `mech/analysis/light_edge.py` has unit tests; the measurement is manual)
 - **Evidence:** TBD
+
+### TC-220 Board marking on the ordered board
+
+- **Verifies:** HW-024 (1)
+- **Level:** Inspection (bare board, after the first order)
+- **Procedure:** Hold the bare board at arm's length under room light. Read the bottom silkscreen text. Compare it with `hw_revision` in `manifest.json` of the package the board was ordered from.
+- **Expected result / pass criteria:** the text reads `busy-light <tag>`, legible without magnification, and `<tag>` equals the manifest's `hw_revision` and the release tag.
+- **Automated:** no
+- **Evidence:** none; no board is ordered
+
+### TC-221 Revision stamp and order marking of the fab package
+
+- **Verifies:** HW-024 (2), (3)
+- **Level:** Test (unit and end to end)
+- **Procedure:** `scripts/tests/test_fab_identity.py`, `test_fab_package.py`, `test_fab_script.py`, `test_fab_release_workflow.py`, `test_hwq_rules_id.py`, `hw/kicad/tests/test_stored_board.py`; the `fab.sh` runs (a) to (c) of plan 21 section 6.2 in a throwaway clone.
+- **Expected result / pass criteria:** see acceptance criteria (2) and (3) of HW-024; run (a) gives `orderable: true` and the panel check passes; runs (b) and (c) give `NOT-FOR-ORDER.txt` with the reason.
+- **Automated:** yes (tests); runs (a) to (c) once per change of the fab flow
+- **Evidence:** `docs/verification/reports/plan-21-identity.md` (plan 21 S3)
+
+### TC-320 Ground reference under the USB pair
+
+- **Verifies:** HW-025
+- **Level:** Test (script) and Analysis
+- **Procedure (drafted 2026-12-11, plan 24; not run):** (1) Run `hw/kicad/tests/test_gnd_coverage.py` (unit tests on synthetic boards, with the slash names, the no-pair-track case and the exempt ring and pad field of the proposed amendment). (2) Fill the zones of the board and run `python3 hw/kicad/gen/gnd_coverage.py <board>`; read `usb_pair_over_gnd` and `pair_tracks`. (3) Check the GND return vias of the layer changes of the pair (check to be written, plan 24 section 4.6).
+- **Expected result / pass criteria:** see acceptance criteria of HW-025; `pair_tracks` above 0 and `usb_pair_over_gnd` True; every pair layer change has a GND via within the limit.
+- **Automated:** steps 1 and 2 (the script exists); step 3 not yet
+- **Evidence:** unit tests pass (`hw/kicad/tests/test_gnd_coverage.py`, 15 tests); the stored board gives 0 points not over GND with the amended check, 19 pair tracks (2026-12-11)

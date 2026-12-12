@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
-# Evidence for the USBLC6-2P6 ESD protection (U6, USB D+/D- and VBUS). See hw/evidence/README.md.
+# Evidence for the USBLC6-2P6 ESD protection (U6 until plan 22 S5, USB D+/D- and VBUS; replaced by the array U16, ADR-0035, so no part uses it now). See hw/evidence/README.md.
 schema_version: 1
 part:
   key: USBLC6-2P6
@@ -11,8 +11,7 @@ part:
     code: SOT-666
     name: SOT-666 (order code suffix P6)
     pin_count: 6
-  used_in:
-  - U6
+  used_in: []
   schematic_symbol: Power_Protection:USBLC6-2P6
 documents:
 - id: usblc6-2-ds

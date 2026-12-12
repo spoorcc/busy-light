@@ -1,6 +1,6 @@
 # ADR-0016: Independent hardware gate for the high current step
 
-- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-04, on explicit instruction in the session; option B). Replaces the sensing decision of ADR-0009 (option A) and the hardware-backstop wording of ADR-0010. Accepted before its own goldfish review; the review RV-008 followed and its amendments are listed below. Amendment 2 (ILIM switch, resistors, hold-off capacitor) accepted by the owner on 2026-11-07.
+- **Status:** Accepted (partly superseded by ADR-0030, 2026-12-05; survivors listed there) (by the owner, Ben Spoor, 2026-11-04, on explicit instruction in the session; option B). Replaces the sensing decision of ADR-0009 (option A) and the hardware-backstop wording of ADR-0010. Accepted before its own goldfish review; the review RV-008 followed and its amendments are listed below. Amendment 2 (ILIM switch, resistors, hold-off capacitor) accepted by the owner on 2026-11-07.
 - **Date:** 2026-11-04
 - **Deciders / reviewers:** Ben Spoor (owner); based on review RV-006 findings S1, S2 and S7; this ADR itself was accepted before its own review; a goldfish review of ADR-0015 and ADR-0016 is recorded as RV-008
 - **Related:** SYS-020, HW-003, HW-010, RISK-003, RISK-024, RISK-025, RISK-029, RISK-042, RISK-044, RISK-045, DEV-001, ADR-0004, ADR-0009, ADR-0010, ADR-0015; RV-006, RV-008, RV-010; `docs/verification/reports/spike-7-5-power-budget-paper.md`

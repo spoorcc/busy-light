@@ -14,6 +14,11 @@ part:
   - TP4
   - TP5
   - TP6
+  - TP8
+  - TP9
+  - TP10
+  - TP11
+  - TP12
 documents: []
 defaults:
   method: extracted

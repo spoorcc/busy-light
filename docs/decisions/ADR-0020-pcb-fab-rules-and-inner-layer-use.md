@@ -1,6 +1,6 @@
 # ADR-0020: PCB fabrication rules and use of the inner layers
 
-- **Status:** Proposed (the owner decides; written by the assistant, 2026-11-08)
+- **Status:** Superseded by ADR-0028 (owner, 2026-12-05; was Proposed, never accepted)
 - **Date:** 2026-11-08
 - **Deciders / reviewers:** owner (Ben Spoor); no goldfish review yet
 - **Related:** HW-010, HW-005, ADR-0003, plan 06 (`docs/plans/06-pcb-spike-clean-route.md`), `docs/process/hw-generated-design-guardrails.md` section 3, `docs/verification/reports/spike-pcb-placement-routing.md`

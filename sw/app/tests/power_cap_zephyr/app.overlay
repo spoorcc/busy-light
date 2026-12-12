@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The same pins as the app overlay: GPIO0, GPIO6 and the four unused pins of the emulated gpio0. */
+#include "../../boards/native_sim_native_64.overlay"

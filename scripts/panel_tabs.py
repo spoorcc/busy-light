@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Add KiKit tab annotations to a copy of a round board for the P1 panel (plan 08 4.5; HW-008).
+"""Add KiKit tab annotations to a copy of a round board for the order panel (plan 08 4.5; HW-008).
 
 Usage (KiCad Python with pcbnew and KiKit 1.8.1):
   panel_tabs.py <board.kicad_pcb> <out.kicad_pcb> [--azimuths 45,120,215,325] [--width 3]
                 [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json]
 
 The input board is not changed. The copy gets one `kikit:Tab` footprint per azimuth; `kikit
-panelize` with `tabs.type = annotation` (scripts/panel_p1.json) then makes each tab from that point
+panelize` with `tabs.type = annotation` (scripts/panel.json) then makes each tab from that point
 to the nearest rail.
 
 Tab type (KiKit 1.8.1 source read: panelize_ui_impl.buildTabs, Panel._buildTabAnnotations,
@@ -22,7 +22,7 @@ Substrate.tab):
 - plugin: own Python inside KiKit; more code to review than one footprint per tab.
 
 Geometry: mechanical azimuth (0 deg = +X, counter-clockwise seen from the top), as in
-hw/kicad/spike-gate/src/mech_outline.py; KiCad y points down. The board centre and radius come
+hw/kicad/gen/mech_outline.py; KiCad y points down. The board centre and radius come
 from the Edge.Cuts arcs with the largest radius. Each tab is vertical (perpendicular to the top
 and bottom rails of `railstb`): azimuths between 0 and 180 deg go to the top rail, the others to
 the bottom rail. The annotation origin is 0.5 mm outside the board bounding box (KiKit uses
@@ -70,8 +70,9 @@ EDGE_FEATURES: tuple[tuple[str, float, float], ...] = (
     ("hook/post 180 (housing.py)", 180.0, 2.0),
     ("hook/post 300 (housing.py)", 300.0, 2.0),
 )
-# The Edge.Cuts radius of the round board (mech_outline PROFILES r_pcb); another radius is refused.
-RADIUS_R58 = 29.25
+# The Edge.Cuts radius of the round board (mech_outline.R_PCB; a test keeps the two equal);
+# another radius is refused.
+BOARD_RADIUS_MM = 29.25
 RADIUS_TOL_MM = 0.5
 # Assumption of this script: 2 mm keeps the nub that the mouse bites leave off a feature.
 EDGE_CLEARANCE_MM = 2.0
@@ -141,9 +142,11 @@ def board_circle(
 
 def edge_features(radius: float) -> tuple[tuple[str, float, float], ...]:
     """Edge features for the board whose Edge.Cuts circle has `radius` (R 29.25, round board)."""
-    if abs(radius - RADIUS_R58) <= RADIUS_TOL_MM:
+    if abs(radius - BOARD_RADIUS_MM) <= RADIUS_TOL_MM:
         return EDGE_FEATURES
-    raise ValueError(f"board radius {radius:.3f} mm is not {RADIUS_R58} mm: no edge feature set")
+    raise ValueError(
+        f"board radius {radius:.3f} mm is not {BOARD_RADIUS_MM} mm: no edge feature set"
+    )
 
 
 def other_pads(
@@ -256,13 +259,13 @@ def _pt(v: Any) -> tuple[float, float]:
 
 
 def _pcbnew() -> Any:
-    import pcbnew  # type: ignore[import-not-found]  # noqa: PLC0415
+    import pcbnew  # type: ignore[import-not-found,unused-ignore]  # noqa: PLC0415
 
     return pcbnew
 
 
 def _add_annotations(board: Any, tabs: Sequence[Tab]) -> None:
-    import kikit  # type: ignore[import-not-found]  # noqa: PLC0415
+    import kikit  # type: ignore[import-not-found,import-untyped,unused-ignore]  # noqa: PLC0415
 
     pcbnew = _pcbnew()
     lib = str(Path(kikit.__file__).parent / "resources" / "kikit.pretty")

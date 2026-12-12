@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Helpers of scripts/fab_p1.sh for the P1 order package (plan 08 section 4.5; HW-008, HW-009).
+"""Helpers of scripts/fab.sh for the Order package (plan 08 section 4.5; HW-008, HW-009).
 
 Usage:
   fab_package.py ignore-refs <board.kicad_pcb>
@@ -32,7 +32,7 @@ import hashlib
 import io
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from fab_check import (
@@ -125,10 +125,41 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def manifest(
-    out_dir: Path, inputs: dict[str, Path], tools: dict[str, str], git_describe: str
+NOT_FOR_ORDER = "NOT-FOR-ORDER.txt"
+GERBERS = "gerbers.zip"
+GERBERS_NOT_FOR_ORDER = "gerbers-NOT-FOR-ORDER.zip"
+
+
+def not_for_order(out_dir: Path, reasons: Sequence[str]) -> None:
+    """Mark a package that must not be ordered (plan 21 section 4.2): NOT-FOR-ORDER.txt with every
+    reason, and
+    the Gerber archive renamed gerbers-NOT-FOR-ORDER.zip with the same file inside (no archive when
+    KiKit was
+    blocked: only the text file)."""
+    import zipfile  # noqa: PLC0415
+
+    text = "NOT FOR ORDER\n" + "".join(f"- {r}\n" for r in reasons)
+    (out_dir / NOT_FOR_ORDER).write_text(text, encoding="utf-8")
+    zip_path = out_dir / GERBERS
+    if zip_path.is_file():
+        target = out_dir / GERBERS_NOT_FOR_ORDER
+        zip_path.rename(target)
+        with zipfile.ZipFile(target, "a") as zf:
+            zf.writestr(NOT_FOR_ORDER, text)
+
+
+def manifest(  # noqa: PLR0913  keyword-only fields of the manifest (plan 21 section 4.2)
+    out_dir: Path,
+    *,
+    revision: Mapping[str, object],
+    orderable: bool,
+    reasons: Sequence[str],
+    tools: dict[str, str],
+    inputs: dict[str, Path],
 ) -> dict[str, object]:
-    """Manifest of a package directory (the manifest file itself is not listed)."""
+    """Manifest of a package directory (the manifest file itself is not listed). `revision` is the
+    JSON of
+    `fab_identity.py revision` (plan 21): text, commit, describe, tag_signature."""
     files: dict[str, dict[str, object]] = {}
     for p in sorted(out_dir.rglob("*")):
         name = p.relative_to(out_dir).as_posix()
@@ -142,8 +173,13 @@ def manifest(
         }
     return {
         "schema": 1,
-        "description": "P1 order package (plan 08 section 4.5); made by scripts/fab_p1.sh",
-        "git_describe": git_describe,
+        "description": "Order package (plan 08 section 4.5); made by scripts/fab.sh",
+        "git_describe": revision.get("describe", ""),
+        "hw_revision": revision.get("text", ""),
+        "commit": revision.get("commit", ""),
+        "orderable": orderable,
+        "not_orderable_reasons": list(reasons),
+        "tag_signature": revision.get("tag_signature", ""),
         "tools": dict(sorted(tools.items())),
         "inputs": {
             k: {"path": str(v), "sha256": sha256(v.read_bytes())} for k, v in sorted(inputs.items())
@@ -175,7 +211,17 @@ def main(argv: Sequence[str]) -> int:
     s.add_argument("out_dir")
     s.add_argument("--input", action="append", default=[], metavar="NAME=PATH")
     s.add_argument("--tool", action="append", default=[], metavar="NAME=VERSION")
-    s.add_argument("--git-describe", required=True)
+    s.add_argument(
+        "--revision",
+        required=True,
+        metavar="JSON",
+        help="output of fab_identity.py revision --json",
+    )
+    s.add_argument("--orderable", required=True, choices=("yes", "no"))
+    s.add_argument("--not-orderable-reason", action="append", default=[], metavar="REASON")
+    s = sub.add_parser("not-for-order")
+    s.add_argument("out_dir")
+    s.add_argument("--reason", action="append", default=[], metavar="REASON")
     args = p.parse_args(argv)
     try:
         if args.cmd == "ignore-refs":
@@ -188,15 +234,23 @@ def main(argv: Sequence[str]) -> int:
             sch = Path(args.schematic) if args.schematic else None
             n = full_bom(Path(args.src), Path(args.dst), sch)
             print(f"full BOM: {n} lines -> {args.dst}")
+        elif args.cmd == "not-for-order":
+            not_for_order(Path(args.out_dir), args.reason)
+            print(f"not for order: {Path(args.out_dir) / NOT_FOR_ORDER}")
         else:
             inputs = {k: Path(v) for k, v in _pairs(args.input, "--input").items()}
             doc = manifest(
-                Path(args.out_dir), inputs, _pairs(args.tool, "--tool"), args.git_describe
+                Path(args.out_dir),
+                revision=json.loads(Path(args.revision).read_text(encoding="utf-8")),
+                orderable=args.orderable == "yes",
+                reasons=args.not_orderable_reason,
+                tools=_pairs(args.tool, "--tool"),
+                inputs=inputs,
             )
             target = Path(args.out_dir) / MANIFEST
             target.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
             print(f"manifest: {target}")
-    except (InputError, OSError) as exc:
+    except (InputError, OSError, ValueError) as exc:  # ValueError: an unreadable --revision JSON
         print(f"fab_package: {exc}", file=sys.stderr)
         return 2
     return 0

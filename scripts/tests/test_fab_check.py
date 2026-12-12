@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the P1 order-package checks (scripts/fab_check.py and fab_package.py; plan 08 4.5)."""
+"""Tests of the order-package checks (scripts/fab_check.py and fab_package.py; plan 08 4.5)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import csv
 import importlib.util
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 from types import ModuleType
@@ -16,7 +17,7 @@ import fab_package as fp
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPIKE = ROOT / "hw" / "kicad" / "spike-gate"
+KICAD = ROOT / "hw" / "kicad"
 
 
 # ------------------------------------------------------------------------------------------ helpers
@@ -62,12 +63,12 @@ G01*
 M02*
 """
 
+# The board's parts (plan 20 S1a port): one ILIM resistor, R_ILIM1 = 16.2k 0.1 % (HW-020,
+# plan 13 S4, sourcing table C728583), and U5 = TPS3808G01 in SOT-23-6 (ADR-0025).
 PARTS = [
-    footprint("R_ILIM1", "47.0k 0.1%"),
-    footprint("R_ILIM2", "56.2k 0.1%"),
-    footprint("R_ILIM3", "54.9k 0.1%"),
+    footprint("R_ILIM1", "16.2k 0.1%"),
     footprint("C1", "100n", "Capacitor_SMD:C_0603_1608Metric"),
-    footprint("U5", "TPS3840DL40", "Package_TO_SOT_SMD:SOT-23-5"),
+    footprint("U5", "TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6"),
     footprint("J1", "USB-C receptacle", "CUSTOM:USB_C", attrs="through_hole"),
     footprint("C4", "DNP spare", "Capacitor_SMD:C_1206_3216Metric", attrs="smd dnp"),
     footprint(
@@ -83,11 +84,9 @@ PARTS = [
     footprint("H1", "MountingHole", "MountingHole:MountingHole_2.2mm_M2", attrs=""),
 ]
 BOM_ROWS = [
-    ("47.0k 0.1%", "R_ILIM1", "R_0603", "C326725"),
-    ("56.2k 0.1%", "R_ILIM2", "R_0603", "C705784"),
-    ("54.9k 0.1%", "R_ILIM3", "R_0603", "C855900"),
+    ("16.2k 0.1%", "R_ILIM1", "R_0603", "C728583"),
     ("100n", "C1", "C_0603", "C1591"),
-    ("TPS3840DL40", "U5", "SOT-23-5", ""),
+    ("TPS3808G01", "U5", "SOT-23-6", ""),
 ]
 CPL_ROWS = [(r[1], 10.0 + i, 10.0, "T") for i, r in enumerate(BOM_ROWS)]
 
@@ -191,14 +190,6 @@ def test_exclusion_rules() -> None:
     assert fc.exclusion_reason(fpr("Y1", attrs=())) == "not an SMD footprint"
 
 
-def test_stand_in_board_classification() -> None:
-    """The stored two-sided board (P1 stand-in): J1 is the only through-hole part; C4, C32 DNP."""
-    _, excluded = fc.classify(fc.read_footprints(SPIKE / "board" / "busy_light_spike.kicad_pcb"))
-    assert {r for r, why in excluded.items() if "through-hole" in why} == {"J1"}
-    assert {r for r, why in excluded.items() if why == "do not populate"} == {"C4", "C32"}
-    assert {r for r in excluded if r.startswith("TP")} == {f"TP{i}" for i in range(1, 7)}
-
-
 # ------------------------------------------------------------------------------------------ gerbers
 def test_gerber_outline_and_round_cutout() -> None:
     segs = fc.gerber_segments(GERBER)
@@ -282,19 +273,52 @@ def test_ref_that_is_not_on_the_board_fails(tmp_path: Path) -> None:
 
 def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
     """RV-016 row 28: "27.7k 0.1%" (the superseded trim T1) passed the old substring test."""
-    for wrong in ("56.2k 1%", "27.7k 0.1%"):
-        bom = [(wrong, *BOM_ROWS[2][1:]) if r[1] == "R_ILIM3" else r for r in BOM_ROWS]
+    for wrong in ("16.2k 1%", "27.7k 0.1%"):
+        bom = [(wrong, *BOM_ROWS[0][1:]) if r[1] == "R_ILIM1" else r for r in BOM_ROWS]
         res, _ = check(tmp_path, bom=bom)
         assert not res["ilim_values"].ok, wrong
-        assert f"R_ILIM3={wrong!r} (expected '54.9k 0.1%')" in res["ilim_values"].detail
+        assert f"R_ILIM1={wrong!r} (expected '16.2k 0.1%')" in res["ilim_values"].detail
 
 
-def test_ilim_values_equal_the_generator_and_the_model() -> None:
-    model = load("ilim_steps", SPIKE / "sim" / "ilim_steps.py").candidate_both_on()
-    assert [fc.ILIM_VALUES[r] for r in fc.ILIM_REFS] == [f"{v:.1f}k 0.1%" for v in model]
-    text = (SPIKE / "src" / "layout_full.py").read_text(encoding="utf-8")
-    for ref, value in fc.ILIM_VALUES.items():
-        assert f'"{ref}": (*R, "{value}")' in text, ref
+BOARD_NET = KICAD / "tests" / "data" / "board.net"
+BOARD_PARTS = 131  # U16 replaced U6, TVS3 and TVS4 (plan 22 S5)
+GATE_PARTS_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
+
+
+def netlist_refs(path: Path) -> set[str]:
+    text = path.read_text(encoding="utf-8")
+    comps = text.split("(components", 1)[1].split("(libparts", 1)[0]
+    return set(re.findall(r'\(comp\s+\(ref "?([^")\s]+)"?\)', comps))
+
+
+def test_one_ilim_resistor_with_the_generator_value() -> None:
+    """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
+    assert fc.ilim_values() == {"R_ILIM1": "16.2k 0.1%"}
+    text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
+    assert 'ILIM1_VALUE = "16.2k 0.1%"' in text
+
+
+def test_must_place_has_no_removed_gate_part() -> None:
+    must = fc.must_place()
+    assert must.isdisjoint(GATE_PARTS_REMOVED)  # plan 20 S1b: the old table is gone
+    assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= must
+    assert "R28" not in must  # a missed R28 is a risk to the supply-valid chain, not a power loss
+
+
+def test_must_place_parts_are_in_the_netlist() -> None:
+    refs = netlist_refs(BOARD_NET)
+    assert len(refs) == BOARD_PARTS
+    assert sorted(fc.must_place() - refs) == []
+
+
+def test_the_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
+    bom = [r for r in BOM_ROWS if r[1] not in ("R_ILIM2", "R_ILIM3")]
+    bom = [("16.2k 0.1%", "R_ILIM1", "R_0603", "C000001") if r[1] == "R_ILIM1" else r for r in bom]
+    cpl = [r for r in CPL_ROWS if r[0] not in ("R_ILIM2", "R_ILIM3")]
+    parts = [p for p in PARTS if not any(f'"{r}"' in p for r in ("R_ILIM2", "R_ILIM3"))]
+    res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts)
+    assert res["ilim_values"].ok
+    assert "R_ILIM2" not in res["ilim_values"].detail
 
 
 def test_missing_lcsc_fails_unless_allowed(tmp_path: Path) -> None:
@@ -321,15 +345,15 @@ def test_must_place_part_fails_even_when_listed(tmp_path: Path) -> None:
     res, lines = check(tmp_path, allowed={}, waivers={"U5": "owner hand-fits it"})
     assert res["lcsc_numbers"].ok
     assert lines == ["  U5: must-place part, OWNER WAIVER (owner hand-fits it)"]
-    assert {"U5", "R22", "R8", "U7", "R_ILIM3", "C1"} <= fc.MUST_PLACE
+    assert {"U5", "R22", "R8", "U7", "R_ILIM1", "C1"} <= fc.MUST_PLACE
 
 
-def test_must_place_parts_are_on_board_p1() -> None:
-    p1 = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
+def test_must_place_parts_are_on_the_stored_board() -> None:
+    p1 = KICAD / "board" / "busy_light.kicad_pcb"
     if not p1.exists():
-        pytest.skip("no board-p1")
+        pytest.skip("no stored board")
     refs = {f.ref for f in fc.read_footprints(p1)}
-    assert sorted(fc.MUST_PLACE - refs) == []
+    assert sorted(fc.must_place() - refs) == []  # the stored board is the board since plan 11 S6
 
 
 def test_bottom_paste_must_be_empty(tmp_path: Path) -> None:
@@ -365,18 +389,17 @@ def test_missing_list_format(tmp_path: Path) -> None:
 def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     """Every listed ref is on the board, and its value has an MPN but no LCSC number in sourcing.py.
 
-    A number added there makes this test ask for the list update. The board is board-p1 when it
-    exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005, C316225); U5 on
-    2026-11-24 (ADR-0025).
+    A number added there makes this test ask for the list update. The board is the stored board
+    when it exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005,
+    C316225); U5 on 2026-11-24 (ADR-0025).
     """
     listed = fc.read_missing_list(ROOT / "scripts" / "fab_missing_lcsc.txt")
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
     # 2026-11-24: U5 left the list (ADR-0025: TPS3808G01DBVR, C19653), so the list is empty.
     assert set(listed) == set()
-    p1 = SPIKE / "board-p1" / "busy_light_spike.kicad_pcb"
-    board = p1 if p1.exists() else SPIKE / "board" / "busy_light_spike.kicad_pcb"
+    board = KICAD / "board" / "busy_light.kicad_pcb"
     values = {f.ref: f.value for f in fc.read_footprints(board)}
-    sourcing = load("sourcing", SPIKE / "src" / "sourcing.py").SOURCING
+    sourcing = load("sourcing", KICAD / "gen" / "sourcing.py").SOURCING
     assert sourcing["5m 1% 1W"]["LCSC"] == "C316225"  # R22 (HW-017 amendment 2026-11-22)
     for ref in listed:
         entry = sourcing[values[ref]]
@@ -405,7 +428,14 @@ def make_build(d: Path, stamp: str, extra: str = "") -> Path:
     with zipfile.ZipFile(d / "g.zip", "w") as zf:
         info = zipfile.ZipInfo("gerber/a.gbr", date_time=(2026, 1, 1, 0, 0, int(stamp[-2:]) % 60))
         zf.writestr(info, (d / "a.gbr").read_bytes())
-    doc = fp.manifest(d, {}, {"kicad": "10.0.8"}, "abc1234")
+    doc = fp.manifest(
+        d,
+        revision={"describe": "abc1234"},
+        orderable=False,
+        reasons=[],
+        tools={"kicad": "10.0.8"},
+        inputs={},
+    )
     (d / "manifest.json").write_text(json.dumps(doc), encoding="utf-8")
     return d
 
@@ -467,11 +497,11 @@ def test_full_bom_gets_the_library_column(tmp_path: Path) -> None:
 
 def test_full_bom_keeps_the_dnp_spares_of_the_schematic(tmp_path: Path) -> None:
     """RV-016 row 16: kicad-cli 10 leaves symbols excluded from the BOM out, so the full BOM of
-    board-p1 had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the header and two
-    lines of its real output for the board-p1 schematic (2026-11-22)."""
-    sch = SPIKE / "board-p1" / "busy_light_spike.kicad_sch"
+    the first stored board had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the
+    header and two lines of its real output for the stored schematic of 2026-11-22."""
+    sch = KICAD / "board" / "busy_light.kicad_sch"
     if not sch.exists():
-        pytest.skip("no board-p1")
+        pytest.skip("no stored board")
     src = tmp_path / "raw.csv"
     src.write_text(
         '"Refs","Value","Footprint","DNP","MPN","Manufacturer","LCSC","Qty"\n'
@@ -504,7 +534,14 @@ def test_manifest_lists_every_file_but_itself(tmp_path: Path) -> None:
     out = write_package(tmp_path / "pkg")
     (out / "manifest.json").write_text("{}", encoding="utf-8")
     board = write_board(tmp_path / "b.kicad_pcb")
-    doc = fp.manifest(out, {"board": board}, {"kicad": "10.0.8", "kikit": "1.8.1"}, "v1-2-gabc")
+    doc = fp.manifest(
+        out,
+        revision={"describe": "v1-2-gabc"},
+        orderable=False,
+        reasons=[],
+        tools={"kicad": "10.0.8", "kikit": "1.8.1"},
+        inputs={"board": board},
+    )
     files = doc["files"]
     assert isinstance(files, dict)
     assert sorted(files) == [fc.GERBER_ZIP, fc.BOM_FILE, fc.CPL_FILE]
@@ -518,7 +555,7 @@ def test_panel_preset_has_the_decided_values() -> None:
     """Plan 08 4.5: 1 x 1 board, 5 mm rails top and bottom, annotation tabs with mouse bites, three
     fiducials, JLC tooling holes (size and mask of KiKit's jlcTooling preset), fixed ids so that the
     output is reproducible."""
-    preset = json.loads((ROOT / "scripts" / "panel_p1.json").read_text(encoding="utf-8"))
+    preset = json.loads((ROOT / "scripts" / "panel.json").read_text(encoding="utf-8"))
     assert (preset["layout"]["rows"], preset["layout"]["cols"]) == (1, 1)
     assert preset["framing"] == {"type": "railstb", "width": "5mm", "vspace": "2mm"}
     assert preset["tabs"]["type"] == "annotation"

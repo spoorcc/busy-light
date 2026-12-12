@@ -1,0 +1,81 @@
+{
+  "_comment": "Policy of the board for the quality gate (plan 12; plan 20 D23; plan 22). Approved by the owner with its SHA-256 at plan 22 gate G0 (journal docs/journal/2026-12-08-plan-22-hardware-gate.md; scripts/hwq/approved-hashes.json). An assistant does not edit it to get a pass; every change is shown to the owner as a diff and approved with its hash. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
+  "schema": 1,
+  "board": "busy-light round 58.5 mm board (plan 08 section S, plan 11, plan 13)",
+  "ground_nets": [
+    "GND"
+  ],
+  "rails": [
+    "+5V",
+    "+3V3",
+    "VBUS",
+    "VBUS_IC",
+    "VDD_U1"
+  ],
+  "rail_sources": [
+    {
+      "net": "+5V",
+      "ref": "U7",
+      "pin": "6"
+    },
+    {
+      "net": "+3V3",
+      "ref": "U8",
+      "pin": "5"
+    }
+  ],
+  "connectors": [
+    "J1"
+  ],
+  "protection_refs": [
+    "TVS1",
+    "TVS2",
+    "U16"
+  ],
+  "exposed_nets": [
+    {
+      "net": "BUTTON",
+      "reason": "air discharge through the gap of the centre button actuator (EN 61000-4-2); TVS2 (D57)"
+    }
+  ],
+  "mcu": {
+    "ref": "U9",
+    "debug_pins": [
+      "GPIO20",
+      "GPIO21"
+    ],
+    "strap_pins": [
+      "GPIO2",
+      "GPIO8",
+      "GPIO9"
+    ],
+    "reserved_pins": {
+      "GPIO1": "freed for the HW-011 orientation sensor (ADR-0018 Accepted; HW-011 is Draft and assigns no pin)",
+      "GPIO4": "second I2C pin reserved for the HW-011 orientation sensor (RV-021 schematic review; HW-011 is Draft and assigns no pin)"
+    }
+  },
+  "diff_pairs": [
+    {
+      "p": [
+        "USB_DP"
+      ],
+      "n": [
+        "USB_DN"
+      ]
+    }
+  ],
+  "layers": {
+    "count": 4,
+    "adr": "ADR-0028",
+    "two_layer_evidence": null,
+    "board_file": "hw/kicad/board/busy_light.kicad_pcb"
+  },
+  "waivers": [
+    {
+      "rule": "SQ-07",
+      "where": "CC_OUT1_N/VBUS_IC",
+      "dev": "DEV-011",
+      "reason": "redundant pull-up of HW-021 item (4) (plan 11 C1)"
+    }
+  ]
+}

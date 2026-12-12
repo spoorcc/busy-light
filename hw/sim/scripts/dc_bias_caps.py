@@ -27,9 +27,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "kicad" / "spike-gate" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "kicad" / "gen"))
 import bulk_cap_bounds as bcb  # noqa: E402
-import led_cells  # noqa: E402  (hw/kicad/spike-gate/src: the LED references of both profiles)
+import led_cells  # noqa: E402  (hw/kicad/gen: the LED references of both profiles)
 
 TOL = 0.10  # K grade
 TEMP = 0.15  # X5R and X7R spread
@@ -53,13 +53,13 @@ C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
 RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
 
 
-def led_cap_count(profile: str | None = None) -> int:
-    """LED bypass capacitors on +5V of a profile (None: the active one): 36 on r58."""
-    return len(led_cells.cell_refs(profile))
+def led_cap_count() -> int:
+    """LED bypass capacitors on +5V of the board: 36."""
+    return len(led_cells.cell_refs())
 
 
 N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
-N_VBUS_BEHIND_R = 3  # C24, C25, C26 behind series resistors (HW-015 criterion 1)
+N_VBUS_BEHIND_R = 1  # no-gate design (plan 13 S4): C26 only, behind R_SU1 and DZ1 at U1
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6
 LDO_NOMINAL_MIN, LDO_EFFECTIVE_MIN = bcb.C_MIN_LDO_NOMINAL, bcb.C_MIN_LDO_EFFECTIVE
@@ -85,9 +85,9 @@ def hw015_low(retention: float = RETENTION["C2"]) -> float:
     return c_low(CAPS["C2"][1], retention)
 
 
-def hw015_high() -> float:
-    """VBUS_IC at 0 V: C2 plus the three 100 nF behind resistors, without protection parts."""
-    return c_high(CAPS["C2"][1]) + N_VBUS_BEHIND_R * c_high(C_100N)
+def hw015_high(n_behind_r: int = N_VBUS_BEHIND_R) -> float:
+    """VBUS_IC at 0 V: C2 plus the 100 nF capacitors behind resistors, without protection parts."""
+    return c_high(CAPS["C2"][1]) + n_behind_r * c_high(C_100N)
 
 
 def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
@@ -95,14 +95,14 @@ def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
     return c_low(CAPS["C5"][1], retention)
 
 
-def hw014_sum_at_0v(profile: str | None = None) -> float:
+def hw014_sum_at_0v() -> float:
     """All populated +5V capacitors at 0 V bias, spares not included."""
-    n_led = led_cap_count(profile)
+    n_led = led_cap_count()
     return c_high(CAPS["C3"][1]) + c_high(CAPS["C5"][1]) + n_led * c_high(C_100N)
 
 
-def spare_headroom(profile: str | None = None) -> float:
-    return HW014_MAX - hw014_sum_at_0v(profile)
+def spare_headroom() -> float:
+    return HW014_MAX - hw014_sum_at_0v()
 
 
 def c_100n_low_5v() -> float:
@@ -120,28 +120,26 @@ def spare_nominal_max_at_0v() -> float:
 
 # Protection parts on VBUS_IC, upper bounds in F (web search snippets of 2026-11-09, datasheet
 # PDFs not opened):
-# BZX84-C5V1 (DZ1, DZ14, DZ15): 300 pF maximum in distributor listings, test condition not stated;
-# USBLC6-2P6 (U6): ST lists 3.5 pF maximum I/O to GND, no figure for the VBUS pin (assumed not
-# above the I/O value
-# times 10: ASSUMPTION); TVS1: PESD5V0S1BA (owner choice 2026-11-09,
+# BZX84-C5V1 (DZ1): 300 pF maximum in distributor listings, test condition not stated;
+# TVS1: PESD5V0S1BA (owner choice 2026-11-09,
 # surge option S1), 45 pF maximum (datasheet text via search).
-PROTECTION = {"DZ1": 300e-12, "DZ14": 300e-12, "DZ15": 300e-12, "U6": 35e-12, "TVS1": 45e-12}
+# The ESD array of the USB-C signal lines (U16, TPD4E05U06, ADR-0035) has no VBUS or supply pin,
+# so it adds nothing here; the USBLC6-2P6 (U6) with its assumed 35 pF VBUS-pin value is gone
+# (plan 22 S2b).
+PROTECTION = {
+    "DZ1": 300e-12,
+    "TVS1": 45e-12,
+}  # no-gate design: DZ14 and DZ15 go with U14 and U15 (plan 13 S4)
 
 
-def protection_total() -> float:
-    return sum(PROTECTION.values())
+def protection_total(parts: dict[str, float] | None = None) -> float:
+    return sum((PROTECTION if parts is None else parts).values())
 
 
-def hw015_high_with_protection() -> float:
-    return hw015_high() + protection_total()
-
-
-def u6_vbus_break_even() -> float:
-    """Capacitance of the USBLC6-2P6 VBUS pin that would use up the whole room on VBUS_IC at 0
-    V (HW-015).
-    The datasheet gives no VBUS-pin value (claim USBLC6-2P6.c_vbus is source-missing); this is
-    the sensitivity."""
-    return USB_MAX - hw015_high() - (protection_total() - PROTECTION["U6"])
+def hw015_high_with_protection(
+    n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
+) -> float:
+    return hw015_high(n_behind_r) + protection_total(parts)
 
 
 def start_up_bound() -> float:
@@ -162,8 +160,6 @@ def main() -> None:
     print(f"HW-015 protection parts bound {protection_total() * 1e9:.2f} nF;")
     with_prot = hw015_high_with_protection() * u
     print(f"  VBUS_IC at 0 V with them {with_prot:.3f} uF (need <= {USB_MAX * u:.1f})")
-    print(f"HW-015 USBLC6-2P6 VBUS pin could be up to {u6_vbus_break_even() * u:.2f} uF")
-    print(f"  before the 10 uF limit (assumed {PROTECTION['U6'] * 1e12:.0f} pF)")
     print(f"HW-014 C5 effective at 5.5 V: {c5:.2f} uF (need > {LDO_EFFECTIVE_MIN * u:.2f});")
     print(f"  break-even retention {break_even(CAPS['C5'][1], LDO_EFFECTIVE_MIN):.2f}")
     print(f"HW-014 populated sum at 0 V: {hw014_sum_at_0v() * u:.1f} uF;")

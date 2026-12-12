@@ -7,6 +7,7 @@ workflow text: triggers, job order, least-privilege permissions, pinned actions 
 hash-pinned tools, and when a release is touched."""
 
 import ast
+import fnmatch
 import re
 import sys
 import unittest
@@ -55,7 +56,27 @@ class FabReleaseWorkflow(unittest.TestCase):
         self.assertIn("workflow_dispatch", on)
         # RV-016 row 27: the build path runs on pull requests too (never publish, see below)
         self.assertIn(".github/workflows/fab-release.yml", on["pull_request"]["paths"])
-        self.assertIn("hw/kicad/spike-gate/**", on["pull_request"]["paths"])
+        self.assertIn("hw/kicad/**", on["pull_request"]["paths"])
+        # plan 20 S3 (F13): the globs cover the renamed fab script and panel preset
+        for glob in ("scripts/fab*", "scripts/panel*"):
+            self.assertIn(glob, on["pull_request"]["paths"])
+        for name in ("scripts/fab.sh", "scripts/panel.json", "scripts/fab_check.py"):
+            self.assertTrue(
+                any(fnmatch.fnmatch(name, g) for g in on["pull_request"]["paths"]), name
+            )
+
+    def test_container_jobs_mark_the_checkout_safe_before_git_or_tests(self) -> None:
+        # The container runs as root on a checkout owned by the runner user, so git refuses the tree
+        # (exit 128, "dubious ownership") until safe.directory is set. The test job runs
+        # scripts/tests, which call `git ls-files` (first seen in run 47822689328, 2026-12-07).
+        for name in ("test", "build"):
+            runs = [s.get("run", "") for s in self.jobs[name]["steps"]]
+            first_use = next(
+                i for i, r in enumerate(runs) if "pytest" in r or "git " in r or "fab.sh" in r
+            )
+            safe = [i for i, r in enumerate(runs) if "safe.directory" in r]
+            self.assertTrue(safe, f"job {name} never sets safe.directory")
+            self.assertLessEqual(safe[0], first_use, f"job {name} sets safe.directory too late")
 
     def test_job_order(self) -> None:
         self.assertEqual(set(self.jobs), {"test", "build", "publish"})
@@ -78,7 +99,7 @@ class FabReleaseWorkflow(unittest.TestCase):
         self.assertIn("github.event_name != 'pull_request'", cond)
 
     def test_build_fails_after_the_upload_when_a_gate_failed(self) -> None:
-        """RV-016 row 27: exit 1 of fab_p1.sh left the build green and skipped publish silently."""
+        """RV-016 row 27: exit 1 of fab.sh left the build green and skipped publish silently."""
         steps = self.jobs["build"]["steps"]
         names = [s.get("name", s.get("uses", "")) for s in steps]
         fail = names.index("Fail when a gate failed (the package above is for diagnosis only)")
@@ -92,12 +113,12 @@ class FabReleaseWorkflow(unittest.TestCase):
         """RV-014 readiness B2 and RV-016 row 1: the notes print the missing-LCSC list and the
         owner waivers; they are made in the build job (no write token)."""
         build = "\n".join(s.get("run", "") for s in self.jobs["build"]["steps"])
-        self.assertIn("scripts/fab_release_notes.sh p1-fab", build)
+        self.assertIn("scripts/fab_release_notes.sh fab-package", build)
         notes = (ROOT / "scripts" / "fab_release_notes.sh").read_text(encoding="utf-8")
         for name in ("fab_missing_lcsc.txt", "fab_owner_waivers.txt", "fab_check.txt"):
             self.assertIn(name, notes)
         publish = "\n".join(s["run"] for s in self.jobs["publish"]["steps"])
-        self.assertEqual(publish.count("p1-fab-notes/notes.md"), 2)
+        self.assertEqual(publish.count("fab-notes/notes.md"), 2)
 
     def test_a_published_release_is_never_overwritten(self) -> None:
         steps = {s["name"]: s for s in self.jobs["publish"]["steps"]}
@@ -125,12 +146,56 @@ class FabReleaseWorkflow(unittest.TestCase):
         draft = steps["Refresh the draft release fab-latest (push to main)"]
         self.assertEqual(draft["if"], "github.event_name == 'push'")
         self.assertIn("--draft", draft["run"])
-        self.assertIn("gh release upload fab-latest p1-fab/* --clobber", draft["run"])
+        self.assertIn("gh release upload fab-latest fab-package/* --clobber", draft["run"])
         self.assertEqual(
             steps["Attach the package to the published release"]["if"],
             "github.event_name == 'release'",
         )
         self.assertIn("tag_name != 'fab-latest'", self.jobs["test"]["if"])
+
+    def test_only_hw_release_tags_run_the_workflow(self) -> None:
+        """Plan 21: a firmware or other release skips the workflow instead of failing it."""
+        cond = self.jobs["test"]["if"]
+        self.assertIn("startsWith(github.event.release.tag_name, 'hw-')", cond)
+        self.assertEqual(self.jobs["build"]["needs"], "test")
+
+    def test_the_release_tag_reaches_fab_sh_only_on_a_release_through_the_environment(self) -> None:
+        env = self.jobs["build"]["env"]["FAB_RELEASE_TAG"]
+        self.assertIn("github.event_name == 'release'", env)
+        self.assertIn("github.event.release.tag_name", env)
+        runs = "\n".join(s.get("run", "") for s in self.jobs["build"]["steps"])
+        self.assertNotIn("${{", runs)  # no expression is interpolated into a script
+        self.assertIn('scripts/fab.sh "$BOARD" fab-package', runs)
+
+    def test_the_build_checkout_has_the_full_history_and_refetches_the_release_tag(self) -> None:
+        steps = self.jobs["build"]["steps"]
+        self.assertEqual(steps[0]["with"]["fetch-depth"], 0)
+        fetch = steps[1]["run"]
+        self.assertLess(fetch.index("safe.directory"), fetch.index("git fetch"))
+        self.assertIn('"+refs/tags/${FAB_RELEASE_TAG}:refs/tags/${FAB_RELEASE_TAG}"', fetch)
+
+    def test_a_release_must_be_orderable_and_carry_its_tag(self) -> None:
+        outputs = self.jobs["build"]["outputs"]
+        self.assertIn("orderable", outputs)
+        self.assertIn("hw_revision", outputs)
+        steps = self.jobs["build"]["steps"]
+        names = [s.get("name", s.get("uses", "")) for s in steps]
+        fail = next(
+            i for i, n in enumerate(names) if n.startswith("Fail when a release is not orderable")
+        )
+        uploads = [i for i, s in enumerate(steps) if "upload-artifact" in s.get("uses", "")]
+        self.assertLess(max(uploads), fail)
+        cond = steps[fail]["if"]
+        self.assertIn("orderable != 'true'", cond)
+        self.assertIn("hw_revision != github.event.release.tag_name", cond)
+        self.assertIn("needs.build.outputs.orderable == 'true'", self.jobs["publish"]["if"])
+
+    def test_the_draft_drops_its_old_assets_before_the_upload(self) -> None:
+        steps = {s["name"]: s for s in self.jobs["publish"]["steps"]}
+        run = steps["Refresh the draft release fab-latest (push to main)"]["run"]
+        self.assertLess(
+            run.index("gh release delete-asset"), run.index("gh release upload fab-latest")
+        )
 
     def test_actions_pinned_by_sha(self) -> None:
         uses = re.findall(r"uses:\s*(\S+)", self.text)
@@ -155,16 +220,16 @@ class FabReleaseWorkflow(unittest.TestCase):
             for r in pins:
                 self.assertRegex(r, r"^[A-Za-z0-9_.-]+==\S+ --hash=sha256:[0-9a-f]{64}$", (name, r))
 
-    def test_fab_requirements_cover_what_fab_p1_runs(self) -> None:
-        """The build job installs only requirements-fab.txt and runs scripts/fab_p1.sh. Every
-        third-party module that the Python files of fab_p1.sh import (and the local modules
+    def test_fab_requirements_cover_what_fab_runs(self) -> None:
+        """The build job installs only requirements-fab.txt and runs scripts/fab.sh. Every
+        third-party module that the Python files of fab.sh import (and the local modules
         they import) is pinned there, apart from pcbnew and PIL, which the kicad/kicad:10.0 image
         has. Until 2026-11-21 scipy (pcb_power_check.py) was pinned only in
         requirements-fab-test.txt, so the build job would have stopped at the power check.
         Only imports that run when a module is loaded count: an import inside a function (kiutils
         in lib_tables.py, "not needed by the board side") is not executed by these scripts
         (pcb_layout_check.py ran without kiutils in the image on 2026-11-22)."""
-        fab = (ROOT / "scripts" / "fab_p1.sh").read_text(encoding="utf-8")
+        fab = (ROOT / "scripts" / "fab.sh").read_text(encoding="utf-8")
         paths = re.findall(r"\$ROOT/([\w/.-]+\.py)", fab) + re.findall(r"\b(scripts/\w+\.py)", fab)
         todo = [ROOT / p for p in sorted(set(paths))]
         self.assertGreaterEqual(len(todo), 6, todo)
@@ -215,13 +280,15 @@ class FabReleaseWorkflow(unittest.TestCase):
         for line in installs:
             self.assertIn("--ignore-installed", line)
 
-    def test_build_reports_not_run_without_a_board(self) -> None:
+    def test_build_fails_without_a_board(self) -> None:
+        """Plan 18 S2: a moved or missing board must not pass as NOT RUN with exit 0 (RV-027 B3)."""
         run = next(s["run"] for s in self.jobs["build"]["steps"] if s.get("id") == "pkg")
         self.assertIn("NOT RUN", run)
-        self.assertIn('scripts/fab_p1.sh "$BOARD" p1-fab', run)
-        self.assertEqual(
-            self.doc["env"]["BOARD"], "hw/kicad/spike-gate/board-p1/busy_light_spike.kicad_pcb"
-        )
+        missing = run[run.index('if [[ ! -f "$BOARD" ]]') : run.index("fi\n")]
+        self.assertIn("exit 1", missing)
+        self.assertNotIn("exit 0", missing)
+        self.assertIn('scripts/fab.sh "$BOARD" fab-package', run)
+        self.assertEqual(self.doc["env"]["BOARD"], "hw/kicad/board/busy_light.kicad_pcb")
 
 
 if __name__ == "__main__":

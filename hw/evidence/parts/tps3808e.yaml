@@ -1,0 +1,144 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the TPS3808EG01 supervisor, a stocked candidate for U5 after the TPS3808G01DBVR (C19653) and its Q1
+# variant (C130062) both showed stock 0 on 2026-12-07 (scripts/sourcing_check.py). Same function as ADR-0025 option B:
+# adjustable threshold (SENSE 0.405 V), open-drain RESET, capacitor-set delay. Candidate only: the owner decides. See README.md.
+schema_version: 1
+part:
+  key: TPS3808E
+  mpn: TPS3808EG01DBVR
+  manufacturer: Texas Instruments
+  description: Low-quiescent-current programmable-delay supervisory circuit, adjustable threshold, open-drain RESET, SOT-23-6
+  selection: candidate
+  package:
+    code: DBV
+    name: SOT-23-6
+    pin_count: 6
+  used_in:
+  - U5
+documents:
+- id: tps3808e-ds
+  title: TPS3808E Low-Quiescent-Current, Programmable-Delay Supervisory Circuit
+  doc_number: SNVSCE0B
+  revision_date: May 2023, revised January 2024
+  origin: manufacturer
+  url: https://www.ti.com/lit/ds/symlink/tps3808e.pdf
+  file: tps3808e-snvsce0b.pdf
+  sha256: 0ccb3a039bc61a3037f941bab28b0247417c8e98277eb41791cf4299799fee66
+  pages: 28
+  retrieved_on: '2026-12-07'
+defaults:
+  source_document: tps3808e-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-opus-5.5/extractor}
+  extracted_on: '2026-12-07'
+  status: unverified
+  package: DBV
+claims:
+- id: TPS3808E.vit_ref
+  parameter: SENSE threshold of the adjustable version
+  category: electrical
+  typ: 0.405
+  unit: V
+  source: {page: 3, locator: 4 Device voltage thresholds, quote: TPS3808EG01 Adjustable 0.405V}
+- id: TPS3808E.open_drain
+  parameter: RESET output type
+  category: function
+  statement: RESET is an open-drain output, driven low while asserted; it needs a pull-up resistor of 10 kohm to 1 Mohm.
+  source: {page: 4, locator: Table 5-1 pin functions, quote: RESET is an open-drain output that is driven to a low-impedance state when RESET is asserted}
+- id: TPS3808E.pins_1_6
+  parameter: SOT-23 DBV pins 1 and 6
+  category: function
+  statement: Pin 1 is RESET and pin 6 is VDD (the same as the TPS3808G01).
+  source: {page: 4, locator: Figure 5-1 DBV package top view, quote: RESET 1 6 VDD}
+- id: TPS3808E.pins_2_5
+  parameter: SOT-23 DBV pins 2 and 5
+  category: function
+  statement: Pin 2 is GND and pin 5 is SENSE (the same as the TPS3808G01).
+  source: {page: 4, locator: Figure 5-1 DBV package top view, quote: GND 2 5 SENSE}
+- id: TPS3808E.pins_3_4
+  parameter: SOT-23 DBV pins 3 and 4
+  category: function
+  statement: Pin 3 is MR and pin 4 is CT (the same as the TPS3808G01).
+  source: {page: 4, locator: Figure 5-1 DBV package top view, quote: MR 3 4 CT}
+- id: TPS3808E.abs_max_all_pins
+  parameter: VDD, CT, RESET, MR and SENSE
+  category: abs_max
+  min: -0.3
+  max: 6.5
+  unit: V
+  notes: 0.5 V lower than the TPS3808G01 (7 V). VDD and the R6 pull-up sit on VDD_U1 (behind R_SU1 470 ohm and DZ1 5.1 V), so the clamp level of VDD_U1 at the TVS1 hot-plug clamp decides the margin (u5-tps3808e-assessment.md).
+  source: {page: 5, locator: 6.1 Absolute maximum ratings, quote: 'Voltage VDD, VCT, VRESET, VMR, VSENSE –0.3 6.5 V'}
+- id: TPS3808E.rec_vdd
+  parameter: Supply pin voltage
+  category: recommended
+  min: 1.7
+  max: 6
+  unit: V
+  source: {page: 5, locator: 6.3 Recommended operating conditions, quote: VDD Supply pin voltage 1.7 6 V}
+- id: TPS3808E.vit_accuracy
+  parameter: Negative-going threshold accuracy, TPS3808EG01
+  category: electrical
+  min: -2
+  typ: 1
+  max: 2
+  unit: percent
+  notes: The row is labelled "Fixed threshold TPS3808EG01"; the second row (-1.5 to 1.5 %) has no device label. The conservative reading (+-2 % for the EG01) is used; it equals the TPS3808G01 value.
+  source: {page: 6, locator: 6.5 Electrical characteristics, quote: VIT-(UV) Negative-going threshold accuracy Fixed threshold TPS3808EG01 -2 ±1 2 %}
+- id: TPS3808E.vhys
+  parameter: Hysteresis, adjustable threshold
+  category: electrical
+  typ: 1
+  max: 2.5
+  unit: percent
+  source: {page: 6, locator: 6.5 Electrical characteristics, quote: VHYS Hysteresis Voltage(1) Adjustable Vth 1 2.5 %}
+- id: TPS3808E.isense
+  parameter: Input current at the SENSE pin, VSENSE = VIT, TPS3808EG01
+  category: electrical
+  min: -25
+  max: 25
+  unit: nA
+  source: {page: 6, locator: 6.5 Electrical characteristics, quote: 'ISENSE Input current, SENSE pin VSENSE = VIT, TPS3808EG01 -25 25 nA'}
+- id: TPS3808E.ilkg
+  parameter: Open-drain output leakage current
+  category: electrical
+  max: 300
+  unit: nA
+  condition: {v_reset: {value: 6, unit: V}}
+  source: {page: 6, locator: 6.5 Electrical characteristics, quote: ILKG Open drain output leakage current VDD = VRESET = 6 V 300 nA}
+- id: TPS3808E.idd
+  parameter: Supply current
+  category: electrical
+  typ: 0.6
+  max: 1.5
+  unit: uA
+  source: {page: 6, locator: 6.5 Electrical characteristics, quote: IDD Supply current 0.6 1.5 µA}
+- id: TPS3808E.td_ct_130p
+  parameter: RESET delay time, CT = 130 pF
+  category: timing
+  min: 0.75
+  typ: 1.25
+  max: 1.75
+  unit: ms
+  notes: The only capacitor row with a minimum and a maximum (+-40 % of typical). sim/holdoff_cap.py applies these ratios to 68 nF (assumption, as for the TPS3808G01 row at 180 nF).
+  source: {page: 7, locator: 6.6 Timing requirements, quote: tD Reset time delay CT = 130pF 0.75 1.25 1.75 ms}
+- id: TPS3808E.td_ct_150n
+  parameter: RESET delay time, CT = 150 nF (typical only)
+  category: timing
+  typ: 0.83
+  unit: s
+  notes: Equation 1 gives 0.858 s at 150 nF; the table gives no minimum or maximum at this value.
+  source: {page: 7, locator: 6.6 Timing requirements, quote: tD Reset time delay CT = 150 nF 0.83 s}
+- id: TPS3808E.td_ct_vdd
+  parameter: RESET delay time, CT tied to VDD
+  category: timing
+  min: 180
+  typ: 300
+  max: 420
+  unit: ms
+  notes: The minimum is below the [200] ms of HW-021 criterion 3, so the fixed option is not used.
+  source: {page: 7, locator: 6.6 Timing requirements, quote: tD Reset time delay CT = VDD 180 300 420 ms}
+- id: TPS3808E.ct_equation
+  parameter: Delay equation
+  category: function
+  statement: CT (nF) = (tD (s) - 0.5e-3 s) x 175, the same equation as the TPS3808G01; figure 8-4 (c) gives Delay (s) = CT (nF) / 175 + 0.5e-3 s.
+  source: {page: 12, locator: 8.3.2 Selecting the RESET delay time, quote: The capacitor value for a given delay time can be calculated using Equation 1.}

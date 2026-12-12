@@ -1,0 +1,24 @@
+# Lines that keep a version label on purpose (plan 20 section 4.2). Format: <path glob> TAB <regex on the line> TAB <reason>.
+# An entry that matches no finding is itself a finding (VN-00).
+scripts/golden_hw.py	.	frozen golden tool of plan 20: legacy run environment and old-to-new name pairs (plan 20 S0)
+scripts/tests/test_golden_hw.py	.	tests of the frozen golden tool: fixtures with the old names
+scripts/profile_scope.py	.	the scope tool names the removed profile machinery it looks for
+scripts/tests/test_profile_scope.py	.	fixtures of the scope tool
+scripts/tests/test_profile_scope_repo.py	.	names the removed machinery in its docstring
+*	P1_PROFILE	the refused variable (owner decision D20): its name must stay to be refused, removed from environments and asserted absent
+scripts/hw_set_identity.py	P1	finds and removes the old board text busy-light P1 <commit> (plan 21 S2, owner decision D15)
+scripts/tests/test_hw_set_identity.py	P1	builds the old board text to test its removal (plan 21 S2)
+mech/*	placeholder P1	the plunger placeholder P1 of plan 17, another meaning of P1 (plan 20 F4)
+hw/kicad/tests/test_mech_outline.py	R_MOVE_P1	the test asserts that this old helper name is gone
+hw/kicad/tests/test_mech_outline.py	for value in \("r58", "r46"	the refusal test sets old values on purpose (owner decision D20)
+docs/verification/p1-bring-up-procedure.md	.	kept under its name as a historical draft (owner decision D24, plan 20 Q6)
+scripts/tests/test_hwq_rules_pcb.py	"P1"|P1\+P2	a test net named P1, another meaning of P1 (plan 20 F4)
+scripts/tests/test_ci_workflow.py	pytest-hw-r58|r46, r58 and r58r8	the test asserts that the old profile names and logs are gone
+scripts/tests/test_hwq_policy.py	board_profile.. = .r58r8	the test asserts that the old policy key is refused
+scripts/ref_closure.py	board-p1	documents the directory match on an old path of the plan 18 move
+scripts/tests/test_ref_closure.py	board-p1	fixture: an old path of the plan 18 move
+README.md	order-readiness-p1\.md	links a historical report that keeps its name (owner decision D13)
+hw/kicad/README.md	^\| `spike-gate	the plan 18 table of old paths: a record of the old names (plan 20 section 4.2)
+hw/kicad/board/README.md	reports/p1-board\.md|section "Revision 8"	cites a historical report and its section title (owner decision D13)
+scripts/check_version_names.py	.	the lint names the labels it looks for in its own description
+scripts/tests/test_check_version_names.py	.	the lint tests build the labels on purpose to test the rules

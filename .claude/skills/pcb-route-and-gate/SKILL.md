@@ -1,20 +1,20 @@
 ---
 name: pcb-route-and-gate
-description: Run or change placement, Freerouting runs (best-of-N), the strict DRC/ERC gate or the power check in hw/kicad/spike-gate, and report the result. Not for schematic capture, the mechanical outline or a final production board.
+description: Run or change placement, Freerouting runs (best-of-N), the strict DRC/ERC gate or the power check in hw/kicad/, and report the result. Not for schematic capture, the mechanical outline or a final production board.
 ---
 
 # Route and gate the spike board
 
-Scope: `hw/kicad/spike-gate` (the generated 4-layer spike board). The scripts are the source of truth; this skill gives
+Scope: `hw/kicad/` (the generated 4-layer spike board). The scripts are the source of truth; this skill gives
 the order of work and the lessons. It does not repeat switches or numbers - read `run_pcb.sh` (env docs),
 `src/pcb_rules.py`, ADR-0020 and the newest sections of `docs/verification/reports/spike-pcb-placement-routing.md`.
 Rule 12 of CLAUDE.md applies: change boards only through the scripts (pcbnew, kicad-cli); never hand-edit `.kicad_*`.
 If the spike is replaced by a production board, review this skill again.
 
-All commands run from `hw/kicad/spike-gate`.
+All commands run from `hw/kicad/`.
 
 ## Order of work
-0. **Trace.** The work must trace to an `Approved` requirement (HW-010 for the spike board; CLAUDE.md rule 1). If a
+0. **Trace.** The work must trace to an `Approved` requirement (HW-020 and HW-021 for the spike board; HW-010 is Superseded since 2026-12-05 and the stored board still has its gate until plan 13 S4; CLAUDE.md rule 1). If a
    change needs a new rule or decision, draft the requirement or ADR and ask the user. Cite the ID in the report
    and the CHANGELOG.
 1. **Inputs.** Footprints come from datasheets or manufacturer drawings (`src/custom_fp.py`); record the source in the
@@ -46,8 +46,14 @@ All commands run from `hw/kicad/spike-gate`.
 5. **Power check.** `python3 src/pcb_power_check.py <out dir>/best/final.kicad_pcb`: drops of the power paths and plane
    cuts. Compare the drops with the 50 mV analyst target of the report. The currents and the target are assumptions, not
    requirements; say so when you quote them. There is no pass/fail: report the numbers.
+5a. **Quality gate (plan 12, Draft).** From the repository root run the two commands of the stored-board branch of `scripts/ci_hw.sh`:
+   `python3 scripts/hwq/gate.py ...` (schematic, routing and settings rules; needs the netlist export of `kicad-cli sch export netlist`)
+   and `python3 scripts/hwq/drc_strict.py <board>` (strict rule file; needs `kicad-cli`). Report the status per rule and the counts.
+   A rule that is `NOT RUN` is not a pass. Do not change `scripts/hwq/thresholds.py`, the policy file, the strict rule file or
+   `known-open-violations.json` to get a pass, and do not add a waiver; ask the user. A clean `drc_strict.py` run is not evidence
+   until the canary step S6 of plan 12 is done.
 6. **Record.** Append a dated section to the report (copy the last batch table in the file, by position; keep its columns; name the batch `ringN` with the next free N), add a CHANGELOG
-   entry, run `python3 -I scripts/check_traceability.py` from the repo root, and run the touched tests from `hw/kicad/spike-gate`:
+   entry, run `python3 -I scripts/check_traceability.py` from the repo root, and run the touched tests from `hw/kicad/`:
    `../../../.venv/bin/python -m pytest tests/<file>` (the system python has no pytest). Count skipped tests as not run.
    Heading format of the report: `## Update YYYY-MM-DD (tag): topic`. Log exploratory batches
    in `docs/journal/YYYY-MM-DD-topic.md` if they are not in the report.
@@ -82,7 +88,7 @@ Env knobs of `run_best.sh`: `PLACE_GRID` (mm grid), `PLACE_ANT_KEEPOUT=1`, `PLAC
 rows 0.5 (ring15: 3 of 12 gate-clean, no better board)
 The picker ranks: unconnected, strict FAIL, hard, power-check FAIL (nets over 50 mV or without a path), then tidiness. `PLACE_STRICT=1` and rows 3 gave no fully routed run (ring13): do not repeat.
 Fab minimum: `python3 src/pcb_fabcheck.py <pcb>` (exit 0 pass, 1 fail, 2 not run; JLCPCB numbers of ADR-0020, which is
-Proposed). Tidiness: `python3 src/pcb_quality.py <pcb>`. Assembly: `pcb_fabreview.py <pcb> <bom.csv>`; finishing of a picked board (no routing change): `pcb_finish.py` (silkscreen designators, fiducials; run twice, the second time with the DRC json of the first) and `pcb_rename.py`. Tests: `GATE_NET` is needed for `tests/test_gate_logic.py` only.
+Proposed). Tidiness: `python3 src/pcb_quality.py <pcb>`. Assembly: `pcb_fabreview.py <pcb> <bom.csv>`; finishing of a picked board (no routing change): `pcb_finish.py` (silkscreen designators, fiducials; run twice, the second time with the DRC json of the first) and `pcb_rename.py`. Tests: `GATE_NET` defaults to `tests/data/gate.net` (the fixture of `test_holdoff_cap.py` and `test_lib_tables.py`).
 
 ## Reporting and approvals
 - Report counts exactly as the logs show them. List what was not run (antenna/RF, thermal, fab DFM check, other fabs).

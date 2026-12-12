@@ -12,7 +12,13 @@ import Part
 
 BUILD = os.environ.get("MECH_BUILD_DIR", "build/mech")
 OUT = os.environ.get("MECH_RENDER_DIR", "build/mech-render")
-PARTS = {"base": "base.step", "lid": "lid.step", "accessory": "coupon_accessory_ring.step"}
+PARTS = {
+    "base": "base.step",
+    "lid": "lid.step",
+    "disc": "disc.step",
+    "stop_ring": "stop_ring.step",
+    "accessory": "coupon_accessory_ring.step",
+}
 TOL = 0.05  # mm
 
 

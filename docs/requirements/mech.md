@@ -1,6 +1,6 @@
 # Mechanical Requirements
 
-- **Status:** Approved (MECH-001 to MECH-009, owner, 2026-11-07, in two steps; bracketed values stay open); MECH-015 is Approved (owner, 2026-11-28; values in square brackets stay open until the coupon test)
+- **Status:** Approved (MECH-001 to MECH-009, owner, 2026-11-07, in two steps; bracketed values stay open); MECH-015 is Approved (owner, 2026-11-28; values in square brackets stay open until the coupon test); MECH-010 to MECH-013 are Draft (assistant, 2026-12-07, from plan 09 section 4.7 and plan 17; not approved)
 - **Version:** 0.2 (2026-11-07, assistant redraft after ADR-0003 and ADR-0011 Accepted, ADR-0014 Proposed, RV-004, RV-007; all entries stay Draft; only the owner approves)
 - **Owner:**
 
@@ -128,6 +128,58 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session; recorded by the assistant; values in square brackets stay open until measured)
+
+### MECH-010 Button actuation
+
+- **Statement:** The housing shall actuate the button when a force of [2] N to [5] N is applied through a [4] mm flat probe with a 1 mm elastomer pad at any point within [9] mm of the ring centre, with at most [1.0] mm of travel at the press point.
+- **Rationale:** SYS-017 and NEED-008: one button, and owner decision 9 of 2026-11-22 makes the whole centre of the ring the button (ADR-0026, S2, Omron B3U-1000P at the board centre). Text from plan 09 section 4.7; the press radius is [9] mm instead of [13] mm because the owner chose a disc of about [11] mm radius (plan 09 D10, ADR-0027), keeping the 2 mm edge zone of plan 09. The force window is the assistant's working value; the owner called it "good enough to start" (plan 09 D5). The B3U alone gives 1.01 to 1.99 N, so the disc support must add force (plan 17 section 3.2). Drafted by the assistant on 2026-12-07 (plan 17).
+- **Parent:** SYS-017
+- **Acceptance criteria:** TC-310: 25 points (centre, 8 at r = [4.5] mm, 8 at r = [8] mm, 8 in the edge zone) on [3] housings, 10 presses each, unit flat and on a vertical mount, at 25 and 50 degC; every point inside [9] mm actuates at [2] to [5] N and at most [1.0] mm of travel; no sticking.
+- **Verification method:** Test
+- **Verified by:** TC-310
+- **Category:** Usability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft (assistant, 2026-12-07; not approved)
+
+### MECH-011 Button overload
+
+- **Statement:** The button shall withstand a force of [20] N for [10] s at the centre and at the edge of the disc without permanent deformation and with a change of the actuation force of at most [20] %, and the force shall be carried by a stop in the lid, not by the switch or the board.
+- **Rationale:** A user presses hard or leans on the unit. The B3U is small and its end-of-travel force is not published (plan 17 section 4.4). Text from plan 09 section 4.7 with the stop of plan 09 section 4.1. Drafted by the assistant on 2026-12-07 (plan 17).
+- **Parent:** SYS-017
+- **Acceptance criteria:** TC-315: [20] N for [10] s at the centre and at [4] edge points on [3] housings; then TC-310 passes and the actuation force has changed by at most [20] %; the click occurs before the stop at every press point.
+- **Verification method:** Test
+- **Verified by:** TC-315
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft (assistant, 2026-12-07; not approved)
+
+### MECH-012 No unintended button actuation
+
+- **Statement:** The button shall not actuate when the unit lies face down on a flat surface, on a soft pad or on a convex object, or when a force of [5] N is spread over the lid outside the disc, each for [60] s.
+- **Rationale:** A press at boot or a stuck press can start the configuration access point or the factory reset (plan 09 section 4.5). A flush disc (plan 09 section 4.1) makes a face-down press more likely. Text from plan 09 section 4.7. Drafted by the assistant on 2026-12-07 (plan 17).
+- **Parent:** SYS-017
+- **Acceptance criteria:** TC-313: each load case on [3] housings, flat and on the vertical mount; the button input stays released (scope on the button net).
+- **Verification method:** Test
+- **Verified by:** TC-313
+- **Category:** Safety
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft (assistant, 2026-12-07; not approved)
+
+### MECH-013 Button click and life
+
+- **Statement:** The button shall give a click with a force drop of at least [30] % and shall keep its actuation force within [+-20] % of the first value after [2 000] presses.
+- **Rationale:** Owner: a clear click (plan 09 section 0, answer 3); the button is used very rarely (plan 09 D6), so the life is derived as [2 000] presses and stays the owner's to change. The B3U alone is rated 200,000 operations or more. The click drop is measured on the real switch: no datasheet gives a force-travel curve. Text from plan 09 section 4.7. Drafted by the assistant on 2026-12-07 (plan 17).
+- **Parent:** SYS-017
+- **Acceptance criteria:** TC-311: the force-travel curve at the centre shows the drop; [2 000] presses with a servo jig on [3] housings; then TC-310 passes with the force within [+-20] % of the first value; no crack.
+- **Verification method:** Test
+- **Verified by:** TC-311
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (assistant, 2026-12-07; not approved)
 
 ### MECH-015 Sharp ends of the light arcs
 

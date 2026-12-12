@@ -1,0 +1,267 @@
+{
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run1/a/final.kicad_pcb": [
+  {
+   "net": "CC1_IC",
+   "pad_distance_mm": 3.34,
+   "routed_mm": 8.96,
+   "excess_mm": 5.62
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run2/a/final.kicad_pcb": [
+  {
+   "net": "CC1_IC",
+   "pad_distance_mm": 3.69,
+   "routed_mm": 5.94,
+   "excess_mm": 2.25
+  },
+  {
+   "net": "GATE_OK_RB",
+   "pad_distance_mm": 6.75,
+   "routed_mm": 10.28,
+   "excess_mm": 3.53
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run3/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.63,
+   "excess_mm": 3.33
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run4/a/final.kicad_pcb": [
+  {
+   "net": "CC1_IC",
+   "pad_distance_mm": 3.18,
+   "routed_mm": 7.27,
+   "excess_mm": 4.09
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.29,
+   "routed_mm": 6.44,
+   "excess_mm": 2.15
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run5/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.42,
+   "routed_mm": 8.06,
+   "excess_mm": 3.64
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b0/run6/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.23,
+   "excess_mm": 2.93
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run1/a/final.kicad_pcb": [],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run2/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 5.58,
+   "routed_mm": 8.73,
+   "excess_mm": 3.15
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run3/a/final.kicad_pcb": [
+  {
+   "net": "GATE_OK_RB",
+   "pad_distance_mm": 13.91,
+   "routed_mm": 25.07,
+   "excess_mm": 11.16
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.34,
+   "routed_mm": 6.7,
+   "excess_mm": 2.35
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run4/a/final.kicad_pcb": [],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run5/a/final.kicad_pcb": [
+  {
+   "net": "CC1_IC",
+   "pad_distance_mm": 4.67,
+   "routed_mm": 8.33,
+   "excess_mm": 3.66
+  },
+  {
+   "net": "GATE_OK_RB",
+   "pad_distance_mm": 30.87,
+   "routed_mm": 49.21,
+   "excess_mm": 18.34
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b96/run6/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 6.96,
+   "excess_mm": 2.66
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b192/run1/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.36,
+   "routed_mm": 6.8,
+   "excess_mm": 2.44
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b192/run2/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.21,
+   "excess_mm": 2.91
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b192/run3/a/final.kicad_pcb": [
+  {
+   "net": "CC2_IC",
+   "pad_distance_mm": 3.81,
+   "routed_mm": 7.4,
+   "excess_mm": 3.58
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b192/run4/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.34,
+   "routed_mm": 7.32,
+   "excess_mm": 2.98
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b192/run6/a/final.kicad_pcb": [],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run1/a/final.kicad_pcb": [
+  {
+   "net": "GATE_OK_RB",
+   "pad_distance_mm": 25.57,
+   "routed_mm": 39.42,
+   "excess_mm": 13.85
+  },
+  {
+   "net": "Net-(U1-VBUS_DET)",
+   "pad_distance_mm": 3.02,
+   "routed_mm": 9.5,
+   "excess_mm": 6.48
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 6.74,
+   "excess_mm": 2.44
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run2/a/final.kicad_pcb": [
+  {
+   "net": "CC2_IC",
+   "pad_distance_mm": 4.12,
+   "routed_mm": 6.62,
+   "excess_mm": 2.5
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.97,
+   "excess_mm": 3.68
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run3/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.31,
+   "routed_mm": 6.51,
+   "excess_mm": 2.21
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run4/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 8.21,
+   "excess_mm": 3.91
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run5/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.29,
+   "routed_mm": 7.81,
+   "excess_mm": 3.51
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/b288/run6/a/final.kicad_pcb": [
+  {
+   "net": "LED_BUF",
+   "pad_distance_mm": 4.76,
+   "routed_mm": 8.57,
+   "excess_mm": 3.81
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run1/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.09,
+   "excess_mm": 2.79
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run2/a/final.kicad_pcb": [
+  {
+   "net": "CC2_IC",
+   "pad_distance_mm": 4.12,
+   "routed_mm": 6.62,
+   "excess_mm": 2.5
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 7.97,
+   "excess_mm": 3.68
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run3/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.31,
+   "routed_mm": 7.33,
+   "excess_mm": 3.02
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run4/a/final.kicad_pcb": [
+  {
+   "net": "Net-(D17-DIN)",
+   "pad_distance_mm": 7.55,
+   "routed_mm": 11.72,
+   "excess_mm": 4.17
+  },
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.3,
+   "routed_mm": 8.16,
+   "excess_mm": 3.86
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run5/a/final.kicad_pcb": [
+  {
+   "net": "Net-(U9-GPIO8_(strap))",
+   "pad_distance_mm": 4.29,
+   "routed_mm": 7.78,
+   "excess_mm": 3.49
+  }
+ ],
+ "/home/ben/Programming/busy-light-tools/s5-2026-12-09/c288/run6/a/final.kicad_pcb": [
+  {
+   "net": "LED_BUF",
+   "pad_distance_mm": 4.76,
+   "routed_mm": 8.46,
+   "excess_mm": 3.7
+  }
+ ]
+}

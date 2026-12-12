@@ -7,6 +7,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 OUT=${1:?usage: render_readme_images.sh <out dir>}
-export QT_QPA_PLATFORM=offscreen
+export QT_QPA_PLATFORM=offscreen FREECAD_QT_QPA_PLATFORM=offscreen   # the FreeCAD AppImage reads only the second
 echo "exec(open('mech/analysis/render_dump_mesh.py').read())" | freecad -c
 python3 -I mech/analysis/render_views.py "${MECH_RENDER_DIR:-build/mech-render}/mesh.json" "$OUT"

@@ -23,7 +23,7 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 06 | User instructions & safety information (Annex II CRA etc.), languages, installation, end-of-support date | `06-user-information-and-labelling/` | Open |
 | 06 | Labelling: type/batch/serial, manufacturer name+postal address, CE mark, WEEE symbol, ratings; label drawing | `06-user-information-and-labelling/` | Open |
 | 07 | Supplier declarations: RoHS/REACH (SVHC), material declarations, component datasheets, pre-certified module certificates & grants | `07-supplier-declarations/` | Open |
-| 08 | Production controls ensuring conformity (internal production control), traceability, production test, change control | `08-production-and-quality/` | Open |
+| 08 | Production controls ensuring conformity (internal production control), traceability, production test, change control | `08-production-and-quality/`; board traceability: `08-production-and-quality/board-traceability.md` (HW-024, Draft pointer, 2026-12-08) | Open |
 | 08 | Records of corrective actions, field issues, vulnerability reports | `08-production-and-quality/` | Open |
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
@@ -34,6 +34,11 @@ after placing on the market *(verify per act; CRA: longer if support period is l
   row 02, the P1 order files come from a tagged CI release, not a committed `hw/fabrication/<rev>/` (owner answer 17), so
   the tag and manifest hashes must be recorded as the design baseline; row 07, no RoHS or REACH declaration exists for the
   parts, the bare PCB (HASL lead-free) or the solder; row 04, no EMC, ESD, safety or thermal test record exists for the input path.
+- **2026-12-05, plan 13 approved by the owner** (`docs/journal/2026-12-05-owner-approval-plan-13.md`; regulatory outcome (c); F10 closed as a decision item, no compliance statement follows; the compliance-matrix rows carry dated lines). No technical-file evidence was produced by the approval; every row stays `Open`.
+- **2026-12-04, plan 13 (no hardware current gate; at that date Draft, not approved).** Regulatory check: `../compliance-matrix.md`, section
+  "Regulatory check of plan 13 Draft 3: no hardware current gate (2026-12-04)". No technical-file evidence was produced: the check
+  is a guidance record with open questions (R1 and R2 are outcome (c): EN 62368-1 and the USB Type-C text were not read), so every
+  row above stays `Open`. Row 03 (safety analyses) gets the U7 and connector figures only after TC-219 and the plan 14 width table.
 
 ## Completeness gate
 Before CE marking: every row `Complete`, each evidence file has a version/date/revision-under-test, and the traceability

@@ -477,7 +477,7 @@ def test_parse_footprints_reads_the_footprint_of_each_component(tmp_path: Path) 
 
 
 STALE_USED_IN = ("Q2", "Q3", "U13", "D_Z1", "D_Z2", "D_Z3", "C27", "R7", "R13", "U12")
-R58_NETLIST = Path(__file__).parent.parent / "hw/kicad/spike-gate/tests/data/full-r58.net"
+STORED_NETLIST = Path(__file__).parent.parent / "hw/kicad/tests/data/board.net"  # since plan 11 S6
 
 
 def committed_used_in() -> set[str]:
@@ -491,25 +491,25 @@ def test_committed_used_in_has_no_stale_reference() -> None:
     assert not set(STALE_USED_IN) & committed_used_in()
 
 
-def test_committed_evidence_lists_the_r58_leds_and_capacitors() -> None:
+def test_committed_evidence_lists_the_leds_and_capacitors() -> None:
     refs = committed_used_in()
     assert {f"D{i}" for i in range(1, 37)} <= refs
     assert {f"C{i}" for i in (*range(8, 24), *range(35, 55))} <= refs
 
 
-def test_committed_evidence_checks_against_the_r58_netlist(
+def test_committed_evidence_checks_against_the_stored_netlist(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST))
     assert code == 0, out
 
 
-def test_the_r58_netlist_outside_the_footprint_rule_is_a_note(
+def test_the_stored_netlist_outside_the_footprint_rule_is_a_note(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(R58_NETLIST))
+    code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST))
     assert code == 0
-    for ref in ("C24", "C25", "C26", "C32", "C33", "C34", "DZ1", "DZ14", "DZ15"):
+    for ref in ("C26", "C32", "C33", "C34", "DZ1", "R23", "TP7"):
         assert ref in out, ref
 
 
@@ -521,3 +521,68 @@ def test_committed_evidence_files_pass_the_schema_checks(
 ) -> None:
     code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path)
     assert code == 0, out
+
+
+# --------------------------------------------------------- the board (plan 13 S4, plan 11 S6)
+REPO = Path(__file__).resolve().parents[1]
+BOARD_NETLIST = REPO / "hw" / "kicad" / "tests" / "data" / "board.net"
+# The 20 gate parts that plan 13 S4 removed (layout_full.GATE_PARTS).
+# Since plan 11 S6 no `used_in` names them.
+GATE_REMOVED = [
+    "U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3",
+    "R2", "R3", "R4", "R5", "R18", "R19", "R14", "R15", "C24", "C25",
+]  # fmt: skip
+
+
+def used_in_errors(out: str) -> set[str]:
+    return {
+        line.split("used_in '")[1].split("'")[0]
+        for line in out.splitlines()
+        if "used_in '" in line and "is not in the netlist" in line
+    }
+
+
+def test_the_stored_evidence_names_no_gate_part() -> None:
+    assert not set(GATE_REMOVED) & committed_used_in()
+
+
+def test_the_stored_evidence_names_the_new_parts_and_the_b3u() -> None:
+    refs = committed_used_in()
+    assert {
+        "R28",
+        "C55",
+        "C56",
+        "C59",
+        "TP8",
+        "TP9",
+        "TP10",
+        "TP11",
+        "TP12",
+        "SW1",
+        "R_ILIM1",
+    } <= refs
+    tl = yaml.safe_load((pe.PARTS_DIR / "sw-tl3342.yaml").read_text(encoding="utf-8"))
+    b3u = yaml.safe_load((pe.PARTS_DIR / "sw-b3u-1000p.yaml").read_text(encoding="utf-8"))
+    assert (tl["part"]["used_in"], b3u["part"]["used_in"]) == ([], ["SW1"])
+
+
+def test_the_stored_netlist_finds_no_stale_used_in(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(BOARD_NETLIST))
+    assert used_in_errors(out) == set()
+    assert "netlist board.net: used_in checked" in out
+
+
+def test_a_gate_ref_put_back_into_a_copy_is_named_as_stale(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    folder = tmp_path / "parts-copy"
+    folder.mkdir()
+    for src in sorted(pe.PARTS_DIR.glob("*.yaml")):
+        text = src.read_text(encoding="utf-8")
+        if src.name == "tmux1101.yaml":
+            text = text.replace("  used_in: []\n", "  used_in:\n  - U14\n  - U15\n", 1)
+        (folder / src.name).write_text(text, encoding="utf-8")
+    _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(BOARD_NETLIST))
+    assert used_in_errors(out) == {"U14", "U15"}

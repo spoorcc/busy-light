@@ -13,8 +13,7 @@ part:
     code: TL3342
     name: SW_SPST_TL3342
     pin_count: 4
-  used_in:
-  - SW1
+  used_in: []
   schematic_symbol: Switch:SW_Push
 documents:
 - id: tl3342-ds

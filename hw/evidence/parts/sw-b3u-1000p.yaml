@@ -13,7 +13,8 @@ part:
     code: B3U-1000P
     name: SW_SPST_B3U
     pin_count: 2
-  used_in: []
+  used_in:
+  - SW1
 documents:
 - id: b3u-ds
   title: B3U ultra-small tactile switch (Omron China catalogue, Chinese text, copy hosted by LCSC)
@@ -26,6 +27,17 @@ documents:
   pages: 4
   retrieved_on: '2026-11-23'
   notes: The text is Chinese. The assistant read the table values; the claims below keep the number and the Chinese quote.
+- id: b3u-en
+  title: B3U Ultra-small Tactile Switch (Omron English catalogue A162-E1-03, copy hosted by chipdip.ru)
+  doc_number: A162-E1-03
+  revision_date: 2006-11 (print code 1106-3M (1006))
+  origin: distributor
+  url: https://static.chipdip.ru/lib/765/DOC033765351.pdf
+  file: sw-b3u-omron-en-a162-e1-03.pdf
+  sha256: 61132a65da8fa8f154cec0f8152086540262c8f62cf7d7772b84fddb33b321c2
+  pages: 7
+  retrieved_on: '2026-12-05'
+  notes: Older than the Chinese catalogue (2006 against 2022). The Omron Japan page for the same catalogue answered Access Denied. The reflow profile is a graph; only the printed numbers were read.
 defaults:
   source_document: b3u-ds
   method: extracted
@@ -70,4 +82,22 @@ claims:
   category: mechanical
   status: source-missing
   method: extracted
-  notes: Not machine-checked. The land pattern and the plunger size are in the drawing only; step 1 needs them for the courtyard of the S2 and S3 searches.
+  notes: 'Not machine-checked (graphic). Read 2026-12-05 on page 2 of the Chinese catalogue by two readers (the assistant and a second agent, independently): recommended land for B3U-1000P(M) outer span 4.2 +-0.1 mm, gap 2.6 +-0.1, pad height 1.7 +-0.1, pad length derived 0.8, plunger 1.5 dia. Library pads (0.9 x 1.7 at x = +-1.7) differ by exactly 0.1 mm in pad length, outer span and gap, 0 in height and centre; none above 0.1 mm. Not marked verified here (no owner-recorded verifier); see docs/verification/reports/p1-rev8-implementation.md.'
+- id: SW-B3U-1000P.reflow_peak
+  parameter: Reflow terminal temperature, peak limit (B3U series)
+  category: thermal
+  max: 260
+  unit: degC
+  notes: 'Read on the rendered page 3 (profile graph): peak 260 degC max, a heating zone above 220 degC for 60 s max, preheating 150 to 180 degC for 60 to 120 s. Only "260 max." is text; the other numbers are graph labels. The text on the same page does not say which reflow standard the profile is measured to. The 2006 print is older than the Chinese catalogue. A-5 accepts 255 degC only for the LED, so the board profile must stay inside both.'
+  source: {document: b3u-en, page: 3, locator: 'Soldering, terminal temperature profile graph', quote: '260 max.'}
+- id: SW-B3U-1000P.reflow_count
+  parameter: Number of solderings
+  category: thermal
+  statement: Do not solder the switch more than twice, including rectification soldering, with five minutes between the first and the second.
+  notes: The sentence is in the safety precautions page of the same catalogue (page 5), not in the B3U page; it may be the general tactile-switch text.
+  source: {document: b3u-en, page: 5, locator: Precautions for Safe Use, quote: 'Do not solder the Switch more than twice, including rectification soldering.'}
+- id: SW-B3U-1000P.washing
+  parameter: Washing
+  category: thermal
+  statement: The switch cannot be washed; washing agent, flux and dust enter the switch and cause malfunction.
+  source: {document: b3u-en, page: 3, locator: Washing, quote: 'B3U Switches cannot be washed.'}

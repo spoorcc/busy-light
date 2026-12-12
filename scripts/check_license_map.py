@@ -31,6 +31,8 @@ ALLOW: set[str] = {
     "hw/evidence/parts/sw-b3u-1000p.yaml",
     "hw/evidence/parts/sw-ksc221.yaml",
     "hw/evidence/parts/tps3808g01.yaml",
+    "hw/evidence/parts/tps3808e.yaml",
+    "hw/evidence/parts/tpd4e05u06.yaml",
     "hw/evidence/parts/esp32-c3-mini-1.yaml",
     "hw/evidence/parts/pesd3v3l1ba.yaml",
     "hw/evidence/parts/pesd5v0s1ba.yaml",
@@ -50,6 +52,7 @@ ALLOW: set[str] = {
     "hw/evidence/parts/tusb321.yaml",
     "hw/evidence/parts/usb-c-receptacle.yaml",
     "hw/evidence/parts/usblc6-2p6.yaml",
+    "hw/evidence/parts/ws2812b-2020-v6.yaml",
     "hw/evidence/parts/ws2812b.yaml",
     "hw/evidence/schema/part-evidence.schema.json",
 }

@@ -11,9 +11,7 @@ part:
     code: DBV
     name: SOT-23-6
     pin_count: 6
-  used_in:
-  - U3
-  - U4
+  used_in: []
   schematic_symbol: 74xGxx:74LVC1G11
 documents:
 - id: sn74lvc1g11-ds

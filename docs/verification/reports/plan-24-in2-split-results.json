@@ -1,0 +1,63 @@
+{
+ "board": "t18/sS.kicad_pcb (hand-routed, functional placement; work folder, not committed)",
+ "method": "hw/kicad/gen/pcb_power_check.py and gnd_coverage.coverage(pair_nets=('/USB_DP','/USB_DN')) on each variant after a zone refill; variants made by split_in2.py (work folder)",
+ "variants": [
+  {
+   "name": "In2 = +5V plane (today)",
+   "bridge_mm": null,
+   "finger_mm": null,
+   "drop_mv_+5V_U7pin6_to_U8pin1_1A": 12.7,
+   "ring_case_drop_mv": {
+    "D1": 20.8,
+    "D16": 22.4,
+    "D17": 22.1,
+    "D32": 21.3
+   },
+   "centre_led_cases_drop_mv": "inf (no path, all variants incl. today)",
+   "pair_points_not_over_gnd": 923
+  },
+  {
+   "name": "In2 = GND; +5V bands, bridge 3 mm, fingers 2.4 mm",
+   "bridge_mm": 3,
+   "finger_mm": 2.4,
+   "drop_mv_+5V_U7pin6_to_U8pin1_1A": 46.7,
+   "ring_case_drop_mv": {
+    "D1": 31.3,
+    "D16": 48.7,
+    "D17": 78.3,
+    "D32": 78.4
+   },
+   "centre_led_cases_drop_mv": "inf (no path, all variants incl. today)",
+   "pair_points_not_over_gnd": 109
+  },
+  {
+   "name": "bridge 8 mm, fingers 4 mm",
+   "bridge_mm": 8,
+   "finger_mm": 4,
+   "drop_mv_+5V_U7pin6_to_U8pin1_1A": 32.5,
+   "ring_case_drop_mv": {
+    "D1": 27.1,
+    "D16": 43.8,
+    "D17": 54.5,
+    "D32": 54.8
+   },
+   "centre_led_cases_drop_mv": "inf (no path, all variants incl. today)",
+   "pair_points_not_over_gnd": 337
+  },
+  {
+   "name": "bridge 12 mm, fingers 6 mm",
+   "bridge_mm": 12,
+   "finger_mm": 6,
+   "drop_mv_+5V_U7pin6_to_U8pin1_1A": 27.9,
+   "ring_case_drop_mv": {
+    "D1": 24.4,
+    "D16": 40.1,
+    "D17": 47.1,
+    "D32": 47.3
+   },
+   "centre_led_cases_drop_mv": "inf (no path, all variants incl. today)",
+   "pair_points_not_over_gnd": 435
+  }
+ ],
+ "pair_sample_points_total": 1040
+}

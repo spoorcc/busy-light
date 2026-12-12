@@ -143,7 +143,7 @@ claims:
   condition: {v_reset: {value: 6.5, unit: V}}
   max: 300
   unit: nA
-  notes: Used for the HOLD_OK high level with the pull-up R6 (sim/gate_rework_levels.py, RV-019 G9); the TPS3840 value is 90 nA.
+  notes: Used for the HOLD_OK high level with the pull-up R6 (sim/gate_rework_levels.py, deleted in plan 18 S1, last commit 46b16a2; RV-019 G9); the TPS3840 value is 90 nA.
   source: {page: 6, locator: 6.5 Electrical characteristics, quote: 'IOH RESET leakage current V RESET = 6.5V, RESET not asserted 300 nA'}
 - id: TPS3808G01.vdd_bypass
   parameter: Bypass capacitor at VDD

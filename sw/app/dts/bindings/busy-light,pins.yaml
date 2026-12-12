@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+description: |
+  Input pins of the busy-light cap logic (plan 13 S2). An application binding, because a node
+  without a binding has no generated property macros.
+
+compatible: "busy-light,pins"
+
+include: base.yaml
+
+properties:
+  cc-ok-1a5-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      CC_OK_1A5 (GPIO0): high when the source advertises 1.5 A or more. Input only, no pull.
+
+  supply-ok-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      GATE_OK_RB (GPIO6): high when the supply is valid and U7 reports no fault. Input only.
+
+  unused-io-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      The unconnected pins GPIO3, GPIO10, GPIO20 and GPIO21. The firmware sets them to inputs
+      with the internal pull-down.

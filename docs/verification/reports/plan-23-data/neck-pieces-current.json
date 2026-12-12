@@ -1,0 +1,944 @@
+[
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2881/post.kicad_pcb",
+  "findings": 7,
+  "pieces": 5,
+  "findings_left_after_A": 3,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 1,
+    "length_mm": 6.456822315602656,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 1,
+    "length_mm": 2.1468147309425514,
+    "segments": 3,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 1.0610844358485323,
+    "segments": 1,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.7695150862725468,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4506,
+    "findings": 1,
+    "length_mm": 2.4341766086414554,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.6932307692307692,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2882/post.kicad_pcb",
+  "findings": 7,
+  "pieces": 5,
+  "findings_left_after_A": 7,
+  "detail": [
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.3504,
+    "findings": 2,
+    "length_mm": 1.2359413049657033,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.584,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8345000000000056,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.39,
+    "findings": 1,
+    "length_mm": 0.3001999999999967,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.6,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.325,
+    "findings": 2,
+    "length_mm": 0.1751579002700229,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.5,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.39,
+    "findings": 1,
+    "length_mm": 0.16399999999999437,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.6,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2883/post.kicad_pcb",
+  "findings": 8,
+  "pieces": 5,
+  "findings_left_after_A": 4,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 2.0262390755080504,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.9721206988896418,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.45369881656286454,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "In2.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 15.485313152674166,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8519000000000005,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2884/post.kicad_pcb",
+  "findings": 19,
+  "pieces": 13,
+  "findings_left_after_A": 10,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "B.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 4.441102837100515,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.7316410388417771,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.6714406773533851,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.18,
+    "findings": 2,
+    "length_mm": 0.3172137443927353,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.6,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "B.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.3000023879003345,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 1,
+    "length_mm": 0.2251999999999974,
+    "segments": 1,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 2.0463000000000022,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 1.5673999999999992,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 0.16219999999999857,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 5.7094999999999985,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 1.765783174465506,
+    "segments": 3,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8345000000000056,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 2,
+    "length_mm": 0.7076549924386171,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2885/post.kicad_pcb",
+  "findings": 0,
+  "pieces": 0,
+  "findings_left_after_A": 0,
+  "detail": []
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d2886/post.kicad_pcb",
+  "findings": 5,
+  "pieces": 4,
+  "findings_left_after_A": 5,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 2.1322698843747316,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8519000000000005,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.15,
+    "findings": 1,
+    "length_mm": 0.8245999999999967,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.23076923076923075,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.39,
+    "findings": 1,
+    "length_mm": 0.4593213054758806,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.6,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d01/post.kicad_pcb",
+  "findings": 19,
+  "pieces": 13,
+  "findings_left_after_A": 15,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.30449970414071903,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.18,
+    "findings": 2,
+    "length_mm": 0.26432266222336775,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.6,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 2.881512698372213,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 2.560212393803642,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 0.9136999999999986,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 0.5637377843896605,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 0.47136206332604935,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 1.6501999999999981,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8519000000000005,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.5681124891681048,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.601,
+    "findings": 1,
+    "length_mm": 0.4521000000000015,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.9246153846153845,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.4874,
+    "findings": 2,
+    "length_mm": 0.2674635785162238,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS_IC",
+    "layer": "F.Cu",
+    "width": 0.601,
+    "findings": 1,
+    "length_mm": 0.03410000000000224,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.9246153846153845,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d02/post.kicad_pcb",
+  "findings": 9,
+  "pieces": 6,
+  "findings_left_after_A": 9,
+  "detail": [
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 7.093200000000003,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 2.881512698372213,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.3504,
+    "findings": 1,
+    "length_mm": 0.9137000000000057,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.584,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.36,
+    "findings": 2,
+    "length_mm": 0.6418507068336502,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.6,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.3504,
+    "findings": 2,
+    "length_mm": 0.3661896536343796,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.584,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8345000000000056,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d03/post.kicad_pcb",
+  "findings": 21,
+  "pieces": 13,
+  "findings_left_after_A": 13,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 2.838743453926574,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "B.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 2.4462744658389752,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 1.1418759810291457,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 1,
+    "length_mm": 0.938693801822734,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 1,
+    "length_mm": 0.30003476887701197,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.2599351513914735,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.18,
+    "findings": 2,
+    "length_mm": 0.2512787155501926,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.6,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 2.876462204350161,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 1.2453564630257492,
+    "segments": 1,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 1,
+    "length_mm": 1.0289571860025222,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 0.7923454469956643,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 0.6773231883128263,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8345000000000056,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d04/post.kicad_pcb",
+  "findings": 7,
+  "pieces": 4,
+  "findings_left_after_A": 5,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.9099484476406404,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 3.572790132569919,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 3.4925093634233138,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8345000000000056,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d05/post.kicad_pcb",
+  "findings": 7,
+  "pieces": 5,
+  "findings_left_after_A": 7,
+  "detail": [
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 3.0102502735577703,
+    "segments": 4,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "F.Cu",
+    "width": 0.4506,
+    "findings": 1,
+    "length_mm": 1.0205815936462328,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.6932307692307692,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8519000000000005,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8201999999999998,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 2,
+    "length_mm": 0.6179951437025433,
+    "segments": 2,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ },
+ {
+  "board": "/home/ben/Programming/busy-light-tools/s5-2026-12-09/z-d06/post.kicad_pcb",
+  "findings": 7,
+  "pieces": 4,
+  "findings_left_after_A": 5,
+  "detail": [
+   {
+    "net": "+3V3",
+    "layer": "F.Cu",
+    "width": 0.225,
+    "findings": 2,
+    "length_mm": 0.8494113923861446,
+    "segments": 2,
+    "class_width": 0.3,
+    "ratio": 0.75,
+    "qualifies": true
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 4.757540600464114,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "+5V",
+    "layer": "F.Cu",
+    "width": 0.45,
+    "findings": 2,
+    "length_mm": 2.550533041931848,
+    "segments": 2,
+    "class_width": 0.6,
+    "ratio": 0.75,
+    "qualifies": false
+   },
+   {
+    "net": "VBUS",
+    "layer": "B.Cu",
+    "width": 0.4874,
+    "findings": 1,
+    "length_mm": 0.8519000000000005,
+    "segments": 1,
+    "class_width": 0.65,
+    "ratio": 0.7498461538461538,
+    "qualifies": false
+   }
+  ]
+ }
+]

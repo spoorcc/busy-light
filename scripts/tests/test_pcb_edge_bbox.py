@@ -91,7 +91,7 @@ def test_an_arc_that_wraps_through_zero_degrees_gives_the_right_extreme() -> Non
 
 
 def test_a_three_quarter_arc_with_the_notch_gap_gives_the_whole_circle_extremes() -> None:
-    """The r58 outline: two arcs that meet at the notch (split at 85 and 95 degrees here)."""
+    """The board outline: two arcs that meet at the notch (split at 85 and 95 degrees here)."""
     c, r = (40.0, 40.0), 29.25
     a1 = arc(on_circle(*c, r, 95), on_circle(*c, r, 270), on_circle(*c, r, 85))
     a2 = arc(on_circle(*c, r, 85), on_circle(*c, r - 1.5, 90), on_circle(*c, r, 95))
@@ -148,7 +148,7 @@ def test_the_command_line_prints_width_and_height(
     assert "100.00 x 69.25 mm" in out
 
 
-def test_fab_p1_prints_the_panel_edge_bounding_box_through_the_helper() -> None:
-    text = (ROOT / "scripts" / "fab_p1.sh").read_text(encoding="utf-8")
+def test_fab_prints_the_panel_edge_bounding_box_through_the_helper() -> None:
+    text = (ROOT / "scripts" / "fab.sh").read_text(encoding="utf-8")
     assert 'python3 scripts/pcb_edge_bbox.py "$work/panel/panel.kicad_pcb"' in text
     assert "panel Edge.Cuts" in text
