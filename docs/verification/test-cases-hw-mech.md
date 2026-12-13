@@ -388,7 +388,7 @@
 - **Verifies:** HW-024 (1)
 - **Level:** Inspection (bare board, after the first order)
 - **Procedure:** Hold the bare board at arm's length under room light. Read the bottom silkscreen text. Compare it with `hw_revision` in `manifest.json` of the package the board was ordered from.
-- **Expected result / pass criteria:** the text reads `busy-light <tag>`, legible without magnification, and `<tag>` equals the manifest's `hw_revision` and the release tag.
+- **Expected result / pass criteria:** the text reads `lumnal <tag>`, legible without magnification, and `<tag>` equals the manifest's `hw_revision` and the release tag.
 - **Automated:** no
 - **Evidence:** none; no board is ordered
 
@@ -409,3 +409,39 @@
 - **Expected result / pass criteria:** see acceptance criteria of HW-025; `pair_tracks` above 0 and `usb_pair_over_gnd` True; every pair layer change has a GND via within the limit.
 - **Automated:** steps 1 and 2 (the script exists); step 3 not yet
 - **Evidence:** unit tests pass (`hw/kicad/tests/test_gnd_coverage.py`, 15 tests); the stored board gives 0 points not over GND with the amended check, 19 pair tracks (2026-12-11)
+
+### TC-322 Stored board unchanged except names
+
+- **Verifies:** SYS-048 (3)
+- **Level:** Test (needs `pcbnew` and `kicad-cli`, not available in the cloud container)
+- **Procedure:** (1) Compare the stored files with the pinned "before" files (sha256 in `docs/verification/reports/plan-25-baseline.md`, content from git): the text of the "after" files equals the independent closed-pattern substitution of the "before" files, byte for byte. (2) With `pcbnew` and `kicad-cli`: footprints, tracks, vias, zones, nets and pad-net assignments identical; netlist equal except the library nickname. (3) The "stored schematic equals generator output" tests and the generator-equals-stored tests pass.
+- **Expected result / pass criteria:** (1) to (3) hold. The allowed difference is the title, company, board text, library nickname, generator strings and file names.
+- **Automated:** planned in S3 (`hw/kicad/tests/test_rename_geometry.py`); the byte comparison is a recorded S3 run, the permanent CI test is `rename_product.py --check`
+- **Evidence:** none
+
+### TC-323 Gate results unchanged by the rename
+
+- **Verifies:** SYS-048 (3)
+- **Level:** Test (needs the KiCad container)
+- **Procedure:** Run strict ERC, strict DRC, the fab check, the power check and the hardware quality gate on the stored board before and after the rename; compare the results with the baseline (failing rules by message).
+- **Expected result / pass criteria:** equal to the baseline observed in S3. The CHANGELOG values (ERC 0, DRC 5 tolerated, quality gate 25 of 27 with DQ-05 and DQ-06 failing) are claims until observed.
+- **Automated:** yes (scripts exist; the baseline is not observed yet)
+- **Evidence:** none; the baseline could not be observed in the cloud container (no KiCad)
+
+### TC-324 Board marking and fab gate carry the new name
+
+- **Verifies:** SYS-048 (4); with TC-220 and TC-221 for HW-024
+- **Level:** Test
+- **Procedure:** Run `scripts/tests/test_fab_identity.py` and `hw/kicad/tests/test_identity.py`, including the fit test of `lumnal 0000000-dirty` inside the strip of `RESERVE_STRIP_TEXT`, and a dry run of `scripts/fab.sh`. A package stamped before the change must fail the new gate.
+- **Expected result / pass criteria:** the stamped board and panel carry exactly `lumnal <text>`; the text fits the pinned strip; the old stamp is refused.
+- **Automated:** yes (S3)
+- **Evidence:** none
+
+### TC-327 Approved hashes of the gate files
+
+- **Verifies:** SYS-048
+- **Level:** Test
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_hwq_approved_hashes.py` and the loader test that finds the renamed policy by its new path through every loader.
+- **Expected result / pass criteria:** pass with the hashes the owner approved after seeing the diff (plan 25 S3 item 7), not before.
+- **Automated:** yes (S3)
+- **Evidence:** none

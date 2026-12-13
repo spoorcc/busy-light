@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Rules of scripts/check_product_name.py (plan 25 section 4.2). The old product name must not
+# stay in live files. Patterns are Python `re`, compiled on their own.
+
+[patterns]
+# A hit on any of these is a finding (PN-01 in content, PN-02 in a path).
+hard = [
+  '(?i)busy[-_]?light',
+  'Busy Light',
+]
+# The use-case phrase: allowed only on a line that carries the marker, or in a soft file.
+soft = [
+  '(?i)busy light',
+]
+
+[scope]
+marker = "use case"
+soft_files = ["docs/user/glossary.md"]
+# Historical records keep the names they were written with (process section 9).
+exclude = [
+  "docs/journal/*",
+  "docs/reviews/*",
+  "docs/plans/*",
+  "docs/verification/reports/*",
+  "hw/kicad/tests/data/*",
+  "scripts/product_name.toml",
+  "scripts/tests/test_check_product_name.py",
+  "CHANGELOG.md",
+]
+
+# Each allow entry: one path glob, one regex on the finding line, one reason. A stale entry is PN-00.

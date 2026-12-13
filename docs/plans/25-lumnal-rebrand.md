@@ -1,10 +1,10 @@
 # 25 -- Rebrand to Lumnal and widen the product concept (design doc)
 
-- **Status:** Draft 5 (three goldfish passes; three readiness passes, all NO-GO, all findings fixed; a fourth readiness pass is recommended before S1; the owner has not approved)
+- **Status:** **Approved** as the plan (owner, Ben Spoor, 2026-12-13, chat: "Fix commit message accept plan and perform rename"; recorded by the assistant in `docs/journal/2026-12-13-plan-25-approval.md`). The approval does **not** cover the requirement and deviation drafts (S0b), the exact hashes (O2b), O4 or O3. Three goldfish passes and three readiness passes (all NO-GO, findings fixed in Draft 5) are recorded in RV-035; the fourth readiness pass was recommended and has not run.
 - **Date:** 2026-12-12 **Owner:** Ben Spoor (decides); written by the assistant
 - **Area:** project (sw, hw, mech, docs, regulatory)
 - **Requirements addressed (rule 1 fix, review finding):** a rename of `sw/`, `hw/` and `mech/` content has no Approved requirement today. S1 therefore drafts, with skill
-  `write-requirements`, **one NEED ("one product name and identity in every artefact") and one SYS requirement** (**NEED-023 and SYS-048**; next free numbers, highest existing NEED-022 and SYS-047), plus a **Draft RISK-060** (highest existing RISK-059)
+  `write-requirements`, **one NEED ("one product name and identity in every artefact") and one SYS requirement** (**NEED-023, SYS-048 and SYS-049**; next free numbers, highest existing NEED-022 and SYS-047), plus a **Draft RISK-060** (highest existing RISK-059)
   entry (O5). Nothing in S2 to S5 starts until the owner has approved them in S0b. Also amends the wording of NEED-004 and the concept paragraph of
   `docs/requirements/needs.md` (all NEEDs `Draft`; the owner approval O2c is the needs-gate approval) and the literal board text of HW-024 (`Approved`, owner 2026-12-08;
   new owner approval O2a, version bumped, revision note kept).
@@ -148,7 +148,7 @@ Journal records of owner decisions (including the approval that `approved-hashes
 - Create `scripts/product_name.toml`, `scripts/check_product_name.py` (usage: `python3 -I scripts/check_product_name.py [--paths DIR_OR_FILE ...]`; with `--paths` only those tracked paths are checked, which is what "green for their directories" means in S2 to S4; without it the whole repository is checked and is red until S5; output `path:line: PN-nn message`; exit 0 clean, 1 findings, 2 usage error).
   Rules: **PN-01** old pattern in the content of a live file; **PN-02** old pattern in a live path; **PN-00** stale allow-list entry.
 - Create `scripts/tests/test_check_product_name.py` (fixtures in a temp git repo, same style as `scripts/tests/test_check_version_names.py`).
-- Draft, in S1 (status `Draft`, or `In Review` for the amendment of an Approved item, a status the process defines in section 2; S1 adds a test that `check_traceability.py` accepts it): the NEED-023, SYS-048 and RISK-060 entries; the amendment of HW-024, TC-220 and TC-221 (literal `lumnal <revision>`, version bump, revision note); the concept text of `docs/requirements/needs.md` (O2c, section 4.3); and the new deviation `DEV-nnn` appended to `docs/standards/deviations.md` (O9). Also create `docs/verification/test-cases-project.md`; each of TC-321 to TC-329 names the requirement it verifies (SYS-048; TC-324 and TC-327 also HW-024). Run `check_traceability.py` on this layout **in S1** (it must scan the new file and ignore the unnumbered "Future directions" section; if not, fix the checker with a test).
+- Draft, in S1 (status `Draft`, or `In Review` for the amendment of an Approved item, a status the process defines in section 2; S1 adds a test that `check_traceability.py` accepts it): the NEED-023, SYS-048, SYS-049 and RISK-060 entries (SYS-049, a second SYS, was added because a risk mitigation must become a requirement, process section 1 gate 3); the amendment of HW-024, TC-220 and TC-221 (literal `lumnal <revision>`, version bump, revision note); the concept text of `docs/requirements/needs.md` (O2c, section 4.3); and the new deviation `DEV-nnn` appended to `docs/standards/deviations.md` (O9). Also write the TC stubs in the existing test case files by level (no new file); each of TC-321 to TC-329 names the requirement it verifies (SYS-048; TC-324 and TC-327 also HW-024). Run `check_traceability.py` on this layout **in S1** (it must scan the new file and ignore the unnumbered "Future directions" section; if not, fix the checker with a test).
 - **CI mode:** the checker runs locally in S1 to S4. It is added to the `docs` job of `.github/workflows/ci.yml` in S5 as a blocking step. No step leaves CI red; no `|| true` is used.
 - The allow list for Accepted ADRs is **derived from the ADR `Status:` line** (Accepted or Superseded), not from a list of ids.
 - Negative tests: "busy light" (with a space, as the use case) is allowed only in the files named in the config; `BusyLight`, `Busylight`, `busy-light-tools` and `busy_light_` are found.
@@ -209,7 +209,7 @@ Run everything of section 6; write the verification report `docs/verification/re
 | TC-329 | Name map is collision-free and `rename_product.py` works (`scripts/tests/test_rename_product.py`) | `scripts/tests/test_rename_product.py` | the map applied to the stored sources gives no duplicate symbol, Kconfig, file or library name; fixture-only legacy names (`busylight_gate`) are not mapped |
 | existing | all `scripts/tests`, `hw/kicad/tests`, mech tests | pytest | same pass counts as baseline |
 
-TC numbers continue from TC-320 (highest found). They are registered in a new file `docs/verification/test-cases-project.md` (S1), with results in the S6 report.
+TC numbers continue from TC-320 (highest found). They are registered in the existing test case files by level (S1): `test-cases-system.md` (TC-321, 326, 328, 329), `test-cases-hw-mech.md` (TC-322, 323, 324, 327), `test-cases-sw.md` (TC-325); results go in the S6 report.
 What this plan **cannot** verify: that the name is free to use (A3), that GitHub redirects keep external links alive, that a user can read the new silkscreen (no board is made).
 
 ## 7. Risks and open questions

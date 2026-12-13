@@ -13,6 +13,10 @@ hardware paths to current ones.
 
 ## [Unreleased]
 
+### Added
+
+- **Product name checker and requirement drafts for the rename to Lumnal** (plan 25 S1, owner approval of the plan on 2026-12-13; SYS-048, SYS-049, NEED-023, RISK-060): `scripts/check_product_name.py` with `scripts/product_name.toml` and 24 tests (TC-321) find the former product name in live files and paths (511 findings in 151 files today, as expected before the rename). New drafts, not approved yet: NEED-023 (one product name), SYS-048 (one product name in live artefacts), SYS-049 (not a safety alarm), RISK-060, DEV-014 (rename of the stored KiCad files by a closed-pattern substitution), and the amendment of HW-024 (board text `lumnal <revision>`, status In Review). Nothing in `sw/`, `hw/kicad/` or `mech/` has changed yet; the rename of those waits for the owner to approve the drafts, and the hardware part also waits for plan 24 and for a KiCad environment.
+
 ### Changed
 
 - **U9 is now the ESP32-C3-MINI-1-N4X** (HW-008, owner decision D85 of 2026-12-16): the N4 is not recommended for new designs. Same pins and footprint; chip revision v1.1. JLCPCB and LCSC had no stock on 2026-12-16. Radio certificates and a firmware boot on v1.1 are not checked. The hand-routing flow now takes part numbers from the stored schematic.

@@ -637,3 +637,30 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Draft
+
+### SYS-048 One product name in live artefacts
+
+- **Statement:** Every tracked file and path of the repository, except the historical records and the allow-listed lines named in `scripts/product_name.toml`, shall be free of the former product name `busy-light` in every spelling.
+- **Rationale:** NEED-023. Two names for years confuse users and builders, and a stale name on a board, a label or a technical-file page is an audit finding. A mechanical check is the only way to know the rename is complete.
+- **Parent:** NEED-023
+- **Acceptance criteria:** (1) `python3 -I scripts/check_product_name.py` exits 0 with 0 findings and 0 stale allow entries. (2) Every allow entry has a written reason and the excluded paths are only the historical folders of `docs/process/README.md` section 9 and the fixtures with author paths. (3) The stored board, its project files and the firmware devicetree use the new name, and the stored board differs from the old one in names only (copper, outline, nets identical). (4) The board marking is the one of HW-024.
+- **Verification method:** Test (1, 2, 3); Inspection (4)
+- **Verified by:** TC-321, TC-322, TC-323, TC-324, TC-325, TC-327, TC-328, TC-329
+- **Category:** Auditability
+- **Regulatory:** Product and manufacturer identification in the technical file and on labels (RED, CRA) *(guidance; no compliance row and no claim until the name is cleared)*
+- **Priority:** Should
+- **Status:** Draft
+
+### SYS-049 Not a safety alarm
+
+- **Statement:** The product description and the user documentation shall state, wherever they list incident or intervention signalling as a use, that Lumnal is an indicator and not a safety-rated alarm.
+- **Rationale:** RISK-060. The product text names incident and intervention use. A reader can take the light for a safety function that the project does not claim, design or verify. The statement is a claim boundary, not a feature.
+- **Parent:** NEED-004
+- **Acceptance criteria:** `README.md` and `docs/requirements/needs.md` each contain the sentence "Lumnal is an indicator. It is not a safety-rated alarm" in every section that lists incident or intervention use, and the same list carries the words "future directions" and "not built" (test `scripts/tests/test_concept_wording.py`). The user documentation carries the sentence in the introduction when a procedure for such use is written.
+- **Verification method:** Test; Inspection (user documentation)
+- **Verified by:** TC-326
+- **Category:** Safety
+- **Regulatory:** none (a statement about the absence of a safety function; no standard is claimed)
+- **Priority:** Must
+- **Status:** Draft
+
