@@ -1,6 +1,6 @@
-# Review Record RV-035
+# Review Record RV-036
 
-- **Subject:** `docs/plans/25-sourcing-discipline.md`, draft 1 reviewed (comprehension), draft 2 reviewed (antagonistic), draft 3 reviewed (readiness); draft 4 is the result
+- **Subject:** `docs/plans/26-sourcing-discipline.md`, draft 1 reviewed (comprehension), draft 2 reviewed (antagonistic), draft 3 reviewed (readiness); draft 4 is the result
 - **Type:** Design (a new discipline folder, records, a check and a migration)
 - **Date:** 2026-12-12 **Reviewer(s):** five stateless subagents: comprehension; antagonistic (failure modes and migration; testability and process; integration and scope); readiness
   **Independent?** no for the author (the assistant wrote the plan); the reviewers had no conversation context
@@ -35,7 +35,7 @@ the file-name rule, "BOM line" against "key", 19 unused keys, the schema of the 
 
 ## Readiness review (draft 3)
 Verdict: **NO-GO for the whole plan as written; GO for S0a** (docs and the `SRC` prefix scripts only). The reviewer verified the counts (53 keys, 8 overlaps, 34 used and 19 unused), the numbers and paths (ADR-0037,
-RV-035, TC-330 to TC-336 unused), the schematic loader fields, the CI jobs and the `fab.sh` arrays. Blockers it named, and what was done:
+RV-036, TC-330 to TC-336 unused), the schematic loader fields, the CI jobs and the `fab.sh` arrays. Blockers it named, and what was done:
 1. The plan and the requirements are not approved (S0b): expected; only the owner approves. Open.
 2. No U9 decision exists (needed before S3): owner item. Open.
 3. `part_evidence` mapping and the "concrete MPN" rule were not specified: specified in 4.1a (mapping rule, no-space test). Resolved.
@@ -45,6 +45,6 @@ RV-035, TC-330 to TC-336 unused), the schematic loader fields, the CI jobs and t
 No second readiness pass was run on draft 4; the changes are specifications of the points the reviewer named.
 
 ## Outcome
-**Approved with actions** is not claimed: this is a review record, not an approval. The plan is ready for the owner's decision. Actions for the owner: approve or change plan 25, ADR-0037 (to be drafted at S0a),
+**Approved with actions** is not claimed: this is a review record, not an approval. The plan is ready for the owner's decision. Actions for the owner: approve or change plan 26, ADR-0037 (to be drafted at S0a),
 SRC-001 to SRC-009, the HW-008 pointer and the CLAUDE.md edits; decide U9 (before S3); decide at the S3 gate whether S4 and S5 go. Outstanding observations, not part of the plan: the U10 evidence file names the DBV package
 while the BOM part is the DCK package; the `ci_hw.sh` regeneration check is NOT RUN.

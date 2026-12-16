@@ -1,8 +1,9 @@
-# 25 -- Sourcing as its own discipline: `sourcing/` with approved-parts records (design doc)
+# 26 -- Sourcing as its own discipline: `sourcing/` with approved-parts records (design doc)
 
 - **Status:** Draft 4 (2026-12-12). Draft 1 went through a comprehension review; Draft 2 through three antagonistic reviews (failure modes and
   migration, testability and process, integration and scope; 64 findings in total); Draft 3 through a readiness review (NO-GO only for the missing owner
-  approvals and U9 decision; S0a GO; five detail gaps, closed in this draft; no second readiness pass was run). Record: RV-035. Only the owner sets `Approved`.
+  approvals and U9 decision; S0a GO; five detail gaps, closed in this draft; no second readiness pass was run). Record: RV-036. Only the owner sets `Approved`.
+- **Numbering:** drafted as plan 25 and RV-035; renumbered on 2026-12-16 because the Lumnal rebrand plan (PR #19), which the owner approved, has those numbers.
 - **Date:** 2026-12-12 **Owner:** Ben Spoor (decides); written by the assistant
 - **Area:** project (hw, docs and CI are touched; no schematic output, board or firmware change)
 - **Requirements addressed:** HW-008 (Approved: shop manufacturability), SYS-021 (unit cost), SYS-022 (orderable from a prototype shop). New, drafted in
@@ -18,7 +19,7 @@
   separate folder for this discipline, with its own info check etc. next to sw, hw and mechanics"). Owner decisions of the same day (chat): top-level
   `sourcing/`; plan and migrate; the order-package scripts stay in `scripts/`; the approved-parts records are the single source of MPN, manufacturer
   and LCSC number; commodity parts by specification; supplier records for JLCPCB and PCBWay. Evidence: `docs/verification/reports/sourcing-check-2026-12-12.md`.
-- **EGM review record:** RV-035 (`docs/reviews/RV-035-plan-25-goldfish.md`)
+- **EGM review record:** RV-036 (`docs/reviews/RV-036-plan-26-goldfish.md`)
 
 ## 1. Problem definition
 Sourcing facts are spread over five places and are partly code:
@@ -182,7 +183,7 @@ so its value is low; the owner decides at that gate.)
   Status Draft), `docs/verification/test-cases-src.md` (TC-330 to TC-336 with `Verifies:`), the prefix row in `docs/process/README.md` (Draft marker), `SRC` in
   `scripts/check_traceability.py` (`ID`, `REQ`) and `scripts/readme_facts.py` (`REQ_HEAD`) with tests (an SRC without Parent is an error; the README count includes SRC),
   `check_traceability.py` and `check_docs_style.py` clean. These are docs and scripts only.
-- **S0b owner approval.** The owner approves plan 25, ADR-0037, SRC-001 to SRC-009, the prefix row, the HW-008 pointer line (HW-008 stays unchanged otherwise), and the two
+- **S0b owner approval.** The owner approves plan 26, ADR-0037, SRC-001 to SRC-009, the prefix row, the HW-008 pointer line (HW-008 stays unchanged otherwise), and the two
   `CLAUDE.md` edits (layout line `sourcing/`; rule: "every BOM line has an approved-parts record; run `scripts/check_sourcing.py`"). **Precondition of S3:** the owner decides
   U9 (keep ESP32-C3-MINI-1-N4 for the prototype and plan N4X, or switch), recorded as a journal decision row, because SC-06 needs a decision for the `nrnd` record.
 - **S1 snapshots.** `git mv` the three `sourcing-check-*.md` reports to `sourcing/snapshots/` (same names); path-map rows; `sourcing/README.md`; `scripts/ref_closure.py`:
@@ -259,12 +260,12 @@ Open questions for the owner: (1) the U9 decision before S3 (keep N4 and plan N4
 (the datasheet may cover both; to verify; not part of this plan).
 
 ## 8. Rollout / rollback and traceability
-Created: SRC-001 to SRC-009 (SRC-010 to SRC-012 at S4), TC-330 to TC-336, ADR-0037, RV-035, `sourcing/`, `scripts/avl.py`, `scripts/check_sourcing.py`, one process page.
+Created: SRC-001 to SRC-009 (SRC-010 to SRC-012 at S4), TC-330 to TC-336, ADR-0037, RV-036, `sourcing/`, `scripts/avl.py`, `scripts/check_sourcing.py`, one process page.
 Changed: path map, CI, `fab.sh`, `requirements-fab.txt`, `ref_closure.py`, `readme_facts.py`, `check_traceability.py`, `check_license_map.py`, CLAUDE.md, process README, HW-008 pointer.
 Rollback: S0a, S1 revert cleanly; S2 and S3 revert together while no record has changed since S2 (restore the old `sourcing.py` and delete `sourcing/avl`); later it is a
 forward fix (R11). CHANGELOG: one entry per user-visible increment (S1 move, S3 CI step and check, S5 moves).
 
-## 9. Resolution of the review findings (summary; full table in RV-035)
+## 9. Resolution of the review findings (summary; full table in RV-036)
 Accepted and fixed in this draft: wrong regeneration step (now the identity tests; R10); undefined populated symbol (A3); resolution precedence and shadowing (A2, SRC-001, SRC-002, TC-330);
 retired records live in the generator (active-only dictionaries, SRC-002); golden file unbuildable and immortal (row format, one-time, deleted at S3.0); missing dependencies
 (A4: plain-Python validation, hashed pyyaml line, exit 2); YAML typing traps (quoted strings, fixtures); fail-open loader (contract in 4.1); invented lifecycle facts (R12); strict mode
