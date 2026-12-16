@@ -3,6 +3,7 @@
 
 import shutil
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 import check_product_name as cpn
@@ -13,7 +14,7 @@ OLD_SNAKE = "busy" + "_light"
 CONFIG = cpn.ROOT / cpn.CONFIG
 
 
-def make_repo(tmp_path: Path, files: dict[str, str | bytes], extra_config: str = "") -> Path:
+def make_repo(tmp_path: Path, files: Mapping[str, str | bytes], extra_config: str = "") -> Path:
     """A temporary git repository with the real config (plus extra allow entries)."""
     (tmp_path / "scripts").mkdir()
     shutil.copy(CONFIG, tmp_path / cpn.CONFIG)
