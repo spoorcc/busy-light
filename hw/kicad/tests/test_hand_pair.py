@@ -19,6 +19,7 @@ try:
     import pcbnew
     import pcb_rules as R
     import sync_netlist as S
+    from test_hand_flow import new_board, smd, track
 except ImportError:
     pcbnew = None
 
@@ -93,6 +94,23 @@ class NetlistSync(unittest.TestCase):
         self.assertTrue(fp.IsExcludedFromBOM())
         self.assertEqual(pcbnew.ToMM(t.GetWidth()), R.PREF_TRACK)
         self.assertEqual(R.PREF_TRACK, THRESHOLDS.preferred_track_mm)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class Widen(unittest.TestCase):
+    def test_a_widened_track_moves_off_a_pad_and_keeps_its_angles(self):
+        b = new_board()
+        smd(b, "R1", 45.0, 40.675, [("1", 0, 0, "OTHER")])            # 0.6 mm pad
+        a = track(b, 40, 39, 41, 40, "S", pcbnew.F_Cu, w=0.15)
+        m = track(b, 41, 40, 49, 40, "S", pcbnew.F_Cu, w=0.15)        # 0.17 mm from the pad at width 0.15, 0.145 at 0.2
+        b.FindFootprintByReference("R1").SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(45.0), pcbnew.FromMM(40.0 + 0.5 + 0.245)))
+        S.widen(b)
+        self.assertEqual(pcbnew.ToMM(m.GetWidth()), S.PREF_TRACK)
+        self.assertFalse(S._close(b, m))
+        self.assertEqual(m.GetStart().y, m.GetEnd().y)                # still horizontal
+        self.assertEqual(a.GetEnd(), m.GetStart())                    # still joined
+        d = a.GetEnd() - a.GetStart()
+        self.assertLessEqual(abs(abs(d.x) - abs(d.y)), 2)             # still 45 degrees
 
 
 if __name__ == "__main__":

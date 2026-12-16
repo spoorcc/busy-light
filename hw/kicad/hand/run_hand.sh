@@ -18,9 +18,9 @@ if [ "${FROM:-0}" = 0 ]; then
 $PY $H/sync_netlist.py ring_src.kicad_pcb synced.kicad_pcb "$NET" > sync.log 2>&1
 $PY $H/hand_place.py synced.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
 $PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,36.8,62.4,41.9} > res.log 2>&1
-STAGE=0 $PY $H/route_all.py res.kicad_pcb s00.kicad_pcb s00.json > s00.log 2>&1
-$PY $H/pair_coupled.py s00.kicad_pcb pair.kicad_pcb > pair.log 2>&1
-$PY $H/usb_gnd_patch.py pair.kicad_pcb s0.kicad_pcb patch.json > patch.log 2>&1
+$PY $H/pair_coupled.py res.kicad_pcb pair.kicad_pcb > pair.log 2>&1        # the pair first: the pad escapes go around it
+STAGE=0 $PY $H/route_all.py pair.kicad_pcb s00.kicad_pcb s00.json > s00.log 2>&1
+$PY $H/usb_gnd_patch.py s00.kicad_pcb s0.kicad_pcb patch.json > patch.log 2>&1
 for e in kicad_pro kicad_dru placement.json; do \cp -f in.$e s0.$e; done
 fi
 [ "${FROM:-0}" = C ] || [ "${FROM:-0}" = S ] || STAGE=B $PY $H/route_all.py s0.kicad_pcb sB.kicad_pcb sB.json > sB.log 2>&1

@@ -21,12 +21,12 @@ sys.path.insert(0, os.path.join(HERE, "..", "gen"))
 WIDTH = 0.2
 GAP = 0.2                      # edge gap of the coupled lines (mm); no impedance figure is claimed for it
 COUPLE = WIDTH + GAP
-THROUGH = (("1", "10"), ("2", "9"), ("4", "7"), ("5", "6"))     # pads of U16 that carry one line
+THROUGH = (("1", "10"), ("2", "9"), ("3", "8"), ("4", "7"), ("5", "6"))     # pads of U16 on one net, across the part
 # middle line from below U16 to the module, legs in 45 degree directions
-CENTRE = [(58.0, 40.5), (54.2, 40.5), (46.4, 32.7), (26.9, 32.7)]
+CENTRE = [(58.0, 40.5), (54.2, 40.5), (46.05, 32.35), (26.9, 32.35)]
 # first and last pieces of each line: from the pad of U16 to the offset line, and from the offset line to the module pad
 START = {"/USB_DP": [(58.5, 39.75), (58.5, 40.1), (58.3, 40.3)], "/USB_DN": [(59.0, 39.75), (59.0, 40.3), (58.6, 40.7)]}
-END = {"/USB_DP": [(26.1, 32.5), (24.9, 33.7), (24.9, 34.1)], "/USB_DN": [(26.27, 32.9), (25.7, 33.47), (25.7, 34.1)]}
+END = {"/USB_DP": [(26.1, 32.15), (24.9, 33.35), (24.9, 34.1)], "/USB_DN": [(26.27, 32.55), (25.7, 33.12), (25.7, 34.1)]}
 # connector side: {net: (B.Cu points from the J1 pad to the via, F.Cu points from the via to the pad of U16)}
 J1_SIDE = {
     "/USB_DN": ([(63.04, 39.58), (61.58, 39.58), (59.65, 37.65), (59.65, 37.35)],

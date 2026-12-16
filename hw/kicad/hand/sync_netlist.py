@@ -8,6 +8,7 @@ hand_place.py moves it; test points go to the bottom side), every pad gets the n
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -22,6 +23,60 @@ import pcb_rules as R  # noqa: E402
 PREF_TRACK = R.PREF_TRACK
 TARGET = (40.0, 40.0)      # mm; every added part must be in plan.json or be a test point (route_all.py places those)
 _REMOVED = []
+
+
+CLEARANCE = 0.15           # mm, the board clearance
+NUDGE = 0.001              # mm step of the sideways move of a widened track
+NUDGE_MAX = 0.03           # mm
+
+
+def _close(board, t):
+    """True when the track comes closer than CLEARANCE to a pad of another net on its layer."""
+    shape, gap = t.GetEffectiveShape(t.GetLayer()), pcbnew.FromMM(CLEARANCE)
+    return any(p.IsOnLayer(t.GetLayer()) and p.GetNetname() != t.GetNetname() and shape.Collide(p.GetEffectiveShape(t.GetLayer()), gap)
+               for f in board.GetFootprints() for p in f.Pads())
+
+
+def _shift(board, t, dist):
+    """Move a track sideways by `dist` mm. The pieces joined to its ends stretch along their own line, so no angle changes."""
+    ax, ay, bx, by = t.GetStart().x, t.GetStart().y, t.GetEnd().x, t.GetEnd().y
+    dx, dy = bx - ax, by - ay
+    length = math.hypot(dx, dy)
+    nx, ny = -dy / length * pcbnew.FromMM(dist), dx / length * pcbnew.FromMM(dist)
+    for end, set_end in (((ax, ay), t.SetStart), ((bx, by), t.SetEnd)):
+        new = (end[0] + nx, end[1] + ny)
+        joined = [(o, which) for o in board.GetTracks() if o.GetClass() == "PCB_TRACK" and o.GetLayer() == t.GetLayer()
+                  and o.GetNetname() == t.GetNetname() and o.GetStart() != o.GetEnd()
+                  for which, q in (("start", o.GetStart()), ("end", o.GetEnd())) if (q.x, q.y) == end and o.m_Uuid != t.m_Uuid]
+        if len(joined) == 1:                      # slide along the neighbour: cross point of its line and the shifted line
+            o, which = joined[0]
+            ox, oy = o.GetEnd().x - o.GetStart().x, o.GetEnd().y - o.GetStart().y
+            det = dx * oy - dy * ox
+            if det:
+                s = ((end[0] - ax - nx) * oy - (end[1] - ay - ny) * ox) / det
+                new = (ax + nx + s * dx, ay + ny + s * dy)
+        point = pcbnew.VECTOR2I(round(new[0]), round(new[1]))
+        for o, which in joined:
+            (o.SetStart if which == "start" else o.SetEnd)(point)
+        set_end(point)
+
+
+def widen(board):
+    """Give every track the preferred width (RQ-08). A widened track that now comes too close to a pad moves away from it."""
+    narrow = pcbnew.FromMM(PREF_TRACK)
+    thin = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetWidth() < narrow]
+    for t in thin:
+        t.SetWidth(narrow)
+    for t in thin:
+        for step in range(1, int(NUDGE_MAX / NUDGE) + 1):
+            if not _close(board, t):
+                break
+            for dist in (step * NUDGE, -2 * step * NUDGE):        # one side, then the other
+                _shift(board, t, dist)
+                if not _close(board, t):
+                    break
+            else:
+                _shift(board, t, step * NUDGE)                    # back to the start
 
 
 def sync(board, netlist):
@@ -66,10 +121,7 @@ def sync(board, netlist):
             for p in have[ref].Pads():
                 if p.GetNumber() == pin:
                     p.SetNet(items[name])
-    narrow = pcbnew.FromMM(PREF_TRACK)
-    for t in board.GetTracks():
-        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < narrow:
-            t.SetWidth(narrow)
+    widen(board)
     return added
 
 
