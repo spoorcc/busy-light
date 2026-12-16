@@ -231,7 +231,9 @@ def pin_table(net: Netlist, ref: str) -> str: ...
 def testpoint_table(net: Netlist) -> str: ...
 ```
 
-`kind` values and their CircuitJS dump codes are fixed in S0 and written into this section before S2.
+S0 result (`docs/journal/2026-12-17-plan-28-s0-circuitjs.md`): A1 to A4 hold. `kind` values and dump codes: `source` v,
+`switch` s, `resistor` r, `wire` w, `ground` g, `label` 207, `vccs` 213, `slider` 38; more are added in S2 with a test.
+Browser tests click switches and sliders; the patch adds one JavaScript call for the screen position of an element.
 
 `scripts/docs_netlist_compare.py OLD NEW`: exit 1 on any difference in references, values, MPNs or net pins, or when
 a file is missing or empty.
