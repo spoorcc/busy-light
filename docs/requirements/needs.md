@@ -22,7 +22,7 @@ Lumnal is an indicator. It is not a safety-rated alarm (RISK-060, SYS-049).
 - **Statement:** The product has one name, Lumnal (from lumen and signal). Every artefact that a user, a builder or an auditor sees carries that name and no other, apart from historical records.
 - **Source:** Product owner, 2026-12-12 ("rebrand the entire product and use cases to lumnal"); plan 25.
 - **Open points:** Spelling in prose and on the board (`Lumnal` and `lumnal` proposed). The name is not cleared: no trade-mark, domain or collision search has been done (owner action, before the first release). The name of the GitHub repository.
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant)
 
 
 ### NEED-001 Provision over the device's own access point

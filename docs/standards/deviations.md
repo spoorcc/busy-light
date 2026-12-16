@@ -154,9 +154,10 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-014 Stored KiCad files renamed by a closed-pattern text substitution (plan 25)
 
+- **Status:** Approved (owner, 2026-12-16, decision D98; recorded by the assistant)
 - **Rule / requirement deviated from:** CLAUDE.md rule 12 (CAD changes only through the KiCad scripting APIs: pcbnew, kicad-cli).
 - **Location:** the stored files of `hw/kicad/board/` (`.kicad_pcb`, `.kicad_sch`, `.kicad_sym`, `sym-lib-table`; the `.kicad_pro` stem is changed by `scripts/hw_rename_project.py`, DEV-010); the script `scripts/rename_product.py` and its tests.
 - **Justification:** a `pcbnew` save re-serialises the whole file (order, number format, version header), so the rename could not be shown to change names only. The script substitutes a closed list of strings (title, company, board text, library nickname, generator strings) and nothing else; copper data lines are never matched.
 - **Risk assessment:** a wrong substitution could change a net or a footprint reference. Compensating measures: the closed list, a second independent substitution in the test, a byte-for-byte comparison with the pinned "before" files, a `pcbnew` and `kicad-cli` geometry and netlist comparison, and unchanged results of ERC, DRC, the fab check and the quality gate (TC-322, TC-323).
 - **Scope & duration:** this one rename (plan 25). A later rename needs its own entry or a KiCad API.
-- **Approved by / date:** proposed by the assistant; the owner approves (plan 25, O9). Not approved yet.
+- **Approved by / date:** owner, 2026-12-16 (D98, plan 25, O9); recorded by the assistant.

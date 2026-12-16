@@ -1,6 +1,6 @@
 # 25 -- Rebrand to Lumnal and widen the product concept (design doc)
 
-- **Status:** **Approved** as the plan (owner, Ben Spoor, 2026-12-13, chat: "Fix commit message accept plan and perform rename"; recorded by the assistant in `docs/journal/2026-12-13-plan-25-approval.md`). The approval does **not** cover the requirement and deviation drafts (S0b), the exact hashes (O2b), O4 or O3. Three goldfish passes and three readiness passes (all NO-GO, findings fixed in Draft 5) are recorded in RV-035; the fourth readiness pass was recommended and has not run.
+- **Status:** **Approved** as the plan (owner, Ben Spoor, 2026-12-13, chat: "Fix commit message accept plan and perform rename"; recorded by the assistant in `docs/journal/2026-12-13-plan-25-approval.md`). The approval does **not** cover the requirement and deviation drafts (S0b), the exact hashes (O2b), O4 or O3. Three goldfish passes and three readiness passes (all NO-GO, findings fixed in Draft 5) are recorded in RV-035; the fourth readiness pass was recommended and has not run. **S0b (2026-12-16, D98, D99):** the owner approved the drafts; PR #20 is merged before S3.
 - **Date:** 2026-12-12 **Owner:** Ben Spoor (decides); written by the assistant
 - **Area:** project (sw, hw, mech, docs, regulatory)
 - **Requirements addressed (rule 1 fix, review finding):** a rename of `sw/`, `hw/` and `mech/` content has no Approved requirement today. S1 therefore drafts, with skill

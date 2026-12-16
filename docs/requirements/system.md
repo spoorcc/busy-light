@@ -649,7 +649,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Auditability
 - **Regulatory:** Product and manufacturer identification in the technical file and on labels (RED, CRA) *(guidance; no compliance row and no claim until the name is cleared)*
 - **Priority:** Should
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant)
 
 ### SYS-049 Not a safety alarm
 
@@ -662,5 +662,5 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** none (a statement about the absence of a safety function; no standard is claimed)
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant)
 

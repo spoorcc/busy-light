@@ -390,7 +390,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Auditability
 - **Regulatory:** RED/EMCD traceability *(guidance)*
 - **Priority:** Must
-- **Status:** In Review (amendment proposed by plan 25: the text `busy-light <revision>` becomes `lumnal <revision>`; previous status: Approved (owner, Ben Spoor, 2026-12-08, pre-approved with plan 21, decision D34 in `docs/journal/2026-12-08-board-identity-plan.md`; text of plan 21 section 4.6; recorded by the assistant)). The owner approves the new text; it is not approved yet.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant). Amendment of plan 25: the text `busy-light <revision>` became `lumnal <revision>`; before that: Approved (owner, 2026-12-08, decision D34 in `docs/journal/2026-12-08-board-identity-plan.md`; text of plan 21 section 4.6).
 
 ### HW-025 Ground reference under the USB data pair
 
