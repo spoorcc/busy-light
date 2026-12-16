@@ -121,4 +121,4 @@
 - **Procedure:** `west build -b esp32c3_devkitm sw/app` with `-Werror`; twister on native_sim for `sw/app/tests`; the node test that `DT_NODE_EXISTS(DT_NODELABEL(lumnal_pins))` and the pin count is above 0; `scripts/tests/test_sw_config_names.py` on the generated `.config`.
 - **Expected result / pass criteria:** clean build; the same pass counts as the baseline of `docs/verification/reports/plan-25-baseline.md`; `CONFIG_LUMNAL_*` present and `CONFIG_BUSY_LIGHT_*` absent; no log parser depends on the old start message.
 - **Automated:** yes (S2; the baseline could not be observed here)
-- **Evidence:** none
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
