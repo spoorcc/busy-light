@@ -4301,7 +4301,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESP32-C3-MINI-1-N4"
+		(property "MPN" "ESP32-C3-MINI-1-N4X"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4325,7 +4325,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2838502"
+		(property "LCSC" "C50390200"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

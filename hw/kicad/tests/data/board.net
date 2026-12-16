@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/s/778643951381/scratchpad/full/full.kicad_sch")
-		(date "2026-12-16T09:34:50")
+		(source "/tmp/claude-1000/s/563408103200/scratchpad/gen1/full.kicad_sch")
+		(date "2026-12-16T22:38:23")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -10557,11 +10557,11 @@
 			(footprint "CUSTOM:ESP32-C3-MINI-1")
 			(fields
 				(field
-					(name "MPN") "ESP32-C3-MINI-1-N4")
+					(name "MPN") "ESP32-C3-MINI-1-N4X")
 				(field
 					(name "Manufacturer") "Espressif")
 				(field
-					(name "LCSC") "C2838502")
+					(name "LCSC") "C50390200")
 				(field
 					(name "Function") "Radio module: runs the firmware, drives the LED data line, reads the button")
 				(field
@@ -10580,7 +10580,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "ESP32-C3-MINI-1-N4")
+				(value "ESP32-C3-MINI-1-N4X")
 			)
 			(property
 				(name "Manufacturer")
@@ -10588,7 +10588,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2838502")
+				(value "C50390200")
 			)
 			(property
 				(name "Function")
