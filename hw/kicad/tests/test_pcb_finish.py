@@ -273,6 +273,47 @@ class OnABoard(unittest.TestCase):
         self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetCompany()), ("busy-light", "${HW_REV}", "busy-light"))
         self.assertNotIn("busy-light other", self.bottom_texts(b))
 
+    def test_a_designator_does_not_move_the_board_text(self):
+        """The board must carry its identification; a designator may be left out. So the board text takes its place first: it is at
+        the same place with the label of TP1 and without it (a label beside TP1 would otherwise take the first free spot)."""
+        def run(args_extra, t):
+            path = Path(t) / "b.kicad_pcb"
+            b = pcbnew.BOARD()
+            edge = pcbnew.PCB_SHAPE(b)
+            edge.SetShape(pcbnew.SHAPE_T_RECT)
+            edge.SetLayer(pcbnew.Edge_Cuts)
+            edge.SetStart(pcbnew.VECTOR2I(0, 0))
+            edge.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(40), pcbnew.FromMM(20)))
+            edge.SetWidth(pcbnew.FromMM(0.1))
+            b.Add(edge)
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetReference("TP1")
+            pad = pcbnew.PAD(fp)
+            pad.SetNumber("1")
+            pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetLayerSet(pcbnew.PAD.SMDMask())
+            pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5), pcbnew.FromMM(1.5)))
+            fp.Add(pad)
+            b.Add(fp)
+            fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(12.0), pcbnew.FromMM(5.5)))
+            fp.Flip(fp.GetPosition(), False)
+            pcbnew.SaveBoard(str(path), b)
+            res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path), *args_extra], capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stdout[-500:] + res.stderr[-500:])
+            board = pcbnew.LoadBoard(str(path))
+            at = [d.GetPosition() for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+            return (at[0].x, at[0].y), board.FindFootprintByReference("TP1").Reference().IsVisible()
+
+        with tempfile.TemporaryDirectory() as t:
+            skip = Path(t) / "drc.json"
+            skip.write_text(json.dumps({"violations": [{"type": "silk_overlap", "items": [{"description": "Reference field of TP1"}]}]}))
+            with_label, visible = run((), t)
+            without_label, hidden = run((str(skip),), t)
+        self.assertTrue(visible)
+        self.assertFalse(hidden)
+        self.assertEqual(with_label, without_label)
+
     def test_no_room_for_the_board_text_exits_1_without_a_shorter_text(self):
         """Plan 21 S2: on the 20 mm board the reserved box does not fit; no fallback to a smaller or shorter text."""
         b, res = self.finish(width_mm=20.0, expect_rc=1)

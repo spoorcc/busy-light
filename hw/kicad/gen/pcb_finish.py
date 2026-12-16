@@ -10,7 +10,8 @@ no text and is listed. `fab_overlaps(board)` reports Fab references that overlap
 Fiducials: three round 1.0 mm pads with a 2.0 mm mask opening on each side, in copper-free spots far from each other.
 There is no bottom map any more (owner answer 13 of 2026-11-17 replaced by the assembly drawing, D63). Identification (RV-016 row 18;
 plan 21, HW-024): one B.SilkS text "busy-light ${HW_REV}" and the title block, written by identity.py; the place is the first one
-free for the widest stamp (identity.RESERVE_TEXT). No room: exit 1 (no shorter text).
+free for the widest stamp (identity.RESERVE_TEXT). It takes its place before the references: the board must carry it, a reference may be
+left off. No room: exit 1 (no shorter text).
 The geometry is in pure functions (tests/test_pcb_finish.py); the DRC of the finished board is the check.
 """
 from __future__ import annotations
@@ -368,6 +369,20 @@ def main(argv: list[str]) -> int:
     import json  # noqa: PLC0415
     skip = refs_in_silk_findings(json.load(open(argv[2], encoding="utf-8"))) if len(argv) > 2 else set()
     placed, missing = {"F": [], "B": []}, []
+    # the identification text (B.SilkS, mirrored) goes first: the board must carry it, a designator may be left out. The texts of an
+    # earlier pass were removed when the board was loaded
+    bottom_obst = [x for g in fps_all if g.GetLayerName() == "B.Cu" for x in obstacle_boxes(g)]
+    bottom_obst += [x for g in fps_all if g.GetReference() == "J1" for x in obstacle_boxes(g)]
+    tr = b.Tracks()
+    for i in range(tr.size()):
+        if tr[i].GetClass() == "PCB_VIA":
+            vb = tr[i].GetBoundingBox()
+            bottom_obst.append((vb.GetLeft() / NM, vb.GetTop() / NM, vb.GetRight() / NM, vb.GetBottom() / NM))
+    import identity  # noqa: PLC0415
+    identity.set_title_block(b)
+    id_pos = identity.place_board_text(b, bottom_obst)
+    if id_pos is not None:
+        placed["B"].append(text_box(identity.RESERVE_TEXT, id_pos, identity.TEXT_H_MM))
     for f in sorted(fps, key=lambda f: -((part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]))):
         side = "B" if f.GetLayerName() == "B.Cu" else "F"
         ref = f.GetReference()
@@ -400,18 +415,7 @@ def main(argv: list[str]) -> int:
         t_.SetPosition(pcbnew.VECTOR2I(int(pos[0] * NM), int(pos[1] * NM)))
         t_.SetVisible(True)
 
-    n_designators = len(placed["F"]) + len(placed["B"])
-    # the identification text (B.SilkS, mirrored); the texts of an earlier pass were removed when the board was loaded
-    bottom_obst = [x for g in fps_all if g.GetLayerName() == "B.Cu" for x in obstacle_boxes(g)]
-    bottom_obst += [x for g in fps_all if g.GetReference() == "J1" for x in obstacle_boxes(g)]
-    tr = b.Tracks()
-    for i in range(tr.size()):
-        if tr[i].GetClass() == "PCB_VIA":
-            vb = tr[i].GetBoundingBox()
-            bottom_obst.append((vb.GetLeft() / NM, vb.GetTop() / NM, vb.GetRight() / NM, vb.GetBottom() / NM))
-    import identity  # noqa: PLC0415
-    identity.set_title_block(b)
-    id_pos = identity.place_board_text(b, bottom_obst + placed["B"])
+    n_designators = len(placed["F"]) + len(placed["B"]) - (id_pos is not None)
 
     b.Save(argv[1])
     overlaps = fab_overlaps(b)

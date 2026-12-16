@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Changed
 
+- The board name text on the bottom takes its place before the part references, so a reference label cannot take
+  its space (HW-024).
 - **The AND gate U10 is gone** (ADR-0036 Proposed, HW-021, SW-009): the processor reads the hold-off state on GPIO6, through
   a divider (R6, new R29 180 kohm), and the fault of the load switch on GPIO10. Firmware takes the AND. U10 and C59 removed.
 - Schematic and placement follow the checks of the design review (HW-019): the USB and CC lines pass through the ESD array
