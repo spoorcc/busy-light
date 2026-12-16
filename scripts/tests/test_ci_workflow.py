@@ -38,6 +38,27 @@ class DocsJob(unittest.TestCase):
         self.assertNotIn("continue-on-error", hit[0])
 
 
+class SiteJob(unittest.TestCase):
+    """Plan 28 (TC-344, TC-345, TC-347): the site is built and tested; the compare blocks."""
+
+    def setUp(self) -> None:
+        self.jobs = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]
+
+    def test_the_site_job_builds_from_hashed_requirements(self) -> None:
+        runs = [s.get("run", "") for s in self.jobs["site"]["steps"]]
+        self.assertIn(
+            "python -m pip install --require-hashes -r scripts/requirements-docs.txt", runs
+        )
+        self.assertIn("scripts/build_site.sh", runs)
+
+    def test_the_netlist_compare_blocks(self) -> None:
+        steps = self.jobs["hardware"]["steps"]
+        hit = [s for s in steps if "docs_netlist_compare.py" in s.get("run", "")]
+        self.assertEqual(len(hit), 1)
+        self.assertNotIn("continue-on-error", hit[0])
+        self.assertNotIn("||", hit[0]["run"])
+
+
 class HardwareJob(unittest.TestCase):
     """RV-016 row 26: pull requests run the hardware tests (board, placement rules, sourcing),
     not only fab-release.yml on main."""

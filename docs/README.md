@@ -12,6 +12,7 @@ gates, IDs and review rules that all other documents follow.
 | `standards/` | Coding standard, writing standard (ASD-STE100 based), HW and mechanical DFx rules, deviation register |
 | `regulatory/` | CE/market-access: applicability assessment, compliance matrix, technical file (dossier) |
 | `user/` | User documentation (manual, quick start, safety) |
+| `site/` | Documentation site for makers and contributors (Diátaxis); build with `scripts/build_site.sh` |
 | `risk/` | Risk register / FMEA |
 | `verification/` | Test plans, test reports, traceability, release records |
 | `reviews/` | Formal review records |

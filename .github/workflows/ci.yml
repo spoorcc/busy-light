@@ -46,6 +46,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy scripts
+      - name: mypy on the block data of the documentation site (plan 28)
+        run: MYPYPATH=scripts mypy docs/site/circuits
       # hw/kicad/ is in the ruff extend-exclude, so the four steps above never see led_cells.py (plan 08 section S):
       # the five-parameter rule, the format and the strict mypy run on it by path.
       - name: ruff and strict mypy on hw/kicad/gen/led_cells.py (outside the exclude-based steps above)
@@ -68,6 +70,13 @@ jobs:
           pip install --break-system-packages --ignore-installed --require-hashes -r scripts/requirements-fab.txt -r scripts/requirements-fab-test.txt
       - run: scripts/ci_hw.sh
         env: {HW_CI_OUT: hw-reports}
+      # Plan 28 (TC-347): the documentation site is generated from the stored netlist, so it must equal the netlist
+      # of the stored schematic. Blocking: a failed export or a difference fails the job.
+      - name: Stored netlist equals the stored schematic
+        if: always()
+        run: |
+          kicad-cli sch export netlist --format kicadsexpr --output /tmp/stored-schematic.net hw/kicad/board/lumnal.kicad_sch
+          python3 scripts/docs_netlist_compare.py hw/kicad/tests/data/board.net /tmp/stored-schematic.net
       # Plan 22 S1b: KiCad 10.0.8 ignores a rule file it rejects (no message, same exit code). The canary shows that
       # scripts/hwq/rules/strict.kicad_dru is loaded and that every strict floor is reported; HWQ_CANARY_REQUIRED=1
       # makes a missing pcbnew or kicad-cli a failure, not a skip.
@@ -120,3 +129,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib device-tree-compiler ninja-build cmake clang-tidy
       - run: scripts/ci_sw.sh
         env: {ZEPHYR_TOOLCHAIN_VARIANT: host}
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - run: python -m pip install --require-hashes -r scripts/requirements-docs.txt
+      - run: scripts/build_site.sh

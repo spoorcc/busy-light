@@ -1,0 +1,29 @@
+@startuml hw-power-signal-path
+' Plan 28: what the board netlist joins, by circuit block (ARCH-001 to ARCH-004).
+skinparam defaultFontName "Noto Sans"
+!pragma layout smetana
+left to right direction
+skinparam componentStyle rectangle
+component "USB-C connector J1" as usb
+component "Shunt R22" as shunt
+component "Load switch U7" as sw
+component "3.3 V regulator U8" as reg
+component "CC detector U1\nand inverter U2" as cc
+component "Radio module U9" as mcu
+component "LED buffer U11" as buf
+component "36 LEDs" as leds
+component "Button SW1" as btn
+
+usb --> shunt : VBUS
+shunt --> sw : VBUS_IC
+sw --> reg : ~+5V
+sw --> leds : ~+5V
+sw --> buf : ~+5V
+reg --> mcu : ~+3V3
+usb ..> cc : CC1, CC2
+cc ..> mcu : offered current
+usb <..> mcu : USB data
+btn ..> mcu : press
+mcu ..> buf : LED data
+buf ..> leds : LED data
+@enduml

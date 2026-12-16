@@ -15,7 +15,7 @@ import sys
 from pathlib import PurePosixPath
 from typing import Any
 
-CODE_SUFFIXES = {".py", ".sh", ".c", ".h", ".cmake", ".overlay", ".conf", ".yml", ".yaml"}
+CODE_SUFFIXES = {".py", ".sh", ".c", ".h", ".cmake", ".overlay", ".conf", ".yml", ".yaml", ".css"}
 CODE_NAMES = {"CMakeLists.txt", "Kconfig", "west.yml"}
 DOC_LICENCE = "CC-BY-NC-SA-4.0"
 # Files with a code-like suffix that are data or documentation (add with a reason).
