@@ -121,7 +121,7 @@ Floors (millimetres):
 | Hole to hole | `min_hole_to_hole` | 0.45 | fab 0.45 (guardrails section 3); the stored board's via-to-via gap is at least 0.467, and the J1 through-hole pads (0.85 mm pitch, 0.4 mm drill) give 0.45, no margin |
 | Hole clearance | `min_hole_clearance` | 0.25 | value already in use; guardrails section 3 records 0.28 as the fab value for a plated hole to a track (suggestion 0.35), so this floor is below the fab value |
 | Copper to edge | `min_copper_edge_clearance` | 0.3 | guardrails section 3 |
-| Silk clearance | `min_silk_clearance` | 0.15 | fab 0.15 (guardrails section 3) |
+| Silk clearance | `min_silk_clearance` | 0.15 | fab 0.15, pad to silkscreen (guardrails section 3); the strict rule leaves out tracks and tented vias, which may carry silk (D96) |
 | Text height | `min_text_height` | 1.0 | fab 1.0 (guardrails section 3) |
 | Text thickness | `min_text_thickness` | 0.15 | fab silk line 0.15 (guardrails section 3) |
 | Through hole | `min_through_hole_diameter` | 0.3 | value already in use |

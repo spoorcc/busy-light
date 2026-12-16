@@ -92,24 +92,6 @@ class Texts(unittest.TestCase):
 class CopperObstacles(unittest.TestCase):
     """Plan 22 S5: tracks and vias are obstacles of a designator text (the hand-routed board had 15 silk_overlap findings in pass 1)."""
 
-    def test_a_track_gives_boxes_along_its_whole_length(self):
-        boxes = F.segment_boxes(0.0, 0.0, 4.0, 0.0, 0.2)
-        self.assertGreaterEqual(len(boxes), 8)
-        self.assertEqual((min(b[0] for b in boxes), max(b[2] for b in boxes)), (-0.1, 4.1))
-        self.assertTrue(all(abs((b[3] - b[1]) - 0.2) < 1e-9 for b in boxes))
-
-    def test_a_via_gives_one_box_of_its_diameter(self):
-        (box,) = F.segment_boxes(1.0, 2.0, 1.0, 2.0, 0.6)
-        self.assertEqual(tuple(round(v, 6) for v in box), (0.7, 1.7, 1.3, 2.3))
-
-    def test_the_text_moves_off_a_track_beside_the_part(self):
-        part = (0.0, 0.0, 2.0, 1.0)
-        free = F.place_text("C1", part, obstacles=[], inside=lambda r: True, height=1.0)
-        track = F.segment_boxes(-6.0, free[1], 8.0, free[1], 0.2)        # a track right through the free spot
-        pos = F.place_text("C1", part, obstacles=track, inside=lambda r: True, height=1.0)
-        self.assertIsNotNone(pos)
-        self.assertFalse(any(F.overlap(F.text_box("C1", pos, 1.0), b, F.MARGIN) for b in track))
-
 
 class Findings(unittest.TestCase):
     def test_identification_text_takes_the_first_free_place(self):
@@ -165,6 +147,23 @@ class LabelOwner(unittest.TestCase):
     def test_a_label_beside_its_own_pad_belongs_to_it(self):
         self.assertTrue(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(20.0, 10.0)]))
 
+    def test_a_test_point_label_can_sit_between_the_eight_directions(self):
+        """The fixed directions of place_text miss a spot that lies a little above the side of the pad."""
+        part = (8.7, 8.7, 11.3, 11.3)
+        walls = [(0.0, 10.6, 30.0, 20.0), (0.0, 0.0, 30.0, 8.2), (0.0, 0.0, 8.6, 30.0)]
+        any_box = lambda r: True                                                              # noqa: E731
+        self.assertIsNone(F.place_text("TP4", part, walls, any_box, 1.0))
+        pos = F.place_label("TP4", part, walls, any_box, 1.0)
+        self.assertIsNotNone(pos)
+        self.assertFalse(any(F.overlap(F.text_box("TP4", pos, 1.0), w, F.MARGIN) for w in walls))
+
+    def test_crowded_test_points_get_their_label_first(self):
+        pads = {"TP1": (0.0, 0.0), "TP2": (30.0, 0.0), "TP3": (33.0, 0.0), "TP4": (31.0, 3.0)}
+        refs = ["U9", "TP1", "TP2", "TP3", "TP4", "C1"]
+        order = sorted(refs, key=lambda r: F.label_order(r, {"U9": 100.0, "C1": 2.0}.get(r, 6.0), pads))
+        self.assertEqual(order[3:], ["TP1", "U9", "C1"])
+        self.assertEqual(set(order[:3]), {"TP2", "TP3", "TP4"})
+
     def test_a_label_far_from_its_pad_does_not(self):
         self.assertFalse(F.label_belongs((13.5, 9.5, 16.5, 10.5), (10.0, 10.0), []))          # 2.75 mm from the pad edge
 
@@ -215,7 +214,7 @@ class OnABoard(unittest.TestCase):
     of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
-    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False):
+    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False, covered_tracks=False):
         """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
         (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
         spot below it. Returns the finished board and the process result."""
@@ -250,6 +249,29 @@ class OnABoard(unittest.TestCase):
                     fp.Add(seg)
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
+            if covered_tracks:                                  # a bottom test point between tracks: no spot is clear of copper
+                tp = pcbnew.FOOTPRINT(b)
+                tp.SetReference("TP1")
+                tp.SetLayer(pcbnew.B_Cu)
+                dot = pcbnew.PAD(tp)
+                dot.SetNumber("1")
+                dot.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+                dot.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+                ls = pcbnew.LSET()
+                ls.AddLayer(pcbnew.B_Cu)
+                ls.AddLayer(pcbnew.B_Mask)
+                dot.SetLayerSet(ls)
+                dot.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5), pcbnew.FromMM(1.5)))
+                tp.Add(dot)
+                b.Add(tp)
+                tp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(30), pcbnew.FromMM(8)))
+                for y in (3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 10.0, 11.0, 12.0, 13.0):
+                    tr = pcbnew.PCB_TRACK(b)
+                    tr.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(22), pcbnew.FromMM(y)))
+                    tr.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(39), pcbnew.FromMM(y)))
+                    tr.SetWidth(pcbnew.FromMM(0.2))
+                    tr.SetLayer(pcbnew.B_Cu)
+                    b.Add(tr)
             for k, ref in enumerate(extra_refs):                                        # more parts, further right, mid height
                 g = pcbnew.FOOTPRINT(b)
                 g.SetReference(ref)
@@ -272,6 +294,13 @@ class OnABoard(unittest.TestCase):
     @staticmethod
     def bottom_texts(b):
         return [d.GetText() for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
+
+    def test_a_label_may_cross_covered_copper(self):
+        """Owner 2026-12-16: silkscreen may run over copper under solder mask, only exposed pads are excluded (JLCPCB)."""
+        board, _ = self.finish(covered_tracks=True)
+        ref = board.FindFootprintByReference("TP1").Reference()
+        self.assertTrue(ref.IsVisible())
+        self.assertEqual(ref.GetLayer(), pcbnew.B_SilkS)
 
     def test_the_board_text_and_title_block_are_the_identity(self):
         """Plan 21 S2 (HW-024): one text busy-light ${HW_REV}, mirrored, 1.0 mm; the title block of identity.py.

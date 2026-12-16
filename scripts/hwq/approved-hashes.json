@@ -13,8 +13,8 @@
     },
     {
       "path": "scripts/hwq/rules/strict.kicad_dru",
-      "sha256": "fbf06645fd585f4fbf72b300cb53638e7c50a25f91229407d1ca543276ef7cb2",
-      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+   "sha256": "0a73b3a305b7fb26e58da1a11fd1d6edf65ede6fd6258343d5fe1f57f9755166",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D96"
     },
     {
       "path": "hw/kicad/board/known-open-violations.json",

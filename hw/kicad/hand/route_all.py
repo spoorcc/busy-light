@@ -23,7 +23,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import pcbnew  # noqa: E402
 
 import kit  # noqa: E402
-import pcb_finish as FIN  # noqa: E402
 import pcb_fix as F  # noqa: E402
 import pcb_rules as R  # noqa: E402
 
@@ -45,26 +44,6 @@ TP_KEEP_ID = (24.0, 53.5, 52.0, 59.0)             # x0, y0, x1, y1: bottom strip
 EARLY_FANOUT = (("U7", "2"), ("U1", "4"))      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
 TP_SPACING = 2.7       # centre distance of two test points: their courtyards are 2.59 mm squares
 TP_HALF = 1.3          # half the courtyard of a test point footprint (2.59 mm)
-
-
-def tp_box(p):
-    """The courtyard square of a test point at p."""
-    return (p[0] - TP_HALF, p[1] - TP_HALF, p[0] + TP_HALF, p[1] + TP_HALF)
-
-
-def place_in_best_order(order, attempt, tries=12):
-    """`attempt(order)` places the test points `order` on a freshly loaded board and returns (board, result). Each failed test point
-    goes to the front of the next order. Returns the first result without a failure, else the one with the fewest."""
-    best, seen = None, []
-    while len(seen) < tries and order not in seen:
-        seen.append(order)
-        board, res = attempt(order)
-        if best is None or len(res["failed"]) < len(best[1]["failed"]):
-            best = (board, res)
-        if not res["failed"]:
-            break
-        order = res["failed"] + [r for r in order if r not in res["failed"]]
-    return best
 
 
 def is_ring(ref):
@@ -410,11 +389,8 @@ class Router:
     # ---- stage C: test points go last, into free space beside their net
     def place_tps(self, tps):
         placed = []
-        labels = []                      # the B.SilkS boxes reserved for the labels of the placed test points (HW-008)
         out = {"ok": [], "failed": []}
         R_TP = 0.75
-        in_board = FIN.in_board_test(self.board)
-        saved_measure, FIN._measure = FIN._measure, lambda s, h: FIN.measure_with_pcbnew(s, h, board=self.board)
         for ref, fp, net in sorted(tps, key=lambda t: t[0] not in TP_PINS):     # pinned first: no other test point takes its place
             w = 0.25 if net in ("GND", "+5V", "+3V3") else 0.2
             anchors = []
@@ -435,22 +411,20 @@ class Router:
                 for n, c, dia, dr in self.model.vias:
                     if n == net:
                         anchors.append((c, "via"))
-            best = best_label = None
+            best = None
             pad_pts = [c for _, _, c, _ in pads_of(self, net)]
             for A, kind in anchors:
                 if math.hypot(A[0] - 40, A[1] - 40) > 25.5:
                     continue
                 spots = [kit.r4((A[0] + d * math.cos(math.radians(k * 22.5)), A[1] + d * math.sin(math.radians(k * 22.5))))
-                         for d in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0) for k in range(16)]
+                         for d in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0) for k in range(16)]
                 for P in ([TP_PINS[ref]] if ref in TP_PINS else spots):
                     if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
                         continue
                     if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
                         continue
-                    if not self.tp_clear(net, P, R_TP) or any(FIN.overlap(tp_box(P), q, 0.0) for q in labels):
+                    if not self.tp_clear(net, P, R_TP):
                         continue
-                    if any(FIN.pad_gap(l, P) < FIN.pad_gap(l, q) + FIN.TP_LABEL_LEAD for l, q in zip(labels, placed)):
-                        continue                  # the new pad would take over the label of an earlier one
                     V = A
                     if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
                         continue
@@ -459,13 +433,7 @@ class Router:
                         continue
                     score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts) + tp_detour_penalty(P, A, kit.length(got[0]), pad_pts)
                     if best is None or score < best[0]:
-                        stub_boxes = [q for a, b in zip(got[0], got[0][1:]) for q in FIN.segment_boxes(a[0], a[1], b[0], b[1], w)]
-                        if any(FIN.overlap(q, l, 0.0) for q in stub_boxes for l in labels):
-                            continue
-                        label = self.tp_label(ref, P, stub_boxes + labels + [tp_box(q) for q in placed], in_board, placed)
-                        if label is None:
-                            continue
-                        best, best_label = (score, P, V, kind, got[0]), label
+                        best = (score, P, V, kind, got[0])
                 if best and best[0] < 2.0 and ref not in TP_PINS:     # a pinned spot: every anchor competes
                     break
             if best is None:
@@ -479,27 +447,8 @@ class Router:
             poly = round_pad_poly(P, R_TP)
             self.model.pads.append((net, poly, ref, "1", {"B.Cu"}))
             placed.append(P)
-            labels.append(best_label)
-            out.setdefault("labels", []).append([round(v, 3) for v in best_label])
             out["ok"].append("%s at (%.1f, %.1f) %s" % (ref, P[0], P[1], kind))
-        FIN._measure = saved_measure
         return out
-
-    def tp_label(self, ref, P, others, in_board, pads=()):
-        """Box of a free B.SilkS spot for the label of the test point `ref` at P, found as the finishing step finds it, or None.
-        It keeps off the bottom-side parts and pads, the B.Cu tracks, the vias, the identification strip and the boxes in `others`."""
-        near = [q for _, q in self.model.courtyards_b] + list(others) + [TP_KEEP_ID]
-        for _n, poly, r, _num, lay in self.model.pads:
-            if "B.Cu" in lay and not r.startswith("TP"):
-                near.append((min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly)))
-        for _n, ly, a, b, ww in self.model.tracks:
-            if ly == "B.Cu" and kit.pt_seg(P, a, b) < 9.0:
-                near += FIN.segment_boxes(a[0], a[1], b[0], b[1], ww)
-        for _n, c, dia, _dr in self.model.vias:
-            near += FIN.segment_boxes(c[0], c[1], c[0], c[1], dia)
-        pos = FIN.place_text(ref, tp_box(P), near, lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
-                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5) and FIN.label_belongs(r, P, list(pads)), FIN.REF_HEIGHT)
-        return None if pos is None else FIN.text_box(ref, pos, FIN.REF_HEIGHT)
 
     def acute_join(self, net, pts):
         """True when the last leg of the B.Cu stub `pts` (test point first, anchor last) meets a B.Cu track end of the same net
@@ -740,15 +689,9 @@ def main(src, dst, report=None):
         res["escape"] = esc
         print("escape ok", len(esc["ok"]), "failed", esc["failed"], flush=True)
     elif stage == "C":
-        def attempt(order):
-            trial = pcbnew.LoadBoard(src)
-            router = Router(trial)
-            for poly in rt_keepouts(trial):
-                router.model.keepouts.append(poly)
-            fps = {f.GetReference(): f for f in trial.GetFootprints()}
-            return trial, router.place_tps([(r, fps[r], fps[r].Pads()[0].GetNetname()) for r in order])
-
-        board, res["tps"] = place_in_best_order([t[0] for t in sorted(tps, key=lambda t: int(t[0][2:]))], attempt)
+        for poly in rt_keepouts(board):
+            rt.model.keepouts.append(poly)
+        res["tps"] = rt.place_tps(sorted(tps, key=lambda t: int(t[0][2:])))
         print("test points", res["tps"], flush=True)
     else:
         joined = join_near(rt)

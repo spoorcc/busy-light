@@ -1,11 +1,11 @@
 {
  "router": "hw/kicad/hand/run_hand.sh (no autorouter), then hw/kicad/gen/run_finish.sh",
- "created": "2026-12-16T17:46:38Z",
- "flow_commit": "eafc0cc",
- "input_board_sha256": "429934df17bb7525728d5c8a1ff53d6d2f42c8c2b6f6b0a0da80476d83c73acd",
+ "created": "2026-12-16T16:06:54Z",
+ "flow_commit": "2d68672",
+ "input_board_sha256": "52bbd49234cb684beb594b3cf0a53a941143e9303a118a52c3da838df915de65",
  "hand_plan_sha256": "e6b5f3f404f1576f4b8036bf8e37a21e35470b34cc367ad9915e20de76b92696",
  "netlist_sha256": "63ad91484ce60332780f1976f6d9e9f1dde33890f02d9e9109b0383b8994d4e1",
- "routed_board_sha256": "dac3f82a3e7c9e4898345d9bd2b7551fe3b58129222c61b69dc3de1b06c668b3",
+ "routed_board_sha256": "fd07986774c1a5f24b4c79ad383afd6866511d7955f2a39fc3764b70a2c5fea3",
  "kicad_version": "10.0.8",
  "planes": "inner",
  "note": "Design-review revision (HW-019); routed board is sF.kicad_pcb of work-folder run r17."

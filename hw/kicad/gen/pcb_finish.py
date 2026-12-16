@@ -126,7 +126,7 @@ def text_box(s: str, pos: tuple[float, float], height: float) -> Rect:
 
 TP_PAD_RADIUS = 0.75     # the round test pad
 TP_LABEL_MAX_GAP = 2.0   # mm from the edge of its own pad to a test point label
-TP_LABEL_LEAD = 1.0      # mm that every other test pad is farther from the label than the own pad
+TP_LABEL_LEAD = 0.5      # mm that every other test pad is farther from the label than the own pad
 
 
 def pad_gap(box: Rect, pos: tuple[float, float]) -> float:
@@ -138,6 +138,15 @@ def label_belongs(box: Rect, own: tuple[float, float], others: list[tuple[float,
     """True when the label in `box` reads as the label of the test pad at `own` and of no other one (HW-008)."""
     gap = pad_gap(box, own)
     return gap <= TP_LABEL_MAX_GAP and all(pad_gap(box, o) >= gap + TP_LABEL_LEAD for o in others)
+
+
+def label_order(ref: str, area: float, pads: dict) -> tuple:
+    """Sort key of the designator placement: test points first, the most crowded ones first (few spots read as theirs, and a
+    neighbour's label placed earlier can take them); then the other parts, largest first."""
+    if ref not in pads:
+        return (1, -area)
+    near = sorted(math.dist(pads[ref], p) for r, p in pads.items() if r != ref)[:3]
+    return (0, sum(near))
 
 
 def place_text(ref: str, part: Rect, obstacles: list[Rect], inside, height: float):
@@ -155,6 +164,23 @@ def place_text(ref: str, part: Rect, obstacles: list[Rect], inside, height: floa
         if overlap(box, part, MARGIN) or not inside(box):
             continue
         if any(overlap(box, o, MARGIN) for o in obstacles):
+            continue
+        return (x, y)
+    return None
+
+
+def place_label(ref: str, part: Rect, obstacles: list[Rect], inside, height: float, step: float = 0.2):
+    """`place_text` for a test point; when its eight directions find nothing, the free spot of a grid around the part that lies nearest.
+    The caller's `inside` carries the ownership rule, which bounds how far the grid is of use."""
+    pos = place_text(ref, part, obstacles, inside, height)
+    if pos is not None:
+        return pos
+    cx, cy = (part[0] + part[2]) / 2, (part[1] + part[3]) / 2
+    n = int(6.0 / step)
+    for i, j in sorted(((i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)), key=lambda v: (v[0] * v[0] + v[1] * v[1], v)):
+        x, y = cx + i * step, cy + j * step
+        box = text_box(ref, (x, y), height)
+        if not inside(box) or overlap(box, part, MARGIN) or any(overlap(box, o, MARGIN) for o in obstacles):
             continue
         return (x, y)
     return None
@@ -222,31 +248,6 @@ def obstacle_boxes(g) -> list[Rect]:
     for i in range(len(pl)):
         q = pl[i].GetBoundingBox()
         out.append((q.GetLeft() / NM, q.GetTop() / NM, q.GetRight() / NM, q.GetBottom() / NM))
-    return out
-
-
-def segment_boxes(x0: float, y0: float, x1: float, y1: float, w: float, step: float = 0.5) -> list[Rect]:
-    """Boxes (mm) along a track or a via (a segment of length 0): a text that avoids them keeps off the copper. Plan 22 S5: the finishing
-    pass named only pads and courtyards, so the texts of the hand-routed board sat on tracks and vias (silk_overlap)."""
-    length = math.hypot(x1 - x0, y1 - y0)
-    n = max(1, int(length / step)) if length > 0 else 0
-    r = w / 2
-    if n == 0:
-        return [(x0 - r, y0 - r, x0 + r, y0 + r)]
-    return [(x0 + (x1 - x0) * k / n - r, y0 + (y1 - y0) * k / n - r, x0 + (x1 - x0) * k / n + r, y0 + (y1 - y0) * k / n + r) for k in range(n + 1)]
-
-
-def copper_boxes(board, layer_name: str) -> list[Rect]:
-    """`segment_boxes` of every track on `layer_name` and of every via (a via is on both sides)."""
-    import pcbnew  # noqa: PLC0415
-    out = []
-    for t in board.GetTracks():
-        if t.GetClass() == "PCB_VIA":
-            c = t.GetPosition()
-            out += segment_boxes(c.x / NM, c.y / NM, c.x / NM, c.y / NM, pcbnew.Cast_to_PCB_VIA(t).GetWidth(board.GetLayerID(layer_name)) / NM)
-        elif t.GetLayerName() == layer_name:
-            s, e = t.GetStart(), t.GetEnd()
-            out += segment_boxes(s.x / NM, s.y / NM, e.x / NM, e.y / NM, t.GetWidth() / NM)
     return out
 
 
@@ -381,7 +382,6 @@ def main(argv: list[str]) -> int:
             pad.SetLayerSet(ls)
             fid_count += 1
     fps_all = list(b.GetFootprints())                     # the parts and the new fiducials: obstacles for the texts
-    copper = {"F": copper_boxes(b, "F.Cu"), "B": copper_boxes(b, "B.Cu")}     # tracks and vias are obstacles too (silk_overlap)
     import json  # noqa: PLC0415
     skip = refs_in_silk_findings(json.load(open(argv[2], encoding="utf-8"))) if len(argv) > 2 else set()
     placed, missing = {"F": [], "B": []}, []
@@ -399,12 +399,13 @@ def main(argv: list[str]) -> int:
     id_pos = identity.place_board_text(b, bottom_obst)
     if id_pos is not None:
         placed["B"].append(text_box(identity.RESERVE_TEXT, id_pos, identity.TEXT_H_MM))
-    for f in sorted(fps, key=lambda f: -((part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]))):
+    pads = {g.GetReference(): (g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g.GetReference().startswith("TP")}
+    for f in sorted(fps, key=lambda f: label_order(f.GetReference(), (part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]), pads)):
         side = "B" if f.GetLayerName() == "B.Cu" else "F"
         ref = f.GetReference()
         if f.GetAttributes() & pcbnew.FP_BOARD_ONLY:
             continue
-        boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)] + (copper[side] if ref in KEY_REFS else [])   # only silkscreen texts keep off copper; the Fab layer is not printed
+        boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]   # tracks and tented vias may carry silk
         own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
         if own is None:
             pads = obstacle_boxes(f)
@@ -413,7 +414,7 @@ def main(argv: list[str]) -> int:
         mine = f.GetPosition()
         others = [(g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g is not f and g.GetReference().startswith("TP")]
         for h, t in (() if ref in skip else ((REF_HEIGHT, REF_THICKNESS),)):
-            pos = place_text(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
+            pos = (place_label if ref.startswith("TP") else place_text)(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
                              and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5)
                              and (not ref.startswith("TP") or label_belongs(r, (mine.x / NM, mine.y / NM), others)), h)
             if pos:

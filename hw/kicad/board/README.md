@@ -23,13 +23,13 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   ERC 0 findings (`../tests/data/board.net` and `board-generated.net` hold this netlist).
 - Placement: the input board `../hand/inputs/ring.*.src`, brought up to the netlist by `../hand/sync_netlist.py`, then the parts at the poses
   of `../hand/plan.json`. Test point TP8 has a fixed position (`TP_PINS` in `../hand/route_all.py`).
-- Routing: `sh ../hand/run_hand.sh <work dir>` with `NET=<netlist>`, code of commit `eafc0cc` (the work folder is not stored;
+- Routing: `sh ../hand/run_hand.sh <work dir>` with `NET=<netlist>`, code of commit `2d68672` (the work folder is not stored;
   `run_meta.json` holds the hashes of the input board, the plan, the netlist and the routed board). The flow draws the USB pair first, then
   the fixed tracks of `../hand/fixed_tracks.py` (links that the search does not find), then the other nets. See `../hand/README.md`.
 - Finishing: `../gen/run_finish.sh` in three passes (the identification text `busy-light ${HW_REV}` first, then silkscreen designators for the
   key parts, fiducials FID1 to FID6 and the title blocks of plan 21). Designators of the other parts are on the Fab layer. J1, U9, SW1, TVS2 and
-  all 14 test points have a silkscreen text: the test point stage of the hand flow places a test point only where its label fits, and the
-  repair and simplify steps keep off those spots.
+  all 14 test points have a silkscreen text. A label may cross covered tracks and tented vias, not exposed pads (D96); a test point label
+  is at most 2.0 mm from its own pad and at least 0.5 mm nearer to it than to any other (the assistant's judgement values).
 - Tools: KiCad 10.0.8 (pcbnew and kicad-cli on the host), KiKit 1.8.1 for the panel.
 - Sourcing: `../gen/pcb_sourcing.py` against the schematic.
 
@@ -43,8 +43,8 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 - `../gen/pcb_fabcheck.py --no-via-in-pad`: PASS. 223 vias, 664 tracks (574 on F.Cu, 90 on B.Cu), 0 vias in an SMD pad; all 223 vias have the
   minimum annular ring (below the recommended ring).
 - `../gen/pcb_layout_check.py`: 20 of 20 placement rules measured and met, both copper checks pass (the rule for the capacitor of U10 is gone with U10).
-- `../gen/pcb_power_check.py` (analyst currents and screening bounds, not a thermal or EMC statement): +3V3 4.8 mV, +5V 7.9 mV, VBUS 10.6 mV,
-  VBUS_IC 5.3 mV; input path J1 to U7 copper 15.9 mV, with R22 at 10 mohm 33.1 mV of 100 mV (HW-017); ring cases at most 17.0 mV. Report only:
+- `../gen/pcb_power_check.py` (analyst currents and screening bounds, not a thermal or EMC statement): +3V3 4.8 mV, +5V 8.3 mV, VBUS 10.6 mV,
+  VBUS_IC 5.3 mV; input path J1 to U7 copper 15.9 mV, with R22 at 10 mohm 33.1 mV of 100 mV (HW-017); ring cases at most 16.2 mV. Report only:
   the far +3V3 load U2 40.5 mV (46.9 mm of trunk).
 - HW-025 (GND reference under the USB pair, `../gen/gnd_coverage.py`): 0 points of the pair not over GND.
 - `../gen/pcb_testpoints.py`: PASS.

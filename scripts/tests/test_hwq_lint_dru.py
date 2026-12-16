@@ -81,5 +81,20 @@ class LintTests(unittest.TestCase):
         self.assertEqual(set(lint_dru.FLOOR_KEY.values()), set(DEFAULT.floors))
 
 
+class SilkOverCoveredCopperTests(unittest.TestCase):
+    """Owner 2026-12-16: the fab limit is pad to silkscreen.
+
+    Silk over a track or a via under solder mask is no finding."""
+
+    def test_only_the_silk_rule_has_a_condition_and_it_leaves_out_tracks_and_vias(self) -> None:
+        cond = {r.name: r.condition for r in lint_dru.parse_dru(make_dru.render())}
+        silk = cond.pop("strict_silk_clearance")
+        assert silk is not None
+        for side in ("A", "B"):
+            for kind in ("Track", "Via"):
+                self.assertIn(f"{side}.Type != '{kind}'", silk)
+        self.assertEqual(set(cond.values()), {None})
+
+
 if __name__ == "__main__":
     unittest.main()

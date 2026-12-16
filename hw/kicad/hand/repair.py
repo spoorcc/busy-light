@@ -182,7 +182,6 @@ def main(src, dst, report=None, dangling_only=False):
     rt = RA.Router(board)
     for poly in RA.rt_keepouts(board):
         rt.model.keepouts.append(poly)
-    rt.model.reserve_from_env()              # the label spots that the test point stage reserved
     failed_keys = set()
     for net in sorted({n for n, *_ in rt.model.pads if n and not n.startswith("unconnected-")}):
         for _round in range(6):
