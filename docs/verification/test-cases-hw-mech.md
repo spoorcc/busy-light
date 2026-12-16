@@ -307,7 +307,7 @@
 | 23 | HW-021 (8) unplug decay | cable unplugged | VBUS_IC, +5V, 3V3 and FAULT_N decay | record |
 | 24 | RISK-043 CC IC temperature | board at 0 degC and at 70 degC ambient | level and GATE_OK_RB behaviour | record |
 
-- **Proposed change (ADR-0036, 2026-12-16, not approved):** U10 is gone. Read "GATE_OK_RB" as HOLD_OK (GPIO6) high and
+- **Approved change (ADR-0036; owner, 2026-12-16, decision D91 in `docs/journal/2026-12-16-design-review-decisions.md`; recorded by the assistant):** U10 is gone. Read "GATE_OK_RB" as HOLD_OK (GPIO6) high and
   FAULT_N (GPIO10) high, measured on both lines. Row 18 (U10 output stuck high) does not apply. Add: HOLD_OK at the processor
   pin is between 2.48 V and 3.6 V with VDD_U1 from 4.0 V to 5.4 V.
 

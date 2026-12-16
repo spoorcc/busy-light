@@ -39,3 +39,4 @@ policy file is this one waiver entry; its new hash is in `scripts/hwq/approved-h
 | D88 | The finished design-review board is stored in `hw/kicad/board/` on branch `design-review-rules` |
 | D89 | ADR-0036 is Accepted (owner: "Accept Adr 36"). The amendments of HW-021 and SW-009 stay open |
 | D90 | The ADR-0036 amendments of HW-021 and SW-009 are Approved (owner: "Accept them"). TC-219 keeps its proposed note |
+| D91 | The ADR-0036 note of TC-219 is Approved (owner: "Yes accept") |
