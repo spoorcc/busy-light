@@ -22,7 +22,7 @@ def at(x, y):
 
 @unittest.skipIf(pcbnew is None, "pcbnew is not installed")
 class PinnedTestPoint(unittest.TestCase):
-    def run_stage(self, pins, extra_via=None):
+    def run_stage(self, pins, extra_via=None, other_tracks=()):
         b = pcbnew.BOARD()
         b.SetCopperLayerCount(4)
         edge = pcbnew.PCB_SHAPE(b)
@@ -45,6 +45,15 @@ class PinnedTestPoint(unittest.TestCase):
             v2.SetDrill(pcbnew.FromMM(0.3))
             v2.SetNet(b.FindNet("/S"))
             b.Add(v2)
+        b.Add(pcbnew.NETINFO_ITEM(b, "/O"))
+        for start, end in other_tracks:
+            tr = pcbnew.PCB_TRACK(b)
+            tr.SetStart(at(*start))
+            tr.SetEnd(at(*end))
+            tr.SetWidth(pcbnew.FromMM(0.2))
+            tr.SetLayer(pcbnew.B_Cu)
+            tr.SetNet(b.FindNet("/O"))
+            b.Add(tr)
         fp = pcbnew.FOOTPRINT(b)
         fp.SetReference("TP8")
         b.Add(fp)
@@ -70,10 +79,45 @@ class PinnedTestPoint(unittest.TestCase):
         res, _, _ = self.run_stage({"TP8": (43.0, 42.0)}, extra_via=(43.9, 42.0))
         self.assertEqual(res["failed"], ["TP8"])
 
+    def test_a_test_point_is_only_placed_where_its_label_fits(self):
+        """HW-008: every test point has a label on B.SilkS. Other-net tracks leave room for the pad and its track but none for the label."""
+        pin = {"TP8": (43.0, 40.0)}
+        rows = [((20.0, y), (60.0, y)) for y in (34.4, 35.8, 37.2, 38.6, 41.4, 42.8, 44.2, 45.6)]
+        walls = [((x, 38.6), (x, 41.4)) for x in (35.0, 37.0, 39.0, 45.0, 47.0, 49.0)]
+        res, _, _ = self.run_stage(pin, other_tracks=rows + walls)
+        self.assertEqual(res["failed"], ["TP8"])
+        res, _, _ = self.run_stage(pin, other_tracks=rows[:4] + walls)     # open below: the same pad and track, room for the label
+        self.assertEqual(res["failed"], [])
+
     def test_without_a_pin_the_search_chooses(self):
         res, pos, _ = self.run_stage({})
         self.assertEqual(res["failed"], [])
         self.assertNotEqual(pos, (43.0, 42.0))
+
+@unittest.skipIf(pcbnew is None, "pcbnew is not installed")
+class PlacementOrder(unittest.TestCase):
+    """A test point that finds no spot goes first in the next attempt, on a board loaded again (the placement changes the board)."""
+
+    def test_a_failed_test_point_is_placed_first_in_the_next_attempt(self):
+        orders = []
+
+        def attempt(order):
+            orders.append(order)
+            return "board %d" % len(orders), {"ok": [], "failed": [] if order[0] == "TP3" else ["TP3"]}
+
+        board, res = RA.place_in_best_order(["TP1", "TP2", "TP3"], attempt)
+        self.assertEqual(orders, [["TP1", "TP2", "TP3"], ["TP3", "TP1", "TP2"]])
+        self.assertEqual((board, res["failed"]), ("board 2", []))
+
+    def test_it_gives_up_and_returns_the_attempt_with_the_fewest_failures(self):
+        counts = iter([2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+
+        def attempt(order):
+            n = next(counts)
+            return n, {"ok": [], "failed": order[-n:]}
+
+        board, res = RA.place_in_best_order(["TP1", "TP2", "TP3"], attempt)
+        self.assertEqual((board, len(res["failed"])), (1, 1))
 
 
 if __name__ == "__main__":
