@@ -124,6 +124,16 @@ def smd(b, ref, x, y, pads):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class InputFields(unittest.TestCase):
+    def test_the_flow_takes_the_sourcing_fields_from_the_stored_schematic(self):
+        """The input board is a snapshot: without this step a rerun brings back a replaced part number (U9, 2026-12-16)."""
+        text = (Path(__file__).resolve().parents[1] / "hand" / "run_hand.sh").read_text(encoding="utf-8")
+        step = "pcb_sourcing.py ring_src.kicad_pcb $H/../board/busy_light.kicad_sch"
+        self.assertIn(step, text)
+        self.assertLess(text.index("ring_src.kicad_pcb          #"), text.index(step))
+        self.assertLess(text.index(step), text.index("sync_netlist.py ring_src.kicad_pcb"))
+
+
 class Geometry(unittest.TestCase):
     def test_a_point_is_rounded_to_a_tenth_of_a_micrometre(self):
         self.assertEqual(kit.r4((1.23456789, 2.00004999)), (1.2346, 2.0))

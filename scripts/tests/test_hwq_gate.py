@@ -114,7 +114,7 @@ class GateCase(unittest.TestCase):
             50,
             fields={
                 "Function": Field(GOOD_FUNCTION),
-                "MPN": Field("ESP32-C3-MINI-1-N4", hidden=True),
+                "MPN": Field("ESP32-C3-MINI-1-N4X", hidden=True),
                 "Manufacturer": Field("Espressif", hidden=True),
             },
         )

@@ -232,10 +232,11 @@ SOURCING.update(
             "Evidence": "LCSC listing, web lookup 2026-11-08; 1206 100 nF 50 V C0G 5%",
         },
         "ESP32-C3-MINI-1": {
-            "MPN": "ESP32-C3-MINI-1-N4",
+            "MPN": "ESP32-C3-MINI-1-N4X",
             "Manufacturer": "Espressif",
-            "LCSC": "C2838502",
-            "Evidence": "owner choice of the N4 flash variant 2026-11-08; LCSC/JLCPCB listing (extended part)",
+            "LCSC": "C50390200",
+            "Evidence": "owner decision 2026-12-16, replaces ESP32-C3-MINI-1-N4 C2838502 (NRND, module datasheet v2.3); "
+            "chip revision v1.1, same pin table and land pattern; JLCPCB and LCSC part pages 2026-12-16: stock 0",
         },
     }
 )
