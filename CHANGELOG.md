@@ -17,7 +17,8 @@ hardware paths to current ones.
 
 - **New stored board** with the design-review changes (HW-019): hand-routed again, no open connection, no via in a
   solder pad. One rule waiver, DEV-012 (CC2 behind the near pin row of the receptacle). Seven test points have no
-  label. The README images still show the earlier board.
+  label.
+- The READMEs and their board images describe the board of 2026-12-16.
 - The board name text on the bottom takes its place before the part references, so a reference label cannot take
   its space (HW-024).
 - **The AND gate U10 is gone** (ADR-0036, HW-021, SW-009): the processor reads the hold-off state on GPIO6, through

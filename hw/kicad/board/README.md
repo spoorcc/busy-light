@@ -16,7 +16,7 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 [`1`](../../../docs/verification/reports/images/board-schematic-1-input.png),
 [`2`](../../../docs/verification/reports/images/board-schematic-2-power.png),
 [`3`](../../../docs/verification/reports/images/board-schematic-3-module.png) and
-[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images show the board of 2026-12-08, not the board stored now**; they were not rendered again (`render_board_readme_images.sh` needs KiKit; the panel is from an order package of commit `61383ad`, marked not for order, whose stamped board text is `busy-light 61383ad`). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
+[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were rendered from this board on 2026-12-16** (`render_board_readme_images.sh`; the panel is from the package that CI built of this board, marked not for order). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
 
 ## How it was made
 - Schematic and netlist: `../gen/run_full.sh` with the design-review changes (HW-019; ADR-0036): 133 parts, 69 named nets, strict
@@ -48,8 +48,8 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 - HW-025 (GND reference under the USB pair, `../gen/gnd_coverage.py`): 0 points of the pair not over GND.
 - `../gen/pcb_testpoints.py`: **7 findings**, all a missing label (TP1, TP2, TP4, TP11 to TP14); the board before had 5.
 - Sides: every assembled part on the top; on the bottom TP1 to TP14 and FID4 to FID6.
-- Tests: `../tests` and `scripts/tests` pass, except the panel-tab test, which needs KiKit (not installed on this host). Order package
-  `scripts/fab.sh` and the KiKit panel: not run on this board.
+- Tests: `../tests` and `scripts/tests` pass; the panel-tab test needs KiKit and runs in CI, not on this host. The order package and the
+  panel were built by CI (NOT-FOR-ORDER; 33 BOM lines, 116 placed parts, 58.50 x 72.46 mm; Gerbers not opened).
 
 ## Open (owner)
 - Not an order candidate before the owner items: **DQ-05 and DQ-06 of the quality gate** (see above), the stock and price of R_ILIM1 (Extended part, number
@@ -57,8 +57,9 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   azimuths, the antenna range test (SYS-038), no JLCPCB DFM check and no price check on the order day. The owner has not approved this board as a design.
 - Not run: an electrical check of the shortened ILIM trace (R_ILIM1 value unchanged), a DFM check of the Gerbers, signal integrity of the USB pair (full
   speed only, datasheet v2.5), thermal and EMC analysis.
-- Not looked at for this board: the pictures of the 3D views, the courtyard of C60 next to R11 as the placement script reports it (the DRC has
-  no finding), and the render of the schematic sheet.
+- Not looked at for this board: the Gerbers, and the courtyard of C60 next to R11 as the placement script reports it (the DRC has
+  no finding).
+- The schematic renders show some labels and texts that touch or cross each other (crops 1 and 3).
 - Thin spots: `items_not_allowed` is at its maximum of 1; the proximity limits of the input path and the module rules (8.0, 6.0, 4.0 mm) are the
   assistant's judgement values, not Approved numbers; the LED stand-in footprint is not compared with a vendor drawing; the Kelvin footprint
   R_1206_Kelvin is the assistant's choice; the seven test point labels named above are missing.
