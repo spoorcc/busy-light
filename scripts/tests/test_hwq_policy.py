@@ -97,8 +97,8 @@ class LoadTests(unittest.TestCase):
 class StoredPolicyTests(unittest.TestCase):
     def test_stored_policy_loads_and_has_only_owner_approved_waivers(self) -> None:
         p = policy.load_policy(STORED)
-        # plan 22 G0 (D67, D68): the waiver the owner approved; a new one needs an owner decision
-        self.assertEqual([(w.rule, w.dev) for w in p.waivers], [("SQ-07", "DEV-011")])
+        # plan 22 G0 (D67, D68) and D87: the waivers the owner approved; a new one needs an owner decision
+        self.assertEqual([(w.rule, w.dev) for w in p.waivers], [("SQ-07", "DEV-011"), ("RQ-13", "DEV-012")])
 
     def test_stored_policy_names_things_that_exist_in_the_stored_schematic(self) -> None:
         self.assertTrue(BOARD.is_file() and NETLIST.is_file())  # a skip would hide a missing file

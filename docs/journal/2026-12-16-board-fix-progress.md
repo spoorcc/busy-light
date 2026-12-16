@@ -1,6 +1,6 @@
 # 2026-12-16: board fix for the design-review checks, state at the end of the session
 
-Work by the assistant on branch `design-review-rules`. The stored board is unchanged.
+Work by the assistant on branch `design-review-rules`. At the time of this first part the stored board was unchanged.
 
 ## Measured on the last routed trial (hand flow, not stored, not finished)
 
@@ -32,3 +32,14 @@ check, so the earlier "10 of 14 rules pass" did not cover them. All are fixed.
 - ADR-0036 and the proposed changes of HW-021 and SW-009.
 - `pcb_power_check.py` (hash-controlled) still lists U10 as a report-only load; the report case gives no value. Removing
   it needs an approved new hash.
+
+## Later on 2026-12-16: routed, finished and stored
+
+- All connections made. The links that the search did not find are fixed tracks (`hw/kicad/hand/fixed_tracks.py`).
+- Found on the way: a track across a via without a joint hid a detour from the gate; the flow wrote default project files,
+  so its DRC ran with softer settings; a part label took the place of the board name text; test points move between runs;
+  the CI fab check found vias in solder pads that no trial check looked for. Each has a fix and, where it is code, a test.
+- Lesson: run the whole CI hardware script (`scripts/ci_hw.sh`) on a trial board, not only the gate and the DRC.
+- Stored (D88). Waiver DEV-012 (D87). Open: the items of `hw/kicad/board/README.md`, ADR-0036 and the amendments of HW-021
+  and SW-009, the report list of `pcb_power_check.py` that still names U10.
+

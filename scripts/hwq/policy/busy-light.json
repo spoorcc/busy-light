@@ -76,6 +76,12 @@
       "where": "CC_OUT1_N/VBUS_IC",
       "dev": "DEV-011",
       "reason": "redundant pull-up of HW-021 item (4) (plan 11 C1)"
+    },
+    {
+      "rule": "RQ-13",
+      "where": "CC2:J1.B5-U16.6",
+      "dev": "DEV-012",
+      "reason": "receptacle pad B5 is behind the through-hole pads of the other row"
     }
   ]
 }

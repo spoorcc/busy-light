@@ -4,7 +4,14 @@
  "hpwl_mm": 805.0,
  "j1_mouth_r": 31.65,
  "largest_dim_mm": 65.5,
- "layout_rule_misses": [],
+ "layout_rule_misses": [
+  [
+   "C55",
+   "fixed",
+   4.0,
+   4.2
+  ]
+ ],
  "led_caps": {
   "C10": {
    "inward_mm": 0.0,
@@ -262,7 +269,6 @@
  "n_cap": 36,
  "n_led": 36,
  "overlap_mm2": 0.0,
- "placement": "hw/kicad/hand/plan.json (hand placement, plan 22 S5); layout rules measured by pcb_layout_check.py: 21 of 21 met",
  "r_move": 22.72,
  "r_pcb": 29.25,
  "rules_resolved": 33,

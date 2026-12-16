@@ -26,3 +26,15 @@ Not decided: requirement amendments, plan 27 approval.
 Owner, 2026-12-16, in the working session: "Drop the and gate, we have enough pins". Asked how the two signals reach the
 processor, the owner chose "Two wires, two pins" over the recommended one-wire option (ADR-0036, Proposed). The ADR and
 the amendments of HW-021 and SW-009 are not approved yet.
+
+## The CC2 waiver and the new board
+
+One board rule still failed: RQ-13 on CC2 at the receptacle. The owner was asked and chose "Approve a waiver" (one waiver
+for CC2 J1.B5 only, with a deviation entry). The owner also chose "Yes, store it" for the new board. The change of the
+policy file is this one waiver entry; its new hash is in `scripts/hwq/approved-hashes.json`.
+
+| Id | Decision |
+|----|----------|
+| D87 | DEV-012 is Approved; `scripts/hwq/policy/busy-light.json` has the waiver RQ-13 `CC2:J1.B5-U16.6`; SHA-256 d1019313ec5487a66656e7fd07cd41ee6f52932a7207741b38812ce7dc96a9a0 |
+| D88 | The finished design-review board is stored in `hw/kicad/board/` on branch `design-review-rules` |
+
