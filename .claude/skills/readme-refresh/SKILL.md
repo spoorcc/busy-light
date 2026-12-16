@@ -35,7 +35,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      captions' numbers.
 4. **Board renders.** They need the order panel of the same board.
    - Build the package into a new scratch folder:
-     `scripts/fab.sh hw/kicad/board/busy_light.kicad_pcb <scratch>/fab`. It needs KiCad 10
+     `scripts/fab.sh hw/kicad/board/lumnal.kicad_pcb <scratch>/fab`. It needs KiCad 10
      (kicad-cli and pcbnew in the same `python3`) and `scripts/requirements-fab.txt` (KiKit 1.8.1, numpy, scipy).
    - Where KiCad is only in the `kicad/kicad:10.0` container (cloud sessions; the image has no pip): install the pins on
      the host into a folder, with a CPython of the image's minor version (3.13):
@@ -44,7 +44,7 @@ All commands run from the repository root. Keep packages and temporary files in 
      <scratch>:<scratch> -w "$PWD" kicad/kicad:10.0 sh -c 'mkdir -p "$HOME"; git config --global --add safe.directory
      "$PWD"; exec scripts/fab.sh <board> <scratch>/fab'` (2026-11-21: 18 s). Since plan 21 `fab.sh` reads git
      (`fab_identity.py`): without `safe.directory` it stops with exit 2. A package of a working tree is marked
-     NOT-FOR-ORDER; the README panel image shows its stamp (`busy-light <commit>`), which the caption names.
+     NOT-FOR-ORDER; the README panel image shows its stamp (`lumnal <commit>`), which the caption names.
    - Exit code: 0 is required. Exit 1 (a gate failed): do not render; report the failed gate from the summary.
      Exit 2 (a tool or input missing, or no panel): stop and report it.
    - An older package is fine only if `inputs.board.sha256` in its `manifest.json` equals `sha256sum` of the stored

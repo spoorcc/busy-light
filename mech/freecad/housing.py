@@ -171,7 +171,7 @@ def board_parts():
 
 
 def main():
-    doc = App.newDocument("busy_light_housing")
+    doc = App.newDocument("lumnal_housing")
     parts = {
         "base": build_base(),
         "lid": build_lid(),
@@ -229,7 +229,7 @@ def main():
     doc.recompute()
     for name, shape in parts.items():
         shape.exportStep(os.path.join(BUILD, f"{name}.step"))
-    doc.saveAs(os.path.join(BUILD, "busy_light_housing.FCStd"))
+    doc.saveAs(os.path.join(BUILD, "lumnal_housing.FCStd"))
     print("housing: OK, written to", BUILD)
 
 

@@ -4,7 +4,7 @@
 - **Requirement:** HW-024 Board marking (Approved); decision ADR-0034 (Accepted); plan 21.
 
 What exists as evidence (2026-12-08):
-- The stored design files carry no revision: the board text `busy-light ${HW_REV}`, both title blocks `${HW_REV}`, the
+- The stored design files carry no revision: the board text `lumnal ${HW_REV}`, both title blocks `${HW_REV}`, the
   project variable `HW_REV = unreleased`; checked by the hardware quality rules ID-01 and ID-02
   (`docs/standards/hw-quality-rules.md` section 3a).
 - `scripts/fab.sh` writes the revision into the ordered copy and records it in the package `manifest.json`

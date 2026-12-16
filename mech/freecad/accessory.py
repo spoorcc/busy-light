@@ -67,12 +67,12 @@ def main():
     det = overlap(base, mid)
     print(f"accessory: detent interference {det:.2f} mm3 while the lug head passes the ridge")
     print(f"accessory: at half the turn pull-off is {'blocked' if held_half else 'free'}")
-    doc = App.newDocument("busy_light_accessory")
+    doc = App.newDocument("lumnal_accessory")
     obj = doc.addObject("Part::Feature", "accessory_ring")
     obj.Shape = acc
     acc.exportStep(os.path.join(BUILD, "coupon_accessory_ring.step"))
     doc.recompute()
-    doc.saveAs(os.path.join(BUILD, "busy_light_accessory.FCStd"))
+    doc.saveAs(os.path.join(BUILD, "lumnal_accessory.FCStd"))
     print("accessory: OK, written to", BUILD)
 
 

@@ -146,7 +146,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 - **Status:** Approved (owner, 2026-12-16, decision D87 in `docs/journal/2026-12-16-design-review-decisions.md`; recorded by the assistant)
 - **Rule / requirement deviated from:** hardware quality rule RQ-13 (`docs/standards/hw-quality-rules.md`: two pads that a track joins without a third pad in between are joined without a detour; limit 1.5 times the straight distance)
-- **Location:** board `hw/kicad/board/busy_light.kicad_pcb`, net `CC2` from receptacle J1 pad B5 to the ESD array U16 pad 6; flow `hw/kicad/hand/fixed_tracks.py`; gate finding `where` = `CC2:J1.B5-U16.6`
+- **Location:** board `hw/kicad/board/lumnal.kicad_pcb`, net `CC2` from receptacle J1 pad B5 to the ESD array U16 pad 6; flow `hw/kicad/hand/fixed_tracks.py`; gate finding `where` = `CC2:J1.B5-U16.6`
 - **Justification:** J1 has two rows of through-hole pads. B5 is in the far row. The pads of the near row are 0.7 mm at a pitch of 0.85 mm, so no 0.2 mm track with 0.15 mm clearance passes between them, on any layer. The track goes between the rows and past pad A12: 7.1 mm for pads 3.9 mm apart. The shortest path around the near row is about 6.7 mm, above the limit of 5.9 mm, so no routing meets the rule with this receptacle.
 - **Risk assessment:** CC2 is a configuration line of USB Type-C that carries a DC level (no fast signal). The extra length of about 3 mm does not change the level. The line still passes through the ESD array U16.
 - **Scope & duration:** this one pad pair, permanent while J1 is this receptacle. Any other detour still fails RQ-13.

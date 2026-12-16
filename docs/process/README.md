@@ -136,13 +136,15 @@ recorded and passing; traceability check passes; docs updated; no new warnings
   (baseline of requirement versions, test reports, known issues; the artefact hashes are in the release manifest,
   because a record at the tagged commit cannot hold the hashes of a package built from that commit).
 - Tag lines: hardware `hw-x.y.z`, firmware `sw-x.y.z` (plan 21, owner decision D33).
+- Before the first `hw-x.y.z` or `sw-x.y.z` release the name clearance of plan 25 (O4: trade-mark, domain and similar-name search) is closed and named in the release record.
 - Hardware releases (plan 21, HW-024, ADR-0034): (1) commit the release record `docs/verification/releases/hw-x.y.z.md`
   on `main`; (2) push an annotated tag `hw-x.y.z` on that commit (a tag created on the GitHub release page is
   lightweight and is refused); (3) publish the GitHub release on that tag. The `fab-release` workflow builds the order
-  package; it is published only when it is orderable and its board text is `busy-light hw-x.y.z`. The release Gerbers,
+  package; it is published only when it is orderable and its board text is `lumnal hw-x.y.z`. The release Gerbers,
   BOM, placement file and ERC/DRC reports are the assets of the published release, with their hashes in its
   `manifest.json`; a copy in `hw/fabrication/<rev>/` may be committed after the tag.
   Mechanical releases: STEP/STL in `mech/exports/<rev>/`.
+- **Product name.** The product is Lumnal (formerly busy-light; plan 25). Prose says `Lumnal`; identifiers, file names and the board text say `lumnal`.
 - **Names.** File names, identifiers, string literals and CI artefact names carry no version or revision labels (for
   example P1, rev8, r58). Versions are git tags on the one mainline. The release folders `hw/fabrication/<rev>/` and
   `mech/exports/<rev>/` and the release record `docs/verification/releases/<version>.md` take the git tag of the

@@ -172,8 +172,8 @@ the work copy of an order package. The rules read the files with `sexpr.parse` a
 
 | Rule | Statement | Threshold | Label | Check |
 |------|-----------|-----------|-------|-------|
-| ID-01 | The schematic and board title blocks have title `busy-light`, revision `${HW_REV}`, an empty date (an absent `date` node counts as empty), company `busy-light`, comment 1 `Revision: the hw-x.y.z tag of the fab package (ADR-0034)` and no other comment; no title-block field contains `spike` or `exploratory` (any case). The project file sets `text_variables.HW_REV` to `unreleased`. A missing schematic, board or project file, or an untested file version, is NOT RUN. | 0 | [project] | `hwq.rules_id.id01_title_blocks` |
-| ID-02 | Exactly one board-level `gr_text` on B.SilkS equals `busy-light ${HW_REV}`; it is mirrored, at least 1.0 mm high and at least 0.15 mm stroke (JLCPCB legend minimum, read 2026-12-08). No other board-level `gr_text` or `gr_text_box` on any layer contains `busy-light`. Needs only the board. | 0 | [project] | `hwq.rules_id.id02_board_text` |
+| ID-01 | The schematic and board title blocks have title `lumnal`, revision `${HW_REV}`, an empty date (an absent `date` node counts as empty), company `lumnal`, comment 1 `Revision: the hw-x.y.z tag of the fab package (ADR-0034)` and no other comment; no title-block field contains `spike` or `exploratory` (any case). The project file sets `text_variables.HW_REV` to `unreleased`. A missing schematic, board or project file, or an untested file version, is NOT RUN. | 0 | [project] | `hwq.rules_id.id01_title_blocks` |
+| ID-02 | Exactly one board-level `gr_text` on B.SilkS equals `lumnal ${HW_REV}`; it is mirrored, at least 1.0 mm high and at least 0.15 mm stroke (JLCPCB legend minimum, read 2026-12-08). No other board-level `gr_text` or `gr_text_box` on any layer contains `lumnal`. Needs only the board. | 0 | [project] | `hwq.rules_id.id02_board_text` |
 
 ## 4. Waivers
 

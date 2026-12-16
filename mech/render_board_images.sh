@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 OUT=${1:?usage: render_board_images.sh <out dir>}
 PY=${PYTHON:-python3}
-BOARD=hw/kicad/board/busy_light.kicad_pcb
+BOARD=hw/kicad/board/lumnal.kicad_pcb
 MESH=${MECH_RENDER_DIR:-build/mech-render}/mesh.json
 [ -f "$MESH" ] || { echo "ERROR: $MESH missing (run mech/render_readme_images.sh)" >&2; exit 2; }
 mkdir -p build/pcb3d "$OUT"

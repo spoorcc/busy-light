@@ -1,6 +1,6 @@
 @startuml arch-system-blocks
 skinparam defaultFontName "Noto Sans"
-title Busy light - proposed blocks (draft)
+title Lumnal - proposed blocks (draft)
 !pragma layout smetana
 left to right direction
 
@@ -8,7 +8,7 @@ actor "User\n(phone browser)" as user
 node "Jenkins server" as jenkins
 node "Wi-Fi router\nand time server" as lan
 
-rectangle "Busy light (ESP32-C3 module, Zephyr)" {
+rectangle "Lumnal (ESP32-C3 module, Zephyr)" {
   component "ARCH-016\nWeb server and\nconfig API" as web
   component "ARCH-015\nNetwork manager\n(station, AP, SNTP)" as net
   component "ARCH-012\nSource adapters\n(push, poll)" as src

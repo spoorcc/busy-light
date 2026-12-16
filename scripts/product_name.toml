@@ -71,11 +71,6 @@ regex = 'busy-light-datasheets|BUSY_LIGHT_DATASHEETS'
 reason = "folder on the contributor disk and the deprecated alias of the variable"
 
 [[allow]]
-glob = "scripts/check_part_evidence.py"
-regex = 'BUSY_LIGHT_DATASHEETS'
-reason = "deprecated alias of the variable"
-
-[[allow]]
 glob = "scripts/test_check_part_evidence.py"
 regex = 'BUSY_LIGHT_DATASHEETS'
 reason = "test of the deprecated alias"
@@ -119,3 +114,48 @@ reason = "history: a git command that reads an old commit"
 glob = "hw/kicad/gen/button_zone.py"
 regex = 'git show [0-9a-f]{7}:'
 reason = "history: a git command that reads an old commit"
+
+[[allow]]
+glob = "README.md"
+regex = 'formerly busy-light|github\.com/spoorcc/busy-light'
+reason = "former-name statement; repository URL until O3"
+
+[[allow]]
+glob = "REUSE.toml"
+regex = 'github\.com/spoorcc/busy-light'
+reason = "repository URL until O3"
+
+[[allow]]
+glob = "docs/user/glossary.md"
+regex = 'busy-light'
+reason = "former-name statement of the glossary"
+
+[[allow]]
+glob = "docs/process/README.md"
+regex = 'formerly busy-light'
+reason = "former-name statement"
+
+[[allow]]
+glob = "docs/requirements/hw.md"
+regex = 'the text `busy-light <revision>` became'
+reason = "revision note of the HW-024 amendment"
+
+[[allow]]
+glob = "docs/requirements/system.md"
+regex = 'the former product name `busy-light`'
+reason = "SYS-048 names the old name it forbids"
+
+[[allow]]
+glob = "docs/standards/deviations.md"
+regex = 'busy_light_(spike|v0)|busy_light\.kicad_(pro|sch)'
+reason = "DEV-010 and DEV-011: approved records of past names"
+
+[[allow]]
+glob = "docs/verification/test-cases-sw.md"
+regex = 'CONFIG_BUSY_LIGHT_'
+reason = "TC-325 asserts the old symbols are gone"
+
+[[allow]]
+glob = "docs/verification/test-cases-system.md"
+regex = 'busylight'
+reason = "TC-329 names legacy data that is not mapped"

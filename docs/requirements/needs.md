@@ -5,7 +5,7 @@
 - **Owner:** Ben Spoor
 - **Source:** Product owner statements, 2026-11-03. Wording below is close to the owner's words; interpretation is listed under *Open points* and is **not** yet agreed.
 
-Product concept (owner, 2026-12-12; wording for the owner to approve): **Lumnal** (lumen and signal) is a Wi-Fi connected ring of individually
+Product concept (owner, 2026-12-12; wording approved 2026-12-16, D98): **Lumnal** (lumen and signal) is a Wi-Fi connected ring of individually
 controllable RGB LEDs with one button. It communicates information with light: a status shown by colour and animation, or a level shown like a gauge.
 First release use cases: a busy light and a Jenkins build or agent indicator. Custom PCB, orderable from a prototype shop.
 Lumnal is an indicator. It is not a safety-rated alarm.
