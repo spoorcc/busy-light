@@ -281,7 +281,8 @@ def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
 
 
 BOARD_NET = KICAD / "tests" / "data" / "board.net"
-BOARD_PARTS = 133  # U16 replaced U6, TVS3 and TVS4 (plan 22 S5); U10 and C59 gone, R29, C60, TP13 and TP14 added (ADR-0036)
+# U16 replaced U6, TVS3 and TVS4 (plan 22 S5); U10 and C59 gone, R29, C60, TP13, TP14 new (ADR-0036)
+BOARD_PARTS = 133
 GATE_PARTS_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
 
 

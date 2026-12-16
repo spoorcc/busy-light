@@ -105,13 +105,23 @@ class DecouplingTests(unittest.TestCase):
 
 class ShapeTests(unittest.TestCase):
     def test_rq11_open_pass_through_pad_fails(self) -> None:
-        pads = [("1", 0, 0, "DP"), ("10", 0, 1, ""), ("2", 1, 0, "DN"), ("9", 1, 1, "")]
+        pads: list[tuple[str, float, float, str]] = [
+            ("1", 0, 0, "DP"),
+            ("10", 0, 1, ""),
+            ("2", 1, 0, "DN"),
+            ("9", 1, 1, ""),
+        ]
         b = PcbBuilder()
         b.footprint("U16", 0, 0, pads)
         self.assertEqual(on_board("RQ-11", b, protection_refs=["U16"]), ["U16.1", "U16.2"])
 
     def test_rq11_both_pads_on_the_line_pass(self) -> None:
-        pads = [("1", 0, 0, "DP"), ("10", 0, 1, "DP"), ("2", 1, 0, "DN"), ("9", 1, 1, "DN")]
+        pads: list[tuple[str, float, float, str]] = [
+            ("1", 0, 0, "DP"),
+            ("10", 0, 1, "DP"),
+            ("2", 1, 0, "DN"),
+            ("9", 1, 1, "DN"),
+        ]
         b = PcbBuilder()
         b.footprint("U16", 0, 0, pads)
         self.assertEqual(on_board("RQ-11", b, protection_refs=["U16"]), [])

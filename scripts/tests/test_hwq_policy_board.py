@@ -21,7 +21,10 @@ NET = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 SCH = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
 STORED_NET = NET
 # Waivers the owner approved (plan 22 G0, D67, D68); a new one needs an owner decision.
-APPROVED_WAIVERS = {("SQ-07", "CC_OUT1_N/VBUS_IC", "DEV-011"), ("RQ-13", "CC2:J1.B5-U16.6", "DEV-012")}
+APPROVED_WAIVERS = {
+    ("SQ-07", "CC_OUT1_N/VBUS_IC", "DEV-011"),
+    ("RQ-13", "CC2:J1.B5-U16.6", "DEV-012"),
+}
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
 
 
