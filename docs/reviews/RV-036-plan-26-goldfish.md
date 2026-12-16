@@ -48,3 +48,22 @@ No second readiness pass was run on draft 4; the changes are specifications of t
 **Approved with actions** is not claimed: this is a review record, not an approval. The plan is ready for the owner's decision. Actions for the owner: approve or change plan 26, ADR-0037 (to be drafted at S0a),
 SRC-001 to SRC-009, the HW-008 pointer and the CLAUDE.md edits; decide U9 (before S3); decide at the S3 gate whether S4 and S5 go. Outstanding observations, not part of the plan: the U10 evidence file names the DBV package
 while the BOM part is the DCK package; the `ci_hw.sh` regeneration check is NOT RUN.
+
+## Draft 5 review (2026-12-16)
+Draft 5 narrows and regroups the plan on the owner's request of 2026-12-16. One stateless subagent did a combined antagonistic and readiness review of the text
+before these fixes. It ran no tests or builds. The finding numbers in the sections above that name `SRC-`, `S4`, `S5` or `--order` refer to Drafts 2 to 4.
+
+| # | Severity | Finding | Resolution | Status |
+|---|----------|---------|------------|--------|
+| 1 | Critical | S2 breaks the order package: `fab.sh` reaches `sourcing` through `pcb_layout_check.py`, and the build job has no PyYAML | A4 and S2: pinned line, test follows `scripts/` modules | Resolved in the plan |
+| 2 | High | S1 adds `.yaml` files that the license map check rejects | Rule moved to S1 | Resolved |
+| 3 | High | TC-334 without `Verifies` fails the traceability check | `Verifies: HW-026, HW-027` | Resolved |
+| 4 | High | The plan does not meet `design-hw.md` section 5 (two sources, alternates, not NRND) | New 4.6: DEV-013 and RISK-061 drafted at S0a | Open: owner |
+| 5 | High | Sourcing information left outside `sourcing/` and not linked | Stock checks move; index extended and link-tested | Resolved |
+| 6 | Medium | LCSC was mandatory in the record format | Reason required only when no shop has a number | Resolved |
+| 7 | Medium | "No LCSC number" stated twice with no tie | SC-07; headers updated | Resolved |
+| 8 | Medium | Test boards from `gate.net` use unused keys | Listed in S2.0; `pcb_full` tests are acceptance | Resolved |
+| 9 | Medium | R2 was wrong: `fab-release` runs on pull requests | R2 corrected | Resolved |
+| 10 | Low | `part_evidence`, its mapping and `quote` are unnecessary | Removed | Resolved |
+
+No second review was run on the fixed text.
