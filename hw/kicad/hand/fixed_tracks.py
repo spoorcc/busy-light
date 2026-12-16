@@ -15,14 +15,37 @@ import pcbnew
 VIA_DIA, VIA_DRILL = 0.6, 0.3
 TRACKS = [
     # ground via above U1 pad 4 (no room for a track between the pad rows)
-    ("GND", "F.Cu", 0.2, [(54.2, 43.85), (54.2, 43.2)]),
-    ("GND", "via", 0, [(54.2, 43.2)]),
+    ("GND", "F.Cu", 0.2, [(54.2, 43.85), (54.2, 43.27), (54.28, 43.19)]),
+    ("GND", "via", 0, [(54.28, 43.19)]),
     # ground via under the ESD array: pads 3 and 8
     ("GND", "F.Cu", 0.2, [(59.5, 39.75), (59.5, 40.6), (59.45, 40.65)]),
     ("GND", "via", 0, [(59.45, 40.65)]),
     # ground via under R11
     ("GND", "F.Cu", 0.25, [(25.0, 31.51), (25.0, 32.25)]),
     ("GND", "via", 0, [(25.0, 32.25)]),
+    # ground via below C7
+    ("GND", "F.Cu", 0.2, [(29.48, 50.0), (29.48, 50.85)]),
+    ("GND", "via", 0, [(29.48, 50.85)]),
+    # VBUS_DET from U1 pad 5 to R21, past the ground via of U1 pad 4
+    ("Net-(U1-VBUS_DET)", "F.Cu", 0.2, [(53.8, 43.85), (53.8, 43.5), (53.7, 43.4), (53.7, 42.95), (54.55, 42.1), (54.825, 42.1)]),
+    # CC2 from the ESD array to R25
+    ("/CC2", "F.Cu", 0.2, [(60.5, 39.752), (60.5, 41.9), (59.71, 42.69), (57.0, 42.69)]),
+    # input capacitor C2 to the load switch input, U7 pad 1, at full width
+    ("VBUS_IC", "F.Cu", 0.65, [(53.775, 29.0), (53.775, 29.3), (53.0, 30.075), (53.0, 32.62), (53.33, 32.95), (54.138, 32.95)]),
+    # the load switch input from the shunt R22, and its ground pad 2 to the right (the input track fills the left side)
+    ("VBUS_IC", "F.Cu", 0.65, [(54.538, 35.475), (53.82, 35.475), (53.466, 35.121), (53.466, 33.621), (53.987, 33.1)]),
+    ("GND", "F.Cu", 0.25, [(54.138, 32.0), (55.2, 32.0)]),
+    ("GND", "via", 0, [(55.2, 32.0)]),
+    # CHIP_EN straight into C7
+    ("/CHIP_EN", "F.Cu", 0.2, [(27.85, 50.0), (28.52, 50.0)]),
+    ("/CHIP_EN", "via", 0, [(27.85, 50.0)]),
+    # CHIP_EN from U9 pad 8 downward, not up into the module area and back
+    ("/CHIP_EN", "F.Cu", 0.2, [(24.104, 45.9), (24.104, 46.5), (24.5, 46.896)]),
+    ("/CHIP_EN", "via", 0, [(24.5, 46.896)]),
+    ("/CHIP_EN", "B.Cu", 0.2, [(24.5, 46.896), (27.604, 50.0), (27.85, 50.0)]),
+    # FAULT_N into the pad of TP7 at 45 degrees from the right
+    ("/FAULT_N", "via", 0, [(48.3, 30.689)]),
+    ("/FAULT_N", "B.Cu", 0.2, [(48.3, 30.689), (47.999, 30.689), (46.7, 31.988)]),
     # CC1 from the ESD array to the receptacle pad A5
     ("/CC1", "F.Cu", 0.2, [(60.0, 39.752), (60.0, 40.3), (60.1, 40.4), (60.1, 41.075), (59.9, 41.275)]),
     ("/CC1", "via", 0, [(59.9, 41.275)]),
@@ -37,8 +60,14 @@ TRACKS = [
     ("VBUS_IC", "via", 0, [(54.538, 36.425), (53.175, 41.15)]),
     ("VBUS_IC", "B.Cu", 0.65, [(54.538, 36.425), (54.538, 39.787), (53.175, 41.15)]),
     ("VBUS_IC", "F.Cu", 0.65, [(53.175, 41.15), (53.175, 42.1)]),
-    # VBUS_IC from R_SU1 to R26
-    ("VBUS_IC", "F.Cu", 0.2, [(51.8, 47.49), (52.0, 47.49), (54.0, 49.49)]),
+    # VBUS_IC of the supply detector: R1 to R_SU1, and R_SU1 to R26 under the VDD_U1 track
+    ("VBUS_IC", "F.Cu", 0.2, [(51.2, 43.09), (51.8, 43.69), (51.8, 47.49), (52.5, 47.49)]),
+    ("VBUS_IC", "via", 0, [(52.5, 47.49), (53.15, 49.49)]),
+    ("VBUS_IC", "B.Cu", 0.2, [(52.5, 47.49), (52.5, 48.84), (53.15, 49.49)]),
+    ("VBUS_IC", "F.Cu", 0.2, [(53.15, 49.49), (54.0, 49.49)]),
+    # VDD_U1 from R_SU1 to C26, and from C26 to U1 pad 12: both end in the pad of C26, so no junction lies between them
+    ("/VDD_U1", "F.Cu", 0.2, [(51.8, 48.51), (52.31, 48.51), (53.52, 47.3)]),
+    ("/VDD_U1", "F.Cu", 0.2, [(53.52, 47.3), (53.52, 47.05), (54.6, 45.97), (54.6, 45.35)]),
     # VDD_U1 around R_SU1, C33 and R6
     ("/VDD_U1", "F.Cu", 0.2, [(51.8, 48.51), (51.8, 49.71), (52.48, 50.39), (52.48, 51.0)]),
     ("/VDD_U1", "F.Cu", 0.2, [(52.48, 51.0), (51.92, 51.56), (50.0, 51.56)]),
