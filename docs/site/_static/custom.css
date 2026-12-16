@@ -1,3 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Component tables: let long explanations wrap. */
 .content table.docutils td { vertical-align: top; }
+
+/* Diagrams are drawn in dark ink, so they keep a light card in both modes (docs/design.md, section 5). */
+.content img[src$=".svg"] { background: #ffffff; border-radius: 12px; padding: 16px; }
+
+iframe.circuit { border: 0; border-radius: 12px; }

@@ -117,7 +117,7 @@ Spacing uses a grid of 8 px. Radii are 12 px for cards and 999 px for pills.
 | Diagrams | Neutral boxes and lines; colour only for the path that the text explains |
 | Images of the board | Lens inset on a disc, with callouts |
 
-Not yet applied to any of these. Safety messages keep the format of `docs/standards/writing.md`: the signal word
+Applied so far: the light and dark mode of the documentation site. The rest is not applied. Safety messages keep the format of `docs/standards/writing.md`: the signal word
 first, then the hazard.
 
 ## 7. Differences from the current design

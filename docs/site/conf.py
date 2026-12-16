@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import docs_circuits  # noqa: E402
+import docs_sim  # noqa: E402
 
 REPOSITORY = "https://github.com/spoorcc/busy-light"
 
@@ -54,9 +55,37 @@ myst_url_schemes = {
 }
 html_theme = "furo"
 html_title = "Lumnal"
-html_theme_options = {"announcement": BANNER}
+
+
+def _palette(colours: str) -> dict[str, str]:
+    """Furo variables: background, surface, text, muted, line, link (docs/design.md)."""
+    bg, surface, text, muted, line, link = colours.split()
+    return {
+        "color-background-primary": bg,
+        "color-background-secondary": surface,
+        "color-background-hover": line,
+        "color-background-border": line,
+        "color-foreground-primary": text,
+        "color-foreground-secondary": muted,
+        "color-foreground-muted": muted,
+        "color-brand-primary": link,
+        "color-brand-content": link,
+        "color-brand-visited": link,
+        "color-announcement-background": "#E6A01C",  # amber, a caution; dark text reads 7.3:1
+        "color-announcement-text": "#1B1E23",
+    }
+
+
+LIGHT = "#F4F3EE #FFFFFF #1B1E23 #55585E #DAD8D0 #1E4E5A"
+DARK = "#1B1E23 #25292F #F4F3EE #B4B7BC #3A3F46 #5FBDB8"
+html_theme_options = {
+    "announcement": BANNER,
+    "light_css_variables": _palette(LIGHT),
+    "dark_css_variables": _palette(DARK),
+}
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_js_files = ["mode.js"]
 html_show_sphinx = False
 
 
@@ -66,6 +95,11 @@ def _page_context(app, pagename, templatename, context, doctree):
     )
 
 
+def _generate(_app):
+    docs_circuits.generate()
+    docs_sim.generate()
+
+
 def setup(app):
-    app.connect("builder-inited", lambda _app: docs_circuits.generate())
+    app.connect("builder-inited", _generate)
     app.connect("html-page-context", _page_context)

@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Plan 28 (TC-343, TC-346, SYS-054): each experiment gives the written observation.
+
+The built site is served under a sub-path, as GitHub Pages serves it.
+The tests click as a reader does.
+LUMNAL_CHROMIUM can name a browser; else the one of `playwright install chromium` is used.
+"""
+
+from __future__ import annotations
+
+import functools
+import os
+import sys
+import threading
+from collections.abc import Iterator
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote
+
+import pytest
+from playwright.sync_api import Browser, Page, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+import docs_circuits  # noqa: E402
+import docs_sim  # noqa: E402
+
+NET = docs_circuits.read_netlist(docs_circuits.NETLIST)
+PREFIX = "/repository-name/"
+QUERY = "&hideMenu=true&editable=false&running=true&whiteBackground=true"
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args: object) -> None:
+        pass
+
+    def translate_path(self, path: str) -> str:
+        if not path.startswith(PREFIX):
+            return str(ROOT / "nothing")
+        return super().translate_path("/" + path[len(PREFIX) :])
+
+
+@pytest.fixture(scope="module")
+def origin() -> Iterator[str]:
+    handler = functools.partial(Quiet, directory=str(ROOT / "build" / "site"))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+@pytest.fixture(scope="module")
+def browser() -> Iterator[Browser]:
+    with sync_playwright() as playwright:
+        chromium = playwright.chromium.launch(executable_path=os.environ.get("LUMNAL_CHROMIUM"))
+        yield chromium
+        chromium.close()
+
+
+class Sim:
+    """One circuit in the simulator. A missing label reads 0 V there, so every label is checked."""
+
+    def __init__(self, page: Page, origin: str, circuit: docs_sim.Circuit, text: str | None = None):
+        self.page, self.index = page, circuit.index()
+        address = circuit.url() if text is None else "cct=" + quote(text, safe="")
+        page.goto(f"{origin}{PREFIX}sim/circuitjs.html?{address}{QUERY}")
+        page.wait_for_function(
+            "() => window.CircuitJS1 && CircuitJS1.getTime() > 0.001", timeout=20000
+        )
+        labels = {e.label for e in circuit.elements if e.label}
+        found = page.evaluate("() => CircuitJS1.getElements().map(e => e.getType())")
+        assert len(found) == len(circuit.drawn()), "the circuit did not load whole"
+        assert found.count("LabeledNodeElm") >= len(labels)
+
+    def volt(self, label: str) -> float:
+        return float(self.page.evaluate("n => CircuitJS1.getNodeVoltage(n)", label))
+
+    def current(self, element: str) -> float:
+        js = "i => CircuitJS1.getElements()[i].getCurrent()"
+        return abs(float(self.page.evaluate(js, self.index[element])))
+
+    def click(self, switch: str) -> None:
+        x, y = self.page.evaluate("i => CircuitJS1.getScreenPoint(i)", self.index[switch])
+        box = self.page.locator("canvas").last.bounding_box()
+        assert box is not None
+        self.page.mouse.click(box["x"] + x, box["y"] + y, delay=40)
+        self.page.wait_for_timeout(400)
+
+    def slide(self, fraction: float) -> None:
+        sliders = [b for c in self.page.locator("canvas").all() if (b := c.bounding_box())]
+        bar = [b for b in sliders if b["width"] < 300][-1]
+        self.page.mouse.click(bar["x"] + bar["width"] * fraction, bar["y"] + bar["height"] / 2)
+        self.page.wait_for_timeout(400)
+
+
+@pytest.fixture
+def page(browser: Browser, origin: str) -> Iterator[Page]:
+    context = browser.new_context(viewport={"width": 1400, "height": 900})
+    tab = context.new_page()
+    foreign: list[str] = []
+    errors: list[str] = []
+    tab.on("request", lambda r: foreign.append(r.url) if not r.url.startswith(origin) else None)
+    tab.on("pageerror", lambda e: errors.append(str(e)))
+    yield tab
+    context.close()
+    assert [u for u in foreign if not u.startswith(("data:", "blob:"))] == []
+    assert errors == []
+
+
+def usb(page: Page, origin: str) -> Sim:
+    sim = Sim(page, origin, docs_sim.load("usb-input", NET))
+    assert sim.volt("RAIL_5V") == pytest.approx(5.0, abs=0.1)
+    return sim
+
+
+def led(page: Page, origin: str) -> Sim:
+    sim = Sim(page, origin, docs_sim.load("led-data", NET))
+    assert sim.volt("THRESHOLD") == pytest.approx(2.75, abs=0.01)
+    return sim
+
+
+@pytest.mark.parametrize("advertised", ["default", "1.5 A"])
+def test_usb_e1_the_load_switch_passes_an_overload(
+    page: Page, origin: str, advertised: str
+) -> None:
+    sim = usb(page, origin)
+    if advertised == "1.5 A":
+        sim.click("SW_CC")
+        assert sim.volt("CC_OK") > 2.475
+    idle = sim.current("R22")
+    sim.click("SW_LOAD")
+    assert idle < 0.2
+    assert sim.current("R22") == pytest.approx(1.35 + idle, abs=0.06)
+
+
+def test_usb_e2_a_short_circuit_stops_at_the_limit(page: Page, origin: str) -> None:
+    sim = usb(page, origin)
+    sim.click("SW_SHORT")
+    assert 1.465 <= sim.current("R22") <= 1.701
+    assert sim.volt("RAIL_5V") < 1.0
+    sim.click("SW_SHORT")
+    assert sim.volt("RAIL_5V") == pytest.approx(5.0, abs=0.1)
+
+
+def test_usb_e3_what_the_processor_reads(page: Page, origin: str) -> None:
+    sim = usb(page, origin)
+    assert sim.volt("CC_OK") < 0.4
+    assert sim.volt("HOLD_OK") > 2.475
+    sim.click("SW_CC")
+    assert sim.volt("CC_OK") > 2.475
+    sim.click("SW_SUPPLY")
+    assert sim.volt("HOLD_OK") < 0.4
+    assert sim.volt("CC_OK") > 2.475
+
+
+def test_led_e1_and_e3_drive_the_line(page: Page, origin: str) -> None:
+    sim = led(page, origin)
+    assert sim.volt("LED_DATA") < 0.4  # E3: the pin starts open and R11 holds the line
+    sim.click("SW_PIN")
+    assert sim.volt("D17_DIN") < 0.5
+    sim.click("SW_PIN")
+    assert sim.volt("LED_DATA") > 3.0
+    assert sim.volt("D17_DIN") > 4.5
+
+
+def test_led_e2_the_margin_without_the_buffer(page: Page, origin: str) -> None:
+    sim = led(page, origin)
+    sim.click("SW_PIN")
+    sim.click("SW_PIN")
+    sim.click("SW_BYPASS")
+    assert sim.volt("D17_DIN") > sim.volt("THRESHOLD")
+    sim.slide(0.11)
+    assert sim.volt("D17_DIN") == pytest.approx(2.64, abs=0.03)
+    assert sim.volt("D17_DIN") < sim.volt("THRESHOLD")
+    sim.click("SW_BYPASS")
+    assert sim.volt("D17_DIN") > 4.5
+
+
+def test_a_broken_circuit_fails_the_experiment(page: Page, origin: str) -> None:
+    """The checks must be able to fail: without its limiter the short circuit draws no current."""
+    circuit = docs_sim.load("usb-input", NET)
+    broken = (
+        "\n".join(
+            line for line in circuit.emit().splitlines() if not line.startswith("213 320 160 ")
+        )
+        + "\n"
+    )
+    assert broken != circuit.emit()
+    with pytest.raises(AssertionError):
+        Sim(page, origin, circuit, broken)
+
+
+BACKGROUND = {"light": "rgb(244, 243, 238)", "dark": "rgb(27, 30, 35)"}
+
+
+def _mode_is(page: Page, mode: str) -> None:
+    white = "true" if mode == "light" else "false"
+    page.wait_for_function(
+        "w => document.querySelector('iframe.circuit').getAttribute('src')"
+        "?.endsWith('whiteBackground=' + w)",
+        arg=white,
+    )
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == BACKGROUND[mode]
+    side = page.frame_locator("iframe.circuit").locator(".verticalPanel")
+    side.wait_for()
+    expected = "rgb(37, 41, 47)" if mode == "dark" else None
+    if expected:
+        page.wait_for_function(
+            """c => { const d = document.querySelector('iframe.circuit').contentDocument;
+                     const p = d?.querySelector('.verticalPanel');
+                     return p && getComputedStyle(p).backgroundColor === c; }""",
+            arg=expected,
+        )
+
+
+@pytest.mark.parametrize("system", ["light", "dark"])
+def test_page_and_simulation_follow_the_system_mode(page: Page, origin: str, system: str) -> None:
+    page.emulate_media(color_scheme=system)
+    page.goto(f"{origin}{PREFIX}explanation/led-data.html")
+    _mode_is(page, system)
+
+
+def test_the_reader_can_switch_between_light_and_dark(page: Page, origin: str) -> None:
+    page.emulate_media(color_scheme="light")
+    page.goto(f"{origin}{PREFIX}explanation/usb-input.html")
+    _mode_is(page, "light")
+    seen = []
+    for _ in range(3):
+        page.locator(".theme-toggle").filter(visible=True).first.click()
+        chosen = page.evaluate("document.body.dataset.theme")
+        seen.append(chosen)
+        _mode_is(page, "light" if chosen == "auto" else chosen)
+    assert sorted(seen) == ["auto", "dark", "light"]

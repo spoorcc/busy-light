@@ -49,6 +49,7 @@ class SiteJob(unittest.TestCase):
         self.assertIn(
             "python -m pip install --require-hashes -r scripts/requirements-docs.txt", runs
         )
+        self.assertIn("python -m playwright install --with-deps chromium", runs)
         self.assertIn("scripts/build_site.sh", runs)
 
     def test_the_netlist_compare_blocks(self) -> None:

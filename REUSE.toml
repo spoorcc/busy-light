@@ -23,7 +23,7 @@ path = [
   "mech/analysis/**/*.sh",
   "mech/*.sh",
   "docs/site/**/*.py",
-  "docs/site/_static/*.css",
+  "docs/site/_static/*.css", "docs/site/_static/*.js",
   "hw/sim/**/*.py",
   "hw/sim/**/*.sh",
   "hw/kicad/**/*.py",
@@ -37,6 +37,13 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Ben Spoor"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Our changes to the CircuitJS1 simulator carry its licence (ADR-0038).
+[[annotations]]
+path = "scripts/circuitjs.patch"
+precedence = "override"
+SPDX-FileCopyrightText = ["CircuitJS1 authors", "2026 Ben Spoor"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # Third-party license texts are not licensed by this project.
 [[annotations]]

@@ -87,7 +87,7 @@ The netlist gives the part values and which pins are joined. Thresholds come fro
 fitted part, or are model values that name the report they were taken from. The switch limit comes from
 `power_budget.u7_bracket` (`hw/sim/scripts`, which uses `hw/kicad/sim/ilim_steps.py`) with the netlist resistor **and
 the drift class of the fitted part**: R_ILIM1 is Yageo `RT0603BRD0716K2L`, class "Yageo RT, 0.1 %, 50 ppm/K, 1.0 %
-drift" in `DRIFT_CLASSES`. That gives 1466 to 1701 mA. The 1478 to 1687 mA of HW-020 is for the AT or MCT design
+drift" in `DRIFT_CLASSES`. That gives 1465 to 1701 mA. The 1478 to 1687 mA of HW-020 is for the AT or MCT design
 basis. The page shows the fitted figure, names the other, and says that the drift record for this resistor is an open
 owner item (board README). **The behaviour of
 each IC is still our own substitute** built from CircuitJS elements. Each substitute is named on the page.
@@ -102,7 +102,7 @@ capacitors as not modelled, and says that the list of parts on the supply rails 
 | Experiment | Reader does | Expected observation (TC-343) |
 |------------|-------------|-------------------------------|
 | E1 Who stops an overload? | sets the CC voltage to 0.55 V (default source), then 0.75 V; connects a 1.35 A load | 1.35 A +/- 0.05 A flows in both cases. The page says: on a default source this overloads the source; only the firmware prevents it, and that firmware has not run on hardware |
-| E2 Short circuit | closes the short switch | current settles inside the analysed range for the fitted resistor (1466 to 1701 mA, generated; minimum rounded down, maximum up) |
+| E2 Short circuit | closes the short switch | current settles inside the analysed range for the fitted resistor (1465 to 1701 mA, generated; minimum rounded down, maximum up) |
 | E3 What the processor reads | 0.55 V then 0.75 V; then turns "detector supply valid" off | level low (below 0.4 V), then high (above 2.475 V, the processor input minimum at 3.3 V); with the switch off and CC at 0.75 V, HOLD_OK is low and the level still reads high: the level must be ignored. The switch acts on U5 only; the supply of U1 is not switched |
 
 Before E2 the page has: **WARNING** do not short a real board. It then says that the model shows a steady state only.
@@ -306,3 +306,12 @@ off. No product file depends on them. Published pages can stay in third-party ca
 - Category: Functional
 - Priority: Should
 - Status: Draft
+
+## Implementation notes, S2 and S3 (2026-12-17)
+
+- The circuit generator is its own module, `scripts/docs_sim.py`, not part of `docs_circuits.py`.
+- The two pilots were built together (S2 and S3).
+- The load switch substitute has no `max()` term: with it the solver settled at a wrong voltage (5.16 V on a 5 V rail).
+- The simulator changes a `+` in a label, so the 5 V node is `RAIL_5V`.
+- Addition asked by the owner on 2026-12-17: light and dark mode, with the colours of `docs/design.md` (draft).
+  The simulations and their side panel follow the mode. Tests are in `test_experiments.py`.

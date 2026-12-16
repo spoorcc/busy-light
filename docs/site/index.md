@@ -7,7 +7,7 @@ The project is in the design phase. No hardware exists, and most of the firmware
 
 | You want to | Start here |
 |-------------|------------|
-| Learn by doing | [Tutorials](tutorials/first-checks.md) |
+| Learn by doing | [Tutorials](tutorials/first-circuit.md) |
 | Do one task | [How-to guides](how-to/run-hardware-checks.md) |
 | Look up a fact | [Reference](reference/documents.md) |
 | Understand why the circuits are there | [Explanation](explanation/system.md) |
@@ -16,6 +16,7 @@ The project is in the design phase. No hardware exists, and most of the firmware
 :caption: Tutorials
 :hidden:
 
+tutorials/first-circuit
 tutorials/first-checks
 ```
 
@@ -25,6 +26,7 @@ tutorials/first-checks
 
 how-to/run-hardware-checks
 how-to/build-the-site
+how-to/add-a-circuit
 ```
 
 ```{toctree}

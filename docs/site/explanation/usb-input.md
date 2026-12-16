@@ -17,6 +17,53 @@ The protection parts do nothing in normal use.
 
 Background: [HW-020](repo:docs/requirements/hw.md), [ADR-0035](repo:docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md).
 
+## Try it
+
+The upper half is the current path. The lower half is what the processor reads.
+Click a switch to operate it. Put the pointer on a part to read its voltage and current.
+
+```{include} ../_generated/sim-usb-input.md
+```
+
+### Experiment 1: who stops an overload?
+
+1. Look at the switch "source offers". It starts at 0.55 V, a default USB source.
+2. Click the switch "1.35 A load".
+
+About 1.35 A flows. The load switch U7 does not stop it, because its limit is higher.
+The same current flows when the source offers 1.5 A. On a default source this overloads the source.
+Only the firmware can prevent this, and that firmware has not run on hardware.
+
+### Experiment 2: a short circuit
+
+**WARNING: Do not short a real board.** A real short circuit makes parts hot.
+
+1. Click the switch "short circuit".
+
+The current rises only to the limit of U7. The model shows one steady value inside the analysed range.
+A real TPS2553 behaves differently. It has a short current peak, heats up, turns off and tries again.
+It also reports a fault, and the +5 V and 3.3 V rails drop.
+
+### Experiment 3: what the processor reads
+
+1. Read the voltage at CC_OK.
+2. Click the switch "source offers".
+3. Read CC_OK again.
+4. Click the switch "detector supply valid".
+
+CC_OK is low for a default source and high for a source that offers 1.5 A.
+With the supply switch open, HOLD_OK goes low and CC_OK does not change.
+The processor must then ignore CC_OK. The switch acts on U5 only, not on the supply of U1.
+
+The model leaves out: the delay of U5, the 3 A level, surges, discharges and heat.
+
+## Where the values of the simulation come from
+
+```{include} ../_generated/sources-usb-input.md
+```
+
+The simulation is not verification evidence. The behaviour of each IC in it is our own simple substitute.
+
 ## Every part of this block
 
 ```{include} ../_generated/parts-usb-input.md

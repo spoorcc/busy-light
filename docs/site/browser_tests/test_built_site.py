@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[3]
 SITE = ROOT / "build" / "site"
 SOURCE = ROOT / "docs" / "site"
 BOUNDARY = "it is not a safety-rated alarm"
-PAGES = sorted(p for p in SITE.rglob("*.html") if "_static" not in p.parts)
+PAGES = sorted(p for p in SITE.rglob("*.html") if not {"_static", "sim"} & set(p.parts))
+SIM = SITE / "sim"
 
 
 def _text(path: Path) -> str:
@@ -37,6 +38,31 @@ def test_no_page_loads_a_resource_from_another_host(page: Path) -> None:
     loaded = re.findall(r'<(?:script|img|iframe|source)\b[^>]*\bsrc="([^"]+)"', html)
     loaded += re.findall(r'<link\b[^>]*rel="(?:stylesheet|preload|icon)"[^>]*href="([^"]+)"', html)
     assert [u for u in loaded if re.match(r"(https?:)?//", u)] == []
+
+
+def test_the_simulator_carries_licence_source_and_patch() -> None:
+    """GPL: the licence, the exact source, our patch and the build script are beside the program."""
+    for name in (
+        "COPYING.txt",
+        "circuitjs-source.tar.gz",
+        "circuitjs.patch",
+        "build_circuitjs.sh.txt",
+    ):
+        assert (SIM / name).stat().st_size > 0, name
+
+
+def test_the_simulator_page_loads_nothing_from_another_host() -> None:
+    html = _text(SIM / "circuitjs.html")
+    assert "Content-Security-Policy" in html
+    assert "dropbox.com" not in html
+    assert not re.search(r'(src|href)="(https?:)?//', html)
+
+
+def test_circuit_pages_say_that_the_simulation_is_not_evidence() -> None:
+    for name in ("usb-input", "led-data"):
+        html = _text(SITE / "explanation" / f"{name}.html")
+        assert f'id="circuit-{name}"' in html
+        assert "not verification evidence" in html
 
 
 def test_no_stylesheet_loads_from_another_host() -> None:

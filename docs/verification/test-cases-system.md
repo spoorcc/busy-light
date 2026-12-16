@@ -485,8 +485,8 @@
 - **Level:** Test (unit)
 - **Procedure:** Run the generator tests: values from netlist, evidence and analysis; a failing fixture for an unknown reference, a missing claim and a changed MPN.
 - **Expected result / pass criteria:** all tests pass.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `scripts/tests/test_docs_sim.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-341 Drawn circuit connectivity equals the netlist
 
@@ -494,8 +494,8 @@
 - **Level:** Test (unit)
 - **Procedure:** Run the connectivity tests, with a rewired fixture and a swapped-pin fixture.
 - **Expected result / pass criteria:** real circuits pass; both fixtures fail.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `scripts/tests/test_docs_sim.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-342 Reference tables match the netlist
 
@@ -503,8 +503,8 @@
 - **Level:** Test (unit)
 - **Procedure:** Compare the generated test point and processor pin tables with `board.net`.
 - **Expected result / pass criteria:** every TPn and every connected U9 pin is listed.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `scripts/tests/test_docs_circuits.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-343 Each circuit experiment gives the written observation
 
@@ -512,8 +512,8 @@
 - **Level:** Test (browser)
 - **Procedure:** Run each experiment on the built site in headless Chromium. Before each observation check labels, element types and a known 5 V rail. Run a deliberately broken circuit.
 - **Expected result / pass criteria:** observations of plan 28 sections 4.2 and 4.3; the broken circuit fails.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `docs/site/browser_tests/test_experiments.py`
+- **Evidence:** pass, headless Chromium (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-344 Site builds and its links resolve
 
@@ -521,8 +521,8 @@
 - **Level:** Test
 - **Procedure:** Build with `sphinx-build -W`; check links, anchors and repository targets.
 - **Expected result / pass criteria:** exit 0.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `scripts/build_site.sh`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-345 Built site carries the required content
 
@@ -530,8 +530,8 @@
 - **Level:** Test
 - **Procedure:** Scan the built site: four parts, banner, not-evidence text, licences, source and patch, commit in footer, content security policy, no external resource URL.
 - **Expected result / pass criteria:** all checks pass.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `docs/site/browser_tests/test_built_site.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-346 The site makes no request to a foreign origin
 
@@ -539,8 +539,8 @@
 - **Level:** Test (browser)
 - **Procedure:** Serve the site under a sub-path, run the experiments, record all requests.
 - **Expected result / pass criteria:** 0 foreign requests.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `docs/site/browser_tests/test_experiments.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
 ### TC-347 Stored netlist equals the netlist of the stored schematic
 
@@ -548,8 +548,8 @@
 - **Level:** Test (CI)
 - **Procedure:** Export the netlist with kicad-cli and compare references, values, MPNs and net pins with `board.net`.
 - **Expected result / pass criteria:** no difference; a failed export fails the job.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `.github/workflows/ci.yml`, hardware job; `scripts/tests/test_docs_netlist_compare.py`
+- **Evidence:** compare of a fresh export with board.net: no difference (local, 2026-12-17); CI step not run
 
 ### TC-348 Tutorials can be followed verbatim
 
@@ -566,5 +566,5 @@
 - **Level:** Test (unit)
 - **Procedure:** Run the coverage test on `board.net` and the block file, with fixtures for a missing, an unknown and a doubled reference and an empty text.
 - **Expected result / pass criteria:** every reference is in exactly one block with a purpose and a text; each fixture fails.
-- **Automated:** planned (plan 28; not written yet)
-- **Evidence:** not run
+- **Automated:** `scripts/tests/test_docs_circuits.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
