@@ -159,6 +159,19 @@ class Findings(unittest.TestCase):
         self.assertFalse(F.in_rects(5.0, 1.0, [(0.0, 0.0, 2.0, 2.0)], 1.0))
 
 
+class LabelOwner(unittest.TestCase):
+    """A test point label is within TP_LABEL_MAX_GAP of its own pad and TP_LABEL_LEAD nearer to it than to any other pad (HW-008)."""
+
+    def test_a_label_beside_its_own_pad_belongs_to_it(self):
+        self.assertTrue(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(20.0, 10.0)]))
+
+    def test_a_label_far_from_its_pad_does_not(self):
+        self.assertFalse(F.label_belongs((13.5, 9.5, 16.5, 10.5), (10.0, 10.0), []))          # 2.75 mm from the pad edge
+
+    def test_a_label_as_near_to_another_pad_does_not(self):
+        self.assertFalse(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(16.0, 10.0)]))
+
+
 class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 

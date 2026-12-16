@@ -124,6 +124,22 @@ def text_box(s: str, pos: tuple[float, float], height: float) -> Rect:
     return (pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2)
 
 
+TP_PAD_RADIUS = 0.75     # the round test pad
+TP_LABEL_MAX_GAP = 2.0   # mm from the edge of its own pad to a test point label
+TP_LABEL_LEAD = 1.0      # mm that every other test pad is farther from the label than the own pad
+
+
+def pad_gap(box: Rect, pos: tuple[float, float]) -> float:
+    """Distance (mm) from the box to the edge of the round test pad at pos."""
+    return math.hypot(max(box[0] - pos[0], 0.0, pos[0] - box[2]), max(box[1] - pos[1], 0.0, pos[1] - box[3])) - TP_PAD_RADIUS
+
+
+def label_belongs(box: Rect, own: tuple[float, float], others: list[tuple[float, float]]) -> bool:
+    """True when the label in `box` reads as the label of the test pad at `own` and of no other one (HW-008)."""
+    gap = pad_gap(box, own)
+    return gap <= TP_LABEL_MAX_GAP and all(pad_gap(box, o) >= gap + TP_LABEL_LEAD for o in others)
+
+
 def place_text(ref: str, part: Rect, obstacles: list[Rect], inside, height: float):
     """Centre of the nearest free spot for the text of `ref` beside its part box, or None. Horizontal text only."""
     w, h = text_size(ref, height)
@@ -394,9 +410,12 @@ def main(argv: list[str]) -> int:
             pads = obstacle_boxes(f)
             own = (min(q[0] for q in pads), min(q[1] for q in pads), max(q[2] for q in pads), max(q[3] for q in pads))
         pos = None
+        mine = f.GetPosition()
+        others = [(g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g is not f and g.GetReference().startswith("TP")]
         for h, t in (() if ref in skip else ((REF_HEIGHT, REF_THICKNESS),)):
             pos = place_text(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
-                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5), h)
+                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5)
+                             and (not ref.startswith("TP") or label_belongs(r, (mine.x / NM, mine.y / NM), others)), h)
             if pos:
                 break
         t_ = f.Reference()

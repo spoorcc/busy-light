@@ -449,6 +449,8 @@ class Router:
                         continue
                     if not self.tp_clear(net, P, R_TP) or any(FIN.overlap(tp_box(P), q, 0.0) for q in labels):
                         continue
+                    if any(FIN.pad_gap(l, P) < FIN.pad_gap(l, q) + FIN.TP_LABEL_LEAD for l, q in zip(labels, placed)):
+                        continue                  # the new pad would take over the label of an earlier one
                     V = A
                     if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
                         continue
@@ -460,7 +462,7 @@ class Router:
                         stub_boxes = [q for a, b in zip(got[0], got[0][1:]) for q in FIN.segment_boxes(a[0], a[1], b[0], b[1], w)]
                         if any(FIN.overlap(q, l, 0.0) for q in stub_boxes for l in labels):
                             continue
-                        label = self.tp_label(ref, P, stub_boxes + labels + [tp_box(q) for q in placed], in_board)
+                        label = self.tp_label(ref, P, stub_boxes + labels + [tp_box(q) for q in placed], in_board, placed)
                         if label is None:
                             continue
                         best, best_label = (score, P, V, kind, got[0]), label
@@ -483,7 +485,7 @@ class Router:
         FIN._measure = saved_measure
         return out
 
-    def tp_label(self, ref, P, others, in_board):
+    def tp_label(self, ref, P, others, in_board, pads=()):
         """Box of a free B.SilkS spot for the label of the test point `ref` at P, found as the finishing step finds it, or None.
         It keeps off the bottom-side parts and pads, the B.Cu tracks, the vias, the identification strip and the boxes in `others`."""
         near = [q for _, q in self.model.courtyards_b] + list(others) + [TP_KEEP_ID]
@@ -496,7 +498,7 @@ class Router:
         for _n, c, dia, _dr in self.model.vias:
             near += FIN.segment_boxes(c[0], c[1], c[0], c[1], dia)
         pos = FIN.place_text(ref, tp_box(P), near, lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
-                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5), FIN.REF_HEIGHT)
+                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5) and FIN.label_belongs(r, P, list(pads)), FIN.REF_HEIGHT)
         return None if pos is None else FIN.text_box(ref, pos, FIN.REF_HEIGHT)
 
     def acute_join(self, net, pts):

@@ -89,6 +89,15 @@ class OnTheStoredBoard(unittest.TestCase):
         self.assertEqual(sorted(f.GetText() for f in fields), sorted("TP%d" % i for i in range(1, 15)))
         self.assertGreaterEqual(len(obstacles), 100)
 
+    def test_every_test_point_label_clearly_belongs_to_its_own_pad(self):
+        """HW-008: a label beside the wrong pad makes a technician probe the wrong point."""
+        import pcb_finish as F
+        pads = {f.GetReference(): (pcbnew.ToMM(f.GetPosition().x), pcbnew.ToMM(f.GetPosition().y))
+                for f in self.board.GetFootprints() if f.GetReference().startswith("TP")}
+        bad = [ref for ref, pos in pads.items()
+               if not F.label_belongs(I._box(self.board.FindFootprintByReference(ref).Reference()), pos, [p for r, p in pads.items() if r != ref])]
+        self.assertEqual(sorted(bad), [])
+
     def test_the_placed_text_has_room_for_every_stamp(self):
         """The reserved box (RESERVE_TEXT at the text's centre) clears every other obstacle by the margin; every stamp
         (7 hex digits plus -dirty, the widest tag hw-99.99.99) is not wider than the reserve."""
