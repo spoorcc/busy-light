@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "scripts/hwq/policy/busy-light.json",
-      "sha256": "d1019313ec5487a66656e7fd07cd41ee6f52932a7207741b38812ce7dc96a9a0",
-      "approved": "docs/journal/2026-12-16-design-review-decisions.md#D87"
+   "sha256": "3945543a4cc87e16aa2a18f6ecf290f6df1a858a310f1420978b85cbcdaf390c",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D93"
     },
     {
       "path": "scripts/hwq/thresholds.py",
@@ -18,8 +18,8 @@
     },
     {
       "path": "hw/kicad/board/known-open-violations.json",
-      "sha256": "e6c57a1d8bea60bb279264be96c62baf54f0c320c5da73c4f545be77264fb54d",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D75"
+   "sha256": "8b6cd89d949d0e0aff704feb6bb4f6e708a81a54dd32405fc56a4e6ac6977089",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D92"
     },
     {
       "path": "docs/verification/plan-22-two-layer-criteria.md",
@@ -33,8 +33,8 @@
     },
     {
       "path": "hw/kicad/gen/pcb_power_check.py",
-      "sha256": "dae38c985a5098640a9d900d40d1fc2c244093aadebd3464b30000c406e51f8c",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D77"
+   "sha256": "dee540de6a03cc8b5c89f9a52f10925e7101a9eef76aa243045271cc91288ae3",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D94"
     },
     {
       "path": "hw/kicad/gen/pcb_layout_check.py",

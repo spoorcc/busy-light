@@ -40,3 +40,6 @@ policy file is this one waiver entry; its new hash is in `scripts/hwq/approved-h
 | D89 | ADR-0036 is Accepted (owner: "Accept Adr 36"). The amendments of HW-021 and SW-009 stay open |
 | D90 | The ADR-0036 amendments of HW-021 and SW-009 are Approved (owner: "Accept them"). TC-219 keeps its proposed note |
 | D91 | The ADR-0036 note of TC-219 is Approved (owner: "Yes accept") |
+| D92 | DQ-05: the `stitched-4l` ceilings go down to the observed counts: `courtyards_overlap` 4, `footprint_filters_mismatch` 0, `lib_footprint_issues` 0 (owner: "Lower them"); SHA-256 8b6cd89d949d0e0aff704feb6bb4f6e708a81a54dd32405fc56a4e6ac6977089 |
+| D93 | DQ-06: the policy names `docs/verification/reports/two-layer-trial.md` as the two-layer evidence. The trial (2026-12-09) ran before the design-review changes; no new trial (owner: "Accept it"); SHA-256 3945543a4cc87e16aa2a18f6ecf290f6df1a858a310f1420978b85cbcdaf390c |
+| D94 | `pcb_power_check.py` no longer reports the removed U10 (owner: "Fix open points", after the assistant listed this line); SHA-256 dee540de6a03cc8b5c89f9a52f10925e7101a9eef76aa243045271cc91288ae3 |

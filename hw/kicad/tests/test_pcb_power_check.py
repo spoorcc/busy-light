@@ -68,9 +68,9 @@ class ReportCases(unittest.TestCase):
     """Plan 11 S3, C2: report-only far-load +3V3 cases. The module case shrinks from 23.4 mm to about 8 mm with the new
     placement, so its drop falls without a whole-net improvement; the far loads (U2, U10) keep the long trunk visible."""
 
-    def test_the_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2_and_u10(self):
+    def test_the_report_cases_run_from_u8_pin_5_to_the_3v3_pad_of_u2(self):
         rc = PC.report_cases()
-        self.assertEqual(sorted(rc), ["+3V3:U10", "+3V3:U2"])
+        self.assertEqual(sorted(rc), ["+3V3:U2"])          # U10 is gone (ADR-0036)
         for key, (src, dst, amps, basis) in rc.items():
             self.assertEqual(src, ("U8", "5"))
             self.assertEqual(dst, (key.split(":")[1], "5"))
@@ -80,14 +80,10 @@ class ReportCases(unittest.TestCase):
     def test_the_report_pads_are_on_the_3v3_net_of_the_netlist(self):
         comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
-        gone = set()
         for key, (src, dst, _a, _b) in PC.report_cases().items():
             for ref, pad in (src, dst):
-                if ref not in comps:                             # U10 left the board (ADR-0036); its report case gives no value
-                    gone.add(ref)
-                    continue
+                self.assertIn(ref, comps, key)
                 self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
-        self.assertEqual(gone, {"U10"})                          # pcb_power_check.py is hash-controlled: the owner removes it
 
     def test_report_cases_are_not_in_the_cases_that_the_consumers_read(self):
         self.assertFalse(set(PC.report_cases()) & set(PC.cases()))

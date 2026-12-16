@@ -142,14 +142,16 @@ class RefAllowList(unittest.TestCase):
 
     def test_stitched_limits_are_the_observed_counts(self):
         """Owner decision 2026-11-08: the strict limits of stitched-4l follow ring7 (RV-013 session): no net conflicts,
-        no footprint mismatches (C3 and C4 now match their symbols, 2026-11-08), at most 14 antenna overlaps on U9."""
+        no footprint mismatches (C3 and C4 now match their symbols, 2026-11-08), at most 4 antenna overlaps on U9 (lowered 2026-12-16)."""
         import json
 
         sa = json.loads(K.ALLOW_FILE.read_text())["drc"]["stitched-4l"]["strict_allow"]
         self.assertEqual(sa["net_conflict"]["max"], 0)
         self.assertNotIn("refs", sa["net_conflict"])
         self.assertNotIn("footprint_symbol_mismatch", sa)
-        self.assertEqual(sa["courtyards_overlap"]["max"], 14)
+        self.assertEqual(sa["courtyards_overlap"]["max"], 4)     # owner 2026-12-16: the observed count (DQ-05)
+        self.assertEqual(sa["lib_footprint_issues"]["max"], 0)
+        self.assertEqual(sa["footprint_filters_mismatch"]["max"], 0)
         self.assertEqual(sa["courtyards_overlap"]["refs_any"], ["U9"])
         self.assertEqual(sa["items_not_allowed"]["max"], 1)
 

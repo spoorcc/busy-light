@@ -88,10 +88,10 @@ def cases():
 
 # Report-only far-load cases of the +3V3 net (plan 11 S3, C2): with the module rule the stored case U8 pin 5 to U9 pin 3 shrinks
 # from about 23 mm to about 8 mm of trunk, so its drop falls without any whole-net improvement. These cases keep the far loads in
-# view (U2 and U10 are the +3V3 loads far from U8 by trunk length on the board netlist). They go to the JSON key `report`, never
+# view (U2 is the +3V3 load far from U8 by trunk length on the board netlist; U10 was removed, ADR-0036). They go to the JSON key `report`, never
 # to `nets`: neither fab.sh nor pcb_pick.power_fails_from reads them.
 REPORT_BASIS = "report only: regulator output to the +3V3 pad of %s, 0.5 A as the +3V3 case; not a gate"
-REPORT_LOADS = ("U2", "U10")
+REPORT_LOADS = ("U2",)
 
 
 def report_cases():
