@@ -182,6 +182,9 @@ def main(src, dst, report=None, dangling_only=False):
     rt = RA.Router(board)
     for poly in RA.rt_keepouts(board):
         rt.model.keepouts.append(poly)
+    if os.environ.get("LABELS"):             # the label spots that the test point stage reserved
+        with open(os.environ["LABELS"], encoding="utf-8") as f:
+            rt.model.reserve(json.load(f)["tps"].get("labels", []))
     failed_keys = set()
     for net in sorted({n for n, *_ in rt.model.pads if n and not n.startswith("unconnected-")}):
         for _round in range(6):

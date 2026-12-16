@@ -27,6 +27,7 @@ fi
 [ "${FROM:-0}" = C ] || [ "${FROM:-0}" = S ] || STAGE=B $PY $H/route_all.py s0.kicad_pcb sB.kicad_pcb sB.json > sB.log 2>&1
 if [ "${FROM:-0}" != S ]; then
 STAGE=C $PY $H/route_all.py sB.kicad_pcb sC.kicad_pcb sC.json > sC.log 2>&1
+export LABELS=sC.json          # the repair passes keep copper out of the label spots of the test points
 $PY $H/repair.py sC.kicad_pcb sD.kicad_pcb --dangling > sD.log 2>&1
 $PY $H/repair.py sD.kicad_pcb sR.kicad_pcb repair.json > sR.log 2>&1
 $PY $H/keep_direct.py sD.kicad_pcb sR.kicad_pcb k.kicad_pcb > keep_sR.log 2>&1 && \mv -f k.kicad_pcb sR.kicad_pcb
@@ -35,6 +36,7 @@ $PY $H/prune.py sR.kicad_pcb sP.kicad_pcb > sP.log 2>&1
 fi
 $PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json > sS.log 2>&1
 $PY $H/keep_direct.py sP.kicad_pcb sS.kicad_pcb k.kicad_pcb > keep_sS.log 2>&1 && \mv -f k.kicad_pcb sS.kicad_pcb
+[ -f sC.json ] && export LABELS=sC.json          # also with FROM=S
 # second repair pass on the simplified board: what did not fit between the kinks of the first pass often fits now
 $PY $H/repair.py sS.kicad_pcb sS1.kicad_pcb --dangling > sD2.log 2>&1
 $PY $H/repair.py sS1.kicad_pcb sS2.kicad_pcb repair2.json > sR2.log 2>&1

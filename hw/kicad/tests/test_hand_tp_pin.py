@@ -95,6 +95,30 @@ class PinnedTestPoint(unittest.TestCase):
         self.assertNotEqual(pos, (43.0, 42.0))
 
 @unittest.skipIf(pcbnew is None, "pcbnew is not installed")
+class ReservedLabelSpot(unittest.TestCase):
+    """Copper added after the test points (repair.py) keeps out of the label spots: B.Cu tracks and vias, not F.Cu tracks."""
+
+    def test_the_reserved_box_blocks_bottom_tracks_and_vias_only(self):
+        b = pcbnew.BOARD()
+        b.SetCopperLayerCount(4)
+        model = RA.kit.Model(b)
+        across = ((8.0, 10.0), (16.0, 10.0))
+        model.reserve([(10.0, 9.2, 14.0, 10.8)])
+        self.assertLess(model.track_gap("/N", "B.Cu", *across, 0.2), 0)
+        self.assertGreater(model.track_gap("/N", "F.Cu", *across, 0.2), 0.5)
+        self.assertLess(model.via_gap("/N", (13.8, 9.4)), 0)
+        self.assertLess(model.via_gap("GND", (12.0, 10.0)), 0)
+        self.assertGreater(model.track_gap("/N", "B.Cu", (8.0, 11.5), (16.0, 11.5), 0.2), 0.4)
+
+    def test_the_placement_reports_the_reserved_boxes(self):
+        case = PinnedTestPoint("test_the_test_point_goes_to_its_pinned_position_and_is_connected")
+        res, _, _ = case.run_stage({"TP8": (43.0, 42.0)})
+        self.assertEqual(len(res["labels"]), 1)
+        x0, y0, x1, y1 = res["labels"][0]
+        self.assertTrue(x1 - x0 > 1.5 and y1 - y0 > 0.9)
+
+
+@unittest.skipIf(pcbnew is None, "pcbnew is not installed")
 class PlacementOrder(unittest.TestCase):
     """A test point that finds no spot goes first in the next attempt, on a board loaded again (the placement changes the board)."""
 

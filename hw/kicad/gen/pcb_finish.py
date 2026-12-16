@@ -28,7 +28,7 @@ TEXT_H = 1.85                      # box height as a share of the text height
 MARGIN = 0.25                      # mm between a text and anything else
 Rect = tuple[float, float, float, float]
 # References on the silkscreen (DQ-07, owner decision D49); every other reference is on the Fab layer. TVS2 is the polarity part.
-KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 13)), "TVS2")
+KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 15)), "TVS2")
 REF_HEIGHT, REF_THICKNESS = 1.0, 0.15          # mm: the text floors of the gate (thresholds.min_text_height, min_text_thickness)
 
 

@@ -163,7 +163,7 @@ class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 
     def test_the_key_references_are_the_connectors_the_button_the_test_points_and_the_polarity_part(self):
-        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 13)), "TVS2"))
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2"))     # TP13, TP14: ADR-0036
         self.assertNotIn("TVS1", F.KEY_REFS)                      # the LEDs and TVS1 are not in the list
         self.assertFalse([r for r in F.KEY_REFS if r.startswith("D")])
 

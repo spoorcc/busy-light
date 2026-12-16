@@ -478,6 +478,7 @@ class Router:
             self.model.pads.append((net, poly, ref, "1", {"B.Cu"}))
             placed.append(P)
             labels.append(best_label)
+            out.setdefault("labels", []).append([round(v, 3) for v in best_label])
             out["ok"].append("%s at (%.1f, %.1f) %s" % (ref, P[0], P[1], kind))
         FIN._measure = saved_measure
         return out

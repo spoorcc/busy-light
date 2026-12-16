@@ -113,6 +113,13 @@ class Model:
             pts.append((cx + dx * ca + dy * sa, cy - dx * sa + dy * ca))   # KiCad y runs down; orientation is counter-clockwise on screen
         return pts
 
+    def reserve(self, boxes):
+        """Keeps bottom copper and vias out of the boxes (the label spots of the test points, HW-008): each box counts as a B.Cu
+        track of no real net, so every clearance check of the model sees it."""
+        for x0, y0, x1, y1 in boxes:
+            h, y = y1 - y0, (y0 + y1) / 2
+            self.tracks.append(("__label__", "B.Cu", (x0 + h / 2, y), (max(x1 - h / 2, x0 + h / 2), y), h))
+
     def pad(self, ref, num):
         for net, poly, r, n, lay in self.pads:
             if r == ref and n == num:
