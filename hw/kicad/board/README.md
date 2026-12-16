@@ -27,9 +27,11 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   `run_meta.json` holds the hashes of the input board, the plan, the netlist and the routed board). The flow draws the USB pair first, then
   the fixed tracks of `../hand/fixed_tracks.py` (links that the search does not find), then the other nets. See `../hand/README.md`.
 - Finishing: `../gen/run_finish.sh` in three passes (the identification text `busy-light ${HW_REV}` first, then silkscreen designators for the
-  key parts, fiducials FID1 to FID6 and the title blocks of plan 21). Designators of the other parts are on the Fab layer. J1, U9, SW1, TVS2 and
-  all 14 test points have a silkscreen text. A label may cross covered tracks and tented vias, not exposed pads (D96); a test point label
-  is at most 2.0 mm from its own pad and at least 0.5 mm nearer to it than to any other (the assistant's judgement values).
+  key parts, fiducials FID1 to FID6 and the title blocks of plan 21). Designators of the other parts are on the Fab layer. J1, U9, SW1, TVS2, the first and last
+  LED of each ring arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), the parts that are probed (U1, U2, U5, U7, U8, U11, U16, DZ1, TVS1, R22, R_ILIM1) and all 14 test
+  points have a silkscreen text. A name may cross covered tracks and tented vias, not exposed pads (D96). A test point label is at most
+  2.0 mm from its own pad and at least 0.5 mm nearer to it than to any other; a part name is at most 2.0 mm from its part when it is not
+  beside it (the assistant's judgement values).
 - Tools: KiCad 10.0.8 (pcbnew and kicad-cli on the host), KiKit 1.8.1 for the panel.
 - Sourcing: `../gen/pcb_sourcing.py` against the schematic.
 

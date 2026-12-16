@@ -28,7 +28,10 @@ TEXT_H = 1.85                      # box height as a share of the text height
 MARGIN = 0.25                      # mm between a text and anything else
 Rect = tuple[float, float, float, float]
 # References on the silkscreen (DQ-07, owner decision D49); every other reference is on the Fab layer. TVS2 is the polarity part.
-KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 15)), "TVS2")
+KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 15)), "TVS2",
+            "D1", "D16", "D17", "D32",                       # the ends of the two LED arcs
+            "D33", "D34", "D35", "D36",                      # the four LEDs in the middle
+            "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1")     # parts that are probed
 REF_HEIGHT, REF_THICKNESS = 1.0, 0.15          # mm: the text floors of the gate (thresholds.min_text_height, min_text_thickness)
 
 
@@ -129,6 +132,14 @@ TP_LABEL_MAX_GAP = 2.0   # mm from the edge of its own pad to a test point label
 TP_LABEL_LEAD = 0.5      # mm that every other test pad is farther from the label than the own pad
 
 
+KEY_NEAR_MM = 2.0        # from a named part to its silkscreen name, when the name is not beside it in one of the eight directions
+
+
+def near_part(box: Rect, part: Rect) -> bool:
+    """True when the text `box` lies within KEY_NEAR_MM of the box of the part that it names."""
+    return math.hypot(max(part[0] - box[2], 0.0, box[0] - part[2]), max(part[1] - box[3], 0.0, box[1] - part[3])) <= KEY_NEAR_MM
+
+
 def pad_gap(box: Rect, pos: tuple[float, float]) -> float:
     """Distance (mm) from the box to the edge of the round test pad at pos."""
     return math.hypot(max(box[0] - pos[0], 0.0, pos[0] - box[2]), max(box[1] - pos[1], 0.0, pos[1] - box[3])) - TP_PAD_RADIUS
@@ -142,11 +153,25 @@ def label_belongs(box: Rect, own: tuple[float, float], others: list[tuple[float,
 
 def label_order(ref: str, area: float, pads: dict) -> tuple:
     """Sort key of the designator placement: test points first, the most crowded ones first (few spots read as theirs, and a
-    neighbour's label placed earlier can take them); then the other parts, largest first."""
+    neighbour's label placed earlier can take them); then the other silkscreen names (KEY_REFS), smallest part first (a large part
+    has room for its name on more sides), the LED names after them (open board lies beside the LEDs; J1 has one spot only); then
+    the Fab names, largest first."""
     if ref not in pads:
-        return (1, -area)
+        return (2 if ref.startswith("D") and ref[1:].isdigit() else 1, area) if ref in KEY_REFS else (3, -area)
     near = sorted(math.dist(pads[ref], p) for r, p in pads.items() if r != ref)[:3]
     return (0, sum(near))
+
+
+def place_in_rounds(order: list, one_round, names, rounds: int = 4) -> tuple[list, list]:
+    """Run `one_round(order)`, which places every text and returns the references without a spot. While a silkscreen name (`names`)
+    has none, put those first and run again. Returns the last order and what it left out."""
+    for _ in range(rounds):
+        missing = one_round(order)
+        lost = [r for r in missing if r in names]
+        if not lost:
+            break
+        order = lost + [r for r in order if r not in lost]
+    return order, missing
 
 
 def place_text(ref: str, part: Rect, obstacles: list[Rect], inside, height: float):
@@ -170,7 +195,7 @@ def place_text(ref: str, part: Rect, obstacles: list[Rect], inside, height: floa
 
 
 def place_label(ref: str, part: Rect, obstacles: list[Rect], inside, height: float, step: float = 0.2):
-    """`place_text` for a test point; when its eight directions find nothing, the free spot of a grid around the part that lies nearest.
+    """`place_text` for a named part; when its eight directions find nothing, the free spot of a grid around the part that lies nearest.
     The caller's `inside` carries the ownership rule, which bounds how far the grid is of use."""
     pos = place_text(ref, part, obstacles, inside, height)
     if pos is not None:
@@ -249,6 +274,23 @@ def obstacle_boxes(g) -> list[Rect]:
         q = pl[i].GetBoundingBox()
         out.append((q.GetLeft() / NM, q.GetTop() / NM, q.GetRight() / NM, q.GetBottom() / NM))
     return out
+
+
+def drawn_boxes(g) -> list[Rect]:
+    """Drawings of a footprint that the DRC silkscreen rule sees and `obstacle_boxes` leaves out: the courtyard lines of a large part
+    (only its pads are in) and a value text on a Fab layer."""
+    import pcbnew  # noqa: PLC0415
+    out = []
+    bx = part_box(g)
+    if max(bx[2] - bx[0], bx[3] - bx[1]) > 8.0:
+        out += [_box_mm(d.GetBoundingBox()) for d in g.GraphicalItems() if d.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd)]
+    if g.Value().IsVisible():
+        out.append(_box_mm(g.Value().GetBoundingBox()))
+    return out
+
+
+def _box_mm(bb) -> Rect:
+    return (bb.GetLeft() / NM, bb.GetTop() / NM, bb.GetRight() / NM, bb.GetBottom() / NM)
 
 
 def in_board_test(board):
@@ -400,40 +442,53 @@ def main(argv: list[str]) -> int:
     if id_pos is not None:
         placed["B"].append(text_box(identity.RESERVE_TEXT, id_pos, identity.TEXT_H_MM))
     pads = {g.GetReference(): (g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g.GetReference().startswith("TP")}
-    for f in sorted(fps, key=lambda f: label_order(f.GetReference(), (part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]), pads)):
-        side = "B" if f.GetLayerName() == "B.Cu" else "F"
-        ref = f.GetReference()
-        if f.GetAttributes() & pcbnew.FP_BOARD_ONLY:
-            continue
-        boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]   # tracks and tented vias may carry silk
-        own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
-        if own is None:
-            pads = obstacle_boxes(f)
-            own = (min(q[0] for q in pads), min(q[1] for q in pads), max(q[2] for q in pads), max(q[3] for q in pads))
-        pos = None
-        mine = f.GetPosition()
-        others = [(g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g is not f and g.GetReference().startswith("TP")]
-        for h, t in (() if ref in skip else ((REF_HEIGHT, REF_THICKNESS),)):
-            pos = (place_label if ref.startswith("TP") else place_text)(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
-                             and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5)
-                             and (not ref.startswith("TP") or label_belongs(r, (mine.x / NM, mine.y / NM), others)), h)
-            if pos:
-                break
-        t_ = f.Reference()
-        if pos is None:
-            missing.append(ref)
-            t_.SetVisible(False)
-            continue
-        placed[side].append(text_box(ref, pos, h))
-        key = ref in KEY_REFS
-        t_.SetLayer((pcbnew.B_SilkS if key else pcbnew.B_Fab) if side == "B" else (pcbnew.F_SilkS if key else pcbnew.F_Fab))
-        t_.SetTextSize(pcbnew.VECTOR2I(int(h * NM), int(h * NM)))
-        t_.SetTextThickness(int(t * NM))
-        t_.SetKeepUpright(False)
-        t_.SetTextAngleDegrees(0)
-        t_.SetMirrored(side == "B")
-        t_.SetPosition(pcbnew.VECTOR2I(int(pos[0] * NM), int(pos[1] * NM)))
-        t_.SetVisible(True)
+    by_ref = {f.GetReference(): f for f in fps}
+    order = [f.GetReference() for f in sorted(fps, key=lambda f: label_order(f.GetReference(), (part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]), pads))]
+    identity_texts = {k: list(v) for k, v in placed.items()}
+
+    def one_round(order):
+        missing.clear()
+        for k, v in identity_texts.items():
+            placed[k][:] = v
+        for f in (by_ref[r] for r in order):
+            side = "B" if f.GetLayerName() == "B.Cu" else "F"
+            ref = f.GetReference()
+            if f.GetAttributes() & pcbnew.FP_BOARD_ONLY:
+                continue
+            boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]   # tracks and tented vias may carry silk
+            boxes += [x for g in fps_all if g.GetLayerName() == f.GetLayerName() for x in drawn_boxes(g)]                      # f's own too
+            own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
+            if own is None:
+                pads = obstacle_boxes(f)
+                own = (min(q[0] for q in pads), min(q[1] for q in pads), max(q[2] for q in pads), max(q[3] for q in pads))
+            pos = None
+            mine = f.GetPosition()
+            others = [(g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g is not f and g.GetReference().startswith("TP")]
+            for h, t in (() if ref in skip else ((REF_HEIGHT, REF_THICKNESS),)):
+                pos = (place_label if ref in KEY_REFS else place_text)(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
+                                 and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5)
+                                 and (label_belongs(r, (mine.x / NM, mine.y / NM), others) if ref.startswith("TP")
+                                      else ref not in KEY_REFS or near_part(r, own)), h)
+                if pos:
+                    break
+            t_ = f.Reference()
+            if pos is None:
+                missing.append(ref)
+                t_.SetVisible(False)
+                continue
+            placed[side].append(text_box(ref, pos, h))
+            key = ref in KEY_REFS
+            t_.SetLayer((pcbnew.B_SilkS if key else pcbnew.B_Fab) if side == "B" else (pcbnew.F_SilkS if key else pcbnew.F_Fab))
+            t_.SetTextSize(pcbnew.VECTOR2I(int(h * NM), int(h * NM)))
+            t_.SetTextThickness(int(t * NM))
+            t_.SetKeepUpright(False)
+            t_.SetTextAngleDegrees(0)
+            t_.SetMirrored(side == "B")
+            t_.SetPosition(pcbnew.VECTOR2I(int(pos[0] * NM), int(pos[1] * NM)))
+            t_.SetVisible(True)
+        return missing
+
+    place_in_rounds(order, one_round, set(KEY_REFS) - skip)
 
     n_designators = len(placed["F"]) + len(placed["B"]) - (id_pos is not None)
 

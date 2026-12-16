@@ -159,10 +159,23 @@ class LabelOwner(unittest.TestCase):
 
     def test_crowded_test_points_get_their_label_first(self):
         pads = {"TP1": (0.0, 0.0), "TP2": (30.0, 0.0), "TP3": (33.0, 0.0), "TP4": (31.0, 3.0)}
-        refs = ["U9", "TP1", "TP2", "TP3", "TP4", "C1"]
-        order = sorted(refs, key=lambda r: F.label_order(r, {"U9": 100.0, "C1": 2.0}.get(r, 6.0), pads))
-        self.assertEqual(order[3:], ["TP1", "U9", "C1"])
+        refs = ["C2", "U9", "D1", "TP1", "TP2", "TP3", "TP4", "C1"]
+        order = sorted(refs, key=lambda r: F.label_order(r, {"U9": 100.0, "D1": 3.0, "C1": 2.0, "C2": 200.0}.get(r, 6.0), pads))
+        self.assertEqual(order[3:], ["TP1", "U9", "D1", "C2", "C1"])     # silkscreen names (U9, D1) before C2, whose name is on Fab
         self.assertEqual(set(order[:3]), {"TP2", "TP3", "TP4"})
+        self.assertLess(F.label_order("J1", 100.0, pads), F.label_order("D1", 3.0, pads))        # LED names last: J1 has one spot only
+
+    def test_a_name_stays_close_to_its_own_part(self):
+        own = (10.0, 10.0, 12.0, 11.0)
+        self.assertTrue(F.near_part((13.0, 10.0, 15.0, 11.0), own))
+        self.assertFalse(F.near_part((14.5, 10.0, 16.5, 11.0), own))
+
+    def test_a_name_that_found_no_spot_is_placed_first_in_the_next_round(self):
+        def one_round(order):                       # "b" only fits when it goes before "a"
+            return ["b"] if order.index("a") < order.index("b") else []
+
+        self.assertEqual(F.place_in_rounds(["a", "b", "c"], one_round, {"a", "b"}), (["b", "a", "c"], []))
+        self.assertEqual(F.place_in_rounds(["a", "c"], lambda order: ["c"], {"a"}), (["a", "c"], ["c"]))   # c is not a name
 
     def test_a_label_far_from_its_pad_does_not(self):
         self.assertFalse(F.label_belongs((13.5, 9.5, 16.5, 10.5), (10.0, 10.0), []))          # 2.75 mm from the pad edge
@@ -174,10 +187,10 @@ class LabelOwner(unittest.TestCase):
 class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 
-    def test_the_key_references_are_the_connectors_the_button_the_test_points_and_the_polarity_part(self):
-        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2"))     # TP13, TP14: ADR-0036
-        self.assertNotIn("TVS1", F.KEY_REFS)                      # the LEDs and TVS1 are not in the list
-        self.assertFalse([r for r in F.KEY_REFS if r.startswith("D")])
+    def test_the_key_references_are_the_parts_a_person_looks_for_when_measuring(self):
+        """Owner 2026-12-16: the first and last LED of each arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), and the parts that are probed."""
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2",
+                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1"))
 
     def test_text_floors_are_those_of_the_gate(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))

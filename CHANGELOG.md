@@ -20,6 +20,7 @@ hardware paths to current ones.
   label.
 - The READMEs and their board images describe the board of 2026-12-16.
 - All 14 test points have a silkscreen label. Silkscreen may now cross covered tracks and tented vias; the strict rule keeps its 0.15 mm to exposed pads and silkscreen (HW-008, D96). A test point label reads as the label of its own pad, and TP13 and TP14 were added to the label list.
+- Top silkscreen names the first and last LED of each ring arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), the ICs, the diodes, R22 and R_ILIM1, for easier measuring (HW-008, D96).
 - Schematic: net labels sit above their wires and no longer cross texts or parts (HW-008).
 - Quality gate: DQ-05 and DQ-06 pass after owner decisions (lower waiver ceilings; the two-layer trial of 2026-12-09 as evidence); the power check no longer reports the removed U10 (HW-019).
 - The board name text on the bottom takes its place before the part references, so a reference label cannot take

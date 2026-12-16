@@ -89,6 +89,14 @@ class OnTheStoredBoard(unittest.TestCase):
         self.assertEqual(sorted(f.GetText() for f in fields), sorted("TP%d" % i for i in range(1, 15)))
         self.assertGreaterEqual(len(obstacles), 100)
 
+    def test_the_led_arc_ends_and_the_ics_are_named_on_the_top_silkscreen(self):
+        import pcb_finish as F
+        for ref in ("D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1", "J1"):
+            self.assertIn(ref, F.KEY_REFS)
+            field = self.board.FindFootprintByReference(ref).Reference()
+            self.assertTrue(field.IsVisible(), ref)
+            self.assertEqual(field.GetLayer(), pcbnew.F_SilkS, ref)
+
     def test_every_test_point_label_clearly_belongs_to_its_own_pad(self):
         """HW-008: a label beside the wrong pad makes a technician probe the wrong point."""
         import pcb_finish as F
