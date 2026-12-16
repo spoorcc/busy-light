@@ -20,41 +20,41 @@ TABLE = {
     "led_model": {"n_led": 36, "i_ch_ua": [14400, 14400, 14400], "i_dark_ua": 1200},
 }
 KCONFIG = """\
-menu "busy-light power cap"
+menu "lumnal power cap"
 
-config BUSY_LIGHT_BUDGET_DEFAULT_UA
+config LUMNAL_BUDGET_DEFAULT_UA
 \tint "default budget"
 \tdefault 46400
 
-config BUSY_LIGHT_BUDGET_HIGH_LOCKED_UA
+config LUMNAL_BUDGET_HIGH_LOCKED_UA
 \tint "high locked budget"
 \tdefault 396400
 
-config BUSY_LIGHT_BUDGET_HIGH_UA
+config LUMNAL_BUDGET_HIGH_UA
 \tint "high budget"
 \tdefault 896400
 
-config BUSY_LIGHT_HIGH_UNLOCKED
+config LUMNAL_HIGH_UNLOCKED
 \tbool "unlock"
 \tdefault n
 
-config BUSY_LIGHT_LED_COUNT
+config LUMNAL_LED_COUNT
 \tint "LEDs"
 \tdefault 36
 
-config BUSY_LIGHT_LED_I_CH_UA_R
+config LUMNAL_LED_I_CH_UA_R
 \tint "red"
 \tdefault 14400
 
-config BUSY_LIGHT_LED_I_CH_UA_G
+config LUMNAL_LED_I_CH_UA_G
 \tint "green"
 \tdefault 14400
 
-config BUSY_LIGHT_LED_I_CH_UA_B
+config LUMNAL_LED_I_CH_UA_B
 \tint "blue"
 \tdefault 14400
 
-config BUSY_LIGHT_LED_I_DARK_UA
+config LUMNAL_LED_I_DARK_UA
 \tint "dark"
 \tdefault 1200
 
@@ -80,7 +80,7 @@ def make_tree(
         data["report_sha256"] = hashlib.sha256(report.read_bytes()).hexdigest()
     (tmp_path / "docs/verification/power-budgets.json").write_text(json.dumps(data))
     (tmp_path / "sw/app").mkdir(parents=True)
-    (tmp_path / "sw/app/Kconfig.busy_light").write_text(kconfig)
+    (tmp_path / "sw/app/Kconfig.lumnal").write_text(kconfig)
     (tmp_path / "sw/app/prj.conf").write_text(prj)
     if note:
         note_path = tmp_path / NOTE
@@ -118,17 +118,17 @@ def test_a_changed_kconfig_default_fails(
 ) -> None:
     kconfig = KCONFIG.replace("default 396400", "default 396401")
     assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
-    assert "BUSY_LIGHT_BUDGET_HIGH_LOCKED_UA default 396401" in capsys.readouterr().err
+    assert "LUMNAL_BUDGET_HIGH_LOCKED_UA default 396401" in capsys.readouterr().err
 
 
 def test_a_changed_prj_value_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    prj = PRJ + "CONFIG_BUSY_LIGHT_LED_COUNT=40\n"
+    prj = PRJ + "CONFIG_LUMNAL_LED_COUNT=40\n"
     assert check(make_tree(tmp_path, prj=prj)) == cpb.EXIT_DIFF
-    assert "prj.conf BUSY_LIGHT_LED_COUNT=40" in capsys.readouterr().err
+    assert "prj.conf LUMNAL_LED_COUNT=40" in capsys.readouterr().err
 
 
 def test_an_equal_prj_value_passes(tmp_path: Path) -> None:
-    prj = PRJ + "CONFIG_BUSY_LIGHT_LED_COUNT=36\n"
+    prj = PRJ + "CONFIG_LUMNAL_LED_COUNT=36\n"
     assert check(make_tree(tmp_path, prj=prj)) == cpb.EXIT_OK
 
 
@@ -139,9 +139,9 @@ def test_a_missing_table_row_fails(tmp_path: Path) -> None:
 
 
 def test_a_missing_kconfig_row_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    kconfig = KCONFIG.replace("config BUSY_LIGHT_LED_I_DARK_UA", "config BUSY_LIGHT_OTHER")
+    kconfig = KCONFIG.replace("config LUMNAL_LED_I_DARK_UA", "config LUMNAL_OTHER")
     assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
-    assert "no default for BUSY_LIGHT_LED_I_DARK_UA" in capsys.readouterr().err
+    assert "no default for LUMNAL_LED_I_DARK_UA" in capsys.readouterr().err
 
 
 def test_the_unlock_flag_set_in_kconfig_fails(tmp_path: Path) -> None:
@@ -150,7 +150,7 @@ def test_the_unlock_flag_set_in_kconfig_fails(tmp_path: Path) -> None:
 
 
 def test_the_unlock_flag_set_in_prj_fails(tmp_path: Path) -> None:
-    prj = PRJ + "CONFIG_BUSY_LIGHT_HIGH_UNLOCKED=y\n"
+    prj = PRJ + "CONFIG_LUMNAL_HIGH_UNLOCKED=y\n"
     assert check(make_tree(tmp_path, prj=prj)) == cpb.EXIT_DIFF
 
 
@@ -224,7 +224,7 @@ def test_a_wrong_type_is_a_schema_error(tmp_path: Path, mutate: object) -> None:
     "victim",
     [
         "docs/verification/power-budgets.json",
-        "sw/app/Kconfig.busy_light",
+        "sw/app/Kconfig.lumnal",
         "sw/app/prj.conf",
         "docs/verification/reports/power-budget-no-gate.md",
     ],
@@ -236,5 +236,5 @@ def test_a_missing_file_exits_2(tmp_path: Path, victim: str) -> None:
 
 
 def test_kconfig_parser_ignores_a_default_of_another_symbol() -> None:
-    text = "config OTHER\n\tdefault 5\nconfig BUSY_LIGHT_A\n\tdefault 7\n\tdefault 9\n"
+    text = "config OTHER\n\tdefault 5\nconfig LUMNAL_A\n\tdefault 7\n\tdefault 9\n"
     assert cpb.kconfig_defaults(text) == {"A": "7"}

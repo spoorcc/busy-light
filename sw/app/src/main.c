@@ -13,7 +13,7 @@ int main(void)
 	struct led_out_config lcfg;
 	int rc;
 
-	LOG_INF("busy-light starting");
+	LOG_INF("lumnal starting");
 	app_power_cap_config(&cfg);
 	app_led_out_config(&lcfg);
 	rc = power_cap_zephyr_init(&cfg, &lcfg);

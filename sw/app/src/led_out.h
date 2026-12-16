@@ -22,8 +22,8 @@
  * Overflow: init checks 255 x n_led x (sum of i_ch_ua) and n_led x i_dark_ua against 32 bits, so
  * every sum below fits uint32_t.
  */
-#ifndef BUSY_LIGHT_LED_OUT_H
-#define BUSY_LIGHT_LED_OUT_H
+#ifndef LUMNAL_LED_OUT_H
+#define LUMNAL_LED_OUT_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -84,4 +84,4 @@ void led_out_set_reference(struct led_out_ctx *o, const struct led_rgb *full_sca
 /* Every loop pass: sends the held request again, limited again, when the budget changed. */
 void led_out_poll(struct led_out_ctx *o);
 
-#endif /* BUSY_LIGHT_LED_OUT_H */
+#endif /* LUMNAL_LED_OUT_H */

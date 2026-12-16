@@ -4,4 +4,4 @@ common:
   tags: power_cap_zephyr
   timeout: 120
 tests:
-  busy_light.power_cap_zephyr: {}
+  lumnal.power_cap_zephyr: {}

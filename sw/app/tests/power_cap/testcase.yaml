@@ -4,4 +4,4 @@ common:
   tags: power_cap
   timeout: 120
 tests:
-  busy_light.power_cap: {}
+  lumnal.power_cap: {}

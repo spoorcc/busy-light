@@ -5,15 +5,15 @@
  * switch reports a fault); the supply is good only while both are high (ADR-0036). All without a pull in
  * the devicetree (GPIO0 must have none, SW-009). GPIO3, GPIO20 and GPIO21 are unused inputs;
  * the firmware gives them the internal pull-down. The pins are the ones of layout_full.py.
- * The pins are properties of one node with the application binding busy-light,pins (plan 13
+ * The pins are properties of one node with the application binding lumnal,pins (plan 13
  * names two aliases, cc-ok-1a5 and supply-ok; a node without a binding has no property macros).
  * A board definition of the P1 board is out of scope; this overlay serves the host build.
  */
 #include <zephyr/dt-bindings/gpio/gpio.h>
 
 / {
-	busy_light_pins: busy-light-pins {
-		compatible = "busy-light,pins";
+	lumnal_pins: lumnal-pins {
+		compatible = "lumnal,pins";
 		cc-ok-1a5-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
 		supply-ok-gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
 		fault-n-gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;

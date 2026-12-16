@@ -96,7 +96,7 @@ static int wdt_channel = -1;
 int power_cap_hw_wdt_start(void)
 {
 	struct wdt_timeout_cfg wc = {
-		.window = {.min = 0U, .max = CONFIG_BUSY_LIGHT_WDT_TIMEOUT_MS},
+		.window = {.min = 0U, .max = CONFIG_LUMNAL_WDT_TIMEOUT_MS},
 		.callback = NULL,
 		.flags = WDT_FLAG_RESET_SOC,
 	};
