@@ -288,7 +288,7 @@ class FabReleaseWorkflow(unittest.TestCase):
         self.assertIn("exit 1", missing)
         self.assertNotIn("exit 0", missing)
         self.assertIn('scripts/fab.sh "$BOARD" fab-package', run)
-        self.assertEqual(self.doc["env"]["BOARD"], "hw/kicad/board/busy_light.kicad_pcb")
+        self.assertEqual(self.doc["env"]["BOARD"], "hw/kicad/board/lumnal.kicad_pcb")
 
 
 if __name__ == "__main__":

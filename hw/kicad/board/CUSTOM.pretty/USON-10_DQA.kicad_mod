@@ -1,6 +1,6 @@
 (footprint "USON-10_DQA"
 	(version 20240108)
-	(generator "busy-light-custom_fp")
+	(generator "lumnal-custom_fp")
 	(layer "F.Cu")
 	(descr "TPD4E05U06DQAR USON-10 2.5x1.0 mm, land pattern of drawing DQA0010A")
 	(property "Reference" "REF**"

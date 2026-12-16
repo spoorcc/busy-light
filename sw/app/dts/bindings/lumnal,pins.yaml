@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 description: |
-  Input pins of the busy-light cap logic (plan 13 S2). An application binding, because a node
+  Input pins of the lumnal cap logic (plan 13 S2). An application binding, because a node
   without a binding has no generated property macros.
 
-compatible: "busy-light,pins"
+compatible: "lumnal,pins"
 
 include: base.yaml
 

@@ -5,8 +5,8 @@
  * The glue test links sw/app/tests/power_cap_zephyr/src/fakes.c instead (link-time seam), because
  * native_sim has no watchdog node and its hwinfo reports only power-on and software causes.
  */
-#ifndef BUSY_LIGHT_POWER_CAP_HW_H
-#define BUSY_LIGHT_POWER_CAP_HW_H
+#ifndef LUMNAL_POWER_CAP_HW_H
+#define LUMNAL_POWER_CAP_HW_H
 
 #include "power_cap.h"
 
@@ -30,4 +30,4 @@ int power_cap_hw_wdt_start(void);
 /* Feeds the watchdog. Called only from the loop pass. */
 void power_cap_hw_wdt_feed(void);
 
-#endif /* BUSY_LIGHT_POWER_CAP_HW_H */
+#endif /* LUMNAL_POWER_CAP_HW_H */

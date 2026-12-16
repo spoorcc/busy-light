@@ -113,3 +113,12 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-011
 - **Automated:** planned in S2 (twister suite `sw/app/tests/led_out`, `scripts/check_led_choke_point.py`, `scripts/check_power_budgets.py`)
 - **Evidence:** none; no code exists yet
+
+### TC-325 Firmware builds and unit tests after the rename
+
+- **Verifies:** SYS-048 (3)
+- **Level:** Test (needs `west`, twister and the Zephyr toolchain, not available in the cloud container)
+- **Procedure:** `west build -b esp32c3_devkitm sw/app` with `-Werror`; twister on native_sim for `sw/app/tests`; the node test that `DT_NODE_EXISTS(DT_NODELABEL(lumnal_pins))` and the pin count is above 0; `scripts/tests/test_sw_config_names.py` on the generated `.config`.
+- **Expected result / pass criteria:** clean build; the same pass counts as the baseline of `docs/verification/reports/plan-25-baseline.md`; `CONFIG_LUMNAL_*` present and `CONFIG_BUSY_LIGHT_*` absent; no log parser depends on the old start message.
+- **Automated:** yes (S2; the baseline could not be observed here)
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)

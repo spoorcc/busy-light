@@ -350,7 +350,7 @@ def test_must_place_part_fails_even_when_listed(tmp_path: Path) -> None:
 
 
 def test_must_place_parts_are_on_the_stored_board() -> None:
-    p1 = KICAD / "board" / "busy_light.kicad_pcb"
+    p1 = KICAD / "board" / "lumnal.kicad_pcb"
     if not p1.exists():
         pytest.skip("no stored board")
     refs = {f.ref for f in fc.read_footprints(p1)}
@@ -398,7 +398,7 @@ def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
     # 2026-11-24: U5 left the list (ADR-0025: TPS3808G01DBVR, C19653), so the list is empty.
     assert set(listed) == set()
-    board = KICAD / "board" / "busy_light.kicad_pcb"
+    board = KICAD / "board" / "lumnal.kicad_pcb"
     values = {f.ref: f.value for f in fc.read_footprints(board)}
     sourcing = load("sourcing", KICAD / "gen" / "sourcing.py").SOURCING
     assert sourcing["5m 1% 1W"]["LCSC"] == "C316225"  # R22 (HW-017 amendment 2026-11-22)
@@ -500,7 +500,7 @@ def test_full_bom_keeps_the_dnp_spares_of_the_schematic(tmp_path: Path) -> None:
     """RV-016 row 16: kicad-cli 10 leaves symbols excluded from the BOM out, so the full BOM of
     the first stored board had no C4 and C32 (HW-016, TC-216). The kicad-cli rows below are the
     header and two lines of its real output for the stored schematic of 2026-11-22."""
-    sch = KICAD / "board" / "busy_light.kicad_sch"
+    sch = KICAD / "board" / "lumnal.kicad_sch"
     if not sch.exists():
         pytest.skip("no stored board")
     src = tmp_path / "raw.csv"

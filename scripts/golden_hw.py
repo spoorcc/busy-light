@@ -52,8 +52,8 @@ NORMALISE: tuple[tuple[str, str], ...] = (
     (f"hw/kicad/{_SPIKE}/sim", "hw/kicad/sim"),
     (f"hw/kicad/{_SPIKE}/", "hw/kicad/"),
     ("hw/kicad/" + "v0", "hw/kicad/board"),
-    (_OLD_STEM, "busy_light"),
-    ("busy_light_" + "v0", "busy_light"),
+    (_OLD_STEM, "lumnal"),
+    ("busy_light_" + "v0", "lumnal"),
     # plan 20 S3 rename table (fixed in the plan; file names only)
     ("test_fab_p1_script.py", "test_fab_script.py"),
     ("test_hwq_policy_r58r8.py", "test_hwq_policy_board.py"),
@@ -70,7 +70,7 @@ NORMALISE: tuple[tuple[str, str], ...] = (
     ("full-r58r8.net", "board.net"),
     ("board-p1-r46.kicad_pcb", "board-46mm.kicad_pcb"),
     ("test_housing_r58.py", "test_housing_board.py"),
-    ("busy-light-p1.json", "busy-light.json"),
+    ("busy-light-p1.json", "lumnal.json"),
     ("fab_p1.sh", "fab.sh"),
     ("panel_p1.json", "panel.json"),
     ("p1-fab-notes", "fab-notes"),
@@ -264,7 +264,7 @@ def detect_layout(root: Path = ROOT) -> Layout:
             old / "src", old / "tests", old / "board-p1", _OLD_STEM, old / "tests" / "data"
         )
     new = root / "hw" / "kicad"
-    for folder, stem in (("board", "busy_light"), ("v" + "0", "busy_light_" + "v0")):
+    for folder, stem in (("board", "lumnal"), ("v" + "0", "busy_light_" + "v0")):
         if (new / "gen").is_dir() and (new / folder).is_dir():
             return Layout(new / "gen", new / "tests", new / folder, stem, new / "tests" / "data")
     raise SystemExit("golden_hw: no known hw/kicad layout found")

@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 APPROVED = ROOT / "scripts" / "hwq" / "approved-hashes.json"
 CONTROLLED = {
-    "scripts/hwq/policy/busy-light.json",
+    "scripts/hwq/policy/lumnal.json",
     "scripts/hwq/thresholds.py",
     "scripts/hwq/rules/strict.kicad_dru",
     "hw/kicad/board/known-open-violations.json",

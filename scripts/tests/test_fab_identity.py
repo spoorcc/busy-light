@@ -20,7 +20,7 @@ import fab_identity as F
 
 ROOT = Path(__file__).resolve().parents[2]
 BOARD_DIR = ROOT / "hw" / "kicad" / "board"
-BOARD = "hw/kicad/board/busy_light.kicad_pcb"
+BOARD = "hw/kicad/board/lumnal.kicad_pcb"
 
 try:
     import pcbnew  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -46,7 +46,7 @@ class Repo:
                     shutil.copy2(f, board / f.name)
             shutil.copytree(BOARD_DIR / "CUSTOM.pretty", board / "CUSTOM.pretty")
         else:
-            (board / "busy_light.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
+            (board / "lumnal.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
         (path / ".gitignore").write_text("*.kicad_prl\nignored/\n", encoding="utf-8")
         self.commit("board")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
@@ -165,7 +165,7 @@ class RevisionTests(RevisionCase):
         self.assertTrue(rev.text.endswith("-dirty"))
 
     def test_the_kicad_view_settings_file_does_not_count(self) -> None:
-        prl = self.repo.path / "hw" / "kicad" / "board" / "busy_light.kicad_prl"
+        prl = self.repo.path / "hw" / "kicad" / "board" / "lumnal.kicad_prl"
         prl.write_text("{}", encoding="utf-8")
         self.assertFalse(self.repo.revision().dirty)
 
@@ -186,10 +186,10 @@ class RevisionTests(RevisionCase):
 
     def test_another_board_path_is_never_a_release(self) -> None:
         self.repo.release("hw-1.0.0")
-        other = self.repo.path / "ignored" / "busy_light.kicad_pcb"
+        other = self.repo.path / "ignored" / "lumnal.kicad_pcb"
         other.parent.mkdir()
         other.write_text("(kicad_pcb)\n", encoding="utf-8")
-        rev = self.repo.revision("hw-1.0.0", board="ignored/busy_light.kicad_pcb")
+        rev = self.repo.revision("hw-1.0.0", board="ignored/lumnal.kicad_pcb")
         self.assertFalse(rev.board_ok)
         self.assertFalse(rev.release_ok)
         # the board lies in an ignored folder: its folder is not clean, so the text is the commit
@@ -239,18 +239,18 @@ class PanelAndParity(unittest.TestCase):
         return p
 
     def test_one_text_per_board_passes(self) -> None:
-        p = self.panel(("busy-light hw-1.0.0", "B.SilkS"), ("busy-light hw-1.0.0", "B.SilkS"))
+        p = self.panel(("lumnal hw-1.0.0", "B.SilkS"), ("lumnal hw-1.0.0", "B.SilkS"))
         self.assertEqual(F.check_panel(p, "hw-1.0.0", self.layout), [])
 
     def test_a_missing_copy_fails(self) -> None:
-        p = self.panel(("busy-light hw-1.0.0", "B.SilkS"))
+        p = self.panel(("lumnal hw-1.0.0", "B.SilkS"))
         self.assertTrue(F.check_panel(p, "hw-1.0.0", self.layout))
 
     def test_an_unresolved_silkscreen_text_fails(self) -> None:
         p = self.panel(
-            ("busy-light hw-1.0.0", "B.SilkS"),
-            ("busy-light hw-1.0.0", "B.SilkS"),
-            ("busy-light ${HW_REV}", "F.SilkS"),
+            ("lumnal hw-1.0.0", "B.SilkS"),
+            ("lumnal hw-1.0.0", "B.SilkS"),
+            ("lumnal ${HW_REV}", "F.SilkS"),
         )
         self.assertTrue(any("unresolved" in m for m in F.check_panel(p, "hw-1.0.0", self.layout)))
 
@@ -296,25 +296,25 @@ class StampTests(unittest.TestCase):
 
     def test_the_stamp_writes_the_literal_text_title_block_and_variable(self) -> None:
         prl = '{"source": "not copied"}'
-        (self.repo.path / "hw" / "kicad" / "board" / "busy_light.kicad_prl").write_text(prl)
+        (self.repo.path / "hw" / "kicad" / "board" / "lumnal.kicad_prl").write_text(prl)
         stamped = self.stamp("hw-1.0.0")
         b = pcbnew.LoadBoard(str(stamped))
         texts = [d.GetText() for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT"]
-        self.assertIn("busy-light hw-1.0.0", texts)
-        self.assertNotIn("busy-light ${HW_REV}", texts)
+        self.assertIn("lumnal hw-1.0.0", texts)
+        self.assertNotIn("lumnal ${HW_REV}", texts)
         self.assertEqual(b.GetTitleBlock().GetRevision(), "hw-1.0.0")
-        pro = json.loads((self.out / "busy_light.kicad_pro").read_text(encoding="utf-8"))
+        pro = json.loads((self.out / "lumnal.kicad_pro").read_text(encoding="utf-8"))
         self.assertEqual(pro["text_variables"]["HW_REV"], "hw-1.0.0")
         for name in (
-            "busy_light.kicad_sch",
-            "busy_light.kicad_dru",
+            "lumnal.kicad_sch",
+            "lumnal.kicad_dru",
             "sym-lib-table",
             "fp-lib-table",
         ):
             self.assertTrue((self.out / name).is_file(), name)
         self.assertTrue((self.out / "CUSTOM.pretty").is_dir())
         out_prl = (
-            self.out / "busy_light.kicad_prl"
+            self.out / "lumnal.kicad_prl"
         )  # pcbnew's save writes its own; the source's is not copied
         self.assertFalse(out_prl.exists() and out_prl.read_text(encoding="utf-8") == prl)
 
@@ -323,12 +323,12 @@ class StampTests(unittest.TestCase):
 
     def test_a_too_wide_text_fails(self) -> None:
         with self.assertRaises(ValueError):
-            self.stamp("0000000000-dirty")
+            self.stamp("0" * 16 + "-dirty")
 
     def test_a_board_without_the_identity_text_cannot_run(self) -> None:
         pcb = self.repo.path / BOARD
         pcb.write_text(
-            pcb.read_text(encoding="utf-8").replace("busy-light ${HW_REV}", "busy-light"),
+            pcb.read_text(encoding="utf-8").replace("lumnal ${HW_REV}", "lumnal"),
             encoding="utf-8",
         )
         with self.assertRaises(F.CannotRun):
@@ -337,9 +337,9 @@ class StampTests(unittest.TestCase):
     def test_an_untracked_folder_cannot_run(self) -> None:
         other = Path(self._tmp.name) / "repo" / "ignored" / "b"
         other.mkdir(parents=True)
-        (other / "busy_light.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
+        (other / "lumnal.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
         with self.assertRaises(F.CannotRun):
-            F.stamp(self.repo.path, other / "busy_light.kicad_pcb", self.out, "x")
+            F.stamp(self.repo.path, other / "lumnal.kicad_pcb", self.out, "x")
 
 
 if __name__ == "__main__":

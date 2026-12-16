@@ -70,3 +70,7 @@ The first version of this report recorded `usb_pair_over_gnd` as "True (pass)" i
 `/USB_DN`, so it found no pair track and returned True. After the fix (names with and without the slash accepted; a check that finds no pair track fails) the same finished board (`finish/busy_light.kicad_pcb`, SHA-256
 `bbac28a8860308cc6a1fc00b1247daa1363df73c76b89c330b04fdf587261124`, matched by hash in the work folder) gives: fraction 0.873, islands 3, `usb_pair_over_gnd` False (420 points not over GND, 96 pair tracks found).
 Criterion 5 therefore fails on two counts, not one. The trial's overall result (FAIL, four layers stay) does not change. The stored four-layer board (`hw/kicad/board/busy_light.kicad_pcb`) gives, with the fixed check: 19 pair tracks found, 14 points not over GND (fraction and islands are not meaningful there: no B.Cu pour).
+
+## Note of 2026-12-16: the board file was renamed (plan 25 S3)
+
+The stored board is now `hw/kicad/board/lumnal.kicad_pcb`. It is the board that was `busy_light.kicad_pcb`, with names changed only (copper, pads, nets and zones compared equal, TC-322). No new trial was run. The results above, and their limits (the trial ran before the design-review changes, D93), are unchanged.

@@ -65,7 +65,7 @@ class Id01Tests(IdentityCase):
         self.assertEqual(self.id01(), [])
 
     def test_a_wrong_title_fails(self) -> None:
-        self.write_sch(title_block(title="busy-light full board"))
+        self.write_sch(title_block(title="lumnal full board"))
         self.assertTrue(any("title" in m for m in self.id01()))
 
     def test_spike_in_a_comment_fails(self) -> None:
@@ -132,7 +132,7 @@ class Id02Tests(IdentityCase):
         self.assertTrue(self.id02())
 
     def test_a_literal_revision_fails(self) -> None:
-        self.write_pcb(title_block(), board_text(text="busy-light hw-1.0.0"))
+        self.write_pcb(title_block(), board_text(text="lumnal hw-1.0.0"))
         self.assertTrue(self.id02())
 
     def test_a_text_that_is_not_mirrored_fails(self) -> None:
@@ -152,13 +152,11 @@ class Id02Tests(IdentityCase):
         self.assertTrue(any("F.SilkS" in m for m in self.id02()))
 
     def test_a_product_text_box_fails(self) -> None:
-        self.write_pcb(
-            title_block(), board_text(), board_text(text="busy-light", kind="gr_text_box")
-        )
+        self.write_pcb(title_block(), board_text(), board_text(text="lumnal", kind="gr_text_box"))
         self.assertTrue(any("gr_text_box" in m for m in self.id02()))
 
     def test_the_old_label_text_fails(self) -> None:
-        self.write_pcb(title_block(), board_text(text="busy-light " + "P" + "1 f2abd32"))
+        self.write_pcb(title_block(), board_text(text="lumnal " + "P" + "1 f2abd32"))
         self.assertTrue(self.id02())
 
     def test_the_rule_needs_only_the_board(self) -> None:

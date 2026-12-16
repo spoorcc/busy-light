@@ -1,7 +1,7 @@
 # Licensing map (REUSE specification 3.2). Decision: ADR-0015 (supersedes ADR-0013).
 # Code is Apache-2.0. Documentation, hardware and mechanical files are CC BY-NC-SA 4.0.
 version = 1
-SPDX-PackageName = "busy-light"
+SPDX-PackageName = "lumnal"
 SPDX-PackageSupplier = "Ben Spoor"
 SPDX-PackageDownloadLocation = "https://github.com/spoorcc/busy-light"
 

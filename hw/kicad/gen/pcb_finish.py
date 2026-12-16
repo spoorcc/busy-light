@@ -9,8 +9,8 @@ of its side (F.Fab or B.Fab), placed the same way, and is read from the assembly
 no text and is listed. `fab_overlaps(board)` reports Fab references that overlap (0 are required).
 Fiducials: three round 1.0 mm pads with a 2.0 mm mask opening on each side, in copper-free spots far from each other.
 There is no bottom map any more (owner answer 13 of 2026-11-17 replaced by the assembly drawing, D63). Identification (RV-016 row 18;
-plan 21, HW-024): one B.SilkS text "busy-light ${HW_REV}" and the title block, written by identity.py; the place is the first one
-free for the widest stamp (identity.RESERVE_TEXT). It takes its place before the references: the board must carry it, a reference may be
+plan 21, HW-024): one B.SilkS text "lumnal ${HW_REV}" and the title block, written by identity.py; the place is the first one
+free for the widest stamp (identity.RESERVE_STRIP_TEXT). It takes its place before the references: the board must carry it, a reference may be
 left off. No room: exit 1 (no shorter text).
 The geometry is in pure functions (tests/test_pcb_finish.py); the DRC of the finished board is the check.
 """
@@ -440,7 +440,7 @@ def main(argv: list[str]) -> int:
     identity.set_title_block(b)
     id_pos = identity.place_board_text(b, bottom_obst)
     if id_pos is not None:
-        placed["B"].append(text_box(identity.RESERVE_TEXT, id_pos, identity.TEXT_H_MM))
+        placed["B"].append(text_box(identity.RESERVE_STRIP_TEXT, id_pos, identity.TEXT_H_MM))
     pads = {g.GetReference(): (g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g.GetReference().startswith("TP")}
     by_ref = {f.GetReference(): f for f in fps}
     order = [f.GetReference() for f in sorted(fps, key=lambda f: label_order(f.GetReference(), (part_box(f)[2] - part_box(f)[0]) * (part_box(f)[3] - part_box(f)[1]), pads))]

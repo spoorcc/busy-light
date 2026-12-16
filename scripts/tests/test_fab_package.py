@@ -21,7 +21,7 @@ def package(tmp_path: Path, gerbers: bool = True) -> Path:
     out = tmp_path / "pkg"
     out.mkdir()
     (out / "bom.csv").write_text("x\n", encoding="utf-8")
-    (out / "stamped_busy_light.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
+    (out / "stamped_lumnal.kicad_pcb").write_text("(kicad_pcb)\n", encoding="utf-8")
     if gerbers:
         with zipfile.ZipFile(out / fp.GERBERS, "w") as zf:
             zf.writestr("a.gbr", "G04*")
@@ -41,7 +41,7 @@ def test_manifest_carries_the_identity_fields(tmp_path: Path) -> None:
     assert doc["tag_signature"] == "no tag"
     files = doc["files"]
     assert isinstance(files, dict)
-    assert "stamped_busy_light.kicad_pcb" in files  # the ordered board is hashed with the package
+    assert "stamped_lumnal.kicad_pcb" in files  # the ordered board is hashed with the package
 
 
 def test_package_has_no_subfolder(tmp_path: Path) -> None:

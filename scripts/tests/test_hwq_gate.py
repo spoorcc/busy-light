@@ -66,13 +66,13 @@ class GateCase(unittest.TestCase):
         (r / "docs" / "standards").mkdir(parents=True)
         self.deviations = write(r / "docs" / "standards" / "deviations.md", DEVIATIONS)
         (r / "docs" / "verification" / "reports").mkdir(parents=True)
-        trial = "two-layer trial of hw/kicad/board/busy_light.kicad_pcb"
+        trial = "two-layer trial of hw/kicad/board/lumnal.kicad_pcb"
         (r / EVIDENCE).write_text(trial, encoding="utf-8")
         self.policy_data = policy_json(
             layers={
                 "count": 4,
                 "adr": "ADR-0020",
-                "board_file": "hw/kicad/board/busy_light.kicad_pcb",
+                "board_file": "hw/kicad/board/lumnal.kicad_pcb",
                 "two_layer_evidence": EVIDENCE,
             },
             # the synthetic module has no serial pins to bring out (SQ-10 has its own tests)

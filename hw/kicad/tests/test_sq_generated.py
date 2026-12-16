@@ -26,7 +26,7 @@ import layout_full  # noqa: E402
 from hwq import gate  # noqa: E402
 from sheet_build import build_sheet  # noqa: E402
 
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 NETLIST = HERE / "data" / "board-generated.net"
 
 

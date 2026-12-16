@@ -20,13 +20,13 @@ try:
 except ImportError:      # pragma: no cover
     Schematic = None
 
-BOARD = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
+BOARD = Path(__file__).resolve().parent.parent / "board" / "lumnal.kicad_pcb"
 
 
 class Constants(unittest.TestCase):
     def test_the_reserve_is_the_widest_stamp(self):
-        self.assertEqual(I.RESERVE_TEXT, "busy-light 0000000-dirty")
-        self.assertEqual(I.BOARD_TEXT, "busy-light " + I.REVISION)
+        self.assertEqual(I.RESERVE_STRIP_TEXT, "busy-light 0000000-dirty")
+        self.assertEqual(I.BOARD_TEXT, "lumnal " + I.REVISION)
 
 
 class Project(unittest.TestCase):
@@ -56,7 +56,7 @@ class SchematicTitleBlock(unittest.TestCase):
         sch = Schematic.create_new()
         I.apply_to_schematic(sch)
         tb = sch.titleBlock
-        self.assertEqual((tb.title, tb.date, tb.revision, tb.company), ("busy-light", None, "${HW_REV}", "busy-light"))
+        self.assertEqual((tb.title, tb.date, tb.revision, tb.company), ("lumnal", None, "${HW_REV}", "lumnal"))
         self.assertEqual(tb.comments, {1: I.COMMENT_1})
 
 
@@ -67,7 +67,7 @@ class StoredBoardResave(unittest.TestCase):
         import pcbnew  # noqa: PLC0415
 
         with tempfile.TemporaryDirectory() as tmp:
-            for f in BOARD.parent.glob("busy_light.kicad_*"):
+            for f in BOARD.parent.glob("lumnal.kicad_*"):
                 shutil.copy2(f, tmp)
             copy = Path(tmp) / BOARD.name
             pcbnew.LoadBoard(str(copy)).Save(str(copy))
@@ -120,7 +120,7 @@ class OnTheStoredBoard(unittest.TestCase):
         self.assertEqual(sorted(bad), [])
 
     def test_the_placed_text_has_room_for_every_stamp(self):
-        """The reserved box (RESERVE_TEXT at the text's centre) clears every other obstacle by the margin; every stamp
+        """The reserved box (RESERVE_STRIP_TEXT at the text's centre) clears every other obstacle by the margin; every stamp
         (7 hex digits plus -dirty, the widest tag hw-99.99.99) is not wider than the reserve."""
         import pcb_finish as F
         t = self.ident[0]
@@ -128,11 +128,11 @@ class OnTheStoredBoard(unittest.TestCase):
         saved = F._measure
         self.addCleanup(setattr, F, "_measure", saved)   # a module global: other tests use the pure estimate
         F._measure = lambda s, h: F.measure_with_pcbnew(s, h, thickness=I.TEXT_STROKE_MM, board=self.board)
-        reserve = F.text_box(I.RESERVE_TEXT, centre, I.TEXT_H_MM)
+        reserve = F.text_box(I.RESERVE_STRIP_TEXT, centre, I.TEXT_H_MM)
         for o in I.bottom_obstacles(self.board, exclude=t):
             self.assertFalse(F.overlap(reserve, o, I.RESERVE_MARGIN_MM), o)
         width = reserve[2] - reserve[0]
-        for stamp in ("busy-light ffffff0-dirty", "busy-light 9999999", "busy-light hw-99.99.99"):
+        for stamp in ("lumnal 0000000-dirty", "lumnal ffffff0-dirty", "lumnal 9999999", "lumnal hw-99.99.99"):
             self.assertLessEqual(F.text_size(stamp, I.TEXT_H_MM)[0], width + 1e-6, stamp)
 
 

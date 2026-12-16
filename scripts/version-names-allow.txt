@@ -22,3 +22,4 @@ hw/kicad/README.md	^\| `spike-gate	the plan 18 table of old paths: a record of t
 hw/kicad/board/README.md	reports/p1-board\.md|section "Revision 8"	cites a historical report and its section title (owner decision D13)
 scripts/check_version_names.py	.	the lint names the labels it looks for in its own description
 scripts/tests/test_check_version_names.py	.	the lint tests build the labels on purpose to test the rules
+scripts/product_name.toml	busy_light_|busy-light P1|busylight_gate	allow entries of the product-name check: regexes that quote the old data lines (plan 25 S3)

@@ -125,10 +125,10 @@ class Board(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.out = build()
-        cls.pcb = str(cls.out / "busy_light.kicad_pcb")
+        cls.pcb = str(cls.out / "lumnal.kicad_pcb")
         cls.board = pcbnew.LoadBoard(cls.pcb)
         cls.fps = {f.GetReference(): f for f in cls.board.GetFootprints()}
-        cls.info = json.loads((cls.out / "busy_light.placement.json").read_text())
+        cls.info = json.loads((cls.out / "lumnal.placement.json").read_text())
         cls.cells = LC.cell_refs()
         cls.assign = LC.cap_assignment()
         cls.tmp = tempfile.TemporaryDirectory()

@@ -13,8 +13,8 @@
 
 LOG_MODULE_REGISTER(power_cap_zephyr, LOG_LEVEL_INF);
 
-/* The pins are properties of the busy_light_pins node (binding busy-light,pins; the overlays). */
-#define PINS DT_NODELABEL(busy_light_pins)
+/* The pins are properties of the lumnal_pins node (binding lumnal,pins; the overlays). */
+#define PINS DT_NODELABEL(lumnal_pins)
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_supply = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
 static const struct gpio_dt_spec pin_unused[] = {
@@ -226,7 +226,7 @@ void power_cap_zephyr_run(void)
 {
 	for (;;) {
 		power_cap_zephyr_pass();
-		k_msleep(CONFIG_BUSY_LIGHT_LOOP_MS);
+		k_msleep(CONFIG_LUMNAL_LOOP_MS);
 	}
 }
 /* GCOVR_EXCL_STOP */

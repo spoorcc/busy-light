@@ -33,7 +33,7 @@ def run_build(netlist, out, env_extra, sa_iters=1, layers=4):
 
 @functools.cache
 def build() -> Path:
-    """Folder with busy_light.kicad_pcb and busy_light.placement.json of the board (built once)."""
+    """Folder with lumnal.kicad_pcb and lumnal.placement.json of the board (built once)."""
     tmp = tempfile.TemporaryDirectory(prefix="board-build-")
     atexit.register(tmp.cleanup)
     out = Path(tmp.name) / "board"

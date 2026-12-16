@@ -15,8 +15,8 @@ from hwq_fixtures import PcbBuilder, board_text, make_policy, write
 
 ROOT = Path(__file__).resolve().parents[2]
 BOARD_DIR = ROOT / "hw" / "kicad" / "board"
-PRO = BOARD_DIR / "busy_light.kicad_pro"
-DRU = BOARD_DIR / "busy_light.kicad_dru"
+PRO = BOARD_DIR / "lumnal.kicad_pro"
+DRU = BOARD_DIR / "lumnal.kicad_dru"
 STRICT = ROOT / "scripts" / "hwq" / "rules" / "strict.kicad_dru"
 
 
@@ -169,7 +169,7 @@ class Dq06Tests(unittest.TestCase):
                 layers={
                     "count": count,
                     "adr": "ADR-0020",
-                    "board_file": "hw/kicad/board/busy_light.kicad_pcb",
+                    "board_file": "hw/kicad/board/lumnal.kicad_pcb",
                     "two_layer_evidence": ev_path,
                 },
             )
@@ -177,38 +177,34 @@ class Dq06Tests(unittest.TestCase):
 
     def test_four_layers_with_adr_and_trial_of_the_board_pass(self) -> None:
         self.assertEqual(
-            self._case(
-                4, 4, True, "two-layer trial of hw/kicad/board/busy_light.kicad_pcb: result"
-            ),
+            self._case(4, 4, True, "two-layer trial of hw/kicad/board/lumnal.kicad_pcb: result"),
             [],
         )
 
     def test_missing_trial_adr_or_board_name_fail(self) -> None:
         self.assertEqual(self._case(4, 4, True, None), ["evidence"])
-        self.assertEqual(self._case(4, 4, False, "hw/kicad/board/busy_light.kicad_pcb"), ["adr"])
+        self.assertEqual(self._case(4, 4, False, "hw/kicad/board/lumnal.kicad_pcb"), ["adr"])
         self.assertEqual(self._case(4, 4, True, "trial of the older spike board"), ["evidence"])
 
     def test_layer_count_must_equal_the_policy(self) -> None:
-        self.assertEqual(self._case(4, 2, True, "hw/kicad/board/busy_light.kicad_pcb"), ["layers"])
+        self.assertEqual(self._case(4, 2, True, "hw/kicad/board/lumnal.kicad_pcb"), ["layers"])
 
     def test_the_board_file_must_be_a_whole_path(self) -> None:
         """Plan 20: DQ-06 ties the evidence to the board file (the profile name is gone)."""
         self.assertEqual(
-            self._case(4, 4, True, "hw/kicad/board/busy_light.kicad_pcb.bak: result"), ["evidence"]
+            self._case(4, 4, True, "hw/kicad/board/lumnal.kicad_pcb.bak: result"), ["evidence"]
         )
         self.assertEqual(
-            self._case(4, 4, True, "old/hw/kicad/board/busy_light.kicad_pcb: result"), ["evidence"]
+            self._case(4, 4, True, "old/hw/kicad/board/lumnal.kicad_pcb: result"), ["evidence"]
         )
+        self.assertEqual(self._case(4, 4, True, "trial of hw/kicad/board/lumnal.kicad_pcb."), [])
         self.assertEqual(
-            self._case(4, 4, True, "trial of hw/kicad/board/busy_light.kicad_pcb."), []
-        )
-        self.assertEqual(
-            self._case(4, 4, True, "trial of hw/kicad/board/busy_light.kicad_pcb, result"), []
+            self._case(4, 4, True, "trial of hw/kicad/board/lumnal.kicad_pcb, result"), []
         )
 
     def test_evidence_outside_the_report_folder_fails(self) -> None:
         self.assertEqual(
-            self._case(4, 4, True, "hw/kicad/board/busy_light.kicad_pcb", ev_dir="elsewhere"),
+            self._case(4, 4, True, "hw/kicad/board/lumnal.kicad_pcb", ev_dir="elsewhere"),
             ["evidence"],
         )
 
@@ -228,7 +224,7 @@ class Dq07Tests(unittest.TestCase):
         b.footprint("R1", 0, 0, [("1", 0, 0, "A")])
         b.footprint("C3", 5, 0, [("1", 0, 0, "A")])
         b.footprint("U9", 9, 0, [("1", 0, 0, "A")])
-        b.parts.append(board_text())  # busy-light ${HW_REV}
+        b.parts.append(board_text())  # lumnal ${HW_REV}
         return b
 
     def test_identity_text_and_reference_fields_pass(self) -> None:

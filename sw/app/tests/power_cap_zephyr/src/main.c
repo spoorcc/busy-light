@@ -98,9 +98,16 @@ ZTEST(power_cap_glue, test_kconfig_values_equal_the_approved_s1_table)
 	zassert_equal(pcfg.backoff_s, 60U, "back-off");
 	zassert_equal(pcfg.event_max, 3U, "events");
 	zassert_equal(pcfg.event_window_s, 600U, "window");
-	zassert_equal(CONFIG_BUSY_LIGHT_LOOP_MS, 20, "typical loop spacing");
-	zassert_true(CONFIG_BUSY_LIGHT_LOOP_MS < pcfg.frame_ms, "loop spacing inside the frame bound");
-	zassert_equal(CONFIG_BUSY_LIGHT_WDT_TIMEOUT_MS, 8000, "watchdog timeout");
+	zassert_equal(CONFIG_LUMNAL_LOOP_MS, 20, "typical loop spacing");
+	zassert_true(CONFIG_LUMNAL_LOOP_MS < pcfg.frame_ms, "loop spacing inside the frame bound");
+	zassert_equal(CONFIG_LUMNAL_WDT_TIMEOUT_MS, 8000, "watchdog timeout");
+}
+
+/* TC-325 (a), SYS-048 (3): a stale devicetree label compiles with zero instances, so the node is asserted. */
+ZTEST(power_cap_glue, test_tc325_pin_node_exists_under_the_product_name)
+{
+	zassert_true(DT_NODE_EXISTS(DT_NODELABEL(lumnal_pins)), "pin node");
+	zassert_true(DT_PROP_LEN(DT_NODELABEL(lumnal_pins), unused_io_gpios) > 0, "pin count");
 }
 
 /* ---- TC-109 (e): pins, configuration order, inputs valid ---- */

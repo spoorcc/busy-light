@@ -397,7 +397,7 @@ class FullWidthPath(unittest.TestCase):
         against that table; a board that still has U6 (an old board) keeps the 0.6 mm of `pcb_rules.STORED_NET_WIDTH`."""
         import pcb_rules
         import pcbnew
-        stored = pcbnew.LoadBoard(str(Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"))
+        stored = pcbnew.LoadBoard(str(Path(__file__).resolve().parent.parent / "board" / "lumnal.kicad_pcb"))
         self.assertFalse(PC.is_stored_board(stored))
         old = pcbnew.BOARD()
         fp = pcbnew.FOOTPRINT(old)

@@ -300,7 +300,7 @@ def policy_json(**over: object) -> dict[str, object]:
         "layers": {
             "count": 4,
             "adr": "ADR-0020",
-            "board_file": "hw/kicad/board/busy_light.kicad_pcb",
+            "board_file": "hw/kicad/board/lumnal.kicad_pcb",
             "two_layer_evidence": None,
         },
         "waivers": [],
@@ -322,10 +322,10 @@ IDENTITY_COMMENT = "Revision: the hw-x.y.z tag of the fab package (ADR-0034)"
 
 
 def title_block(
-    title: str = "busy-light",
+    title: str = "lumnal",
     rev: str = "${HW_REV}",
     date: str | None = None,
-    company: str = "busy-light",
+    company: str = "lumnal",
     comments: dict[int, str] | None = None,
 ) -> str:
     """A `title_block` node; no date node unless `date` is given."""
@@ -339,7 +339,7 @@ def title_block(
 
 
 def board_text(
-    text: str = "busy-light ${HW_REV}",
+    text: str = "lumnal ${HW_REV}",
     layer: str = "B.SilkS",
     size: float = 1.0,
     thickness: float = 0.15,

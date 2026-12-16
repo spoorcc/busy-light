@@ -5,8 +5,25 @@
 - **Owner:** Ben Spoor
 - **Source:** Product owner statements, 2026-11-03. Wording below is close to the owner's words; interpretation is listed under *Open points* and is **not** yet agreed.
 
-Product concept: a Wi-Fi connected ring of individually controllable RGB LEDs that shows levels or status from external data
-(for example a busy light, a Jenkins agent or build indicator, or other status sources). Custom PCB, orderable from a prototype shop.
+Product concept (owner, 2026-12-12; wording approved 2026-12-16, D98): **Lumnal** (lumen and signal) is a Wi-Fi connected ring of individually
+controllable RGB LEDs with one button. It communicates information with light: a status shown by colour and animation, or a level shown like a gauge.
+First release use cases: a busy light and a Jenkins build or agent indicator. Custom PCB, orderable from a prototype shop.
+Lumnal is an indicator. It is not a safety-rated alarm.
+
+### Future directions (not requirements, not built)
+The owner named these as software options that can be added later. They have no NEED, no requirement and no schedule. Each needs its own NEED, ADR and plan first.
+- Follow other sources: presence status of Teams, Slack or Zoom, or the status of a CI job.
+- Let a local user accept or report something with the button, so that the local status and its colour change.
+- Report the local status to other systems.
+- Signal an incident or an intervention where a local user must report one.
+Lumnal is an indicator. It is not a safety-rated alarm (RISK-060, SYS-049).
+
+### NEED-023 One product name: Lumnal
+- **Statement:** The product has one name, Lumnal (from lumen and signal). Every artefact that a user, a builder or an auditor sees carries that name and no other, apart from historical records.
+- **Source:** Product owner, 2026-12-12 ("rebrand the entire product and use cases to lumnal"); plan 25.
+- **Open points:** Spelling in prose and on the board (`Lumnal` and `lumnal` proposed). The name is not cleared: no trade-mark, domain or collision search has been done (owner action, before the first release). The name of the GitHub repository.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant)
+
 
 ### NEED-001 Provision over the device's own access point
 - **Statement:** The user can configure the device by connecting to the device in access point (AP) mode.
@@ -27,7 +44,7 @@ Product concept: a Wi-Fi connected ring of individually controllable RGB LEDs th
 
 ### NEED-004 Show levels and status from external data
 - **Clarified (owner, 2026-11-03):** Level mode is in the first release (SYS-032).
-- **Statement:** The device indicates levels or status that follow external data. Examples: busy light, Jenkins agent or build indicator, "all kinds of other things".
+- **Statement:** The device indicates levels or status that follow external data. Use case examples: busy light, Jenkins agent or build indicator, "all kinds of other things".
 - **Open points:** What are the first two or three concrete use cases that must work at launch? What does "level" look like (fill the ring like a gauge)? What does "status" look like (colour, blink, animation)?
 - **Status:** Draft
 

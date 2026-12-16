@@ -183,11 +183,11 @@ class StrictDrcOfEveryType(unittest.TestCase):
         edge.SetEnd(P.vec(140, 120))
         edge.SetLayer(pcbnew.Edge_Cuts)
         board.Add(edge)
-        pcbnew.SaveBoard(str(out / "busy_light.kicad_pcb"), board)
+        pcbnew.SaveBoard(str(out / "lumnal.kicad_pcb"), board)
         nicks = sorted({str(f.GetFPID().GetLibNickname()) for f in board.GetFootprints()})
         LT.write_text(out / "fp-lib-table", LT.fp_lib_table(nicks) if cleaned else LT.fp_lib_table(nicks, custom=set()))
-        (out / "busy_light.kicad_pro").write_text(json.dumps({"meta": {"filename": "busy_light.kicad_pro", "version": 3}}))
-        return out / "busy_light.kicad_pcb"
+        (out / "lumnal.kicad_pro").write_text(json.dumps({"meta": {"filename": "lumnal.kicad_pro", "version": 3}}))
+        return out / "lumnal.kicad_pcb"
 
     def findings(self, board):
         from hwq import drc_strict  # noqa: PLC0415

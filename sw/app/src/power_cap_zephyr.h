@@ -5,8 +5,8 @@
  * cause, the watchdog, the main loop and the hookup of led_out to the driver. The logic is in
  * power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in power_cap_hw.h.
  */
-#ifndef BUSY_LIGHT_POWER_CAP_ZEPHYR_H
-#define BUSY_LIGHT_POWER_CAP_ZEPHYR_H
+#ifndef LUMNAL_POWER_CAP_ZEPHYR_H
+#define LUMNAL_POWER_CAP_ZEPHYR_H
 
 #include "led_out.h"
 #include "power_cap.h"
@@ -37,4 +37,4 @@ struct led_out_ctx *power_cap_zephyr_led_out(void);
 /* The cap logic state, read only (log, tests). */
 const struct power_cap_ctx *power_cap_zephyr_ctx(void);
 
-#endif /* BUSY_LIGHT_POWER_CAP_ZEPHYR_H */
+#endif /* LUMNAL_POWER_CAP_ZEPHYR_H */

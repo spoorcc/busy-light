@@ -138,7 +138,7 @@ def _nset(name: str, ids: list[int]) -> str:
 
 
 def deck(nodes: Nodes, tets: dict[int, list[int]], case: Case, e_mpa: float, nu: float) -> str:
-    out = ["*HEADING", f"busy-light centre disc, case {case.name}", "*NODE"]
+    out = ["*HEADING", f"lumnal centre disc, case {case.name}", "*NODE"]
     out += [f"{n}, {x}, {y}, {z}" for n, (x, y, z) in sorted(nodes.items())]
     out.append("*ELEMENT, TYPE=C3D10, ELSET=EALL")
     out += [f"{e}, " + ", ".join(str(v) for v in conn) for e, conn in sorted(tets.items())]

@@ -83,7 +83,7 @@ kikit() { python3 -m kikit.ui "$@" 2>&1 | grep -v -e 'Debug: Adding duplicate im
 kicad_version="$(kicad-cli version)"
 kikit_version="$(python3 -c 'import kikit; print(kikit.__version__)')"
 git_describe="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["describe"])' "$work/revision.json")"
-echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe, board text 'busy-light $hw_text'"
+echo "fab: board $board_rel, KiCad $kicad_version, KiKit $kikit_version, source $git_describe, board text 'lumnal $hw_text'"
 
 # 1. Strict gate of the board (profile and waivers as in scripts/ci_hw.sh) and the fabricator minimums.
 run "strict ERC" "$out/erc.txt" env SPIKE_ALLOW_KNOWN_OPEN=0 python3 "$STRICT" erc "$sch_rel" full --out "$out/erc.json" || true
@@ -239,9 +239,9 @@ python3 scripts/fab_package.py manifest "$out" --revision "$work/revision.json" 
 
 echo "== fab summary: package in $out"
 if [[ "$orderable" == no ]]; then
-  echo "NOT FOR ORDER: board text 'busy-light $hw_text'; ${reasons[*]}"
+  echo "NOT FOR ORDER: board text 'lumnal $hw_text'; ${reasons[*]}"
 else
-  echo "ORDERABLE: board text 'busy-light $hw_text' (release $release_tag)"
+  echo "ORDERABLE: board text 'lumnal $hw_text' (release $release_tag)"
 fi
 if ((${#blocked[@]})); then
   echo "NOT MADE: ${blocked[*]}"

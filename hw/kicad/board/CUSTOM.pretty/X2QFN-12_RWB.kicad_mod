@@ -1,6 +1,6 @@
 (footprint "X2QFN-12_RWB"
 	(version 20240108)
-	(generator "busy-light-custom_fp")
+	(generator "lumnal-custom_fp")
 	(layer "F.Cu")
 	(descr "TUSB321 RWB X2QFN-12, land pattern of drawing RWB0012A")
 	(property "Reference" "REF**"

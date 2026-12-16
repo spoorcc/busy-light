@@ -20,8 +20,8 @@ import pytest
 from hwq import boardlayers, drc_strict, gate
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
-STORED = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_pcb"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
+STORED = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_pcb"
 TWO = (
     '(kicad_pcb\n\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(2 "B.Cu" signal)\n'
     '\t\t(9 "F.Adhes" user)\n\t)\n)\n'

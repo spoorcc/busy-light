@@ -26,8 +26,8 @@
    `python3 -I scripts/hwq/drc_strict.py <board> --allow <trial copy of the waiver file> --drc-profile stitched-2l`
    exits 0 (this needs `LOAD_PROVEN` set at gate G1). The findings are at most the DEV-004 classes and counts.
 2. **The gate.** `gate.py` with no `--only` and a copy of the policy with `layers.count = 2` exits 0:
-   `python3 -I scripts/hwq/gate.py --policy <trial policy copy> --sch <work>/busy_light.kicad_sch --pcb <work>/busy_light.kicad_pcb
-   --pro <work>/busy_light.kicad_pro --dru <work>/busy_light.kicad_dru --netlist <full>/kicad.net --known-open <trial waiver copy>
+   `python3 -I scripts/hwq/gate.py --policy <trial policy copy> --sch <work>/lumnal.kicad_sch --pcb <work>/lumnal.kicad_pcb
+   --pro <work>/lumnal.kicad_pro --dru <work>/lumnal.kicad_dru --netlist <full>/kicad.net --known-open <trial waiver copy>
    --drc-profile stitched-2l --drc-report <work>/drc3.json --out <work>/gate.json`, `<work>` being the work folder of `run_finish.sh`.
 3. **Power.** The power check in its two-layer mode (`pcb_power_check.py`, `mode` is `two-layer`): every rail within 50 mV
    and a full-width path (the 0.75 share of the net width of `pcb_rules.NET_WIDTH`; C6 of the plan).
@@ -49,7 +49,7 @@
 ## 3. The report of the trial
 
 `docs/verification/reports/two-layer-trial.md` names: the runs and seeds, the jar and tool hashes (below), the result of each
-criterion with its command and exit code, and the exact text `hw/kicad/board/busy_light.kicad_pcb` as the board the trial is for
+criterion with its command and exit code, and the exact text `hw/kicad/board/lumnal.kicad_pcb` as the board the trial is for
 (DQ-06). Not measured, and written so in the report: EMC behaviour, antenna performance, thermal margin, USB eye. The trial
 measures layout rules only.
 

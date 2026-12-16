@@ -1,12 +1,12 @@
-# Tooling for the busy-light repository (documentation checks and hardware-as-code, ADR-0012).
+# Tooling for the lumnal repository (documentation checks and hardware-as-code, ADR-0012).
 # This file does not describe a distributable package. Install the tools with:
 #   python3 -m venv --system-site-packages .venv   (system site packages give access to KiCad's `pcbnew`)
 #   .venv/bin/pip install --group hw --group dev   (the dev group includes the evidence group:
 #   pyyaml, jsonschema and pint for scripts/check_part_evidence.py)
 [project]
-name = "busy-light-tools"
+name = "lumnal-tools"
 version = "0.0.0"
-description = "Repository tooling for busy-light (not a product package)"
+description = "Repository tooling for lumnal (not a product package)"
 requires-python = ">=3.11"
 dependencies = []
 

@@ -8,9 +8,9 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "busy-light")
+		(title "lumnal")
 		(rev "${HW_REV}")
-		(company "busy-light")
+		(company "lumnal")
 		(comment 1 "Revision: the hw-x.y.z tag of the fab package (ADR-0034)")
 	)
 	(layers
@@ -27627,7 +27627,7 @@
 		(layer "Edge.Cuts")
 		(uuid "4f1cefd9-0af1-5a7f-9da6-bc153ce5b30f")
 	)
-	(gr_text "busy-light ${HW_REV}"
+	(gr_text "lumnal ${HW_REV}"
 		(at 36.7 56.238462 0)
 		(layer "B.SilkS")
 		(uuid "021a3270-1bbe-48ce-976c-9a35dc629c7c")

@@ -679,3 +679,15 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. The luminous intensity per power level is open until S1 and the spike 7.5 measurement; the colour test at 2 m uses the status frames at each power level (TC-001, TC-002, TC-018)
 - **Verified by:** TC-001, TC-032, TC-111
 - **Status:** Open
+
+### RISK-060 Indicator mistaken for a safety alarm
+
+- **Hazard / failure mode:** A user or an organisation relies on the light to signal an incident or an intervention and a missed or false signal has a safety consequence
+- **Cause:** Product text names incident and intervention use (plan 25); the light depends on Wi-Fi, a source and a bridge and can show a stale or wrong state (RISK-001, RISK-002); no safety function is designed or verified
+- **Effect:** An incident is not noticed, or a false all-clear is believed; the project is blamed for a claim it never made
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
+- **Mitigated by:** SYS-049, SYS-033, SYS-010
+- **Residual risk (after mitigation):** Not assessed. The use is a future direction and is not built. Any real incident or intervention use needs its own hazard analysis, NEED and ADR before work starts. Marketing text outside the repository is not controlled by this entry.
+- **Verified by:** TC-326
+- **Status:** Open
+

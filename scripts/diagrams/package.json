@@ -1,5 +1,5 @@
 {
-  "name": "busy-light-diagram-tools",
+  "name": "lumnal-diagram-tools",
   "private": true,
   "description": "Pinned diagram renderers. PlantUML is installed separately (see docs/standards/diagrams.md).",
   "devDependencies": {

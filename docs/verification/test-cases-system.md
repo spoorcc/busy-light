@@ -442,3 +442,39 @@
 - **Expected result / pass criteria:** see acceptance criteria of SYS-047
 - **Automated:** TBD
 - **Evidence:** TBD
+
+### TC-321 Product name in live files
+
+- **Verifies:** SYS-048 (1), (2)
+- **Level:** Test (unit and repository run)
+- **Procedure:** (1) Run `python3 -m pytest scripts/tests/test_check_product_name.py`: the checker finds every spelling of the former name in content and in paths, finds a planted name, allows the use-case phrase only with its marker, skips historical paths and Accepted ADRs, reads an SVG as text, and reports a stale allow entry (PN-00). (2) Run `python3 -I scripts/check_product_name.py` on the repository.
+- **Expected result / pass criteria:** (1) all tests pass. (2) exit 0, 0 findings, 0 stale allow entries, every allow entry with a reason.
+- **Automated:** yes (`scripts/check_product_name.py`, `scripts/tests/test_check_product_name.py`; CI `docs` job from S5)
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-326 Concept wording and the not-a-safety-alarm statement
+
+- **Verifies:** SYS-049
+- **Level:** Test (documentation)
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_concept_wording.py` and `python3 -I scripts/check_docs_style.py`. Read the introduction of the user documentation for a procedure on incident or intervention use, if one exists.
+- **Expected result / pass criteria:** every section of `README.md` and `docs/requirements/needs.md` that lists incident or intervention use carries the sentence and the words "future directions" and "not built"; the style check has no finding.
+- **Automated:** planned in S4 (the test file does not exist yet)
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-328 Packaging and lint of the new scripts
+
+- **Verifies:** SYS-048
+- **Level:** Test
+- **Procedure:** Run `reuse lint`, `python3 -I scripts/check_license_map.py`, `ruff check`, `ruff format --check` and `mypy` on the new and changed scripts.
+- **Expected result / pass criteria:** all pass, or the report names the check that could not run and why.
+- **Automated:** yes (CI `python-tools` job)
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-329 Name map has no collision and the rename script works
+
+- **Verifies:** SYS-048
+- **Level:** Test (unit)
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_rename_product.py`: the map applied to the stored sources gives no duplicate symbol, Kconfig symbol, file or library name; legacy data names (`busylight_gate`) are not mapped; `--check` exits 1 on a stored file with the former name.
+- **Expected result / pass criteria:** all tests pass.
+- **Automated:** planned in S3 (the script does not exist yet)
+- **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)

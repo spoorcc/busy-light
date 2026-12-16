@@ -1,6 +1,6 @@
 <div align="center">
 
-# busy-light
+# Lumnal
 
 **A Wi-Fi status ring for desks, doors and build rooms.**
 A ring of RGB LEDs that shows your Jenkins build status or any other level, with no app and no cloud account.
@@ -27,7 +27,7 @@ A ring of RGB LEDs that shows your Jenkins build status or any other level, with
 
 ---
 
-> **Honest status:** busy-light is in the **design phase**. There is no released firmware, no manufactured
+> **Honest status:** lumnal is in the **design phase**. There is no released firmware, no manufactured
 > hardware and no complete approved requirement set yet (36 of 119 requirements are approved). A first prototype board (46 mm)
 > was routed and checked by script, but a review (RV-016) found it **not ready to order**. On 2026-11-28 the owner decided a round
 > 58.5 mm successor with 36 LEDs (ADR-0027). Its board (plan 11, without the hardware current gate of plan 13) is stored in the
@@ -40,7 +40,7 @@ A ring of RGB LEDs that shows your Jenkins build status or any other level, with
 
 ## What is it?
 
-busy-light is a small round device with a ring of individually controllable RGB LEDs. It joins your Wi-Fi,
+Lumnal (lumen + signal, formerly busy-light) is a small round device with a ring of individually controllable RGB LEDs. It joins your Wi-Fi,
 listens to your build server or fetches its status over REST, and turns that into a colour or a level you can see
 from across the room.
 
@@ -52,9 +52,20 @@ The owner decided on 2026-11-28 (ADR-0027, accepted) that the next
 prototype has 32 ring LEDs in two arcs plus 4 LEDs under a centre button, on a round 58.5 mm board in a housing of about
 65.5 mm; the stored board and the housing model have these sizes (the housing model since 2026-12-07). The draft requirements SYS-001 and SYS-028 carry these figures in brackets until the owner approves them.
 
+## Use cases
+
+**First release use cases:** a busy light and a Jenkins build or agent indicator. In both, Lumnal communicates information with light:
+a status shown by colour and animation, or a level shown like a gauge.
+
+**Future directions (not requirements, not built):** follow other sources such as Teams, Slack or Zoom presence or CI job
+status; let a local user accept or report something with the button so that the local status and colour change; report a
+local status to other systems; signal an incident or an intervention where a local user must report one.
+
+Lumnal is an indicator. It is not a safety-rated alarm and the project makes no safety-function claim.
+
 ## Why another status light?
 
-Most status lights need a vendor app, a cloud account or a USB cable to a PC. busy-light is designed around a
+Most status lights need a vendor app, a cloud account or a USB cable to a PC. lumnal is designed around a
 different set of goals.
 
 | Goal | What it means |
@@ -82,7 +93,7 @@ These are **planned**, taken from the draft requirements in [`docs/requirements/
 
 ```mermaid
 flowchart LR
-    J[Jenkins or other REST source] -- push or poll --> D((busy-light))
+    J[Jenkins or other REST source] -- push or poll --> D((lumnal))
     P[Phone or laptop] -- set-up page over the device's own Wi-Fi --> D
     D --> R[LED ring]
     U[USB-C] -- power --> D
@@ -99,7 +110,7 @@ The project has requirements, decisions, a firmware module with host tests, a st
 | Risk register | Open. Each risk has a mitigation and a verification link. |
 | Reviews | 34 review records ([`docs/reviews/`](docs/reviews/)), from the system design to the built board (RV-016: not ready to order), the gate simplification ADR-0023 (RV-017: rejected as written), the centre-button plan (RV-018), the re-placement plan (RV-019) and the plan for the round 58.5 mm board (RV-020: the readiness pass answered GO for its first two steps; the owner approved plan 08 on 2026-11-29), and the order readiness of the stored board (RV-021: gate, manufacturing and layout NO-GO, schematic conditional GO) and plan 13, no hardware current gate (RV-024: the readiness passes 8 and 9 answered NO-GO; the owner approved the plan on 2026-12-05 without a GO verdict, `docs/journal/2026-12-05-owner-approval-plan-13.md`), a strict review of the whole repository (RV-027) and the goldfish reviews of plans 18, 20 and 21 (RV-028 to RV-030; plan 21 had readiness GO after five passes). All these reviewers are AI reviewers; no human has reviewed the code. An external design review of the board (RV-037, 2026-12) led to new gate rules, drawing conventions and the board of 2026-12-16. |
 | Software | Zephyr 4.5.0 workspace pinned. The power-cap logic (`sw/app/src/power_cap.c`, which replaced the gate logic), the LED current limiter (`led_out.c`) and the Zephyr glue have **96 host unit tests that pass** on `native_sim` (59, 20 and 17, with gcov coverage and the sanitizers; the glue uses fakes for the reset cause, the retained store and the watchdog). The application **builds** for `native_sim`. It was **not built for the ESP32-C3** since the power cap was added (the last target build, of 2026-11-18, predates it), the real LED driver does not exist, and **nothing was flashed or run on a board**. A mapping extractor was tried as a PC-only prototype (results in the reports, code not in `sw/`). |
-| Hardware | A scripted KiCad flow makes the full schematic (USB-C input, CC detection, ESP32-C3 module, 36 LEDs) and the **stored prototype board**: round 58.5 mm, 4 layers, 133 parts, 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P), every assembled part on the top side ([`hw/kicad/board/`](hw/kicad/board/README.md), stored 2026-12-16; ADR-0028, ADR-0035, ADR-0036). **The board is hand-routed by script** (`hw/kicad/hand/`: exact clearance checks, 45 degree paths, fixed tracks for the links that the search does not find; no autorouter). Script checks on it: strict ERC 0 findings, strict DRC with **0 unconnected items** (only the 4 tolerated courtyard overlaps and 1 hook-area finding, DEV-004), schematic and board match, 20 of 20 placement rules and both copper checks, no via in a pad, supply drops of 4.8 to 10.6 mV on the main rails (analyst currents; the far +3V3 load U2 shows 40.5 mV, report only), GND reference under the USB pair (HW-025), and all 35 rules of the quality gate with the waivers DEV-011 and DEV-012 (the two-layer evidence is a trial on the placement before the design-review changes). The order package job of CI builds a NOT-FOR-ORDER package for this board (33 BOM lines, 116 placed parts, panel 58.50 x 72.46 mm; Gerbers not opened). The board carries the text `busy-light ${HW_REV}`: `fab.sh` writes the revision from git into the ordered copy, and only a clean build of an annotated `hw-x.y.z` release tag on `main` with its release record and every gate passed is orderable; no release exists. The board is **not an order candidate** and **not approved by the owner as a design**: stock and price on the order day, goldfish review of the changed text, bench tests, housing fit, antenna range test, regulatory items R1 and R2, JLCPCB DFM check. |
+| Hardware | A scripted KiCad flow makes the full schematic (USB-C input, CC detection, ESP32-C3 module, 36 LEDs) and the **stored prototype board**: round 58.5 mm, 4 layers, 133 parts, 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P), every assembled part on the top side ([`hw/kicad/board/`](hw/kicad/board/README.md), stored 2026-12-16; ADR-0028, ADR-0035, ADR-0036). **The board is hand-routed by script** (`hw/kicad/hand/`: exact clearance checks, 45 degree paths, fixed tracks for the links that the search does not find; no autorouter). Script checks on it: strict ERC 0 findings, strict DRC with **0 unconnected items** (only the 4 tolerated courtyard overlaps and 1 hook-area finding, DEV-004), schematic and board match, 20 of 20 placement rules and both copper checks, no via in a pad, supply drops of 4.8 to 10.6 mV on the main rails (analyst currents; the far +3V3 load U2 shows 40.5 mV, report only), GND reference under the USB pair (HW-025), and all 35 rules of the quality gate with the waivers DEV-011 and DEV-012 (the two-layer evidence is a trial on the placement before the design-review changes). The order package job of CI builds a NOT-FOR-ORDER package for this board (33 BOM lines, 116 placed parts, panel 58.50 x 72.46 mm; Gerbers not opened). The board carries the text `lumnal ${HW_REV}`: `fab.sh` writes the revision from git into the ordered copy, and only a clean build of an annotated `hw-x.y.z` release tag on `main` with its release record and every gate passed is orderable; no release exists. The board is **not an order candidate** and **not approved by the owner as a design**: stock and price on the order day, goldfish review of the changed text, bench tests, housing fit, antenna range test, regulatory items R1 and R2, JLCPCB DFM check. |
 | Mechanics | FreeCAD scripts generate the housing (base with USB-C window, PCB posts and snap hooks, annular back bayonet with lock lips and a mating accessory ring, lid with snap bumps and an aperture for the centre button, an 11 mm centre disc with a plunger and a split stop ring; plan 17, Draft), print coupons for the diffuser, the bayonet and the centre button, and a tolerance check with tests. **Nothing printed or fit-tested**; the tolerances are assumptions. Since 2026-12-07 the generators make the 65.5 mm housing of the stored round 58.5 mm board (MECH-001 allows at most 66 mm): hooks and posts sit in the places that the board keeps free, and the model checks that the board, J1, the module and the 36 LEDs clear every part (a model check only, **not a fit test**). Not built yet: the construction A cap, diffuser inserts and light walls of ADR-0027 that make the arc ends sharp (MECH-015). The centre button has a press model (off-centre presses, tolerances) and a FEM of the disc (gmsh and CalculiX); results in [`analysis-button-press-fem.md`](docs/verification/reports/analysis-button-press-fem.md): the disc carries the [20] N overload, but with the worst-case switch an edge press needs 7.3 N (draft target [5] N) and a short stop with a late switch never clicks. Analysis only, nothing measured. |
 | Regulatory | Applicability analysis and compliance matrix started; the board changes, the plan for the 36-LED board and the board marking (plan 21: traceability, `technical-file/08-production-and-quality/board-traceability.md`; the product label is separate and open) have a regulatory check (RV-020: photobiological safety of 36 LEDs, antenna at the board edge, EMC of the long data links, thermal are open items); the matrix row for the antenna of the stored board says that the end LEDs are inside the vendor keep-out area and that the range test is open. No test evidence collected, no declaration made. |
 
@@ -135,8 +146,8 @@ All images are generated from text sources or tool exports; none is hand-drawn. 
 
 | Board top (3D render) | Board bottom (3D render) |
 |---|---|
-| <img src="docs/verification/reports/images/board-pcb-top3d.png" alt="Round green 58.5 mm board seen from the top: 32 LEDs in two arcs near the edge with a gap at the USB-C receptacle on the right and a gap at the ESP32-C3 module, which sits at the left edge, the centre switch SW1 with four LEDs around it, the supply, current-limit and regulator parts in between, the labels J1, U1, SW1 and TVS2 and a notch at the top edge" width="420"> | <img src="docs/verification/reports/images/board-pcb-bottom3d.png" alt="Bottom of the board, mirrored: fourteen round test points, each with its label TP1 to TP14, three fiducials, the identification text busy-light unreleased and the pads of the USB-C receptacle" width="420"> |
-| Every assembled part is on the top. Placement by script and by hand (the LED ring cells and the poses of `hw/kicad/hand/plan.json`), routing by the hand flow (no autorouter; earlier boards are in git history). Silkscreen designators for J1, U9, SW1, TVS2, the ends of the two LED arcs (D1, D16, D17, D32), the four middle LEDs (D33 to D36), the probed parts and the 14 test points (the other designators are on the Fab layer; 133 parts). The four pads near the top right are the spares C4 and C32 (not fitted, HW-016). | On the bottom: test points TP1 to TP14, each with its label, three fiducials and the identification text, shown as `busy-light unreleased`: the stored board carries `busy-light ${HW_REV}`, and `scripts/fab.sh` writes the release tag into the ordered copy (HW-024, ADR-0034). |
+| <img src="docs/verification/reports/images/board-pcb-top3d.png" alt="Round green 58.5 mm board seen from the top: 32 LEDs in two arcs near the edge with a gap at the USB-C receptacle on the right and a gap at the ESP32-C3 module, which sits at the left edge, the centre switch SW1 with four LEDs around it, the supply, current-limit and regulator parts in between, the labels J1, U1, SW1 and TVS2 and a notch at the top edge" width="420"> | <img src="docs/verification/reports/images/board-pcb-bottom3d.png" alt="Bottom of the board, mirrored: fourteen round test points, each with its label TP1 to TP14, three fiducials, the identification text lumnal unreleased and the pads of the USB-C receptacle" width="420"> |
+| Every assembled part is on the top. Placement by script and by hand (the LED ring cells and the poses of `hw/kicad/hand/plan.json`), routing by the hand flow (no autorouter; earlier boards are in git history). Silkscreen designators for J1, U9, SW1, TVS2, the ends of the two LED arcs (D1, D16, D17, D32), the four middle LEDs (D33 to D36), the probed parts and the 14 test points (the other designators are on the Fab layer; 133 parts). The four pads near the top right are the spares C4 and C32 (not fitted, HW-016). | On the bottom: test points TP1 to TP14, each with its label, three fiducials and the identification text, shown as `lumnal unreleased`: the stored board carries `lumnal ${HW_REV}`, and `scripts/fab.sh` writes the release tag into the ordered copy (HW-024, ADR-0034). |
 
 | Board copper layers (seen from the top) | Order panel (3D render) |
 |---|---|
@@ -169,7 +180,7 @@ Dates are deliberately not given. Phases start when the previous one has evidenc
 
 ## How the project works
 
-busy-light is run like a small regulated company, because the goal is a product that could be sold.
+lumnal is run like a small regulated company, because the goal is a product that could be sold.
 
 - **Specification before implementation.** No firmware, board or housing change without an approved requirement it traces to.
 - **Decisions are recorded.** Costly choices get an architecture decision record with real alternatives, weighted criteria and a critical review.
@@ -221,7 +232,7 @@ for a pass.
 **Order package** (needs KiCad 10 with its Python, KiKit 1.8.1 from `scripts/requirements-fab.txt`, and git):
 
 ```sh
-scripts/fab.sh hw/kicad/board/busy_light.kicad_pcb build/fab-package   # gates, panel, JLCPCB files
+scripts/fab.sh hw/kicad/board/lumnal.kicad_pcb build/fab-package   # gates, panel, JLCPCB files
 ```
 
 A package built this way carries the commit in its board text and is marked NOT-FOR-ORDER. An orderable package comes
@@ -235,7 +246,7 @@ A good first contribution is to challenge a draft requirement or a proposed deci
 
 ## Security
 
-busy-light is designed for shared networks. To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
+lumnal is designed for shared networks. To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
 The planned vulnerability handling and key management are drafts under
 [`docs/regulatory/technical-file/05-cybersecurity/`](docs/regulatory/technical-file/05-cybersecurity).
 

@@ -15,8 +15,8 @@ from hwq.policy import load_policy
 from hwq.thresholds import DEFAULT
 
 ROOT = Path(__file__).resolve().parents[2]
-SHEET = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+SHEET = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_sch"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 
 
 class StoredSheetLegibility(unittest.TestCase):

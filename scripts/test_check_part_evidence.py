@@ -83,7 +83,7 @@ def write_dir(tmp_path: Path, *files: dict[str, Any]) -> Path:
 def run(
     folder: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *extra: str
 ) -> tuple[int, str]:
-    monkeypatch.setenv("BUSY_LIGHT_DATASHEETS", str(tmp_path / "no-such-folder"))
+    monkeypatch.setenv("LUMNAL_DATASHEETS", str(tmp_path / "no-such-folder"))
     buf = io.StringIO()
     with redirect_stdout(buf):
         code = cpe.main(["--evidence-dir", str(folder), *extra])
@@ -586,3 +586,14 @@ def test_a_gate_ref_put_back_into_a_copy_is_named_as_stale(
         (folder / src.name).write_text(text, encoding="utf-8")
     _code, out = run(folder, monkeypatch, tmp_path, "--netlist", str(BOARD_NETLIST))
     assert used_in_errors(out) == {"U14", "U15"}
+
+
+def test_the_datasheets_variable_keeps_the_old_name_as_alias(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Plan 25 S3 item 6: the new variable is read first; the old one is a deprecated alias."""
+    monkeypatch.delenv("LUMNAL_DATASHEETS", raising=False)
+    monkeypatch.setenv("BUSY_LIGHT_DATASHEETS", "/old")
+    assert pe.datasheets_dir() == Path("/old")
+    monkeypatch.setenv("LUMNAL_DATASHEETS", "/new")
+    assert pe.datasheets_dir() == Path("/new")

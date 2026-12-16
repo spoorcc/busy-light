@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/spoorcc/busy-light/hw/evidence/schema/part-evidence.schema.json",
-  "title": "busy-light part evidence file",
+  "title": "lumnal part evidence file",
   "description": "One file per part (or per passive family). Claims are facts read from a vendor document, with a short quote, a page and a hash of the document, so that a reviewer can check each fact. Vendor documents stay outside the repository (ADR-0015 item 8): a claim may hold the hash, the page and one SHORT quote (one sentence or one table row, at most 300 characters). Units are strings that the Python package pint can parse (see README). The 'source' object is modelled on W3C Web Annotation selectors (FragmentSelector page, TextQuoteSelector exact, optional bounding box). Provenance fields are modelled on W3C PROV (agent, activity, time).",
   "type": "object",
   "required": ["schema_version", "part", "documents"],

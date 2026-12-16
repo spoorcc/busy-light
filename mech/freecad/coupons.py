@@ -120,7 +120,7 @@ def check_button_coupons(parts):
 
 
 def main():
-    doc = App.newDocument("busy_light_coupons")
+    doc = App.newDocument("lumnal_coupons")
     parts = {f"diffuser_plate_{t:.1f}mm": plate(t) for t in PLATE_T}
     parts.update({f"diffuser_spacer_{h:.0f}mm": spacer(h) for h in SPACER_H})
     parts["bayonet_floor_disc"] = bayonet_disc()
@@ -147,7 +147,7 @@ def main():
     print(f"coupons: bayonet floor skin {skin:.2f} mm confirmed in the model")
     check_button_coupons(parts)
     doc.recompute()
-    doc.saveAs(os.path.join(BUILD, "busy_light_coupons.FCStd"))
+    doc.saveAs(os.path.join(BUILD, "lumnal_coupons.FCStd"))
     print("coupons: OK, written to", BUILD)
 
 

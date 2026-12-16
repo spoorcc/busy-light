@@ -7,18 +7,18 @@ Usage: python3 scripts/hw_set_identity.py <board dir>     (needs pcbnew and kiut
 (the generator
   also writes library tables, library files and CUSTOM.pretty, which must not replace the stored
   ones). It carries the
-  title block of identity.py and the library nickname `busy_light`. Owner decision D40 (plan 21
+  title block of identity.py and the library nickname `lumnal`. Owner decision D40 (plan 21
   amendment): a kiutils
   edit of the stored file re-formats about 60 numbers (127.0 -> 127), the generator reproduces the
   file byte for byte.
-- Library: `busylight_gate.kicad_sym` is renamed `busy_light.kicad_sym` (content unchanged);
+- Library: `busylight_gate.kicad_sym` is renamed `lumnal.kicad_sym` (content unchanged);
 `sym-lib-table` is written
   by lib_tables from the nicknames the schematic uses. `CUSTOM.pretty/` and `fp-lib-table` are
   never touched.
 - Project: text_variables.HW_REV = unreleased.
 - Board (pcbnew): the one old identity text (`busy-light P1 <commit>` or `P1 <commit>`) is removed,
 the title block is
-  set and `busy-light ${HW_REV}` is placed in the first place free for the widest stamp.
+  set and `lumnal ${HW_REV}` is placed in the first place free for the widest stamp.
 Exit 0: done, or nothing to do (a second run changes nothing). 1: no free place for the board text.
 2: an unexpected state (no old and no new text, two old texts, both or neither library file, a
 missing file).
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "hw" / "kicad" / "gen"
 OLD_LIBRARY = "busylight_gate"
 OLD_TEXT = re.compile(r"^(busy-light )?P1 [0-9a-f]{7,40}$")
-STEM = "busy_light"
+STEM = "lumnal"
 
 
 class StateError(Exception):

@@ -36,24 +36,24 @@ class Changes(unittest.TestCase):
         self.assertEqual(pcb_sourcing.changes({"U1": dict(f)}, {"U1": dict(f)}), [])
 
 
-@unittest.skipIf(pcbnew is None or not (BOARD_DIR / "busy_light.kicad_pcb").exists(), "pcbnew or the stored board missing")
+@unittest.skipIf(pcbnew is None or not (BOARD_DIR / "lumnal.kicad_pcb").exists(), "pcbnew or the stored board missing")
 class StoredBoard(unittest.TestCase):
     def test_the_board_fields_equal_its_schematic(self):
         """The committed board carries the sourcing fields of its committed schematic (run the script after a
         sourcing change)."""
         with tempfile.TemporaryDirectory() as t:
             pcb = Path(t) / "b.kicad_pcb"
-            shutil.copy(BOARD_DIR / "busy_light.kicad_pcb", pcb)
+            shutil.copy(BOARD_DIR / "lumnal.kicad_pcb", pcb)
             out = subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_sourcing.py"), str(pcb),
-                                  str(BOARD_DIR / "busy_light.kicad_sch")], capture_output=True, text=True, check=True)
+                                  str(BOARD_DIR / "lumnal.kicad_sch")], capture_output=True, text=True, check=True)
             rep = json.loads([line for line in out.stdout.splitlines() if line.startswith("{")][-1])
             self.assertEqual(rep["changed"], [])
 
     def test_script_writes_a_changed_field(self):
         with tempfile.TemporaryDirectory() as t:
             pcb, sch = Path(t) / "b.kicad_pcb", Path(t) / "b.kicad_sch"
-            shutil.copy(BOARD_DIR / "busy_light.kicad_pcb", pcb)
-            text = (BOARD_DIR / "busy_light.kicad_sch").read_text(encoding="utf-8")
+            shutil.copy(BOARD_DIR / "lumnal.kicad_pcb", pcb)
+            text = (BOARD_DIR / "lumnal.kicad_sch").read_text(encoding="utf-8")
             sch.write_text(text.replace('(property "LCSC" "C138714"', '(property "LCSC" "C999999"', 1), encoding="utf-8")
             subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_sourcing.py"), str(pcb), str(sch)],
                            capture_output=True, text=True, check=True)

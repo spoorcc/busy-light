@@ -3,7 +3,7 @@
 """Fail when the firmware budgets differ from the owner-approved table (plan 13 S2, SW-011 (9)).
 
 The table is docs/verification/power-budgets.json (written by hw/sim/scripts/power_budget.py). The
-Kconfig defaults of sw/app/Kconfig.busy_light and every BUSY_LIGHT value in sw/app/prj.conf must
+Kconfig defaults of sw/app/Kconfig.lumnal and every LUMNAL value in sw/app/prj.conf must
 equal it. The script never changes a file and never approves anything.
 
 Usage: check_power_budgets.py [--root DIR] [--budgets FILE] [--kconfig FILE] [--prj FILE]
@@ -30,7 +30,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGETS = "docs/verification/power-budgets.json"
-KCONFIG = "sw/app/Kconfig.busy_light"
+KCONFIG = "sw/app/Kconfig.lumnal"
 PRJ = "sw/app/prj.conf"
 REPORT = "docs/verification/reports/power-budget-no-gate.md"
 
@@ -39,7 +39,7 @@ EXIT_DIFF = 1
 EXIT_MISSING = 2
 
 LEVELS = ("DEFAULT", "HIGH_LOCKED", "HIGH")
-SYMBOL_PREFIX = "BUSY_LIGHT_"
+SYMBOL_PREFIX = "LUMNAL_"
 NOTE_RE = re.compile(r"docs/[A-Za-z0-9_./-]+\.md")
 
 
@@ -89,7 +89,7 @@ def status_word(table: dict[str, Any]) -> str:
 
 
 def kconfig_defaults(text: str) -> dict[str, str]:
-    """The first `default` of every `config BUSY_LIGHT_*` entry (symbol name without prefix)."""
+    """The first `default` of every `config LUMNAL_*` entry (symbol name without prefix)."""
     out: dict[str, str] = {}
     current: str | None = None
     for line in text.splitlines():
@@ -108,7 +108,7 @@ def kconfig_defaults(text: str) -> dict[str, str]:
 
 
 def prj_values(text: str) -> dict[str, str]:
-    """Every CONFIG_BUSY_LIGHT_* assignment of a .conf file (name without prefix)."""
+    """Every CONFIG_LUMNAL_* assignment of a .conf file (name without prefix)."""
     out: dict[str, str] = {}
     for line in text.splitlines():
         match = re.match(rf"\s*CONFIG_{SYMBOL_PREFIX}(\w+)\s*=\s*(\S+)\s*$", line)

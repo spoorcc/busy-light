@@ -31,7 +31,7 @@ The licence texts rule if this reading and a text differ. This list is guidance,
 ## Other points
 
 - **Generated files:** files made by an Apache-2.0 generator (KiCad or FreeCAD files, rendered images) belong to the design and are CC BY-NC-SA 4.0. Code snippets inside documents are Apache-2.0.
-- **Name:** none of these licences grants any right to the name "busy-light" or its logo (the name is descriptive and not registered). Units built by others carry no CE claim of the owner, and whoever builds and sells a unit becomes its manufacturer with their own conformity duties (for example under the RED and the CRA).
+- **Name:** none of these licences grants any right to the name "lumnal" or its logo. Units built by others carry no CE claim of the owner, and whoever builds and sells a unit becomes its manufacturer with their own conformity duties (for example under the RED and the CRA).
 - **Commercial licence:** none exists yet, and there is no template or price. Ask through the GitHub account `spoorcc`.
 - **Patents:** no patent is held or claimed by the owner today. The designs have been public since 2026-11-04, which probably ended patentability of what they disclose (to check with a patent attorney). The Creative Commons licences grant no patent rights; the Apache-2.0 patent grant covers the code.
 - **Authorship:** the repository is written with an AI assistant. The licences apply to the extent that copyright exists.

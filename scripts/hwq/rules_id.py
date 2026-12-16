@@ -4,9 +4,9 @@
 ID-01: the schematic and board title blocks and the project variable carry no revision: title,
        company and comment 1 fixed, revision `${HW_REV}`, empty date, no "spike" or "exploratory";
        the project file sets `HW_REV` to `unreleased`.
-ID-02: the board has exactly one board-level B.SilkS text `busy-light ${HW_REV}`, mirrored, at
+ID-02: the board has exactly one board-level B.SilkS text `lumnal ${HW_REV}`, mirrored, at
        least 1.0 mm high with at least 0.15 mm stroke, and no other board-level text that contains
-       `busy-light`.
+       `lumnal`.
 
 The files are read with `sexpr.parse` and JSON only, not with `sch.load` or `pcb.load` (those
 refuse a hierarchical sheet or arc tracks, which says nothing about the identity). The file
@@ -26,12 +26,12 @@ from hwq import pcb, sch
 from hwq.findings import Finding, RuleNotRunError
 from hwq.sexpr import SexprError, Str, as_float, as_str, child, children, head, parse
 
-PRODUCT = "busy-light"
+PRODUCT = "lumnal"
 VAR = "HW_REV"
 PLACEHOLDER = "unreleased"
-BOARD_TEXT = "busy-light ${HW_REV}"
-TITLE = "busy-light"
-COMPANY = "busy-light"
+BOARD_TEXT = "lumnal ${HW_REV}"
+TITLE = "lumnal"
+COMPANY = "lumnal"
 COMMENT_1 = "Revision: the hw-x.y.z tag of the fab package (ADR-0034)"
 REVISION = "${HW_REV}"
 TEXT_H_MM = 1.0
@@ -145,7 +145,7 @@ def _mirrored(node: list[Any]) -> bool:
 
 
 def id02_board_text(sch_path: Path, pcb_path: Path, pro_path: Path) -> list[Finding]:  # noqa: ARG001
-    """ID-02: the one board text `busy-light ${HW_REV}` on B.SilkS. Needs only the board."""
+    """ID-02: the one board text `lumnal ${HW_REV}` on B.SilkS. Needs only the board."""
     b = _root(pcb_path, pcb.TESTED_VERSIONS, "board")
     texts = [
         (kind, n)

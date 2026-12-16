@@ -17,8 +17,8 @@
  *  - store_save always receives a pointer to the live store. The glue writes it word by word, so
  *    the interrupt and the loop never write the same word.
  */
-#ifndef BUSY_LIGHT_POWER_CAP_H
-#define BUSY_LIGHT_POWER_CAP_H
+#ifndef LUMNAL_POWER_CAP_H
+#define LUMNAL_POWER_CAP_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -156,4 +156,4 @@ enum power_level power_cap_level(const struct power_cap_ctx *c);
 /* SW-007: the lock state, for the log and the indication. */
 bool power_cap_locked(const struct power_cap_ctx *c);
 
-#endif /* BUSY_LIGHT_POWER_CAP_H */
+#endif /* LUMNAL_POWER_CAP_H */

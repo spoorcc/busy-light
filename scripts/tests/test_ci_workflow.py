@@ -27,6 +27,17 @@ class PythonToolsJob(unittest.TestCase):
         self.assertLess(installs[0], pytest_step)
 
 
+class DocsJob(unittest.TestCase):
+    def test_the_product_name_check_is_blocking(self) -> None:
+        """Plan 25 S5 (TC-321): the check runs in the docs job and its failure fails the job."""
+        steps = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["docs"]["steps"]
+        hit = [s for s in steps if "check_product_name.py" in s.get("run", "")]
+        self.assertEqual(
+            [s["run"].strip() for s in hit], ["python3 -I scripts/check_product_name.py"]
+        )
+        self.assertNotIn("continue-on-error", hit[0])
+
+
 class HardwareJob(unittest.TestCase):
     """RV-016 row 26: pull requests run the hardware tests (board, placement rules, sourcing),
     not only fab-release.yml on main."""

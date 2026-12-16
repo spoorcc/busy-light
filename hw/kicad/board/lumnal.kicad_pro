@@ -275,7 +275,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "busy_light.kicad_pro",
+    "filename": "lumnal.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -417,8 +417,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "busy_light.kicad_sch",
-        "name": "busy_light",
+        "filename": "lumnal.kicad_sch",
+        "name": "lumnal",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

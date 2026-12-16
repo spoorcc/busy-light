@@ -37,7 +37,7 @@ LEVELS = ("ok", "warn", "blocker")
 THIN_FACTOR = 10  # stock below this multiple of the need is a warning
 REFS_WIDTH = 24
 MIN_PAGE_BYTES = 10000  # a smaller cached file is an error page
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) busy-light-sourcing-check"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) lumnal-sourcing-check"
 SKIP_DNP = ("DNP", "excluded from BOM")
 
 

@@ -1,4 +1,4 @@
-# Busy Light User Documentation
+# Lumnal User Documentation
 
 - **Status:** Draft
 

@@ -40,7 +40,8 @@ class UnverifiedClaimError(EvidenceError):
 
 def datasheets_dir() -> Path:
     """Folder with the vendor documents (outside the repository)."""
-    return Path(os.environ.get("BUSY_LIGHT_DATASHEETS", str(DEFAULT_DATASHEETS)))
+    alias = os.environ.get("BUSY_LIGHT_DATASHEETS", str(DEFAULT_DATASHEETS))  # deprecated
+    return Path(os.environ.get("LUMNAL_DATASHEETS") or alias)
 
 
 def load_yaml(path: Path) -> dict[str, Any]:

@@ -151,7 +151,7 @@ class Ring(unittest.TestCase):
         import pcb_stitch
         a = Path(self.tmp.name) / "a"
         for e in ("kicad_pro", "kicad_dru"):
-            shutil.copy(a / ("busy_light." + e), a / ("ring." + e))
+            shutil.copy(a / ("lumnal." + e), a / ("ring." + e))
         drc = a / "ring_drc.json"
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "-o", str(drc), self.out], check=False, capture_output=True)
         before = self._vialess_islands(self.board)

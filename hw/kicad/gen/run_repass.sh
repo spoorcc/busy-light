@@ -28,12 +28,12 @@ export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"   # keep the packages that 
 filter() { grep -v 'PROPERTY_ENUM' || true; }
 R="$A/repass"
 rm -rf "$R"; mkdir -p "$R"
-for f in busy_light.kicad_pro busy_light.kicad_dru busy_light.kicad_sch busy_light.placement.json fp-lib-table; do
+for f in lumnal.kicad_pro lumnal.kicad_dru lumnal.kicad_sch lumnal.placement.json fp-lib-table; do
   \cp -f "$A/$f" "$R/"
 done
 [ -d "$A/CUSTOM.pretty" ] && \cp -rf "$A/CUSTOM.pretty" "$R/"
 # KiCad reads the net classes of a board from the project file of the same name: without it the DSN has no power classes
-proj() { for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$R/busy_light.$e" "$R/$1.$e"; done; }
+proj() { for e in kicad_pro kicad_dru kicad_sch placement.json; do \cp -f "$R/lumnal.$e" "$R/$1.$e"; done; }
 T0=$(date +%s)
 \cp -f "$A/final.kicad_pcb" "$R/in.kicad_pcb"
 proj in

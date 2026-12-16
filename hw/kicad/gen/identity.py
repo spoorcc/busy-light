@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Board identity: the only writer of identity values into the stored design files (plan 21; HW-024, ADR-0034).
 
-The stored files carry no revision. The board has one mirrored B.SilkS text `busy-light ${HW_REV}`, both title blocks
+The stored files carry no revision. The board has one mirrored B.SilkS text `lumnal ${HW_REV}`, both title blocks
 carry the revision `${HW_REV}`, and the project file sets `HW_REV` to `unreleased`. `scripts/fab_identity.py` writes
-the real revision into a work copy at fab time. The free place of the board text is reserved for RESERVE_TEXT, the
+the real revision into a work copy at fab time. The free place of the board text is reserved for RESERVE_STRIP_TEXT, the
 widest text a stamp can give (seven of the widest hex glyph plus `-dirty`; digits are the widest, plan 21 S0).
 
 pcbnew, kiutils and pcb_finish are imported inside the functions, so the constants can be read without KiCad.
@@ -15,19 +15,20 @@ import json
 from pathlib import Path
 from typing import Any
 
-PRODUCT = "busy-light"
+PRODUCT = "lumnal"
 VAR = "HW_REV"
 PLACEHOLDER = "unreleased"
 REVISION = "${HW_REV}"
-BOARD_TEXT = "busy-light ${HW_REV}"
+BOARD_TEXT = "lumnal ${HW_REV}"
 WIDEST_HEX = "0"
-RESERVE_TEXT = "busy-light " + 7 * WIDEST_HEX + "-dirty"
+# sizing string, not a product name: it pins the free strip at the width of plan 21, so the rename moves nothing
+RESERVE_STRIP_TEXT = "busy-light " + 7 * WIDEST_HEX + "-dirty"
 TEXT_H_MM = 1.0
 TEXT_STROKE_MM = 0.15
-TITLE = "busy-light"
-COMPANY = "busy-light"
+TITLE = "lumnal"
+COMPANY = "lumnal"
 COMMENT_1 = "Revision: the hw-x.y.z tag of the fab package (ADR-0034)"
-LIBRARY = "busy_light"
+LIBRARY = "lumnal"
 RESERVE_MARGIN_MM = 1.0  # clearance of the reserved box to its neighbours
 NM = 1e6
 
@@ -97,7 +98,7 @@ def bottom_obstacles(board: Any, exclude: Any = None) -> list[Rect]:
 
 
 def place_board_text(board: Any, obstacles: list[Rect]) -> tuple[float, float] | None:
-    """Add BOARD_TEXT in the first place free for RESERVE_TEXT (margin RESERVE_MARGIN_MM); its centre, or None."""
+    """Add BOARD_TEXT in the first place free for RESERVE_STRIP_TEXT (margin RESERVE_MARGIN_MM); its centre, or None."""
     import pcbnew  # noqa: PLC0415
     import pcb_finish  # noqa: PLC0415
 
@@ -105,7 +106,7 @@ def place_board_text(board: Any, obstacles: list[Rect]) -> tuple[float, float] |
     pcb_finish._measure = lambda s, h: pcb_finish.measure_with_pcbnew(s, h, thickness=TEXT_STROKE_MM, board=board)
     try:
         inside_box, bounds = pcb_finish.board_geometry(board)
-        pos = pcb_finish.first_free_box(RESERVE_TEXT, TEXT_H_MM, obstacles, inside_box, bounds, margin=RESERVE_MARGIN_MM)
+        pos = pcb_finish.first_free_box(RESERVE_STRIP_TEXT, TEXT_H_MM, obstacles, inside_box, bounds, margin=RESERVE_MARGIN_MM)
     finally:
         pcb_finish._measure = saved
     if pos is None:

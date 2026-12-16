@@ -5,8 +5,8 @@
  * or by a recording stub in a test directory. scripts/check_led_choke_point.py fails if another
  * file under sw/app/src includes this header or names led_driver_send.
  */
-#ifndef BUSY_LIGHT_LED_DRIVER_H
-#define BUSY_LIGHT_LED_DRIVER_H
+#ifndef LUMNAL_LED_DRIVER_H
+#define LUMNAL_LED_DRIVER_H
 
 #include <stdint.h>
 
@@ -14,4 +14,4 @@
 
 void led_driver_send(const struct led_rgb *frame, uint16_t n_led);
 
-#endif /* BUSY_LIGHT_LED_DRIVER_H */
+#endif /* LUMNAL_LED_DRIVER_H */

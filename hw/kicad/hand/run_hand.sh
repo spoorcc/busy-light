@@ -15,7 +15,7 @@ if [ "${FROM:-0}" = 0 ]; then
 \cp -f $H/inputs/ring.kicad_pro.src in.kicad_pro; \cp -f $H/inputs/ring.kicad_dru.src in.kicad_dru; \cp -f $H/inputs/ring.placement.json in.placement.json
 \cp -f $H/inputs/ring.kicad_pcb.src ring_src.kicad_pcb          # the .src names keep the repository checks (DRC loop, project tests) off the input files
 [ -f "$NET" ] || { echo "run_hand: set NET to the netlist of the schematic (gen/run_full.sh writes kicad.net)"; exit 2; }
-$PY $G/pcb_sourcing.py ring_src.kicad_pcb $H/../board/busy_light.kicad_sch > fields.log 2>&1          # the input is a snapshot; part numbers follow the schematic
+$PY $G/pcb_sourcing.py ring_src.kicad_pcb $H/../board/lumnal.kicad_sch > fields.log 2>&1          # the input is a snapshot; part numbers follow the schematic
 $PY $H/sync_netlist.py ring_src.kicad_pcb synced.kicad_pcb "$NET" > sync.log 2>&1
 $PY $H/hand_place.py synced.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
 $PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,36.8,62.4,41.9} > res.log 2>&1

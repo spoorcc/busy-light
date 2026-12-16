@@ -1,4 +1,4 @@
-# busy-light
+# lumnal
 
 Embedded product: Zephyr software (`sw/`), KiCad hardware (`hw/kicad/`), FreeCAD mechanics (`mech/freecad/`).
 Run like a regulated-company project. **Read `docs/process/README.md` before doing design or implementation work.**
