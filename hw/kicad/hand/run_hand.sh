@@ -28,17 +28,22 @@ if [ "${FROM:-0}" != S ]; then
 STAGE=C $PY $H/route_all.py sB.kicad_pcb sC.kicad_pcb sC.json > sC.log 2>&1
 $PY $H/repair.py sC.kicad_pcb sD.kicad_pcb --dangling > sD.log 2>&1
 $PY $H/repair.py sD.kicad_pcb sR.kicad_pcb repair.json > sR.log 2>&1
+$PY $H/keep_direct.py sD.kicad_pcb sR.kicad_pcb k.kicad_pcb > keep_sR.log 2>&1 && \mv -f k.kicad_pcb sR.kicad_pcb
 for e in kicad_pro kicad_dru placement.json; do \cp -f in.$e sR.$e; \cp -f in.$e sD.$e; done
 $PY $H/prune.py sR.kicad_pcb sP.kicad_pcb > sP.log 2>&1
 fi
 $PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json > sS.log 2>&1
+$PY $H/keep_direct.py sP.kicad_pcb sS.kicad_pcb k.kicad_pcb > keep_sS.log 2>&1 && \mv -f k.kicad_pcb sS.kicad_pcb
 # second repair pass on the simplified board: what did not fit between the kinks of the first pass often fits now
 $PY $H/repair.py sS.kicad_pcb sS1.kicad_pcb --dangling > sD2.log 2>&1
 $PY $H/repair.py sS1.kicad_pcb sS2.kicad_pcb repair2.json > sR2.log 2>&1
 $PY $H/merge_exits.py sS2.kicad_pcb sM.kicad_pcb merge.json > merge.log 2>&1            # two exits side by side from one pad become one exit with a branch
+$PY $H/keep_direct.py sS2.kicad_pcb sM.kicad_pcb k.kicad_pcb > keep_sM.log 2>&1 && \mv -f k.kicad_pcb sM.kicad_pcb
 $PY $H/tidy.py sM.kicad_pcb sT.kicad_pcb tidy.json > tidy.log 2>&1            # overlapping and collinear pieces, near-parallel pieces of one net become clean runs
+$PY $H/keep_direct.py sM.kicad_pcb sT.kicad_pcb k.kicad_pcb > keep_sT.log 2>&1 && \mv -f k.kicad_pcb sT.kicad_pcb
 $PY $H/drop_loops.py sT.kicad_pcb sL.kicad_pcb loops.json > loops.log 2>&1            # two paths between the same two nodes of a net: the longer goes
 $PY $H/tidy.py sL.kicad_pcb sL2.kicad_pcb tidy2.json > tidy2.log 2>&1            # the removal of a loop can leave collinear pieces
+$PY $H/keep_direct.py sL.kicad_pcb sL2.kicad_pcb k.kicad_pcb > keep_sL2.log 2>&1 && \mv -f k.kicad_pcb sL2.kicad_pcb
 $PY $H/pair_match.py sL2.kicad_pcb sMa.kicad_pcb match.json > match.log 2>&1            # equal length of the two legs of the USB pair (bumps in the shorter one)
 $PY $H/widen.py sMa.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
 $PY $H/usb_gnd_patch.py sW.kicad_pcb sF.kicad_pcb final.json --final > final.log 2>&1
