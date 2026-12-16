@@ -4,9 +4,10 @@
 Inputs: <mesh.json> of render_dump_mesh.py (housing parts), <board.glb> of
 `kicad-cli pcb export glb` with the origin at the board centre (mech/render_board_images.sh),
 and the stored .kicad_pcb (read as text for the LED positions; nothing is written).
-The KiCad library has no 3D model of the WS2812B-2020, so the 36 LEDs are drawn as
-2.2 x 2.0 x 0.65 mm bodies (ws2812b-2020-v6.yaml) at their footprint positions, lit in example
-colours. The board centre is SW1 (ADR-0026: at the board centre, pinned by
+KiCad has no 3D model of the WS2812B-2020, the ESP32-C3 module and the TUSB321 package, and
+its GLB export leaves out VRML models, so this script draws the solids of
+hw/kicad/gen/render_models.py at the footprint positions; the LEDs are lit in example colours.
+The board centre is SW1 (ADR-0026: at the board centre, pinned by
 test_housing_params.py). Packages: mech/requirements-render.txt.
 Run: python render_board_housing.py <mesh.json> <board.glb> <board.kicad_pcb> <out.png>
 """
@@ -26,9 +27,13 @@ from scipy.ndimage import gaussian_filter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import housing_params as p  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hw/kicad/gen"))
+import render_models  # noqa: E402
+
 DZ = {"accessory": -12.0, "base": 0.0, "pcb": 16.0, "stop_ring": 24.0, "lid": 34.0, "disc": 48.0}
 RING_RGB = (1.0, 0.18, 0.12)  # example colours
 CENTRE_RGB = (1.0, 0.85, 0.62)
+DIE_Z = 0.82  # solids of the LED model above this height are its dies
 LED_FP = "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 SW_FP = "Button_Switch_SMD:SW_SPST_B3U-1000P"
 AT = re.compile(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)")
@@ -43,10 +48,20 @@ def footprints(text: str, name: str) -> list[tuple[float, float, float]]:
     return out
 
 
-def leds_in_housing_frame(text: str) -> list[tuple[float, float, float]]:
-    """LED (x, y, rotation) in the housing frame: origin at SW1, Y up (KiCad Y is down)."""
+def in_housing_frame(text: str, name: str) -> list[tuple[float, float, float]]:
+    """(x, y, rotation) of each footprint `name` in the housing frame: origin at SW1, Y up (KiCad
+    Y is down)."""
     ((cx, cy, _),) = footprints(text, SW_FP)
-    return [(x - cx, -(y - cy), rot) for x, y, rot in footprints(text, LED_FP)]
+    return [(x - cx, -(y - cy), rot) for x, y, rot in footprints(text, name)]
+
+
+def prism(outline, z0: float, z1: float) -> pv.PolyData:
+    """A solid of render_models (outline in footprint coordinates, y down), Y up."""
+    n = len(outline)
+    points = [(x, -y, z) for z in (z0, z1) for x, y in outline]
+    faces = [list(range(n))[::-1], list(range(n, 2 * n))]
+    faces += [[i, (i + 1) % n, (i + 1) % n + n, i + n] for i in range(n)]
+    return pv.PolyData(np.array(points), np.hstack([[len(f), *f] for f in faces]))
 
 
 def poly(part: dict) -> pv.PolyData:
@@ -65,9 +80,30 @@ def glb_matrix(dz: float) -> vtk.vtkMatrix4x4:
     return m
 
 
+def add_solids(pl: pv.Plotter, board: str, z_top: float) -> None:
+    """The parts that the GLB lacks, standing on the board top at z_top."""
+    for name, solids in render_models.SOLIDS.items():
+        full = LED_FP if name == LED_FP.split(":")[1] else f"CUSTOM:{name}"
+        places = in_housing_frame(board, full)
+        assert places, f"footprint {full} not on the board"
+        for x, y, rot in places:
+            lit = CENTRE_RGB if math.hypot(x, y) < 10 else RING_RGB  # noqa: PLR2004
+            for outline, z0, z1, colour in solids:
+                m = prism(outline, z0, z1)
+                m.rotate_z(rot, inplace=True)
+                m.translate((x, y, z_top), inplace=True)
+                if full == LED_FP and colour == render_models.LENS:
+                    pl.add_mesh(
+                        m, color=lit, ambient=1.0, diffuse=0.0, specular=0.0, lighting=False
+                    )
+                elif not (full == LED_FP and z0 > DIE_Z):  # the dies are not visible on a lit LED
+                    pl.add_mesh(m, color=colour, ambient=0.3, diffuse=0.7)
+
+
 def main(argv: list[str]) -> None:
     parts = json.loads(Path(argv[1]).read_text())
-    leds = leds_in_housing_frame(Path(argv[3]).read_text())
+    board = Path(argv[3]).read_text()
+    leds = in_housing_frame(board, LED_FP)
     assert len(leds) == 36, f"expected 36 LEDs, found {len(leds)}"  # noqa: PLR2004
     pv.OFF_SCREEN = True
     pl = pv.Plotter(off_screen=True, window_size=(1700, 2150), lighting="none")
@@ -103,15 +139,7 @@ def main(argv: list[str]) -> None:
         act.SetUserMatrix(m)
 
     z_top = p.Z_PCB_BOT + DZ["pcb"] + p.T_PCB
-    for x, y, rot in leds:
-        rgb = CENTRE_RGB if math.hypot(x, y) < 10 else RING_RGB  # noqa: PLR2004
-        body = pv.Box(bounds=(-1.1, 1.1, -1.0, 1.0, 0.0, p.H_LED))
-        lens = pv.Box(bounds=(-0.7, 0.7, -0.7, 0.7, p.H_LED, p.H_LED + 0.02))
-        for m in (body, lens):
-            m.rotate_z(rot, inplace=True)
-            m.translate((x, y, z_top), inplace=True)
-        pl.add_mesh(body, color="#f2f2ee", ambient=0.3, diffuse=0.7)
-        pl.add_mesh(lens, color=rgb, ambient=1.0, diffuse=0.0, specular=0.0, lighting=False)
+    add_solids(pl, board, z_top)
 
     pl.add_light(
         pv.Light(position=(-70, 40, 120), focal_point=(0, 0, 20), color="#fff6ec", intensity=0.85)

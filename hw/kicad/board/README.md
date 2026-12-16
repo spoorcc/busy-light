@@ -16,7 +16,7 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 [`1`](../../../docs/verification/reports/images/board-schematic-1-input.png),
 [`2`](../../../docs/verification/reports/images/board-schematic-2-power.png),
 [`3`](../../../docs/verification/reports/images/board-schematic-3-module.png) and
-[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were rendered from this board on 2026-12-16** (`render_board_readme_images.sh`; the panel is from the package that CI built of this board, marked not for order). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
+[`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images were rendered from this board on 2026-12-16** (`render_board_readme_images.sh`; the panel is from a local `scripts/fab.sh` package of this board, marked not for order; parts without a KiCad model are drawn by `hw/kicad/gen/render_models.py`). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
 
 ## How it was made
 - Schematic and netlist: `../gen/run_full.sh` with the design-review changes (HW-019; ADR-0036): 133 parts, 69 named nets, strict
