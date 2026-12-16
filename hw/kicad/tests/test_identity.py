@@ -61,6 +61,19 @@ class SchematicTitleBlock(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class StoredBoardResave(unittest.TestCase):
+    def test_saving_the_stored_board_again_changes_nothing(self) -> None:
+        # the version stamp of the order package loads and saves the board and refuses any other change (plan 21)
+        import pcbnew  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in BOARD.parent.glob("busy_light.kicad_*"):
+                shutil.copy2(f, tmp)
+            copy = Path(tmp) / BOARD.name
+            pcbnew.LoadBoard(str(copy)).Save(str(copy))
+            self.assertEqual(copy.read_text(encoding="utf-8").splitlines(), BOARD.read_text(encoding="utf-8").splitlines())
+
+
 class OnTheStoredBoard(unittest.TestCase):
     """On a copy of the stored board (the text of S2 is taken off and placed again)."""
 

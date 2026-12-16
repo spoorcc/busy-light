@@ -493,6 +493,9 @@ def main(argv: list[str]) -> int:
     n_designators = len(placed["F"]) + len(placed["B"]) - (id_pos is not None)
 
     b.Save(argv[1])
+    # a text on a rotated footprint can move 1 nm at the next load and save; do that save now, so that the version
+    # stamp of the order package finds the stored board unchanged (plan 21)
+    pcbnew.LoadBoard(argv[1]).Save(argv[1])
     overlaps = fab_overlaps(b)
     print("references: %d placed (%d on the silkscreen), %d without room %s; fiducials: %d" % (
         n_designators, sum(1 for f in fps if f.Reference().IsVisible() and f.Reference().GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)),
