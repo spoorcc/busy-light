@@ -669,10 +669,11 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The project shall publish documentation for makers and contributors that is divided into tutorials, how-to guides, reference and explanation, and that explains the USB power input and the LED data drive with interactive simulations.
 - **Rationale:** Owner request of 2026-12-17. A source-available design is of little use if it cannot be understood. More circuits are added by a later amendment.
 - **Parent:** NEED-012, NEED-011
-- **Acceptance criteria:** TC-340 to TC-348 pass. Each circuit page states that the simulation is not verification evidence.
+- **Acceptance criteria:** TC-340 to TC-349 pass. Each circuit page states that the simulation is not verification evidence.
 - **Verification method:** Test, Demonstration
-- **Verified by:** TC-340, TC-341, TC-342, TC-343, TC-344, TC-345, TC-346, TC-347, TC-348
+- **Verified by:** TC-340, TC-341, TC-342, TC-343, TC-344, TC-345, TC-346, TC-347, TC-348, TC-349
 - **Category:** Functional
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant)
+- **Approved amendment (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant):** the documentation shall also state, for every component of the board, its purpose and how it works. Simulations of the other circuits follow later.

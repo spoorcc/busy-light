@@ -559,3 +559,12 @@
 - **Expected result / pass criteria:** pass; findings recorded.
 - **Automated:** no
 - **Evidence:** not run
+
+### TC-349 Every component is explained
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the coverage test on `board.net` and the block file, with fixtures for a missing, an unknown and a doubled reference and an empty text.
+- **Expected result / pass criteria:** every reference is in exactly one block with a purpose and a text; each fixture fails.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run

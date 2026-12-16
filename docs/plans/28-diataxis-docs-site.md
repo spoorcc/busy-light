@@ -161,6 +161,21 @@ circuit page still shows its text, the expected results and links to the schemat
   notices of bundled code and fonts, our patch, the build script and the exact source archive. The patch is GPL.
 - Accessibility: text carries the message; light and dark theme readable.
 
+### 4.5 Amendment 1: every component is explained (owner, 2026-12-17)
+
+Owner: "Can you ensure you show the purpose and functioning of each hw component", then "Start with 1 later 2":
+explain all parts now with two simulations; add simulations for the other circuits later.
+
+- One explanation page per circuit block in `docs/site/explanation/`: `usb-input.md`, `supply-detection.md`,
+  `power.md`, `processor.md`, `button.md`, `led-data.md`, `led-ring.md`, `test-and-assembly.md`.
+- `docs/site/circuits/blocks.py` puts every netlist reference in exactly one block and holds its "how it works" text
+  (parts with the same role share one text). It states only what the netlist, a requirement, an ADR, an evidence
+  claim or a report shows.
+- The generator writes one table per block: reference, value, purpose (the netlist `Function` field), how it works.
+- TC-349: a missing, unknown or doubled reference, or an empty text, fails.
+- This is part of step S1 (`scripts/docs_circuits.py`: `block_table(block, net) -> str`,
+  `check_coverage(blocks, net) -> None`).
+
 ## 5. Detailed implementation plan
 
 **Files to create:**
@@ -264,7 +279,7 @@ Open for the owner:
 - O2: before S4: the site shows the name "Lumnal" publicly while name clearance (plan 25, O4) is not verified, and a
   repository rename (plan 25, O3) changes the site address. Publish now, or wait?
   Decided 2026-12-17: publish as Lumnal; no repository rename now.
-- O3: the circuits after the pilots, and whether Wokwi is wanted later for the LED ring when firmware exists.
+- O3: simulations for the other circuits come after the pilots (decided 2026-12-17, amendment 1); open: whether Wokwi is wanted later for the LED ring when firmware exists.
 - O4: HW-002 rationale against the V6 claim (4.3). The buffer stays justified by the worst case; the text needs your
   decision. This plan does not change HW-002.
 
