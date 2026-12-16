@@ -156,10 +156,11 @@ FUNCTION_TEXT = {
     'R26': (-18.5, 0.0, 'right'),
     'R27': (-2.0, 0.0, 'right'),
     'R28': (0.0, -10.0, 'right'),
+    'R29': (0.0, 10.0, 'left'),
     'R6': (2.0, -4.0, 'left'),
     'R8': (2.0, -2.0, 'left'),
     'R9': (-2.0, -2.0, 'right'),
-    'R_ILIM1': (0.0, 7.62, 'center'),
+    'R_ILIM1': (-3.0, 3.0, 'right'),
     'TVS1': (-8.0, -4.0, 'right'),
     'TVS2': (-2.0, 0.0, 'right'),
     'U16': (-4.0, -15.5, 'left'),
@@ -331,7 +332,7 @@ TEXT = {
 _TEXT_LEGIBLE = {
     "J1": (-12.0, 29.0, "left"), "TVS1": (-3.81, -8.5, "left"), "U16": (-7.62, 19.5, "right"),
     "U1": (-7.62, 17.8, "right"), "U8": (-2.5, 15.0, "right"),
-    "R_ILIM1": (-2.54, -1.27, "left"), "R8": (-2.54, -1.27, "right"), "C34": (-2.54, -1.27, "right"), "C2": (-2.54, -1.27, "right"), "C5": (-2.54, -1.27, "right"),
+    "R_ILIM1": (-2.54, -1.27, "right"), "R8": (-2.54, -1.27, "right"), "C34": (-2.54, -1.27, "right"), "C2": (-2.54, -1.27, "right"), "C5": (-2.54, -1.27, "right"),
     "R24": (-1.0, -5.2, "left"), "R25": (-3.81, 3.0, "left"),
     "R16": (-2.54, -1.27, "right"), "R17": (-2.54, -1.27, "right"),
     "R22": (-5.08, 9.0, "left"), "R_SU1": (1.0, -6.5, "left"),
@@ -412,6 +413,7 @@ class Full(L.Sheet):
         super().label(net, g(x), g(y), ang)
         if ang == 270:      # KiCad stores justify right for labels turned to 180 and 270 degrees: the text then runs downward from the anchor
             self.labels[-1].effects.justify = w.Justify(horizontally="right")
+        self.labels[-1].effects.justify.vertically = "bottom"      # above the wire: a centred name is struck through by it
 
     def flag(self, x, y, k):
         super().flag(g(x), g(y), k)
@@ -605,7 +607,7 @@ def _build():
     # lines (labelled stubs). The two CC lines are 2.54 mm apart: the series resistors are staggered.
     for jp, up, net, ic_net, rs, rx, label_up in (
             ("A5", "CC1", "CC1", "CC1_IC", "R24", 74.93, True),
-            ("B5", "CC2", "CC2", "CC2_IC", "R25", 85.09, False)):
+            ("B5", "CC2", "CC2", "CC2_IC", "R25", 80.01, False)):
         y = P("J1", jp)[1]
         PLACE[rs] = (rx, y, 90)
         s.put(rs)
@@ -648,7 +650,7 @@ def _build():
     s.label("USB_DP", 50.32, 100.0, 180)
 
     # ------------------------------------------------------------ CC IC, pull-ups, inverters
-    s.stub("VDD_U1", ("U1", "VDD"), 0, -5.08, 0)   # supply through R_SU1 (surge protection)
+    s.stub("VDD_U1", ("U1", "VDD"), 0, -5.08, 180)   # supply through R_SU1 (surge protection)
     s.pw("GND", ("U1", "GND"))
     s.pw("GND", ("U1", "PORT"), True)
     for pin in ("3", "6", "9", "11"):  # CURRENT_MODE, VCONN_FAULT, ID, DIR: DFP/VCONN/orientation features, unused (UFP)
@@ -709,7 +711,7 @@ def _build():
     # SENSE divider: VBUS_IC - R26 (910 k) - SENSE - R27 (100 k) - GND; falling threshold 3.915 to 4.271 V, release up to 4.399 V
     s.pw("VBUS_IC", ("R26", "1"), True)
     s.ends("SUP_SENSE", ("R26", "2"), ("R27", "1"))
-    s.stub("SUP_SENSE", ("R27", "1"), 2.54, 0, 0)
+    s.stub("SUP_SENSE", ("R27", "1"), 1.27, 0, 0)
     s.j(("R27", "1"))
     s.pw("GND", ("R27", "2"), True)
     s.stub("SUP_SENSE", ("U5", "5"), -7.62, 0, 180)
@@ -913,8 +915,8 @@ def _build():
     for k, (net, tp) in enumerate((("VBUS_IC", "TP8"), ("GND", "TP10"))):
         x, y = 426.0, 24.0 + 10.0 * k
         s.pw(net, (x, y), True)
-        s.wire((x, y), (x + 7.62, y))
-        PLACE[tp] = (x + 7.62, y, 0)
+        s.wire((x, y), (x + 12.7, y))                    # room for the name of the power symbol beside the pad
+        PLACE[tp] = (x + 12.7, y, 0)
         s.put(tp)
         s.bind(net, tp, 1)
     x9, y9 = P("U2", "4")

@@ -51,6 +51,18 @@ class FullBoard(unittest.TestCase):
             f.unlink()
         self.assertEqual(out[0], out[1])
 
+    def test_every_net_label_sits_above_its_wire(self):
+        """HW-008: a label with no vertical alignment is centred on its wire, which then strikes through the name."""
+        struck = sorted({lab.text for lab in self.sch.labels if lab.effects.justify.vertically != "bottom"})
+        self.assertEqual(struck, [])
+
+    def test_the_texts_of_r_ilim1_run_away_from_its_body(self):
+        sym = next(s for s in self.sch.schematicSymbols if any(p.key == "Reference" and p.value == "R_ILIM1" for p in s.properties))
+        for prop in sym.properties:
+            if prop.key in ("Reference", "Value"):
+                self.assertLess(prop.position.X, sym.position.X, prop.key)
+                self.assertEqual(prop.effects.justify.horizontally, "right", prop.key)
+
     def test_every_led_has_a_5v_capacitor(self):
         for i in range(1, 17):
             self.assertEqual(self.pin_net[(f"D{i}", L_VDD)], "+5V")
