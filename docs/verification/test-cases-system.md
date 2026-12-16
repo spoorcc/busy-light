@@ -478,3 +478,84 @@
 - **Expected result / pass criteria:** all tests pass.
 - **Automated:** planned in S3 (the script does not exist yet)
 - **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-340 Circuit generator takes values and states from their sources
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the generator tests: values from netlist, evidence and analysis; a failing fixture for an unknown reference, a missing claim and a changed MPN.
+- **Expected result / pass criteria:** all tests pass.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-341 Drawn circuit connectivity equals the netlist
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the connectivity tests, with a rewired fixture and a swapped-pin fixture.
+- **Expected result / pass criteria:** real circuits pass; both fixtures fail.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-342 Reference tables match the netlist
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Compare the generated test point and processor pin tables with `board.net`.
+- **Expected result / pass criteria:** every TPn and every connected U9 pin is listed.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-343 Each circuit experiment gives the written observation
+
+- **Verifies:** SYS-054
+- **Level:** Test (browser)
+- **Procedure:** Run each experiment on the built site in headless Chromium. Before each observation check labels, element types and a known 5 V rail. Run a deliberately broken circuit.
+- **Expected result / pass criteria:** observations of plan 28 sections 4.2 and 4.3; the broken circuit fails.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-344 Site builds and its links resolve
+
+- **Verifies:** SYS-054
+- **Level:** Test
+- **Procedure:** Build with `sphinx-build -W`; check links, anchors and repository targets.
+- **Expected result / pass criteria:** exit 0.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-345 Built site carries the required content
+
+- **Verifies:** SYS-054
+- **Level:** Test
+- **Procedure:** Scan the built site: four parts, banner, not-evidence text, licences, source and patch, commit in footer, content security policy, no external resource URL.
+- **Expected result / pass criteria:** all checks pass.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-346 The site makes no request to a foreign origin
+
+- **Verifies:** SYS-054
+- **Level:** Test (browser)
+- **Procedure:** Serve the site under a sub-path, run the experiments, record all requests.
+- **Expected result / pass criteria:** 0 foreign requests.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-347 Stored netlist equals the netlist of the stored schematic
+
+- **Verifies:** SYS-054
+- **Level:** Test (CI)
+- **Procedure:** Export the netlist with kicad-cli and compare references, values, MPNs and net pins with `board.net`.
+- **Expected result / pass criteria:** no difference; a failed export fails the job.
+- **Automated:** planned (plan 28; not written yet)
+- **Evidence:** not run
+
+### TC-348 Tutorials can be followed verbatim
+
+- **Verifies:** SYS-054
+- **Level:** Demonstration
+- **Procedure:** The owner or another person who did not write them follows both tutorials on a clean clone. Repeat when a step changes.
+- **Expected result / pass criteria:** pass; findings recorded.
+- **Automated:** no
+- **Evidence:** not run

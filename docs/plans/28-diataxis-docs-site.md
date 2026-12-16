@@ -1,6 +1,6 @@
 # 28 -- Diátaxis documentation site with interactive circuit explanations (design doc)
 
-- **Status:** In Review
+- **Status:** Approved (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant)
 - **Date:** 2026-12-17  **Owner:** Ben Spoor
 - **Area:** project (docs, scripts and CI; no change to product content in `sw/`, `hw/` or `mech/`)
 - **Requirements addressed:** SYS-054 (draft text in the annex; not yet in `docs/requirements/system.md`)
@@ -260,9 +260,10 @@ No hardware simulation or analysis is added: the circuits repeat existing analys
 | The simulator source changes much (recent TypeScript rewrite) | The patch breaks on a new pin | Pin one commit; update only on purpose |
 
 Open for the owner:
-- O1: approve SYS-054 and ADR-0038.
+- O1: decided 2026-12-17: plan, SYS-054 and ADR-0038 approved.
 - O2: before S4: the site shows the name "Lumnal" publicly while name clearance (plan 25, O4) is not verified, and a
   repository rename (plan 25, O3) changes the site address. Publish now, or wait?
+  Decided 2026-12-17: publish as Lumnal; no repository rename now.
 - O3: the circuits after the pilots, and whether Wokwi is wanted later for the LED ring when firmware exists.
 - O4: HW-002 rationale against the V6 claim (4.3). The buffer stays justified by the worst case; the text needs your
   decision. This plan does not change HW-002.

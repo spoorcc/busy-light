@@ -664,3 +664,15 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-16, decision D98 in `docs/journal/2026-12-16-plan-25-s0b-approval.md`; recorded by the assistant)
 
+### SYS-054 Documentation for makers and contributors
+
+- **Statement:** The project shall publish documentation for makers and contributors that is divided into tutorials, how-to guides, reference and explanation, and that explains the USB power input and the LED data drive with interactive simulations.
+- **Rationale:** Owner request of 2026-12-17. A source-available design is of little use if it cannot be understood. More circuits are added by a later amendment.
+- **Parent:** NEED-012, NEED-011
+- **Acceptance criteria:** TC-340 to TC-348 pass. Each circuit page states that the simulation is not verification evidence.
+- **Verification method:** Test, Demonstration
+- **Verified by:** TC-340, TC-341, TC-342, TC-343, TC-344, TC-345, TC-346, TC-347, TC-348
+- **Category:** Functional
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant)

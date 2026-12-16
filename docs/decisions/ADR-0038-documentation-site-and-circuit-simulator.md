@@ -1,6 +1,6 @@
 # ADR-0038: Documentation site with Sphinx and a self-hosted CircuitJS simulator
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant)
 - **Date:** 2026-12-17
 - **Deciders / reviewers:** Ben Spoor (owner)
 - **Related:** NEED-011, NEED-012, plan 28
@@ -17,7 +17,7 @@ loads a dropbox.com script, and its JavaScript interface cannot operate a switch
 
 | Criterion | Weight (1-5) | Source requirement |
 |-----------|--------------|--------------------|
-| Shows analog behaviour intuitively | 5 | SYS-054 (draft) |
+| Shows analog behaviour intuitively | 5 | SYS-054 |
 | Source is text and can be tested in CI | 5 | NEED-011 |
 | Small upkeep | 4 | NEED-011 |
 | No third-party requests from the pages | 3 | privacy |
@@ -70,7 +70,7 @@ The scores do not separate A from B or E; the choice rests on the owner's answer
 - **Negative / trade-offs accepted:** a Node build and a patch to maintain; a plainer look than Wokwi; GPL
   distribution duties (licence, notices, patch and source beside the build).
 - New risks (add to risk register): a simplified model teaches something wrong; the simulator build breaks.
-- Requirements created or changed: SYS-054 (draft).
+- Requirements created or changed: SYS-054.
 
 ## Verification and revisit
 Spike S0 (build, options, JavaScript interface). Revisit if S0 fails, or if the owner finds the two pilots not
