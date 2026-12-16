@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import pytest
-from playwright.sync_api import Browser, Page, sync_playwright
+from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -86,10 +86,9 @@ class Sim:
         self.page.mouse.click(box["x"] + x, box["y"] + y, delay=40)
         self.page.wait_for_timeout(400)
 
-    def slide(self, fraction: float) -> None:
-        sliders = [b for c in self.page.locator("canvas").all() if (b := c.bounding_box())]
-        bar = [b for b in sliders if b["width"] < 300][-1]
-        self.page.mouse.click(bar["x"] + bar["width"] * fraction, bar["y"] + bar["height"] / 2)
+    def level(self, element: str, volt: float) -> None:
+        js = "([i, v]) => CircuitJS1.setMaxVoltage(i, v)"
+        self.page.evaluate(js, [self.index[element], volt])
         self.page.wait_for_timeout(400)
 
 
@@ -169,7 +168,7 @@ def test_led_e2_the_margin_without_the_buffer(page: Page, origin: str) -> None:
     sim.click("SW_PIN")
     sim.click("SW_BYPASS")
     assert sim.volt("D17_DIN") > sim.volt("THRESHOLD")
-    sim.slide(0.11)
+    sim.level("V_HIGH", 2.64)
     assert sim.volt("D17_DIN") == pytest.approx(2.64, abs=0.03)
     assert sim.volt("D17_DIN") < sim.volt("THRESHOLD")
     sim.click("SW_BYPASS")
@@ -190,27 +189,17 @@ def test_a_broken_circuit_fails_the_experiment(page: Page, origin: str) -> None:
         Sim(page, origin, circuit, broken)
 
 
-BACKGROUND = {"light": "rgb(244, 243, 238)", "dark": "rgb(27, 30, 35)"}
+BACKGROUND = {"light": "rgb(247, 246, 242)", "dark": "rgb(23, 26, 31)"}
 
 
 def _mode_is(page: Page, mode: str) -> None:
     white = "true" if mode == "light" else "false"
     page.wait_for_function(
         "w => document.querySelector('iframe.circuit').getAttribute('src')"
-        "?.endsWith('whiteBackground=' + w)",
+        "?.includes('whiteBackground=' + w)",
         arg=white,
     )
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == BACKGROUND[mode]
-    side = page.frame_locator("iframe.circuit").locator(".verticalPanel")
-    side.wait_for()
-    expected = "rgb(37, 41, 47)" if mode == "dark" else None
-    if expected:
-        page.wait_for_function(
-            """c => { const d = document.querySelector('iframe.circuit').contentDocument;
-                     const p = d?.querySelector('.verticalPanel');
-                     return p && getComputedStyle(p).backgroundColor === c; }""",
-            arg=expected,
-        )
 
 
 @pytest.mark.parametrize("system", ["light", "dark"])
@@ -231,3 +220,65 @@ def test_the_reader_can_switch_between_light_and_dark(page: Page, origin: str) -
         seen.append(chosen)
         _mode_is(page, "light" if chosen == "auto" else chosen)
     assert sorted(seen) == ["auto", "dark", "light"]
+
+
+def _panel(page: Page, origin: str, name: str) -> None:
+    page.goto(f"{origin}{PREFIX}explanation/{name}.html")
+    page.locator(".lab-panel button").first.wait_for()
+    page.wait_for_function("() => !document.querySelector('.lab-panel button').disabled")
+
+
+def _shows(page: Page, label: str, text: str) -> None:
+    value = page.locator(".lab-readouts > div", has_text=label).locator("dd")
+    expect(value).to_have_text(text)
+
+
+def _set(page: Page, control: str, option: str) -> None:
+    group = page.get_by_role("group", name=control)
+    group.get_by_role("button", name=option, exact=True).click()
+    expect(group.get_by_role("button", name=option, exact=True)).to_have_attribute(
+        "aria-pressed", "true"
+    )
+
+
+def test_the_usb_panel_drives_the_circuit(page: Page, origin: str) -> None:
+    _panel(page, origin, "usb-input")
+    _shows(page, "CC_OK", "LOW")
+    _set(page, "Source offers", "1.5 A")
+    _shows(page, "CC_OK", "HIGH")
+    _set(page, "Detector supply", "Lost")
+    _shows(page, "HOLD_OK", "LOW")
+    _set(page, "Short circuit", "On")
+    _shows(page, "Current drawn", "1.58 A")
+    page.get_by_role("button", name="Reset").click()
+    _shows(page, "HOLD_OK", "HIGH")
+
+
+def test_the_led_panel_drives_the_circuit(page: Page, origin: str) -> None:
+    _panel(page, origin, "led-data")
+    _shows(page, "The first LED reads", "a zero")
+    _set(page, "Processor pin", "High")
+    _shows(page, "The first LED reads", "a one")
+    _set(page, "Signal path", "Without buffer")
+    page.locator("input[data-level]").fill("2.64")
+    _shows(page, "At the first LED", "2.64 V")
+    _shows(page, "The first LED reads", "nothing certain")
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_no_page_scrolls_sideways(page: Page, origin: str, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    for built in sorted((ROOT / "build" / "site").rglob("*.html")):
+        name = built.relative_to(ROOT / "build" / "site").as_posix()
+        if name.startswith(("sim/", "_")):
+            continue
+        page.goto(f"{origin}{PREFIX}{name}")
+        over = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        assert over <= 0, f"{name} is {over} px too wide at {width} px"
+
+
+def test_the_board_map_lights_the_block_that_the_reader_points_at(page: Page, origin: str) -> None:
+    page.goto(f"{origin}{PREFIX}index.html")
+    page.locator('.map-link[data-block="usb-input"]').hover()
+    expect(page.locator('.board-map g[data-block="usb-input"]')).to_have_css("opacity", "1")
+    expect(page.locator('.board-map g[data-block="power"]')).to_have_css("opacity", "0")

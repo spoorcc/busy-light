@@ -1,9 +1,24 @@
 @startuml hw-power-signal-path
 ' Plan 28: what the board netlist joins, by circuit block (ARCH-001 to ARCH-004).
 skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 16
 !pragma layout smetana
-left to right direction
+top to bottom direction
 skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam backgroundColor transparent
+skinparam roundCorner 16
+skinparam nodesep 36
+skinparam ranksep 56
+skinparam ArrowColor #308C89
+skinparam ArrowFontColor #55585E
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 2
+skinparam component {
+  BackgroundColor #F7F6F2
+  BorderColor #1E4E5A
+  FontColor #1B1E23
+}
 component "USB-C connector J1" as usb
 component "Shunt R22" as shunt
 component "Load switch U7" as sw
@@ -16,10 +31,10 @@ component "Button SW1" as btn
 
 usb --> shunt : VBUS
 shunt --> sw : VBUS_IC
-sw --> reg : ~+5V
-sw --> leds : ~+5V
-sw --> buf : ~+5V
-reg --> mcu : ~+3V3
+sw --> reg : 5 V rail
+sw --> leds : 5 V rail
+sw --> buf : 5 V rail
+reg --> mcu : 3.3 V rail
 usb ..> cc : CC1, CC2
 cc ..> mcu : offered current
 usb <..> mcu : USB data

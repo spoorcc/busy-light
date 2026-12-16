@@ -22,7 +22,7 @@ import yaml
 from docs_circuits import NETLIST, OUT, ROOT, Netlist, read_netlist
 
 Point = tuple[int, int]
-CIRCUITS = {"usb-input": 820, "led-data": 540}  # page key and frame height in pixels
+CIRCUITS = {"usb-input": "960 / 760", "led-data": "900 / 500"}  # page key and frame aspect ratio
 GROUND = "GND"
 TWO_WAY = 2
 
@@ -55,7 +55,9 @@ class Circuit:
     left_out: dict[str, str] = field(default_factory=dict)  # ref -> why it is not simulated
     mpns: dict[str, str] = field(default_factory=dict)  # ref -> part number the model was made for
     elements: list[Element] = field(default_factory=list)
-    sliders: list[tuple[str, float, float, str]] = field(default_factory=list)
+    switches: list[tuple[str, str, tuple[tuple[str, int], ...]]] = field(default_factory=list)
+    levels: list[tuple[str, str, float, float]] = field(default_factory=list)
+    readouts: list[tuple[str, str, str]] = field(default_factory=list)
     sources: list[Source] = field(default_factory=list)
 
     # ---- values
@@ -185,8 +187,22 @@ class Circuit:
         """A board pin that the model connects but does not simulate (a supply or an input)."""
         self.add(Element(f"p{len(self.elements)}_{pin.split(maxsplit=1)[0]}", "", ((at, pin),)))
 
-    def slider(self, element: str, low: float, high: float, label: str) -> None:
-        self.sliders.append((element, low, high, label))
+    # ---- the control panel of the page
+
+    def control(self, element: str, label: str, *options: tuple[str, int]) -> None:
+        """Buttons that set a switch element to a position."""
+        self.switches.append((element, label, options))
+
+    def level(self, element: str, label: str, low: float, high: float) -> None:
+        """A slider that sets the voltage of a supply element."""
+        self.levels.append((element, label, low, high))
+
+    def readout(self, label: str, kind: str, target: str) -> None:
+        """A live value: kind "volt", "logic" or "reads" of a node label, "amp" of an element."""
+        known = self.index() if kind == "amp" else {e.label for e in self.elements if e.label}
+        if target not in known:
+            raise KeyError(f"{self.key}: readout {label!r} names {target!r}, which is not drawn")
+        self.readouts.append((label, kind, target))
 
     # ---- output
 
@@ -198,11 +214,6 @@ class Circuit:
 
     def emit(self) -> str:
         lines = ["$ 1 0.000005 10.2 50 5 43 5e-11", *(e.line for e in self.drawn())]
-        index = self.index()
-        for element, low, high, label in self.sliders:
-            lines.append(
-                f"38 {index[element]} 0 {low:g} {high:g} {label.replace(' ', chr(92) + 's')}"
-            )
         return "\n".join(lines) + "\n"
 
     def url(self) -> str:
@@ -317,19 +328,63 @@ def source_table(sources: Iterable[Source]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def frame(circuit: Circuit, height: int) -> str:
+def folded(table: str) -> str:
+    """The source table behind a heading that the reader opens."""
+    opening = '<details class="values"><summary>Show every value and its source</summary>'
+    return f"```{{raw}} html\n{opening}\n```\n\n{table}\n```{{raw}} html\n</details>\n```\n"
+
+
+def panel(circuit: Circuit) -> str:
+    """The controls and live values below a circuit; _static/lab.js makes them work."""
+    index = circuit.index()
+    controls = []
+    for element, label, options in circuit.switches:
+        buttons = "".join(
+            f'<button type="button" data-position="{position}" disabled>{text}</button>'
+            for text, position in options
+        )
+        controls.append(
+            f'<div class="control" data-switch="{index[element]}"><span>{label}</span>'
+            f'<div class="segmented" role="group" aria-label="{label}">{buttons}</div></div>'
+        )
+    for element, label, low, high in circuit.levels:
+        controls.append(
+            f'<label class="control"><span>{label} <output>{high:.2f} V</output></span>'
+            f'<input type="range" data-level="{index[element]}" min="{low:g}" max="{high:g}" '
+            f'step="0.01" value="{high:g}" disabled></label>'
+        )
+    values = [
+        f'<div><dt>{label}</dt><dd data-kind="{kind}" '
+        f'data-target="{index[target] if kind == "amp" else target}">…</dd></div>'
+        for label, kind, target in circuit.readouts
+    ]
+    return (
+        '<div class="lab-panel">\n<div class="lab-controls">\n'
+        + "\n".join(controls)
+        + '\n</div>\n<dl class="lab-readouts">\n'
+        + "\n".join(values)
+        + "\n</dl>\n</div>"
+    )
+
+
+def frame(circuit: Circuit, ratio: str) -> str:
     """The simulator, embedded in a page of the explanation folder."""
-    query = circuit.url() + "&hideMenu=true&editable=false&running=true"
+    query = circuit.url() + "&hideMenu=true&hideSidebar=true&editable=false&running=true"
+    query += "&euroResistors=true&mouseWheelEdit=false"
     address = f"../sim/circuitjs.html?{query}".replace("&", "&amp;")
     return (
         "```{raw} html\n"
+        f'<div class="lab" id="lab-{circuit.key}">\n'
+        '<div class="lab-bar"><span class="lab-title">Live circuit</span>'
+        '<span class="lab-hint">Point at a part to read it.</span>'
+        '<span class="lab-hint narrow">On a small screen, open it large.</span>'
+        '<button type="button" class="lab-reset">Reset</button>'
+        f'<a class="circuit-page" href="{address}">Open large</a></div>\n'
         f'<iframe class="circuit" id="circuit-{circuit.key}" title="Circuit simulation" '
-        f'data-src="{address}" width="100%" height="{height}"></iframe>\n'
-        f'<p><a class="circuit-page" href="{address}">Open the simulation on its own page</a></p>\n'
-        "<noscript><p>The simulation needs JavaScript. "
-        "The experiments below say what you would see."
-        "</p></noscript>\n"
-        "```\n"
+        f'data-src="{address}" style="aspect-ratio: {ratio}"></iframe>\n'
+        + panel(circuit)
+        + "\n<noscript><p>The simulation needs JavaScript. "
+        "The experiments below say what you would see.</p></noscript>\n</div>\n```\n"
     )
 
 
@@ -350,7 +405,9 @@ def load(key: str, net: Netlist) -> Circuit:
 def generate(out: Path = OUT, netlist: Path = NETLIST) -> None:
     net = read_netlist(netlist)
     out.mkdir(parents=True, exist_ok=True)
-    for key, height in CIRCUITS.items():
+    for key, ratio in CIRCUITS.items():
         circuit = load(key, net)
-        (out / f"sim-{key}.md").write_text(frame(circuit, height), encoding="utf-8")
-        (out / f"sources-{key}.md").write_text(source_table(circuit.sources), encoding="utf-8")
+        (out / f"sim-{key}.md").write_text(frame(circuit, ratio), encoding="utf-8")
+        (out / f"sources-{key}.md").write_text(
+            folded(source_table(circuit.sources)), encoding="utf-8"
+        )

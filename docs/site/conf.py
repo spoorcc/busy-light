@@ -7,6 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
 import docs_sim  # noqa: E402
 
@@ -58,10 +59,10 @@ html_title = "Lumnal"
 
 
 def _palette(colours: str) -> dict[str, str]:
-    """Furo variables: background, surface, text, muted, line, link (docs/design.md)."""
-    bg, surface, text, muted, line, link = colours.split()
+    """Furo variables: page, surface, text, muted, line, link, banner, banner text."""
+    page, surface, text, muted, line, link, banner, banner_text = colours.split()
     return {
-        "color-background-primary": bg,
+        "color-background-primary": page,
         "color-background-secondary": surface,
         "color-background-hover": line,
         "color-background-border": line,
@@ -71,21 +72,25 @@ def _palette(colours: str) -> dict[str, str]:
         "color-brand-primary": link,
         "color-brand-content": link,
         "color-brand-visited": link,
-        "color-announcement-background": "#E6A01C",  # amber, a caution; dark text reads 7.3:1
-        "color-announcement-text": "#1B1E23",
+        "color-announcement-background": banner,
+        "color-announcement-text": banner_text,
+        "font-stack": '"Inter", system-ui, sans-serif',
     }
 
 
-LIGHT = "#F4F3EE #FFFFFF #1B1E23 #55585E #DAD8D0 #1E4E5A"
-DARK = "#1B1E23 #25292F #F4F3EE #B4B7BC #3A3F46 #5FBDB8"
+LIGHT = "#F7F6F2 #EFEDE7 #1B1E23 #55585E #E4E2DA #1E4E5A #FBEFD3 #5C3D00"
+DARK = "#171A1F #1D2126 #F4F3EE #B4B7BC #333942 #5FBDB8 #33280F #F6D48B"
 html_theme_options = {
     "announcement": BANNER,
+    "top_of_page_buttons": [],  # only the light and dark switch
     "light_css_variables": _palette(LIGHT),
     "dark_css_variables": _palette(DARK),
 }
-html_static_path = ["_static"]
+html_logo = "_art/logo.svg"
+html_favicon = "_art/logo.svg"
+html_static_path = ["_static", "_art"]
 html_css_files = ["custom.css"]
-html_js_files = ["mode.js"]
+html_js_files = ["lab.js"]
 html_show_sphinx = False
 
 
@@ -95,11 +100,11 @@ def _page_context(app, pagename, templatename, context, doctree):
     )
 
 
-def _generate(_app):
-    docs_circuits.generate()
-    docs_sim.generate()
+# before Sphinx reads its settings: the logo and the pages that include generated text must exist
+docs_circuits.generate()
+docs_sim.generate()
+docs_art.generate()
 
 
 def setup(app):
-    app.connect("builder-inited", _generate)
     app.connect("html-page-context", _page_context)

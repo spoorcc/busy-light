@@ -48,16 +48,17 @@ def build(net: Netlist) -> Circuit:
 
     c.text((64, 96), "Processor pin: open (reset), low, or high", 16)
     # the first position is left open: the pin does not drive the line
-    _, low, high = c.selector("SW_PIN", (224, 208), (160, 208), 3, 0)
+    open_contact, low, high = c.selector("SW_PIN", (224, 208), (160, 208), 3, 0)
+    c.node("open", open_contact, (112, open_contact[1]))
     c.path(low, (112, low[1]), (112, 304))
     c.ground((112, 304))
     c.supply("V_HIGH", (64, 304), (64, 224), 3.3)
-    c.path((64, 224), high)
+    c.path((64, 224), (64, high[1]), high)
     c.ground((64, 304))
-    c.slider("V_HIGH", low_high, 3.3, "Pin high level (V)")
+    c.level("V_HIGH", "Voltage of a high on the pin", low_high, 3.3)
     c.pin((224, 208), "U9.21")
     c.part("R11", (256, 208), (256, 304))
-    c.text((272, 256), "R11")
+    c.text((216, 248), "R11")
     c.ground((256, 304))
     c.wire((224, 208), (256, 208))
     c.node("LED_DATA", (256, 208), (256, 160))
@@ -75,7 +76,7 @@ def build(net: Netlist) -> Circuit:
     c.ground(common)
 
     buffered, direct = c.selector("SW_BYPASS", (624, 224), (560, 224), 2, 0)
-    c.text((504, 168), "click: with or without buffer")
+    c.text((504, 168), "with or without buffer")
     c.path(out, (512, out[1]), (512, buffered[1]), buffered)
     c.path((320, 208), (320, 352), (544, 352), (544, direct[1]), direct)
     c.part("R10", (624, 224), (752, 224))
@@ -89,6 +90,12 @@ def build(net: Netlist) -> Circuit:
     c.node("THRESHOLD", (752, 368), (800, 368))
     c.text((520, 416), "D17 needs more for a one")
 
+    c.control("SW_PIN", "Processor pin", ("Open (reset)", 0), ("Low", 1), ("High", 2))
+    c.control("SW_BYPASS", "Signal path", ("With buffer", 0), ("Without buffer", 1))
+    c.readout("Line at the processor", "volt", "LED_DATA")
+    c.readout("At the first LED", "volt", "D17_DIN")
+    c.readout("LED needs more than", "volt", "THRESHOLD")
+    c.readout("The first LED reads", "reads", "D17_DIN")
     c.model("Buffer U11: switching point", f"{BUFFER_SWITCH_V} V", "our substitute")
     c.model("LED supply in the model", f"{LED_SUPPLY_V} V", "nominal +5 V rail")
     return c

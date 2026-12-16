@@ -147,8 +147,8 @@ def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
 
 
 def block_table(block: Block, net: Netlist) -> str:
-    """One table: parts that share a text and a value share a row."""
-    rows: list[list[str]] = []
+    """One card for each group of parts with the same text and value. MyST, so search finds it."""
+    cards = []
     for refs, text in block.groups:
         by_value: dict[str, list[str]] = {}
         for ref in refs:
@@ -156,8 +156,17 @@ def block_table(block: Block, net: Netlist) -> str:
         for value, same in by_value.items():
             purposes = list(dict.fromkeys(net.parts[r].function for r in same))
             purpose = purposes[0] if len(purposes) == 1 else _common(purposes, len(same))
-            rows.append([", ".join(sorted(same, key=natural)), value, purpose, text])
-    return _table(("Part", "Value", "Purpose", "How it works"), rows)
+            mpns = list(dict.fromkeys(net.parts[r].mpn for r in same if net.parts[r].mpn))
+            meta = " · ".join([value, *mpns[:2]])
+            chips = " ".join(f"`{r}`" for r in sorted(same, key=natural))
+            cards.append(
+                ":::::{container} part\n"
+                f"::::{{container}} part-refs\n{chips}\n::::\n"
+                f"**{purpose}**\n\n{text}\n\n"
+                f"::::{{container}} part-meta\n{meta}\n::::\n"
+                ":::::\n"
+            )
+    return "::::::{container} parts\n" + "".join(cards) + "::::::\n"
 
 
 def _common(purposes: Sequence[str], count: int) -> str:

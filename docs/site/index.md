@@ -1,16 +1,86 @@
+---
+hide-toc: true
+---
+
 # Lumnal
 
-Lumnal is a Wi-Fi status ring: a ring of RGB LEDs with one button, powered over USB-C.
-This site is for people who want to understand, check or change the design.
+:::::{container} hero
+::::{container} hero-text
+:::{container} eyebrow
+A Wi-Fi status ring · design phase
+:::
+:::{container} hero-title
+A quiet object that glows.
+:::
+:::{container} hero-lead
+Lumnal is a ring of RGB LEDs with one button, powered over USB-C. See how every part of it works,
+and try the circuits in your browser.
+:::
+:::{container} hero-actions
+[Try a live circuit](explanation/usb-input.md) [How it fits together](explanation/system.md)
+:::
+::::
+::::{container} hero-art
+```{include} _generated/ring.md
+```
+:::{container} caption
+Illustration. The places of the LEDs come from the board file.
+:::
+::::
+:::::
 
-The project is in the design phase. No hardware exists, and most of the firmware is not written.
+:::::{container} facts
+::::{container}
+**36**
+RGB LEDs on one data line
+::::
+::::{container}
+**1**
+button, in the centre
+::::
+::::{container}
+**58.5 mm**
+round, two-layer board
+::::
+::::{container}
+**USB-C**
+for power and data
+::::
+:::::
 
-| You want to | Start here |
-|-------------|------------|
-| Learn by doing | [Tutorials](tutorials/first-circuit.md) |
-| Do one task | [How-to guides](how-to/run-hardware-checks.md) |
-| Look up a fact | [Reference](reference/documents.md) |
-| Understand why the circuits are there | [Explanation](explanation/system.md) |
+No hardware exists yet, and most of the firmware is not written.
+
+## Look inside
+
+Point at a block to find it on the board. Select it to learn how it works.
+
+```{include} _generated/board-map-home.md
+```
+
+## Find your way
+
+:::::{container} cards
+::::{container} card
+[Tutorials](tutorials/first-circuit.md)
+
+Learn by doing. Predict what a circuit does, then check it.
+::::
+::::{container} card
+[How-to guides](how-to/run-hardware-checks.md)
+
+Do one task: run the checks, build this site, add a circuit.
+::::
+::::{container} card
+[Reference](reference/documents.md)
+
+Look up a fact: test points, processor pins, project documents.
+::::
+::::{container} card
+[Explanation](explanation/system.md)
+
+Understand why each circuit is there.
+::::
+:::::
 
 ```{toctree}
 :caption: Tutorials

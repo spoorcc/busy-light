@@ -315,3 +315,16 @@ off. No product file depends on them. Published pages can stay in third-party ca
 - The simulator changes a `+` in a label, so the 5 V node is `RAIL_5V`.
 - Addition asked by the owner on 2026-12-17: light and dark mode, with the colours of `docs/design.md` (draft).
   The simulations and their side panel follow the mode. Tests are in `test_experiments.py`.
+
+## Implementation notes, redesign (2026-12-17)
+
+The owner found the first look ugly and asked for a professional one. Added within SYS-054:
+
+- `scripts/docs_art.py` writes the logo, a ring illustration (LED places from the board file), a clickable
+  board map and a highlighted board view for each block, from the stored 3D renders.
+- Part tables became cards. The value tables of the circuits are folded.
+- Each circuit has a control panel with live values (`_static/lab.js`). The simulator patch gained functions to
+  operate a switch and to set a supply voltage, a background colour, and no padlock or time text when embedded.
+- Fonts Nunito and Inter (OFL-1.1) are stored in the repository; the site still loads nothing from another host.
+- The system diagram is laid out top to bottom, in the colours of the style guide.
+- Not done: a check by the owner of the new look; the circuit drawing is small on a phone ("Open large" helps).

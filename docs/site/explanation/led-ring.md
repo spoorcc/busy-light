@@ -3,6 +3,9 @@
 All 36 LEDs are on one data line. Each LED takes the first colour value that reaches it and passes
 the rest on. The firmware thus sends one value for each LED, in chain order.
 
+```{include} ../_generated/where-led-ring.md
+```
+
 The chain order in the netlist is:
 
 1. D17 to D32

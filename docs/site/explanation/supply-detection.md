@@ -3,6 +3,9 @@
 A USB-C source says on its CC lines how much current it offers. The processor must know this
 before it turns the LEDs up, and it must not trust the answer while the detector is still starting.
 
+```{include} ../_generated/where-supply-detection.md
+```
+
 Two signals reach the processor:
 
 - The level from U1, through the inverter U2: high means 1.5 A or more.

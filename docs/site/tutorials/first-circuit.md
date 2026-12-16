@@ -9,12 +9,12 @@ You need only a browser. Allow about 10 minutes.
 
 2. Guess the current that flows when the +5 V rail is shorted. Write it down.
 
-3. Click the switch "short circuit" in the simulation.
+3. Set *Short circuit* to **On** below the circuit.
 
-4. Put the pointer on the load switch U7 and read the current.
+4. Read **Current drawn**.
 
 The current stops at the limit of the load switch, not at what a wire could carry.
-Click the switch again to remove the short.
+Set *Short circuit* to **Off** again.
 
 ## Predict the LED data level
 
@@ -22,9 +22,9 @@ Click the switch again to remove the short.
 
 2. Guess the voltage at the first LED when the processor drives a high level.
 
-3. Click the switch at the processor pin two times.
+3. Set *Processor pin* to **High**.
 
-4. Read the voltage at D17_DIN.
+4. Read **At the first LED**.
 
 The buffer makes 5 V from 3.3 V.
 

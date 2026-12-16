@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: Apache-2.0
+// The live circuits of the site (plan 28, docs/design.md): theme colours, the control panel and live values.
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+  // the board map lights the parts of the block that the reader points at
+  for (const link of document.querySelectorAll(".map-link")) {
+    const group = link.closest(".board-map").querySelector(`.g[data-block="${link.dataset.block}"]`);
+    for (const [event, on] of [["pointerenter", true], ["focus", true], ["pointerleave", false], ["blur", false]]) {
+      link.addEventListener(event, () => group?.classList.toggle("lit", on));
+    }
+  }
+
+  const COLOURS = {
+    light: { white: true, background: "#FFFFFF", positive: "#1F7A76", neutral: "#8B9098", current: "#E57513" },
+    dark: { white: false, background: "#171A1F", positive: "#5FBDB8", neutral: "#7C828B", current: "#F2B33D" },
+  };
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const mode = () => {
+    const chosen = document.body.dataset.theme; // set by the theme: auto, light or dark
+    return chosen === "dark" || (chosen !== "light" && system.matches) ? "dark" : "light";
+  };
+  const address = (source) => {
+    const c = COLOURS[mode()];
+    const colour = (value) => encodeURIComponent(value);
+    return (
+      `${source}&whiteBackground=${c.white}&background=${colour(c.background)}` +
+      `&positiveColor=${colour(c.positive)}&neutralColor=${colour(c.neutral)}` +
+      `&currentColor=${colour(c.current)}&selectColor=${colour("#E55E02")}&negativeColor=${colour("#C52525")}`
+    );
+  };
+
+  const amps = (value) => (Math.abs(value) < 1 ? `${Math.round(Math.abs(value) * 1000)} mA` : `${Math.abs(value).toFixed(2)} A`);
+  const volts = (value) => `${(Math.abs(value) < 0.005 ? 0 : value).toFixed(2)} V`;
+
+  for (const lab of document.querySelectorAll(".lab")) {
+    const frame = lab.querySelector("iframe.circuit");
+    const controls = lab.querySelectorAll(".lab-panel button, .lab-panel input");
+    let timer = 0;
+
+    const simulator = () => {
+      const sim = frame.contentWindow?.CircuitJS1;
+      return sim && sim.getElements().length ? sim : null;
+    };
+
+    const refresh = () => {
+      const sim = simulator();
+      controls.forEach((control) => { control.disabled = !sim; });
+      if (!sim) {
+        return;
+      }
+      for (const group of lab.querySelectorAll("[data-switch]")) {
+        const position = sim.getSwitchPosition(Number(group.dataset.switch));
+        for (const button of group.querySelectorAll("button")) {
+          button.setAttribute("aria-pressed", String(Number(button.dataset.position) === position));
+        }
+      }
+      for (const value of lab.querySelectorAll("dd[data-kind]")) {
+        const { kind, target } = value.dataset;
+        let text;
+        let state = "";
+        if (kind === "amp") {
+          text = amps(sim.getElements()[Number(target)].getCurrent());
+        } else {
+          const v = sim.getNodeVoltage(target);
+          text = volts(v);
+          if (kind === "logic") {
+            state = v > 2.475 ? "high" : v < 0.825 ? "low" : "undefined";
+            text = state.toUpperCase();
+          } else if (kind === "reads") {
+            const needed = sim.getNodeVoltage("THRESHOLD");
+            state = v > needed ? "high" : v < 0.5 ? "low" : "undefined";
+            text = { high: "a one", low: "a zero", undefined: "nothing certain" }[state];
+          }
+        }
+        value.textContent = text;
+        value.dataset.state = state;
+      }
+    };
+
+    lab.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      const sim = simulator();
+      if (!button) {
+        return;
+      }
+      if (button.classList.contains("lab-reset")) {
+        frame.contentWindow.location.reload();
+        return;
+      }
+      const group = button.closest("[data-switch]");
+      if (group && sim) {
+        const element = Number(group.dataset.switch);
+        for (let turn = 0; turn < 3 && sim.getSwitchPosition(element) !== Number(button.dataset.position); turn++) {
+          sim.toggleSwitch(element);
+        }
+        refresh();
+      }
+    });
+    lab.addEventListener("input", (event) => {
+      const slider = event.target.closest("input[data-level]");
+      const sim = simulator();
+      if (slider && sim) {
+        sim.setMaxVoltage(Number(slider.dataset.level), Number(slider.value));
+        slider.closest(".control").querySelector("output").textContent = volts(Number(slider.value));
+      }
+    });
+
+    frame.addEventListener("load", () => {
+      for (const slider of lab.querySelectorAll("input[data-level]")) {
+        slider.value = slider.max; // the circuit starts again with its own values
+        slider.closest(".control").querySelector("output").textContent = volts(Number(slider.max));
+      }
+      // on a narrow screen the simulator shows a button for the sidebar that this page does not use
+      const style = frame.contentDocument.createElement("style");
+      style.textContent = ".triggerLabel, .trigger { display: none !important; }";
+      frame.contentDocument.head.append(style);
+      // the wheel scrolls the page, not the circuit
+      frame.contentWindow.addEventListener(
+        "wheel",
+        (event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          window.scrollBy(0, event.deltaY);
+        },
+        { capture: true, passive: false },
+      );
+      window.clearInterval(timer);
+      timer = window.setInterval(refresh, 150);
+    });
+  }
+
+  const show = () => {
+    for (const lab of document.querySelectorAll(".lab")) {
+      const frame = lab.querySelector("iframe.circuit");
+      const wanted = address(frame.dataset.src);
+      if (frame.getAttribute("src") !== wanted) {
+        frame.setAttribute("src", wanted); // a change of mode starts the circuit again
+        lab.querySelector("a.circuit-page").href = wanted;
+      }
+    }
+  };
+  new MutationObserver(show).observe(document.body, { attributeFilter: ["data-theme"] });
+  system.addEventListener("change", show);
+  show();
+});

@@ -88,10 +88,10 @@ defined only by approved requirements, and this table must follow them.
 | Wordmark | `LUMNAL`, capitals, very heavy, rounded |
 | Section labels | Capitals, bold, small letter spacing (for example `DARK MODE`) |
 | Callouts | Capitals, regular, small |
-| Body | Sentence case, regular, line height about 1.5 |
+| Body | Sentence case, regular, line height about 1.65 |
 
 Use fonts that ship with the site or with the system. Do not load a font from another host (plan 28, C5).
-A candidate for the wordmark is Nunito ExtraBold (SIL OFL), served by the site; it is not chosen.
+The site uses Nunito (headings and wordmark) and Inter (body), both SIL OFL and served by the site.
 
 ## 5. Shapes and components
 
@@ -117,7 +117,9 @@ Spacing uses a grid of 8 px. Radii are 12 px for cards and 999 px for pills.
 | Diagrams | Neutral boxes and lines; colour only for the path that the text explains |
 | Images of the board | Lens inset on a disc, with callouts |
 
-Applied so far: the light and dark mode of the documentation site. The rest is not applied. Safety messages keep the format of `docs/standards/writing.md`: the signal word
+Applied so far to the documentation site: both modes, the logo, the ring illustration, the board maps and
+the circuit panels (`docs/site/_static/custom.css`, `scripts/docs_art.py`). The diagrams and the product
+are not changed. Safety messages keep the format of `docs/standards/writing.md`: the signal word
 first, then the hazard.
 
 ## 7. Differences from the current design

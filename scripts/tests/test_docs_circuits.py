@@ -55,7 +55,7 @@ def test_each_block_table_lists_its_parts() -> None:
         table = dc.block_table(block, NET)
         for refs, _text in block.groups:
             for ref in refs:
-                assert re.search(rf"[|,] {ref}[,| ]", table), (block.key, ref)
+                assert f"`{ref}`" in table, (block.key, ref)
 
 
 def test_every_test_point_is_in_the_table() -> None:
