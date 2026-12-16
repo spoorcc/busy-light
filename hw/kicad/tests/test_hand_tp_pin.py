@@ -22,7 +22,7 @@ def at(x, y):
 
 @unittest.skipIf(pcbnew is None, "pcbnew is not installed")
 class PinnedTestPoint(unittest.TestCase):
-    def run_stage(self, pins):
+    def run_stage(self, pins, extra_via=None):
         b = pcbnew.BOARD()
         b.SetCopperLayerCount(4)
         edge = pcbnew.PCB_SHAPE(b)
@@ -38,6 +38,13 @@ class PinnedTestPoint(unittest.TestCase):
         via.SetDrill(pcbnew.FromMM(0.3))
         via.SetNet(b.FindNet("/S"))
         b.Add(via)
+        if extra_via:
+            v2 = pcbnew.PCB_VIA(b)
+            v2.SetPosition(at(*extra_via))
+            v2.SetWidth(pcbnew.FromMM(0.6))
+            v2.SetDrill(pcbnew.FromMM(0.3))
+            v2.SetNet(b.FindNet("/S"))
+            b.Add(v2)
         fp = pcbnew.FOOTPRINT(b)
         fp.SetReference("TP8")
         b.Add(fp)
@@ -57,6 +64,11 @@ class PinnedTestPoint(unittest.TestCase):
         self.assertEqual(pos, (43.0, 42.0))
         self.assertTrue(any(math.dist(e, (43.0, 42.0)) < 0.001 for e in ends))
         self.assertTrue(any(math.dist(e, (40.0, 40.0)) < 0.001 for e in ends))
+
+    def test_a_test_pad_does_not_cover_a_via_of_its_own_net(self):
+        """HW-008: no via in a solder pad, the test pads included (fab check via_in_smd_pad)."""
+        res, _, _ = self.run_stage({"TP8": (43.0, 42.0)}, extra_via=(43.9, 42.0))
+        self.assertEqual(res["failed"], ["TP8"])
 
     def test_without_a_pin_the_search_chooses(self):
         res, pos, _ = self.run_stage({})

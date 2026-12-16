@@ -476,8 +476,8 @@ class Router:
         for n, ly, a, b, ww in self.model.tracks:
             if n != net and ly == "B.Cu" and kit.pt_seg(P, a, b) - rad - ww / 2 < kit.CL + 0.05:
                 return False
-        for n, c, dia, dr in self.model.vias:
-            if n != net and math.hypot(P[0] - c[0], P[1] - c[1]) - rad - dia / 2 < kit.CL + 0.05:
+        for n, c, dia, dr in self.model.vias:       # its own net too: no via in a solder pad (HW-008)
+            if math.hypot(P[0] - c[0], P[1] - c[1]) - rad - dia / 2 < (kit.CL + 0.05 if n != net else 0.05):
                 return False
         for poly in self.model.keepouts:
             if kit.seg_poly(P, P, poly) - rad < 0.1:

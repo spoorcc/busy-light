@@ -61,6 +61,16 @@ class CoupledGeometry(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "needs pcbnew")
+class EsdArrayVias(unittest.TestCase):
+    def test_no_via_of_the_connector_side_lies_in_a_pad_of_the_esd_array(self):
+        """HW-008: no via in a solder pad. U16 at plan.json pose (59.5, 39.2): the pad row toward the vias is at y 38.648, pads
+        0.56 mm high; via 0.6 mm; 0.05 mm growth of the fab check (pcb_rules.VIA_IN_PAD_GROW)."""
+        limit = 38.648 - 0.56 / 2 - 0.05 - 0.6 / 2
+        for net, (back, front) in C.J1_SIDE.items():
+            self.assertEqual(back[-1], front[0], net)          # the via joins the two sides
+            self.assertLessEqual(front[0][1], limit, net)
+
+
 class NearPairs(unittest.TestCase):
     def test_neighbours_are_joined_shortest_first_and_far_pads_are_left_to_the_router(self):
         import route_all as RA
