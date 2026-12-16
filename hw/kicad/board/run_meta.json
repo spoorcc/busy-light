@@ -1,7 +1,7 @@
 {
  "router": "hw/kicad/hand/run_hand.sh (no autorouter), then hw/kicad/gen/run_finish.sh",
  "created": "2026-12-16T17:46:38Z",
- "flow_commit": "074bbf0",
+ "flow_commit": "eafc0cc",
  "input_board_sha256": "429934df17bb7525728d5c8a1ff53d6d2f42c8c2b6f6b0a0da80476d83c73acd",
  "hand_plan_sha256": "e6b5f3f404f1576f4b8036bf8e37a21e35470b34cc367ad9915e20de76b92696",
  "netlist_sha256": "63ad91484ce60332780f1976f6d9e9f1dde33890f02d9e9109b0383b8994d4e1",

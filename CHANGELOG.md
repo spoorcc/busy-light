@@ -19,6 +19,9 @@ hardware paths to current ones.
   solder pad. One rule waiver, DEV-012 (CC2 behind the near pin row of the receptacle). Seven test points have no
   label.
 - The READMEs and their board images describe the board of 2026-12-16.
+- All 14 test points have a silkscreen label: the hand flow places a test point only where its label fits (HW-008; TP13 and TP14 were missing from the label list).
+- Schematic: net labels sit above their wires and no longer cross texts or parts (HW-008).
+- Quality gate: DQ-05 and DQ-06 pass after owner decisions (lower waiver ceilings; the two-layer trial of 2026-12-09 as evidence); the power check no longer reports the removed U10 (HW-019).
 - The board name text on the bottom takes its place before the part references, so a reference label cannot take
   its space (HW-024).
 - **The AND gate U10 is gone** (ADR-0036, HW-021, SW-009): the processor reads the hold-off state on GPIO6, through
