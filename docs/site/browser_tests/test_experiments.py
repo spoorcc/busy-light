@@ -282,3 +282,22 @@ def test_the_board_map_lights_the_block_that_the_reader_points_at(page: Page, or
     page.locator('.map-link[data-block="usb-input"]').hover()
     expect(page.locator('.board-map g[data-block="usb-input"]')).to_have_css("opacity", "1")
     expect(page.locator('.board-map g[data-block="power"]')).to_have_css("opacity", "0")
+
+
+@pytest.mark.parametrize("name", ["usb-input", "led-data"])
+def test_all_text_in_a_circuit_uses_the_site_font(page: Page, origin: str, name: str) -> None:
+    """Regression: the pin labels of a chip (V+, V-, A, C+) were drawn in a serif font."""
+    page.add_init_script(
+        """const draw = CanvasRenderingContext2D.prototype.fillText;
+        window.__fonts = {};
+        CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+          window.__fonts[text] = this.font;
+          return draw.call(this, text, ...rest);
+        };"""
+    )
+    Sim(page, origin, docs_sim.load(name, NET))
+    page.wait_for_timeout(500)
+    fonts = page.evaluate("window.__fonts")
+    assert "A" in fonts, "no chip pin label was drawn"
+    assert {text: font for text, font in fonts.items() if "Inter" not in font} == {}
+    assert page.evaluate("document.fonts.check('12px Inter')")

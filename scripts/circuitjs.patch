@@ -1,3 +1,19 @@
+diff --git a/ts/Font.ts b/ts/Font.ts
+index 9547a2ec..f817d0eb 100644
+--- a/ts/Font.ts
++++ b/ts/Font.ts
+@@ -24,8 +24,9 @@ export class Font {
+     size: number;
+ 
+     constructor(name: string, style: number, size: number) {
+-        if (name === "SansSerif")
+-            name = "sans-serif";
++        // upstream also asks for a family called "normal" (chip pin labels), which gives a serif font
++        if (name === "SansSerif" || name === "normal")
++            name = "Inter, system-ui, sans-serif";
+         const styleStr = (style & Font.BOLD) !== 0 ? "bold " : "normal ";
+         this.fontname = styleStr + size + "px " + name;
+         this.size = size;
 diff --git a/ts/JSInterface.ts b/ts/JSInterface.ts
 index e93ac20b..254cba11 100644
 --- a/ts/JSInterface.ts
@@ -100,10 +116,10 @@ index 5c268fa3..7f1f8c70 100644
                  // nominal steprate assumes we're running at full speed; if the actual
                  // measured steprate falls well short of that (e.g. we're limited by
 diff --git a/ts/circuitjs.html b/ts/circuitjs.html
-index a4215eaa..438e809a 100644
+index a4215eaa..19acf50b 100644
 --- a/ts/circuitjs.html
 +++ b/ts/circuitjs.html
-@@ -2,14 +2,13 @@
+@@ -2,14 +2,18 @@
  <html>
  <head>
    <meta charset="UTF-8">
@@ -113,6 +129,11 @@ index a4215eaa..438e809a 100644
 -  <link rel="stylesheet" href="/style.css">
 +  <link rel="stylesheet" href="./style.css">
    <link rel="stylesheet" href="circuitjs/font/fontello.css">
++<style>
++/* the font of the site that embeds the simulator */
++@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap;
++  src: url("../_static/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
++</style>
  </head>
  <body>
    <!-- Include the next line to allow support for dropbox import/export. You will need your own app key. -->
