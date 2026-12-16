@@ -47,6 +47,11 @@ TRACKS = [
     ("/CC_OK_1A5", "B.Cu", 0.2, [(48.41, 25.498), (48.808, 25.1), (50.5, 25.1)]),
     ("/CC_OK_1A5", "via", 0, [(50.5, 25.1)]),
     ("/CC_OK_1A5", "F.Cu", 0.2, [(50.5, 25.1), (50.65, 25.25), (50.65, 25.9)]),
+    # CC2 from receptacle pad B5 (far pin row): through the gap between the pin rows and past pin A12, the shortest way round;
+    # no track passes between the through-hole pads of the near row
+    ("/CC2", "B.Cu", 0.2, [(64.39, 38.725), (63.715, 38.05), (63.715, 36.7), (63.415, 36.4), (61.6, 36.4), (60.6, 37.4), (60.6, 37.739)]),
+    ("/CC2", "via", 0, [(60.6, 37.739)]),
+    ("/CC2", "F.Cu", 0.2, [(60.6, 37.739), (60.6, 38.548), (60.5, 38.648)]),
     # FAULT_N into the pad of TP7 at 45 degrees from the right
     ("/FAULT_N", "via", 0, [(48.3, 30.689)]),
     ("/FAULT_N", "B.Cu", 0.2, [(48.3, 30.689), (47.999, 30.689), (46.7, 31.988)]),
@@ -66,9 +71,10 @@ TRACKS = [
     ("VBUS_IC", "F.Cu", 0.65, [(53.175, 41.15), (53.175, 42.1)]),
     # VBUS_IC of the supply detector: R1 to R_SU1, and R_SU1 to R26 under the VDD_U1 track
     ("VBUS_IC", "F.Cu", 0.2, [(51.2, 43.09), (51.8, 43.69), (51.8, 47.49), (52.5, 47.49)]),
-    ("VBUS_IC", "via", 0, [(52.5, 47.49), (53.15, 49.49)]),
-    ("VBUS_IC", "B.Cu", 0.2, [(52.5, 47.49), (52.5, 48.84), (53.15, 49.49)]),
-    ("VBUS_IC", "F.Cu", 0.2, [(53.15, 49.49), (54.0, 49.49)]),
+    # the second via sits just above R26 pad 1, so that the test point TP8 finds its place beside that pad
+    ("VBUS_IC", "via", 0, [(52.5, 47.49), (53.71, 48.7)]),
+    ("VBUS_IC", "B.Cu", 0.2, [(52.5, 47.49), (53.71, 48.7)]),
+    ("VBUS_IC", "F.Cu", 0.2, [(53.71, 48.7), (54.0, 48.99), (54.0, 49.49)]),
     # VDD_U1 from R_SU1 to C26, and from C26 to U1 pad 12: both end in the pad of C26, so no junction lies between them
     ("/VDD_U1", "F.Cu", 0.2, [(51.8, 48.51), (52.31, 48.51), (53.52, 47.3)]),
     ("/VDD_U1", "F.Cu", 0.2, [(53.52, 47.3), (53.52, 47.05), (54.6, 45.97), (54.6, 45.35)]),

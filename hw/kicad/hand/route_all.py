@@ -59,6 +59,10 @@ def is_ring(ref):
 TP_NEAR_MM = 2.9      # a test point within this distance of a pad of its net keeps the net outside RQ-05 (pads closer than 3 mm are not checked)
 TP_FAR_PENALTY = 5.0
 
+# Test points with a fixed position (mm). The free search moves a test point when other copper changes, and each new spot can give a
+# new detour finding (RQ-13). TP8 sits beside the B.Cu run of VBUS_IC near R22, where the path to R22 pad 2 is short.
+TP_PINS = {"TP8": (53.238, 36.425)}
+
 
 def tp_far_penalty(p, pad_pts):
     """Added to the score of a test point position: a position farther than TP_NEAR_MM from every pad of its net makes a two-pad net
@@ -387,7 +391,7 @@ class Router:
         placed = []
         out = {"ok": [], "failed": []}
         R_TP = 0.75
-        for ref, fp, net in tps:
+        for ref, fp, net in sorted(tps, key=lambda t: t[0] not in TP_PINS):     # pinned first: no other test point takes its place
             w = 0.25 if net in ("GND", "+5V", "+3V3") else 0.2
             anchors = []
             for n, c, dia, dr in self.model.vias:
@@ -412,26 +416,25 @@ class Router:
             for A, kind in anchors:
                 if math.hypot(A[0] - 40, A[1] - 40) > 25.5:
                     continue
-                for dist in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0):
-                    for k in range(16):
-                        ang = math.radians(k * 22.5)
-                        P = kit.r4((A[0] + dist * math.cos(ang), A[1] + dist * math.sin(ang)))
-                        if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
-                            continue
-                        if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
-                            continue
-                        if not self.tp_clear(net, P, R_TP):
-                            continue
-                        V = A
-                        if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
-                            continue
-                        got = kit.best_path(self.model, net, "B.Cu", P, V, w, max_legs=2)
-                        if not got or self.acute_join(net, got[0]):
-                            continue
-                        score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts) + tp_detour_penalty(P, A, kit.length(got[0]), pad_pts)
-                        if best is None or score < best[0]:
-                            best = (score, P, V, kind, got[0])
-                if best and best[0] < 2.0:
+                spots = [kit.r4((A[0] + d * math.cos(math.radians(k * 22.5)), A[1] + d * math.sin(math.radians(k * 22.5))))
+                         for d in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0) for k in range(16)]
+                for P in ([TP_PINS[ref]] if ref in TP_PINS else spots):
+                    if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
+                        continue
+                    if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
+                        continue
+                    if not self.tp_clear(net, P, R_TP):
+                        continue
+                    V = A
+                    if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
+                        continue
+                    got = kit.best_path(self.model, net, "B.Cu", P, V, w, max_legs=2)
+                    if not got or self.acute_join(net, got[0]):
+                        continue
+                    score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts) + tp_detour_penalty(P, A, kit.length(got[0]), pad_pts)
+                    if best is None or score < best[0]:
+                        best = (score, P, V, kind, got[0])
+                if best and best[0] < 2.0 and ref not in TP_PINS:     # a pinned spot: every anchor competes
                     break
             if best is None:
                 out["failed"].append(ref)
