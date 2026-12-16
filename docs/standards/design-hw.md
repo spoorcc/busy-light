@@ -57,6 +57,26 @@ IPC-7711/7721 (rework), IPC-D-356 (netlist test), IEC 62368-1 (safety), IEC 6100
 - Bring-up plan and first-article inspection recorded in `docs/verification/reports/`.
 - Libraries: project-local symbols/footprints in `hw/kicad/libs/`, each part with datasheet link, MPN, lifecycle fields.
 
+## 7a. Drawing and layout conventions (from RV-037)
+
+Schematic:
+- Ground symbols point down. Supply symbols point up. A part to ground hangs below its node.
+- Net labels and text are horizontal. Signals run from left to right.
+- Draw each decoupling capacitor next to the pin that it serves, also when it sits near another part on the board.
+- For each part, ask: who reads this signal, and what is the simplest circuit that does the job? Say on the sheet why a simpler part is not enough.
+- When an ADR removes a function, check every part, pin assignment and decision that existed only for it.
+
+Layout:
+- Start from the vendor reference circuit and layout (module, ESD array, regulator). Record each deviation and its reason.
+- Fab minima and the gate floors are limits, not defaults. Signal tracks 0.2 mm or wider; 0.15 mm only as a short neck at a fine-pitch pad.
+- Place parts in the order of the signal, so that the track runs straight. Turn two-pad parts so that equal nets face each other.
+- Smallest decoupling capacitor nearest to the pin, then the larger ones.
+- Flow-through ESD arrays: the line enters one side and leaves the other. No stub.
+- Differential pair: set width and gap from a recorded impedance calculation, keep the legs together, fix skew at the source. Do not add meanders to pass a check.
+- Join tracks without acute forks or jogs.
+- All surface-mount footprints on the top side, also unpopulated ones.
+- Use inner layers for the rails where their loads are.
+
 ## 8. Review checklist (use in `design-review`)
 DFT hooks present? Test coverage by TC? Fab limits respected? Footprints verified? Derating done? Protection at interfaces?
 Second sources? ERC/DRC clean? Revision/serial identifiable? Mechanical fit checked against STEP (see mechanical standard)?
