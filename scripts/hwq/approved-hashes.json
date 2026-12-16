@@ -8,8 +8,8 @@
     },
     {
       "path": "scripts/hwq/thresholds.py",
-      "sha256": "7310190e59d1b2a032fe9253f2ddc4ed262af883b5a79ce9e92199c92fac2706",
-      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+      "sha256": "3418aa0584e1f90739331146814f132e19f085170585ee80ef5a991175b71cb3",
+      "approved": "docs/journal/2026-12-16-design-review-decisions.md#D86"
     },
     {
       "path": "scripts/hwq/rules/strict.kicad_dru",

@@ -3,9 +3,8 @@
 - **Status:** **Approved** (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the
   assistant). Text: Draft 3 (plan 22 S0: rows SQ-19 and DQ-07 added, DQ-06 and RQ-06 texts aligned with the checks).
 - **Date:** 2026-11-30, revised 2026-12-02 after RV-023
-- **Amendment 2026-12-16 (RV-037, plan 27 D4):** the owner approved adding SQ-20, RQ-08 to RQ-14 and the stricter SQ-10. The
-  seven new numbers and the changed text are the assistant's and are **Proposed** until the owner approves the new hash of
-  `thresholds.py`.
+- **Amendment 2026-12-16 (RV-037, plan 27 D4):** the owner approved adding SQ-20, RQ-08 to RQ-14 and the stricter SQ-10, and
+  then the seven new numbers (decision D86 in `docs/journal/2026-12-16-design-review-decisions.md`).
 - **Origin:** an external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) and the
   measurements of plan 12. Plan: `docs/plans/12-stricter-hw-quality-gate.md`. Review record: `docs/reviews/RV-023-plan-12-quality-gate-goldfish.md`.
 - **Traces:** HW-019 (new, Draft), HW-009 (not changed), HW-008, HW-006, HW-010, ADR-0020, ADR-0029 (Proposed); `docs/standards/design-hw.md` section 7;
