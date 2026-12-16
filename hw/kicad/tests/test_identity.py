@@ -61,6 +61,19 @@ class SchematicTitleBlock(unittest.TestCase):
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
+class StoredBoardResave(unittest.TestCase):
+    def test_saving_the_stored_board_again_changes_nothing(self) -> None:
+        # the version stamp of the order package loads and saves the board and refuses any other change (plan 21)
+        import pcbnew  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in BOARD.parent.glob("busy_light.kicad_*"):
+                shutil.copy2(f, tmp)
+            copy = Path(tmp) / BOARD.name
+            pcbnew.LoadBoard(str(copy)).Save(str(copy))
+            self.assertEqual(copy.read_text(encoding="utf-8").splitlines(), BOARD.read_text(encoding="utf-8").splitlines())
+
+
 class OnTheStoredBoard(unittest.TestCase):
     """On a copy of the stored board (the text of S2 is taken off and placed again)."""
 
@@ -80,14 +93,31 @@ class OnTheStoredBoard(unittest.TestCase):
 
     def test_bottom_obstacles_hold_the_designators_and_the_copper(self):
         """No bottom map any more (D63): the board holds only the identification text on B.SilkS. Plan 22 S5: the designator texts keep off
-        tracks and vias, so seven of the 14 B-side parts (TP1 to TP4, TP6, TP8, TP9) have a silkscreen text; the rest have no room clear of copper."""
+        tracks and vias. HW-008: every test point has a silkscreen text, because the hand flow reserves the room for it."""
         obstacles = I.bottom_obstacles(self.board, exclude=self.ident[0])
         texts = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
         fields = [f for fp in self.board.GetFootprints() for f in fp.GetFields()
                   if f.IsVisible() and f.GetLayer() == pcbnew.B_SilkS]
         self.assertEqual(len(texts) - 1, 0)
-        self.assertEqual(sorted(f.GetText() for f in fields), ["TP1", "TP2", "TP3", "TP4", "TP6", "TP8", "TP9"])
+        self.assertEqual(sorted(f.GetText() for f in fields), sorted("TP%d" % i for i in range(1, 15)))
         self.assertGreaterEqual(len(obstacles), 100)
+
+    def test_the_led_arc_ends_and_the_ics_are_named_on_the_top_silkscreen(self):
+        import pcb_finish as F
+        for ref in ("D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1", "J1"):
+            self.assertIn(ref, F.KEY_REFS)
+            field = self.board.FindFootprintByReference(ref).Reference()
+            self.assertTrue(field.IsVisible(), ref)
+            self.assertEqual(field.GetLayer(), pcbnew.F_SilkS, ref)
+
+    def test_every_test_point_label_clearly_belongs_to_its_own_pad(self):
+        """HW-008: a label beside the wrong pad makes a technician probe the wrong point."""
+        import pcb_finish as F
+        pads = {f.GetReference(): (pcbnew.ToMM(f.GetPosition().x), pcbnew.ToMM(f.GetPosition().y))
+                for f in self.board.GetFootprints() if f.GetReference().startswith("TP")}
+        bad = [ref for ref, pos in pads.items()
+               if not F.label_belongs(I._box(self.board.FindFootprintByReference(ref).Reference()), pos, [p for r, p in pads.items() if r != ref])]
+        self.assertEqual(sorted(bad), [])
 
     def test_the_placed_text_has_room_for_every_stamp(self):
         """The reserved box (RESERVE_TEXT at the text's centre) clears every other obstacle by the margin; every stamp

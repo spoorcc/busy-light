@@ -24,6 +24,11 @@ ORDER = (
     "hole_clearance", "edge_clearance", "silk_clearance", "text_height", "text_thickness",
 )  # fmt: skip
 RULE_NAME = {"edge_clearance": "edge", "hole_clearance": "hole_clearance"}
+# The fab limit for silkscreen is its distance to exposed pads. Copper under solder mask (tracks,
+# tented vias) may carry silk, so the rule leaves these out (owner, 2026-12-16; JLCPCB silkscreen
+# design notes, read 2026-12-16).
+_COVERED = [f"{side}.Type != '{kind}'" for side in "AB" for kind in ("Track", "Via")]
+CONDITION = {"silk_clearance": " && ".join(_COVERED)}
 HEADER = """(version 1)
 # strict.kicad_dru (plan 12): replaces the board's rule file in the DRC run of
 # scripts/hwq/drc_strict.py.
@@ -42,7 +47,8 @@ def render(th: Thresholds = DEFAULT) -> str:
     for constraint in ORDER:
         name = "strict_" + RULE_NAME.get(constraint, constraint)
         value = f"{th.floors[FLOOR_KEY[constraint]]:g}mm"
-        parts.append(f'(rule "{name}"\n\t(constraint {constraint} (min {value})))\n')
+        cond = f'\n\t(condition "{CONDITION[constraint]}")' if constraint in CONDITION else ""
+        parts.append(f'(rule "{name}"\n\t(constraint {constraint} (min {value})){cond})\n')
     return "".join(parts)
 
 

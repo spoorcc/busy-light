@@ -284,7 +284,7 @@ class JoinWidth(unittest.TestCase):
         self.assertEqual(repair.join_width("VBUS", [("C9", "1")], [0.2]), 0.2)
 
     def test_a_signal_net_keeps_its_own_width(self):
-        self.assertEqual(repair.join_width("/FAULT_N", [("R1", "1")], []), 0.15)
+        self.assertEqual(repair.join_width("/FAULT_N", [("R1", "1")], []), 0.2)     # the preferred width (RQ-08), not the minimum
 
 
 class Islands(unittest.TestCase):
@@ -619,6 +619,10 @@ class TidyPieces(unittest.TestCase):
     def nothing(net, layer, pt):
         return False
 
+    def test_a_track_that_runs_across_a_via_ends_there(self):
+        got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (3.0, 3.0), 0.2)], self.nothing, [(1.0, 1.0)])
+        self.assertEqual(sorted((g[2], g[3]) for g in got), [((0.0, 0.0), (1.0, 1.0)), ((1.0, 1.0), (3.0, 3.0))])
+
     def test_a_track_drawn_twice_is_one_track(self):
         got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (2.0, 0.0), 0.2), ("S", "F.Cu", (2.0, 0.0), (0.0, 0.0), 0.2)], self.nothing)
         self.assertEqual(len(got), 1)
@@ -750,16 +754,16 @@ class PruneAndPlace(unittest.TestCase):
     def test_hand_placement_moves_and_turns_the_listed_parts_and_the_followers(self):
         b = new_board()
         smd(b, "U16", 40, 40, [("1", 0, 0, "A")])
-        smd(b, "C4", 42, 40, [("1", 0, 0, "B")])
-        smd(b, "U7", 50, 50, [("1", 0, 0, "C")])
-        hand_place.apply(b, {"U16": (45.0, 42.0, 90.0), "U7": (51.0, 52.0, 0.0)})
+        smd(b, "TP11", 42, 40, [("1", 0, 0, "B")])
+        smd(b, "R22", 50, 50, [("1", 0, 0, "C")])
+        hand_place.apply(b, {"U16": (45.0, 42.0, 90.0), "R22": (51.0, 52.0, 0.0)})
         u16 = b.FindFootprintByReference("U16")
         self.assertAlmostEqual(pcbnew.ToMM(u16.GetPosition().x), 45.0, places=3)
         self.assertAlmostEqual(pcbnew.ToMM(u16.GetPosition().y), 42.0, places=3)
         self.assertAlmostEqual(u16.GetOrientationDegrees(), 90.0, places=3)
-        c4 = b.FindFootprintByReference("C4")                  # follows U7 (FOLLOW): moved by the same shift (+1, +2)
-        self.assertAlmostEqual(pcbnew.ToMM(c4.GetPosition().x), 43.0, places=3)
-        self.assertAlmostEqual(pcbnew.ToMM(c4.GetPosition().y), 42.0, places=3)
+        tp = b.FindFootprintByReference("TP11")                # follows R22 (FOLLOW): moved by the same shift (+1, +2)
+        self.assertAlmostEqual(pcbnew.ToMM(tp.GetPosition().x), 43.0, places=3)
+        self.assertAlmostEqual(pcbnew.ToMM(tp.GetPosition().y), 42.0, places=3)
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

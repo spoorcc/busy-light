@@ -4,7 +4,8 @@
 Targets (plan 11 Draft 5, arithmetic in its section "Arithmetic of the Draft 5 counts"; the generator wins on a
 recount, then this file and the plan change together): 131 parts (U16 replaces U6, TVS3 and TVS4, ADR-0035), 68 named nets, 116 assembled references.
 Assembled = parts minus test points (TP*), fiducials (FID*), J1 (through-hole) and the two DNP spares C4 and C32.
-The netlist of the board before plan 13 S4 had 144 parts and 78 named nets.
+The netlist of the board before plan 13 S4 had 144 parts and 78 named nets. After the design review rules (HW-019): C60 and the
+UART0 test points TP13 and TP14 add three parts, one assembled reference and two named nets: 134, 70 and 117.
 """
 import re
 import sys
@@ -19,7 +20,7 @@ from netlist_path import netlist_path  # noqa: E402
 
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
-NEW_PARTS = ("R28", "C55", "C56", "C59", "TP8", "TP9", "TP10", "TP11", "TP12")
+NEW_PARTS = ("R28", "C55", "C56", "TP8", "TP9", "TP10", "TP11", "TP12", "C60", "TP13", "TP14")
 GONE_NETS = ("ILIM_STEP2_EN", "ILIM_STEP3_EN", "SEL_STEP2_GPIO", "SEL_STEP3_GPIO", "VDD_U14", "VDD_U15")
 NEW_NETS = ("/VBUS_KS", "/VBUS_IC_KS")
 
@@ -37,10 +38,10 @@ class BoardCounts(unittest.TestCase):
         cls.refs, cls.named = _read()
 
     def test_part_count(self):
-        self.assertEqual(len(self.refs), 131)
+        self.assertEqual(len(self.refs), 133)
 
     def test_named_net_count(self):
-        self.assertEqual(len(self.named), 68)
+        self.assertEqual(len(self.named), 69)
 
     def test_assembled_references(self):
         assembled = [r for r in self.refs if not r.startswith(("TP", "FID")) and r not in ("J1", "C4", "C32")]

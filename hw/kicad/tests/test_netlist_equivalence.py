@@ -29,8 +29,15 @@ GOLDEN = HERE / "data" / "golden-22-s0-netgraph.json"
 RENAMES = {"Net-(U9-EN)": "CHIP_EN"}
 OLD_PARTS = ("U6", "TVS3", "TVS4")           # S2b: replaced by U16 (ADR-0035)
 RAW_MERGES = {"Net-(J1-D+-PadA6)": "USB_DP", "Net-(J1-D--PadA7)": "USB_DN"}   # no separate raw nets: the array is in the line
-NC_PADS = ("6", "7", "9", "10")
-ARRAY_PINS = {"USB_DP": ("U16.1",), "USB_DN": ("U16.2",), "CC1": ("U16.4",), "CC2": ("U16.5",), "GND": ("U16.3", "U16.8")}
+ARRAY_PINS = {"USB_DP": ("U16.1", "U16.10"), "USB_DN": ("U16.2", "U16.9"), "CC1": ("U16.4", "U16.7"), "CC2": ("U16.5", "U16.6"),
+              "GND": ("U16.3", "U16.8")}      # flow-through: the line passes the array (RQ-11)
+# added after the rules of the design review (HW-019): UART0 test points (SQ-10) and the capacitor of the LED buffer (RQ-10)
+UART = {"UART_TXD": ("31", "TP13"), "UART_RXD": ("30", "TP14")}
+BUFFER_CAP = {"+5V": ("C60.1",), "GND": ("C60.2",)}
+# ADR-0036: the AND gate U10 and its capacitor C59 are gone; HOLD_OK goes through the divider R6 and R29 to GPIO6 (pad 20),
+# FAULT_N to GPIO10 (pad 16)
+GATE_PARTS = ("U10", "C59")
+DIVIDER = {"HOLD_OK": ("R29.1", "U9.20"), "GND": ("R29.2",), "FAULT_N": ("U9.16",)}
 
 
 def s2b_expected(golden):
@@ -41,8 +48,15 @@ def s2b_expected(golden):
         out.setdefault(RAW_MERGES.get(name, name), []).extend(kept)
     for name, new in ARRAY_PINS.items():
         out[name].extend(new)
-    for pad in NC_PADS:                      # pins that are not connected inside the part: one-pin nets, as other NC pins of the board
-        out[f"unconnected-(U16-Pad{pad})"] = [f"U16.{pad}"]
+    for net, pins in BUFFER_CAP.items():
+        out[net].extend(pins)
+    for net, (pad, tp) in UART.items():
+        out = {name: pins for name, pins in out.items() if pins != [f"U9.{pad}"]}      # was left open
+        out[net] = [f"U9.{pad}", f"{tp}.1"]
+    out = {name: [p for p in pins if p.split(".")[0] not in GATE_PARTS] for name, pins in out.items()}
+    out = {name: pins for name, pins in out.items() if pins and name != "GATE_OK_RB" and pins != ["U9.16"]}
+    for net, pins in DIVIDER.items():
+        out[net].extend(pins)
     return out
 
 
@@ -106,8 +120,8 @@ class Equivalence(unittest.TestCase):
         for old in (*RENAMES, *RAW_MERGES):
             self.assertIn(old, self.s0)
 
-    def test_the_expected_graph_loses_only_the_old_parts_and_two_nets(self):
-        self.assertEqual(len(self.golden), 87 - 2 + 4)   # two merged nets, four one-pin nets of the array
+    def test_the_expected_graph_loses_only_the_removed_parts_and_their_nets(self):
+        self.assertEqual(len(self.golden), 87 - 4)   # two merged nets, GATE_OK_RB and the one-pin net of GPIO10; UART replaces two one-pin nets
         old = {p for pins in self.s0.values() for p in pins if p.split(".")[0] in OLD_PARTS}
         self.assertEqual(len(old), 6 + 2 + 2)        # U6 has six pins, TVS3 and TVS4 two each
         self.assertFalse({p for pins in self.golden.values() for p in pins} & old)

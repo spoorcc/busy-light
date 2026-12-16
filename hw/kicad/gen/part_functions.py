@@ -23,6 +23,7 @@ _VISIBLE_TEXT = {
     "R1": "CC_OUT1_N pull-up (HW-021)",
     "R28": "Redundant pull-up (HW-021)",
     "R6": "HOLD_OK pull-up to VDD_U1",
+    "R29": "HOLD_OK divider, lower (HW-021)",
     "R26": "SENSE divider, upper (U5)",
     "R27": "SENSE divider, lower (U5)",
     "R_ILIM1": "Current limit set (HW-020)",
@@ -51,7 +52,6 @@ _HIDDEN_TEXT = {
     "U5": "Supply supervisor: raises HOLD_OK after the hold-off time (HW-021, ADR-0025)",
     "C33": "100 nF bypass at the supply pin of U5",
     "C34": "1 nF bypass on the SENSE node of U5",
-    "U10": "AND gate: GATE_OK_RB is HOLD_OK and FAULT_N, read by the processor (ADR-0024)",
     "C1": "68 nF on the CT pin of U5: sets the hold-off time (ADR-0025)",
     "U7": "Load switch: limits the current taken from VBUS_IC to the 5 V rail (HW-020)",
     "C2": "Input capacitor of the load switch U7 on VBUS_IC",
@@ -68,7 +68,7 @@ _HIDDEN_TEXT = {
     "C26": "100 nF on VDD_U1 (supply-pin protection of the 6 V pins)",
     "C55": "100 nF bypass at the 3V3 pin of the radio module U9 (HW-018)",
     "C56": "100 nF bypass at the supply pin of the inverter U2 (HW-018)",
-    "C59": "100 nF bypass at the supply pin of the AND gate U10 (HW-018)",
+    "C60": "100 nF bypass at the supply pin of the LED buffer U11",
 }
 _TEST_POINT_TEXT = {
     "TP1": "Test point on the +5V rail",
@@ -83,6 +83,8 @@ _TEST_POINT_TEXT = {
     "TP10": "Second GND test point for a probe clip",
     "TP11": "Kelvin sense point on the VBUS side of R22",
     "TP12": "Kelvin sense point on the VBUS_IC side of R22",
+    "TP13": "Test point on UART0 TXD of the module (ROM log, debug)",
+    "TP14": "Test point on UART0 RXD of the module (debug)",
 }
 
 

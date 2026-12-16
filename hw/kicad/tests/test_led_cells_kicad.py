@@ -335,7 +335,7 @@ class LandAndJ1Side(unittest.TestCase):
 
     def test_movable_part_courtyards_against_the_land(self):
         movable = [r for r in self.comps if r not in RING_PARTS]
-        self.assertEqual(len(movable), 131 - 36 - 36 - 3)    # the 131 netlist parts of the board (test_layout_full_board.py) minus the ring parts
+        self.assertEqual(len(movable), 133 - 36 - 36 - 3)    # the 133 netlist parts of the board (test_layout_full_board.py) minus the ring parts
         total = 0.0
         for ref in movable:
             x0, y0, x1, y1 = _court_or_pad_box(_footprint_file(self.comps[ref]).read_text())

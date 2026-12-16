@@ -403,9 +403,9 @@ class StoredBoard(unittest.TestCase):
         self.assertGreaterEqual(r["measured"], 2)    # two vias at U7 pad 6 on the main In2 fill
         self.assertIs(r["met"], True)
 
-    def test_the_stored_board_meets_the_21_rules_and_both_copper_checks(self):
+    def test_the_stored_board_meets_the_20_rules_and_both_copper_checks(self):
         doc, code = L.build_document(self.board, L.rules_for(self.board))
-        self.assertEqual(len(doc["rules"]), 21)
+        self.assertEqual(len(doc["rules"]), 20)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 
 

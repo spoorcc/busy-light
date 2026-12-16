@@ -51,6 +51,18 @@ class FullBoard(unittest.TestCase):
             f.unlink()
         self.assertEqual(out[0], out[1])
 
+    def test_every_net_label_sits_above_its_wire(self):
+        """HW-008: a label with no vertical alignment is centred on its wire, which then strikes through the name."""
+        struck = sorted({lab.text for lab in self.sch.labels if lab.effects.justify.vertically != "bottom"})
+        self.assertEqual(struck, [])
+
+    def test_the_texts_of_r_ilim1_run_away_from_its_body(self):
+        sym = next(s for s in self.sch.schematicSymbols if any(p.key == "Reference" and p.value == "R_ILIM1" for p in s.properties))
+        for prop in sym.properties:
+            if prop.key in ("Reference", "Value"):
+                self.assertLess(prop.position.X, sym.position.X, prop.key)
+                self.assertEqual(prop.effects.justify.horizontally, "right", prop.key)
+
     def test_every_led_has_a_5v_capacitor(self):
         for i in range(1, 17):
             self.assertEqual(self.pin_net[(f"D{i}", L_VDD)], "+5V")
@@ -66,8 +78,31 @@ class FullBoard(unittest.TestCase):
         for strap in ("GPIO2", "GPIO8", "GPIO9"):
             self.assertNotEqual(self.pin_net.get(("U9", strap)), "BUTTON")
 
+    def divided_to_pin_level(self, net):
+        """True when `net` is pulled up to the 5 V CC IC supply and down to ground by resistors that hold it at 3.6 V or less,
+        with 1 % resistors and USB VBUS at 5.5 V (ADR-0036). No other exception to the two rules below."""
+        ohm = lambda v: float(v.rstrip("kM")) * {"k": 1e3, "M": 1e6}.get(v[-1], 1.0)  # noqa: E731
+        up, down = [], []
+        for ref, pad in self.intent[net]:
+            if ref[0] == "R":
+                other = self.pin_net[(ref, "2" if pad == "1" else "1")]
+                if other == "VDD_U1":
+                    up.append(ohm(layout_full.PARTS[ref][3]))
+                elif other == "GND":
+                    down.append(ohm(layout_full.PARTS[ref][3]))
+        if len(up) != 1 or len(down) != 1:
+            return False
+        return 5.5 * (down[0] * 1.01) / (up[0] * 0.99 + down[0] * 1.01) <= 3.6
+
+    def test_the_divider_exception_holds_for_hold_ok_only(self):
+        self.assertTrue(self.divided_to_pin_level("HOLD_OK"))
+        for net in ("FAULT_N", "CC_OUT1_N", "LED_BUF"):
+            self.assertFalse(self.divided_to_pin_level(net), net)
+
     def test_no_5v_net_reaches_an_mcu_pin(self):
-        five_volt = {"VBUS_IC", "+5V", "CC_OUT1_N", "CC_OUT2_N", "HOLD_OK", "LED_BUF"}
+        five_volt = {"VBUS_IC", "+5V", "CC_OUT1_N", "CC_OUT2_N", "HOLD_OK", "LED_BUF", "VDD_U1"}
+        if self.divided_to_pin_level("HOLD_OK"):
+            five_volt.discard("HOLD_OK")
         for (ref, pin), net in self.pin_net.items():
             if ref == "U9":
                 self.assertNotIn(net, five_volt, f"U9 {pin} on {net}")
@@ -89,13 +124,10 @@ class FullBoard(unittest.TestCase):
 
     def test_switch_and_buffer_pins_follow_the_datasheets(self):
         """TPS2553 DBV (SLVS841G tab. 5-1): 1 IN, 2 GND, 3 EN, 4 FAULT, 5 ILIM, 6 OUT.
-        SN74LVC1G08 DBV (SCES217AA): 1 A, 2 B, 3 GND, 4 Y, 5 VCC. SN74AHCT1G125 DBV (SCLS378P): 1 OE, 2 A, 3 GND, 4 Y, 5 VCC."""
+        SN74AHCT1G125 DBV (SCLS378P): 1 OE, 2 A, 3 GND, 4 Y, 5 VCC."""
         pn = self.pin_net
         self.assertEqual([pn[("U7", str(i))] for i in (1, 2, 3, 4, 5, 6)],
                          ["VBUS_IC", "GND", "VBUS_IC", "FAULT_N", "ILIM", "+5V"])        # FAULT_N on its own net again (ADR-0024)
-        self.assertEqual([pn[("U10", str(i))] for i in (1, 2, 3, 4, 5)],
-                         ["FAULT_N", "HOLD_OK", "GND", "GATE_OK_RB", "+3V3"])             # SN74LVC1G08: A, B, GND, Y, VCC
-        self.assertEqual(layout_full.PARTS["U10"][2], "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")
         self.assertEqual([pn[("U11", str(i))] for i in (1, 2, 3, 4, 5)],
                          ["GND", "LED_DATA", "GND", "LED_BUF", "+5V"])
         self.assertEqual(layout_full.PARTS["U11"][2], "Package_TO_SOT_SMD:SOT-353_SC-70-5")      # SC-70 (ADR-0023), same pinout
@@ -104,15 +136,19 @@ class FullBoard(unittest.TestCase):
     def test_no_mcu_net_is_pulled_to_5v_or_driven_by_a_5v_output(self):
         """Derived from the connections, not from net names: a pull-up resistor to a 5 V rail, or a
         output pin of a part that runs on 5 V (U1 7/8, U5 1, U7 4 and 6, U11 4) on the same net as an MCU pin."""
-        rails = {"VBUS", "VBUS_IC", "+5V"}
+        rails = {"VBUS", "VBUS_IC", "+5V", "VDD_U1"}
         five_volt_outputs = {("U1", "7"), ("U1", "8"), ("U5", "1"), ("U7", "4"), ("U7", "6"), ("U11", "4")}
         for (ref, pin), net in self.pin_net.items():
             if ref != "U9" or net in ("+3V3", "GND"):
                 continue
+            divided = self.divided_to_pin_level(net)
             for (r2, p2) in self.intent[net]:
-                if r2[0] == "R":
+                if r2[0] == "R" and not divided:
                     other = "2" if p2 == "1" else "1"
                     self.assertNotIn(self.pin_net[(r2, other)], rails, f"U9 {pin}: {r2} pulls {net} to 5 V")
+                # open drain outputs only pull low: U5 RESET on the divided node, U7 FAULT on a node pulled to 3V3 alone
+                if (divided and (r2, p2) == ("U5", "1")) or ((r2, p2) == ("U7", "4") and net == "FAULT_N"):
+                    continue
                 self.assertNotIn((r2, p2), five_volt_outputs, f"U9 {pin} on {net} shares a net with {r2} pin {p2}")
 
     def test_strapping_pins_have_defined_levels(self):
@@ -196,10 +232,9 @@ class FullBoard(unittest.TestCase):
             self.assertTrue(y.dnp, ref)
             self.assertIs(y.inBom, False, ref)
 
-class GateOkReadback(unittest.TestCase):
-    """ADR-0024 (restores ADR-0018 option E, withdraws ADR-0023 decision 2): the gate takes HOLD_OK (TPS3840 RESET with R6 to
-    VBUS_IC); FAULT_N (TPS2553 FAULT with R8 to 3V3) goes only to U10, whose AND output GATE_OK_RB goes only to GPIO6. GPIO4 and
-    GPIO1 stay free for the sensor."""
+class SupplyReadback(unittest.TestCase):
+    """ADR-0036: HOLD_OK (TPS3840 RESET with R6 to VDD_U1, R29 to ground) goes to GPIO6; FAULT_N (TPS2553 FAULT with R8 to
+    3V3) goes to GPIO10. No gate between them. GPIO4 and GPIO1 stay free for the sensor."""
 
     @classmethod
     def setUpClass(cls):
@@ -209,14 +244,26 @@ class GateOkReadback(unittest.TestCase):
     def members(self, net):
         return {k for k, v in self.pin_net.items() if v == net}
 
-    def test_fault_node_has_the_3v3_pull_up_and_a_test_pad(self):
-        self.assertEqual(self.members("FAULT_N"), {("U7", "4"), ("R8", "2"), ("U10", "1"), ("TP7", "1")})
+    def test_the_gate_is_gone(self):
+        for ref in ("U10", "C59"):
+            self.assertNotIn(ref, layout_full.PARTS)
+        self.assertNotIn("GATE_OK_RB", self.pin_net.values())
+
+    def test_fault_node_has_the_3v3_pull_up_a_test_pad_and_gpio10(self):
+        self.assertEqual(self.members("FAULT_N"), {("U7", "4"), ("R8", "2"), ("TP7", "1"), ("U9", layout_full.pads("U9", "GPIO10")[0])})
         self.assertEqual(self.pin_net[("R8", "1")], "+3V3")
         self.assertEqual(layout_full.PARTS["R8"][3], "100k")
 
-    def test_gate_ok_readback_reaches_only_gpio6(self):
-        self.assertEqual({k for k in self.members("GATE_OK_RB") if k[0] != "U9"}, {("U10", "4")})
-        self.assertEqual(self.pin_net[("U9", "GPIO6")], "GATE_OK_RB")
+    def test_hold_ok_reaches_gpio6_through_the_divider(self):
+        self.assertEqual(self.members("HOLD_OK"), {("U5", "1"), ("R6", "2"), ("R29", "1"), ("U9", layout_full.pads("U9", "GPIO6")[0])})
+        self.assertEqual(self.pin_net[("R29", "2")], "GND")
+        self.assertEqual((layout_full.PARTS["R6"][3], layout_full.PARTS["R29"][3]), ("100k", "180k"))
+
+    def test_the_divided_level_is_a_high_that_the_pin_takes(self):
+        """VDD_U1 from 4.0 V to 5.4 V, nominal resistors: above 0.75 x 3.3 V and below 3.6 V (ADR-0036)."""
+        ratio = 180 / (100 + 180)
+        self.assertGreater(4.0 * ratio, 0.75 * 3.3)
+        self.assertLess(5.4 * ratio, 3.6)
 
     def test_gpio0_has_the_series_resistor(self):
         self.assertEqual((self.pin_net[("R23", "1")], self.pin_net[("R23", "2")]), ("CC_OK_RB", "CC_OK_1A5"))

@@ -77,6 +77,13 @@ Tests: `test_board_p1.py` 8 passed, 1 failed on this host (`test_panel_tabs_keep
 and failed the same way before this change); `test_pcb_rules`, `test_pcb_layout_check`, `test_pcb_fabcheck`, `scripts/tests/test_hwq_pcb.py` pass.
 Not run: the order package (CI container job), KiKit panel, JLCPCB DFM check, bench tests, a stock and price check of R_ILIM1 and SW1.
 
+## Update 2026-12-16: the stored board has the design-review changes (HW-019)
+
+The stored board is replaced (owner decision D88 in `docs/journal/2026-12-16-design-review-decisions.md`). The numbers and the open items
+are in `hw/kicad/board/README.md`. In short: strict DRC with tolerated findings only, ERC 0, schematic parity 0, quality gate 33 pass and 2
+fail (DQ-05 and DQ-06, owner items), waiver DEV-012 new, fab check and power check pass, 7 test points without a label. Not run: the order
+package, the panel, images, any bench measurement. The owner has not approved the board as a design.
+
 ## Update 2026-12-12: the stored board is replaced by the hand-routed board (plan 22 S5)
 
 The stored board of 2026-12-06 (Freerouting, 133 parts) is replaced by the output of the hand flow `hw/kicad/hand/run_hand.sh` and the finishing passes (`run_finish.sh`), at the owner's request of 2026-12-12. It has 131 parts (the ESD array U16, ADR-0035, replaces U6, TVS3 and TVS4), 221 vias and 668 tracks. Placement, routing and the checks are described in `hw/kicad/board/README.md`; the work folder of the run is not stored, `run_meta.json` holds the hashes of the input board, the plan and the routed board and the commit of the flow (6bc4415).

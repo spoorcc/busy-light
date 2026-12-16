@@ -521,6 +521,27 @@ def sq10_pin_policy(sch: Schematic, nets: Nets, policy: Policy, th: Thresholds) 
                             ),
                         )
                     )
+    wrong = {f.where for f in out}
+    out.extend(_debug_not_brought_out(mcu, nets, policy, wrong))
+    return out
+
+
+def _debug_not_brought_out(
+    mcu: Symbol, nets: Nets, policy: Policy, skip: set[str]
+) -> list[Finding]:
+    """Debug pins that reach no test point and no connector (RV-037)."""
+    out = []
+    for p in mcu.pins:
+        token = p.name.split()[0] if p.name.split() else ""
+        where = f"{mcu.ref}.{token}"
+        if token not in policy.mcu.debug_pins or where in skip:
+            continue
+        nid = nets.net_of(mcu.ref, p.num)
+        members = [] if nid is None else nets.members(nid)
+        if not any(m.ref.startswith("TP") or m.ref in policy.connectors for m in members):
+            out.append(
+                Finding("SQ-10", where, f"debug pin {token} reaches no test point or connector")
+            )
     return out
 
 
@@ -532,6 +553,20 @@ def _unconnected_gpio(mcu: Symbol, nets: Nets) -> list[str]:
         if token.startswith("GPIO") and (nid is None or len(nets.members(nid)) == 1):
             tokens.append(token)
     return tokens
+
+
+def sq20_orientation(sch: Schematic, nets: Nets, policy: Policy, th: Thresholds) -> list[Finding]:
+    """Ground symbols point down, supply symbols up, and labels are horizontal."""
+    del nets, policy, th
+    out = [
+        Finding("SQ-20", s.ref, f"{s.value} symbol is turned {s.rot:g} degrees")
+        for s in sch.symbols
+        if s.is_power and not s.is_flag and s.rot % 360 != 0
+    ]
+    out.extend(
+        Finding("SQ-20", lab.text, "label is vertical") for lab in sch.labels if lab.rot % 180 != 0
+    )
+    return out
 
 
 SOURCING_FIELDS = ("MPN", "Manufacturer")
@@ -562,4 +597,5 @@ RULES: dict[str, Callable[[Schematic, Nets, Policy, Thresholds], list[Finding]]]
     "SQ-09": sq09_protection_exposure,
     "SQ-10": sq10_pin_policy,
     "SQ-19": sq19_sourcing,
+    "SQ-20": sq20_orientation,
 }

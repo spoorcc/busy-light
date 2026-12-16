@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Routing quality rules RQ-01 to RQ-07 (plan 12, S3).
+"""Routing and placement quality rules RQ-01 to RQ-14 (plan 12, S3; RV-037, plan 27).
 
 Numbers: `thresholds.py`. Rule text: `docs/standards/hw-quality-rules.md`.
 A node is a point (rounded to 0.001 mm) where same-net, same-layer segment ends meet. A run is a
@@ -8,7 +8,9 @@ chain of segments joined at nodes that have exactly two segment ends and no pad 
 
 from __future__ import annotations
 
+import heapq
 import math
+import re
 from collections import defaultdict
 from collections.abc import Callable
 
@@ -249,6 +251,252 @@ def rq07_protection_distance(board: Board, policy: Policy, th: Thresholds) -> li
     return out
 
 
+def _narrow_chains(board: Board, th: Thresholds) -> list[list[int]]:
+    """Connected segments of one net and layer that are narrower than the preferred width."""
+    narrow = {
+        i for i, s in enumerate(board.segments) if s.width < th.preferred_track_mm - WIDTH_EPS
+    }
+    nodes = Nodes(board, th)
+    seen: set[int] = set()
+    chains = []
+    for start in sorted(narrow):
+        if start in seen:
+            continue
+        seen.add(start)
+        chain, todo = [], [start]
+        while todo:
+            i = todo.pop()
+            chain.append(i)
+            s = board.segments[i]
+            for x, y in ((s.ax, s.ay), (s.bx, s.by)):
+                for j, _ in nodes.ends[(s.net, s.layer, *_pt(x, y))]:
+                    if j in narrow and j not in seen:
+                        seen.add(j)
+                        todo.append(j)
+        chains.append(sorted(chain))
+    return chains
+
+
+def rq08_preferred_width(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    del policy
+    nodes = Nodes(board, th)
+    out = []
+    for chain in _narrow_chains(board, th):
+        segs = [board.segments[i] for i in chain]
+        length = sum(s.length for s in segs)
+        at_pad = any(
+            nodes.pad_at(s.net, s.layer, x, y) is not None
+            for s in segs
+            for x, y in ((s.ax, s.ay), (s.bx, s.by))
+        )
+        if length > th.preferred_neck_max_mm or not at_pad:
+            s = segs[0]
+            out.append(
+                Finding(
+                    "RQ-08",
+                    f"{s.net}@{s.ax:.3f},{s.ay:.3f}",
+                    f"{length:.1f} mm narrower than {th.preferred_track_mm:g} mm, "
+                    f"a neck is at most {th.preferred_neck_max_mm:g} mm at a pad",
+                )
+            )
+    return out
+
+
+def _distance_to_segment(x: float, y: float, s: Segment) -> float:
+    dx, dy = s.bx - s.ax, s.by - s.ay
+    k = ((x - s.ax) * dx + (y - s.ay) * dy) / (dx * dx + dy * dy or 1.0)
+    k = max(0.0, min(1.0, k))
+    return math.hypot(x - s.ax - k * dx, y - s.ay - k * dy)
+
+
+def rq09_pair_coupling(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    step = 0.2
+    out = []
+    for pair in policy.diff_pairs:
+        partner = [s for s in board.segments if s.net in pair.n]
+        total = coupled = 0.0
+        for s in (s for s in board.segments if s.net in pair.p):
+            n = max(1, int(s.length / step))
+            for i in range(n):
+                k = (i + 0.5) / n
+                x, y = s.ax + k * (s.bx - s.ax), s.ay + k * (s.by - s.ay)
+                gap = min(
+                    (
+                        _distance_to_segment(x, y, q) - (s.width + q.width) / 2
+                        for q in partner
+                        if q.layer == s.layer
+                    ),
+                    default=math.inf,
+                )
+                total += s.length / n
+                if gap <= th.pair_gap_max_mm + WIDTH_EPS:
+                    coupled += s.length / n
+        if total and coupled / total < th.pair_coupled_min:
+            out.append(
+                Finding(
+                    "RQ-09",
+                    pair.where,
+                    f"{100 * coupled / total:.0f} % of the pair is coupled (gap at most "
+                    f"{th.pair_gap_max_mm:g} mm), at least {100 * th.pair_coupled_min:g} %",
+                )
+            )
+    return out
+
+
+CAP_VALUE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([pnu])", re.IGNORECASE)
+CAP_UNIT_NF = {"p": 0.001, "n": 1.0, "u": 1000.0}
+IC_REF_RE = re.compile(r"^[UD]\d+$")
+CAP_REF_RE = re.compile(r"^C\d+$")
+
+
+def rq10_decoupling(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    """Each IC supply pin has a capacitor in reach, and the nearest one is a small one.
+
+    A capacitor without a readable value (for example "DNP spare") does not count.
+    """
+    grounds = set(policy.ground_nets)
+    sources = {(s.ref, s.pin) for s in policy.rail_sources}
+    caps: list[tuple[float, Pad]] = []
+    for f in board.footprints:
+        m = CAP_VALUE_RE.match(f.value)
+        if CAP_REF_RE.match(f.ref) and m and any(p.net in grounds for p in f.pads):
+            nf = float(m.group(1)) * CAP_UNIT_NF[m.group(2).lower()]
+            caps.extend((nf, p) for p in f.pads if p.net not in grounds)
+    out = []
+    for f in board.footprints:
+        if not IC_REF_RE.match(f.ref):
+            continue
+        supplies: dict[str, list[Pad]] = defaultdict(list)
+        for p in f.pads:
+            if p.net in policy.rails and (f.ref, p.num) not in sources:
+                supplies[p.net].append(p)
+        for net, pins in sorted(supplies.items()):
+            near = sorted(
+                (min(math.hypot(c.x - p.x, c.y - p.y) for p in pins), nf, c.ref)
+                for nf, c in caps
+                if c.net == net
+            )
+            near = [n for n in near if n[0] <= th.decoupling_max_mm]
+            if not near:
+                why = f"no capacitor within {th.decoupling_max_mm:g} mm"
+            elif near[0][1] > th.small_cap_max_nf and any(
+                n[1] <= th.small_cap_max_nf for n in near
+            ):
+                small = next(n for n in near if n[1] <= th.small_cap_max_nf)
+                bulk, nearest = near[0][2], near[0][0]
+                why = f"{bulk} ({nearest:.2f} mm) is nearer than {small[2]} ({small[0]:.2f} mm)"
+            else:
+                continue
+            out.append(Finding("RQ-10", f"{f.ref}/{net}", why))
+    return out
+
+
+def rq11_flow_through(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    """A protection array (four pads or more) has each line on two of its pads."""
+    del th
+    out = []
+    for f in board.footprints:
+        if f.ref not in policy.protection_refs or len(f.pads) < 4:  # noqa: PLR2004
+            continue
+        nets = [p.net for p in f.pads]
+        for p in f.pads:
+            if (
+                p.net
+                and p.net not in policy.ground_nets
+                and not p.net.startswith("unconnected-")
+                and nets.count(p.net) < TWO_ENDS
+            ):
+                out.append(
+                    Finding("RQ-11", f"{f.ref}.{p.num}", f"{p.net} does not pass through the part")
+                )
+    return out
+
+
+def rq12_acute_forks(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    del policy
+    out = []
+    for key, ends in sorted(Nodes(board, th).ends.items()):
+        if len(ends) <= TWO_ENDS:
+            continue
+        away = [_direction_away(board.segments[i], key[2], key[3]) for i, _ in ends]
+        worst = min(_interior_angle(u, v) for i, u in enumerate(away) for v in away[i + 1 :])
+        if worst < th.acute_min_deg - ACUTE_TOL_DEG:
+            out.append(Finding("RQ-12", _where(key), f"tracks meet at {worst:.0f} degrees"))
+    return out
+
+
+Point = tuple[str, float, float]
+
+
+def _track_graph(board: Board, net: str) -> dict[Point, list[tuple[Point, float]]]:
+    graph: dict[Point, list[tuple[Point, float]]] = defaultdict(list)
+    for s in board.segments:
+        if s.net == net:
+            a, b = (s.layer, *_pt(s.ax, s.ay)), (s.layer, *_pt(s.bx, s.by))
+            graph[a].append((b, s.length))
+            graph[b].append((a, s.length))
+    for v in board.vias:
+        if v.net == net:
+            here = [k for k in graph if (k[1], k[2]) == _pt(v.x, v.y)]
+            for a in here:
+                graph[a].extend((b, 0.0) for b in here if b != a)
+    return graph
+
+
+def rq13_pad_detour(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    """Two pads that a track joins without a third pad in between are joined without a detour."""
+    nodes = Nodes(board, th)
+    out = []
+    for net, pads in sorted(board.pads_by_net().items()):
+        if len(pads) <= TWO_ENDS or net in policy.ground_nets:
+            continue  # two-pad nets are RQ-05
+        graph = _track_graph(board, net)
+        at = {k: nodes.pad_at(net, k[0], k[1], k[2]) for k in graph}
+        found: dict[tuple[str, str], tuple[float, float]] = {}
+        for start in pads:
+            best = {k: 0.0 for k, p in at.items() if p == start}
+            heap = [(0.0, k) for k in best]
+            while heap:
+                d, k = heapq.heappop(heap)
+                pad = at[k]
+                if d > best[k]:
+                    continue
+                if pad is not None and pad != start:
+                    a, b = sorted((f"{start.ref}.{start.num}", f"{pad.ref}.{pad.num}"))
+                    direct = math.hypot(start.x - pad.x, start.y - pad.y)
+                    if (a, b) not in found or d < found[(a, b)][0]:
+                        found[(a, b)] = (d, direct)
+                    continue
+                for nxt, length in graph[k]:
+                    if d + length < best.get(nxt, math.inf):
+                        best[nxt] = d + length
+                        heapq.heappush(heap, (d + length, nxt))
+        for (a, b), (routed, direct) in sorted(found.items()):
+            if direct > th.pad_detour_min_mm and routed / direct > th.detour_ratio:
+                out.append(
+                    Finding(
+                        "RQ-13",
+                        f"{net}:{a}-{b}",
+                        f"routed {routed:.1f} mm for pads {direct:.1f} mm apart",
+                    )
+                )
+    return out
+
+
+BOTTOM_OK_PREFIXES = ("TP", "FID", "H")
+
+
+def rq14_bottom_smd(board: Board, policy: Policy, th: Thresholds) -> list[Finding]:
+    del policy, th
+    return [
+        Finding("RQ-14", f.ref, "surface-mount footprint on the bottom side")
+        for f in board.footprints
+        if f.layer == "B.Cu"
+        and not f.ref.startswith(BOTTOM_OK_PREFIXES)
+        and any(not p.through for p in f.pads)
+    ]
+
+
 RULES: dict[str, Callable[[Board, Policy, Thresholds], list[Finding]]] = {
     "RQ-01": rq01_width_continuity,
     "RQ-02": rq02_angles,
@@ -257,4 +505,11 @@ RULES: dict[str, Callable[[Board, Policy, Thresholds], list[Finding]]] = {
     "RQ-05": rq05_detour,
     "RQ-06": rq06_diff_pair,
     "RQ-07": rq07_protection_distance,
+    "RQ-08": rq08_preferred_width,
+    "RQ-09": rq09_pair_coupling,
+    "RQ-10": rq10_decoupling,
+    "RQ-11": rq11_flow_through,
+    "RQ-12": rq12_acute_forks,
+    "RQ-13": rq13_pad_detour,
+    "RQ-14": rq14_bottom_smd,
 }

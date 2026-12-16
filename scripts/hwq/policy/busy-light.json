@@ -67,7 +67,7 @@
   "layers": {
     "count": 4,
     "adr": "ADR-0028",
-    "two_layer_evidence": null,
+    "two_layer_evidence": "docs/verification/reports/two-layer-trial.md",
     "board_file": "hw/kicad/board/busy_light.kicad_pcb"
   },
   "waivers": [
@@ -76,6 +76,12 @@
       "where": "CC_OUT1_N/VBUS_IC",
       "dev": "DEV-011",
       "reason": "redundant pull-up of HW-021 item (4) (plan 11 C1)"
+    },
+    {
+      "rule": "RQ-13",
+      "where": "CC2:J1.B5-U16.6",
+      "dev": "DEV-012",
+      "reason": "receptacle pad B5 is behind the through-hole pads of the other row"
     }
   ]
 }

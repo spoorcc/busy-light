@@ -59,6 +59,10 @@ def is_ring(ref):
 TP_NEAR_MM = 2.9      # a test point within this distance of a pad of its net keeps the net outside RQ-05 (pads closer than 3 mm are not checked)
 TP_FAR_PENALTY = 5.0
 
+# Test points with a fixed position (mm). The free search moves a test point when other copper changes, and each new spot can give a
+# new detour finding (RQ-13). TP8 sits beside the B.Cu run of VBUS_IC near R22, where the path to R22 pad 2 is short.
+TP_PINS = {"TP8": (53.238, 36.425)}
+
 
 def tp_far_penalty(p, pad_pts):
     """Added to the score of a test point position: a position farther than TP_NEAR_MM from every pad of its net makes a two-pad net
@@ -66,6 +70,16 @@ def tp_far_penalty(p, pad_pts):
     if not pad_pts or any(math.hypot(p[0] - c[0], p[1] - c[1]) <= TP_NEAR_MM for c in pad_pts):
         return 0.0
     return TP_FAR_PENALTY
+
+
+def tp_detour_penalty(p, anchor, stub, pad_pts):
+    """Added to the score of a test point position whose way to the nearest pad of its net (stub to the anchor, then on to the
+    pad) is longer than the detour rule allows for that distance (RQ-13)."""
+    if not pad_pts:
+        return 0.0
+    c = min(pad_pts, key=lambda q: math.hypot(anchor[0] - q[0], anchor[1] - q[1]))
+    direct = math.hypot(p[0] - c[0], p[1] - c[1])
+    return TP_FAR_PENALTY if stub + math.hypot(anchor[0] - c[0], anchor[1] - c[1]) > 1.45 * direct else 0.0
 
 
 def round_pad_poly(c, r, n=8):
@@ -87,7 +101,7 @@ def net_order(others):
 def width_of(net, branch=False):
     if branch:
         return R.BRANCH_WIDTH
-    return R.NET_WIDTH.get(net, R.NET_TRACK.get(net, R.TRACK))
+    return R.NET_WIDTH.get(net, R.PREF_TRACK)
 
 
 class Router:
@@ -267,8 +281,11 @@ class Router:
         tg.sort(key=lambda t: math.hypot(t[0][0] - pa[0], t[0][1] - pa[1]))
         tg = [t for t in tg if math.hypot(t[0][0] - pa[0], t[0][1] - pa[1]) >= 0.05]
         esc_a = self.escape_dir(ref, num) if ref != "_" else None
+        # a track ends on a pad before it ends on the middle of another track: a junction there makes a long way between the
+        # pads on both sides of it (RQ-13)
+        first = [t for t in tg if t[1].startswith("pad:")][:4]
         for capped in (True, False):
-            for pt, kind, lay in tg[:8]:
+            for pt, kind, lay in (first + tg[:8]) if capped else tg[:8]:
                 esc_t = None
                 if kind.startswith("pad:"):
                     rr, nn = kind[4:].split(".", 1)
@@ -374,7 +391,7 @@ class Router:
         placed = []
         out = {"ok": [], "failed": []}
         R_TP = 0.75
-        for ref, fp, net in tps:
+        for ref, fp, net in sorted(tps, key=lambda t: t[0] not in TP_PINS):     # pinned first: no other test point takes its place
             w = 0.25 if net in ("GND", "+5V", "+3V3") else 0.2
             anchors = []
             for n, c, dia, dr in self.model.vias:
@@ -399,26 +416,25 @@ class Router:
             for A, kind in anchors:
                 if math.hypot(A[0] - 40, A[1] - 40) > 25.5:
                     continue
-                for dist in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0):
-                    for k in range(16):
-                        ang = math.radians(k * 22.5)
-                        P = kit.r4((A[0] + dist * math.cos(ang), A[1] + dist * math.sin(ang)))
-                        if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
-                            continue
-                        if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
-                            continue
-                        if not self.tp_clear(net, P, R_TP):
-                            continue
-                        V = A
-                        if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
-                            continue
-                        got = kit.best_path(self.model, net, "B.Cu", P, V, w, max_legs=2)
-                        if not got or self.acute_join(net, got[0]):
-                            continue
-                        score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts)
-                        if best is None or score < best[0]:
-                            best = (score, P, V, kind, got[0])
-                if best and best[0] < 2.0:
+                spots = [kit.r4((A[0] + d * math.cos(math.radians(k * 22.5)), A[1] + d * math.sin(math.radians(k * 22.5))))
+                         for d in (1.3, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0) for k in range(16)]
+                for P in ([TP_PINS[ref]] if ref in TP_PINS else spots):
+                    if math.hypot(P[0] - 40, P[1] - 40) > 26.0:
+                        continue
+                    if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
+                        continue
+                    if not self.tp_clear(net, P, R_TP):
+                        continue
+                    V = A
+                    if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
+                        continue
+                    got = kit.best_path(self.model, net, "B.Cu", P, V, w, max_legs=2)
+                    if not got or self.acute_join(net, got[0]):
+                        continue
+                    score = kit.length(got[0]) + (0.0 if kind in ("via", "trkB") else 0.8) + tp_far_penalty(P, pad_pts) + tp_detour_penalty(P, A, kit.length(got[0]), pad_pts)
+                    if best is None or score < best[0]:
+                        best = (score, P, V, kind, got[0])
+                if best and best[0] < 2.0 and ref not in TP_PINS:     # a pinned spot: every anchor competes
                     break
             if best is None:
                 out["failed"].append(ref)
@@ -460,8 +476,8 @@ class Router:
         for n, ly, a, b, ww in self.model.tracks:
             if n != net and ly == "B.Cu" and kit.pt_seg(P, a, b) - rad - ww / 2 < kit.CL + 0.05:
                 return False
-        for n, c, dia, dr in self.model.vias:
-            if n != net and math.hypot(P[0] - c[0], P[1] - c[1]) - rad - dia / 2 < kit.CL + 0.05:
+        for n, c, dia, dr in self.model.vias:       # its own net too: no via in a solder pad (HW-008)
+            if math.hypot(P[0] - c[0], P[1] - c[1]) - rad - dia / 2 < (kit.CL + 0.05 if n != net else 0.05):
                 return False
         for poly in self.model.keepouts:
             if kit.seg_poly(P, P, poly) - rad < 0.1:
@@ -529,6 +545,47 @@ def connected_pads(router, net):
     return ok
 
 
+NEAR_MM = 15.0           # neighbouring pads up to this distance are joined directly, before any longer net (RQ-13)
+DIRECT_MAX = 1.45        # a direct path is at most this much longer than the straight line (the rule allows 1.5)
+
+
+def near_pairs(pads):
+    """The edges of the minimum spanning tree over the pads [(ref, num, (x, y), layers)] that are at most NEAR_MM long,
+    shortest first: [(length, pad, pad)]. These are the pads a person joins to each other first."""
+    if not pads:
+        return []
+    tree, rest, out = [pads[0]], list(pads[1:]), []
+    while rest:
+        d, i, a = min((math.hypot(q[2][0] - p[2][0], q[2][1] - p[2][1]), i, p) for i, q in enumerate(rest) for p in tree)
+        q = rest.pop(i)
+        tree.append(q)
+        if d <= NEAR_MM:
+            out.append((d, a, q))
+    return sorted(out)
+
+
+def join_near(rt):
+    """Draw the direct track of every near pair of every routed net. Returns {net: [pairs drawn]}."""
+    nets = {n for n, *_ in rt.model.pads if n and n not in SKIP and not n.startswith("unconnected-")}
+    edges = [(d, n, a, b) for n in sorted(nets) for d, a, b in near_pairs(pads_of(rt, n)) if not (is_ring(a[0]) and is_ring(b[0]))]
+    done = {}
+    for d, net, a, b in sorted(edges):
+        if d < 0.05:
+            continue
+        branch = net in R.MAIN_PATH_PADS and not (R.is_main_path_pad(net, a[0], a[1]) and R.is_main_path_pad(net, b[0], b[1]))
+        w = width_of(net, branch)
+        ends = rt.accepter(net, a[2], b[2], False)
+        for layer in ("F.Cu", "B.Cu"):
+            if layer in a[3] and layer in b[3]:
+                got = kit.best_path(rt.model, net, layer, a[2], b[2], w, reach=3.0,
+                                    accept=lambda pts: kit.length(pts) <= DIRECT_MAX * d and ends(pts))
+                if got:
+                    rt.draw(net, layer, got[0], w)
+                    done.setdefault(net, []).append("%s.%s-%s.%s" % (a[0], a[1], b[0], b[1]))
+                    break
+    return done
+
+
 def rt_keepouts(board):
     """Rule-area outlines (antenna strip, hook and post keep-outs) as polygons."""
     out = []
@@ -546,9 +603,43 @@ def main(src, dst, report=None):
     stage0 = os.environ.get("STAGE", "B") == "0"
     rt = None if stage0 else Router(board)
     res = {}
+    joined = {}
+
+    def join_islands(net, w):
+        """A net with direct tracks already on it: join its islands (a pad of the smallest one to the largest one)."""
+        import repair                                    # repair imports this module
+
+        out, dead = {"width": w, "ok": [], "failed": []}, set()
+        while True:
+            g = repair.Graph(rt.model, net)
+            isl = []
+            for i in g.islands():
+                names = [(g.pads[k][1], g.pads[k][2]) for kind, k in i if kind == "pad" and not g.pads[k][1].startswith("TP")]
+                if names:
+                    isl.append((len(i), sorted(names), i))
+            isl.sort(key=lambda t: (-t[0], t[1]))
+            todo = [t for t in isl[1:] if tuple(t[1]) not in dead]
+            if not todo:
+                break
+            _, names, _i = todo[-1]
+            allow = g.points(isl[0][2])
+            for p in pads_of(rt, net):
+                if (p[0], p[1]) in names:
+                    how = rt.connect(net, p, w, allow=allow)
+                    if how:
+                        out["ok"].append("%s.%s %s" % (p[0], p[1], how))
+                        break
+            else:
+                dead.add(tuple(names))
+                out["failed"].append("%s.%s " % names[0])
+        res[net] = out
+        print(net, "ok", len(out["ok"]), "failed", out["failed"], flush=True)
 
     def run_net(net, branch=False, only=None):
         w = width_of(net, branch)
+        if net in joined:
+            join_islands(net, w)
+            return
         pads = pads_of(rt, net)
         if only:
             pads = [p for p in pads if only(p)]
@@ -603,6 +694,9 @@ def main(src, dst, report=None):
         res["tps"] = rt.place_tps(sorted(tps, key=lambda t: int(t[0][2:])))
         print("test points", res["tps"], flush=True)
     else:
+        joined = join_near(rt)
+        res["near"] = joined
+        print("near pairs", sum(len(v) for v in joined.values()), flush=True)
         for net in KEY + ["/CC1", "/CC2"]:
             run_net(net)
         others = {}

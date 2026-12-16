@@ -23,7 +23,8 @@
 (rule "strict_edge"
 	(constraint edge_clearance (min 0.3mm)))
 (rule "strict_silk_clearance"
-	(constraint silk_clearance (min 0.15mm)))
+	(constraint silk_clearance (min 0.15mm))
+	(condition "A.Type != 'Track' && A.Type != 'Via' && B.Type != 'Track' && B.Type != 'Via'"))
 (rule "strict_text_height"
 	(constraint text_height (min 1mm)))
 (rule "strict_text_thickness"

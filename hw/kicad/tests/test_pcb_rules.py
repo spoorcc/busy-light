@@ -667,10 +667,10 @@ class BoardRuleTables(unittest.TestCase):
         cls.gate = set(layout_full.GATE_PARTS)
         cls.all_rules = pcb_layout_check.all_rules()
 
-    def test_15_layout_and_6_input_path_rules(self):
-        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15, plus the 6 input-path rules = 21."""
-        self.assertEqual((len(pcb_full.layout_rules()), len(pcb_full.input_path_rules())), (15, 6))
-        self.assertEqual(len(self.all_rules), 21)
+    def test_14_layout_and_6_input_path_rules(self):
+        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15; C59 to U10 left with the gate (ADR-0036) = 14, plus 6 input-path rules."""
+        self.assertEqual((len(pcb_full.layout_rules()), len(pcb_full.input_path_rules())), (14, 6))
+        self.assertEqual(len(self.all_rules), 20)
 
     def test_the_rules_name_no_gate_part_and_the_new_rules_exist(self):
         for a, b, _ in self.all_rules:
@@ -678,7 +678,7 @@ class BoardRuleTables(unittest.TestCase):
             self.assertNotIn(b.split(":")[0], self.gate)
         rules = {(a, b): lim for a, b, lim in self.all_rules}
         for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C56", "U2"), 4.0),
-                         (("C59", "U10"), 4.0), (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U16", "J1:VBUS"), 4.0)):
+                         (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U16", "J1:VBUS"), 4.0)):
             self.assertEqual(rules.get(key), lim, key)
 
     def test_ties_blocks_twins_weights_and_star(self):
@@ -687,7 +687,6 @@ class BoardRuleTables(unittest.TestCase):
         self.assertNotIn("tie:C25-U15", ties)
         self.assertEqual(ties["tie:C55-U9"], (("C55", "1"), ("U9", "3"), 4.0))
         self.assertEqual(ties["tie:C56-U2"], (("C56", "1"), ("U2", "5"), 4.0))
-        self.assertEqual(ties["tie:C59-U10"], (("C59", "1"), ("U10", "5"), 4.0))
         for anchor, member, _ in blocks:
             self.assertNotIn(anchor, self.gate)
             self.assertNotIn(member, self.gate)

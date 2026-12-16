@@ -18,11 +18,18 @@ properties:
     type: phandle-array
     required: true
     description: |
-      GATE_OK_RB (GPIO6): high when the supply is valid and U7 reports no fault. Input only.
+      HOLD_OK (GPIO6): high when the supply has been valid for the hold-off time (U5). Input only.
+
+  fault-n-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      FAULT_N (GPIO10): low when the load switch U7 reports a fault. Input only. The level
+      GATE_OK_RB of the requirements is HOLD_OK and FAULT_N both high (ADR-0036).
 
   unused-io-gpios:
     type: phandle-array
     required: true
     description: |
-      The unconnected pins GPIO3, GPIO10, GPIO20 and GPIO21. The firmware sets them to inputs
+      The unused pins GPIO3, GPIO20 and GPIO21 (the last two end on test pads). The firmware sets them to inputs
       with the internal pull-down.

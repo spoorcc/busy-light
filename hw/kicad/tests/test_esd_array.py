@@ -59,9 +59,10 @@ class EsdArray(unittest.TestCase):
         self.assertEqual(self.pin_net[(ARRAY, "3")], "GND")
         self.assertEqual(self.pin_net[(ARRAY, "8")], "GND")
 
-    def test_unconnected_pins_have_no_net(self):
-        for pad in ("6", "7", "9", "10"):
-            self.assertNotIn((ARRAY, pad), self.pin_net, pad)
+    def test_each_line_passes_through_the_array(self):
+        """RQ-11: the pad opposite each protected pad carries the same line."""
+        for near, far in (("1", "10"), ("2", "9"), ("4", "7"), ("5", "6")):
+            self.assertEqual(self.pin_net[(ARRAY, far)], self.pin_net[(ARRAY, near)], far)
 
     def test_the_array_has_no_vbus_connection(self):
         self.assertNotIn(ARRAY, {p[0] for p in self.nets["VBUS"]})
@@ -72,8 +73,8 @@ class EsdArray(unittest.TestCase):
 
     def test_data_nets_join_the_connector_and_the_module(self):
         gpio = layout_full.pads("U9", "GPIO19")[0], layout_full.pads("U9", "GPIO18")[0]
-        self.assertEqual({("J1", "A6"), ("J1", "B6"), (ARRAY, "1"), ("U9", gpio[0])}, set(self.nets["USB_DP"]))
-        self.assertEqual({("J1", "A7"), ("J1", "B7"), (ARRAY, "2"), ("U9", gpio[1])}, set(self.nets["USB_DN"]))
+        self.assertEqual({("J1", "A6"), ("J1", "B6"), (ARRAY, "1"), (ARRAY, "10"), ("U9", gpio[0])}, set(self.nets["USB_DP"]))
+        self.assertEqual({("J1", "A7"), ("J1", "B7"), (ARRAY, "2"), (ARRAY, "9"), ("U9", gpio[1])}, set(self.nets["USB_DN"]))
 
     def test_there_is_exactly_one_esd_array(self):
         esd = [r for r, p in layout_full.PARTS.items() if "ESD" in (layout_full.BOX_LIB.get(r) or "").upper()]

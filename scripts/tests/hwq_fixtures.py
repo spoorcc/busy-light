@@ -231,10 +231,13 @@ class PcbBuilder:
         rot: float = 0,
         through: bool = False,
         user_texts: tuple[tuple[str, str], ...] = (),
+        value: str = "",
+        back: bool = False,
     ) -> None:
         """Pads are (number, local x, local y, net); `user_texts` are (text, layer) user texts."""
         kind = "thru_hole" if through else "smd"
-        layers = '"*.Cu"' if through else '"F.Cu"'
+        side = "B.Cu" if back else "F.Cu"
+        layers = '"*.Cu"' if through else f'"{side}"'
         pad_text = " ".join(
             f'(pad "{num}" {kind} rect (at {px} {py}) (size {size} {size}) (layers {layers}) '
             f'(net "{net}"))'
@@ -245,8 +248,8 @@ class PcbBuilder:
             for t, lay in user_texts
         )
         self.parts.append(
-            f'(footprint "Lib:{ref}" (layer "F.Cu") (at {x} {y} {rot}) '
-            f'(property "Reference" "{ref}") {texts} {pad_text})'
+            f'(footprint "Lib:{ref}" (layer "{side}") (at {x} {y} {rot}) '
+            f'(property "Reference" "{ref}") (property "Value" "{value}") {texts} {pad_text})'
         )
 
     def segment(

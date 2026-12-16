@@ -3,23 +3,23 @@
   "files": [
     {
       "path": "scripts/hwq/policy/busy-light.json",
-      "sha256": "76899bfac3548bf03d672822b346ad2a27da85b4499a0ed22d2bda3a0b0a09ce",
-      "approved": "docs/journal/2026-12-09-plan-22-s2b-esd-array.md#D72"
+   "sha256": "3945543a4cc87e16aa2a18f6ecf290f6df1a858a310f1420978b85cbcdaf390c",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D93"
     },
     {
       "path": "scripts/hwq/thresholds.py",
-      "sha256": "7310190e59d1b2a032fe9253f2ddc4ed262af883b5a79ce9e92199c92fac2706",
-      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+      "sha256": "3418aa0584e1f90739331146814f132e19f085170585ee80ef5a991175b71cb3",
+      "approved": "docs/journal/2026-12-16-design-review-decisions.md#D86"
     },
     {
       "path": "scripts/hwq/rules/strict.kicad_dru",
-      "sha256": "fbf06645fd585f4fbf72b300cb53638e7c50a25f91229407d1ca543276ef7cb2",
-      "approved": "docs/journal/2026-12-08-plan-22-hardware-gate.md#D68"
+   "sha256": "0a73b3a305b7fb26e58da1a11fd1d6edf65ede6fd6258343d5fe1f57f9755166",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D96"
     },
     {
       "path": "hw/kicad/board/known-open-violations.json",
-      "sha256": "e6c57a1d8bea60bb279264be96c62baf54f0c320c5da73c4f545be77264fb54d",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D75"
+   "sha256": "8b6cd89d949d0e0aff704feb6bb4f6e708a81a54dd32405fc56a4e6ac6977089",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D92"
     },
     {
       "path": "docs/verification/plan-22-two-layer-criteria.md",
@@ -33,8 +33,8 @@
     },
     {
       "path": "hw/kicad/gen/pcb_power_check.py",
-      "sha256": "dae38c985a5098640a9d900d40d1fc2c244093aadebd3464b30000c406e51f8c",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D77"
+   "sha256": "dee540de6a03cc8b5c89f9a52f10925e7101a9eef76aa243045271cc91288ae3",
+   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D94"
     },
     {
       "path": "hw/kicad/gen/pcb_layout_check.py",

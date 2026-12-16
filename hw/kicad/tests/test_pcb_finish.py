@@ -92,24 +92,6 @@ class Texts(unittest.TestCase):
 class CopperObstacles(unittest.TestCase):
     """Plan 22 S5: tracks and vias are obstacles of a designator text (the hand-routed board had 15 silk_overlap findings in pass 1)."""
 
-    def test_a_track_gives_boxes_along_its_whole_length(self):
-        boxes = F.segment_boxes(0.0, 0.0, 4.0, 0.0, 0.2)
-        self.assertGreaterEqual(len(boxes), 8)
-        self.assertEqual((min(b[0] for b in boxes), max(b[2] for b in boxes)), (-0.1, 4.1))
-        self.assertTrue(all(abs((b[3] - b[1]) - 0.2) < 1e-9 for b in boxes))
-
-    def test_a_via_gives_one_box_of_its_diameter(self):
-        (box,) = F.segment_boxes(1.0, 2.0, 1.0, 2.0, 0.6)
-        self.assertEqual(tuple(round(v, 6) for v in box), (0.7, 1.7, 1.3, 2.3))
-
-    def test_the_text_moves_off_a_track_beside_the_part(self):
-        part = (0.0, 0.0, 2.0, 1.0)
-        free = F.place_text("C1", part, obstacles=[], inside=lambda r: True, height=1.0)
-        track = F.segment_boxes(-6.0, free[1], 8.0, free[1], 0.2)        # a track right through the free spot
-        pos = F.place_text("C1", part, obstacles=track, inside=lambda r: True, height=1.0)
-        self.assertIsNotNone(pos)
-        self.assertFalse(any(F.overlap(F.text_box("C1", pos, 1.0), b, F.MARGIN) for b in track))
-
 
 class Findings(unittest.TestCase):
     def test_identification_text_takes_the_first_free_place(self):
@@ -159,13 +141,56 @@ class Findings(unittest.TestCase):
         self.assertFalse(F.in_rects(5.0, 1.0, [(0.0, 0.0, 2.0, 2.0)], 1.0))
 
 
+class LabelOwner(unittest.TestCase):
+    """A test point label is within TP_LABEL_MAX_GAP of its own pad and TP_LABEL_LEAD nearer to it than to any other pad (HW-008)."""
+
+    def test_a_label_beside_its_own_pad_belongs_to_it(self):
+        self.assertTrue(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(20.0, 10.0)]))
+
+    def test_a_test_point_label_can_sit_between_the_eight_directions(self):
+        """The fixed directions of place_text miss a spot that lies a little above the side of the pad."""
+        part = (8.7, 8.7, 11.3, 11.3)
+        walls = [(0.0, 10.6, 30.0, 20.0), (0.0, 0.0, 30.0, 8.2), (0.0, 0.0, 8.6, 30.0)]
+        any_box = lambda r: True                                                              # noqa: E731
+        self.assertIsNone(F.place_text("TP4", part, walls, any_box, 1.0))
+        pos = F.place_label("TP4", part, walls, any_box, 1.0)
+        self.assertIsNotNone(pos)
+        self.assertFalse(any(F.overlap(F.text_box("TP4", pos, 1.0), w, F.MARGIN) for w in walls))
+
+    def test_crowded_test_points_get_their_label_first(self):
+        pads = {"TP1": (0.0, 0.0), "TP2": (30.0, 0.0), "TP3": (33.0, 0.0), "TP4": (31.0, 3.0)}
+        refs = ["C2", "U9", "D1", "TP1", "TP2", "TP3", "TP4", "C1"]
+        order = sorted(refs, key=lambda r: F.label_order(r, {"U9": 100.0, "D1": 3.0, "C1": 2.0, "C2": 200.0}.get(r, 6.0), pads))
+        self.assertEqual(order[3:], ["TP1", "U9", "D1", "C2", "C1"])     # silkscreen names (U9, D1) before C2, whose name is on Fab
+        self.assertEqual(set(order[:3]), {"TP2", "TP3", "TP4"})
+        self.assertLess(F.label_order("J1", 100.0, pads), F.label_order("D1", 3.0, pads))        # LED names last: J1 has one spot only
+
+    def test_a_name_stays_close_to_its_own_part(self):
+        own = (10.0, 10.0, 12.0, 11.0)
+        self.assertTrue(F.near_part((13.0, 10.0, 15.0, 11.0), own))
+        self.assertFalse(F.near_part((14.5, 10.0, 16.5, 11.0), own))
+
+    def test_a_name_that_found_no_spot_is_placed_first_in_the_next_round(self):
+        def one_round(order):                       # "b" only fits when it goes before "a"
+            return ["b"] if order.index("a") < order.index("b") else []
+
+        self.assertEqual(F.place_in_rounds(["a", "b", "c"], one_round, {"a", "b"}), (["b", "a", "c"], []))
+        self.assertEqual(F.place_in_rounds(["a", "c"], lambda order: ["c"], {"a"}), (["a", "c"], ["c"]))   # c is not a name
+
+    def test_a_label_far_from_its_pad_does_not(self):
+        self.assertFalse(F.label_belongs((13.5, 9.5, 16.5, 10.5), (10.0, 10.0), []))          # 2.75 mm from the pad edge
+
+    def test_a_label_as_near_to_another_pad_does_not(self):
+        self.assertFalse(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(16.0, 10.0)]))
+
+
 class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 
-    def test_the_key_references_are_the_connectors_the_button_the_test_points_and_the_polarity_part(self):
-        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 13)), "TVS2"))
-        self.assertNotIn("TVS1", F.KEY_REFS)                      # the LEDs and TVS1 are not in the list
-        self.assertFalse([r for r in F.KEY_REFS if r.startswith("D")])
+    def test_the_key_references_are_the_parts_a_person_looks_for_when_measuring(self):
+        """Owner 2026-12-16: the first and last LED of each arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), and the parts that are probed."""
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2",
+                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1"))
 
     def test_text_floors_are_those_of_the_gate(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
@@ -202,7 +227,7 @@ class OnABoard(unittest.TestCase):
     of three passes left one designator (D4, R14, C26) on FID1 (`silk_over_copper`). The fixture puts a part at the top edge
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
-    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False):
+    def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False, covered_tracks=False):
         """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
         (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
         spot below it. Returns the finished board and the process result."""
@@ -237,6 +262,29 @@ class OnABoard(unittest.TestCase):
                     fp.Add(seg)
             b.Add(fp)
             fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(2.95), pcbnew.FromMM(0.6)))   # at the top edge: text only below, on FID1
+            if covered_tracks:                                  # a bottom test point between tracks: no spot is clear of copper
+                tp = pcbnew.FOOTPRINT(b)
+                tp.SetReference("TP1")
+                tp.SetLayer(pcbnew.B_Cu)
+                dot = pcbnew.PAD(tp)
+                dot.SetNumber("1")
+                dot.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+                dot.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+                ls = pcbnew.LSET()
+                ls.AddLayer(pcbnew.B_Cu)
+                ls.AddLayer(pcbnew.B_Mask)
+                dot.SetLayerSet(ls)
+                dot.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5), pcbnew.FromMM(1.5)))
+                tp.Add(dot)
+                b.Add(tp)
+                tp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(30), pcbnew.FromMM(8)))
+                for y in (3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 10.0, 11.0, 12.0, 13.0):
+                    tr = pcbnew.PCB_TRACK(b)
+                    tr.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(22), pcbnew.FromMM(y)))
+                    tr.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(39), pcbnew.FromMM(y)))
+                    tr.SetWidth(pcbnew.FromMM(0.2))
+                    tr.SetLayer(pcbnew.B_Cu)
+                    b.Add(tr)
             for k, ref in enumerate(extra_refs):                                        # more parts, further right, mid height
                 g = pcbnew.FOOTPRINT(b)
                 g.SetReference(ref)
@@ -260,6 +308,13 @@ class OnABoard(unittest.TestCase):
     def bottom_texts(b):
         return [d.GetText() for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS]
 
+    def test_a_label_may_cross_covered_copper(self):
+        """Owner 2026-12-16: silkscreen may run over copper under solder mask, only exposed pads are excluded (JLCPCB)."""
+        board, _ = self.finish(covered_tracks=True)
+        ref = board.FindFootprintByReference("TP1").Reference()
+        self.assertTrue(ref.IsVisible())
+        self.assertEqual(ref.GetLayer(), pcbnew.B_SilkS)
+
     def test_the_board_text_and_title_block_are_the_identity(self):
         """Plan 21 S2 (HW-024): one text busy-light ${HW_REV}, mirrored, 1.0 mm; the title block of identity.py.
         BOARD_ID no longer changes the text."""
@@ -272,6 +327,47 @@ class OnABoard(unittest.TestCase):
         tb = b.GetTitleBlock()
         self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetCompany()), ("busy-light", "${HW_REV}", "busy-light"))
         self.assertNotIn("busy-light other", self.bottom_texts(b))
+
+    def test_a_designator_does_not_move_the_board_text(self):
+        """The board must carry its identification; a designator may be left out. So the board text takes its place first: it is at
+        the same place with the label of TP1 and without it (a label beside TP1 would otherwise take the first free spot)."""
+        def run(args_extra, t):
+            path = Path(t) / "b.kicad_pcb"
+            b = pcbnew.BOARD()
+            edge = pcbnew.PCB_SHAPE(b)
+            edge.SetShape(pcbnew.SHAPE_T_RECT)
+            edge.SetLayer(pcbnew.Edge_Cuts)
+            edge.SetStart(pcbnew.VECTOR2I(0, 0))
+            edge.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(40), pcbnew.FromMM(20)))
+            edge.SetWidth(pcbnew.FromMM(0.1))
+            b.Add(edge)
+            fp = pcbnew.FOOTPRINT(b)
+            fp.SetReference("TP1")
+            pad = pcbnew.PAD(fp)
+            pad.SetNumber("1")
+            pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetLayerSet(pcbnew.PAD.SMDMask())
+            pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5), pcbnew.FromMM(1.5)))
+            fp.Add(pad)
+            b.Add(fp)
+            fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(12.0), pcbnew.FromMM(5.5)))
+            fp.Flip(fp.GetPosition(), False)
+            pcbnew.SaveBoard(str(path), b)
+            res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path), *args_extra], capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stdout[-500:] + res.stderr[-500:])
+            board = pcbnew.LoadBoard(str(path))
+            at = [d.GetPosition() for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+            return (at[0].x, at[0].y), board.FindFootprintByReference("TP1").Reference().IsVisible()
+
+        with tempfile.TemporaryDirectory() as t:
+            skip = Path(t) / "drc.json"
+            skip.write_text(json.dumps({"violations": [{"type": "silk_overlap", "items": [{"description": "Reference field of TP1"}]}]}))
+            with_label, visible = run((), t)
+            without_label, hidden = run((str(skip),), t)
+        self.assertTrue(visible)
+        self.assertFalse(hidden)
+        self.assertEqual(with_label, without_label)
 
     def test_no_room_for_the_board_text_exits_1_without_a_shorter_text(self):
         """Plan 21 S2: on the 20 mm board the reserved box does not fit; no fallback to a smaller or shorter text."""
