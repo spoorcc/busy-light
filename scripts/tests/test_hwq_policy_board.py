@@ -15,10 +15,10 @@ from pathlib import Path
 from hwq import gate, netlist, policy
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 # the netlist of the stored schematic; equal to the generator netlist since plan 22 S5
 NET = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
-SCH = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
+SCH = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_sch"
 STORED_NET = NET
 # Waivers the owner approved (plan 22 G0, D67, D68); a new one needs an owner decision.
 APPROVED_WAIVERS = {
@@ -42,7 +42,7 @@ class BoardPolicyTests(unittest.TestCase):
 
     def test_it_is_owner_approved_and_names_the_board_file(self) -> None:
         p = policy.load_policy(POLICY)
-        self.assertEqual(p.layers.board_file, "hw/kicad/board/busy_light.kicad_pcb")
+        self.assertEqual(p.layers.board_file, "hw/kicad/board/lumnal.kicad_pcb")
         self.assertEqual(p.layers.adr, "ADR-0028")
         text = POLICY.read_text(encoding="utf-8")
         self.assertNotIn("PROVISIONAL", text)

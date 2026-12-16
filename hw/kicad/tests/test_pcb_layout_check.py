@@ -296,9 +296,9 @@ class CopperDocument(unittest.TestCase):
             self.assertEqual(doc["board"], str(path))                   # outside the repository: as given
             self.assertEqual(doc["board_sha256"], hashlib.sha256(b"(kicad_pcb)\n").hexdigest())
             self.assertTrue(doc["revision"])
-        stored = SRC.parent / "board" / "busy_light.kicad_pcb"
+        stored = SRC.parent / "board" / "lumnal.kicad_pcb"
         ident = L.board_identity(str(stored))
-        self.assertEqual(ident["board"], "hw/kicad/board/busy_light.kicad_pcb")
+        self.assertEqual(ident["board"], "hw/kicad/board/lumnal.kicad_pcb")
         doc, _ = L.build_document(pcbnew.BOARD(), [])
         self.assertEqual((doc["board"], doc["board_sha256"], doc["revision"]), (None, None, None))
 
@@ -387,7 +387,7 @@ class CopperDocument(unittest.TestCase):
 class StoredBoard(unittest.TestCase):
     """The stored board (the hand-routed board of plan 22 S5, with U16) passes both copper checks and every rule. Before plan 11 S6 the
     same calls on the old board were the red run (strip gap below 1.0 mm, one connected via at U7 pad 6; plan 11 S3)."""
-    PCB = Path(__file__).resolve().parent.parent / "board" / "busy_light.kicad_pcb"
+    PCB = Path(__file__).resolve().parent.parent / "board" / "lumnal.kicad_pcb"
 
     @classmethod
     def setUpClass(cls):

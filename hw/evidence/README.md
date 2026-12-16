@@ -27,7 +27,7 @@ This format makes each number traceable and checkable by machine.
 ADR-0015 item 8 says vendor datasheets are linked, not committed. Therefore:
 
 - The PDFs live in the datasheets folder, default `/home/ben/Programming/busy-light-datasheets/`.
-  Set the environment variable `BUSY_LIGHT_DATASHEETS` to use another folder.
+  Set the environment variable `LUMNAL_DATASHEETS` (the old name `BUSY_LIGHT_DATASHEETS` is deprecated and still read) to use another folder.
 - A claim file may hold the **SHA-256 of the document**, the **page**, and a **short quote**.
 - A quote is **one sentence or one table row, at most 300 characters**. Never copy a table, a figure or a page.
   The checker refuses a quote with a line break, with more than one sentence, or longer than 300 characters.

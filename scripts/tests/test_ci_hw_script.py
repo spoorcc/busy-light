@@ -120,7 +120,7 @@ class CiHwBoard(unittest.TestCase):
         for rel in (
             "scripts/hwq/gate.py",
             "scripts/hwq/drc_strict.py",
-            "scripts/hwq/policy/busy-light.json",
+            "scripts/hwq/policy/lumnal.json",
             "scripts/hwq/rules/strict.kicad_dru",
             "hw/kicad/board/known-open-violations.json",
         ):

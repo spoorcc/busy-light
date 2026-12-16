@@ -31,9 +31,9 @@ class Build(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = build()
-        cls.board = pcbnew.LoadBoard(str(cls.out / "busy_light.kicad_pcb"))
+        cls.board = pcbnew.LoadBoard(str(cls.out / "lumnal.kicad_pcb"))
         cls.fps = {f.GetReference(): f for f in cls.board.GetFootprints()}
-        cls.info = json.loads((cls.out / "busy_light.placement.json").read_text())
+        cls.info = json.loads((cls.out / "lumnal.placement.json").read_text())
 
     @classmethod
     def tearDownClass(cls):
@@ -63,7 +63,7 @@ class Build(unittest.TestCase):
         js = Path(self.tmp.name) / "layout.json"
         env = {k: v for k, v in __import__("os").environ.items() if k != "P1_PROFILE"}
         subprocess.run([sys.executable, str(HERE.parent / "gen" / "pcb_layout_check.py"),
-                        str(out / "busy_light.kicad_pcb"), "--json", str(js)],
+                        str(out / "lumnal.kicad_pcb"), "--json", str(js)],
                        capture_output=True, text=True, check=False, env=env)
         strip = next(r for r in json.loads(js.read_text())["copper"] if r["name"] == "strip")
         self.assertIs(strip["met"], True, strip)

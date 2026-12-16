@@ -13,12 +13,10 @@ HEAD, else the
           7-character commit, plus `-dirty`), and whether the package may be ordered (release_ok,
           with reasons).
 stamp:    copies the tracked files of the board folder to D and writes the literal revision into
-the copy: the board
-          text, the board title-block revision and the project variable HW_REV. Checks that the
-          text fits the box
-          reserved for identity.RESERVE_TEXT and that the copy differs from the stored board only
-          in those places.
-check-panel: the KiKit panel carries `busy-light <text>` once per board of the panel and no
+          the copy: the board text, the board title-block revision and the project variable
+          HW_REV. Checks that the text fits the box reserved for identity.RESERVE_STRIP_TEXT
+          and that the copy differs from the stored board only in those places.
+check-panel: the KiKit panel carries `lumnal <text>` once per board of the panel and no
 unresolved `${`.
 drc-parity:  the strict DRC reports of the stored and the stamped board have equal tallies and both
 a parity section.
@@ -40,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-STORED_BOARD = "hw/kicad/board/busy_light.kicad_pcb"
+STORED_BOARD = "hw/kicad/board/lumnal.kicad_pcb"
 TAG_RE = re.compile(r"^hw-(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$")
 RELEASES = "docs/verification/releases"
 SHORT = 7
@@ -228,7 +226,7 @@ def stamp(repo: Path, board: Path, out_dir: Path, text: str) -> Path:
     if len(ident) != 1:
         raise CannotRun(f"{len(ident)} texts {identity.BOARD_TEXT!r} on the board, expected one")
     t = ident[0]
-    t.SetText(identity.RESERVE_TEXT)
+    t.SetText(identity.RESERVE_STRIP_TEXT)
     reserve = t.GetBoundingBox()
     t.SetText(literal)
     box = t.GetBoundingBox()
@@ -239,7 +237,9 @@ def stamp(repo: Path, board: Path, out_dir: Path, text: str) -> Path:
         and box.GetTop() >= reserve.GetTop() - tol
         and box.GetBottom() <= reserve.GetBottom() + tol
     ):
-        raise ValueError(f"{literal!r} does not fit the box reserved for {identity.RESERVE_TEXT!r}")
+        raise ValueError(
+            f"{literal!r} does not fit the box reserved for {identity.RESERVE_STRIP_TEXT!r}"
+        )
     tb = b.GetTitleBlock()
     tb.SetRevision(text)
     b.SetTitleBlock(tb)
@@ -256,7 +256,7 @@ def check_panel(panel: Path, text: str, panel_json: Path) -> list[str]:
     root = parse(panel.read_text(encoding="utf-8"))
     layout = json.loads(panel_json.read_text(encoding="utf-8")).get("layout", {})
     expected = int(layout.get("rows", 1)) * int(layout.get("cols", 1))
-    literal = f"busy-light {text}"
+    literal = f"lumnal {text}"
     problems = []
     silk = ("F.SilkS", "B.SilkS")
     texts = [

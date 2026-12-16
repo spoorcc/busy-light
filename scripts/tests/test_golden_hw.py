@@ -12,13 +12,13 @@ def test_normalise_maps_the_old_paths_and_the_old_stem() -> None:
     stem = "busy_light_" + "spike"
     text = f"hw/kicad/{spike}/board-p1/{stem}.kicad_pcb hw/kicad/{spike}/src/x.py"
     text += f" hw/kicad/{spike}/tests/a.py"
-    want = "hw/kicad/board/busy_light.kicad_pcb hw/kicad/gen/x.py hw/kicad/tests/a.py"
+    want = "hw/kicad/board/lumnal.kicad_pcb hw/kicad/gen/x.py hw/kicad/tests/a.py"
     assert golden_hw.normalise(text) == want
 
 
 def test_the_same_output_under_both_layouts_has_one_digest() -> None:
     old = "(title busy_light_" + "spike) hw/kicad/" + "spike-gate/src/pcb_full.py"
-    new = "(title busy_light) hw/kicad/gen/pcb_full.py"
+    new = "(title lumnal) hw/kicad/gen/pcb_full.py"
     assert golden_hw.digest_text(old) == golden_hw.digest_text(new)
 
 
@@ -68,7 +68,7 @@ def test_unordered_digest_ignores_item_order_and_uuids(tmp_path: Path) -> None:
 
 def test_the_s2_names_map_to_the_plain_names() -> None:
     s2 = "hw/kicad/" + "v0/busy_light_" + "v0.kicad_pro"
-    assert golden_hw.normalise(s2) == "hw/kicad/board/busy_light.kicad_pro"
+    assert golden_hw.normalise(s2) == "hw/kicad/board/lumnal.kicad_pro"
 
 
 # ---- plan 20 S0: the frozen, forward-compatible tool
@@ -134,7 +134,7 @@ def test_the_tree_features_are_detected(tmp_path: Path) -> None:
 def test_the_netlist_is_read_under_either_name(tmp_path: Path) -> None:
     data = tmp_path / "data"
     data.mkdir()
-    lay = golden_hw.Layout(tmp_path, tmp_path, tmp_path, "busy_light", data)
+    lay = golden_hw.Layout(tmp_path, tmp_path, tmp_path, "lumnal", data)
     (data / "full-r58r8.net").write_text("x", encoding="utf-8")
     assert golden_hw.netlist(lay).name == "full-r58r8.net"
     (data / "board.net").write_text("x", encoding="utf-8")

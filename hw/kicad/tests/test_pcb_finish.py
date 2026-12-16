@@ -39,7 +39,7 @@ class Rects(unittest.TestCase):
         two bottom texts (R15 and R_SU15, 4 mm apart) were placed overlapping and the DRC reported silk_overlap after three passes.
         Measured with pcbnew.PCB_TEXT.GetBoundingBox() on 2026-11-29 (thickness 0.15 mm, KiCad 10.0.8): (text, height, width, height)."""
         measured = [("R15", 1.0, 3.15, 1.70), ("R_SU15", 1.0, 5.92, 1.70), ("C35", 1.0, 3.15, 1.70), ("TVS4", 1.0, 3.77, 1.70),
-                    ("R_ILIM1", 1.0, 5.87, 1.70), ("busy-light 0000000-dirty", 1.0, 20.25, 1.70)]   # plan 21 S0
+                    ("R_ILIM1", 1.0, 5.87, 1.70), ("lumnal 0000000-dirty", 1.0, 20.25, 1.70)]   # plan 21 S0
         for text, h, w_real, h_real in measured:
             w, hh = F.text_size(text, h)
             self.assertGreaterEqual(w, w_real, text)
@@ -95,10 +95,10 @@ class CopperObstacles(unittest.TestCase):
 
 class Findings(unittest.TestCase):
     def test_identification_text_takes_the_first_free_place(self):
-        pos = F.first_free_box("busy-light ${HW_REV}", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
+        pos = F.first_free_box("lumnal ${HW_REV}", 1.0, [(0.0, 0.0, 30.0, 5.0)], lambda r: r[0] >= 0 and r[1] >= 0,
                                (0.0, 0.0, 40.0, 40.0))
         self.assertIsNotNone(pos)
-        self.assertFalse(F.overlap(F.text_box("busy-light ${HW_REV}", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
+        self.assertFalse(F.overlap(F.text_box("lumnal ${HW_REV}", pos, 1.0), (0.0, 0.0, 30.0, 5.0), F.MARGIN))
 
     def test_box_points_cover_the_inside_of_a_box(self):
         pts = F.box_points((0.0, 0.0, 2.0, 1.0))
@@ -228,7 +228,7 @@ class OnABoard(unittest.TestCase):
     near the corner: its designator fits only below it, where the first fiducial goes."""
 
     def finish(self, width_mm=40.0, expect_rc=0, env=None, extra_refs=(), silk_line=False, covered_tracks=False):
-        """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_TEXT
+        """Plan 21 S2: the board is 40 mm wide (was 20): the identification text needs the box of identity.RESERVE_STRIP_TEXT
         (20.25 mm plus 1.0 mm margin, 0.5 mm inside the edge); T1 stays at the top-left corner, so FID1 still takes the
         spot below it. Returns the finished board and the process result."""
         with tempfile.TemporaryDirectory() as t:
@@ -298,7 +298,7 @@ class OnABoard(unittest.TestCase):
                 b.Add(g)
                 g.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(12.0 + 8.0 * k), pcbnew.FromMM(10.0)))
             pcbnew.SaveBoard(str(path), b)
-            (path.parent / "busy_light.placement.json").write_text(json.dumps({"tab_r": None}))
+            (path.parent / "lumnal.placement.json").write_text(json.dumps({"tab_r": None}))
             res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path)], capture_output=True, text=True, check=False,
                                  env={**os.environ, **(env or {})})
             self.assertEqual(res.returncode, expect_rc, res.stdout[-500:] + res.stderr[-500:])
@@ -316,17 +316,17 @@ class OnABoard(unittest.TestCase):
         self.assertEqual(ref.GetLayer(), pcbnew.B_SilkS)
 
     def test_the_board_text_and_title_block_are_the_identity(self):
-        """Plan 21 S2 (HW-024): one text busy-light ${HW_REV}, mirrored, 1.0 mm; the title block of identity.py.
+        """Plan 21 S2 (HW-024): one text lumnal ${HW_REV}, mirrored, 1.0 mm; the title block of identity.py.
         BOARD_ID no longer changes the text."""
-        b, _ = self.finish(env={"BOARD_ID": "busy-light other"})
-        ident = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+        b, _ = self.finish(env={"BOARD_ID": "lumnal other"})
+        ident = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "lumnal ${HW_REV}"]
         self.assertEqual(len(ident), 1)
         self.assertEqual(ident[0].GetLayer(), pcbnew.B_SilkS)
         self.assertTrue(ident[0].IsMirrored())
         self.assertAlmostEqual(pcbnew.ToMM(ident[0].GetTextHeight()), 1.0)
         tb = b.GetTitleBlock()
-        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetCompany()), ("busy-light", "${HW_REV}", "busy-light"))
-        self.assertNotIn("busy-light other", self.bottom_texts(b))
+        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetCompany()), ("lumnal", "${HW_REV}", "lumnal"))
+        self.assertNotIn("lumnal other", self.bottom_texts(b))
 
     def test_a_designator_does_not_move_the_board_text(self):
         """The board must carry its identification; a designator may be left out. So the board text takes its place first: it is at
@@ -357,7 +357,7 @@ class OnABoard(unittest.TestCase):
             res = subprocess.run([sys.executable, str(Path(F.__file__)), str(path), *args_extra], capture_output=True, text=True, check=False)
             self.assertEqual(res.returncode, 0, res.stdout[-500:] + res.stderr[-500:])
             board = pcbnew.LoadBoard(str(path))
-            at = [d.GetPosition() for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+            at = [d.GetPosition() for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "lumnal ${HW_REV}"]
             return (at[0].x, at[0].y), board.FindFootprintByReference("TP1").Reference().IsVisible()
 
         with tempfile.TemporaryDirectory() as t:
@@ -386,7 +386,7 @@ class OnABoard(unittest.TestCase):
             self.assertAlmostEqual(pcbnew.ToMM(t.GetTextHeight()), 1.0)
             self.assertAlmostEqual(pcbnew.ToMM(t.GetTextThickness()), 0.15)
             self.assertTrue(t.IsVisible())
-        self.assertEqual(self.bottom_texts(b), ["busy-light ${HW_REV}"])
+        self.assertEqual(self.bottom_texts(b), ["lumnal ${HW_REV}"])
         self.assertIn("fab reference overlaps: 0", res.stdout)
         self.assertNotIn("bottom map", res.stdout)
 

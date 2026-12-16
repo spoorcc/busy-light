@@ -21,7 +21,7 @@ from pathlib import Path
 
 import custom_fp
 
-CUSTOM_SYM = {"busy_light"}     # generated box symbols (layout_sch.NS_LIB); file <nick>.kicad_sym in the project
+CUSTOM_SYM = {"lumnal"}     # generated box symbols (layout_sch.NS_LIB); file <nick>.kicad_sym in the project
 CUSTOM_FP = {"CUSTOM"}              # generated footprints (pcb_full); directory <nick>.pretty in the project
 
 _SYM_URI = "${KICAD10_SYMBOL_DIR}/%s.kicad_sym"
@@ -92,7 +92,7 @@ def write_custom_symbol_libs(sch_path: Path, outdir: Path, custom=CUSTOM_SYM) ->
     for nick in sorted(custom):
         lib = SymbolLib()
         lib.version = sch.version
-        lib.generator = "busy-light-lib_tables"
+        lib.generator = "lumnal-lib_tables"
         for s in sorted((s for s in sch.libSymbols if s.libraryNickname == nick), key=lambda s: s.entryName):
             s.libraryNickname = None
             s.libId = s.entryName

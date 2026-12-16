@@ -24,7 +24,7 @@ from hwq.policy import load_policy  # noqa: E402
 from hwq.rules_pcb import _routed_length, rq05_detour  # noqa: E402
 from hwq.thresholds import DEFAULT  # noqa: E402
 
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 
 
 def flagged(path: Path) -> list[dict]:

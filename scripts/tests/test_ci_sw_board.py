@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """scripts/ci_sw.sh builds the application for a board that has an overlay (plan 13 S2).
 
-CI failed with `DT_N_NODELABEL_busy_light_pins_P_unused_io_gpios_IDX_3_VAL_pin undeclared`: the
+CI failed with `DT_N_NODELABEL_lumnal_pins_P_unused_io_gpios_IDX_3_VAL_pin undeclared`: the
 application build used `-b native_sim` (the 32-bit board), whose overlay file does not exist; the
 pins of the cap logic come from `sw/app/boards/native_sim_native_64.overlay`."""
 

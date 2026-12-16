@@ -17,7 +17,7 @@ STUB = """#!/bin/sh
 # stand-in for python3: logs RING and the arguments, writes the files pcb_full.py would write
 echo "RING=[$RING] $*" >> "$STUB_LOG"
 case "$1" in
-  *pcb_full.py) mkdir -p "$3"; : > "$3/busy_light.kicad_pcb"; : > "$3/busy_light.kicad_pro"; : > "$3/busy_light.kicad_dru";;
+  *pcb_full.py) mkdir -p "$3"; : > "$3/lumnal.kicad_pcb"; : > "$3/lumnal.kicad_pro"; : > "$3/lumnal.kicad_dru";;
 esac
 exit 0
 """
@@ -106,7 +106,7 @@ class FinishProfile(unittest.TestCase):
         self.assertEqual(self.layers_of(four), "4")
 
     def test_the_stored_board_has_four(self):
-        stored = (GEN.parent / "board" / "busy_light.kicad_pcb").read_text()
+        stored = (GEN.parent / "board" / "lumnal.kicad_pcb").read_text()
         self.assertEqual(self.layers_of(stored), "4")
 
     def test_the_drc_call_uses_the_derived_profile_and_no_fixed_one(self):

@@ -525,4 +525,4 @@ def layers_allowed(net: str, layers):
 
 
 # ---- the placement record that pcb_full writes next to the board (pcb_quality reads the board centre from it)
-PLACEMENT_JSON = "busy_light.placement.json"
+PLACEMENT_JSON = "lumnal.placement.json"

@@ -133,7 +133,7 @@ def gate_counts(run: Path, full: Path, policy: Path, known_open: Path, layers: i
     out = a / "gate.json"
     out.unlink(missing_ok=True)
     cmd = [sys.executable, "-I", str(GATE), "--only", "sch", "--only", "pcb", "--only", "dq", "--policy", str(policy),
-           "--sch", str(a / "busy_light.kicad_sch"), "--pcb", str(a / "final.kicad_pcb"), "--pro", str(a / "final.kicad_pro"),
+           "--sch", str(a / "lumnal.kicad_sch"), "--pcb", str(a / "final.kicad_pcb"), "--pro", str(a / "final.kicad_pro"),
            "--dru", str(a / "final.kicad_dru"), "--netlist", str(full / "kicad.net"), "--known-open", str(known_open),
            "--drc-profile", "stitched-%dl" % layers, "--drc-report", str(a / "drc_final.json"), "--out", str(out),
            "--root", str(ROOT)]

@@ -19,16 +19,16 @@ FINISH = GEN / "run_finish.sh"
 STORE = GEN / "store_board.sh"
 CONTAINER = GEN / "run_in_kicad.sh"
 BOARD_FILES = (
-    "busy_light.kicad_pcb",
-    "busy_light.kicad_pro",
-    "busy_light.kicad_dru",
-    "busy_light.kicad_prl",
-    "busy_light.kicad_sch",
-    "busy_light.placement.json",
+    "lumnal.kicad_pcb",
+    "lumnal.kicad_pro",
+    "lumnal.kicad_dru",
+    "lumnal.kicad_prl",
+    "lumnal.kicad_sch",
+    "lumnal.placement.json",
     "run_meta.json",
     "fp-lib-table",
     "sym-lib-table",
-    "busy_light.kicad_sym",
+    "lumnal.kicad_sym",
 )
 USAGE_EXIT = 2
 PASSES = 3
@@ -144,9 +144,7 @@ def test_store_replaces_the_board_keeps_the_readme_and_renames_the_drc_reports(
     assert not (target / "repass_meta.json").exists()  # a stale second-pass record must not survive
     assert not (target / "CUSTOM.pretty" / "gone.kicad_mod").exists()
     assert (target / "CUSTOM.pretty" / "fp.kicad_mod").read_text(encoding="utf-8") == "new fp"
-    assert (target / "busy_light.kicad_pcb").read_text(
-        encoding="utf-8"
-    ) == "new busy_light.kicad_pcb"
+    assert (target / "lumnal.kicad_pcb").read_text(encoding="utf-8") == "new lumnal.kicad_pcb"
     # HW-009, plan 18 S2: the DRC reports go to the report folder, not into the board folder
     assert json.loads((reports / "drc_pass3.json").read_text(encoding="utf-8")) == {"pass": 3}
     assert not (target / "drc_pass3.json").exists()
@@ -159,7 +157,7 @@ def test_store_keeps_the_waiver_list_and_drops_other_old_files(tmp_path: Path) -
     board files)."""
     target = tmp_path / "board"
     target.mkdir()
-    (target / "identity.json").write_text('{"title": "busy-light"}', encoding="utf-8")
+    (target / "identity.json").write_text('{"title": "lumnal"}', encoding="utf-8")
     (target / "known-open-violations.json").write_text("{}", encoding="utf-8")
     res = run(
         ["sh", str(STORE), str(make_work(tmp_path, repass=False)), str(target)],
@@ -269,14 +267,14 @@ def make_run(
         (a / f"final.kicad_{f}").write_text(
             board_text(layers) if f == "pcb" else "x", encoding="utf-8"
         )
-    (a / "busy_light.placement.json").write_text("{}", encoding="utf-8")
+    (a / "lumnal.placement.json").write_text("{}", encoding="utf-8")
     (a / "run_meta.json").write_text("{}", encoding="utf-8")
     (a / "repass" / "run_meta.json").write_text("{}", encoding="utf-8")
     if first_pass_kept:
         (a / "final_pass1.kicad_pcb").write_text("x", encoding="utf-8")
     net = root / "net"
     (net / "CUSTOM.pretty").mkdir(parents=True)
-    for f in ("full.kicad_sch", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
+    for f in ("full.kicad_sch", "sym-lib-table", "fp-lib-table", "lumnal.kicad_sym"):
         (net / f).write_text("x", encoding="utf-8")
     return a, net
 
@@ -358,7 +356,7 @@ def test_finish_succeeds_with_the_fakes_and_without_a_prl_file(tmp_path: Path) -
     res = finish(tmp_path, finish_rc=0, drc_rc=0, prl=False)
     assert res.returncode == 0, res.stdout + res.stderr
     assert "finished board in" in res.stdout
-    assert not (tmp_path / "w" / "busy_light.kicad_prl").exists()
+    assert not (tmp_path / "w" / "lumnal.kicad_prl").exists()
 
 
 def test_finish_stores_the_footprint_library_the_board_was_built_with(tmp_path: Path) -> None:
@@ -401,7 +399,7 @@ def test_finish_copies_the_second_pass_record_only_when_that_pass_was_taken(tmp_
 
 def test_store_does_not_need_a_prl_file(tmp_path: Path) -> None:
     w = make_work(tmp_path, repass=False)
-    (w / "busy_light.kicad_prl").unlink()
+    (w / "lumnal.kicad_prl").unlink()
     target = tmp_path / "t"
     res = run(["sh", str(STORE), str(w), str(target)], DRC_REPORT_DIR=str(tmp_path / "reports"))
     assert res.returncode == 0, res.stdout + res.stderr
@@ -505,5 +503,5 @@ def test_container_marks_the_checkout_safe_after_creating_home(tmp_path: Path) -
 
 
 def test_container_passes_no_board_id() -> None:
-    # Plan 21 S2: the board text is "busy-light ${HW_REV}" from identity.py; BOARD_ID is gone.
+    # Plan 21 S2: the board text is "lumnal ${HW_REV}" from identity.py; BOARD_ID is gone.
     assert "BOARD_ID" not in CONTAINER.read_text(encoding="utf-8")

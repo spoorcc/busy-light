@@ -33,7 +33,7 @@ def _id(key: str) -> str:
 
 
 def kicad_mod() -> str:
-    L = [f'(footprint "{NAME}"', "\t(version 20240108)", '\t(generator "busy-light-custom_fp")', '\t(layer "F.Cu")',
+    L = [f'(footprint "{NAME}"', "\t(version 20240108)", '\t(generator "lumnal-custom_fp")', '\t(layer "F.Cu")',
          '\t(descr "TUSB321 RWB X2QFN-12, land pattern of drawing RWB0012A")']
     for key, val, layer, hide in (("Reference", "REF**", "F.SilkS", False), ("Value", NAME, "F.Fab", False)):
         L.append(f'\t(property "{key}" "{val}"\n\t\t(at 0 0 0)\n\t\t(layer "{layer}")\n\t\t(uuid "{_id(key)}")\n'
@@ -67,7 +67,7 @@ def uson10_pads() -> list[tuple[str, float, float, float, float]]:
 
 
 def uson10_mod() -> str:
-    L = [f'(footprint "{USON10_NAME}"', "\t(version 20240108)", '\t(generator "busy-light-custom_fp")', '\t(layer "F.Cu")',
+    L = [f'(footprint "{USON10_NAME}"', "\t(version 20240108)", '\t(generator "lumnal-custom_fp")', '\t(layer "F.Cu")',
          '\t(descr "TPD4E05U06DQAR USON-10 2.5x1.0 mm, land pattern of drawing DQA0010A")']
     for key, val, layer in (("Reference", "REF**", "F.SilkS"), ("Value", USON10_NAME, "F.Fab")):
         L.append(f'\t(property "{key}" "{val}"\n\t\t(at 0 0 0)\n\t\t(layer "{layer}")\n\t\t(uuid "{_id("uson" + key)}")\n'

@@ -115,7 +115,7 @@ def test_scopes() -> None:
     assert cvn.content_in_scope(".claude/skills/x/SKILL.md")
     assert not cvn.content_in_scope("docs/standards/hw-quality-rules.md")
     assert not cvn.content_in_scope("scripts/diagrams/package-lock.json")
-    assert not cvn.content_in_scope("scripts/hwq/policy/busy-light.json")
+    assert not cvn.content_in_scope("scripts/hwq/policy/lumnal.json")
     assert not cvn.content_in_scope("sw/app/boards/x.overlay")
 
 

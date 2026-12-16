@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/s/563408103200/scratchpad/gen1/full.kicad_sch")
-		(date "2026-12-16T22:38:23")
+		(source "/tmp/claude-1000/s/563408103200/scratchpad/gen2/full.kicad_sch")
+		(date "2026-12-16T23:11:06")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -11,8 +11,8 @@
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title "busy-light")
-				(company "busy-light")
+				(title "lumnal")
+				(company "lumnal")
 				(rev "unreleased")
 				(date)
 				(source "full.kicad_sch")
@@ -8002,7 +8002,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "R_SHUNT_KELVIN")
 				(description "")
 			)
@@ -10144,7 +10144,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "CC_IC_TUSB321")
 				(description "")
 			)
@@ -10331,7 +10331,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "TPS3808G01")
 				(description "")
 			)
@@ -10413,7 +10413,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "TPS2553_BOX")
 				(description "")
 			)
@@ -10495,7 +10495,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "TLV75733P_DBV")
 				(description "")
 			)
@@ -10574,7 +10574,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "ESP32_C3_MINI_1")
 				(description "")
 			)
@@ -10842,7 +10842,7 @@
 				)
 			)
 			(libsource
-				(lib "busy_light")
+				(lib "lumnal")
 				(part "ESD_TPD4E05U06")
 				(description "")
 			)
@@ -11375,7 +11375,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "CC_IC_TUSB321")
 			(fields
 				(field
@@ -11456,7 +11456,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "ESD_TPD4E05U06")
 			(fields
 				(field
@@ -11527,7 +11527,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "ESP32_C3_MINI_1")
 			(fields
 				(field
@@ -11743,7 +11743,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "R_SHUNT_KELVIN")
 			(fields
 				(field
@@ -11784,7 +11784,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "TLV75733P_DBV")
 			(fields
 				(field
@@ -11830,7 +11830,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "TPS2553_BOX")
 			(fields
 				(field
@@ -11881,7 +11881,7 @@
 			)
 		)
 		(libpart
-			(lib "busy_light")
+			(lib "lumnal")
 			(part "TPS3808G01")
 			(fields
 				(field
@@ -11954,8 +11954,8 @@
 			(uri "${KICAD10_SYMBOL_DIR}/Switch.kicad_sym")
 		)
 		(library
-			(logical "busy_light")
-			(uri "${KIPRJMOD}/busy_light.kicad_sym")
+			(logical "lumnal")
+			(uri "${KIPRJMOD}/lumnal.kicad_sym")
 		)
 	)
 	(nets

@@ -29,3 +29,93 @@ exclude = [
 ]
 
 # Each allow entry: one path glob, one regex on the finding line, one reason. A stale entry is PN-00.
+
+[[allow]]
+glob = "scripts/golden_hw.py"
+regex = 'busy_light_" \+ "(v0|spike)|busy-light-p1\.json'
+reason = "plan 18/20 rename table: old names held as data"
+
+[[allow]]
+glob = "scripts/tests/test_golden_hw.py"
+regex = 'busy_light_" \+ "(spike|v0)'
+reason = "tests of that table: old stems as input"
+
+[[allow]]
+glob = "scripts/hw_set_identity.py"
+regex = 'busylight_gate|busy-light (\)\?)?P1'
+reason = "finds the old identity of plan 21: old names as data"
+
+[[allow]]
+glob = "scripts/tests/test_hw_set_identity.py"
+regex = 'busylight_gate|busy-light P1'
+reason = "fixtures of the old identity of plan 21"
+
+[[allow]]
+glob = "scripts/version-names-allow.txt"
+regex = 'busy-light P1'
+reason = "frozen reason text of the version-name check"
+
+[[allow]]
+glob = "scripts/version_names.toml"
+regex = 'busy_light_(v0|spike)'
+reason = "patterns of former version names"
+
+[[allow]]
+glob = "scripts/rename_product.py"
+regex = 'busy[-_]light'
+reason = "holds the old-to-new map (DEV-014, kept for reproducibility)"
+
+[[allow]]
+glob = "scripts/part_evidence.py"
+regex = 'busy-light-datasheets|BUSY_LIGHT_DATASHEETS'
+reason = "folder on the contributor disk and the deprecated alias of the variable"
+
+[[allow]]
+glob = "scripts/check_part_evidence.py"
+regex = 'BUSY_LIGHT_DATASHEETS'
+reason = "deprecated alias of the variable"
+
+[[allow]]
+glob = "scripts/test_check_part_evidence.py"
+regex = 'BUSY_LIGHT_DATASHEETS'
+reason = "test of the deprecated alias"
+
+[[allow]]
+glob = "hw/evidence/README.md"
+regex = 'busy-light-datasheets|BUSY_LIGHT_DATASHEETS'
+reason = "folder on the contributor disk and the deprecated alias"
+
+[[allow]]
+glob = "hw/kicad/gen/identity.py"
+regex = '^RESERVE_STRIP_TEXT = '
+reason = "strip pinned at the width of plan 21"
+
+[[allow]]
+glob = "hw/kicad/tests/test_identity.py"
+regex = 'I\.RESERVE_STRIP_TEXT, "busy-light'
+reason = "strip pinned at the width of plan 21"
+
+[[allow]]
+glob = "hw/kicad/path-map.tsv"
+regex = '^hw/kicad/|^scripts/'
+reason = "history map: the old paths are the data"
+
+[[allow]]
+glob = "hw/evidence/schema/part-evidence.schema.json"
+regex = 'github\.com/spoorcc/busy-light'
+reason = "published identifier; changes with the repository rename (O3)"
+
+[[allow]]
+glob = "hw/kicad/README.md"
+regex = 'busy_light_spike'
+reason = "history: the former path of the stored board"
+
+[[allow]]
+glob = "hw/kicad/board/README.md"
+regex = 'git show [0-9a-f]{7}:'
+reason = "history: a git command that reads an old commit"
+
+[[allow]]
+glob = "hw/kicad/gen/button_zone.py"
+regex = 'git show [0-9a-f]{7}:'
+reason = "history: a git command that reads an old commit"

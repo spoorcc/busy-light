@@ -5,7 +5,7 @@
 Always run: JSON Schema (draft 2020-12), unique ids, id prefix, document references, units
 (pint), min <= typ <= max, the 'verified' rule, quote shape (one sentence or one table row),
 formula syntax.
-Run when the datasheets folder exists (BUSY_LIGHT_DATASHEETS or the default path): SHA-256 of each
+Run when the datasheets folder exists (LUMNAL_DATASHEETS or the default path): SHA-256 of each
 document, page count, and that each quote occurs on the cited page. Otherwise these checks are
 reported as NOT RUN, never as passed.
 Run when --netlist is given: every 'used_in' reference exists in the KiCad netlist; the pin table

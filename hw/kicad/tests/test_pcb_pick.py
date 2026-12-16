@@ -151,7 +151,7 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(cmd[1], "-I")
         self.assertEqual([cmd[i + 1] for i, c in enumerate(cmd) if c == "--only"], ["sch", "pcb", "dq"])
         for flag, value in (("--policy", "/pol.json"), ("--known-open", "/ko.json"), ("--drc-profile", "stitched-2l"),
-                            ("--netlist", "/full/kicad.net"), ("--sch", str(run / "a" / "busy_light.kicad_sch")),
+                            ("--netlist", "/full/kicad.net"), ("--sch", str(run / "a" / "lumnal.kicad_sch")),
                             ("--pcb", str(run / "a" / "final.kicad_pcb")), ("--pro", str(run / "a" / "final.kicad_pro")),
                             ("--dru", str(run / "a" / "final.kicad_dru")), ("--drc-report", str(run / "a" / "drc_final.json")),
                             ("--out", str(run / "a" / "gate.json"))):

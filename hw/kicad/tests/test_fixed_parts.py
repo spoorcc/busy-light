@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE.parent / "gen"))
 import golden_fixtures as GF  # noqa: E402
 
 GOLDEN = json.loads((HERE / "data" / "golden-22-s0-fixed.json").read_text(encoding="utf-8"))
-STORED = HERE.parent / "board" / "busy_light.kicad_pcb"
+STORED = HERE.parent / "board" / "lumnal.kicad_pcb"
 
 
 def check(board: Path) -> list[str]:
@@ -32,7 +32,7 @@ class GoldenRecord(unittest.TestCase):
 
     def test_a_generated_board_equals_the_record(self):
         import board_build  # noqa: PLC0415  (builds one board per session)
-        self.assertEqual(check(board_build.build() / "busy_light.kicad_pcb"), [])
+        self.assertEqual(check(board_build.build() / "lumnal.kicad_pcb"), [])
 
 
 class NegativeCases(unittest.TestCase):

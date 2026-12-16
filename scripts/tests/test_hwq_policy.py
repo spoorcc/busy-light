@@ -10,8 +10,8 @@ from hwq import netlist, policy, sch
 from hwq_fixtures import policy_json, write
 
 ROOT = Path(__file__).resolve().parents[2]
-STORED = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
-BOARD = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
+STORED = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
+BOARD = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_sch"
 NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 GENERATED = ROOT / "hw" / "kicad" / "tests" / "data" / "board-generated.net"
 
@@ -25,7 +25,7 @@ class LoadTests(unittest.TestCase):
     def test_valid_policy_loads(self) -> None:
         p = load_data(policy_json())
         self.assertEqual(p.layers.count, 4)
-        self.assertEqual(p.layers.board_file, "hw/kicad/board/busy_light.kicad_pcb")
+        self.assertEqual(p.layers.board_file, "hw/kicad/board/lumnal.kicad_pcb")
         self.assertEqual(p.mcu.ref, "U9")
 
     def test_underscore_keys_are_comments(self) -> None:

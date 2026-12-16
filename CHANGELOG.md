@@ -19,6 +19,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **Hardware names are now `lumnal`** (plan 25 S3, SYS-048, HW-024, DEV-014): the stored KiCad files are `hw/kicad/board/lumnal.*`, the symbol library is `lumnal`, the board text is `lumnal ${HW_REV}`, and the gate policy is `scripts/hwq/policy/lumnal.json`. Only names changed on the board. The datasheet folder variable is `LUMNAL_DATASHEETS`; `BUSY_LIGHT_DATASHEETS` is deprecated and still read.
 - **Firmware names are now `lumnal`** (plan 25 S2, SYS-048, D98): Kconfig symbols `CONFIG_LUMNAL_*` in `sw/app/Kconfig.lumnal`, devicetree compatible `lumnal,pins` and node label `lumnal_pins`, project name, start log message and test names. An overlay or configuration outside the repository that uses the old names must be changed. The hardware, mechanical and most documentation names are not changed yet.
 - **U9 is now the ESP32-C3-MINI-1-N4X** (HW-008, owner decision D85 of 2026-12-16): the N4 is not recommended for new designs. Same pins and footprint; chip revision v1.1. JLCPCB and LCSC had no stock on 2026-12-16. Radio certificates and a firmware boot on v1.1 are not checked. The hand-routing flow now takes part numbers from the stored schematic.
 - The 3D images of the board show the LEDs, the ESP32-C3 module and the small packages that had no model; these are drawn by a project script and are not vendor models (HW-008).

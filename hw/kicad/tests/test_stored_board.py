@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-BOARD = HERE.parent / "board" / "busy_light.kicad_pcb"
+BOARD = HERE.parent / "board" / "lumnal.kicad_pcb"
 sys.path.insert(0, str(HERE.parent / "gen"))
 
 try:
@@ -137,8 +137,8 @@ class StoredBoard(unittest.TestCase):
 
     def test_board_carries_identification_text_and_fiducials(self):
         """Plan 08 R4 (i), RV-019 pass 2 finding 8 (RV-016 row 18): the board identification on B.SilkS and at least three
-        fiducials. Plan 21 S2 (HW-024): exactly one text "busy-light ${HW_REV}", mirrored, 1.0 mm high."""
-        ident = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "busy-light ${HW_REV}"]
+        fiducials. Plan 21 S2 (HW-024): exactly one text "lumnal ${HW_REV}", mirrored, 1.0 mm high."""
+        ident = [d for d in self.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "lumnal ${HW_REV}"]
         self.assertEqual(len(ident), 1)
         self.assertEqual(ident[0].GetLayer(), pcbnew.B_SilkS)
         self.assertTrue(ident[0].IsMirrored())
@@ -149,9 +149,9 @@ class StoredBoard(unittest.TestCase):
     def test_title_blocks_and_project_variable_carry_no_revision(self):
         """Plan 21 S2 (HW-024 (3)): both title blocks name the revision ${HW_REV}; the project defines it as unreleased."""
         tb = self.board.GetTitleBlock()
-        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetDate()), ("busy-light", "${HW_REV}", ""))
+        self.assertEqual((tb.GetTitle(), tb.GetRevision(), tb.GetDate()), ("lumnal", "${HW_REV}", ""))
         sch = BOARD.with_suffix(".kicad_sch").read_text(encoding="utf-8")
-        self.assertIn('(title "busy-light")', sch)
+        self.assertIn('(title "lumnal")', sch)
         self.assertIn('(rev "${HW_REV}")', sch)
         self.assertNotIn("spike", sch[: sch.index("(lib_symbols")])
         pro = json.loads(BOARD.with_suffix(".kicad_pro").read_text(encoding="utf-8"))

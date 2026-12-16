@@ -22,6 +22,6 @@ runs=""
 i=1
 while [ "$i" -le "$N" ]; do runs="$runs $OUT/run$i"; i=$((i + 1)); done
 # shellcheck disable=SC2086
-POLICY=${PICK_POLICY:-$HERE/../../../scripts/hwq/policy/busy-light.json}
+POLICY=${PICK_POLICY:-$HERE/../../../scripts/hwq/policy/lumnal.json}
 KNOWN_OPEN=${PICK_KNOWN_OPEN:-$HERE/../board/known-open-violations.json}
 "$PY" "$HERE/pcb_pick.py" "$OUT" --full "$IN" --policy "$POLICY" --known-open "$KNOWN_OPEN" --layers "$LAYERS" $runs

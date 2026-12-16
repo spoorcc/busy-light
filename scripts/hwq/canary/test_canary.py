@@ -175,15 +175,15 @@ class ParityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             flipped = Path(tmp) / "board"
             shutil.copytree(STORED, flipped)
-            board = pcbnew.LoadBoard(str(flipped / "busy_light.kicad_pcb"))
+            board = pcbnew.LoadBoard(str(flipped / "lumnal.kicad_pcb"))
             pad = next(
                 p for p in board.FindFootprintByReference("R1").Pads() if p.GetNumber() == "1"
             )
             self.assertNotEqual(pad.GetNetname(), "GND")
             pad.SetNet(board.FindNet("GND"))
-            pcbnew.SaveBoard(str(flipped / "busy_light.kicad_pcb"), board)
-            stored = _strict_report(STORED / "busy_light.kicad_pcb")
-            after = _strict_report(flipped / "busy_light.kicad_pcb")
+            pcbnew.SaveBoard(str(flipped / "lumnal.kicad_pcb"), board)
+            stored = _strict_report(STORED / "lumnal.kicad_pcb")
+            after = _strict_report(flipped / "lumnal.kicad_pcb")
         self.assertEqual(stored["schematic_parity"], [], "the stored board has parity findings")
         self.assertEqual([p["type"] for p in after["schematic_parity"]], ["net_conflict"])
 
@@ -206,25 +206,23 @@ class NetlistTests(unittest.TestCase):
     def test_g_and_f_the_export_runs_and_the_net_model_equals_it(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "stored.net"
-            nets = _kicad_netlist(STORED / "busy_light.kicad_sch", out)
+            nets = _kicad_netlist(STORED / "lumnal.kicad_sch", out)
             self.assertGreater(len(nets), 50, "g: the export holds too few nets")
-            model = Nets(sch.load(STORED / "busy_light.kicad_sch"))
+            model = Nets(sch.load(STORED / "lumnal.kicad_sch"))
             self.assertEqual(netlist.compare(model, netlist.load_netlist(out)), [])
 
     def test_f_a_schematic_saved_by_kicad_10_is_refused_or_equal(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
-            before = _kicad_netlist(STORED / "busy_light.kicad_sch", t / "a.net")
+            before = _kicad_netlist(STORED / "lumnal.kicad_sch", t / "a.net")
             shutil.copytree(STORED, t / "up")
-            upgraded = t / "up" / "busy_light.kicad_sch"
+            upgraded = t / "up" / "lumnal.kicad_sch"
             assert KICAD_CLI is not None
             rc = subprocess.run(  # noqa: S603
                 [KICAD_CLI, "sch", "upgrade", str(upgraded)], capture_output=True, check=False
             ).returncode
             self.assertEqual(rc, 0)
-            self.assertNotEqual(
-                upgraded.read_bytes(), (STORED / "busy_light.kicad_sch").read_bytes()
-            )
+            self.assertNotEqual(upgraded.read_bytes(), (STORED / "lumnal.kicad_sch").read_bytes())
             self.assertEqual(
                 _kicad_netlist(upgraded, t / "b.net"), before, "KiCad's own sets differ"
             )
@@ -240,7 +238,7 @@ class NetlistTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             shutil.copytree(STORED, t / "m")
-            path = t / "m" / "busy_light.kicad_sch"
+            path = t / "m" / "lumnal.kicad_sch"
             original = _kicad_netlist(path, t / "a.net")
             ks = KiSchematic.from_file(str(path))
             target = next(

@@ -10,7 +10,7 @@ from hwq.sexpr import SexprError, UnsupportedConstructError
 from hwq_fixtures import Field, SchBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
-STORED_SCH = ROOT / "hw" / "kicad" / "board" / "busy_light.kicad_sch"
+STORED_SCH = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_sch"
 NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 
 

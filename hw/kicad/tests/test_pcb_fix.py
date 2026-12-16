@@ -272,7 +272,7 @@ def track_list(b):
                   for t in (tr[i] for i in range(tr.size())) if t.GetClass() == "PCB_TRACK")
 
 
-POLICY = Path(__file__).resolve().parents[3] / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = Path(__file__).resolve().parents[3] / "scripts" / "hwq" / "policy" / "lumnal.json"
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

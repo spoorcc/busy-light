@@ -87,7 +87,7 @@ class Full(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_project_and_tables_are_written(self):
-        for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
+        for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "lumnal.kicad_sym"):
             self.assertTrue((self.dir / n).is_file(), n)
 
     def test_every_used_nickname_resolves(self):
@@ -98,7 +98,7 @@ class Full(unittest.TestCase):
         self.assertEqual(set(st) - sym, set())      # no unused entry
         self.assertEqual(set(ft) - fp, set())
         for n in sym:
-            if HAVE_KICAD or n == "busy_light":
+            if HAVE_KICAD or n == "lumnal":
                 self.assertTrue(resolve(st[n], self.dir).is_file(), n)
 
     @unittest.skipUnless(HAVE_KICAD, "kicad-cli or the KiCad libraries are not available")
@@ -128,17 +128,17 @@ class Full(unittest.TestCase):
         other = tempfile.TemporaryDirectory()
         try:
             layout_full.write(str(Path(other.name) / "full.kicad_sch"))
-            for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "busy_light.kicad_sym"):
+            for n in ("full.kicad_pro", "sym-lib-table", "fp-lib-table", "lumnal.kicad_sym"):
                 self.assertEqual((self.dir / n).read_bytes(), (Path(other.name) / n).read_bytes(), n)
         finally:
             other.cleanup()
 
     def test_custom_symbols_are_all_in_the_custom_library(self):
-        lib = (self.dir / "busy_light.kicad_sym").read_text(encoding="utf-8")
+        lib = (self.dir / "lumnal.kicad_sym").read_text(encoding="utf-8")
         extra = ("R_SHUNT_KELVIN",)     # plan 11 C5; the switches went with the gate (plan 13)
         for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
-        self.assertNotIn('"busy_light:', lib)
+        self.assertNotIn('"lumnal:', lib)
 
 
 class Gate(unittest.TestCase):

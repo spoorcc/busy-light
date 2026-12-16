@@ -88,9 +88,9 @@ def run_stitch_cli(pads, ref="T1", size=1.0, keep=None):
     `keep` (a function of the stitched board) also its result."""
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
-        src = t / "busy_light.kicad_pcb"
+        src = t / "lumnal.kicad_pcb"
         fixture_board(src, pads, ref, size)
-        (t / "busy_light.placement.json").write_text(json.dumps(
+        (t / "lumnal.placement.json").write_text(json.dumps(
                 {"tab_r": None}))
         drc = t / "drc.json"
         drc.write_text(json.dumps({"unconnected_items": [

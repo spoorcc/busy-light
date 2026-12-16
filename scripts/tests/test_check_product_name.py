@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plan 25 S1 (TC-321): the product-name checker."""
 
-import shutil
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
@@ -17,7 +16,9 @@ CONFIG = cpn.ROOT / cpn.CONFIG
 def make_repo(tmp_path: Path, files: Mapping[str, str | bytes], extra_config: str = "") -> Path:
     """A temporary git repository with the real config (plus extra allow entries)."""
     (tmp_path / "scripts").mkdir()
-    shutil.copy(CONFIG, tmp_path / cpn.CONFIG)
+    # real patterns and scope; the allow entries name real lines, so they would be stale here
+    base = CONFIG.read_text(encoding="utf-8").split("\n[[allow]]")[0]
+    (tmp_path / cpn.CONFIG).write_text(base + "\n", encoding="utf-8")
     if extra_config:
         with (tmp_path / cpn.CONFIG).open("a", encoding="utf-8") as fh:
             fh.write(extra_config)

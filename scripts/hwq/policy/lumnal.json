@@ -1,7 +1,7 @@
 {
   "_comment": "Policy of the board for the quality gate (plan 12; plan 20 D23; plan 22). Approved by the owner with its SHA-256 at plan 22 gate G0 (journal docs/journal/2026-12-08-plan-22-hardware-gate.md; scripts/hwq/approved-hashes.json). An assistant does not edit it to get a pass; every change is shown to the owner as a diff and approved with its hash. A waiver needs a DEV-nnn that is Approved or Accepted in docs/standards/deviations.md and that names the rule.",
   "schema": 1,
-  "board": "busy-light round 58.5 mm board (plan 08 section S, plan 11, plan 13)",
+  "board": "lumnal round 58.5 mm board (plan 08 section S, plan 11, plan 13)",
   "ground_nets": [
     "GND"
   ],
@@ -68,7 +68,7 @@
     "count": 4,
     "adr": "ADR-0028",
     "two_layer_evidence": "docs/verification/reports/two-layer-trial.md",
-    "board_file": "hw/kicad/board/busy_light.kicad_pcb"
+    "board_file": "hw/kicad/board/lumnal.kicad_pcb"
   },
   "waivers": [
     {

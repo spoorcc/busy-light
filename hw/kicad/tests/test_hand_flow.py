@@ -128,7 +128,7 @@ class InputFields(unittest.TestCase):
     def test_the_flow_takes_the_sourcing_fields_from_the_stored_schematic(self):
         """The input board is a snapshot: without this step a rerun brings back a replaced part number (U9, 2026-12-16)."""
         text = (Path(__file__).resolve().parents[1] / "hand" / "run_hand.sh").read_text(encoding="utf-8")
-        step = "pcb_sourcing.py ring_src.kicad_pcb $H/../board/busy_light.kicad_sch"
+        step = "pcb_sourcing.py ring_src.kicad_pcb $H/../board/lumnal.kicad_sch"
         self.assertIn(step, text)
         self.assertLess(text.index("ring_src.kicad_pcb          #"), text.index(step))
         self.assertLess(text.index(step), text.index("sync_netlist.py ring_src.kicad_pcb"))

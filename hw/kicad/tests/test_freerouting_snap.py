@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plan 22 S3 item 3, assumption A1: Freerouting 2.5.0 keeps its tracks on the 45 degree grid when the DSN states
 `(snap_angle fortyfive_degree)` (`pcb_dsn.add_snap_angle`). The test routes a one-net board with the pinned jar. Skipped
-without pcbnew, java or the jar (`FREEROUTING_JAR`, or `~/Programming/busy-light-tools/freerouting-2.5.0.jar`).
+without pcbnew, java or the jar (`FREEROUTING_JAR`, or `~/Programming/lumnal-tools/freerouting-2.5.0.jar`).
 Limit (S3 report): on this small board the router lays 45 degree segments with and without the statement (checked by hand,
 2026-12-09), so the test shows the necessary condition only, not that the statement changes the router's behaviour. The
 fallback `pcb_fix.octilinear_pass` is decided from the four-layer dry run (plan item 13)."""
@@ -25,7 +25,7 @@ try:
 except ImportError:
     pcbnew = None
 
-JAR = Path(os.environ.get("FREEROUTING_JAR") or Path.home() / "Programming" / "busy-light-tools" / "freerouting-2.5.0.jar")
+JAR = Path(os.environ.get("FREEROUTING_JAR") or Path.home() / "Programming" / "lumnal-tools" / "freerouting-2.5.0.jar")
 PINNED = {"f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7",
           "7f8c62471f46ccd165bd0e1d20096404602d56d0480af2da59f31b8c5224a976"}
 

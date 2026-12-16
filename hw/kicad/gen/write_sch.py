@@ -130,7 +130,7 @@ def build(netlist_text: str) -> Schematic:
 
     sch = Schematic.create_new()
     sch.version = 20231120
-    sch.generator = "busy-light-write_sch"
+    sch.generator = "lumnal-write_sch"
     sch.uuid = uid("root")
     sch.paper.paperSize = "A2"
     root_path = "/" + sch.uuid

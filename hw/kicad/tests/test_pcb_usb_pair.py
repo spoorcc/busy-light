@@ -22,7 +22,7 @@ try:
 except ImportError:
     pcbnew = None
 
-POLICY = HERE.parents[2] / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = HERE.parents[2] / "scripts" / "hwq" / "policy" / "lumnal.json"
 
 
 def mm(v):

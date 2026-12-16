@@ -20,7 +20,7 @@ import json
 import sys
 
 m = json.load(open(sys.argv[1], encoding="utf-8"))
-print(f"- Revision: {m.get('hw_revision', '?')} (board text: busy-light {m.get('hw_revision', '?')})")
+print(f"- Revision: {m.get('hw_revision', '?')} (board text: lumnal {m.get('hw_revision', '?')})")
 print(f"- Commit: {m.get('commit', '?')}")
 if m.get("orderable"):
     print("- Orderable: yes")

@@ -21,7 +21,7 @@ from hwq.rules_pcb import rq13_pad_detour  # noqa: E402
 from hwq.thresholds import DEFAULT  # noqa: E402
 
 CLEARANCE = 0.15   # mm
-POLICY = ROOT / "scripts" / "hwq" / "policy" / "busy-light.json"
+POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 
 
 def detours(path):

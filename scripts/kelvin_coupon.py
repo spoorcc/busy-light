@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "hw" / "kicad" / "gen"))
 import custom_fp  # type: ignore[import-not-found,unused-ignore]  # noqa: E402
 
-PRO = HERE.parent / "hw" / "kicad" / "board" / "busy_light.kicad_pro"
+PRO = HERE.parent / "hw" / "kicad" / "board" / "lumnal.kicad_pro"
 
 BOARD_W, BOARD_H = 24.0, 16.0  # mm
 NETS = {

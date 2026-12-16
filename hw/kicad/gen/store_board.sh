@@ -13,8 +13,8 @@ ROOT=$(cd "$HERE/../../.." && pwd)
 T=${2:-${BOARD_DIR:-$ROOT/hw/kicad/board}}
 R=${DRC_REPORT_DIR:-$ROOT/docs/verification/reports/hw-drc}
 [ -n "$W" ] || { sed -n 3,7p "$0"; exit 2; }
-for f in busy_light.kicad_pcb busy_light.kicad_pro busy_light.kicad_dru busy_light.kicad_sch \
-         busy_light.placement.json run_meta.json fp-lib-table sym-lib-table busy_light.kicad_sym drc1.json drc2.json drc3.json; do
+for f in lumnal.kicad_pcb lumnal.kicad_pro lumnal.kicad_dru lumnal.kicad_sch \
+         lumnal.placement.json run_meta.json fp-lib-table sym-lib-table lumnal.kicad_sym drc1.json drc2.json drc3.json; do
   [ -f "$W/$f" ] || { echo "store_board: no $f in $W"; exit 2; }
 done
 [ -d "$W/CUSTOM.pretty" ] || { echo "store_board: no CUSTOM.pretty in $W"; exit 2; }
@@ -23,9 +23,9 @@ for f in "$T"/*; do
   [ -e "$f" ] || continue
   case "$(basename "$f")" in README.md|known-open-violations.json) ;; *) rm -rf "$f" ;; esac
 done
-for f in busy_light.kicad_pcb busy_light.kicad_pro busy_light.kicad_dru busy_light.kicad_sch \
-         busy_light.placement.json run_meta.json fp-lib-table sym-lib-table busy_light.kicad_sym; do cp "$W/$f" "$T/"; done
-[ -f "$W/busy_light.kicad_prl" ] && cp "$W/busy_light.kicad_prl" "$T/"   # git-ignored KiCad side file; optional
+for f in lumnal.kicad_pcb lumnal.kicad_pro lumnal.kicad_dru lumnal.kicad_sch \
+         lumnal.placement.json run_meta.json fp-lib-table sym-lib-table lumnal.kicad_sym; do cp "$W/$f" "$T/"; done
+[ -f "$W/lumnal.kicad_prl" ] && cp "$W/lumnal.kicad_prl" "$T/"   # git-ignored KiCad side file; optional
 [ -f "$W/repass_meta.json" ] && cp "$W/repass_meta.json" "$T/"
 cp -r "$W/CUSTOM.pretty" "$T/"
 mkdir -p "$R"
