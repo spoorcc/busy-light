@@ -31,6 +31,10 @@ Out of scope: firmware, housing (except the effect of a flat bottom), order pack
 | D3 | Hierarchical sheets | Yes: power, controller, LEDs | The gate loader and schematic generator must learn sheets first |
 | D4 | New gate rules R1 to R8 | Approve as Draft rules, then make them blocking | Standard `hw-quality-rules.md` changes; the stored board fails until the revision |
 
+**Decided by the owner on 2026-12-16** (`docs/journal/2026-12-16-design-review-decisions.md`): D1 remove the inverter;
+D2 keep the TPS2553; D3 split into hierarchical sheets; D4 add all new checks. The other actions of section 5 are the
+assistant's proposal and are not yet approved.
+
 ## 5. Detailed implementation plan
 Exact values and code interfaces are written after D1 to D4 (before the goldfish review).
 
@@ -60,6 +64,12 @@ Proposed rules (rule, what it measures):
 | R7 | Detour limit also between neighbouring pads of nets with more than two pads |
 | R8 | No surface-mount footprint on the bottom (test points and fiducials excepted) |
 | R9 | Debug pins of the module reach a test point or connector (extends SQ-10) |
+
+The checks are written (branch `design-review-rules`): R1 is SQ-20, R2 to R8 are RQ-08 to RQ-14, R9 is part of SQ-10. On the
+present board they report 2 open debug pins, 12 drawing findings, 82 narrow runs, 61 % pair coupling, U9 and U11
+decoupling, 4 lines that do not pass through U16, 3 forks, 27 detours and 2 bottom footprints. Not all detours may be
+removable (for example between the two VBUS pads of J1); each one that stays needs a waiver from the owner. They merge
+only with a board that passes (ADR-0033 rule 3).
 
 ## 6. Test and verification plan
 Each rule gets a failing test on a small fixture first, then must report the findings of RV-037 on the present board.
