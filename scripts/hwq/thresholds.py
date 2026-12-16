@@ -48,6 +48,13 @@ class Thresholds:
     skew_max_mm: float = 0.5
     protection_max_mm: float = 10.0
     node_tol_mm: float = 0.05
+    preferred_track_mm: float = 0.2
+    preferred_neck_max_mm: float = 1.0
+    pair_gap_max_mm: float = 0.25
+    pair_coupled_min: float = 0.8
+    decoupling_max_mm: float = 4.0
+    small_cap_max_nf: float = 100.0
+    pad_detour_min_mm: float = 1.0
     floors: dict[str, float] = field(default_factory=_floors)
 
 

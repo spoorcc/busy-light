@@ -74,7 +74,14 @@ class GateCase(unittest.TestCase):
                 "adr": "ADR-0020",
                 "board_file": "hw/kicad/board/busy_light.kicad_pcb",
                 "two_layer_evidence": EVIDENCE,
-            }
+            },
+            # the synthetic module has no serial pins to bring out (SQ-10 has its own tests)
+            mcu={
+                "ref": "U9",
+                "debug_pins": ["GPIO99"],
+                "strap_pins": ["GPIO9"],
+                "reserved_pins": {},
+            },
         )
         self.sch = self._sch()
         self.pcb = write(r / "t.kicad_pcb", self._clean_board().text())
@@ -155,7 +162,7 @@ class ExitCodeTests(GateCase):
     def test_clean_set_exits_0(self) -> None:
         code, out = self.run_gate()
         self.assertEqual(code, 0, out)
-        self.assertIn("gate: 0 rule(s) fail, 0 not run, 27 pass", out)
+        self.assertIn("gate: 0 rule(s) fail, 0 not run, 35 pass", out)
 
     def test_a_failing_rule_exits_1(self) -> None:
         b = self._clean_board()
@@ -212,7 +219,7 @@ class ExitCodeTests(GateCase):
         write(self.sch, text)
         code, out = self.run_gate()
         self.assertEqual(code, 2)
-        self.assertEqual(out.count("NOT RUN"), 12, out)  # SQ-00 to SQ-10 and SQ-19
+        self.assertEqual(out.count("NOT RUN"), 13, out)  # SQ-00 to SQ-10, SQ-19 and SQ-20
         self.assertIn("'sheet'", out)
 
     def test_a_schematic_element_that_can_join_nets_does_not_stop_the_board_rules(self) -> None:
@@ -346,7 +353,7 @@ class ReportTests(GateCase):
             self.assertIn(name, tool_files)
         self.assertEqual(data["thresholds"]["neck_max_mm"], DEFAULT.neck_max_mm)
         self.assertEqual(data["rules"]["SQ-01"]["status"], "PASS")
-        self.assertEqual(len(data["rules"]), 27)
+        self.assertEqual(len(data["rules"]), 35)
 
 
 class DeviationParserTests(unittest.TestCase):

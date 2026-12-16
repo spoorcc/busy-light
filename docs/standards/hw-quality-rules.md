@@ -3,6 +3,9 @@
 - **Status:** **Approved** (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D66 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the
   assistant). Text: Draft 3 (plan 22 S0: rows SQ-19 and DQ-07 added, DQ-06 and RQ-06 texts aligned with the checks).
 - **Date:** 2026-11-30, revised 2026-12-02 after RV-023
+- **Amendment 2026-12-16 (RV-037, plan 27 D4):** the owner approved adding SQ-20, RQ-08 to RQ-14 and the stricter SQ-10. The
+  seven new numbers and the changed text are the assistant's and are **Proposed** until the owner approves the new hash of
+  `thresholds.py`.
 - **Origin:** an external design review of the P1 board (2026-11-30; reviewer not named at the owner's request) and the
   measurements of plan 12. Plan: `docs/plans/12-stricter-hw-quality-gate.md`. Review record: `docs/reviews/RV-023-plan-12-quality-gate-goldfish.md`.
 - **Traces:** HW-019 (new, Draft), HW-009 (not changed), HW-008, HW-006, HW-010, ADR-0020, ADR-0029 (Proposed); `docs/standards/design-hw.md` section 7;
@@ -33,8 +36,9 @@ provisional until the owner approves them: until then a pass of the gate is not 
 | SQ-07 | One node has one pull resistor per rail. Two resistors from one net to the same rail need a waiver (`DEV-nnn`, Approved, naming SQ-07) that says why. | 0 | [review] | `sq07_parallel_pulls` |
 | SQ-08 | One multi-channel ESD array protects the signal lines of one connector. Two or more single-channel TVS diodes on the signal lines of the same connector are a finding. Rail clamps (VBUS) are not signal lines. A deliberate choice recorded in an Accepted ADR needs a waiver like any other. | 0 | [review] | `sq08_esd_consolidation` |
 | SQ-09 | Every ESD or TVS part is listed in the policy, and at least one of its non-ground nets reaches a connector pad listed in the policy or is a net the policy lists as exposed with a written reason (a button actuator, an antenna). A pass-through array may have one such net on each side. Otherwise the part has no recorded exposure. | 0 | [review] | `sq09_protection_exposure` |
-| SQ-10 | Debug pins of the MCU module (UART0) carry only a test point, a debug connector or a pull resistor to a rail. Strap pins carry only a pull resistor, a test point or a boot switch. Any other use is a finding, and the message names the unused GPIO pins. | 0 | [review] | `sq10_pin_policy` |
+| SQ-10 | Debug pins of the MCU module (UART0) reach a test point or a debug connector, and carry nothing else except a pull resistor to a rail. Strap pins carry only a pull resistor, a test point or a boot switch. Any other use is a finding, and the message names the unused GPIO pins. | 0 | [review] | `sq10_pin_policy` |
 | SQ-19 | Every symbol that goes to the BOM (not a `#PWR` or `#FLG` symbol, not marked `(in_bom no)`) has non-empty `MPN` and `Manufacturer` fields (RV-027 C2; plan 18 section 4.3). | 0 | [review] [project] | `sq19_sourcing` |
+| SQ-20 | Ground symbols point down, supply symbols point up, and labels are horizontal (RV-037). | 0 | [review] | `sq20_orientation` |
 
 Notes.
 - SQ-00 (not a design rule) checks that the net model of the gate equals the KiCad netlist export when `--netlist` is given. A
@@ -58,7 +62,7 @@ Notes.
   90 or 270 degrees (the order of mirror and rotation is not validated against KiCad). Each of these makes the SQ rules
   NOT RUN, never a pass.
 
-## 2. Routing rules (RQ)
+## 2. Routing and placement rules (RQ)
 
 Read from the `.kicad_pcb` file (KiCad 10 format). A run is a chain of same-net, same-layer segments that meet at nodes with
 exactly two segment ends and no pad or via.
@@ -72,6 +76,13 @@ exactly two segment ends and no pad or via.
 | RQ-05 | A two-pad signal net is routed at most 1.5 times its pad-to-pad distance, when the pads are more than 3 mm apart. Rails and ground are not counted. | ratio 1.5; distance 3 mm | [measured] [project] | `rq05_detour` |
 | RQ-06 | A differential pair listed in the policy has matched length, the same via count and the same set of layers. A leg is a chain of nets when a part (an ESD array) splits it; the lengths, vias and layers of the chain are added. A listed net that has no pad on the board is a finding (it is not counted as 0 mm). | skew at most 0.5 mm; via count equal | [project] | `rq06_diff_pair` |
 | RQ-07 | An ESD or TVS part sits close to the connector pad of the line it protects. | pad to pad at most 10 mm, straight line | [project] | `rq07_protection_distance` |
+| RQ-08 | A track is not narrower than the preferred width, except a short neck that ends at a pad (RV-037). | signal and rail width 0.2 mm; neck at most 1.0 mm | [review] [project] | `rq08_preferred_width` |
+| RQ-09 | A differential pair listed in the policy is coupled along its run. | gap at most 0.25 mm over at least 80 % | [review] [project] | `rq09_pair_coupling` |
+| RQ-10 | Each IC supply pin on a rail has a capacitor near it, and the nearest one is a small one. A DNP capacitor does not count; rail source pins are not checked. | capacitor within 4 mm; small means at most 100 nF | [review] [project] | `rq10_decoupling` |
+| RQ-11 | A protection array of four pads or more has each line on two of its pads, so that the line passes through. | 0 open | [review] [doc] | `rq11_flow_through` |
+| RQ-12 | No acute fork where three or more track ends meet (RQ-03 covers two). | 90 degrees (tolerance 0.5) | [review] | `rq12_acute_forks` |
+| RQ-13 | On a net with three or more pads, two pads that the copper joins without a third pad in between are joined at most 1.5 times their distance (RQ-05 ratio). Ground is not counted. | pads more than 1 mm apart | [review] [project] | `rq13_pad_detour` |
+| RQ-14 | No surface-mount footprint on the bottom side; test points, fiducials and holes excepted (HW-008). | 0 | [review] | `rq14_bottom_smd` |
 
 Notes.
 - The old tidiness numbers (`pcb_quality.py`) only ranked boards that had the same gate score. RQ-01 to RQ-04 are limits.

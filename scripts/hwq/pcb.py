@@ -81,6 +81,7 @@ class Footprint:
     rot: float
     layer: str
     pads: list[Pad]
+    value: str = ""
 
 
 @dataclass(frozen=True)
@@ -139,6 +140,13 @@ def _reference(fp: list[Any]) -> str:
     return ""
 
 
+def _property(fp: list[Any], name: str) -> str:
+    for pr in children(fp, "property"):
+        if as_str(pr[1]) == name:
+            return as_str(pr[2])
+    return ""
+
+
 def _expand_layers(layers: tuple[str, ...], copper: list[str]) -> tuple[str, ...]:
     """Replace the wildcards `*.Cu` (all copper layers) and `F&B.Cu` (outer layers)."""
     out: list[str] = []
@@ -188,6 +196,7 @@ def _read_footprint(fp: list[Any], table: dict[str, str], copper: list[str]) -> 
         rot=rot,
         layer=as_str(layer_node[1]) if layer_node else "F.Cu",
         pads=pads,
+        value=_property(fp, "Value"),
     )
 
 

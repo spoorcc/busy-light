@@ -24,6 +24,16 @@ STATED: dict[str, dict[str, float]] = {
     "ratio 1.5; distance 3 mm": {"detour_ratio": 1.5, "detour_min_dist_mm": 3.0},
     "skew at most 0.5 mm": {"skew_max_mm": 0.5},
     "pad to pad at most 10 mm": {"protection_max_mm": 10.0},
+    "signal and rail width 0.2 mm; neck at most 1.0 mm": {
+        "preferred_track_mm": 0.2,
+        "preferred_neck_max_mm": 1.0,
+    },
+    "gap at most 0.25 mm over at least 80 %": {"pair_gap_max_mm": 0.25, "pair_coupled_min": 0.8},
+    "capacitor within 4 mm; small means at most 100 nF": {
+        "decoupling_max_mm": 4.0,
+        "small_cap_max_nf": 100.0,
+    },
+    "pads more than 1 mm apart": {"pad_detour_min_mm": 1.0},
 }
 # How the checks measure (not rules): stated in the "Implementation tolerances" paragraph.
 TOLERANCES: dict[str, dict[str, float]] = {
@@ -69,8 +79,8 @@ class StandardAgainstCode(unittest.TestCase):
         self.assertEqual(rules_pcb.ACUTE_TOL_DEG, 0.5)
 
     def test_the_standard_names_every_rule_id_once_in_its_tables(self) -> None:
-        ids = [f"SQ-{i:02d}" for i in range(1, 11)]
-        ids += [f"RQ-{i:02d}" for i in range(1, 8)] + [f"DQ-{i:02d}" for i in range(1, 7)]
+        ids = [f"SQ-{i:02d}" for i in range(1, 11)] + ["SQ-19", "SQ-20"]
+        ids += [f"RQ-{i:02d}" for i in range(1, 15)] + [f"DQ-{i:02d}" for i in range(1, 7)]
         for rule in ids:
             self.assertEqual(len(re.findall(rf"^\| {rule} \|", self.text, re.MULTILINE)), 1, rule)
 

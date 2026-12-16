@@ -322,7 +322,7 @@ class Rq07Tests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_every_rule_is_registered(self) -> None:
-        self.assertEqual(sorted(rules_pcb.RULES), [f"RQ-0{i}" for i in range(1, 8)])
+        self.assertEqual(sorted(rules_pcb.RULES), [f"RQ-{i:02d}" for i in range(1, 15)])
 
 
 if __name__ == "__main__":

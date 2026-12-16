@@ -425,11 +425,21 @@ class Sq09Tests(unittest.TestCase):
         self.assertIn("protection_refs", f[0].message)
 
 
+def _test_point(b: SchBuilder, pin: str, net: str, ref: str, y: float) -> None:
+    b.tie("U9", pin, net)
+    b.symbol("Device:R", ref, "TP", 20, y)
+    b.tie(ref, "1", net)
+
+
 class Sq10Tests(unittest.TestCase):
     def _mcu(self, far: str | None) -> SchBuilder:
         b = SchBuilder()
         b.symbol("MCU:Module", "U9", "MODULE", 100, 50)
         b.tie("U9", "3", "RX")  # GPIO20 U0RXD
+        _test_point(b, "4", "TX", "TP2", 70)  # GPIO21 U0TXD
+        if far == "R_RAIL":
+            b.symbol("Device:R", "TP1", "TP", 20, 80)
+            b.tie("TP1", "1", "RX")
         if far == "TP":
             b.symbol("Device:R", "TP1", "TP", 20, 50)
             b.tie("TP1", "1", "RX")
@@ -463,6 +473,8 @@ class Sq10Tests(unittest.TestCase):
         b.tie("U9", "5", "BOOT")
         b.symbol("Device:R", "SW1", "SW", 20, 50)
         b.tie("SW1", "1", "BOOT")
+        _test_point(b, "3", "RX", "TP1", 70)
+        _test_point(b, "4", "TX", "TP2", 90)
         self.assertEqual(run(rules_sch.sq10_pin_policy, b), [])
 
     def test_missing_mcu_is_not_run(self) -> None:
@@ -497,7 +509,9 @@ class Sq19Tests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_every_rule_is_registered_once(self) -> None:
-        self.assertEqual(sorted(rules_sch.RULES), [*(f"SQ-{i:02d}" for i in range(1, 11)), "SQ-19"])
+        self.assertEqual(
+            sorted(rules_sch.RULES), [*(f"SQ-{i:02d}" for i in range(1, 11)), "SQ-19", "SQ-20"]
+        )
 
 
 if __name__ == "__main__":
