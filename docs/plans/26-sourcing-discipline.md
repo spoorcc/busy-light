@@ -1,7 +1,8 @@
 # 26 -- Sourcing as its own discipline: all sourcing information in `sourcing/`, not tied to one shop (design doc)
 
-- **Status:** Draft 5 (2026-12-16). Not approved. Drafts 1 to 3 had a comprehension review, three antagonistic reviews and a readiness review (RV-036).
-  Draft 5 narrows and regroups the plan on the owner's request. Only the owner sets `Approved`.
+- **Status:** **Approved** as the plan, Draft 5 (owner, Ben Spoor, 2026-12-16, chat: "Accept"; recorded by the assistant in
+  `docs/journal/2026-12-16-plan-26-approval.md`). The approval does **not** cover ADR-0037, HW-026 to HW-029, DEV-013, RISK-061 or the `CLAUDE.md` edits, which
+  are drafted at S0a and approved at S0b. Reviews are recorded in RV-036; the fixes after the last review were not reviewed again.
 - **Numbering:** drafted as plan 25 and RV-035; renumbered on 2026-12-16 because the Lumnal rebrand plan (PR #19), which the owner approved, has those numbers.
 - **Date:** 2026-12-12, revised 2026-12-16. **Owner:** Ben Spoor (decides); written by the assistant.
 - **Area:** project (hw, docs and CI are touched; no schematic output, board or firmware change)
@@ -136,7 +137,7 @@ source; replacing a part for sourcing reasons needs an owner decision and part e
 
 ### 4.6 Gap against the hardware design standard
 `docs/standards/design-hw.md` section 5 requires, per BOM line, a lifecycle status that is not NRND or EOL, at least 2 sources or a recorded risk acceptance
-(`RISK-nnn`), and listed alternates. This plan does not meet that: it records `unknown`, keeps an NRND part with a decision, and has no alternates. S0a therefore
+(`RISK-nnn`), and listed alternates. This plan does not meet that: it records `unknown`, allows an NRND part with a decision, and has no alternates. S0a therefore
 drafts `DEV-013` (prototype only; review at the first order of a product build) linked to `RISK-061` (single-source and NRND parts), both for the owner. PR #19
 holds DEV-012 and RISK-060. If the owner rejects the deviation, an `alternates` field and a second-source check must be added to this plan first.
 
@@ -158,8 +159,8 @@ Each increment ends with tests green, a commit and a push.
   - `avl.py` record loader and `resolve()`; a throwaway migration script writes `sourcing/avl/` for the used keys only. **Unused keys are not migrated**; git history
     keeps them. A test that only checks a removed key (for example the `Button` switch) is removed with it, and each one is listed in S2.0. The test that dead LCSC numbers do
     not return stays. Test boards built from `hw/kicad/tests/data/gate.net` use some unused keys and lose those fields; S2.0 lists them and the `pcb_full` tests must pass.
-  - Lifecycle is `unknown` except `ESP32-C3-MINI-1` (`nrnd`, source the 2026-12-12 snapshot). **The owner decides U9 before this increment** (keep N4 for the
-    prototype and plan N4X, or switch), recorded as a journal row, so that SC-05 can pass.
+  - Lifecycle is `unknown` except `ESP32-C3-MINI-1`: U9 is the N4X (owner decision D85, 2026-12-16, PR #20), so its state is `active` with the Espressif module
+    datasheet v2.3 as source. **PR #20 is merged before this increment**, so that the golden file holds the N4X.
   - `hw/kicad/gen/sourcing.py` keeps its name and API and fills `SOURCING` and `SOURCING_BY_FP` from the records. Acceptance: golden equal; both identity tests,
     sourcing, board and layout tests green in the container; a loader test per failure case; the two changes of A4; `scripts/avl.py` in the `paths` filter of `fab-release.yml`; the header of `fab_missing_lcsc.txt` and the
     `fab_check.py` docstring name the records instead of `sourcing.py`.
@@ -189,7 +190,8 @@ lookups, any shop upload.
 | R6 | PR #19 (rename) changes the same files | Merge one first and rebase the other; not tested |
 | R7 | Invented facts | Lifecycle defaults to `unknown`; order numbers and shop facts only with a source |
 
-Open for the owner: (1) accept DEV-013 (4.6) or add alternates to the plan; (2) the U9 decision before S2; (3) the wording of the `CLAUDE.md` rule; (4) the U10
+Decided: U9 is the N4X (D85); no alternates in this plan, a deviation instead (4.6). Open for the owner at S0b: (1) the text of DEV-013 and RISK-061; (2) the
+wording of the `CLAUDE.md` rule; (3) the U10
 evidence file names the DBV package while the BOM part is the DCK package (to verify; not part of this plan).
 
 ## 8. Rollout, rollback, traceability
