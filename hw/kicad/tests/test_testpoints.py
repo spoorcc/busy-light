@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 11 S3, C6: test points TP1 to TP12 (HW-006): net, layer B.Cu, pad size, exclusion from BOM and CPL, a reference
+"""Plan 11 S3, C6: test points TP1 to TP14 (HW-006): net, layer B.Cu, pad size, exclusion from BOM and CPL, a reference
 text on B.SilkS and a minimum centre spacing. `pcb_testpoints.check` runs on synthetic boards here; on the finished board
 it runs in the S5 acceptance (j). Needs pcbnew."""
 import sys
@@ -122,9 +122,10 @@ class Check(unittest.TestCase):
         self.assertIn("TP2", fails[0])
         self.assertIn("2.5", fails[0])
 
-    def test_the_expected_nets_of_the_netlist_cover_tp1_to_tp12(self):
+    def test_the_expected_nets_of_the_netlist_cover_tp1_to_tp14(self):
         exp = T.expected_nets(HERE / "data" / "board.net")
-        self.assertEqual(sorted(exp, key=lambda r: int(r[2:])), ["TP%d" % i for i in range(1, 13)])
+        self.assertEqual(sorted(exp, key=lambda r: int(r[2:])), ["TP%d" % i for i in range(1, 15)])
+        self.assertEqual((exp["TP13"], exp["TP14"]), ("/UART_TXD", "/UART_RXD"))
         self.assertEqual((exp["TP8"], exp["TP9"], exp["TP10"], exp["TP11"], exp["TP12"]),
                          ("VBUS_IC", "/CC_OK_1A5", "GND", "/VBUS_KS", "/VBUS_IC_KS"))
 

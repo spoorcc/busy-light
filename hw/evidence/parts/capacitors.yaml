@@ -57,7 +57,7 @@ part:
   - C54
   - C55
   - C56
-  - C59
+  - C60
   schematic_symbol: Device:C
 documents: []
 defaults:

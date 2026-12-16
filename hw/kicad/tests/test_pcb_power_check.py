@@ -80,9 +80,14 @@ class ReportCases(unittest.TestCase):
     def test_the_report_pads_are_on_the_3v3_net_of_the_netlist(self):
         comps, nets = pcb_full.read_netlist(str(netlist_path()))
         pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
+        gone = set()
         for key, (src, dst, _a, _b) in PC.report_cases().items():
             for ref, pad in (src, dst):
+                if ref not in comps:                             # U10 left the board (ADR-0036); its report case gives no value
+                    gone.add(ref)
+                    continue
                 self.assertEqual(pin_net[(ref, pad)], PC.case_net(key), (key, ref, pad))
+        self.assertEqual(gone, {"U10"})                          # pcb_power_check.py is hash-controlled: the owner removes it
 
     def test_report_cases_are_not_in_the_cases_that_the_consumers_read(self):
         self.assertFalse(set(PC.report_cases()) & set(PC.cases()))

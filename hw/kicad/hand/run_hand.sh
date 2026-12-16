@@ -3,7 +3,7 @@
 # Hand-routing flow (plan 22 S5, owner request of 2026-12-11): hand placement of the parts behind the connector, a reserved no-via
 # corridor for the B.Cu hop of the USB pair, fine-pitch escapes, the USB pair of the generator, the GND patch under its B.Cu part,
 # all nets (key nets first), test points, island repair, via pruning, kink remover, merged pad exits, widening, final patch step (return vias), zone fill.
-# Usage: run_hand.sh <work dir>      Environment: PY (default python3, with pcbnew), BOX (corridor x0,y0,x1,y1 in mm),
+# Usage: NET=<kicad.net> run_hand.sh <work dir>      Environment: PY (default python3, with pcbnew), BOX (corridor x0,y0,x1,y1 in mm),
 #   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept),
 #   FROM=C (start at stage C with the sB.kicad_pcb of an earlier run: test points and everything after)
 #   FROM=S (start at the kink remover with the sP.kicad_pcb and the sR.* files of an earlier run)
@@ -14,10 +14,12 @@ mkdir -p "$D"; cd "$D" || exit 2
 if [ "${FROM:-0}" = 0 ]; then
 \cp -f $H/inputs/ring.kicad_pro.src in.kicad_pro; \cp -f $H/inputs/ring.kicad_dru.src in.kicad_dru; \cp -f $H/inputs/ring.placement.json in.placement.json
 \cp -f $H/inputs/ring.kicad_pcb.src ring_src.kicad_pcb          # the .src names keep the repository checks (DRC loop, project tests) off the input files
-$PY $H/hand_place.py ring_src.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
-$PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,38.9,62.4,41.9} > res.log 2>&1
+[ -f "$NET" ] || { echo "run_hand: set NET to the netlist of the schematic (gen/run_full.sh writes kicad.net)"; exit 2; }
+$PY $H/sync_netlist.py ring_src.kicad_pcb synced.kicad_pcb "$NET" > sync.log 2>&1
+$PY $H/hand_place.py synced.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
+$PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,36.8,62.4,41.9} > res.log 2>&1
 STAGE=0 $PY $H/route_all.py res.kicad_pcb s00.kicad_pcb s00.json > s00.log 2>&1
-$PY $G/pcb_usb_pair.py s00.kicad_pcb pair.kicad_pcb > pair.log 2>&1
+$PY $H/pair_coupled.py s00.kicad_pcb pair.kicad_pcb > pair.log 2>&1
 $PY $H/usb_gnd_patch.py pair.kicad_pcb s0.kicad_pcb patch.json > patch.log 2>&1
 for e in kicad_pro kicad_dru placement.json; do \cp -f in.$e s0.$e; done
 fi
@@ -29,7 +31,7 @@ $PY $H/repair.py sD.kicad_pcb sR.kicad_pcb repair.json > sR.log 2>&1
 for e in kicad_pro kicad_dru placement.json; do \cp -f in.$e sR.$e; \cp -f in.$e sD.$e; done
 $PY $H/prune.py sR.kicad_pcb sP.kicad_pcb > sP.log 2>&1
 fi
-$PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json --pair > sS.log 2>&1
+$PY $H/simplify.py sP.kicad_pcb sS.kicad_pcb sS.json > sS.log 2>&1
 # second repair pass on the simplified board: what did not fit between the kinks of the first pass often fits now
 $PY $H/repair.py sS.kicad_pcb sS1.kicad_pcb --dangling > sD2.log 2>&1
 $PY $H/repair.py sS1.kicad_pcb sS2.kicad_pcb repair2.json > sR2.log 2>&1

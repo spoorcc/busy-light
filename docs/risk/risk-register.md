@@ -545,6 +545,9 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-210 rows "GPIO6 and GPIO0 driven high" (to add)
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** with no hardware select, GPIO6 as an output no longer overrides a hardware gate, but it would still hide the supply-valid state and the limiter fault. SW-009 keeps GPIO0 and GPIO6 as inputs only (register test, criterion 5).
 - **Status:** Open
+- **ADR-0036 note (2026-12-16, text by the assistant, not reviewed; scores not re-assessed):** U10 is gone. A GPIO6 or GPIO10
+  driven high now drives against the open-drain output of U5 or U7 itself. The mitigation is the SW-009 rule that both are inputs,
+  with the unit test of the pin setup.
 
 ### RISK-049 Gate node reads "OK" with VBUS gone and 3V3 up (P1)
 
@@ -557,6 +560,9 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-210 row "+5V on TP1 only, VBUS_IC below 1 V" (to add)
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** stays: with VBUS gone and 3V3 up, GATE_OK_RB can read high through R6 and the pull-ups of U10; the rule "CC_OK valid only while GATE_OK_RB is high" stays in SW-009. An unpowered IC reads "1.5 A or more"; U5 and U10 are the only cover (ADR-0030).
 - **Status:** Open
+- **ADR-0036 note (2026-12-16, text by the assistant, not reviewed; scores not re-assessed):** HOLD_OK is pulled up to VDD_U1
+  through R6 (100 kohm) with R29 (180 kohm) to ground, and reaches GPIO6 without a gate. It stays low when VDD_U1 is absent.
+  The divider levels have no worst-case analysis yet.
 
 ### RISK-050 Reset loop under a persistent overload after ADR-0023
 

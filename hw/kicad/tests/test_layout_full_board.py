@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 11 S2 = plan 13 S4: the schematic generator for the board (no gate, R28, C55, C56, C59, TP8 to TP12, the Kelvin R22).
+"""Plan 11 S2 = plan 13 S4: the schematic generator for the board (no gate, R28, C55, C56, TP8 to TP12, the Kelvin R22).
 
 The sheet is built in its own process (`layout_full.PLACE` is mutated by a build), so the tests run under any
 profile of the test process. Facts that the netlist can show are read from the stored `tests/data/board.net`; the stored file
@@ -68,7 +68,7 @@ class Sheet(unittest.TestCase):
 
     def test_references_are_unique_and_the_new_parts_are_drawn(self):
         self.assertEqual(len(self.refs), len(set(self.refs)))
-        for ref in ("R28", "C55", "C56", "C59", "TP8", "TP9", "TP10", "TP11", "TP12"):
+        for ref in ("R28", "C55", "C56", "TP8", "TP9", "TP10", "TP11", "TP12"):
             self.assertIn(ref, self.refs)
         for ref in ("C57", "C58"):
             self.assertNotIn(ref, self.refs)       # plan 11 C3: the references stay unassigned
@@ -103,9 +103,12 @@ class Sheet(unittest.TestCase):
         self.assertFalse(joined(cc, vbus_ic, removed=("R1",)))
 
     # ---- bypass capacitors (plan 11 C2, C3)
-    def test_the_three_bypass_capacitors_are_on_3v3_and_gnd(self):
-        for ref in ("C55", "C56", "C59"):
+    def test_the_bypass_capacitors_are_on_3v3_and_gnd(self):
+        for ref in ("C55", "C56"):
             self.assertEqual((self.pin_net[(ref, "1")], self.pin_net[(ref, "2")]), ("+3V3", "GND"), ref)
+
+    def test_the_led_buffer_has_its_bypass_capacitor(self):
+        self.assertEqual((self.pin_net[("C60", "1")], self.pin_net[("C60", "2")]), ("+5V", "GND"))
 
     # ---- test points (plan 11 C6)
     def test_test_point_nets(self):
@@ -115,7 +118,7 @@ class Sheet(unittest.TestCase):
 
     def test_test_points_are_not_in_the_bom(self):
         tps = [s for s in self.sch.schematicSymbols if any(p.key == "Reference" and p.value.startswith("TP") for p in s.properties)]
-        self.assertEqual(len(tps), 12)
+        self.assertEqual(len(tps), 14)
         self.assertTrue(all(s.inBom is False for s in tps))
 
     # ---- R22 Kelvin (plan 11 C5)
@@ -157,10 +160,15 @@ class Sheet(unittest.TestCase):
         self.assertEqual((fields["MPN"], fields["LCSC"]), ("B3U-1000P", "C231329"))
 
     # ---- MCU pins freed by the gate (owner decision 3: one-pin nets stay unnamed)
-    def test_the_four_freed_gpio_pins_have_no_net_and_are_not_left_open(self):
+    def test_uart0_reaches_its_test_points(self):
+        import layout_full
+        for gpio, net, tp in (("GPIO21", "/UART_TXD", "TP13"), ("GPIO20", "/UART_RXD", "TP14")):
+            self.assertEqual(set(self.nets[net]), {("U9", layout_full.pads("U9", gpio)[0]), (tp, "1")}, net)
+
+    def test_the_freed_gpio_pins_have_no_net_and_are_not_left_open(self):
         import layout_full
         text = netlist_path().read_text()
-        for gpio in ("GPIO3", "GPIO10", "GPIO20", "GPIO21"):
+        for gpio in ("GPIO3",):
             pad = layout_full.pads("U9", gpio)[0]
             self.assertNotIn(("U9", pad), self.pin_net, gpio)
             self.assertRegex(text, r'unconnected-\(U9-%s[^"]*-Pad%s\)' % (gpio, pad), gpio)
@@ -169,18 +177,17 @@ class Sheet(unittest.TestCase):
         import layout_full
         used = {p for r, p in self.pin_net if r == "U9"} - set(layout_full.pads("U9", "GND")) - {"3"}
         self.assertEqual(used, {layout_full.pads("U9", n)[0] for n in (
-            "GPIO0", "GPIO5", "GPIO6", "GPIO7", "GPIO18", "GPIO19", "GPIO9", "GPIO2", "GPIO8", "EN")})
+            "GPIO0", "GPIO5", "GPIO6", "GPIO10", "GPIO7", "GPIO18", "GPIO19", "GPIO9", "GPIO2", "GPIO8", "EN", "GPIO20", "GPIO21")})
 
     def test_no_named_net_has_a_single_pin(self):
         single = sorted(n for n, pins in self.nets.items() if not n.startswith("unconnected-") and len(pins) < 2)
         self.assertEqual(single, [], "owner decision 2026-12-05 (3): one-pin nets stay unnamed")
 
     # ---- what stays of the hold-off chain and the readback
-    def test_gate_ok_readback_is_hold_ok_and_fault_n_on_gpio6(self):
-        self.assertEqual({k for k, v in self.pin_net.items() if v == "HOLD_OK"}, {("U5", "1"), ("R6", "2"), ("U10", "2")})
-        self.assertEqual({k for k, v in self.pin_net.items() if v == "FAULT_N"}, {("U7", "4"), ("R8", "2"), ("U10", "1"), ("TP7", "1")})
-        self.assertEqual({k for k, v in self.pin_net.items() if v == "GATE_OK_RB"}, {("U10", "4"), ("U9", "20")})
-        self.assertEqual(self.pin_net[("U9", "20")], "GATE_OK_RB")      # GPIO6 is pad 20
+    def test_hold_ok_and_fault_n_have_their_own_pins(self):
+        self.assertEqual({k for k, v in self.pin_net.items() if v == "HOLD_OK"}, {("U5", "1"), ("R6", "2"), ("R29", "1"), ("U9", "20")})
+        self.assertEqual({k for k, v in self.pin_net.items() if v == "FAULT_N"}, {("U7", "4"), ("R8", "2"), ("TP7", "1"), ("U9", "16")})
+        self.assertNotIn("GATE_OK_RB", self.pin_net.values())
 
     def test_u2_output_reaches_gpio0_through_r23_and_tp9(self):
         members = {k for k, v in self.pin_net.items() if v == "CC_OK_1A5"}
@@ -270,8 +277,8 @@ class Sheet(unittest.TestCase):
     # ---- stored netlist
     def test_counts_of_the_stored_netlist(self):
         text = netlist_path().read_text()
-        self.assertEqual(len(re.findall(r"\(comp\b", text)), 131)
-        self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 68)
+        self.assertEqual(len(re.findall(r"\(comp\b", text)), 133)
+        self.assertEqual(len({n for n in self.nets if not n.startswith("unconnected-")}), 69)
 
     @unittest.skipUnless(HAVE_KICAD_CLI, "kicad-cli is not available")
     def test_regenerated_netlist_equals_the_generated_one(self):

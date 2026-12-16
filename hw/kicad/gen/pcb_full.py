@@ -251,7 +251,7 @@ _LAYOUT_RULES = (("R_ILIM1", "U7", 15.0),
                  # allowed 10.455 mm). Batch p1b3 without a rule: C4 at 24.8 mm.
                  ("C4", "U7", 7.0), ("C32", "U7", 7.0),
                  ("U8", "U9:+3V3", 8.0), ("C6", "U9:+3V3", 6.0), ("C55", "U9:+3V3", 4.0),     # 3V3 at the module pad (plan 11 C2)
-                 ("C56", "U2", 4.0), ("C59", "U10", 4.0),                                      # local bypass (plan 11 C3), centre to centre
+                 ("C56", "U2", 4.0),                                                            # local bypass (plan 11 C3), centre to centre
                  ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
 # Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
 # U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py.

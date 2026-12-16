@@ -80,13 +80,6 @@ SOURCING.update(
             "LCSC": "C8207",
             "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container)" + "; SC-70-5 (DCK), ADR-0023",
         },
-        "74LVC1G08": {
-            "MPN": "SN74LVC1G08DCKR",
-            "Manufacturer": "Texas Instruments",
-            "LCSC": "C7832",
-            "Evidence": "JLCPCB part page 2026-11-22: 207,023 in stock, extended; SN74LVC1G08 SCES217AA read 2026-11-22 "
-            "(hw/evidence/parts/sn74lvc1g08.yaml; DCK pin table: 1 A, 2 B, 3 GND, 4 Y, 5 VCC); SC-70-5 (DCK), ADR-0024",
-        },
         "74LVC1G11": {
             "MPN": "SN74LVC1G11DCKR",
             "Manufacturer": "Texas Instruments",
@@ -307,6 +300,8 @@ SOURCING_BY_FP = {
     ("100n", "C_0402_1005Metric"): {"MPN": "CL05B104KO5NNNC", "Manufacturer": "Samsung Electro-Mechanics", "LCSC": "C1525",
                                     "Evidence": "JLCPCB listing, web search 2026-11-18: basic part, 0402 100 nF 16 V X7R 10%; ADR-0023"},
     # ADR-0024 (2026-11-22): R6 150k, R24 and R25 100 ohm. LCSC and JLCPCB part pages read 2026-11-22 (class: JLCPCB list).
+    ("180k", "R_0402_1005Metric"): {"MPN": "0402WGF1803TCE", "Manufacturer": _U04, "LCSC": "C25760",
+                                    "Evidence": "JLCPCB part page 2026-12-16: extended, no stock figure shown; 180 kohm 1% 62.5 mW 50 V"},
     ("150k", "R_0402_1005Metric"): {"MPN": "0402WGF1503TCE", "Manufacturer": _U04, "LCSC": "C25755",
                                     "Evidence": "JLCPCB part page 2026-11-22: 962,571 in stock, extended; 0402 thick film 1% 62.5 mW 50 V; ADR-0024"},
     ("100", "R_0402_1005Metric"): {"MPN": "0402WGF1000TCE", "Manufacturer": _U04, "LCSC": "C25076",

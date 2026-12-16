@@ -21,8 +21,8 @@ static const struct gpio_dt_spec pin_unused[] = {
 	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 0),
 	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 1),
 	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 2),
-	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 3),
 };
+static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
 
 static struct power_cap_ctx pc;
 static struct led_out_ctx lo;
@@ -30,6 +30,7 @@ static struct led_rgb led_held[POWER_CAP_ZEPHYR_MAX_LED];
 static struct led_rgb led_ref[POWER_CAP_ZEPHYR_MAX_LED];
 static struct led_rgb led_out_buf[POWER_CAP_ZEPHYR_MAX_LED];
 static struct gpio_callback cb_supply;
+static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
 static bool lock_logged;
 
@@ -96,18 +97,22 @@ static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb
 static void remove_edges(void)
 {
 	(void)gpio_pin_interrupt_configure_dt(&pin_supply, GPIO_INT_DISABLE);
+	(void)gpio_pin_interrupt_configure_dt(&pin_fault, GPIO_INT_DISABLE);
 	(void)gpio_pin_interrupt_configure_dt(&pin_cc, GPIO_INT_DISABLE);
 	/* gpio_manage_callback asserts on a callback that gpio_init_callback has not set up */
 	if (cb_supply.handler != NULL) {
 		(void)gpio_remove_callback(pin_supply.port, &cb_supply);
+	}
+	if (cb_fault.handler != NULL) {
+		(void)gpio_remove_callback(pin_fault.port, &cb_fault);
 	}
 	if (cb_cc.handler != NULL) {
 		(void)gpio_remove_callback(pin_cc.port, &cb_cc);
 	}
 }
 
-/* SW-009: GPIO0 and GPIO6 are inputs only, GPIO0 without any pull, never outputs; the four
- * unconnected pins are inputs with the internal pull-down. */
+/* SW-009: GPIO0, GPIO6 and GPIO10 are inputs only, GPIO0 without any pull, never outputs; the three
+ * unused pins are inputs with the internal pull-down. */
 struct pin_setup {
 	const struct gpio_dt_spec *pin;
 	gpio_flags_t flags;
@@ -118,10 +123,10 @@ static int configure_inputs(void)
 	const struct pin_setup setup[] = {
 		{&pin_cc, GPIO_INPUT},
 		{&pin_supply, GPIO_INPUT},
+		{&pin_fault, GPIO_INPUT},
 		{&pin_unused[0], GPIO_INPUT | GPIO_PULL_DOWN},
 		{&pin_unused[1], GPIO_INPUT | GPIO_PULL_DOWN},
 		{&pin_unused[2], GPIO_INPUT | GPIO_PULL_DOWN},
-		{&pin_unused[3], GPIO_INPUT | GPIO_PULL_DOWN},
 	};
 
 	for (size_t i = 0U; i < ARRAY_SIZE(setup); i++) {
@@ -135,6 +140,13 @@ static int configure_inputs(void)
 		}
 	}
 	return 0;
+}
+
+/* GATE_OK_RB of the requirements: the hold-off is over AND the load switch reports no fault
+ * (ADR-0036). A failed read is low. A fall of either line latches the edge. */
+static bool supply_good(void)
+{
+	return (gpio_pin_get_dt(&pin_supply) > 0) && (gpio_pin_get_dt(&pin_fault) > 0);
 }
 
 int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg)
@@ -161,7 +173,7 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 		return rc;
 	}
 	/* First read of GATE_OK_RB, before power_cap_boot (SW-007, SW-009). */
-	supply_first = (gpio_pin_get_dt(&pin_supply) > 0);
+	supply_first = supply_good();
 	cause = power_cap_hw_reset_cause();
 	power_cap_hw_store_read(&retained);
 	power_cap_boot(&pc, cause, supply_first, &retained);
@@ -172,6 +184,9 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 		return rc;
 	}
 	rc = install_edge(&pin_supply, &cb_supply, supply_isr);
+	if (rc == 0) {
+		rc = install_edge(&pin_fault, &cb_fault, supply_isr);
+	}
 	if (rc == 0) {
 		rc = install_edge(&pin_cc, &cb_cc, cc_isr);
 	}
@@ -192,11 +207,10 @@ void power_cap_zephyr_pass(void)
 {
 	struct power_cap_inputs in;
 	int cc = gpio_pin_get_dt(&pin_cc);
-	int sup = gpio_pin_get_dt(&pin_supply);
 
 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
 	in.cc_high = (cc > 0);
-	in.supply_ok = (sup > 0);
+	in.supply_ok = supply_good();
 	led_out_poll(&lo);
 	power_cap_service(&pc, &in, k_uptime_get_32());
 	led_out_poll(&lo);

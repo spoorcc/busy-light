@@ -24,6 +24,7 @@ part:
   - R21
   - R_ILIM1
   - R28
+  - R29
   schematic_symbol: Device:R
 documents: []
 defaults:

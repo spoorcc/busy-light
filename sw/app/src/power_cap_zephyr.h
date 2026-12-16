@@ -14,7 +14,7 @@
 #define POWER_CAP_ZEPHYR_MAX_LED 64U
 
 /*
- * Configures GPIO0 and GPIO6 as inputs (GPIO0 without a pull), GPIO3, GPIO10, GPIO20 and GPIO21 as
+ * Configures GPIO0, GPIO6 and GPIO10 as inputs (GPIO0 without a pull), GPIO3, GPIO20 and GPIO21 as
  * inputs with the pull-down, reads the reset cause and the retained store, runs power_cap_boot,
  * installs the falling-edge interrupts, starts the watchdog, marks the inputs valid and starts
  * led_out (its first frame is all dark; the LED driver must be ready).

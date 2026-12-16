@@ -23,6 +23,7 @@
 
 #define PIN_CC 0
 #define PIN_SUPPLY 6
+#define PIN_FAULT 10
 
 static const struct device *const gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 
@@ -33,13 +34,14 @@ static void inputs(int cc, int supply)
 {
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, cc), 0, "cc");
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_SUPPLY, supply), 0, "supply");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 1), 0, "no fault");
 }
 
 /* The emulator accepts an input level only on a pin that is configured as an input, so the test
  * prepares the two pins itself, without interrupts, before every start of the glue. */
 static void prepare_pins(void)
 {
-	static const int pins[] = {PIN_CC, PIN_SUPPLY};
+	static const int pins[] = {PIN_CC, PIN_SUPPLY, PIN_FAULT};
 
 	for (size_t i = 0U; i < ARRAY_SIZE(pins); i++) {
 		zassert_equal(gpio_pin_interrupt_configure(gpio_dev, pins[i], GPIO_INT_DISABLE), 0,
@@ -103,7 +105,7 @@ ZTEST(power_cap_glue, test_kconfig_values_equal_the_approved_s1_table)
 
 /* ---- TC-109 (e): pins, configuration order, inputs valid ---- */
 
-/* TC-109 (e), SW-009 (5), (8): input only, GPIO0 without a pull, four unused pins pulled down. */
+/* TC-109 (e), SW-009 (5), (8): input only, GPIO0 without a pull, three unused pins pulled down. */
 ZTEST(power_cap_glue, test_tc109_e_pins_are_inputs_and_unused_pins_are_pulled_down)
 {
 	gpio_flags_t f;
@@ -116,8 +118,11 @@ ZTEST(power_cap_glue, test_tc109_e_pins_are_inputs_and_unused_pins_are_pulled_do
 	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_SUPPLY, &f), 0, "GPIO6");
 	zassert_true((f & GPIO_INPUT) != 0U, "GPIO6 input");
 	zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO6 never an output");
-	for (int i = 0; i < 4; i++) {
-		static const int unused[] = {3, 10, 20, 21};
+	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_FAULT, &f), 0, "GPIO10");
+	zassert_true((f & GPIO_INPUT) != 0U, "GPIO10 input");
+	zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO10 never an output");
+	for (int i = 0; i < 3; i++) {
+		static const int unused[] = {3, 20, 21};
 
 		zassert_equal(gpio_emul_flags_get(gpio_dev, unused[i], &f), 0, "unused pin");
 		zassert_true((f & GPIO_INPUT) != 0U, "GPIO%d input", unused[i]);
@@ -330,8 +335,33 @@ ZTEST(power_cap_glue, test_tc111_led_out_follows_the_cap_through_the_glue)
 	at_raised = led_stub.last[0].r;
 	zassert_true(at_raised > 100U, "re-sent at HIGH_LOCKED by the loop: %u", at_raised);
 	sends = led_stub.sends;
-	inputs(1, 0); /* limiter fault */
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "limiter fault");
 	passes(40U);
 	zassert_true(led_stub.sends > sends, "re-sent after the edge");
 	zassert_true(led_stub.last[0].r <= 1U, "back at the DEFAULT cap");
+}
+
+/* TC-109 (d), ADR-0036: FAULT_N alone falls while HOLD_OK stays high: latched and shed. */
+ZTEST(power_cap_glue, test_tc109_d_a_fault_n_fall_alone_latches_and_sheds)
+{
+	const struct power_cap_ctx *c;
+
+	start();
+	c = power_cap_zephyr_ctx();
+	passes(1000U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_HIGH_LOCKED, "precondition");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "fault");
+	zassert_equal(c->fall_seq, 1U, "latched from the edge");
+	zassert_equal(power_cap_budget_ua(c), pcfg.budget_ua[POWER_LEVEL_DEFAULT], "DEFAULT at once");
+	passes(100U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_DEFAULT, "held while the fault stays");
+}
+
+/* TC-107 (c), ADR-0036: FAULT_N low at the first read is a supply that is not good. */
+ZTEST(power_cap_glue, test_tc107_c_fault_n_low_at_first_read_is_not_counted)
+{
+	hw_fake.cause = POWER_RESET_BROWNOUT;
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "fault");
+	start();
+	zassert_equal(power_cap_zephyr_ctx()->store.event_count, 0U, "not counted");
 }

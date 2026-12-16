@@ -147,7 +147,7 @@ class PlacementWeights(unittest.TestCase):
 
     def test_rule_tables(self):
         self.assertGreater(pcb_rules.NET_WEIGHT["VBUS_IC"], 1.0)
-        bypass = {"tie:C55-U9", "tie:C56-U2", "tie:C59-U10"}   # plan 11 S2: the switches are gone
+        bypass = {"tie:C55-U9", "tie:C56-U2"}   # plan 11 S2: the switches are gone
         regulator = {"tie:C5-U8", "tie:C6-U8"}              # TLV757P: input capacitor at pin 1, output capacitor at pin 5
         paths = {"tie:J1A4-U7", "tie:J1B9-U7", "tie:C2-U7", "tie:U8-U9"}      # current paths of the power check
         spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at U7 pin 6
@@ -156,7 +156,7 @@ class PlacementWeights(unittest.TestCase):
             self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", "6"))
         for name, (a, b, w) in pcb_rules.pin_ties().items():
             if name in bypass:
-                # U9 pad 3 = 3V3, U2 and U10 pin 5 = VCC
+                # U9 pad 3 = 3V3, U2 pin 5 = VCC
                 self.assertEqual(b[1], "3" if name == "tie:C55-U9" else "5")
             if name in regulator:
                 self.assertEqual((a[0], b[0]), (name[4:6], "U8"))
@@ -196,8 +196,8 @@ class PlacementWeights(unittest.TestCase):
         self.assertTrue(all(len({comps[r][1] for r in f}) == 1 for f in ics))
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
-        # TP1 to TP12 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6)
-        self.assertEqual(len(row[0]), 12)
+        # TP1 to TP14 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6; TP13 and TP14 are UART0)
+        self.assertEqual(len(row[0]), 14)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 
     def test_strict_ic_rule_is_a_switch_and_ics_stay_in_the_soft_families_without_it(self):

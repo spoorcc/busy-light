@@ -32,7 +32,8 @@ def bbox_of(fp, grow=0.0):
     return x0 - grow, y0 - grow, x1 + grow, y1 + grow
 
 
-FOLLOW = {"TP11": "R22", "TP12": "R22", "C4": "U7", "C32": "U7"}   # bottom-side parts that sit under their top-side partner: moved by the same shift
+FOLLOW = {"TP11": "R22", "TP12": "R22"}   # bottom-side parts that sit under their top-side partner: moved by the same shift
+TOP = ("C4", "C32")   # spare 1206 footprints: on the top side, so the bottom stays flat (RQ-14)
 
 
 def apply(board, plan):
@@ -47,6 +48,8 @@ def apply(board, plan):
             fps[ref].SetPosition(pcbnew.VECTOR2I(p.x + pcbnew.FromMM(shift[parent][0]), p.y + pcbnew.FromMM(shift[parent][1])))
     for ref, (x, y, rot) in plan.items():
         fp = fps[ref]
+        if ref in TOP and fp.IsFlipped():
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         fp.SetOrientationDegrees(rot)
         fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
     return fps

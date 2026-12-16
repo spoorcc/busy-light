@@ -552,7 +552,7 @@ def test_the_stored_evidence_names_the_new_parts_and_the_b3u() -> None:
         "R28",
         "C55",
         "C56",
-        "C59",
+        "C60",
         "TP8",
         "TP9",
         "TP10",

@@ -100,11 +100,11 @@ class GeneratedSheet(unittest.TestCase):
         half = lambda cells: {r for pair in cells for r in pair}  # noqa: E731
         expected = [
             {"J1", "TVS1", "R24", "R25", "U16", "U1", "R21", "R1", "R28", "U2", "C56", "TP9",
-             "U5", "R26", "R27", "R6", "C33", "C34", "C1"},
+             "U5", "R26", "R27", "R6", "R29", "C33", "C34", "C1"},
             {"U7", "C2", "C3", "R_ILIM1", "R8", "TP7", "TP1", "TP2", "TP3", "TP8", "TP10", "U8", "C5", "C6", "R22",
              "TP11", "TP12", "R_SU1", "C26", "DZ1"},
-            {"U9", "R23", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U10", "C59", "U11",
-             "R11", "TP4", "R10"},
+            {"U9", "R23", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U11",
+             "R11", "TP4", "R10", "C60", "TP13", "TP14"},
             half(ring[:18]),
             half(ring[18:]) | {"C4", "C32"},
         ]  # fmt: skip
