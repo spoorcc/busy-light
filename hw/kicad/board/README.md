@@ -19,7 +19,7 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
 [`4`](../../../docs/verification/reports/images/board-schematic-4-leds.png). **These images show the board of 2026-12-08, not the board stored now**; they were not rendered again (`render_board_readme_images.sh` needs KiKit; the panel is from an order package of commit `61383ad`, marked not for order, whose stamped board text is `busy-light 61383ad`). The bottom text reads `busy-light unreleased`: the board stores `busy-light ${HW_REV}` and the project sets `HW_REV` to `unreleased`; `scripts/fab.sh` writes the revision into the ordered copy (plan 21, HW-024, ADR-0034).
 
 ## How it was made
-- Schematic and netlist: `../gen/run_full.sh` with the design-review changes (HW-019; ADR-0036, Proposed): 133 parts, 69 named nets, strict
+- Schematic and netlist: `../gen/run_full.sh` with the design-review changes (HW-019; ADR-0036): 133 parts, 69 named nets, strict
   ERC 0 findings (`../tests/data/board.net` and `board-generated.net` hold this netlist).
 - Placement: the input board `../hand/inputs/ring.*.src`, brought up to the netlist by `../hand/sync_netlist.py`, then the parts at the poses
   of `../hand/plan.json`. Test point TP8 has a fixed position (`TP_PINS` in `../hand/route_all.py`).

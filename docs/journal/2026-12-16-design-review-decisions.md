@@ -37,4 +37,4 @@ policy file is this one waiver entry; its new hash is in `scripts/hwq/approved-h
 |----|----------|
 | D87 | DEV-012 is Approved; `scripts/hwq/policy/busy-light.json` has the waiver RQ-13 `CC2:J1.B5-U16.6`; SHA-256 d1019313ec5487a66656e7fd07cd41ee6f52932a7207741b38812ce7dc96a9a0 |
 | D88 | The finished design-review board is stored in `hw/kicad/board/` on branch `design-review-rules` |
-
+| D89 | ADR-0036 is Accepted (owner: "Accept Adr 36"). The amendments of HW-021 and SW-009 stay open |

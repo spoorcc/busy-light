@@ -1,6 +1,10 @@
 # ADR-0036: Read the hold-off and the fault on two processor pins, without the AND gate
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-16, "Accept Adr 36" in the working session; recorded by the assistant, decision D89
+  in `docs/journal/2026-12-16-design-review-decisions.md`). The amendments of HW-021 and SW-009 are **not** approved by this
+  decision. Accepted without an independent reader.
+- **Number:** plan 22 reserved 0036 for a layer-count decision. That ADR was not written (the two-layer trial failed), and this
+  decision took the number.
 - **Date:** 2026-12-16
 - **Deciders / reviewers:** owner (the direction and option C, in the working session of 2026-12-16; journal `2026-12-16-design-review-decisions.md`)
 - **Related:** HW-021, SW-009, ADR-0024, ADR-0025, ADR-0030, RISK-048, RISK-049, RV-037

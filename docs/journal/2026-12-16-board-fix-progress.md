@@ -40,6 +40,6 @@ check, so the earlier "10 of 14 rules pass" did not cover them. All are fixed.
   so its DRC ran with softer settings; a part label took the place of the board name text; test points move between runs;
   the CI fab check found vias in solder pads that no trial check looked for. Each has a fix and, where it is code, a test.
 - Lesson: run the whole CI hardware script (`scripts/ci_hw.sh`) on a trial board, not only the gate and the DRC.
-- Stored (D88). Waiver DEV-012 (D87). Open: the items of `hw/kicad/board/README.md`, ADR-0036 and the amendments of HW-021
-  and SW-009, the report list of `pcb_power_check.py` that still names U10.
+- Stored (D88). Waiver DEV-012 (D87). Open: the items of `hw/kicad/board/README.md`, the amendments of HW-021
+  and SW-009 (ADR-0036 is Accepted, D89), the report list of `pcb_power_check.py` that still names U10.
 
