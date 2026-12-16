@@ -619,6 +619,10 @@ class TidyPieces(unittest.TestCase):
     def nothing(net, layer, pt):
         return False
 
+    def test_a_track_that_runs_across_a_via_ends_there(self):
+        got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (3.0, 3.0), 0.2)], self.nothing, [(1.0, 1.0)])
+        self.assertEqual(sorted((g[2], g[3]) for g in got), [((0.0, 0.0), (1.0, 1.0)), ((1.0, 1.0), (3.0, 3.0))])
+
     def test_a_track_drawn_twice_is_one_track(self):
         got = tidy.tidy([("S", "F.Cu", (0.0, 0.0), (2.0, 0.0), 0.2), ("S", "F.Cu", (2.0, 0.0), (0.0, 0.0), 0.2)], self.nothing)
         self.assertEqual(len(got), 1)

@@ -241,9 +241,20 @@ def canonical(pieces, anchors=()):
     return out
 
 
+def split_at(pieces, points):
+    """A piece that runs across a via ends there: the connection is then a joint in the copper, not a track that passes over it.
+    (Vias of another net cannot lie on a piece; the clearance rule keeps them away.)"""
+    out = []
+    for net, layer, a, b, w in pieces:
+        inner = [q for q in points if dist_to(q, a, b) <= TOL and not near(q, a) and not near(q, b)]
+        chain = [a] + sorted(inner, key=lambda q: math.hypot(q[0] - a[0], q[1] - a[1])) + [b]
+        out.extend((net, layer, p, q, w) for p, q in zip(chain, chain[1:]))
+    return out
+
+
 def tidy(pieces, fixed, anchors=(), keep=()):
     flat = canonical(resolve_overlaps(snap_parallel(pieces, fixed)), anchors)
-    return canonical(merge_collinear(equalise_widths(flat, fixed, keep), fixed), anchors)
+    return split_at(canonical(merge_collinear(equalise_widths(flat, fixed, keep), fixed), anchors), anchors)
 
 
 def main(src, dst, report=None):
