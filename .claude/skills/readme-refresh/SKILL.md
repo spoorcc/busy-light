@@ -50,8 +50,9 @@ All commands run from the repository root. Keep packages and temporary files in 
    - An older package is fine only if `inputs.board.sha256` in its `manifest.json` equals `sha256sum` of the stored
      board.
    - Render: `sh hw/kicad/gen/render_board_readme_images.sh hw/kicad/board <scratch>/fab/panel.kicad_pcb
-     docs/verification/reports/images`. Needs kicad-cli, pdftoppm (poppler) and ImageMagick with DejaVu Sans; exit 2
+     docs/verification/reports/images`. Needs kicad-cli, pcbnew in `python3`, pdftoppm (poppler) and ImageMagick with DejaVu Sans; exit 2
      names a missing tool or input. About 4 minutes (three ray-traced renders); run it in the background.
+   - A new footprint without a KiCad 3D model stops the script (`render_models.py`): add a solid or a stand-in there.
    - With kicad-cli only in the container: a file `<scratch>/shim/kicad-cli` with `exec docker run --rm -u 0:0
      -e HOME=<scratch>/home -v "$PWD:$PWD" -v <scratch>:<scratch> -w "$PWD" kicad/kicad:10.0 kicad-cli "$@"`
      (executable), `PATH=<scratch>/shim:$PATH` and `TMPDIR=<scratch>`. `-w "$PWD"` is needed: the arguments are

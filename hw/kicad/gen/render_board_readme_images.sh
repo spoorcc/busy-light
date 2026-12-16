@@ -7,7 +7,8 @@
 # Writes board-schematic-1-input.png to board-schematic-4-leds.png (four crops of the sheet), board-pcb-layers.png, board-pcb-top3d.png,
 # board-pcb-bottom3d.png and board-panel-top3d.png.
 # Needs kicad-cli (KiCad 10), pdftoppm (poppler) and ImageMagick (convert, montage) with the DejaVu Sans font.
-# Images are tool exports; nothing is edited by hand. The 3D views have no component models for most parts and
+# The 3D views also need pcbnew in python3: render_models.py copies the board and adds the models KiCad does not have.
+# Images are tool exports; nothing is edited by hand. Some models are plain solids of the body size; the 3D views
 # are not a fit check. Each 3D render takes about one minute.
 set -eu
 [ $# -eq 3 ] || { echo "usage: render_board_readme_images.sh <board dir> <panel.kicad_pcb> <out dir>" >&2; exit 2; }
@@ -86,9 +87,11 @@ montage "$T/F_Cu.l.png" "$T/In1_Cu.l.png" "$T/In2_Cu.l.png" "$T/B_Cu.l.png" -til
 convert "$T/layers.png" -resize 2000x -strip "$OUT/board-pcb-layers.png"
 
 # 3D views (raytraced), on white.
+GEN=$(dirname "$0")
 render() { # render <board> <side> <out>
+  python3 -B "$GEN/render_models.py" "$1" "$T/m.kicad_pcb"
   kicad-cli pcb render --side "$2" --width 2400 --height 2400 --quality high --background transparent \
-    -o "$T/r.png" "$1" >/dev/null
+    -o "$T/r.png" "$T/m.kicad_pcb" >/dev/null
   convert "$T/r.png" -background white -flatten -trim +repage -bordercolor white -border 20 -resize 1400x -strip "$3"
 }
 render "$PCB" top "$OUT/board-pcb-top3d.png"

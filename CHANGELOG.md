@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- The 3D images of the board show the LEDs, the ESP32-C3 module and the small packages that had no model; these are drawn by a project script and are not vendor models (HW-008).
 - **New stored board** with the design-review changes (HW-019): hand-routed again, no open connection, no via in a
   solder pad. One rule waiver, DEV-012 (CC2 behind the near pin row of the receptacle). Seven test points have no
   label.
