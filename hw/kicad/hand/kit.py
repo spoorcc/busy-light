@@ -7,7 +7,9 @@ at most three legs, every turn at most 90 degrees (interior angle >= 90, the gat
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 
 import pcbnew
 
@@ -119,6 +121,13 @@ class Model:
         for x0, y0, x1, y1 in boxes:
             h, y = y1 - y0, (y0 + y1) / 2
             self.tracks.append(("__label__", "B.Cu", (x0 + h / 2, y), (max(x1 - h / 2, x0 + h / 2), y), h))
+
+    def reserve_from_env(self):
+        """`reserve` of the boxes in the test point report that the environment variable LABELS names (run_hand.sh)."""
+        path = os.environ.get("LABELS")
+        if path:
+            with open(path, encoding="utf-8") as f:
+                self.reserve(json.load(f)["tps"].get("labels", []))
 
     def pad(self, ref, num):
         for net, poly, r, n, lay in self.pads:

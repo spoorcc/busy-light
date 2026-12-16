@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """A test point with a pinned position goes there and nowhere else (hand/route_all.py TP_PINS): the free search picks a new spot
 whenever other copper changes, and each new spot can give a new detour finding."""
+import json
 import math
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hand"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gen"))
@@ -109,6 +113,15 @@ class ReservedLabelSpot(unittest.TestCase):
         self.assertLess(model.via_gap("/N", (13.8, 9.4)), 0)
         self.assertLess(model.via_gap("GND", (12.0, 10.0)), 0)
         self.assertGreater(model.track_gap("/N", "B.Cu", (8.0, 11.5), (16.0, 11.5), 0.2), 0.4)
+
+    def test_the_steps_that_add_copper_read_the_boxes_from_the_test_point_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "sC.json"
+            report.write_text(json.dumps({"tps": {"labels": [[10.0, 9.2, 14.0, 10.8]]}}), encoding="utf-8")
+            model = RA.kit.Model(pcbnew.BOARD())
+            with mock.patch.dict(os.environ, {"LABELS": str(report)}):
+                model.reserve_from_env()
+        self.assertEqual(len(model.tracks), 1)
 
     def test_the_placement_reports_the_reserved_boxes(self):
         case = PinnedTestPoint("test_the_test_point_goes_to_its_pinned_position_and_is_connected")

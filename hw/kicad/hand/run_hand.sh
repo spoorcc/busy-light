@@ -27,7 +27,7 @@ fi
 [ "${FROM:-0}" = C ] || [ "${FROM:-0}" = S ] || STAGE=B $PY $H/route_all.py s0.kicad_pcb sB.kicad_pcb sB.json > sB.log 2>&1
 if [ "${FROM:-0}" != S ]; then
 STAGE=C $PY $H/route_all.py sB.kicad_pcb sC.kicad_pcb sC.json > sC.log 2>&1
-export LABELS=sC.json          # the repair passes keep copper out of the label spots of the test points
+export LABELS=sC.json          # the repair and simplify passes keep copper out of the label spots of the test points
 $PY $H/repair.py sC.kicad_pcb sD.kicad_pcb --dangling > sD.log 2>&1
 $PY $H/repair.py sD.kicad_pcb sR.kicad_pcb repair.json > sR.log 2>&1
 $PY $H/keep_direct.py sD.kicad_pcb sR.kicad_pcb k.kicad_pcb > keep_sR.log 2>&1 && \mv -f k.kicad_pcb sR.kicad_pcb

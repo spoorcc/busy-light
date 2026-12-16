@@ -97,6 +97,7 @@ def main(src, dst, report=None, skip_ring=False):
         key = (t.GetNetname(), board.GetLayerName(t.GetLayer()), rnd((pcbnew.ToMM(a.x), pcbnew.ToMM(a.y))), rnd((pcbnew.ToMM(b.x), pcbnew.ToMM(b.y))))
         objs.setdefault(key, []).append(t)
     segs = [(n, ly, a, b, w) for n, ly, a, b, w in model.tracks]
+    model.reserve_from_env()                            # after `segs`: the label spots block new paths, they are no track to simplify
     by_net = {}
     for s in segs:
         by_net.setdefault((s[0], s[1], round(s[4], 4)), []).append(s)
