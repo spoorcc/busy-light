@@ -87,13 +87,90 @@ def _board_image(base: str, name: str) -> str:
     )
 
 
-def _hole(ref: str, position: Position, attributes: str) -> str:
+def _extent(ref: str, position: Position) -> tuple[float, float, float, float]:
+    """Centre and radii (x, y) of the mark of one part, in picture units."""
     if ref in LARGE:
-        x, y, rx, ry = LARGE[ref]
-        return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" {attributes}/>'
+        return LARGE[ref]
     at_x, at_y = pixel(position)
     radius = 44 if ref.startswith(("D", "U")) else 30
-    return f'<circle cx="{at_x}" cy="{at_y}" r="{radius}" {attributes}/>'
+    return at_x, at_y, radius, radius
+
+
+def _hole(ref: str, position: Position, attributes: str) -> str:
+    x, y, rx, ry = _extent(ref, position)
+    if ref in LARGE:
+        return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" {attributes}/>'
+    return f'<circle cx="{x}" cy="{y}" r="{rx}" {attributes}/>'
+
+
+DESIGNATOR_SIZE = 34  # font size of a designator, in picture units (the picture is 1400 wide)
+GAP = 8  # from the edge of a mark to the nearest edge of its designator
+STEPS = 24  # directions tried around a mark, nearest to the outward one first
+FAR = 70  # a designator that cannot sit next to its mark is set this far out, with a leader line
+FARTHER = 150  # and, when that is taken too, this far
+CHAR_WIDTH = 0.62  # the width of a character of the designator font, in font sizes
+EDGE = 1400.0  # the picture; a designator stays inside it
+
+
+def _rect_hit(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def designators(refs: list[str], found: dict[str, Position]) -> str:
+    """One designator next to the mark of each part, away from the other marks and labels.
+
+    A designator sits next to its circle on the side that points away from the centre of the board.
+    When every side is taken, it moves out along the same direction with a leader line.
+    """
+    extents = {r: _extent(r, found[r]) for r in refs}
+    taken = [(x - rx, y - ry, x + rx, y + ry) for x, y, rx, ry in (extents[r] for r in refs)]
+    centre_x, centre_y = CENTRE_PX
+    parts: list[str] = []
+    for ref in refs:
+        cx, cy, rx, ry = extents[ref]
+        width = CHAR_WIDTH * DESIGNATOR_SIZE * len(ref)
+        height = DESIGNATOR_SIZE
+        dx, dy = cx - centre_x, cy - centre_y
+        outward = math.atan2(dy, dx) if math.hypot(dx, dy) > 1 else -math.pi / 2
+        own = (cx - rx, cy - ry, cx + rx, cy + ry)
+        others = [box for box in taken if box != own]
+        chosen = None
+        for extra, leader in ((GAP, False), (FAR, True), (FARTHER, True)):
+            for step in sorted(
+                range(STEPS), key=lambda s: abs(_turn(s * math.tau / STEPS - outward))
+            ):
+                ux, uy = math.cos(step * math.tau / STEPS), math.sin(step * math.tau / STEPS)
+                reach = 1 / math.hypot(ux / rx, uy / ry)  # the edge of the mark in this direction
+                support = abs(ux) * width / 2 + abs(uy) * height / 2
+                lx, ly = cx + ux * (reach + extra + support), cy + uy * (reach + extra + support)
+                box = (lx - width / 2, ly - height / 2, lx + width / 2, ly + height / 2)
+                inside = box[0] >= 0 and box[1] >= 0 and box[2] <= EDGE and box[3] <= EDGE
+                if inside and not any(_rect_hit(box, other) for other in others):
+                    chosen = (box, (lx, ly), (cx + ux * reach, cy + uy * reach), leader)
+                    break
+            if chosen:
+                break
+        if chosen is None:  # every place is taken: the designator stays on the outward side
+            ux, uy = math.cos(outward), math.sin(outward)
+            reach = 1 / math.hypot(ux / rx, uy / ry)
+            support = abs(ux) * width / 2 + abs(uy) * height / 2
+            lx, ly = cx + ux * (reach + GAP + support), cy + uy * (reach + GAP + support)
+            chosen = (None, (lx, ly), (cx + ux * reach, cy + uy * reach), False)
+        box, (lx, ly), (ex, ey), leader = chosen
+        if box is not None:
+            taken.append(box)
+        if leader:
+            parts.append(f'<path class="leader" d="M{ex:.1f} {ey:.1f} L{lx:.1f} {ly:.1f}"/>')
+        parts.append(
+            f'<text class="designator" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" '
+            f'dominant-baseline="central" font-size="{DESIGNATOR_SIZE}">{html.escape(ref)}</text>'
+        )
+    return "".join(parts)
+
+
+def _turn(angle: float) -> float:
+    """The angle folded into -pi..pi."""
+    return math.atan2(math.sin(angle), math.cos(angle))
 
 
 def block_side(refs: list[str], found: dict[str, Position]) -> str:
@@ -121,7 +198,7 @@ def spotlight(key: str, refs: list[str], found: dict[str, Position], base: str) 
         f'<rect width="1400" height="1400" fill="white"/>{holes}</mask></defs>\n'
         + _board_image(base, name)
         + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
-        f"{marks}\n</svg>\n"
+        f"{marks}\n{designators(shown, found)}\n</svg>\n"
         f"<figcaption><strong>Where it is.</strong> {len(shown)} parts highlighted on the "
         f"{where} side of the board.{note}</figcaption>\n</figure>\n```\n"
     )

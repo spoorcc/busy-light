@@ -32,6 +32,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **Designators on the block pictures** (plan 28, SYS-054): each highlighted part on a block page carries its designator (for example U9 or D12) next to its circle, so the picture matches the parts list below it.
 - **The documentation site describes the product.** The pages for people who build the project (checks, site build, circuit simulations, order package, sourcing, routing, verification, project documents) moved to `docs/contributing/`. The site keeps the product explanation, use, reference and requirements.
 - **The product is renamed from busy-light to Lumnal** (plan 25, NEED-023, SYS-048, SYS-049): mechanics, documentation, README, package and licence metadata now carry the new name, and the README names the first use cases and the future directions (not built). Lumnal is an indicator, not a safety-rated alarm. CI fails when a live file carries the former name. The name is not cleared as a trade mark. The repository URL and the board images are not changed yet.
 - **Hardware names are now `lumnal`** (plan 25 S3, SYS-048, HW-024, DEV-014): the stored KiCad files are `hw/kicad/board/lumnal.*`, the symbol library is `lumnal`, the board text is `lumnal ${HW_REV}`, and the gate policy is `scripts/hwq/policy/lumnal.json`. Only names changed on the board. The datasheet folder variable is `LUMNAL_DATASHEETS`; `BUSY_LIGHT_DATASHEETS` is deprecated and still read.

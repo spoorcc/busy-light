@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plan 28 (SYS-054): the graphics of the site take every part and position from the board file."""
 
+import re
 from pathlib import Path
 
 import docs_art as art
@@ -32,6 +33,34 @@ def test_a_spotlight_marks_each_part_of_its_side() -> None:
     assert page.count('class="mark"') == len(BLOCKS["test-and-assembly"])
     top = art.spotlight("button", BLOCKS["button"], FOUND, "")
     assert "board-top.png" in top
+
+
+def test_every_highlighted_part_carries_its_designator() -> None:
+    # The designator sits next to the circle of its part: each circle gets one label with its name.
+    for key, refs in BLOCKS.items():
+        page = art.spotlight(key, refs, FOUND, "")
+        labels = re.findall(r'class="designator"[^>]*>([^<]+)</text>', page)
+        assert sorted(labels) == sorted(refs), key
+
+
+def test_designators_do_not_overlap_each_other() -> None:
+    # Labels never sit on one another. A label can still touch a neighbouring circle when the
+    # block is too crowded for a free place (the supply detection cluster); that is not tested here.
+    for key, refs in BLOCKS.items():
+        page = art.spotlight(key, refs, FOUND, "")
+        texts = re.findall(r'<text class="designator" x="([\d.]+)" y="([\d.]+)"', page)
+        boxes = [
+            (
+                float(x) - art.CHAR_WIDTH * art.DESIGNATOR_SIZE * len(r) / 2,
+                float(y) - art.DESIGNATOR_SIZE / 2,
+                float(x) + art.CHAR_WIDTH * art.DESIGNATOR_SIZE * len(r) / 2,
+                float(y) + art.DESIGNATOR_SIZE / 2,
+            )
+            for (x, y), r in zip(texts, refs, strict=True)
+        ]
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1 :]:
+                assert not art._rect_hit(a, b), (key, a, b)
 
 
 def test_the_board_map_links_every_block() -> None:
