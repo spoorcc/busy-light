@@ -119,3 +119,17 @@ built board.
 
 - [Plan 23](repo:docs/plans/23-routing-rule-review-proposal.md): a proposal on RQ-01 and RQ-05. It is a draft, not
   approved.
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-009](../reference/requirements/hardware.md#hw-009-design-checks) Design checks
+- [HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [HW-022](../reference/requirements/hardware.md#hw-022-schematic-conforms-to-the-strict-schematic-lint) Schematic conforms to the strict schematic lint
+- [HW-023](../reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec) Routed copper conforms to the routing spec
+- [HW-025](../reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair) Ground reference under the USB data pair
+
+<!-- requirements:end -->

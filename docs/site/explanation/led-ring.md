@@ -20,3 +20,16 @@ Background: [HW-001](repo:docs/requirements/hw.md), [ADR-0027](repo:docs/decisio
 
 ```{include} ../_generated/parts-led-ring.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-001](../reference/requirements/hardware.md#hw-001-led-ring-layout) LED ring layout
+- [MECH-015](../reference/requirements/mechanics.md#mech-015-sharp-ends-of-the-light-arcs) Sharp ends of the light arcs
+- [NEED-003](../reference/requirements/needs.md#need-003-ring-of-individually-controllable-rgb-leds) Ring of individually controllable RGB LEDs
+- [SYS-001](../reference/requirements/system.md#sys-001-status-indicator-ring) Status indicator ring
+
+<!-- requirements:end -->

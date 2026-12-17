@@ -125,3 +125,17 @@ Background: [ADR-0020](repo:docs/decisions/ADR-0020-pcb-fab-rules-and-inner-laye
 [ADR-0034](repo:docs/decisions/ADR-0034-board-revision-at-fab-time.md) (board revision at fab time),
 [plan 21](repo:docs/plans/21-board-identity.md) (board identity) and the workflow
 [fab-release](repo:.github/workflows/fab-release.yml).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](requirements/index.md).
+
+- [HW-008](requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-009](requirements/hardware.md#hw-009-design-checks) Design checks
+- [HW-019](requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [HW-024](requirements/hardware.md#hw-024-board-marking) Board marking
+- [SYS-022](requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
+
+<!-- requirements:end -->

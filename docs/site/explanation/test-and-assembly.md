@@ -15,3 +15,18 @@ See also the [test points](../reference/test-points.md).
 
 ```{include} ../_generated/parts-test-and-assembly.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-006](../reference/requirements/hardware.md#hw-006-test-points-and-programming-access) Test points and programming access
+- [HW-008](../reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-009](../reference/requirements/hardware.md#hw-009-design-checks) Design checks
+- [NEED-010](../reference/requirements/needs.md#need-010-orderable-from-a-prototype-pcb-shop) Orderable from a prototype PCB shop
+- [SYS-022](../reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
+- [SYS-023](../reference/requirements/system.md#sys-023-programming-and-test-access) Programming and test access
+
+<!-- requirements:end -->

@@ -90,3 +90,16 @@ stock or price.
 
 See also [the fabrication output](../reference/fabrication-output.md), which says where the order numbers are read
 when a package is made.
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-008](../reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-012](../reference/requirements/hardware.md#hw-012-datasheet-evidence-for-analysed-part-values) Datasheet evidence for analysed part values
+- [SYS-021](../reference/requirements/system.md#sys-021-unit-cost) Unit cost
+- [SYS-022](../reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
+
+<!-- requirements:end -->

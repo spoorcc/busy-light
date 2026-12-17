@@ -61,3 +61,14 @@ The simulation is not verification evidence. The behaviour of each IC in it is o
 
 ```{include} ../_generated/parts-led-data.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-002](../reference/requirements/hardware.md#hw-002-led-data-drive) LED data drive
+- [NEED-003](../reference/requirements/needs.md#need-003-ring-of-individually-controllable-rgb-leds) Ring of individually controllable RGB LEDs
+
+<!-- requirements:end -->

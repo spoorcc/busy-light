@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Requirement references on every site page that covers requirements** (plan 28, SYS-054): each page ends with the requirements it covers, linked to their entries.
 - **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
 - **The README is an overview**: its status, state table, build and check instructions moved to the documentation site (project status and build and check pages); the logo and the main pictures stay in the README.
 - **Three site pages**: a reference for the order package (where to find it, what each file is, when it is orderable), an explanation of sourcing (where the facts are, the rule of the design standard, the planned structure) and an explanation of the routing strategy (the hand flow, the RQ rules, the gates) (plan 28, SYS-054; HW-008, HW-025).

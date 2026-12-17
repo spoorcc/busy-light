@@ -104,3 +104,19 @@ requirements, the decisions and the fabrication output. None of it is yet the ev
 Background: [applicability assessment](repo:docs/regulatory/applicability.md),
 [compliance matrix](repo:docs/regulatory/compliance-matrix.md) and the
 [technical file index](repo:docs/regulatory/technical-file/INDEX.md).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [NEED-011](../reference/requirements/needs.md#need-011-professionally-engineered-testable-and-auditable) Professionally engineered, testable and auditable
+- [NEED-012](../reference/requirements/needs.md#need-012-licensing-and-publication) Licensing and publication
+- [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security) Provisioning security
+- [SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network) Firmware update over the network
+- [SYS-044](../reference/requirements/system.md#sys-044-software-bill-of-materials) Software bill of materials
+- [SYS-045](../reference/requirements/system.md#sys-045-vulnerability-handling-and-support-period) Vulnerability handling and support period
+- [SYS-049](../reference/requirements/system.md#sys-049-not-a-safety-alarm) Not a safety alarm
+
+<!-- requirements:end -->

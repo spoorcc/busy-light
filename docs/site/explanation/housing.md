@@ -88,3 +88,25 @@ Background: [ADR-0011](repo:docs/decisions/ADR-0011-housing-concept.md),
 [ADR-0026](repo:docs/decisions/ADR-0026-centre-button-concept.md),
 [mechanical requirements](repo:docs/requirements/mech.md) and the
 [mechanical analysis](repo:mech/analysis/README.md).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [MECH-001](../reference/requirements/mechanics.md#mech-001-housing-size) Housing size
+- [MECH-002](../reference/requirements/mechanics.md#mech-002-light-diffuser) Light diffuser
+- [MECH-003](../reference/requirements/mechanics.md#mech-003-antenna-clearance) Antenna clearance
+- [MECH-004](../reference/requirements/mechanics.md#mech-004-access-to-usb-c-and-button) Access to USB-C and button
+- [MECH-005](../reference/requirements/mechanics.md#mech-005-thermal-and-material) Thermal and material
+- [MECH-006](../reference/requirements/mechanics.md#mech-006-label-area) Label area
+- [MECH-007](../reference/requirements/mechanics.md#mech-007-back-mounting-interface) Back mounting interface
+- [MECH-009](../reference/requirements/mechanics.md#mech-009-pcb-retention-and-reopening) PCB retention and reopening
+- [MECH-015](../reference/requirements/mechanics.md#mech-015-sharp-ends-of-the-light-arcs) Sharp ends of the light arcs
+- [NEED-013](../reference/requirements/needs.md#need-013-3d-printed-housing) 3D printed housing
+- [NEED-014](../reference/requirements/needs.md#need-014-size-between-a-table-tennis-ball-and-a-tennis-ball) Size between a table-tennis ball and a tennis ball
+- [NEED-022](../reference/requirements/needs.md#need-022-mount-the-device-in-different-ways) Mount the device in different ways
+- [SYS-028](../reference/requirements/system.md#sys-028-size) Size
+
+<!-- requirements:end -->

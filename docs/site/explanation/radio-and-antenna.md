@@ -66,3 +66,18 @@ Background: [ADR-0002](repo:docs/decisions/ADR-0002-wifi-platform.md),
 [ADR-0003](repo:docs/decisions/ADR-0003-antenna-and-board-topology.md),
 [MECH-003](repo:docs/requirements/mech.md) and the
 [applicability assessment](repo:docs/regulatory/applicability.md).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-005](../reference/requirements/hardware.md#hw-005-antenna-keep-out) Antenna keep-out
+- [HW-018](../reference/requirements/hardware.md#hw-018-local-supply-and-layout-rules-around-the-radio-module-and-the-connector) Local supply and layout rules around the radio module and the connector
+- [MECH-003](../reference/requirements/mechanics.md#mech-003-antenna-clearance) Antenna clearance
+- [NEED-001](../reference/requirements/needs.md#need-001-provision-over-the-devices-own-access-point) Provision over the device's own access point
+- [SYS-001](../reference/requirements/system.md#sys-001-status-indicator-ring) Status indicator ring
+- [SYS-038](../reference/requirements/system.md#sys-038-wi-fi-range) Wi-Fi range
+
+<!-- requirements:end -->

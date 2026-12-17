@@ -88,3 +88,18 @@ Background: [verification strategy](repo:docs/process/verification-strategy.md),
 [hardware and mechanical test cases](repo:docs/verification/test-cases-hw-mech.md),
 [software test cases](repo:docs/verification/test-cases-sw.md) and the
 [CI workflow](repo:.github/workflows/ci.yml).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-009](../reference/requirements/hardware.md#hw-009-design-checks) Design checks
+- [HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [NEED-011](../reference/requirements/needs.md#need-011-professionally-engineered-testable-and-auditable) Professionally engineered, testable and auditable
+- [SW-003](../reference/requirements/software.md#sw-003-fuzz-tests-of-external-inputs) Fuzz tests of external inputs
+- [SYS-025](../reference/requirements/system.md#sys-025-host-testable-logic) Host-testable logic
+- [SYS-037](../reference/requirements/system.md#sys-037-firmware-runs-in-pc-simulation) Firmware runs in PC simulation
+
+<!-- requirements:end -->

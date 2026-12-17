@@ -70,3 +70,29 @@ flowchart LR
     D --> R[LED ring]
     U[USB-C] -- power --> D
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](requirements/index.md).
+
+- [HW-001](requirements/hardware.md#hw-001-led-ring-layout) LED ring layout
+- [HW-005](requirements/hardware.md#hw-005-antenna-keep-out) Antenna keep-out
+- [HW-008](requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-010](requirements/hardware.md#hw-010-hardware-current-limit-on-the-usb-input) Hardware current limit on the USB input
+- [HW-018](requirements/hardware.md#hw-018-local-supply-and-layout-rules-around-the-radio-module-and-the-connector) Local supply and layout rules around the radio module and the connector
+- [HW-019](requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [HW-020](requirements/hardware.md#hw-020-load-switch-with-soft-start-and-one-fixed-limit) Load switch with soft-start and one fixed limit
+- [HW-021](requirements/hardware.md#hw-021-advertised-current-level-and-supply-valid-readback) Advertised-current level and supply-valid readback
+- [HW-024](requirements/hardware.md#hw-024-board-marking) Board marking
+- [HW-025](requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair) Ground reference under the USB data pair
+- [MECH-001](requirements/mechanics.md#mech-001-housing-size) Housing size
+- [MECH-010](requirements/mechanics.md#mech-010-button-actuation) Button actuation
+- [MECH-013](requirements/mechanics.md#mech-013-button-click-and-life) Button click and life
+- [MECH-015](requirements/mechanics.md#mech-015-sharp-ends-of-the-light-arcs) Sharp ends of the light arcs
+- [SYS-001](requirements/system.md#sys-001-status-indicator-ring) Status indicator ring
+- [SYS-028](requirements/system.md#sys-028-size) Size
+- [SYS-047](requirements/system.md#sys-047-automatic-ring-orientation) Automatic ring orientation
+
+<!-- requirements:end -->

@@ -71,3 +71,17 @@ The simulation is not verification evidence. The behaviour of each IC in it is o
 
 ```{include} ../_generated/parts-usb-input.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-003](../reference/requirements/hardware.md#hw-003-usb-c-power-input) USB-C power input
+- [HW-010](../reference/requirements/hardware.md#hw-010-hardware-current-limit-on-the-usb-input) Hardware current limit on the USB input
+- [HW-020](../reference/requirements/hardware.md#hw-020-load-switch-with-soft-start-and-one-fixed-limit) Load switch with soft-start and one fixed limit
+- [HW-025](../reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair) Ground reference under the USB data pair
+- [SW-008](../reference/requirements/software.md#sw-008-tolerance-of-power-delivery-traffic-and-source-changes-on-the-cc-line) Tolerance of Power Delivery traffic and source changes on the CC line
+
+<!-- requirements:end -->

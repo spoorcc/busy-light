@@ -82,3 +82,24 @@ Background: [ADR-0006](repo:docs/decisions/ADR-0006-provisioning-and-unit-passwo
 [ADR-0008](repo:docs/decisions/ADR-0008-transport-protection.md),
 [system requirements](repo:docs/requirements/system.md) and the
 [compliance matrix](repo:docs/regulatory/compliance-matrix.md).
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [MECH-006](../reference/requirements/mechanics.md#mech-006-label-area) Label area
+- [NEED-017](../reference/requirements/needs.md#need-017-update-the-firmware-over-the-air) Update the firmware over the air
+- [NEED-019](../reference/requirements/needs.md#need-019-unique-password-per-unit) Unique password per unit
+- [SYS-012](../reference/requirements/system.md#sys-012-provisioning-access-point) Provisioning access point
+- [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security) Provisioning security
+- [SYS-016](../reference/requirements/system.md#sys-016-interface-access-control) Interface access control
+- [SYS-027](../reference/requirements/system.md#sys-027-fault-recovery) Fault recovery
+- [SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network) Firmware update over the network
+- [SYS-034](../reference/requirements/system.md#sys-034-lan-transport-protection) LAN transport protection
+- [SYS-035](../reference/requirements/system.md#sys-035-user-supplied-device-certificate) User-supplied device certificate
+- [SYS-039](../reference/requirements/system.md#sys-039-web-password-rules) Web password rules
+- [SYS-043](../reference/requirements/system.md#sys-043-secure-boot-and-flash-encryption) Secure boot and flash encryption
+
+<!-- requirements:end -->
