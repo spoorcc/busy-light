@@ -1,15 +1,15 @@
 @startuml hw-power-signal-path
 ' Plan 28: what the board netlist joins, by circuit block (ARCH-001 to ARCH-004).
 skinparam defaultFontName "Noto Sans"
-skinparam defaultFontSize 16
-!pragma layout smetana
+skinparam defaultFontSize 15
+!pragma layout elk
 top to bottom direction
 skinparam componentStyle rectangle
 skinparam shadowing false
 skinparam backgroundColor transparent
-skinparam roundCorner 16
-skinparam nodesep 36
-skinparam ranksep 56
+skinparam roundCorner 14
+skinparam nodesep 70
+skinparam ranksep 40
 skinparam ArrowColor #308C89
 skinparam ArrowFontColor #55585E
 skinparam ArrowFontSize 13
@@ -23,22 +23,23 @@ component "USB-C connector J1" as usb
 component "Shunt R22" as shunt
 component "Load switch U7" as sw
 component "3.3 V regulator U8" as reg
-component "CC detector U1\nand inverter U2" as cc
 component "Radio module U9" as mcu
+component "CC detector U1\nand inverter U2" as cc
+component "Button SW1" as btn
 component "LED buffer U11" as buf
 component "36 LEDs" as leds
-component "Button SW1" as btn
 
-usb --> shunt : VBUS
-shunt --> sw : VBUS_IC
-sw --> reg : 5 V rail
-sw --> leds : 5 V rail
-sw --> buf : 5 V rail
-reg --> mcu : 3.3 V rail
+usb -[hidden]- cc
+usb -> shunt : VBUS
+shunt -> sw : VBUS_IC
+sw -> reg : 5 V
+reg -> mcu : 3.3 V
+sw -> leds : 5 V
+sw -> buf : 5 V
 usb ..> cc : CC1, CC2
 cc ..> mcu : offered current
 usb <..> mcu : USB data
 btn ..> mcu : press
-mcu ..> buf : LED data
-buf ..> leds : LED data
+mcu -> buf : LED data
+buf -> leds : LED data
 @enduml

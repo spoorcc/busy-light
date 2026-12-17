@@ -11,6 +11,7 @@ import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
 import docs_requirements  # noqa: E402
 import docs_sim  # noqa: E402
+import docs_status_gifs  # noqa: E402
 
 REPOSITORY = "https://github.com/spoorcc/busy-light"
 
@@ -105,6 +106,7 @@ def _page_context(app, pagename, templatename, context, doctree):
 docs_circuits.generate()
 docs_sim.generate()
 docs_art.generate()
+docs_status_gifs.generate()
 docs_requirements.generate()
 
 

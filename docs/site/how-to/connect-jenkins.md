@@ -74,6 +74,25 @@ If your company signed the certificate of Jenkins, upload the company certificat
 The address of the push page and the way to send the token are not decided.
 So this guide has no script yet.
 
+## See the states on the light
+
+:::{important}
+**A proposal.** The colours and patterns below are not yet a requirement.
+
+They follow the Jenkins build states: blue is success, red is failure, yellow is unstable and grey is aborted.
+A running build turns, as the Jenkins running icon does: one turn every 1.7 seconds. The Jenkins design library gives no hex values, so the colours are a choice of this project.
+
+The pictures show the ring of 36 LEDs as a schematic, not the board.
+:::
+
+| Jenkins result | Lumnal state | Colour | Pattern | Picture |
+|---|---|---|---|---|
+| Running | `building` | blue | turn | ![Running: blue, turning](../_art/status/jenkins-building.gif) |
+| Success | `success` | blue | steady | ![Success: blue, steady](../_art/status/jenkins-success.gif) |
+| Unstable | `unstable` | yellow | steady | ![Unstable: yellow, steady](../_art/status/jenkins-unstable.gif) |
+| Failure | `failure` | red | steady | ![Failure: red, steady](../_art/status/jenkins-failure.gif) |
+| Aborted | `aborted` | grey | steady | ![Aborted: grey, steady](../_art/status/jenkins-aborted.gif) |
+
 ## Check the light
 
 1. Choose a colour for each state on the Lumnal web page.

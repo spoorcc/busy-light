@@ -15,6 +15,14 @@ hardware paths to current ones.
 
 ### Added
 
+- **Status pictures on the Jenkins and Teams guides** (plan 28, SYS-054): animated pictures of the LED ring show each Jenkins result and the suggested Teams colours. The colours and patterns are proposals, rendered from one script.
+- **Project status is easier to scan** (plan 28, SYS-054): the status table is now one section per area with short bullets, the planned connections have a drawn diagram instead of a code block, and the processor pin figure shows its last label in full.
+- **The logo marks the current page in the menu** (plan 28, SYS-054): it replaces the teal bar.
+- **The planning diagram uses the project palette** (plan 28, SYS-054).
+- **The block diagram is laid out without crossing lines** (plan 28, SYS-054): the user's arrow no longer runs through the device outline's title.
+- **Requirement entries have visual cues** (plan 28, SYS-054): status, priority, category, verification method and regulatory scope show as coloured chips under each heading, the statement is set off as a quote, and the requirements index opens with counts and a status bar.
+- **Requirements are easier to read on the site** (plan 28, SYS-054): each entry leads with its statement, and the amendment and review notes sit in one collapsed block per entry. The approved text is unchanged.
+- **Power and signal diagram redrawn** (plan 28, SYS-054): the same blocks and connections, laid out so that the rails and the signal lines no longer cross.
 - **Requirements are linked from the text**: every requirement ID named on a site page links to its entry, the requirements index lists all 124 requirements on one page, and the subject pages name the requirements their statements rest on (plan 28, SYS-054).
 - **Requirement references on every site page that covers requirements** (plan 28, SYS-054): each page ends with the requirements it covers, linked to their entries.
 - **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
@@ -32,6 +40,8 @@ hardware paths to current ones.
 
 ### Changed
 
+- **Block pages show where each part and its signal traces are** (plan 28, SYS-054): the board picture is cropped to the block and lights its parts, their outlines and their signal traces; each signal net is named on the board, and each part has a text block with its designator and value, joined by a leader line to the edge of the part. A block with more than 24 parts (the LED ring) numbers its LEDs in ring order, with a key under the picture; its other parts are listed without numbers. A net with one output pin and an input pin carries a small arrow from the output (taken from the pin types in the schematic); a bidirectional GPIO pin gets no arrow, because its direction is set by the firmware. The stored schematic sheet with the block is shown beside it. Each picture opens enlarged. Power and ground traces are not lit.
+- **The software block diagram is restyled** (plan 28, SYS-054): flat boxes in the colours of `docs/design.md`, no shadows and no default styling. Its boxes, labels and arrows are unchanged.
 - **The documentation site describes the product.** The pages for people who build the project (checks, site build, circuit simulations, order package, sourcing, routing, verification, project documents) moved to `docs/contributing/`. The site keeps the product explanation, use, reference and requirements.
 - **The product is renamed from busy-light to Lumnal** (plan 25, NEED-023, SYS-048, SYS-049): mechanics, documentation, README, package and licence metadata now carry the new name, and the README names the first use cases and the future directions (not built). Lumnal is an indicator, not a safety-rated alarm. CI fails when a live file carries the former name. The name is not cleared as a trade mark. The repository URL and the board images are not changed yet.
 - **Hardware names are now `lumnal`** (plan 25 S3, SYS-048, HW-024, DEV-014): the stored KiCad files are `hw/kicad/board/lumnal.*`, the symbol library is `lumnal`, the board text is `lumnal ${HW_REV}`, and the gate policy is `scripts/hwq/policy/lumnal.json`. Only names changed on the board. The datasheet folder variable is `LUMNAL_DATASHEETS`; `BUSY_LIGHT_DATASHEETS` is deprecated and still read.

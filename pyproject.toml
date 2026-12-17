@@ -29,6 +29,7 @@ evidence = [
 dev = [
     "reuse",
     "pytest",
+    "pillow",
     "ruff",
     "mypy",
     "types-PyYAML",

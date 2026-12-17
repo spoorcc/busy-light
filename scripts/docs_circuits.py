@@ -36,6 +36,7 @@ class Node:
     ref: str
     pin: str
     pinfunction: str
+    pintype: str  # the electrical type of the pin in its symbol: output, input, passive, ...
 
 
 @dataclass(frozen=True)
@@ -100,7 +101,7 @@ def read_netlist(path: Path) -> Netlist:
     }
     nets = {
         _atom(n, "name"): tuple(
-            Node(_atom(x, "ref"), _atom(x, "pin"), _atom(x, "pinfunction"))
+            Node(_atom(x, "ref"), _atom(x, "pin"), _atom(x, "pinfunction"), _atom(x, "pintype"))
             for x in _children(n, "node")
         )
         for n in _children(_children(export, "nets")[0], "net")

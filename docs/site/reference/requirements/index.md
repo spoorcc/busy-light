@@ -6,6 +6,11 @@ a test or the owner sets them.
 
 Requirements are Draft until the owner approves them. The status of each one is stated in its file.
 
+## At a glance
+
+```{include} ../../_generated/requirements/tiles.md
+```
+
 ## All requirements
 
 Every requirement, in one table. Each ID links to its entry.

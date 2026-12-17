@@ -99,7 +99,7 @@ def slug(heading: str) -> str:
     return re.sub(r"\s+", "-", s)
 
 
-def requirements() -> dict[str, tuple[str, str, str]]:
+def requirements(src: Path = SRC) -> dict[str, tuple[str, str, str]]:
     """ID -> (title, requirement page file name, anchor on that page)."""
     pages = {
         "needs.md": "needs",
@@ -110,7 +110,7 @@ def requirements() -> dict[str, tuple[str, str, str]]:
     }
     found: dict[str, tuple[str, str, str]] = {}
     for name, page in pages.items():
-        for m in HEADING.finditer((SRC / name).read_text(encoding="utf-8")):
+        for m in HEADING.finditer((src / name).read_text(encoding="utf-8")):
             rid, rest = m.group(1), m.group(2).strip()
             title = f"{rid} {rest}".strip()
             found[rid] = (rest, f"{page}.md", slug(title))
@@ -173,6 +173,21 @@ def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str
     Code, links and headings are left as they are.
     """
     base = os.path.relpath(REQ_DIR, page.parent).replace(os.sep, "/")
+    return linkify_in(text, base, reqs)
+
+
+def linkify_in(text: str, base: str, reqs: dict[str, tuple[str, str, str]]) -> str:
+    """As linkify, with the link base given: the folder of the requirement pages, relative to
+    the document the text is shown in."""
+    urls = {rid: f"{base}/{file}#{anchor}" for rid, (_, file, anchor) in reqs.items()}
+    return link_text(text, urls, ID)
+
+
+def link_text(text: str, urls: dict[str, str], pattern: re.Pattern[str]) -> str:
+    """Each ID that matches pattern and has a target in urls becomes a link to it.
+
+    Code, links and headings are left as they are.
+    """
     out = []
     for line in text.split("\n"):
         if line.lstrip().startswith("#"):
@@ -181,23 +196,22 @@ def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str
         pos = 0
         pieces = []
         for m in SKIP.finditer(line):
-            pieces.append(_link_ids(line[pos : m.start()], base, reqs))
+            pieces.append(_link_ids(line[pos : m.start()], urls, pattern))
             pieces.append(m.group(0))
             pos = m.end()
-        pieces.append(_link_ids(line[pos:], base, reqs))
+        pieces.append(_link_ids(line[pos:], urls, pattern))
         out.append("".join(pieces))
     return "\n".join(out)
 
 
-def _link_ids(fragment: str, base: str, reqs: dict[str, tuple[str, str, str]]) -> str:
+def _link_ids(fragment: str, urls: dict[str, str], pattern: re.Pattern[str]) -> str:
     def repl(m: re.Match[str]) -> str:
         rid = m.group(1)
-        if rid not in reqs:
+        if rid not in urls:
             return str(m.group(0))
-        _, file, anchor = reqs[rid]
-        return f"[{rid}]({base}/{file}#{anchor})"
+        return f"[{rid}]({urls[rid]})"
 
-    return ID.sub(repl, fragment)
+    return pattern.sub(repl, fragment)
 
 
 def apply(

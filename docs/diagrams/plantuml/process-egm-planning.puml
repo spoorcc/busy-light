@@ -1,5 +1,30 @@
 @startuml process-egm-planning
 skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 14
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam titleFontSize 18
+skinparam titleFontColor #1B1E23
+skinparam ArrowColor #308C89
+skinparam ArrowFontColor #55585E
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 2
+skinparam ParticipantBackgroundColor #F7F6F2
+skinparam ParticipantBorderColor #1E4E5A
+skinparam ParticipantFontColor #1B1E23
+skinparam ActorBorderColor #1E4E5A
+skinparam ActorFontColor #1B1E23
+skinparam DatabaseBackgroundColor #FBF3E0
+skinparam DatabaseBorderColor #E6A01C
+skinparam DatabaseFontColor #1B1E23
+skinparam NoteBackgroundColor #FBF3E0
+skinparam NoteBorderColor #E6A01C
+skinparam NoteFontColor #1B1E23
+skinparam LifeLineBorderColor #B4B7BC
+skinparam SequenceGroupBorderColor #308C89
+skinparam SequenceGroupBodyBackgroundColor #FFFFFF
+skinparam SequenceGroupFontColor #1E4E5A
 title Planning with the Elephant-Goldfish Model
 actor Developer
 participant "Elephant\n(long-context session)" as E
