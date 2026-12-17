@@ -8,6 +8,7 @@ already keeps (docs/verification/reports/images). Nothing is drawn by hand. Colo
 
 from __future__ import annotations
 
+import functools
 import html
 import math
 import re
@@ -66,6 +67,77 @@ def positions(board: Path = BOARD) -> dict[str, Position]:
     return found
 
 
+def _courtyard_corners(footprint: list) -> list[tuple[float, float]]:
+    """The corners of the courtyard lines of a footprint, in its own coordinates."""
+    corners: list[tuple[float, float]] = []
+    for item in footprint:
+        if not isinstance(item, list) or not item or item[0] not in ("fp_rect", "fp_line"):
+            continue
+        if not str(dc._atom(item, "layer")).endswith("CrtYd"):
+            continue
+        (_, sx, sy), (_, ex, ey) = dc._children(item, "start")[0], dc._children(item, "end")[0]
+        sx, sy, ex, ey = (float(str(v)) for v in (sx, sy, ex, ey))
+        if item[0] == "fp_rect":
+            corners += [(sx, sy), (ex, sy), (ex, ey), (sx, ey)]
+        else:
+            corners += [(sx, sy), (ex, ey)]
+    return corners
+
+
+@functools.cache
+def outlines(board: Path = BOARD) -> dict[str, list[tuple[float, float]]]:
+    """Per reference: the outline of the part in picture units, the convex hull of its pads.
+
+    A footprint without pads is outlined by its courtyard.
+    """
+    tree = dc.parse_sexp(board.read_text(encoding="utf-8"))[0]
+    assert isinstance(tree, list)
+    shapes: dict[str, list[tuple[float, float]]] = {}
+    for footprint in dc._children(tree, "footprint"):
+        ref = next(p[2] for p in dc._children(footprint, "property") if p[1] == "Reference")
+        at = dc._children(footprint, "at")[0]
+        ax, ay = float(str(at[1])), float(str(at[2]))
+        turn = math.radians(float(str(at[3]))) if len(at) > ANGLE_FIELD else 0.0
+        layer = dc._atom(footprint, "layer")
+        local: list[tuple[float, float]] = []
+        for pad in dc._children(footprint, "pad"):
+            px, py = (float(str(v)) for v in dc._children(pad, "at")[0][1:3])
+            w, h = (float(str(v)) for v in dc._children(pad, "size")[0][1:3])
+            local += [(px + sx * w / 2, py + sy * h / 2) for sx in (-1, 1) for sy in (-1, 1)]
+        if not local:
+            local = _courtyard_corners(footprint)
+        cos, sin = math.cos(turn), math.sin(turn)
+        world = [pixel((ax + x * cos + y * sin, ay - x * sin + y * cos, layer)) for x, y in local]
+        shapes[ref] = _hull(world)
+    return shapes
+
+
+MIN_POLYGON = 3  # a hull needs three corners
+PAIR = 2  # the hull keeps the last two corners while it turns
+
+
+def _hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The convex hull, counter-clockwise (monotone chain)."""
+    pts = sorted(set(points))
+    if len(pts) < MIN_POLYGON:
+        return pts
+
+    def turn(o: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: list[tuple[float, float]] = []
+    for p_ in pts:
+        while len(lower) >= PAIR and turn(lower[-2], lower[-1], p_) <= 0:
+            lower.pop()
+        lower.append(p_)
+    upper: list[tuple[float, float]] = []
+    for p_ in reversed(pts):
+        while len(upper) >= PAIR and turn(upper[-2], upper[-1], p_) <= 0:
+            upper.pop()
+        upper.append(p_)
+    return lower[:-1] + upper[:-1]
+
+
 def pixel(position: Position) -> tuple[float, float]:
     """The place of a part on the render of its side. The bottom render is mirrored."""
     x, y, layer = position
@@ -94,6 +166,18 @@ def _extent(ref: str, position: Position) -> tuple[float, float, float, float]:
     at_x, at_y = pixel(position)
     radius = 44 if ref.startswith(("D", "U")) else 30
     return at_x, at_y, radius, radius
+
+
+def _lit(ref: str, position: Position) -> str:
+    """The cut-out in the dim layer of a lit part: its outline, grown a little for a clean edge."""
+    shape = outlines().get(ref)
+    if not shape:
+        return _hole(ref, position, 'fill="black"')
+    points = " ".join(f"{x:.1f},{y:.1f}" for x, y in shape)
+    return (
+        f'<polygon points="{points}" fill="black" stroke="black" stroke-width="10" '
+        'stroke-linejoin="round"/>'
+    )
 
 
 def _hole(ref: str, position: Position, attributes: str) -> str:
@@ -275,7 +359,7 @@ def spotlight(
     lit_traces: list[str] = []
     if picture is not None:
         lit_traces = traces(block_nets(refs, picture.net), layer, picture.tracks)
-    holes = "".join(_hole(r, found[r], 'fill="black"') for r in shown)
+    holes = "".join(_lit(r, found[r]) for r in shown)
     title = html.escape(BLOCKS[key][0])
     other = len(refs) - len(shown)
     note = f" {other} of them are on the other side." if other else ""
