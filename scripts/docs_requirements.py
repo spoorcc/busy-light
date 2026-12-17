@@ -89,9 +89,9 @@ HISTORY = re.compile(
     r"|Review|Source|Approval|Fold|Change)",
     re.I,
 )
-# Fields shown as chips under the heading instead of bullets: the label and the value stay on the page.
+# Fields shown as chips under the heading instead of bullets; label and value stay on the page.
 CHIPS = ("Status", "Priority", "Category", "Verification method", "Regulatory")
-CHIP = re.compile(r"^- \*\*(%s):\*\* (.+)$" % "|".join(re.escape(c) for c in CHIPS))
+CHIP = re.compile(r"^- \*\*(" + "|".join(re.escape(c) for c in CHIPS) + r"):\*\* (.+)$")
 
 
 def _attr(text: str) -> str:
@@ -99,7 +99,7 @@ def _attr(text: str) -> str:
 
 
 def chip_row(values: dict[str, str]) -> str:
-    """Chips for one entry: each value is one word in a colour that matches it; the label is always shown."""
+    """Chips for one entry: each value is one word in its colour; the label is always shown."""
     chips = []
     for label in CHIPS:
         if label not in values:
@@ -118,7 +118,7 @@ ENTRY = re.compile(r"(?m)^(?=#{2,4} +(?:NEED|SYS|SW|HW|MECH)-\d+\b)")
 
 
 def arrange(text: str) -> str:
-    """Site layout of each entry: the statement leads as a paragraph, the notes fold into one block."""
+    """Site layout of each entry: the statement leads, the notes fold into one block."""
     parts = ENTRY.split(text)
     out = [parts[0]]
     for part in parts[1:]:
@@ -148,7 +148,7 @@ def arrange(text: str) -> str:
                 continue
             if line.startswith("- **Statement:** "):
                 # the statement leads the entry as a quote; the fields follow after a blank line
-                keep.append("> " + line[len("- **Statement:** "):])
+                keep.append("> " + line[len("- **Statement:** ") :])
                 keep.append("")
             else:
                 keep.append(line)
@@ -158,7 +158,8 @@ def arrange(text: str) -> str:
         head_lines = head.split("\n", 1)
         row = chip_row(chips)
         if row:
-            head = head_lines[0] + "\n\n" + row + ("\n\n" + head_lines[1].lstrip("\n") if len(head_lines) > 1 else "")
+            extra = ("\n\n" + head_lines[1].lstrip("\n")) if len(head_lines) > 1 else ""
+            head = head_lines[0] + "\n\n" + row + extra
         if notes:
             head += (
                 f"\n\n<details>\n<summary>Amendments and notes ({len(notes)})</summary>\n\n"
@@ -194,7 +195,7 @@ def case_urls() -> dict[str, str]:
 
 
 def tiles(src: Path = SRC) -> str:
-    """The summary strip of the index: entry count, status and priority counts as tiles and a status bar."""
+    """Summary strip of the index: counts as tiles and a status bar."""
     status: dict[str, int] = {}
     priority: dict[str, int] = {}
     total = 0
@@ -209,17 +210,28 @@ def tiles(src: Path = SRC) -> str:
             status[found.get("Status", "?")] = status.get(found.get("Status", "?"), 0) + 1
             priority[found.get("Priority", "?")] = priority.get(found.get("Priority", "?"), 0) + 1
     bar = "".join(
-        f'<span class="req-status-{_attr(k.lower())}" style="flex:{n}" title="{_attr(k)}: {n}"></span>'
+        f'<span class="req-status-{_attr(k.lower())}" style="flex:{n}" '
+        f'title="{_attr(k)}: {n}"></span>'
         for k, n in sorted(status.items(), key=lambda kv: -kv[1])
     )
-    tile = lambda n, label: f'<div class="req-tile"><b>{n}</b><span>{_attr(label)}</span></div>'
+
+    def tile(n: int, label: str) -> str:
+        return f'<div class="req-tile"><b>{n}</b><span>{_attr(label)}</span></div>'
+
     tiles_html = [tile(total, "entries")]
     tiles_html += [tile(n, k) for k, n in sorted(status.items(), key=lambda kv: -kv[1])]
-    tiles_html += [tile(n, "no priority set" if k == "?" else f"{k} priority") for k, n in sorted(priority.items(), key=lambda kv: -kv[1])]
+    tiles_html += [
+        tile(n, "no priority set" if k == "?" else f"{k} priority")
+        for k, n in sorted(priority.items(), key=lambda kv: -kv[1])
+    ]
     return (
-        '<div class="req-tiles">' + "".join(tiles_html) + "</div>\n\n"
-        + f'<div class="req-bar" role="img" aria-label="Status: {_attr(", ".join(f"{k} {n}" for k, n in status.items()))}">'
-        + bar + "</div>\n"
+        '<div class="req-tiles">'
+        + "".join(tiles_html)
+        + "</div>\n\n"
+        + '<div class="req-bar" role="img" '
+        + f'aria-label="Status: {_attr(", ".join(f"{k} {n}" for k, n in status.items()))}">'
+        + bar
+        + "</div>\n"
     )
 
 

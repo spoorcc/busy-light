@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Animated status pictures of the LED ring for the how-to pages (plan 28, SYS-054).
 
-Every picture is rendered from the LOOKS table below; nothing is drawn by hand. The colours and the
-patterns are proposals. The Jenkins colours follow the meaning of Jenkins build states (blue success,
-red failure, yellow unstable, grey aborted; the running state turns, as the Jenkins running icon does). The Teams colours follow the
-suggested colours of docs/site/how-to/teams-status.md. Ring layout: SYS-001 (32 LEDs on the ring, 4 under
-the centre button); the drawn positions are a schematic circle, not the board.
+Every picture is rendered from the LOOKS table below; nothing is drawn by hand. The colours and
+the patterns are proposals. The Jenkins colours follow the meaning of Jenkins build states (blue
+success, red failure, yellow unstable, grey aborted; the running state turns, as the Jenkins running
+icon does). The Teams colours follow the suggested colours of docs/site/how-to/teams-status.md.
+Ring layout: SYS-001 (32 LEDs on the ring, 4 under the centre button); the drawn positions are a
+schematic circle, not the board.
 """
 
 from __future__ import annotations
@@ -27,8 +28,9 @@ RING_LEDS = 32  # SYS-001
 CENTRE_LEDS = 4  # SYS-001
 PULSE_FRAMES = 24
 FRAME_MS = 50
-# Jenkins running icon: one turn of the outer icon every 1.7 s at constant speed (the page's own stylesheet,
-# `animation: 1.7s linear infinite` on the outer status icon). One frame per LED, 1700 ms / 32 = 53 ms.
+# Jenkins running icon: one turn of the outer icon every 1.7 s at constant speed (the page's own
+# stylesheet, `animation: 1.7s linear infinite` on the outer status icon). One frame per LED,
+# 1700 ms / 32 = 53 ms.
 ROTATE_FRAMES = 32
 ROTATE_MS = 53
 ARC = 8  # LEDs lit in the moving arc
@@ -63,11 +65,11 @@ def hex_to_rgb(colour: str) -> tuple[int, int, int]:
 
 def mix(a: tuple[int, int, int], b: tuple[int, int, int], share: float) -> tuple[int, int, int]:
     """The colour a share of the way from a to b."""
-    return tuple(round(x + (y - x) * share) for x, y in zip(a, b))  # type: ignore[return-value]
+    return tuple(round(x + (y - x) * share) for x, y in zip(a, b, strict=True))  # type: ignore[return-value]
 
 
 def brightness(pattern: str, index: int) -> float:
-    """Brightness of every LED of the frame with this index, from 0 to 1 (steady and pulse)."""
+    """Brightness of every LED in the frame with this index, from 0 to 1 (steady and pulse)."""
     if pattern == "steady":
         return 1.0
     if pattern == "pulse":
@@ -122,11 +124,12 @@ def frame(look: Look, index: int) -> Image.Image:
         if led < RING_LEDS:
             levels.append(led_level(look.pattern, index, led))
         else:  # the centre LEDs take part only in steady and pulse
-            levels.append(led_level(look.pattern if look.pattern != "rotate" else "steady", index, led))
-    for (x, y, radius), level in zip(POSITIONS, levels):
+            pattern = "steady" if look.pattern == "rotate" else look.pattern
+            levels.append(led_level(pattern, index, led))
+    for (x, y, radius), level in zip(POSITIONS, levels, strict=True):
         halo = mix(BACKGROUND, lit, GLOW * level)
         draw.ellipse((x - radius - 6, y - radius - 6, x + radius + 6, y + radius + 6), fill=halo)
-    for (x, y, radius), level in zip(POSITIONS, levels):
+    for (x, y, radius), level in zip(POSITIONS, levels, strict=True):
         draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=mix(OFF, lit, level))
     return image
 
