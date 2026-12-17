@@ -67,7 +67,7 @@ def positions(board: Path = BOARD) -> dict[str, Position]:
     return found
 
 
-def _courtyard_corners(footprint: list) -> list[tuple[float, float]]:
+def _courtyard_corners(footprint: dc.Sexp) -> list[tuple[float, float]]:
     """The corners of the courtyard lines of a footprint, in its own coordinates."""
     corners: list[tuple[float, float]] = []
     for item in footprint:
@@ -75,8 +75,9 @@ def _courtyard_corners(footprint: list) -> list[tuple[float, float]]:
             continue
         if not str(dc._atom(item, "layer")).endswith("CrtYd"):
             continue
-        (_, sx, sy), (_, ex, ey) = dc._children(item, "start")[0], dc._children(item, "end")[0]
-        sx, sy, ex, ey = (float(str(v)) for v in (sx, sy, ex, ey))
+        start, end = dc._children(item, "start")[0], dc._children(item, "end")[0]
+        sx, sy = float(str(start[1])), float(str(start[2]))
+        ex, ey = float(str(end[1])), float(str(end[2]))
         if item[0] == "fp_rect":
             corners += [(sx, sy), (ex, sy), (ex, ey), (sx, ey)]
         else:
@@ -94,7 +95,7 @@ def outlines(board: Path = BOARD) -> dict[str, list[tuple[float, float]]]:
     assert isinstance(tree, list)
     shapes: dict[str, list[tuple[float, float]]] = {}
     for footprint in dc._children(tree, "footprint"):
-        ref = next(p[2] for p in dc._children(footprint, "property") if p[1] == "Reference")
+        ref = str(next(p[2] for p in dc._children(footprint, "property") if p[1] == "Reference"))
         at = dc._children(footprint, "at")[0]
         ax, ay = float(str(at[1])), float(str(at[2]))
         turn = math.radians(float(str(at[3]))) if len(at) > ANGLE_FIELD else 0.0
@@ -247,7 +248,11 @@ def block_nets(refs: list[str], net: dc.Netlist) -> set[str]:
     }
 
 
-Tracks = tuple[list[tuple], list[tuple]]  # track segments (layer, net, start, end, width), vias
+Segment = tuple[
+    str, str, tuple[float, float], tuple[float, float], float
+]  # layer, net, start, end, width
+Via = tuple[str, tuple[float, float], str]  # net, position, layer
+Tracks = tuple[list[Segment], list[Via]]  # track segments and vias
 
 
 @dataclass(frozen=True)
@@ -263,7 +268,7 @@ def board_tracks(board: Path = BOARD) -> Tracks:
     """The track segments and the vias of the board file."""
     tree = dc.parse_sexp(board.read_text(encoding="utf-8"))[0]
     assert isinstance(tree, list)
-    segments = []
+    segments: list[Segment] = []
     for seg in dc._children(tree, "segment"):
         (_, x1, y1), (_, x2, y2) = dc._children(seg, "start")[0], dc._children(seg, "end")[0]
         width = float(str(dc._children(seg, "width")[0][1]))
@@ -276,7 +281,7 @@ def board_tracks(board: Path = BOARD) -> Tracks:
                 width,
             )
         )
-    vias = []
+    vias: list[Via] = []
     for via in dc._children(tree, "via"):
         at = dc._children(via, "at")[0]
         vias.append(
@@ -534,7 +539,7 @@ FLOW_MIN = 40  # a track shorter than this cannot carry an arrow, in picture uni
 FLOW_SIZE = 11  # the half-width of an arrow, in picture units
 
 
-def _midpoint(segment: tuple, layer: str) -> tuple[float, float]:
+def _midpoint(segment: Segment, layer: str) -> tuple[float, float]:
     """The middle of a track segment, in picture units."""
     (x1, y1), (x2, y2) = pixel((*segment[2], layer)), pixel((*segment[3], layer))
     return (x1 + x2) / 2, (y1 + y2) / 2
@@ -574,7 +579,8 @@ def flow_marks(
         if not candidates:
             continue
 
-        seg = min(candidates, key=lambda c, at=at: math.dist(_midpoint(c, layer), at))
+        distances = [math.dist(_midpoint(c, layer), at) for c in candidates]
+        seg = candidates[distances.index(min(distances))]
         (x1, y1), (x2, y2) = pixel((*seg[2], layer)), pixel((*seg[3], layer))
         length = math.hypot(x2 - x1, y2 - y1)
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
