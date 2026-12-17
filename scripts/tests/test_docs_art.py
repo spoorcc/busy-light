@@ -93,3 +93,19 @@ def test_the_tracked_logo_is_the_one_the_generator_writes() -> None:
     # The README shows the logo from the repository, so the committed file must match the generator.
     tracked = Path(__file__).resolve().parents[2] / "docs" / "site" / "_art" / "logo.svg"
     assert tracked.read_text(encoding="utf-8") == art.logo_svg()
+
+
+def test_a_net_reads_by_its_name_or_by_the_pin_it_joins() -> None:
+    assert art.net_name("/LED_BUF") == "LED_BUF"
+    assert art.net_name("Net-(D17-DIN)") == "D17 DIN"
+    assert art.net_name("Net-(U9-GPIO8_(strap))") == "U9 GPIO8"
+
+
+def test_every_lit_net_with_a_track_on_the_side_is_named() -> None:
+    refs = BLOCKS["processor"]
+    side = art.block_side(refs, FOUND)
+    layer = "B.Cu" if side == "B.Cu" else "F.Cu"
+    on_side = {s[1] for s in PICTURE.tracks[0] if s[0] == layer}
+    expected = sorted(art.net_name(n) for n in art.block_nets(refs, NET) & on_side)
+    page = art.spotlight("processor", refs, FOUND, "", PICTURE)
+    assert sorted(re.findall(r'class="net"[^>]*>([^<]+)</text>', page)) == expected

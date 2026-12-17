@@ -299,6 +299,37 @@ def _text(ref: str, value: str, x: float, y: float, anchor: str) -> str:
     )
 
 
+def net_name(name: str) -> str:
+    """The name of a net on the picture. An unnamed net reads as the pin it joins: D17 DIN."""
+    unnamed = re.match(r"Net-\((\w+)-([A-Za-z0-9]+)", name)
+    return f"{unnamed[1]} {unnamed[2]}" if unnamed else name.removeprefix("/")
+
+
+NET_TEXT = 26  # font size of a net name, in picture units
+NET_OFFSET = 26  # a net name stands this far beside its longest track
+
+
+def net_labels(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
+    """A name beside the longest track of each net on one copper layer."""
+    segments, _ = found_tracks
+    out = []
+    for name in sorted(nets):
+        on_layer = [s for s in segments if s[0] == layer and s[1] == name]
+        if not on_layer:
+            continue
+        _, _, start, end, _ = max(on_layer, key=lambda s: math.dist(s[2], s[3]))
+        (x1, y1), (x2, y2) = pixel((*start, layer)), pixel((*end, layer))
+        length = math.hypot(x2 - x1, y2 - y1) or 1.0
+        nx, ny = -(y2 - y1) / length, (x2 - x1) / length  # the normal of the track
+        x = (x1 + x2) / 2 + nx * NET_OFFSET
+        y = (y1 + y2) / 2 + ny * NET_OFFSET
+        out.append(
+            f'<text class="net" x="{x:.1f}" y="{y:.1f}" text-anchor="middle" '
+            f'dominant-baseline="central">{html.escape(net_name(name))}</text>'
+        )
+    return out
+
+
 def traces(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
     """SVG lines for the tracks of the given nets on one copper layer, and their vias."""
     segments, vias = found_tracks
@@ -357,8 +388,11 @@ def spotlight(
             body.append(f'<path class="lead" d="M{edge} {row:.1f} H{bend} L{px} {py}"/>')
             body.append(_text(ref, values.get(ref, ""), text_x, row, anchor))
     lit_traces: list[str] = []
+    lit_names: list[str] = []
     if picture is not None:
-        lit_traces = traces(block_nets(refs, picture.net), layer, picture.tracks)
+        nets = block_nets(refs, picture.net)
+        lit_traces = traces(nets, layer, picture.tracks)
+        lit_names = net_labels(nets, layer, picture.tracks)
     holes = "".join(_lit(r, found[r]) for r in shown)
     title = html.escape(BLOCKS[key][0])
     other = len(refs) - len(shown)
@@ -375,6 +409,8 @@ def spotlight(
         + _board_image(base, name)
         + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
         + "\n".join(lit_traces)
+        + "\n"
+        + "\n".join(lit_names)
         + "\n"
         + "\n".join(body)
         + "\n</svg>\n"
