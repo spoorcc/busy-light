@@ -50,6 +50,7 @@ rectangle "Lumnal (ESP32-C3 module, Zephyr)" #FBFBF8 {
 
 rectangle "Wi-Fi router\nand time server" as lan #FFFFFF
 
+user -[hidden]-> jenkins
 user --> web : HTTPS on the LAN,\nHTTP in the access point;\nconfig and certificate upload
 jenkins --> src : HTTPS POST status\n(token)
 src --> jenkins : REST poll\n(HTTPS, basic auth)

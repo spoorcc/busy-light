@@ -17,6 +17,7 @@ hardware paths to current ones.
 
 - **Project status is easier to scan** (plan 28, SYS-054): the status table is now one section per area with short bullets, the planned connections have a drawn diagram instead of a code block, and the processor pin figure shows its last label in full.
 - **The planning diagram uses the project palette** (plan 28, SYS-054).
+- **The block diagram is laid out without crossing lines** (plan 28, SYS-054): the user's arrow no longer runs through the device outline's title.
 - **Requirement entries have visual cues** (plan 28, SYS-054): status, priority, category, verification method and regulatory scope show as coloured chips under each heading, the statement is set off as a quote, and the requirements index opens with counts and a status bar.
 - **Requirements are easier to read on the site** (plan 28, SYS-054): each entry leads with its statement, and the amendment and review notes sit in one collapsed block per entry. The approved text is unchanged.
 - **Power and signal diagram redrawn** (plan 28, SYS-054): the same blocks and connections, laid out so that the rails and the signal lines no longer cross.
