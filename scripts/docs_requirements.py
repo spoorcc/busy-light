@@ -12,6 +12,7 @@ Usage: python3 -I scripts/docs_requirements.py            (writes the generated 
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 from dataclasses import dataclass
@@ -88,6 +89,31 @@ HISTORY = re.compile(
     r"|Review|Source|Approval|Fold|Change)",
     re.I,
 )
+# Fields shown as chips under the heading instead of bullets: the label and the value stay on the page.
+CHIPS = ("Status", "Priority", "Category", "Verification method", "Regulatory")
+CHIP = re.compile(r"^- \*\*(%s):\*\* (.+)$" % "|".join(re.escape(c) for c in CHIPS))
+
+
+def _attr(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def chip_row(values: dict[str, str]) -> str:
+    """Chips for one entry: each value is one word in a colour that matches it; the label is always shown."""
+    chips = []
+    for label in CHIPS:
+        if label not in values:
+            continue
+        value = values[label]
+        word = value.split(" ", 1)[0].strip("()").lower()
+        kind = f"{label.split()[0].lower()}-{word}"
+        chips.append(
+            f'<span class="req-chip req-{_attr(kind)}">'
+            f'<span class="req-chip-label">{_attr(label)}</span> {_attr(word.capitalize())}</span>'
+        )
+    return '<p class="req-chips">' + " ".join(chips) + "</p>" if chips else ""
+
+
 ENTRY = re.compile(r"(?m)^(?=#{2,4} +(?:NEED|SYS|SW|HW|MECH)-\d+\b)")
 
 
@@ -98,10 +124,20 @@ def arrange(text: str) -> str:
     for part in parts[1:]:
         keep: list[str] = []
         notes: list[str] = []
+        chips: dict[str, str] = {}
         lines = part.split("\n")
         i = 0
         while i < len(lines):
             line = lines[i]
+            chip = CHIP.match(line)
+            if chip and chip.group(1) not in chips:
+                value = chip.group(2).strip()
+                chips[chip.group(1)] = value
+                if len(value.split()) > 1:
+                    # a longer value (owner, date, journal reference) stays on the page as text
+                    keep.append(line)
+                i += 1
+                continue
             if HISTORY.match(line):
                 block = [line]
                 i += 1
@@ -111,13 +147,18 @@ def arrange(text: str) -> str:
                 notes.append("\n".join(block))
                 continue
             if line.startswith("- **Statement:** "):
-                # the statement leads the entry as a plain paragraph, the fields follow after a blank line
-                keep.append(line[len("- **Statement:** "):])
+                # the statement leads the entry as a quote; the fields follow after a blank line
+                keep.append("> " + line[len("- **Statement:** "):])
                 keep.append("")
             else:
                 keep.append(line)
             i += 1
         head = "\n".join(keep).rstrip()
+        # chips sit between the heading and the statement, so the entry opens with its summary
+        head_lines = head.split("\n", 1)
+        row = chip_row(chips)
+        if row:
+            head = head_lines[0] + "\n\n" + row + ("\n\n" + head_lines[1].lstrip("\n") if len(head_lines) > 1 else "")
         if notes:
             head += (
                 f"\n\n<details>\n<summary>Amendments and notes ({len(notes)})</summary>\n\n"
@@ -152,6 +193,36 @@ def case_urls() -> dict[str, str]:
     return urls
 
 
+def tiles(src: Path = SRC) -> str:
+    """The summary strip of the index: entry count, status and priority counts as tiles and a status bar."""
+    status: dict[str, int] = {}
+    priority: dict[str, int] = {}
+    total = 0
+    for name in FILES:
+        for part in ENTRY.split((src / name).read_text(encoding="utf-8"))[1:]:
+            total += 1
+            found = {}
+            for line in part.split("\n"):
+                m = CHIP.match(line)
+                if m and m.group(1) not in found:
+                    found[m.group(1)] = m.group(2).split(" ", 1)[0].strip("()")
+            status[found.get("Status", "?")] = status.get(found.get("Status", "?"), 0) + 1
+            priority[found.get("Priority", "?")] = priority.get(found.get("Priority", "?"), 0) + 1
+    bar = "".join(
+        f'<span class="req-status-{_attr(k.lower())}" style="flex:{n}" title="{_attr(k)}: {n}"></span>'
+        for k, n in sorted(status.items(), key=lambda kv: -kv[1])
+    )
+    tile = lambda n, label: f'<div class="req-tile"><b>{n}</b><span>{_attr(label)}</span></div>'
+    tiles_html = [tile(total, "entries")]
+    tiles_html += [tile(n, k) for k, n in sorted(status.items(), key=lambda kv: -kv[1])]
+    tiles_html += [tile(n, "no priority set" if k == "?" else f"{k} priority") for k, n in sorted(priority.items(), key=lambda kv: -kv[1])]
+    return (
+        '<div class="req-tiles">' + "".join(tiles_html) + "</div>\n\n"
+        + f'<div class="req-bar" role="img" aria-label="Status: {_attr(", ".join(f"{k} {n}" for k, n in status.items()))}">'
+        + bar + "</div>\n"
+    )
+
+
 def generate(out: Path = OUT, src: Path = SRC) -> None:
     out.mkdir(parents=True, exist_ok=True)
     reqs = refs.requirements(src)
@@ -170,6 +241,7 @@ def generate(out: Path = OUT, src: Path = SRC) -> None:
         rows.append(f"| [{title}]({slug}.md) | {e.count} | {e.first} | {e.last} |")
     (out / "summary.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (out / "all.md").write_text(refs.all_table(refs.requirements()), encoding="utf-8")
+    (out / "tiles.md").write_text(tiles(src), encoding="utf-8")
 
 
 if __name__ == "__main__":

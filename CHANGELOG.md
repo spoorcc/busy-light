@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Requirement entries have visual cues** (plan 28, SYS-054): status, priority, category, verification method and regulatory scope show as coloured chips under each heading, the statement is set off as a quote, and the requirements index opens with counts and a status bar.
 - **Requirements are easier to read on the site** (plan 28, SYS-054): each entry leads with its statement, and the amendment and review notes sit in one collapsed block per entry. The approved text is unchanged.
 - **Power and signal diagram redrawn** (plan 28, SYS-054): the same blocks and connections, laid out so that the rails and the signal lines no longer cross.
 - **Requirements are linked from the text**: every requirement ID named on a site page links to its entry, the requirements index lists all 124 requirements on one page, and the subject pages name the requirements their statements rest on (plan 28, SYS-054).

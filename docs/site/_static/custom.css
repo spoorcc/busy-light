@@ -230,3 +230,40 @@ details.values[open] > summary { margin-bottom: .6rem; }
 .callouts.pins text.detail { font-size: 24px; }
 .callouts .callout:hover path, .callouts .callout:focus path { stroke: var(--ring-vermilion); stroke-width: 7; }
 .callouts .callout:focus { outline: none; }
+
+/* ---------- requirement entries (plan 28, SYS-054): chips under the heading, statement as a quote ---------- */
+
+.req-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1rem; }
+.req-chip {
+  display: inline-flex; align-items: baseline; gap: .35rem; border-radius: 999px; padding: .18rem .65rem;
+  font-size: .8rem; font-weight: 650; line-height: 1.4; border: 1px solid var(--card-line);
+  background: var(--card); color: var(--color-foreground-primary); box-shadow: var(--shadow);
+}
+.req-chip-label { font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .62; }
+.req-status-approved { background: color-mix(in srgb, var(--ring-teal) 16%, var(--card)); border-color: var(--ring-teal); }
+.req-status-draft { background: color-mix(in srgb, var(--ring-amber) 20%, var(--card)); border-color: var(--ring-amber); }
+.req-status-superseded { background: color-mix(in srgb, #8b9099 18%, var(--card)); border-color: #8b9099; }
+.req-priority-must { background: color-mix(in srgb, var(--ring-red) 14%, var(--card)); border-color: var(--ring-red); }
+.req-priority-should { background: color-mix(in srgb, var(--ring-amber) 16%, var(--card)); border-color: var(--ring-amber); }
+.req-verification-test, .req-verification-analysis, .req-verification-inspection, .req-verification-demonstration {
+  border-style: dashed; border-color: var(--ring-teal);
+}
+.req-regulatory-none { opacity: .75; }
+article blockquote {
+  margin: 1rem 0 1.2rem; padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0;
+  border-left: 5px solid var(--ring-teal); background: color-mix(in srgb, var(--ring-teal) 7%, transparent);
+  font-size: 1.04rem; line-height: 1.6;
+}
+article blockquote p { margin: 0; }
+.req-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin: 1rem 0; }
+.req-tile {
+  background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: .7rem .9rem; display: flex; flex-direction: column; gap: .1rem;
+}
+.req-tile b { font-family: var(--display); font-size: 1.9rem; font-weight: 900; line-height: 1.05; }
+.req-tile span { font-size: .78rem; color: var(--color-foreground-secondary); letter-spacing: .02em; }
+.req-bar { display: flex; height: .8rem; border-radius: 999px; overflow: hidden; margin: .4rem 0 1.4rem; border: 1px solid var(--card-line); }
+.req-bar > span { display: block; min-width: 2px; }
+.req-bar .req-status-draft { background: var(--ring-amber); }
+.req-bar .req-status-approved { background: var(--ring-teal); }
+.req-bar .req-status-superseded { background: #8b9099; }
