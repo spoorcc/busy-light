@@ -47,3 +47,24 @@ def test_an_id_in_the_requirement_text_links_to_its_entry(tmp_path: Path) -> Non
     assert "[SYS-005](./system.md#sys-005-" in sw
     # a heading is not changed: the ID stays plain in the heading line
     assert "## SW-001 " in sw
+
+
+def test_a_test_case_id_links_to_its_heading_in_the_verification_folder(tmp_path: Path) -> None:
+    dr.generate(out=tmp_path)
+    sw = (tmp_path / "sw.md").read_text(encoding="utf-8")
+    assert (
+        "**Verified by:** [TC-101](repo:docs/verification/test-cases-sw.md"
+        "#tc-101-input-limits-of-the-extractor-and-mapper)" in sw
+    )
+
+
+def test_every_test_case_the_requirements_name_has_a_link(tmp_path: Path) -> None:
+    dr.generate(out=tmp_path)
+    named = {
+        i
+        for name in dr.FILES
+        for i in dr.TC_ID.findall((dr.SRC / name).read_text(encoding="utf-8"))
+    }
+    urls = dr.case_urls()
+    assert named <= set(urls)
+    assert len(urls) == 116

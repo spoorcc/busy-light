@@ -88,15 +88,33 @@ def check_links(name: str, text: str) -> None:
         )
 
 
+TC_FILES = ["test-cases-system.md", "test-cases-sw.md", "test-cases-hw-mech.md"]
+TC_HEADING = re.compile(r"^### +(TC-\d{3})\b(.*)$", re.M)
+TC_ID = re.compile(r"\b(TC-\d{3})\b")
+
+
+def case_urls() -> dict[str, str]:
+    """TC ID -> repo link to its heading in docs/verification/ (not a site page)."""
+    urls: dict[str, str] = {}
+    for name in TC_FILES:
+        for m in TC_HEADING.finditer(
+            (ROOT / "docs" / "verification" / name).read_text(encoding="utf-8")
+        ):
+            tc, rest = m.group(1), m.group(2).strip()
+            urls[tc] = f"repo:docs/verification/{name}#{refs.slug(f'{tc} {rest}')}"
+    return urls
+
+
 def generate(out: Path = OUT, src: Path = SRC) -> None:
     out.mkdir(parents=True, exist_ok=True)
     reqs = refs.requirements(src)
+    tcs = case_urls()
     for name in FILES:
         text = (src / name).read_text(encoding="utf-8")
         check_links(name, text)
         # the copy is included by the requirement pages, which sit beside the other requirement
         # pages: an ID in the text links to its entry there (Parent, rationale, verification)
-        linked = refs.linkify_in(body(text), ".", reqs)
+        linked = refs.link_text(refs.linkify_in(body(text), ".", reqs), tcs, TC_ID)
         (out / name).write_text(linked, encoding="utf-8")
     rows = ["| File | Entries | First | Last |", "|---|---|---|---|"]
     for e in entries():
