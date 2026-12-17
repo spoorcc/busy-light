@@ -8,15 +8,21 @@ This is the busy light use case.
 cannot use Wi-Fi. Nobody has tried this route.
 :::
 
-## How it could work
+## Choose how the status arrives
 
-Lumnal asks Microsoft for your status itself. You need no program on your computer.
+- **Lumnal asks Microsoft.** It needs access to the Internet and your sign-in.
+- **A server pushes to Lumnal.** It needs a server that can read your status and reach Lumnal.
+
+Both ways need no program on your computer.
+
+## Let Lumnal ask Microsoft
+
 
 1. You sign in one time, with a code that Lumnal shows.
 2. Lumnal asks for your status at a fixed interval.
 3. Lumnal turns the status into a state and shows it.
 
-Lumnal needs access to the Internet for this. Lumnal has no cloud service of its own.
+Lumnal has no cloud service of its own.
 
 Microsoft offers your status through the
 [Graph presence call](https://learn.microsoft.com/en-us/graph/api/presence-get).
@@ -28,7 +34,7 @@ Your organization can block this sign-in method, and
 Ask your administrator before you rely on it.
 :::
 
-## What you would do
+### What you would do
 
 1. Connect Lumnal to your network, as in the [Jenkins guide](connect-jenkins.md#connect-lumnal-to-your-network).
 
@@ -47,6 +53,25 @@ Ask your administrator before you rely on it.
 The [device sign-in of Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
 describes the code and the address.
 
+## Let a server push your status
+
+Lumnal accepts a state from any sender that has its access token. Your organization could run such a server.
+
+1. Copy the access token from the Lumnal web page to the server.
+
+2. Let the server send the state when your status changes, as in the
+   [Jenkins guide](connect-jenkins.md#let-jenkins-tell-lumnal). For example:
+
+   ```json
+   {"state": "failure"}
+   ```
+
+3. Let the server send the heartbeat at least every 5 minutes.
+
+Microsoft cannot send to Lumnal directly. Its
+[notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
+need a public address, and Lumnal is only on your local network.
+
 ## The suggested states
 
 Lumnal has no states for Teams. This idea uses its build states:
@@ -61,5 +86,5 @@ Lumnal has no states for Teams. This idea uses its build states:
 ## Keep in mind
 
 - Your light shows your status to everyone who can see it.
-- Lumnal keeps a sign-in token. On a prototype, a person with the unit and a USB cable can read it.
+- When Lumnal asks Microsoft, it keeps a sign-in token. On a prototype, a person with the unit and a USB cable can read it.
 - When the sign-in ends, Lumnal shows a connection error. Then you sign in again.

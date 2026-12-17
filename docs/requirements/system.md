@@ -680,14 +680,14 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-055 Teams status on the ring
 
-- **Statement:** The device shall fetch the signed-in user's own Microsoft Teams availability from Microsoft Graph and show the matching state, without a program on another computer and without a Lumnal cloud service.
+- **Statement:** The device shall show the state that matches the user's Microsoft Teams availability, which it fetches from Microsoft Graph or receives through the push input (SYS-040), without a program on the user's computer and without a Lumnal cloud service.
 - **Rationale:** Owner request of 2026-12-17. A busy light is a first release use case. Owner decision of 2026-12-17: the device fetches a status or has it pushed; it does not depend on a PC program.
 - **Parent:** NEED-004, NEED-006
-- **Acceptance criteria:** With a work or school account, the user signs in once with a code that the web interface shows (OAuth 2.0 device authorization grant). A change of availability changes the ring within [60] s. The mapping from each availability value to a state uses the table of SYS-008. The device asks for no permission to the account other than reading presence and keeping the sign-in. The sign-in token is never shown or exported through a network or user interface, and a factory reset removes it (SYS-041). When the sign-in ends or is refused, the device shows the indication of SYS-010.
+- **Acceptance criteria:** A pushed state is handled as in SYS-040 and SYS-033, with no sign-in and no Internet access. For fetching: with a work or school account, the user signs in once with a code that the web interface shows (OAuth 2.0 device authorization grant). A change of availability changes the ring within [60] s. The mapping from each availability value to a state uses the table of SYS-008. The device asks for no permission to the account other than reading presence and keeping the sign-in. The sign-in token is never shown or exported through a network or user interface, and a factory reset removes it (SYS-041). When the sign-in ends or is refused, the device shows the indication of SYS-010.
 - **Verification method:** Test, Demonstration
 - **Verified by:** TC-350
 - **Category:** Functional
 - **Regulatory:** TBD (the device stores an account token and processes personal data; CRA and RED cybersecurity to be checked)
 - **Priority:** Should
 - **Status:** Draft
-- **Open points:** This needs Internet access, so it conflicts with assumption A3 (LAN only, no cloud service). It needs certificate time (SYS-031) and public CA certificates (SYS-030). Who registers the application is open. An organisation can block the sign-in method. RAM for a second TLS client is not measured. An ADR is needed before any code.
+- **Open points:** Microsoft's own change notifications need a public address, so a push needs a sender that can reach the device; the project does not provide one. Fetching needs Internet access, so it conflicts with assumption A3 (LAN only, no cloud service). It needs certificate time (SYS-031) and public CA certificates (SYS-030). Who registers the application is open. An organisation can block the sign-in method. RAM for a second TLS client is not measured. An ADR is needed before any code.

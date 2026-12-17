@@ -7,6 +7,7 @@ Owner request and the answer "Preview pages" are recorded in plan 28, amendment 
 - SYS-055 and TC-350 drafted. SYS-055 waits for the owner.
 - Owner: "No lumnal should not be dependent on a PC program, it should fetch status or have it pushed". The first
   draft used a PC program. It was replaced: the device fetches the Teams status itself.
+- Owner: "But teams could also push it". The guide and SYS-055 now have both routes.
 
 Open:
 
