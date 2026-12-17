@@ -47,3 +47,7 @@ Findings:
 
 ## 4. Not done
 No contact friction, no preload, no creep or temperature (PETG softens above 60 degC), no fatigue for the [100,000] presses, no print orientation. Supports are idealised. The stop tolerance and the layer factor are assumptions.
+
+## 5. Picture
+
+![Two stress plots of the centre disc seen from below: left, a 20 N press at 9 mm from the centre; right, a 6 N side load on the plunger column](images/disc-fem-stress.png)
