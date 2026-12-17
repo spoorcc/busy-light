@@ -159,3 +159,8 @@ reason = "TC-325 asserts the old symbols are gone"
 glob = "docs/verification/test-cases-system.md"
 regex = 'busylight'
 reason = "TC-329 names legacy data that is not mapped"
+
+[[allow]]
+glob = "docs/site/*"
+regex = 'github\.com/spoorcc/busy-light'
+reason = "plan 28: the repository URL; the repository is not renamed (owner, 2026-12-17)"

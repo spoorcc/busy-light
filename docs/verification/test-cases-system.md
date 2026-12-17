@@ -478,3 +478,102 @@
 - **Expected result / pass criteria:** all tests pass.
 - **Automated:** planned in S3 (the script does not exist yet)
 - **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-340 Circuit generator takes values and states from their sources
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the generator tests: values from netlist, evidence and analysis; a failing fixture for an unknown reference, a missing claim and a changed MPN.
+- **Expected result / pass criteria:** all tests pass.
+- **Automated:** `scripts/tests/test_docs_sim.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-341 Drawn circuit connectivity equals the netlist
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the connectivity tests, with a rewired fixture and a swapped-pin fixture.
+- **Expected result / pass criteria:** real circuits pass; both fixtures fail.
+- **Automated:** `scripts/tests/test_docs_sim.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-342 Reference figures match the netlist
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Compare the labels of the generated test point and processor pin figures with `board.net`.
+- **Expected result / pass criteria:** every TPn and every connected U9 pin has a label.
+- **Automated:** `scripts/tests/test_docs_circuits.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-343 Each circuit experiment gives the written observation
+
+- **Verifies:** SYS-054
+- **Level:** Test (browser)
+- **Procedure:** Run each experiment on the built site in headless Chromium. Before each observation check labels, element types and a known 5 V rail. Run a deliberately broken circuit.
+- **Expected result / pass criteria:** observations of plan 28 sections 4.2 and 4.3; the broken circuit fails.
+- **Automated:** `docs/site/browser_tests/test_experiments.py`
+- **Evidence:** pass, headless Chromium (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-344 Site builds and its links resolve
+
+- **Verifies:** SYS-054
+- **Level:** Test
+- **Procedure:** Build with `sphinx-build -W`; check links, anchors and repository targets.
+- **Expected result / pass criteria:** exit 0.
+- **Automated:** `scripts/build_site.sh`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-345 Built site carries the required content
+
+- **Verifies:** SYS-054
+- **Level:** Test
+- **Procedure:** Scan the built site: four parts, banner, not-evidence text, licences, source and patch, commit in footer, content security policy, no external resource URL.
+- **Expected result / pass criteria:** all checks pass.
+- **Automated:** `docs/site/browser_tests/test_built_site.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-346 The site makes no request to a foreign origin
+
+- **Verifies:** SYS-054
+- **Level:** Test (browser)
+- **Procedure:** Serve the site under a sub-path, run the experiments, record all requests.
+- **Expected result / pass criteria:** 0 foreign requests.
+- **Automated:** `docs/site/browser_tests/test_experiments.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-347 Stored netlist equals the netlist of the stored schematic
+
+- **Verifies:** SYS-054
+- **Level:** Test (CI)
+- **Procedure:** Export the netlist with kicad-cli and compare references, values, MPNs and net pins with `board.net`.
+- **Expected result / pass criteria:** no difference; a failed export fails the job.
+- **Automated:** `.github/workflows/ci.yml`, hardware job; `scripts/tests/test_docs_netlist_compare.py`
+- **Evidence:** compare of a fresh export with board.net: no difference (local, 2026-12-17); CI step not run
+
+### TC-348 Tutorials can be followed verbatim
+
+- **Verifies:** SYS-054
+- **Level:** Demonstration
+- **Procedure:** The owner or another person who did not write them follows both tutorials on a clean clone. Repeat when a step changes.
+- **Expected result / pass criteria:** pass; findings recorded.
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-349 Every component is explained
+
+- **Verifies:** SYS-054
+- **Level:** Test (unit)
+- **Procedure:** Run the coverage test on `board.net` and the block file, with fixtures for a missing, an unknown and a doubled reference and an empty text.
+- **Expected result / pass criteria:** every reference is in exactly one block with a purpose and a text; each fixture fails.
+- **Automated:** `scripts/tests/test_docs_circuits.py`
+- **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-350 Teams availability reaches the ring
+
+- **Verifies:** SYS-055
+- **Level:** Test (host, with a simulated sign-in and presence service) and Demonstration (real account and device)
+- **Procedure:** Sign in against the simulated service and feed each availability value. Refuse and expire the sign-in. Factory reset. Push each state without a sign-in. Then change the status of a real account.
+- **Expected result / pass criteria:** the documented state for each value; the indication of SYS-010 when the sign-in ends; no token after the reset; the ring changes within the time of SYS-055.
+- **Automated:** no (the function does not exist)
+- **Evidence:** not run

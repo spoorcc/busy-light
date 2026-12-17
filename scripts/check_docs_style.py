@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Light style check for user documentation (docs/user/**/*.md) against docs/standards/writing.md.
+"""Light style check for user documentation (docs/user, docs/site) against writing.md.
 
 Checks: numbered steps <= 20 words, other sentences <= 25 words, paragraphs <= 6 sentences,
 no contractions.
@@ -71,9 +71,19 @@ def check(path: Path) -> list[str]:
     return out
 
 
+def documents(docs: Path) -> list[Path]:
+    """The checked files: the user documents and the pages of the site, without generated pages."""
+    return sorted(
+        p
+        for folder in ("user", "site")
+        for p in (docs / folder).rglob("*.md")
+        if "_generated" not in p.parts
+    )
+
+
 def main() -> int:
-    root = Path(__file__).resolve().parent.parent / "docs" / "user"
-    findings = [f for p in sorted(root.rglob("*.md")) for f in check(p)]
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    findings = [f for p in documents(docs) for f in check(p)]
     print("\n".join(findings) or "docs style: no findings")
     return 1 if findings else 0
 

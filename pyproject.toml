@@ -11,6 +11,13 @@ requires-python = ">=3.11"
 dependencies = []
 
 [dependency-groups]
+# Documentation site (plan 28). CI installs the hashed scripts/requirements-docs.txt.
+docs = [
+    "sphinx",
+    "myst-parser",
+    "furo",
+    "playwright",
+]
 hw = [
     "kiutils==1.4.8",
 ]
@@ -53,6 +60,13 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 [tool.ruff.lint.per-file-ignores]
 # Existing repository check scripts: branch count is accepted until they are split.
 "scripts/check_traceability.py" = ["PLR0912"]
+# Documentation site (plan 28): the block data is prose, one group per line; tests compare literal counts.
+"docs/site/circuits/blocks.py" = ["E501"]
+"scripts/tests/test_docs_*.py" = ["PLR2004"]
+# The browser tests compare voltages and currents of the experiments with literal limits.
+"docs/site/browser_tests/test_experiments.py" = ["PLR2004"]
+# A circuit file is a drawing: one statement for each element.
+"docs/site/circuits/usb_input.py" = ["PLR0915"]
 # Tests compare against literal fixture values and build page fixtures with many keywords.
 "scripts/tests/test_sourcing_check.py" = ["PLR2004", "PLR0913", "PLR0917"]
 # hwq tests: literal expected numbers, and synthetic schematic and board builders with many keywords.

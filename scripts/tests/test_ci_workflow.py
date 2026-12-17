@@ -38,6 +38,51 @@ class DocsJob(unittest.TestCase):
         self.assertNotIn("continue-on-error", hit[0])
 
 
+class SiteJob(unittest.TestCase):
+    """Plan 28 (TC-344, TC-345, TC-347): the site is built and tested; the compare blocks."""
+
+    def setUp(self) -> None:
+        self.jobs = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]
+
+    def test_the_site_job_builds_from_hashed_requirements(self) -> None:
+        runs = [s.get("run", "") for s in self.jobs["site"]["steps"]]
+        self.assertIn(
+            "python -m pip install --require-hashes -r scripts/requirements-docs.txt", runs
+        )
+        self.assertIn("python -m playwright install --with-deps chromium", runs)
+        self.assertIn("scripts/build_site.sh", runs)
+
+    def test_the_netlist_compare_blocks(self) -> None:
+        steps = self.jobs["hardware"]["steps"]
+        hit = [s for s in steps if "docs_netlist_compare.py" in s.get("run", "")]
+        self.assertEqual(len(hit), 1)
+        self.assertNotIn("continue-on-error", hit[0])
+        self.assertNotIn("||", hit[0]["run"])
+
+    def test_only_the_deploy_job_can_write_to_pages(self) -> None:
+        """Plan 28 S4 (TC-345): main only, after every other job, the only job with write rights."""
+        deploy = self.jobs["deploy-pages"]
+        self.assertEqual(
+            deploy["if"], "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+        )
+        self.assertEqual(set(deploy["needs"]), set(self.jobs) - {"deploy-pages"})
+        self.assertEqual(deploy["permissions"], {"pages": "write", "id-token": "write"})
+        self.assertEqual(deploy["environment"]["name"], "github-pages")
+        for name, job in self.jobs.items():
+            if name != "deploy-pages":
+                self.assertNotIn("pages", job.get("permissions", {}), name)
+                self.assertNotIn("id-token", job.get("permissions", {}), name)
+
+    def test_the_site_job_uploads_what_it_built_only_on_main(self) -> None:
+        steps = self.jobs["site"]["steps"]
+        upload = [s for s in steps if "upload-pages-artifact" in s.get("uses", "")]
+        self.assertEqual(len(upload), 1)
+        self.assertEqual(upload[0]["with"], {"path": "build/site"})
+        self.assertIn("refs/heads/main", upload[0]["if"])
+        built = next(i for i, s in enumerate(steps) if s.get("run") == "scripts/build_site.sh")
+        self.assertLess(built, steps.index(upload[0]))
+
+
 class HardwareJob(unittest.TestCase):
     """RV-016 row 26: pull requests run the hardware tests (board, placement rules, sourcing),
     not only fab-release.yml on main."""

@@ -1,0 +1,162 @@
+diff --git a/ts/Font.ts b/ts/Font.ts
+index 9547a2ec..f817d0eb 100644
+--- a/ts/Font.ts
++++ b/ts/Font.ts
+@@ -24,8 +24,9 @@ export class Font {
+     size: number;
+ 
+     constructor(name: string, style: number, size: number) {
+-        if (name === "SansSerif")
+-            name = "sans-serif";
++        // upstream also asks for a family called "normal" (chip pin labels), which gives a serif font
++        if (name === "SansSerif" || name === "normal")
++            name = "Inter, system-ui, sans-serif";
+         const styleStr = (style & Font.BOLD) !== 0 ? "bold " : "normal ";
+         this.fontname = styleStr + size + "px " + name;
+         this.size = size;
+diff --git a/ts/JSInterface.ts b/ts/JSInterface.ts
+index e93ac20b..254cba11 100644
+--- a/ts/JSInterface.ts
++++ b/ts/JSInterface.ts
+@@ -45,6 +45,28 @@ export class JSInterface {
+         return arr;
+     }
+ 
++    // the page's own control panel operates switches with these (as a mouse click does)
++    toggleSwitch(i: number): void {
++        this.app.getElm(i).toggle();
++        this.app.needAnalyze();
++    }
++
++    getSwitchPosition(i: number): number { return this.app.getElm(i).position; }
++
++    setMaxVoltage(i: number, v: number): void {
++        this.app.getElm(i).maxVoltage = v;
++        this.app.needAnalyze();
++    }
++
++    getScreenPoint(i: number): number[] {
++        const ce = this.app.getElm(i);
++        const r = ce.getSwitchRect ? ce.getSwitchRect() : null;
++        const x = r ? r.x + r.width / 2 : (ce.x + ce.x2) / 2;
++        const y = r ? r.y + r.height / 2 : (ce.y + ce.y2) / 2;
++        const m = this.app.transform;
++        return [x * m[0] + m[4], y * m[3] + m[5]];
++    }
++
+     getLabeledNodeVoltage(name: string): number { return this.app.sim.getLabeledNodeVoltage(name); }
+ 
+     // Delegate methods for JS API access
+@@ -72,6 +94,11 @@ export class JSInterface {
+             getNodeVoltage: (n: string) => that.getLabeledNodeVoltage(n),
+             setExtVoltage:  (n: string, v: number) => that.setExtVoltage(n, v),
+             getElements:    () => that.getJSElements(),
++            // lumnal: where a reader would click element i, in pixels from the canvas origin
++            getScreenPoint: (i: number) => that.getScreenPoint(i),
++            toggleSwitch:   (i: number) => that.toggleSwitch(i),
++            getSwitchPosition: (i: number) => that.getSwitchPosition(i),
++            setMaxVoltage:  (i: number, v: number) => that.setMaxVoltage(i, v),
+             getCircuitAsSVG: () => that.doExportAsSVGFromAPI(),
+             exportCircuit:  () => that.dumpCircuit(),
+             importCircuit:  (circuit: string, subcircuitsOnly: boolean) => that.importCircuitFromText(circuit, subcircuitsOnly),
+diff --git a/ts/UIManager.ts b/ts/UIManager.ts
+index 5c268fa3..7f1f8c70 100644
+--- a/ts/UIManager.ts
++++ b/ts/UIManager.ts
+@@ -1111,17 +1111,21 @@ export class UIManager {
+ 
+         const g = new Graphics(this.cvcontext);
+ 
++        // a page that embeds the simulator passes its own background colour
++        const background = new URLSearchParams(window.location.search).get("background");
+         if (this.menus.printableCheckItem.getState()) {
+             CircuitElm.whiteColor = Color.black;
+             CircuitElm.lightGrayColor = Color.black;
+             g.setColor(Color.white);
+-            this.cv.style.backgroundColor = '#fff';
++            this.cv.style.backgroundColor = background ?? '#fff';
+         } else {
+             CircuitElm.whiteColor = Color.white;
+             CircuitElm.lightGrayColor = Color.lightGray;
+             g.setColor(Color.black);
+-            this.cv.style.backgroundColor = '#000';
++            this.cv.style.backgroundColor = background ?? '#000';
+         }
++        if (background != null)
++            g.setColor(background);
+ 
+         g.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+ 
+@@ -1156,7 +1160,7 @@ export class UIManager {
+ 
+         this.cvcontext.lineCap = 'round';
+ 
+-        if (this.menus.noEditCheckItem.getState())
++        if (this.menus.noEditCheckItem.getState() && !this.hideMenu)
+             g.drawLock(20, 30);
+ 
+         g.setColor(Color.white);
+@@ -1387,7 +1391,8 @@ export class UIManager {
+         }
+         if (this.app.stopMessage != null && this.app.circuitArea.height > this.canvasHeight - 30)
+             h = 30;
+-        g.setColor(this.menus.printableCheckItem.getState() ? "#eee" : "#111");
++        g.setColor(new URLSearchParams(window.location.search).get("background")
++                   ?? (this.menus.printableCheckItem.getState() ? "#eee" : "#111"));
+         g.fillRect(leftX, this.app.circuitArea.height - h,
+                    this.app.circuitArea.width, this.canvasHeight - this.app.circuitArea.height + h);
+         g.setFont(CircuitElm.unitsFont);
+@@ -1431,7 +1436,7 @@ export class UIManager {
+                     info[0] = "V = " +
+                         CircuitElm.getUnitText(this.mouse.getMouseElm().getPostVoltage(this.mouse.mousePost), "V");
+                 }
+-            } else {
++            } else if (!this.hideMenu) {
+                 info[0] = "t = " + CircuitElm.getTimeText(this.app.sim.t);
+                 // nominal steprate assumes we're running at full speed; if the actual
+                 // measured steprate falls well short of that (e.g. we're limited by
+diff --git a/ts/circuitjs.html b/ts/circuitjs.html
+index a4215eaa..19acf50b 100644
+--- a/ts/circuitjs.html
++++ b/ts/circuitjs.html
+@@ -2,14 +2,18 @@
+ <html>
+ <head>
+   <meta charset="UTF-8">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+   <title>CircuitJS</title>
+-  <link rel="manifest" href="/circuit/manifest.json">
+-  <link rel="stylesheet" href="/style.css">
++  <link rel="stylesheet" href="./style.css">
+   <link rel="stylesheet" href="circuitjs/font/fontello.css">
++<style>
++/* the font of the site that embeds the simulator */
++@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap;
++  src: url("../_static/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
++</style>
+ </head>
+ <body>
+   <!-- Include the next line to allow support for dropbox import/export. You will need your own app key. -->
+-  <script type="text/javascript" src="https://www.dropbox.com/static/api/2/dropins.js" id="dropboxjs" data-app-key="ckfvh1twq97lcgc"></script>
+   <script type="module" src="/main.ts"></script>
+ </body>
+ </html>
+diff --git a/ts/main.ts b/ts/main.ts
+index b8134024..b3ff4ceb 100644
+--- a/ts/main.ts
++++ b/ts/main.ts
+@@ -64,12 +64,12 @@ function makeAvailableOffline() {
+         registration.active?.postMessage({ type: 'cacheAll' }));
+ }
+ 
+-if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol === 'file:') {
++if (import.meta.env.PROD && false && location.protocol === 'file:') {
+     navigator.serviceWorker.getRegistrations().then(regs => {
+         for (const reg of regs)
+             reg.unregister();
+     });
+-} else if (import.meta.env.PROD && 'serviceWorker' in navigator) {
++} else if (import.meta.env.PROD && false) {
+     const registerServiceWorker = () => {
+         navigator.serviceWorker.register('service-worker.js').then(registration => {
+             console.log('Service Worker registered with scope:', registration.scope);

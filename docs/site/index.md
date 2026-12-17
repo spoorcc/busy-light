@@ -1,0 +1,126 @@
+---
+hide-toc: true
+---
+
+# Lumnal
+
+:::::{container} hero
+::::{container} hero-text
+:::{container} eyebrow
+A Wi-Fi status ring · design phase
+:::
+:::{container} hero-title
+A quiet object that glows.
+:::
+:::{container} hero-lead
+Lumnal is a ring of RGB LEDs with one button, powered over USB-C. See how every part of it works,
+and try the circuits in your browser.
+:::
+:::{container} hero-actions
+[Try a live circuit](explanation/usb-input.md) [How it fits together](explanation/system.md)
+:::
+::::
+::::{container} hero-art
+```{include} _generated/ring.md
+```
+:::{container} caption
+Illustration. The places of the LEDs come from the board file.
+:::
+::::
+:::::
+
+:::::{container} facts
+::::{container}
+**36**
+RGB LEDs on one data line
+::::
+::::{container}
+**1**
+button, in the centre
+::::
+::::{container}
+**58.5 mm**
+round, two-layer board
+::::
+::::{container}
+**USB-C**
+for power and data
+::::
+:::::
+
+No hardware exists yet, and most of the firmware is not written.
+
+## Look inside
+
+Point at a block to find it on the board. Select it to learn how it works.
+
+```{include} _generated/board-map-home.md
+```
+
+## Find your way
+
+:::::{container} cards
+::::{container} card
+[Tutorials](tutorials/first-circuit.md)
+
+Learn by doing. Predict what a circuit does, then check it.
+::::
+::::{container} card
+[How-to guides](how-to/connect-jenkins.md)
+
+Do one task: show a Jenkins build, show your Teams status, run the checks.
+::::
+::::{container} card
+[Reference](reference/documents.md)
+
+Look up a fact: test points, processor pins, project documents.
+::::
+::::{container} card
+[Explanation](explanation/system.md)
+
+Understand why each circuit is there.
+::::
+:::::
+
+```{toctree}
+:caption: Tutorials
+:hidden:
+
+tutorials/first-circuit
+tutorials/first-checks
+```
+
+```{toctree}
+:caption: How-to guides
+:hidden:
+
+how-to/connect-jenkins
+how-to/teams-status
+how-to/run-hardware-checks
+how-to/build-the-site
+how-to/add-a-circuit
+```
+
+```{toctree}
+:caption: Reference
+:hidden:
+
+reference/test-points
+reference/processor-pins
+reference/documents
+```
+
+```{toctree}
+:caption: Explanation
+:hidden:
+
+explanation/system
+explanation/usb-input
+explanation/supply-detection
+explanation/power
+explanation/processor
+explanation/button
+explanation/led-data
+explanation/led-ring
+explanation/test-and-assembly
+```

@@ -17,6 +17,7 @@ A ring of RGB LEDs that shows your Jenkins build status or any other level, with
 [![Issues and reviews welcome](https://img.shields.io/badge/issues%20%26%20reviews-welcome-brightgreen)](CONTRIBUTING.md)
 
 [Documentation](docs/README.md) ·
+[Explanations](docs/site/index.md) ·
 [Requirements](docs/requirements/needs.md) ·
 [Architecture decisions](docs/decisions/) ·
 [Roadmap](#roadmap) ·
