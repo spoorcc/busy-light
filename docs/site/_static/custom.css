@@ -193,3 +193,16 @@ article section#lumnal > h1 { position: absolute; width: 1px; height: 1px; overf
 details.values { margin: 1rem 0; }
 details.values > summary { cursor: pointer; font-weight: 600; padding: .7rem 1rem; border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); }
 details.values[open] > summary { margin-bottom: .6rem; }
+
+/* callout figures: a thin leader line, a dot on the part, a two-line label (docs/design.md) */
+.callouts { margin: 1.5rem 0; overflow-x: auto; }
+.callouts svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.callouts.testpoints svg { min-width: 820px; }
+.callouts path { fill: none; stroke: var(--ring-teal); stroke-width: 3; }
+.callouts circle:not(clipPath circle) { fill: var(--ring-amber); stroke: #1b1e23; stroke-width: 2; }
+.callouts text { fill: var(--color-foreground-primary); font: 700 44px "Inter", system-ui, sans-serif; }
+.callouts text.detail { fill: var(--color-foreground-secondary); font-weight: 400; font-size: 36px; }
+.callouts.pins text { font-size: 28px; }
+.callouts.pins text.detail { font-size: 24px; }
+.callouts .callout:hover path, .callouts .callout:focus path { stroke: var(--ring-vermilion); stroke-width: 7; }
+.callouts .callout:focus { outline: none; }

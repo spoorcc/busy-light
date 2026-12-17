@@ -328,3 +328,18 @@ The owner found the first look ugly and asked for a professional one. Added with
 - Fonts Nunito and Inter (OFL-1.1) are stored in the repository; the site still loads nothing from another host.
 - The system diagram is laid out top to bottom, in the colours of the style guide.
 - Not done: a check by the owner of the new look; the circuit drawing is small on a phone ("Open large" helps).
+
+## Amendment 2: user how-to guides and board callouts (owner, 2026-12-17)
+
+Owner: "In the new documentation I want how-to's: how to connect to Jenkins, how to setup as teams busy light. The
+articles are a little to hardware focussed, that is good for explanation. For the red pins I don't want table but a
+picture of the board with text boxes or arrows showing the info in context". The assistant reads "the red pins" as the
+pin tables of the reference pages (processor pins and test points).
+
+- Two how-to pages: `how-to/connect-jenkins.md` and `how-to/teams-status.md`. Neither function exists, so this
+  departs from C1 for how-to pages only. Owner answer to the question how to show them: preview pages. Each says
+  "Not available yet" (test in `test_built_site.py`).
+- The Teams page is an idea. SYS-055 (Draft) is drafted for approval. No ADR yet for where the Teams program runs.
+- The reference pages show callouts on the stored board renders (`scripts/docs_art.py`) instead of tables. Places come
+  from the board file, texts from the netlist. TC-342 now checks the labels.
+

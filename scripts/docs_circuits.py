@@ -175,19 +175,19 @@ def _common(purposes: Sequence[str], count: int) -> str:
     return f"{generic.pop()} ({count} parts)" if len(generic) == 1 else "; ".join(purposes)
 
 
-def testpoint_table(net: Netlist) -> str:
-    rows = []
-    for name, nodes in net.nets.items():
-        rows += [
-            [n.ref, name.lstrip("/"), net.parts[n.ref].function]
-            for n in nodes
-            if n.ref.startswith("TP")
-        ]
-    rows.sort(key=lambda r: natural(r[0]))
-    return _table(("Test point", "Net", "Purpose"), rows)
+def testpoint_rows(net: Netlist) -> list[tuple[str, str, str]]:
+    """(reference, net, purpose) of every test point."""
+    rows = [
+        (n.ref, name.lstrip("/"), net.parts[n.ref].function)
+        for name, nodes in net.nets.items()
+        for n in nodes
+        if n.ref.startswith("TP")
+    ]
+    return sorted(rows, key=lambda r: natural(r[0]))
 
 
-def pin_table(net: Netlist, ref: str) -> str:
+def pin_rows(net: Netlist, ref: str) -> list[tuple[str, str, str, str]]:
+    """(pin, function, net, connected parts) of every connected pin, except ground."""
     rows = []
     for name, nodes in net.nets.items():
         if name.startswith("unconnected-") or name == "GND":
@@ -197,10 +197,8 @@ def pin_table(net: Netlist, ref: str) -> str:
                 others = sorted({x.ref for x in nodes if x.ref != ref}, key=natural)
                 function = n.pinfunction.removesuffix(f"_{n.pin}")
                 connected = ", ".join(others) if len(others) < MANY_PARTS else "many"
-                shown = name.lstrip("/")
-                rows.append([n.pin, function, shown, connected])
-    rows.sort(key=lambda r: natural(r[0]))
-    return _table(("Pin", "Function", "Net", "Connected parts"), rows)
+                rows.append((n.pin, function, name.lstrip("/"), connected))
+    return sorted(rows, key=lambda r: natural(r[0]))
 
 
 def load_blocks() -> tuple[Block, ...]:
@@ -224,8 +222,6 @@ def generate(out: Path = OUT, netlist: Path = NETLIST) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for block in blocks:
         (out / f"parts-{block.key}.md").write_text(block_table(block, net), encoding="utf-8")
-    (out / "test-points.md").write_text(testpoint_table(net), encoding="utf-8")
-    (out / "processor-pins.md").write_text(pin_table(net, "U9"), encoding="utf-8")
     (out / "part-count.md").write_text(
         f"The netlist holds {len(net.parts)} parts.\n", encoding="utf-8"
     )

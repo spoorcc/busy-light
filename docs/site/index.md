@@ -66,9 +66,9 @@ Point at a block to find it on the board. Select it to learn how it works.
 Learn by doing. Predict what a circuit does, then check it.
 ::::
 ::::{container} card
-[How-to guides](how-to/run-hardware-checks.md)
+[How-to guides](how-to/connect-jenkins.md)
 
-Do one task: run the checks, build this site, add a circuit.
+Do one task: show a Jenkins build, show your Teams status, run the checks.
 ::::
 ::::{container} card
 [Reference](reference/documents.md)
@@ -94,6 +94,8 @@ tutorials/first-checks
 :caption: How-to guides
 :hidden:
 
+how-to/connect-jenkins
+how-to/teams-status
 how-to/run-hardware-checks
 how-to/build-the-site
 how-to/add-a-circuit

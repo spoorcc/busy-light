@@ -497,12 +497,12 @@
 - **Automated:** `scripts/tests/test_docs_sim.py`
 - **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
-### TC-342 Reference tables match the netlist
+### TC-342 Reference figures match the netlist
 
 - **Verifies:** SYS-054
 - **Level:** Test (unit)
-- **Procedure:** Compare the generated test point and processor pin tables with `board.net`.
-- **Expected result / pass criteria:** every TPn and every connected U9 pin is listed.
+- **Procedure:** Compare the labels of the generated test point and processor pin figures with `board.net`.
+- **Expected result / pass criteria:** every TPn and every connected U9 pin has a label.
 - **Automated:** `scripts/tests/test_docs_circuits.py`
 - **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
 
@@ -568,3 +568,13 @@
 - **Expected result / pass criteria:** every reference is in exactly one block with a purpose and a text; each fixture fails.
 - **Automated:** `scripts/tests/test_docs_circuits.py`
 - **Evidence:** pass (local run 2026-12-17, branch docs-diataxis; not run in CI)
+
+### TC-350 Teams availability reaches the ring
+
+- **Verifies:** SYS-055
+- **Level:** Test (host, with a simulated presence service) and Demonstration (real account and device)
+- **Procedure:** Feed each availability value to the program and record what it sends. Then change the status of a real account.
+- **Expected result / pass criteria:** the documented state for each value; the ring changes within the time of SYS-055.
+- **Automated:** no (the program does not exist)
+- **Evidence:** not run
+

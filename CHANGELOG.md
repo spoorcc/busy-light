@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Added
 
+- **User how-to guides on the documentation site** (plan 28 amendment 2, SYS-054): previews of the Jenkins build light and the Teams status light. Neither function exists yet, and each page says so.
+- **The reference pages for processor pins and test points show labels on a picture of the board** in place of tables (plan 28, TC-342).
 - **Documentation site, first step** (plan 28, SYS-054): `docs/site/` builds a Diátaxis site with one explanation page per circuit block. Every part of the board netlist has its purpose and how it works (TC-349). Not published yet. The hardware CI job now fails when the stored netlist differs from the stored schematic (TC-347).
 - **Interactive circuits on the documentation site** (plan 28, SYS-054, TC-340 to TC-346): a self-hosted, patched CircuitJS1 simulator (GPL-2.0-or-later, licence, source and patch published beside it) with two circuits, the USB input and the LED data line, and experiments with stated results. Their connections are checked against the netlist. A simulation is an explanation, not verification evidence. New tutorial and how-to.
 - **Light and dark mode on the documentation site**, with the colours of `docs/design.md` (draft style guide); the simulations follow the mode.

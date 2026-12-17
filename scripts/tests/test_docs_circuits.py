@@ -4,6 +4,7 @@
 import dataclasses
 import re
 
+import docs_art as art
 import docs_circuits as dc
 import pytest
 from check_docs_style import SENT_MAX, sentences
@@ -58,16 +59,16 @@ def test_each_block_table_lists_its_parts() -> None:
                 assert f"`{ref}`" in table, (block.key, ref)
 
 
-def test_every_test_point_is_in_the_table() -> None:
-    table = dc.testpoint_table(NET)
+def test_every_test_point_is_labelled_in_the_board_figure() -> None:
+    figure = art.testpoint_figure(NET, art.positions(), "")
     points = [r for r in NET.parts if r.startswith("TP")]
     assert points
     for ref in points:
-        assert f"| {ref} |" in table
+        assert f">{ref} · " in figure
 
 
-def test_every_connected_processor_pin_is_in_the_table() -> None:
-    table = dc.pin_table(NET, "U9")
+def test_every_connected_processor_pin_is_labelled_in_the_board_figure() -> None:
+    figure = art.pin_figure(NET, "U9", "")
     pins = [
         n.pin
         for name, nodes in NET.nets.items()
@@ -77,7 +78,7 @@ def test_every_connected_processor_pin_is_in_the_table() -> None:
     ]
     assert pins
     for pin in pins:
-        assert f"\n| {pin} |" in table
+        assert f">Pin {pin} · " in figure
 
 
 def test_the_led_chain_order_on_the_page_matches_the_netlist() -> None:

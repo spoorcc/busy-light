@@ -677,3 +677,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant)
 - **Approved amendment (owner, Ben Spoor, 2026-12-17, `docs/journal/2026-12-17-plan-28-approval.md`; recorded by the assistant):** the documentation shall also state, for every component of the board, its purpose and how it works. Simulations of the other circuits follow later.
+
+### SYS-055 Teams status on the ring
+
+- **Statement:** The project shall provide a program for the user's computer that reads the user's own Microsoft Teams availability and sends the matching state to the device through the push input (SYS-040).
+- **Rationale:** Owner request of 2026-12-17. A busy light is a first release use case. The device then holds no Microsoft account data.
+- **Parent:** NEED-004, NEED-005
+- **Acceptance criteria:** With a work or school account, a change of Teams availability changes the state of the ring within [60] s. The mapping from each availability value to a state is documented. The program asks for no permission to the account other than reading presence. It sends a state or heartbeat at least every [5] min (SYS-033). It checks the device certificate (SYS-034).
+- **Verification method:** Test, Demonstration
+- **Verified by:** TC-350
+- **Category:** Functional
+- **Regulatory:** TBD (the program is part of what the project ships; CRA scope to be checked; it processes personal data)
+- **Priority:** Should
+- **Status:** Draft
+

@@ -95,3 +95,9 @@ def test_every_netlist_part_appears_on_an_explanation_page() -> None:
     refs = re.findall(r'\(comp\s+\(ref "([^"]+)"', netlist)
     assert refs
     assert [r for r in refs if not re.search(rf"(?<![A-Za-z0-9_]){r}(?![A-Za-z0-9_])", shown)] == []
+
+
+@pytest.mark.parametrize("name", ["connect-jenkins", "teams-status"])
+def test_a_guide_for_an_unbuilt_function_says_so(name: str) -> None:
+    """Plan 28 amendment 2: the guide must not read as if the function works."""
+    assert "Not available yet" in _text(SITE / "how-to" / f"{name}.html")

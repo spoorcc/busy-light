@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import html
 import math
+import re
 import shutil
+import textwrap
+from dataclasses import dataclass
 from pathlib import Path
 
 import docs_circuits as dc
@@ -153,6 +156,151 @@ def board_map(
     )
 
 
+def pad_places(ref: str, pins: set[str], board: Path = BOARD) -> dict[str, tuple[float, float]]:
+    """Pin number -> place on the render of its side, from the pads of one footprint."""
+    tree = dc.parse_sexp(board.read_text(encoding="utf-8"))[0]
+    assert isinstance(tree, list)
+    for footprint in dc._children(tree, "footprint"):
+        if any(p[1] == "Reference" and p[2] == ref for p in dc._children(footprint, "property")):
+            at = dc._children(footprint, "at")[0]
+            turn = math.radians(float(str(at[3]))) if len(at) > ANGLE_FIELD else 0.0
+            layer = dc._atom(footprint, "layer")
+            found: dict[str, tuple[float, float]] = {}
+            for pad in dc._children(footprint, "pad"):
+                if pad[1] in pins:
+                    place = dc._children(pad, "at")[0]
+                    x, y = float(str(place[1])), float(str(place[2]))
+                    found[str(pad[1])] = pixel(
+                        (
+                            float(str(at[1])) + x * math.cos(turn) + y * math.sin(turn),
+                            float(str(at[2])) - x * math.sin(turn) + y * math.cos(turn),
+                            layer,
+                        )
+                    )
+            return found
+    raise ValueError(f"{ref} is not on the board")
+
+
+def short_purpose(purpose: str) -> str:
+    """The schematic field without the words that every test point label would repeat."""
+    text = re.sub(r"^(Second )?(GND )?[Tt]est point (on )?(the )?", r"\1\2", purpose)
+    text = re.sub(r" \([^)]*\)", "", text)
+    return text[:1].upper() + text[1:]
+
+
+WRAP = 30  # characters of a test point text on one line
+NO_WRAP = 100  # a pin text stays on one line
+ANGLE_FIELD = 3  # (at x y angle)
+
+
+def signal_name(net_name: str) -> str:
+    """KiCad names an unnamed net after one of its pins; that is no signal name."""
+    return "no signal name" if net_name.startswith("Net-") else net_name
+
+
+@dataclass(frozen=True)
+class Callout:
+    """One label: the leader line, the dot on the part, and where and how the text stands."""
+
+    path: str
+    dot: tuple[float, float]
+    text_x: float
+    row: float
+    title: str
+    detail: str
+
+
+def _callout(c: Callout, anchor: str, line_height: int, wrap: int) -> str:
+    title, detail = html.escape(c.title), html.escape(c.detail)
+    wrapped = "".join(
+        f'<text class="detail" x="{c.text_x}" y="{c.row - 6 + line_height * n}" '
+        f'text-anchor="{anchor}">{html.escape(part)}</text>'
+        for n, part in enumerate(textwrap.wrap(c.detail, wrap), 1)
+    )
+    return (
+        f'<g class="callout" tabindex="0"><title>{title}: {detail}</title>'
+        f'<path d="{c.path}"/><circle cx="{c.dot[0]}" cy="{c.dot[1]}" r="7"/>'
+        f'<text x="{c.text_x}" y="{c.row - 6}" text-anchor="{anchor}">{title}</text>{wrapped}</g>'
+    )
+
+
+def _figure(kind: str, box: str, label: str, body: str) -> str:
+    return (
+        "```{raw} html\n"
+        f'<figure class="callouts {kind}">\n'
+        f'<svg viewBox="{box}" role="group" aria-label="{html.escape(label)}">\n'
+        f"{body}\n</svg>\n</figure>\n```\n"
+    )
+
+
+def testpoint_figure(net: dc.Netlist, found: dict[str, Position], base: str) -> str:
+    """The bottom of the board with a label at every test point, in a column left and right."""
+    rows = dc.testpoint_rows(net)
+    places = {ref: pixel(found[ref]) for ref, _, _ in rows}
+    middle = 1400 - CENTRE_PX[0]
+    order = sorted(rows, key=lambda r: places[r[0]][0])
+    half = len(order) // 2
+    parts = [_board_image(base, "bottom")]
+    for side, column in (("left", order[:half]), ("right", order[half:])):
+        ordered = sorted(column, key=lambda r: places[r[0]][1])
+        for index, (ref, name, purpose) in enumerate(ordered):
+            row = 80 + index * 1180 / max(len(ordered) - 1, 1)
+            x, y = places[ref]
+            edge = -10 if side == "left" else 1410
+            bend = edge + 60 if side == "left" else edge - 60
+            label = Callout(
+                f"M{edge} {row} H{bend} L{x} {y}",
+                (x, y),
+                edge - 14 if side == "left" else edge + 14,
+                row,
+                f"{ref} · {signal_name(name)}",
+                short_purpose(purpose),
+            )
+            parts.append(_callout(label, "end" if side == "left" else "start", 44, WRAP))
+    box = f"{middle - 1350} 0 2700 1400"
+    return _figure("testpoints", box, "Test points on the bottom of the board", "\n".join(parts))
+
+
+def pin_figure(net: dc.Netlist, ref: str, base: str, board: Path = BOARD) -> str:
+    """The top of the board around the module, with a label at every connected pin."""
+    rows = {row[0]: row for row in dc.pin_rows(net, ref)}
+    places = pad_places(ref, set(rows), board)
+    if set(places) != set(rows):
+        raise ValueError(f"{ref}: pins {set(rows) - set(places)} have no pad on the board")
+    top_y = min(y for _, y in places.values())
+    low_y = max(y for _, y in places.values())
+    right_x = max(x for x, _ in places.values())
+    # pads of the upper edge, then of the inner edge, then of the lower edge: no line crosses
+    upper = sorted((p for p in places if places[p][1] == top_y), key=lambda p: places[p][0])
+    lower = sorted((p for p in places if places[p][1] == low_y), key=lambda p: -places[p][0])
+    inner = sorted(
+        (p for p in places if p not in upper and p not in lower), key=lambda p: places[p][1]
+    )
+    order = upper + inner + lower
+    first, pitch, edge = 220.0, 76.0, 710.0
+    window = f"40 {first - 70} 620 {(len(order) - 1) * pitch + 150}"
+    x0, y0, width, height = window.split()
+    parts = [
+        f'<svg x="{x0}" y="{y0}" width="{width}" height="{height}" viewBox="{window}">\n'
+        f"{_board_image(base, 'top')}</svg>"
+    ]
+    for index, pin in enumerate(order):
+        x, y = places[pin]
+        row = first + index * pitch
+        if pin in inner:
+            path = f"M{edge} {row} H{edge - 50} L{right_x + 40} {y} H{x}"
+        else:
+            path = f"M{edge} {row} H{x} V{y}"
+        _, function, name, connected = rows[pin]
+        signal = function.replace("_", " ")
+        title = f"Pin {pin} · {signal}"
+        detail = f"{signal_name(name)} → {connected}"
+        label = Callout(path, (x, y), edge + 14, row, title, detail)
+        parts.append(_callout(label, "start", 30, NO_WRAP))
+    box = f"40 {y0} 1240 {height}"
+    return _figure("pins", box, "Connected pins of the radio module", "\n".join(parts))
+
+
 def _ramp_colour(t: float) -> str:
     """The colour at t (0 top, 1 bottom) on the ring ramp of docs/design.md."""
     scaled = min(max(t, 0.0), 1.0) * (len(RAMP) - 1)
@@ -246,4 +394,9 @@ def generate(out: Path = dc.OUT, art: Path = ART) -> None:
         board_map(blocks, found, "_static/", "explanation/"), encoding="utf-8"
     )
     (out / "board-map.md").write_text(board_map(blocks, found, "../_static/", ""), encoding="utf-8")
+    net = dc.read_netlist(dc.NETLIST)
+    (out / "test-points.md").write_text(
+        testpoint_figure(net, found, "../_static/"), encoding="utf-8"
+    )
+    (out / "processor-pins.md").write_text(pin_figure(net, "U9", "../_static/"), encoding="utf-8")
     (out / "ring.md").write_text("```{raw} html\n" + ring_svg(found) + "\n```\n", encoding="utf-8")
