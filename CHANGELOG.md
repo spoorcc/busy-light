@@ -15,6 +15,10 @@ hardware paths to current ones.
 
 ### Added
 
+- **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
+- **The README is an overview**: its status, state table, build and check instructions moved to the documentation site (project status and build and check pages); the logo and the main pictures stay in the README.
+- **Three site pages**: a reference for the order package (where to find it, what each file is, when it is orderable), an explanation of sourcing (where the facts are, the rule of the design standard, the planned structure) and an explanation of the routing strategy (the hand flow, the RQ rules, the gates) (plan 28, SYS-054; HW-008, HW-025).
+- **Five more site pages**: radio and antenna (ADR-0002, ADR-0003, spike 7.2 gate), housing and mounting (ADR-0011, ADR-0014, ADR-0026, MECH requirements), security (ADR-0006, ADR-0007, ADR-0008), regulatory and market access (applicability, compliance matrix, technical file) and verification (strategy, test case status) (plan 28, SYS-054).
 - **The documentation site is published from `main`** (plan 28 S4, SYS-054): a CI job deploys it to GitHub Pages after every other job has passed. It has not run yet.
 - **User how-to guides on the documentation site** (plan 28 amendment 2, SYS-054): previews of the Jenkins build light and the Teams status light. Neither function exists yet, and each page says so.
 - **The reference pages for processor pins and test points show labels on a picture of the board** in place of tables (plan 28, TC-342).

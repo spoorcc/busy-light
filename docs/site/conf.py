@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
+import docs_requirements  # noqa: E402
 import docs_sim  # noqa: E402
 
 REPOSITORY = "https://github.com/spoorcc/busy-light"
@@ -104,6 +105,7 @@ def _page_context(app, pagename, templatename, context, doctree):
 docs_circuits.generate()
 docs_sim.generate()
 docs_art.generate()
+docs_requirements.generate()
 
 
 def setup(app):

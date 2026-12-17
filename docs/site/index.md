@@ -73,7 +73,7 @@ Do one task: show a Jenkins build, show your Teams status, run the checks.
 ::::{container} card
 [Reference](reference/documents.md)
 
-Look up a fact: test points, processor pins, project documents.
+Look up a fact: test points, processor pins, the order package, project documents.
 ::::
 ::::{container} card
 [Explanation](explanation/system.md)
@@ -98,6 +98,7 @@ how-to/connect-jenkins
 how-to/teams-status
 how-to/run-hardware-checks
 how-to/build-the-site
+how-to/develop-and-check
 how-to/add-a-circuit
 ```
 
@@ -107,6 +108,9 @@ how-to/add-a-circuit
 
 reference/test-points
 reference/processor-pins
+reference/fabrication-output
+reference/project-status
+reference/requirements/index
 reference/documents
 ```
 
@@ -123,4 +127,11 @@ explanation/button
 explanation/led-data
 explanation/led-ring
 explanation/test-and-assembly
+explanation/routing-strategy
+explanation/sourcing
+explanation/radio-and-antenna
+explanation/housing
+explanation/security
+explanation/regulatory
+explanation/verification
 ```
