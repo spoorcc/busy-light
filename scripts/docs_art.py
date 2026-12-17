@@ -433,6 +433,7 @@ def _numbered(block: Block, lit: list[str], frame: tuple[float, float, float]) -
     are not drawn here: the lit traces show them, and names would cover the numbers.
     """
     cx, cy, size = frame
+    arrows = any(part.startswith('<path class="flow"') for part in lit)
     order = sorted(block.shown, key=lambda r: _ring_order(block.found[r]))
     numbered = [r for r in order if r.startswith(("D", "U"))]
     rest = [r for r in order if r not in numbered]
@@ -467,7 +468,7 @@ def _numbered(block: Block, lit: list[str], frame: tuple[float, float, float]) -
             (x0, y0, side_len, side_len),
             "".join(_lit(r, block.found[r]) for r in block.shown),
             [*lit, *marks],
-            _caption(block.refs, block.shown, block.side, numbered=True),
+            _caption(block.refs, block.shown, block.side, numbered=True, arrows=arrows),
             part_key,
         )
     )
@@ -527,6 +528,71 @@ def _edge_point(ref: str, position: Position, toward: tuple[float, float]) -> tu
     return best or pixel(position)
 
 
+DRIVERS = frozenset({"output", "open_collector", "power_out"})  # a pin that sets a net
+SINKS = frozenset({"input", "power_in"})  # a pin that reads a net
+FLOW_MIN = 40  # a track shorter than this cannot carry an arrow, in picture units
+FLOW_SIZE = 11  # the half-width of an arrow, in picture units
+
+
+def _midpoint(segment: tuple, layer: str) -> tuple[float, float]:
+    """The middle of a track segment, in picture units."""
+    (x1, y1), (x2, y2) = pixel((*segment[2], layer)), pixel((*segment[3], layer))
+    return (x1 + x2) / 2, (y1 + y2) / 2
+
+
+def flow_marks(
+    nets: set[str],
+    layer: str,
+    found: dict[str, Position],
+    net: dc.Netlist,
+    found_tracks: Tracks,
+) -> list[str]:
+    """An arrow per net with exactly one output and an input, on the track nearest the output.
+
+    The arrow points away from the output. A bidirectional, passive or multi-driver net gets none.
+    """
+    segments, _ = found_tracks
+    marks: list[str] = []
+    for name in sorted(nets):
+        nodes = net.nets[name]
+        drivers = [n for n in nodes if n.pintype.removesuffix("+no_connect") in DRIVERS]
+        if len(drivers) != 1 or not any(
+            n.pintype.removesuffix("+no_connect") in SINKS for n in nodes
+        ):
+            continue
+        driver = drivers[0]
+        if found[driver.ref][2] != layer:
+            continue
+        at = pad_places(driver.ref, {driver.pin})[driver.pin]
+        candidates = [
+            seg
+            for seg in segments
+            if seg[0] == layer
+            and seg[1] == name
+            and math.dist(seg[2], seg[3]) * PX_PER_MM >= FLOW_MIN
+        ]
+        if not candidates:
+            continue
+
+        seg = min(candidates, key=lambda c, at=at: math.dist(_midpoint(c, layer), at))
+        (x1, y1), (x2, y2) = pixel((*seg[2], layer)), pixel((*seg[3], layer))
+        length = math.hypot(x2 - x1, y2 - y1)
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        ux, uy = (x2 - x1) / length, (y2 - y1) / length
+        if (mx - at[0]) * ux + (my - at[1]) * uy < 0:  # turn the arrow away from the output
+            ux, uy = -ux, -uy
+        tip = (mx + ux * FLOW_SIZE, my + uy * FLOW_SIZE)
+        back = (mx - ux * FLOW_SIZE, my - uy * FLOW_SIZE)
+        wing = (-uy * FLOW_SIZE * 0.8, ux * FLOW_SIZE * 0.8)
+        left = (back[0] + wing[0], back[1] + wing[1])
+        right = (back[0] - wing[0], back[1] - wing[1])
+        marks.append(
+            f'<path class="flow" d="M{left[0]:.1f} {left[1]:.1f} L{tip[0]:.1f} {tip[1]:.1f} '
+            f'L{right[0]:.1f} {right[1]:.1f}"/>'
+        )
+    return marks
+
+
 def spotlight(
     key: str, refs: list[str], found: dict[str, Position], base: str, picture: Picture | None = None
 ) -> str:
@@ -543,15 +609,17 @@ def spotlight(
     nets: set[str] = set()
     lit_traces: list[str] = []
     lit_names: list[str] = []
+    flows: list[str] = []
     if picture is not None:
         nets = block_nets(refs, picture.net)
         lit_traces = traces(nets, layer, picture.tracks)
         lit_names = net_labels(nets, layer, picture.tracks)
+        flows = flow_marks(nets, layer, found, picture.net, picture.tracks)
     cx, cy, size = _frame(shown, nets, layer, found, picture.tracks if picture else ([], []))
     fx0, fx1 = cx - size / 2, cx + size / 2
     block = Block(key, refs, shown, side, base, found, values)
     if len(shown) > NUMBERED_FROM:
-        return _numbered(block, lit_traces, (cx, cy, size))
+        return _numbered(block, [*lit_traces, *flows], (cx, cy, size))
     ordered = sorted(shown, key=lambda r: pixel(found[r])[0])
     columns = {"left": ordered[: len(ordered) // 2], "right": ordered[len(ordered) // 2 :]}
     widths = {
@@ -592,17 +660,21 @@ def spotlight(
             box,
             (x0, top, x1 - x0, height),
             holes,
-            [*lit_traces, *lit_names, *body],
-            _caption(refs, shown, side),
+            [*lit_traces, *lit_names, *flows, *body],
+            _caption(refs, shown, side, arrows=bool(flows)),
         )
     )
 
 
-def _caption(refs: list[str], shown: list[str], side: str, numbered: bool = False) -> str:
+def _caption(
+    refs: list[str], shown: list[str], side: str, numbered: bool = False, arrows: bool = False
+) -> str:
     where = "bottom" if side == "B.Cu" else "top"
     other = len(refs) - len(shown)
     note = f" {other} of them are on the other side." if other else ""
     order = " The numbers follow the ring; the key below names them." if numbered else ""
+    if arrows:
+        order += " An arrow on a net points from its output to its inputs."
     return (
         f"<figcaption><strong>Where it is.</strong> {len(shown)} parts and their signal traces "
         f"highlighted on the {where} side of the board.{note}{order} Power and ground traces are "

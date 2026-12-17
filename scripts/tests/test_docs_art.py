@@ -125,3 +125,25 @@ def test_every_lit_net_with_a_track_on_the_side_is_named() -> None:
     expected = sorted(art.net_name(n) for n in art.block_nets(refs, NET) & on_side)
     page = art.spotlight("processor", refs, FOUND, "", PICTURE)
     assert sorted(re.findall(r'class="net"[^>]*>([^<]+)</text>', page)) == expected
+
+
+def test_an_arrow_marks_only_a_net_with_one_output_and_an_input() -> None:
+    for key, refs in BLOCKS.items():
+        page = art.spotlight(key, refs, FOUND, "", PICTURE)
+        eligible = [
+            n
+            for n in art.block_nets(refs, NET)
+            if [x for x in NET.nets[n] if x.pintype.removesuffix("+no_connect") in art.DRIVERS]
+            and len(
+                [x for x in NET.nets[n] if x.pintype.removesuffix("+no_connect") in art.DRIVERS]
+            )
+            == 1
+            and any(x.pintype.removesuffix("+no_connect") in art.SINKS for x in NET.nets[n])
+        ]
+        assert page.count('class="flow"') <= len(eligible), key
+
+
+def test_a_numbered_block_with_arrows_says_so_in_its_caption() -> None:
+    page = art.spotlight("led-ring", BLOCKS["led-ring"], FOUND, "", PICTURE)
+    assert 'class="flow"' in page
+    assert "points from its output to its inputs" in page

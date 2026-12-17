@@ -85,6 +85,7 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 .where-figure .trace { stroke: #5fbdb8; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
 .where-figure .via { fill: #5fbdb8; stroke: #0d1015; stroke-width: 3; }
 .where-figure .lead { fill: none; stroke: var(--ring-teal); stroke-width: 2.5; }
+.where-figure .flow { fill: none; stroke: #a8e6e2; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
 .where-figure .net-lead { fill: none; stroke: #5fbdb8; stroke-width: 2; opacity: .8; }
 .where-figure text { fill: var(--color-foreground-primary); font: 700 40px "Inter", system-ui, sans-serif; }
 .where-figure text.net { font: 600 30px "Inter", system-ui, sans-serif; fill: #a8e6e2; stroke: #0d1015; stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
