@@ -38,7 +38,12 @@ body[data-theme="dark"] { --card: #22262c; --card-line: #333942; --shadow: 0 1px
 .sidebar-tree .reference { border-radius: 8px; margin: 1px .6rem; padding: .3rem .7rem; width: auto; }
 .sidebar-tree .current-page > .reference {
   font-weight: 600; background: color-mix(in srgb, var(--ring-teal) 14%, transparent);
-  box-shadow: inset 3px 0 0 var(--ring-teal);
+  position: relative; padding-left: 2.1rem;
+}
+/* the logo marks the current page in the menu (the logo file is copied to _static beside this file) */
+.sidebar-tree .current-page > .reference::before {
+  content: ""; position: absolute; left: .55rem; top: 50%; transform: translateY(-50%);
+  width: 1.15rem; height: 1.15rem; background: url("logo.svg") center / contain no-repeat;
 }
 .toc-tree li.scroll-current > .reference { font-weight: 600; }
 
