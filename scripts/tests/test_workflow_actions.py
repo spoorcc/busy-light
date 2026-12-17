@@ -18,6 +18,9 @@ NODE24 = {
     "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": ("actions/setup-python", "v7.1.0"),
     "cf430e030ddbb5b0abf93d22962f4752f3646cd9": ("actions/upload-artifact", "v7.0.2"),
     "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": ("actions/setup-node", "v7.2.0"),
+    "368f82528645a54fb793d4d04e342629a3f51346": ("actions/deploy-pages", "v5.0.1"),
+    # a composite action; its own step uses actions/upload-artifact v7.0.0 (checked 2026-12-17)
+    "fc324d3547104276b827a68afc52ff2a11cc49c9": ("actions/upload-pages-artifact", "v5.0.0"),
 }
 
 

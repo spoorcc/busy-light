@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **The documentation site is published from `main`** (plan 28 S4, SYS-054): a CI job deploys it to GitHub Pages after every other job has passed. It has not run yet.
 - **User how-to guides on the documentation site** (plan 28 amendment 2, SYS-054): previews of the Jenkins build light and the Teams status light. Neither function exists yet, and each page says so.
 - **The reference pages for processor pins and test points show labels on a picture of the board** in place of tables (plan 28, TC-342).
 - **Documentation site, first step** (plan 28, SYS-054): `docs/site/` builds a Diátaxis site with one explanation page per circuit block. Every part of the board netlist has its purpose and how it works (TC-349). Not published yet. The hardware CI job now fails when the stored netlist differs from the stored schematic (TC-347).

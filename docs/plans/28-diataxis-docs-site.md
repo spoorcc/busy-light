@@ -344,3 +344,13 @@ pin tables of the reference pages (processor pins and test points).
 - The reference pages show callouts on the stored board renders (`scripts/docs_art.py`) instead of tables. Places come
   from the board file, texts from the netlist. TC-342 now checks the labels.
 
+## Implementation notes, S4 (2026-12-17)
+
+- The owner enabled GitHub Pages with the source "GitHub Actions" (shown by the API: build type `workflow`). The
+  `github-pages` environment allows only the branch `main`.
+- `ci.yml`: the `site` job keeps `build/site` as the Pages artifact (push to `main` only). The new job `deploy-pages`
+  runs on a push to `main`, needs every other job, and alone has `pages: write` and `id-token: write`. Actions are
+  pinned by hash (tests in `test_workflow_actions.py` and `test_ci_workflow.py`).
+- Not run: the deploy itself. It runs the first time after a merge to `main`. The address will be
+  `https://spoorcc.github.io/busy-light/`. The site then shows the name Lumnal (O2, decided: publish).
+
