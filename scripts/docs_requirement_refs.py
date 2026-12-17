@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Requirement references on the documentation site (plan 28, SYS-054).
 
-Every page of docs/site/ that covers requirements ends with a block that lists them, each with its title
-and a link to its entry on the requirement pages. The list is the IDs the page already names plus the
-mapping below (topics that a page explains but does not name by ID). The block sits between two markers,
-so it is replaced at each run and never duplicated.
+Every page of docs/site/ that covers requirements ends with a block that lists them, each with
+its title and a link to its entry on the requirement pages. The list is the IDs the page already
+names plus the mapping below (topics that a page explains but does not name by ID). The block sits
+between two markers, so it is replaced at each run and never duplicated.
 
 Usage:
   python3 -I scripts/docs_requirement_refs.py          write the blocks
@@ -30,7 +30,7 @@ END = "<!-- requirements:end -->"
 ID = re.compile(r"\b((?:NEED|SYS|SW|HW|MECH)-\d{3})\b")
 HEADING = re.compile(r"^#{2,4} +((?:NEED|SYS|SW|HW|MECH)-\d{3})\b(.*)$", re.M)
 
-# topic pages: requirements the page explains, though it does not name them (path relative to docs/site)
+# topic pages: requirements the page explains without naming them (path relative to docs/site)
 MAP: dict[str, list[str]] = {
     "explanation/button.md": ["SYS-017", "HW-007", "MECH-010", "MECH-011", "MECH-012", "MECH-013"],
     "explanation/led-data.md": ["HW-002", "NEED-003"],
@@ -38,19 +38,55 @@ MAP: dict[str, list[str]] = {
     "explanation/power.md": ["SYS-020", "HW-004", "HW-013", "HW-014", "HW-015"],
     "explanation/processor.md": ["SYS-024", "SYS-025", "SYS-026"],
     "explanation/supply-detection.md": ["HW-020", "HW-021", "SW-009"],
-    "explanation/system.md": ["SYS-001", "SYS-002", "SYS-003", "SYS-006", "NEED-004", "NEED-005", "NEED-006"],
-    "explanation/test-and-assembly.md": ["HW-006", "HW-008", "HW-009", "SYS-022", "SYS-023", "NEED-010"],
+    "explanation/system.md": [
+        "SYS-001",
+        "SYS-002",
+        "SYS-003",
+        "SYS-006",
+        "NEED-004",
+        "NEED-005",
+        "NEED-006",
+    ],
+    "explanation/test-and-assembly.md": [
+        "HW-006",
+        "HW-008",
+        "HW-009",
+        "SYS-022",
+        "SYS-023",
+        "NEED-010",
+    ],
     "explanation/usb-input.md": ["HW-003", "HW-010", "HW-020", "HW-025", "SW-008"],
     "explanation/routing-strategy.md": ["HW-009", "HW-019", "HW-022", "HW-023", "HW-025"],
     "explanation/sourcing.md": ["HW-008", "HW-012", "SYS-021", "SYS-022"],
     "explanation/radio-and-antenna.md": ["NEED-001", "SYS-038", "HW-005", "HW-018", "MECH-003"],
     "explanation/housing.md": [
-        "NEED-013", "NEED-014", "NEED-022", "SYS-028", "MECH-001", "MECH-002", "MECH-003", "MECH-004",
-        "MECH-005", "MECH-006", "MECH-007", "MECH-009", "MECH-015",
+        "NEED-013",
+        "NEED-014",
+        "NEED-022",
+        "SYS-028",
+        "MECH-001",
+        "MECH-002",
+        "MECH-003",
+        "MECH-004",
+        "MECH-005",
+        "MECH-006",
+        "MECH-007",
+        "MECH-009",
+        "MECH-015",
     ],
     "explanation/security.md": [
-        "NEED-017", "NEED-019", "SYS-012", "SYS-013", "SYS-016", "SYS-027", "SYS-029", "SYS-034",
-        "SYS-035", "SYS-039", "SYS-043", "MECH-006",
+        "NEED-017",
+        "NEED-019",
+        "SYS-012",
+        "SYS-013",
+        "SYS-016",
+        "SYS-027",
+        "SYS-029",
+        "SYS-034",
+        "SYS-035",
+        "SYS-039",
+        "SYS-043",
+        "MECH-006",
     ],
     "explanation/regulatory.md": ["NEED-011", "NEED-012", "SYS-044", "SYS-045", "SYS-049"],
     "explanation/verification.md": ["NEED-011", "SYS-025", "SYS-037", "SW-003", "HW-009", "HW-019"],
@@ -62,15 +98,20 @@ MAP: dict[str, list[str]] = {
 
 
 def slug(heading: str) -> str:
-    """The anchor of a heading, as the site builds it (lower case, punctuation out, spaces to hyphens)."""
+    """The anchor of a heading as the site builds it: lower case, no punctuation, hyphens."""
     s = re.sub(r"[^\w\s-]", "", heading.lower()).strip()
     return re.sub(r"\s+", "-", s)
 
 
 def requirements() -> dict[str, tuple[str, str, str]]:
     """ID -> (title, requirement page file name, anchor on that page)."""
-    pages = {"needs.md": "needs", "system.md": "system", "sw.md": "software", "hw.md": "hardware",
-             "mech.md": "mechanics"}
+    pages = {
+        "needs.md": "needs",
+        "system.md": "system",
+        "sw.md": "software",
+        "hw.md": "hardware",
+        "mech.md": "mechanics",
+    }
     found: dict[str, tuple[str, str, str]] = {}
     for name, page in pages.items():
         for m in HEADING.finditer((SRC / name).read_text(encoding="utf-8")):
@@ -87,11 +128,16 @@ def page_ids(path: Path) -> list[str]:
 
 
 def block(page: Path, reqs: dict[str, tuple[str, str, str]], ids: list[str]) -> str:
-    rel = page.relative_to(SITE).as_posix()
     base = os.path.relpath(REQ_DIR, page.parent).replace(os.sep, "/")
-    lines = [START, "", "## Requirements", "",
-             "The requirements this page covers. Their text is on the [requirement pages]"
-             f"({base}/index.md).", ""]
+    lines = [
+        START,
+        "",
+        "## Requirements",
+        "",
+        "The requirements this page covers. Their text is on the [requirement pages]"
+        f"({base}/index.md).",
+        "",
+    ]
     for rid in ids:
         title, file, anchor = reqs[rid]
         lines.append(f"- [{rid}]({base}/{file}#{anchor}) {title}")
@@ -100,7 +146,7 @@ def block(page: Path, reqs: dict[str, tuple[str, str, str]], ids: list[str]) -> 
 
 
 def all_table(reqs: dict[str, tuple[str, str, str]]) -> str:
-    """The general requirements page: every requirement with its title and its entry. Linked from the index page."""
+    """The general requirements page: every requirement, its title and its entry."""
     rows = ["| Requirement | Title |", "|---|---|"]
     for rid in sorted(reqs, key=lambda i: (i.split("-")[0], int(i.rsplit("-", 1)[1]))):
         title, file, anchor = reqs[rid]
@@ -108,7 +154,7 @@ def all_table(reqs: dict[str, tuple[str, str, str]]) -> str:
     return "\n".join(rows) + "\n"
 
 
-def targets(reqs: dict) -> dict[Path, list[str]]:
+def targets(reqs: dict[str, tuple[str, str, str]]) -> dict[Path, list[str]]:
     out: dict[Path, list[str]] = {}
     for page in sorted(SITE.rglob("*.md")):
         if "_generated" in page.parts or REQ_DIR in page.parents or page.parent == REQ_DIR:
@@ -121,12 +167,15 @@ def targets(reqs: dict) -> dict[Path, list[str]]:
     return out
 
 
-# text that is not running text: code spans, links (text and target), HTML tags and heading lines
+# not running text: code spans, links (text and target), HTML tags
 SKIP = re.compile(r"(`[^`\n]*`|\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]*>)")
 
 
 def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str:
-    """Every requirement ID in running text becomes a link to its entry (not in code, links or headings)."""
+    """Each requirement ID in running text becomes a link to its entry.
+
+    Code, links and headings are left as they are.
+    """
     base = os.path.relpath(REQ_DIR, page.parent).replace(os.sep, "/")
     out = []
     for line in text.split("\n"):
@@ -136,7 +185,7 @@ def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str
         pos = 0
         pieces = []
         for m in SKIP.finditer(line):
-            pieces.append(_link_ids(line[pos:m.start()], base, reqs))
+            pieces.append(_link_ids(line[pos : m.start()], base, reqs))
             pieces.append(m.group(0))
             pos = m.end()
         pieces.append(_link_ids(line[pos:], base, reqs))
@@ -145,17 +194,19 @@ def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str
 
 
 def _link_ids(fragment: str, base: str, reqs: dict[str, tuple[str, str, str]]) -> str:
-    def repl(m: re.Match) -> str:
+    def repl(m: re.Match[str]) -> str:
         rid = m.group(1)
         if rid not in reqs:
-            return m.group(0)
+            return str(m.group(0))
         _, file, anchor = reqs[rid]
         return f"[{rid}]({base}/{file}#{anchor})"
 
     return ID.sub(repl, fragment)
 
 
-def apply(page: Path, text: str, new_block: str, reqs: dict[str, tuple[str, str, str]] | None = None) -> str:
+def apply(
+    page: Path, text: str, new_block: str, reqs: dict[str, tuple[str, str, str]] | None = None
+) -> str:
     head, tail = text, ""
     if START in text:
         head, rest = text.split(START, 1)

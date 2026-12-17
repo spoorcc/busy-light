@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""SYS-054: every requirement of docs/requirements/ is on the documentation site, copied and not retyped."""
+"""SYS-054: every requirement of docs/requirements/ is on the site, copied and not retyped."""
 
 import re
 from pathlib import Path
@@ -12,8 +12,12 @@ ID = re.compile(r"^#{2,4} +((?:NEED|SYS|SW|HW|MECH)-\d+)\b", re.M)
 
 def test_the_site_copy_holds_every_requirement_of_the_sources(tmp_path: Path) -> None:
     dr.generate(out=tmp_path)
-    sources = {i for name in dr.FILES for i in ID.findall((dr.SRC / name).read_text(encoding="utf-8"))}
-    copied = {i for name in dr.FILES for i in ID.findall((tmp_path / name).read_text(encoding="utf-8"))}
+    sources = {
+        i for name in dr.FILES for i in ID.findall((dr.SRC / name).read_text(encoding="utf-8"))
+    }
+    copied = {
+        i for name in dr.FILES for i in ID.findall((tmp_path / name).read_text(encoding="utf-8"))
+    }
     assert len(sources) == 124
     assert copied == sources
 
@@ -29,6 +33,8 @@ def test_a_relative_link_stops_the_build(tmp_path: Path) -> None:
     src = tmp_path / "src"
     src.mkdir()
     for name in dr.FILES:
-        (src / name).write_text("# Title\n\n### X-1 a\n\nsee [it](../decisions/ADR-0001.md)\n", encoding="utf-8")
+        (src / name).write_text(
+            "# Title\n\n### X-1 a\n\nsee [it](../decisions/ADR-0001.md)\n", encoding="utf-8"
+        )
     with pytest.raises(ValueError, match="relative link"):
         dr.generate(out=tmp_path / "out", src=src)

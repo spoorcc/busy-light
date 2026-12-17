@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The requirements on the documentation site (plan 28, SYS-054).
 
-The requirement files in docs/requirements/ are the only source. At each build they are copied into
-docs/site/_generated/requirements/ with the top heading removed (the site page gives the heading), so a
-requirement is never typed twice. A relative link in a requirement file is an error: the site needs a
-`repo:` link, and the build stops with the file name instead of guessing.
+The requirement files in docs/requirements/ are the only source. At each build they are copied
+into docs/site/_generated/requirements/ with the top heading removed (the site page gives the
+heading), so a requirement is never typed twice. A relative link in a requirement file is an
+error: the site needs a `repo:` link, and the build stops with the file name instead of guessing.
 
 Usage: python3 -I scripts/docs_requirements.py            (writes the generated files)
 """
@@ -17,16 +17,36 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+# With -I the script folder is not on the path; the reference module lives beside this file.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs_requirement_refs as refs  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "requirements"
 OUT = ROOT / "docs" / "site" / "_generated" / "requirements"
 
 # file name -> (page slug, title on the site, one line on what the file holds)
 FILES = {
-    "needs.md": ("needs", "Needs", "What the owner and the users need. Source of every system requirement."),
-    "system.md": ("system", "System", "What the whole product shall do. Each one traces to a need."),
-    "sw.md": ("software", "Software", "Firmware requirements. Each one traces to a system requirement."),
-    "hw.md": ("hardware", "Hardware", "Circuit and board requirements. Each one traces to a system requirement."),
+    "needs.md": (
+        "needs",
+        "Needs",
+        "What the owner and the users need. Source of every system requirement.",
+    ),
+    "system.md": (
+        "system",
+        "System",
+        "What the whole product shall do. Each one traces to a need.",
+    ),
+    "sw.md": (
+        "software",
+        "Software",
+        "Firmware requirements. Each one traces to a system requirement.",
+    ),
+    "hw.md": (
+        "hardware",
+        "Hardware",
+        "Circuit and board requirements. Each one traces to a system requirement.",
+    ),
     "mech.md": ("mechanics", "Mechanics", "Housing, button and mounting requirements."),
 }
 
@@ -63,7 +83,9 @@ def body(text: str) -> str:
 
 def check_links(name: str, text: str) -> None:
     for m in RELATIVE_LINK.finditer(text):
-        raise ValueError(f"{name}: relative link {m.group(1)!r}; use a repo: link on the site first")
+        raise ValueError(
+            f"{name}: relative link {m.group(1)!r}; use a repo: link on the site first"
+        )
 
 
 def generate(out: Path = OUT, src: Path = SRC) -> None:
@@ -78,9 +100,6 @@ def generate(out: Path = OUT, src: Path = SRC) -> None:
         title = FILES[e.file][1]
         rows.append(f"| [{title}]({slug}.md) | {e.count} | {e.first} | {e.last} |")
     (out / "summary.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    sys.path.insert(0, str(Path(__file__).resolve().parent))  # with -I the script folder is not on the path
-    import docs_requirement_refs as refs  # the anchors of the requirement entries
-
     (out / "all.md").write_text(refs.all_table(refs.requirements()), encoding="utf-8")
 
 
