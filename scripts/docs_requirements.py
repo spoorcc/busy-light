@@ -90,10 +90,14 @@ def check_links(name: str, text: str) -> None:
 
 def generate(out: Path = OUT, src: Path = SRC) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    reqs = refs.requirements(src)
     for name in FILES:
         text = (src / name).read_text(encoding="utf-8")
         check_links(name, text)
-        (out / name).write_text(body(text), encoding="utf-8")
+        # the copy is included by the requirement pages, which sit beside the other requirement
+        # pages: an ID in the text links to its entry there (Parent, rationale, verification)
+        linked = refs.linkify_in(body(text), ".", reqs)
+        (out / name).write_text(linked, encoding="utf-8")
     rows = ["| File | Entries | First | Last |", "|---|---|---|---|"]
     for e in entries():
         slug = FILES[e.file][0]

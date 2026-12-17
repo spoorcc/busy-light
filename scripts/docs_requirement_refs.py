@@ -99,7 +99,7 @@ def slug(heading: str) -> str:
     return re.sub(r"\s+", "-", s)
 
 
-def requirements() -> dict[str, tuple[str, str, str]]:
+def requirements(src: Path = SRC) -> dict[str, tuple[str, str, str]]:
     """ID -> (title, requirement page file name, anchor on that page)."""
     pages = {
         "needs.md": "needs",
@@ -110,7 +110,7 @@ def requirements() -> dict[str, tuple[str, str, str]]:
     }
     found: dict[str, tuple[str, str, str]] = {}
     for name, page in pages.items():
-        for m in HEADING.finditer((SRC / name).read_text(encoding="utf-8")):
+        for m in HEADING.finditer((src / name).read_text(encoding="utf-8")):
             rid, rest = m.group(1), m.group(2).strip()
             title = f"{rid} {rest}".strip()
             found[rid] = (rest, f"{page}.md", slug(title))
@@ -173,6 +173,12 @@ def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str
     Code, links and headings are left as they are.
     """
     base = os.path.relpath(REQ_DIR, page.parent).replace(os.sep, "/")
+    return linkify_in(text, base, reqs)
+
+
+def linkify_in(text: str, base: str, reqs: dict[str, tuple[str, str, str]]) -> str:
+    """As linkify, with the link base given: the folder of the requirement pages, relative to
+    the document the text is shown in."""
     out = []
     for line in text.split("\n"):
         if line.lstrip().startswith("#"):

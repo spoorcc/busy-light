@@ -38,3 +38,12 @@ def test_a_relative_link_stops_the_build(tmp_path: Path) -> None:
         )
     with pytest.raises(ValueError, match="relative link"):
         dr.generate(out=tmp_path / "out", src=src)
+
+
+def test_an_id_in_the_requirement_text_links_to_its_entry(tmp_path: Path) -> None:
+    dr.generate(out=tmp_path)
+    sw = (tmp_path / "sw.md").read_text(encoding="utf-8")
+    # SW-001 names SYS-005 in its Parent line; the link goes to the System page entry
+    assert "[SYS-005](./system.md#sys-005-" in sw
+    # a heading is not changed: the ID stays plain in the heading line
+    assert "## SW-001 " in sw
