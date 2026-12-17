@@ -24,6 +24,7 @@ path = [
   "mech/*.sh",
   "docs/site/**/*.py",
   "docs/site/_static/*.css", "docs/site/_static/*.js",
+  "docs/site/_prototype/**/*.css", "docs/site/_prototype/**/*.js",
   "hw/sim/**/*.py",
   "hw/sim/**/*.sh",
   "hw/kicad/**/*.py",
