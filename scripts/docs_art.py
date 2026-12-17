@@ -193,11 +193,13 @@ LABEL_SIZE = (
 ROW = 56  # the smallest distance between two text blocks in one column
 SPREAD = 240  # the largest distance between two text blocks when a column has few of them
 COLUMN_SPAN = 1100  # a column with few text blocks spreads over this height
-CHAR_WIDTH = 0.62  # width of one character of the label font, in font sizes
+CHAR_WIDTH = 0.66  # width of one character of the label font, in font sizes
 COLUMN = 10  # the leader lines start this far outside the board
 TEXT_GAP = 14  # from a text block to the end of its leader line
 ELBOW = 60  # a leader line runs straight out this far from the board before it turns to its part
 PICTURE = 1400.0  # the board picture is square
+FRAME_PAD = 200  # the picture keeps this much room round its parts, for the net names
+FRAME_MIN = 760  # the picture is at least this big, in picture units
 TRACE_MIN = 6.0  # the thinnest highlighted trace, in picture units (a 0.2 mm track is 4.6 units)
 
 # the stored schematic is one sheet cut in four (hw/kicad/gen/render_board_readme_images.sh)
@@ -283,12 +285,20 @@ def board_tracks(board: Path = BOARD) -> Tracks:
     return segments, vias
 
 
-def _rows(count: int) -> list[float]:
-    """Vertical places of the text blocks of one column, centred on the board centre."""
+TEXT_MARGIN = 60  # the first and last text block of a column keep this much room from the frame
+
+
+def _rows(count: int, centre: float, span: float) -> list[float]:
+    """Vertical places of the text blocks of one column, spread over a span centred on the frame."""
     if count == 1:
-        return [CENTRE_PX[1]]
-    pitch = max(ROW, min(SPREAD, COLUMN_SPAN / (count - 1)))
-    return [CENTRE_PX[1] + (n - (count - 1) / 2) * pitch for n in range(count)]
+        return [centre]
+    pitch = max(ROW, min(SPREAD, span / (count - 1)))
+    return [centre + (n - (count - 1) / 2) * pitch for n in range(count)]
+
+
+def _label(ref: str, values: dict[str, str]) -> str:
+    """The text of a text block as it is drawn: the designator, then the value."""
+    return f"{ref} · {values[ref]}" if values.get(ref) else ref
 
 
 def _text(ref: str, value: str, x: float, y: float, anchor: str) -> str:
@@ -305,27 +315,83 @@ def net_name(name: str) -> str:
     return f"{unnamed[1]} {unnamed[2]}" if unnamed else name.removeprefix("/")
 
 
-NET_TEXT = 26  # font size of a net name, in picture units
-NET_OFFSET = 26  # a net name stands this far beside its longest track
+NET_TEXT = 30  # font size of a net name, in picture units
+NET_OFFSET = 24  # a net name stands this far beside its track
+NET_FRACTIONS = (
+    0.5,
+    0.3,
+    0.7,
+    0.15,
+    0.85,
+)  # the places along a track where a name may stand, in order
+NET_GAP = 6  # names keep this much room between their boxes, in picture units
+NET_TIERS = (
+    1.0,
+    2.2,
+    3.4,
+    4.8,
+    6.2,
+)  # how far a name may stand from its track, as multiples of its offset
+Box = tuple[float, float, float, float]
+
+
+def _box(x: float, y: float, name: str) -> Box:
+    """The box a net name takes up, centred on its place."""
+    half_w = CHAR_WIDTH * NET_TEXT * len(name) / 2 + NET_GAP
+    half_h = NET_TEXT * 0.6 + NET_GAP
+    return (x - half_w, y - half_h, x + half_w, y + half_h)
+
+
+def _overlap(a: Box, b: Box) -> float:
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    return width * height if width > 0 and height > 0 else 0.0
 
 
 def net_labels(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
-    """A name beside the longest track of each net on one copper layer."""
+    """A name beside the longest track of each net on one copper layer.
+
+    Each name takes the first place along its track that does not cover a name already placed.
+    The longest tracks are placed first: they have the most room.
+    """
     segments, _ = found_tracks
-    out = []
+    longest = {}
     for name in sorted(nets):
         on_layer = [s for s in segments if s[0] == layer and s[1] == name]
-        if not on_layer:
-            continue
-        _, _, start, end, _ = max(on_layer, key=lambda s: math.dist(s[2], s[3]))
+        if on_layer:
+            longest[name] = max(on_layer, key=lambda s: math.dist(s[2], s[3]))
+    placed: list[Box] = []
+    out = []
+    for name in sorted(longest, key=lambda n: -math.dist(longest[n][2], longest[n][3])):
+        _, _, start, end, _ = longest[name]
         (x1, y1), (x2, y2) = pixel((*start, layer)), pixel((*end, layer))
         length = math.hypot(x2 - x1, y2 - y1) or 1.0
         nx, ny = -(y2 - y1) / length, (x2 - x1) / length  # the normal of the track
-        x = (x1 + x2) / 2 + nx * NET_OFFSET
-        y = (y1 + y2) / 2 + ny * NET_OFFSET
+        text = net_name(name)
+        ux, uy = (x2 - x1) / length, (y2 - y1) / length  # along the track
+        half_w = CHAR_WIDTH * NET_TEXT * len(text) / 2 + NET_GAP
+        spots = [
+            (px, py, px + dx * distance, py + dy * distance, tier)
+            for tier in NET_TIERS
+            for t in NET_FRACTIONS
+            for px, py in [(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)]
+            for dx, dy, base in (
+                (nx, ny, NET_OFFSET),
+                (-nx, -ny, NET_OFFSET),
+                (ux, uy, half_w + NET_GAP),
+                (-ux, -uy, half_w + NET_GAP),
+            )
+            for distance in [base * tier]
+        ]
+        px, py, x, y, tier = min(
+            spots, key=lambda s: sum(_overlap(_box(s[2], s[3], text), p) for p in placed)
+        )
+        placed.append(_box(x, y, text))
+        if tier > NET_TIERS[0]:  # a name far from its track gets a short leader
+            out.append(f'<path class="net-lead" d="M{px:.1f} {py:.1f} L{x:.1f} {y:.1f}"/>')
         out.append(
             f'<text class="net" x="{x:.1f}" y="{y:.1f}" text-anchor="middle" '
-            f'dominant-baseline="central">{html.escape(net_name(name))}</text>'
+            f'dominant-baseline="central">{html.escape(text)}</text>'
         )
     return out
 
@@ -349,50 +415,107 @@ def traces(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
     return out
 
 
+def _frame(
+    shown: list[str], nets: set[str], layer: str, found: dict[str, Position], tracks: Tracks
+) -> tuple[float, float, float]:
+    """The square picture of a block: the centre and the side, round its parts and their traces."""
+    segments, _ = tracks
+    points: list[tuple[float, float]] = []
+    for ref in shown:
+        shape = outlines().get(ref)
+        if shape:
+            points += shape
+        else:
+            x, y, rx, ry = _extent(ref, found[ref])
+            points += [(x - rx, y - ry), (x + rx, y + ry)]
+    for seg_layer, name, start, end, _ in segments:
+        if seg_layer == layer and name in nets:
+            points += [pixel((*start, layer)), pixel((*end, layer))]
+    if not points:
+        return CENTRE_PX[0], CENTRE_PX[1], PICTURE
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    side = max(max(xs) - min(xs), max(ys) - min(ys)) + 2 * FRAME_PAD
+    return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(side, FRAME_MIN)
+
+
+def _fan(ref: str, found: dict[str, Position], edge: float, centre: float) -> float:
+    """The order of a column's leaders: the angle of each part seen from the column's middle.
+
+    Leaders in this order fan out without crossing each other.
+    """
+    x, y = pixel(found[ref])
+    return math.atan2(y - centre, abs(x - edge))
+
+
+def _edge_point(ref: str, position: Position, toward: tuple[float, float]) -> tuple[float, float]:
+    """The point of a part's outline nearest to a place, so a leader line ends on the part."""
+    shape = outlines().get(ref)
+    if not shape:
+        return pixel(position)
+    best = None
+    for (ax, ay), (bx, by) in zip(shape, shape[1:] + shape[:1], strict=True):
+        dx, dy = bx - ax, by - ay
+        length = dx * dx + dy * dy or 1.0
+        t = max(0.0, min(1.0, ((toward[0] - ax) * dx + (toward[1] - ay) * dy) / length))
+        point = (ax + t * dx, ay + t * dy)
+        if best is None or math.dist(point, toward) < math.dist(best, toward):
+            best = point
+    return best or pixel(position)
+
+
 def spotlight(
     key: str, refs: list[str], found: dict[str, Position], base: str, picture: Picture | None = None
 ) -> str:
     """The board with the parts and the signal traces of one block lit; a text block per part.
 
-    The text blocks stand in two columns, left and right of the board, and each leader line runs
-    from its text block to its part, as in the pin figure. The figure opens enlarged (lab.js).
+    The picture is cropped to the block. The text blocks stand in two columns, left and right of
+    the picture, and each leader line runs from its text block to the outline of its part, as in
+    the pin figure. The figure opens enlarged (lab.js).
     """
     values = picture.values if picture else {}
     side = block_side(refs, found)
     shown = [r for r in refs if r in found and found[r][2] == side]
     name = "bottom" if side == "B.Cu" else "top"
     layer = "B.Cu" if side == "B.Cu" else "F.Cu"
-    ordered = sorted(shown, key=lambda r: pixel(found[r])[0])
-    columns = {"left": ordered[: len(ordered) // 2], "right": ordered[len(ordered) // 2 :]}
-    widths = {
-        side_name: max(
-            (CHAR_WIDTH * LABEL_SIZE * len(r + values.get(r, "")) for r in column), default=0.0
-        )
-        for side_name, column in columns.items()
-    }
-    rows = max(len(columns["left"]), len(columns["right"]), 1)
-    height = max(PICTURE, (rows - 1) * ROW + 240)
-    x0 = -(COLUMN + TEXT_GAP + widths["left"] + 24)
-    x1 = PICTURE + COLUMN + TEXT_GAP + widths["right"] + 24
-    top = CENTRE_PX[1] - height / 2
-    body: list[str] = []
-    for side_name, column in columns.items():
-        left = side_name == "left"
-        edge = -COLUMN if left else PICTURE + COLUMN
-        bend = edge + ELBOW if left else edge - ELBOW
-        text_x = edge - TEXT_GAP if left else edge + TEXT_GAP
-        anchor = "end" if left else "start"
-        by_height = sorted(column, key=lambda r: pixel(found[r])[1])
-        for row, ref in zip(_rows(len(by_height)), by_height, strict=True):
-            px, py = pixel(found[ref])
-            body.append(f'<path class="lead" d="M{edge} {row:.1f} H{bend} L{px} {py}"/>')
-            body.append(_text(ref, values.get(ref, ""), text_x, row, anchor))
+    nets: set[str] = set()
     lit_traces: list[str] = []
     lit_names: list[str] = []
     if picture is not None:
         nets = block_nets(refs, picture.net)
         lit_traces = traces(nets, layer, picture.tracks)
         lit_names = net_labels(nets, layer, picture.tracks)
+    cx, cy, size = _frame(shown, nets, layer, found, picture.tracks if picture else ([], []))
+    fx0, fx1 = cx - size / 2, cx + size / 2
+    ordered = sorted(shown, key=lambda r: pixel(found[r])[0])
+    columns = {"left": ordered[: len(ordered) // 2], "right": ordered[len(ordered) // 2 :]}
+    widths = {
+        side_name: max(
+            (CHAR_WIDTH * LABEL_SIZE * len(_label(r, values)) for r in column), default=0.0
+        )
+        for side_name, column in columns.items()
+    }
+    body: list[str] = []
+    places: list[float] = []
+    for side_name, column in columns.items():
+        left = side_name == "left"
+        edge = fx0 - COLUMN if left else fx1 + COLUMN
+        bend = edge + ELBOW if left else edge - ELBOW
+        text_x = edge - TEXT_GAP if left else edge + TEXT_GAP
+        anchor = "end" if left else "start"
+        ordered_column = sorted(column, key=lambda r: _fan(r, found, edge, cy))
+        rows = _rows(len(ordered_column), cy, size - 2 * TEXT_MARGIN)
+        for row, ref in zip(rows, ordered_column, strict=True):
+            places.append(row)
+            tx, ty = _edge_point(ref, found[ref], (bend, row))
+            body.append(
+                f'<path class="lead" d="M{edge:.1f} {row:.1f} H{bend:.1f} L{tx:.1f} {ty:.1f}"/>'
+            )
+            body.append(_text(ref, values.get(ref, ""), text_x, row, anchor))
+    top = min([cy - size / 2, *places]) - TEXT_MARGIN
+    bottom = max([cy + size / 2, *places]) + TEXT_MARGIN
+    height = bottom - top
+    x0 = fx0 - (COLUMN + TEXT_GAP + widths["left"] + 24)
+    x1 = fx1 + COLUMN + TEXT_GAP + widths["right"] + 24
     holes = "".join(_lit(r, found[r]) for r in shown)
     title = html.escape(BLOCKS[key][0])
     other = len(refs) - len(shown)
@@ -404,8 +527,8 @@ def spotlight(
         '<figure class="where-figure zoomable">\n'
         f'<svg viewBox="{box}" role="img" aria-label="Board {where} side with the parts and the '
         f'traces of {title} highlighted, each part with its designator">\n'
-        f'<defs><mask id="m-{key}"><rect width="1400" height="1400" fill="white"/>{holes}</mask>'
-        "</defs>\n"
+        f'<defs><mask id="m-{key}"><rect x="{x0:.0f}" y="{top:.0f}" width="{x1 - x0:.0f}" '
+        f'height="{height:.0f}" fill="white"/>{holes}</mask></defs>\n'
         + _board_image(base, name)
         + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
         + "\n".join(lit_traces)

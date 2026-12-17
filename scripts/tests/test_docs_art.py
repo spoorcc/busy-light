@@ -51,10 +51,21 @@ def test_the_text_blocks_of_one_column_do_not_overlap() -> None:
     # A column keeps at least one row of distance between two text blocks.
     for key, refs in BLOCKS.items():
         page = art.spotlight(key, refs, FOUND, "", PICTURE)
-        places = re.findall(r'<text x="([-\d.]+)" y="([\d.]+)"', page)
-        for side in (lambda x: x < 0, lambda x: x > art.PICTURE):
-            ys = sorted(float(y) for x, y in places if side(float(x)))
+        places = re.findall(r'<text x="[-\d.]+" y="([\d.]+)" text-anchor="(\w+)"', page)
+        for anchor in ("start", "end"):
+            ys = sorted(float(y) for y, a in places if a == anchor)
+            assert ys, key
             assert all(b - a >= art.ROW - 1 for a, b in zip(ys, ys[1:], strict=False)), key
+
+
+def test_the_net_names_of_one_block_do_not_overlap() -> None:
+    for key, refs in BLOCKS.items():
+        page = art.spotlight(key, refs, FOUND, "", PICTURE)
+        names = re.findall(r'<text class="net" x="([-\d.]+)" y="([-\d.]+)"[^>]*>([^<]+)<', page)
+        boxes = [art._box(float(x), float(y), text) for x, y, text in names]
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1 :]:
+                assert art._overlap(a, b) == 0, key
 
 
 def test_the_block_traces_are_the_signal_nets_of_the_block_without_rails() -> None:
