@@ -271,7 +271,6 @@ def spotlight(
         for row, ref in zip(_rows(len(by_height)), by_height, strict=True):
             px, py = pixel(found[ref])
             body.append(f'<path class="lead" d="M{edge} {row:.1f} H{bend} L{px} {py}"/>')
-            body.append(f'<circle class="dot" cx="{px}" cy="{py}" r="7"/>')
             body.append(_text(ref, values.get(ref, ""), text_x, row, anchor))
     lit_traces: list[str] = []
     if picture is not None:
