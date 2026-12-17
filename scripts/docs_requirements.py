@@ -81,6 +81,53 @@ def body(text: str) -> str:
     return re.sub(r"(?m)^(#{2,6}) ", lambda m: "#" * max(2, len(m.group(1)) - 1) + " ", text)
 
 
+# Notes that follow an entry's fields: amendment history, reviews and sources. They are not the
+# requirement itself, so the site folds them into one block per entry (the text stays in the file).
+HISTORY = re.compile(
+    r"^- \*\*(?:Approved amendment|Amendment|Proposed change|Clarified|Consequence|Open points"
+    r"|Review|Source|Approval|Fold|Change)",
+    re.I,
+)
+ENTRY = re.compile(r"(?m)^(?=#{2,4} +(?:NEED|SYS|SW|HW|MECH)-\d+\b)")
+
+
+def arrange(text: str) -> str:
+    """Site layout of each entry: the statement leads as a paragraph, the notes fold into one block."""
+    parts = ENTRY.split(text)
+    out = [parts[0]]
+    for part in parts[1:]:
+        keep: list[str] = []
+        notes: list[str] = []
+        lines = part.split("\n")
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            if HISTORY.match(line):
+                block = [line]
+                i += 1
+                while i < len(lines) and lines[i].strip() and not lines[i].startswith(("- ", "#")):
+                    block.append(lines[i])
+                    i += 1
+                notes.append("\n".join(block))
+                continue
+            if line.startswith("- **Statement:** "):
+                # the statement leads the entry as a plain paragraph, the fields follow after a blank line
+                keep.append(line[len("- **Statement:** "):])
+                keep.append("")
+            else:
+                keep.append(line)
+            i += 1
+        head = "\n".join(keep).rstrip()
+        if notes:
+            head += (
+                f"\n\n<details>\n<summary>Amendments and notes ({len(notes)})</summary>\n\n"
+                + "\n".join(notes)
+                + "\n\n</details>"
+            )
+        out.append(head + "\n\n")
+    return "".join(out)
+
+
 def check_links(name: str, text: str) -> None:
     for m in RELATIVE_LINK.finditer(text):
         raise ValueError(
@@ -114,7 +161,7 @@ def generate(out: Path = OUT, src: Path = SRC) -> None:
         check_links(name, text)
         # the copy is included by the requirement pages, which sit beside the other requirement
         # pages: an ID in the text links to its entry there (Parent, rationale, verification)
-        linked = refs.link_text(refs.linkify_in(body(text), ".", reqs), tcs, TC_ID)
+        linked = refs.link_text(refs.linkify_in(arrange(body(text)), ".", reqs), tcs, TC_ID)
         (out / name).write_text(linked, encoding="utf-8")
     rows = ["| File | Entries | First | Last |", "|---|---|---|---|"]
     for e in entries():

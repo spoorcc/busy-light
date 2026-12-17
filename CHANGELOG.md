@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Added
 
+- **Requirements are easier to read on the site** (plan 28, SYS-054): each entry leads with its statement, and the amendment and review notes sit in one collapsed block per entry. The approved text is unchanged.
+- **Power and signal diagram redrawn** (plan 28, SYS-054): the same blocks and connections, laid out so that the rails and the signal lines no longer cross.
 - **Requirements are linked from the text**: every requirement ID named on a site page links to its entry, the requirements index lists all 124 requirements on one page, and the subject pages name the requirements their statements rest on (plan 28, SYS-054).
 - **Requirement references on every site page that covers requirements** (plan 28, SYS-054): each page ends with the requirements it covers, linked to their entries.
 - **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
