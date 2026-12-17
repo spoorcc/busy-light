@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Status pictures on the Jenkins and Teams guides** (plan 28, SYS-054): animated pictures of the LED ring show each Jenkins result and the suggested Teams colours. The colours and patterns are proposals, rendered from one script.
 - **Project status is easier to scan** (plan 28, SYS-054): the status table is now one section per area with short bullets, the planned connections have a drawn diagram instead of a code block, and the processor pin figure shows its last label in full.
 - **The logo marks the current page in the menu** (plan 28, SYS-054): it replaces the teal bar.
 - **The planning diagram uses the project palette** (plan 28, SYS-054).

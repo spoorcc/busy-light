@@ -83,6 +83,20 @@ Lumnal has no states for Teams. This idea uses its build states:
 | Away, be right back | `unstable` | amber |
 | Offline, unknown | `unknown` | your choice |
 
+### How the suggested colours look
+
+:::{important}
+**A proposal.** The colours are the suggestion of this page, not a requirement, and the Teams status has no
+animation. The pictures show the ring of 36 LEDs as a schematic, not the board.
+:::
+
+| Your Teams status | Lumnal state | Colour | Picture |
+|---|---|---|---|
+| Available | `success` | green | ![Available: green](../_art/status/teams-available.gif) |
+| Busy | `failure` | red | ![Busy: red](../_art/status/teams-busy.gif) |
+| Away | `unstable` | amber | ![Away: amber](../_art/status/teams-away.gif) |
+| Offline | `unknown` | grey (proposal) | ![Offline: grey](../_art/status/teams-offline.gif) |
+
 ## Keep in mind
 
 - Your light shows your status to everyone who can see it.
