@@ -68,4 +68,4 @@ If a test fails, read the first failure and check that your copy has no local ch
 
 ## Next step
 
-Read [how the system fits together](../explanation/system.md).
+Read [how the system fits together](../site/explanation/system.md).

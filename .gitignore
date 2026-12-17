@@ -50,4 +50,5 @@ __pycache__/
 
 # Documentation site (plan 28): generated at each build
 docs/site/_generated/
-docs/site/_art/
+docs/site/_art/*
+!docs/site/_art/logo.svg

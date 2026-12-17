@@ -26,3 +26,9 @@ No print, no fit test with cables, no FEM, no heat run. FDM tolerances (+-0.3 mm
 - Added to `housing.py`: lid spigot (1.15 mm thick, on a chamfered inner ledge of the wall so it has support), lid with a 0.8 mm skirt (two print lines; plan 05 had 0.9) and three snap bumps with matching grooves, three PCB posts (3 mm, none at the USB-C azimuth), the button hole (7.0 mm at 240 degrees; working values, the switch is not chosen), and a detent ridge in the bayonet groove (`bayonet_geometry.py`).
 - Observed: base 7289 mm3, lid 2816 mm3, one valid solid each, no overlap of base and lid, board and base do not interfere. `check_tolerance.py` (10 tests pass): spigot clearance 0.35 mm gives +0.05 mm at worst case and 0.65 mm maximum play; the snap bump needs the 0.8 mm skirt to flex by 0.25 mm (not analysed: a flexure and strain check is open); the ledge is 0.70 mm at 30 degrees from the vertical, so it prints without support. The detent ridge interferes with the lug head by 2.00 mm3 while it passes (the intended snap) and not at the locked position.
 - Not modelled: the bayonet release tab (needs a flexure design and the MECH-008 force), the switch, the PCB (a cylinder is used), LED ring and module. Posts use the plan 05 pad of 4.0 x 1.0 mm, which is thin; a wider pad may be needed. Nothing is printed.
+
+## Pictures
+
+![The stored board in the housing model, exploded](images/housing-board-exploded.png)
+
+![Back of the base with the annular bayonet groove](images/housing-model-back.png)

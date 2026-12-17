@@ -47,7 +47,9 @@ class ReadmeImages(unittest.TestCase):
         text = RENDER.read_text(encoding="utf-8")
         names = sorted(set(re.findall(r'"(?:\$OUT/)?(board-[a-z0-9-]+\.png)"', text)))
         self.assertEqual(len(names), 8, names)  # four schematic crops, layers, two 3D views, panel
+        # the root README shows a selection; the board README shows all of them
         shown = {p.name for p in local_images(ROOT / "README.md")}
+        shown |= {p.name for p in local_images(ROOT / "hw/kicad/board/README.md")}
         git = subprocess.run(
             ["git", "-C", str(ROOT), "ls-files", "--", str(IMAGES)],
             capture_output=True,

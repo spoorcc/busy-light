@@ -164,3 +164,8 @@ reason = "TC-329 names legacy data that is not mapped"
 glob = "docs/site/*"
 regex = 'github\.com/spoorcc/busy-light'
 reason = "plan 28: the repository URL; the repository is not renamed (owner, 2026-12-17)"
+
+[[allow]]
+glob = "docs/contributing/first-checks.md"
+regex = 'spoorcc/busy-light\.git'
+reason = "the clone URL of the repository, which keeps its name on the hosting service"

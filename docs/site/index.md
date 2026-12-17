@@ -63,17 +63,17 @@ Point at a block to find it on the board. Select it to learn how it works.
 ::::{container} card
 [Tutorials](tutorials/first-circuit.md)
 
-Learn by doing. Predict what a circuit does, then check it.
+Predict how a circuit of the board behaves, then check it in the simulator.
 ::::
 ::::{container} card
 [How-to guides](how-to/connect-jenkins.md)
 
-Do one task: show a Jenkins build, show your Teams status, run the checks.
+Use the device: show a Jenkins build, or show your Teams status.
 ::::
 ::::{container} card
-[Reference](reference/documents.md)
+[Reference](reference/requirements/index.md)
 
-Look up a fact: test points, processor pins, project documents.
+Look up a fact: test points, processor pins, the requirements, the project status.
 ::::
 ::::{container} card
 [Explanation](explanation/system.md)
@@ -87,7 +87,6 @@ Understand why each circuit is there.
 :hidden:
 
 tutorials/first-circuit
-tutorials/first-checks
 ```
 
 ```{toctree}
@@ -96,9 +95,6 @@ tutorials/first-checks
 
 how-to/connect-jenkins
 how-to/teams-status
-how-to/run-hardware-checks
-how-to/build-the-site
-how-to/add-a-circuit
 ```
 
 ```{toctree}
@@ -107,7 +103,8 @@ how-to/add-a-circuit
 
 reference/test-points
 reference/processor-pins
-reference/documents
+reference/project-status
+reference/requirements/index
 ```
 
 ```{toctree}
@@ -123,4 +120,8 @@ explanation/button
 explanation/led-data
 explanation/led-ring
 explanation/test-and-assembly
+explanation/radio-and-antenna
+explanation/housing
+explanation/security
+explanation/regulatory
 ```

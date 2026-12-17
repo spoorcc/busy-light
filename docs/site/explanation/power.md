@@ -14,3 +14,17 @@ Background: [ADR-0019](repo:docs/decisions/ADR-0019-3v3-regulator.md).
 
 ```{include} ../_generated/parts-power.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-004](../reference/requirements/hardware.md#hw-004-power-budget-and-supply-margin) Power budget and supply margin
+- [HW-013](../reference/requirements/hardware.md#hw-013-thermal-limit-in-the-closed-housing-at-the-top-current-step) Thermal limit in the closed housing at the top current step
+- [HW-014](../reference/requirements/hardware.md#hw-014-capacitance-of-the-5v-rail) Capacitance of the +5V rail
+- [HW-015](../reference/requirements/hardware.md#hw-015-capacitance-on-vbus-before-the-current-limit-switch) Capacitance on VBUS before the current-limit switch
+- [SYS-020](../reference/requirements/system.md#sys-020-power) Power
+
+<!-- requirements:end -->

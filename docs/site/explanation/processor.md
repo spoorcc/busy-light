@@ -14,3 +14,15 @@ See also the [processor pins](../reference/processor-pins.md).
 
 ```{include} ../_generated/parts-processor.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [SYS-024](../reference/requirements/system.md#sys-024-version-and-build-identity) Version and build identity
+- [SYS-025](../reference/requirements/system.md#sys-025-host-testable-logic) Host-testable logic
+- [SYS-026](../reference/requirements/system.md#sys-026-resource-margin) Resource margin
+
+<!-- requirements:end -->

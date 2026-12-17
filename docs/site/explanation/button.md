@@ -13,3 +13,18 @@ the button and the processor.
 
 ```{include} ../_generated/parts-button.md
 ```
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [HW-007](../reference/requirements/hardware.md#hw-007-button-input) Button input
+- [MECH-010](../reference/requirements/mechanics.md#mech-010-button-actuation) Button actuation
+- [MECH-011](../reference/requirements/mechanics.md#mech-011-button-overload) Button overload
+- [MECH-012](../reference/requirements/mechanics.md#mech-012-no-unintended-button-actuation) No unintended button actuation
+- [MECH-013](../reference/requirements/mechanics.md#mech-013-button-click-and-life) Button click and life
+- [SYS-017](../reference/requirements/system.md#sys-017-button) Button
+
+<!-- requirements:end -->

@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""The requirements on the documentation site (plan 28, SYS-054).
+
+The requirement files in docs/requirements/ are the only source. At each build they are copied
+into docs/site/_generated/requirements/ with the top heading removed (the site page gives the
+heading), so a requirement is never typed twice. A relative link in a requirement file is an
+error: the site needs a `repo:` link, and the build stops with the file name instead of guessing.
+
+Usage: python3 -I scripts/docs_requirements.py            (writes the generated files)
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+# With -I the script folder is not on the path; the reference module lives beside this file.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs_requirement_refs as refs  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "docs" / "requirements"
+OUT = ROOT / "docs" / "site" / "_generated" / "requirements"
+
+# file name -> (page slug, title on the site, one line on what the file holds)
+FILES = {
+    "needs.md": (
+        "needs",
+        "Needs",
+        "What the owner and the users need. Source of every system requirement.",
+    ),
+    "system.md": (
+        "system",
+        "System",
+        "What the whole product shall do. Each one traces to a need.",
+    ),
+    "sw.md": (
+        "software",
+        "Software",
+        "Firmware requirements. Each one traces to a system requirement.",
+    ),
+    "hw.md": (
+        "hardware",
+        "Hardware",
+        "Circuit and board requirements. Each one traces to a system requirement.",
+    ),
+    "mech.md": ("mechanics", "Mechanics", "Housing, button and mounting requirements."),
+}
+
+ID_HEADING = re.compile(r"^#{2,4} +((?:NEED|SYS|SW|HW|MECH)-\d+)\b", re.M)
+RELATIVE_LINK = re.compile(r"\]\((?!https?:|#|repo:|mailto:)([^)\s]+)\)")
+
+
+@dataclass(frozen=True)
+class Entry:
+    file: str
+    count: int
+    first: str
+    last: str
+
+
+def entries() -> list[Entry]:
+    out = []
+    for name in FILES:
+        ids = ID_HEADING.findall((SRC / name).read_text(encoding="utf-8"))
+        ids.sort(key=lambda i: int(i.rsplit("-", 1)[1]))
+        out.append(Entry(name, len(ids), ids[0] if ids else "", ids[-1] if ids else ""))
+    return out
+
+
+def body(text: str) -> str:
+    """The file without its top heading (the site page has the heading)."""
+    lines = text.split("\n")
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    text = "\n".join(lines).lstrip("\n")
+    # one level up under the page heading (the H1 of the page is the only H1): ### ID becomes ##
+    return re.sub(r"(?m)^(#{2,6}) ", lambda m: "#" * max(2, len(m.group(1)) - 1) + " ", text)
+
+
+def check_links(name: str, text: str) -> None:
+    for m in RELATIVE_LINK.finditer(text):
+        raise ValueError(
+            f"{name}: relative link {m.group(1)!r}; use a repo: link on the site first"
+        )
+
+
+def generate(out: Path = OUT, src: Path = SRC) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    for name in FILES:
+        text = (src / name).read_text(encoding="utf-8")
+        check_links(name, text)
+        (out / name).write_text(body(text), encoding="utf-8")
+    rows = ["| File | Entries | First | Last |", "|---|---|---|---|"]
+    for e in entries():
+        slug = FILES[e.file][0]
+        title = FILES[e.file][1]
+        rows.append(f"| [{title}]({slug}.md) | {e.count} | {e.first} | {e.last} |")
+    (out / "summary.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (out / "all.md").write_text(refs.all_table(refs.requirements()), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    generate()
+    print(f"requirements: {sum(e.count for e in entries())} entries in {len(FILES)} files -> {OUT}")
+    sys.exit(0)

@@ -30,6 +30,10 @@ def main(strict: bool) -> int:
         rel = path.relative_to(root)
         if rel.parts[0] == "templates":
             continue
+        if (
+            "_generated" in rel.parts
+        ):  # build output of the site (SYS-054): a copy of a source, not a source
+            continue
         cur = None
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             m = DEF_RE.match(line)

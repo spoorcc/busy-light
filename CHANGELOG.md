@@ -15,6 +15,12 @@ hardware paths to current ones.
 
 ### Added
 
+- **Requirements are linked from the text**: every requirement ID named on a site page links to its entry, the requirements index lists all 124 requirements on one page, and the subject pages name the requirements their statements rest on (plan 28, SYS-054).
+- **Requirement references on every site page that covers requirements** (plan 28, SYS-054): each page ends with the requirements it covers, linked to their entries.
+- **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
+- **The README is an overview**: its status, state table, build and check instructions moved to the documentation site (project status and build and check pages); the logo and the main pictures stay in the README.
+- **Three site pages**: a reference for the order package (where to find it, what each file is, when it is orderable), an explanation of sourcing (where the facts are, the rule of the design standard, the planned structure) and an explanation of the routing strategy (the hand flow, the RQ rules, the gates) (plan 28, SYS-054; HW-008, HW-025).
+- **Five more site pages**: radio and antenna (ADR-0002, ADR-0003, spike 7.2 gate), housing and mounting (ADR-0011, ADR-0014, ADR-0026, MECH requirements), security (ADR-0006, ADR-0007, ADR-0008), regulatory and market access (applicability, compliance matrix, technical file) and verification (strategy, test case status) (plan 28, SYS-054).
 - **The documentation site is published from `main`** (plan 28 S4, SYS-054): a CI job deploys it to GitHub Pages after every other job has passed. It has not run yet.
 - **User how-to guides on the documentation site** (plan 28 amendment 2, SYS-054): previews of the Jenkins build light and the Teams status light. Neither function exists yet, and each page says so.
 - **The reference pages for processor pins and test points show labels on a picture of the board** in place of tables (plan 28, TC-342).
@@ -26,6 +32,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **The documentation site describes the product.** The pages for people who build the project (checks, site build, circuit simulations, order package, sourcing, routing, verification, project documents) moved to `docs/contributing/`. The site keeps the product explanation, use, reference and requirements.
 - **The product is renamed from busy-light to Lumnal** (plan 25, NEED-023, SYS-048, SYS-049): mechanics, documentation, README, package and licence metadata now carry the new name, and the README names the first use cases and the future directions (not built). Lumnal is an indicator, not a safety-rated alarm. CI fails when a live file carries the former name. The name is not cleared as a trade mark. The repository URL and the board images are not changed yet.
 - **Hardware names are now `lumnal`** (plan 25 S3, SYS-048, HW-024, DEV-014): the stored KiCad files are `hw/kicad/board/lumnal.*`, the symbol library is `lumnal`, the board text is `lumnal ${HW_REV}`, and the gate policy is `scripts/hwq/policy/lumnal.json`. Only names changed on the board. The datasheet folder variable is `LUMNAL_DATASHEETS`; `BUSY_LIGHT_DATASHEETS` is deprecated and still read.
 - **Firmware names are now `lumnal`** (plan 25 S2, SYS-048, D98): Kconfig symbols `CONFIG_LUMNAL_*` in `sw/app/Kconfig.lumnal`, devicetree compatible `lumnal,pins` and node label `lumnal_pins`, project name, start log message and test names. An overlay or configuration outside the repository that uses the old names must be changed. The hardware, mechanical and most documentation names are not changed yet.
