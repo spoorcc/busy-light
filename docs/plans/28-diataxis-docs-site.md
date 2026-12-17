@@ -339,7 +339,8 @@ pin tables of the reference pages (processor pins and test points).
 - Two how-to pages: `how-to/connect-jenkins.md` and `how-to/teams-status.md`. Neither function exists, so this
   departs from C1 for how-to pages only. Owner answer to the question how to show them: preview pages. Each says
   "Not available yet" (test in `test_built_site.py`).
-- The Teams page is an idea. SYS-055 (Draft) is drafted for approval. No ADR yet for where the Teams program runs.
+- The Teams page is an idea. Owner, same day: "lumnal should not be dependent on a PC program, it should fetch status
+  or have it pushed". The page and SYS-055 (Draft) now let the device fetch the status. No ADR yet for the sign-in.
 - The reference pages show callouts on the stored board renders (`scripts/docs_art.py`) instead of tables. Places come
   from the board file, texts from the netlist. TC-342 now checks the labels.
 

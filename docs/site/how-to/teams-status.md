@@ -4,34 +4,48 @@ This guide shows how Lumnal could show your Microsoft Teams status to the people
 This is the busy light use case.
 
 :::{important}
-**Not available yet, and only an idea.** No program for Teams exists, and no requirement is approved.
-No hardware exists, and the firmware cannot use Wi-Fi. Nobody has tried this route.
+**Not available yet, and only an idea.** No requirement is approved. No hardware exists, and the firmware
+cannot use Wi-Fi. Nobody has tried this route.
 :::
 
 ## How it could work
 
-Lumnal does not sign in to Teams. A program on your computer does this:
+Lumnal asks Microsoft for your status itself. You need no program on your computer.
 
-1. It asks Microsoft for your own status.
-2. It turns the status into a Lumnal state.
-3. It sends the state to Lumnal over your network.
+1. You sign in one time, with a code that Lumnal shows.
+2. Lumnal asks for your status at a fixed interval.
+3. Lumnal turns the status into a state and shows it.
+
+Lumnal needs access to the Internet for this. Lumnal has no cloud service of its own.
 
 Microsoft offers your status through the
 [Graph presence call](https://learn.microsoft.com/en-us/graph/api/presence-get).
 It needs a work or school account. Personal accounts are not supported.
 
+:::{warning}
+Your organization can block this sign-in method, and
+[Microsoft advises to block it](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows).
+Ask your administrator before you rely on it.
+:::
+
 ## What you would do
 
 1. Connect Lumnal to your network, as in the [Jenkins guide](connect-jenkins.md#connect-lumnal-to-your-network).
 
-2. Register the program for your organization. It needs the permission `Presence.Read`.
-   Your administrator may have to allow this.
+2. Ask your administrator to register Lumnal with the permission `Presence.Read`.
 
-3. Copy the access token from the Lumnal web page into the program.
+3. On the Lumnal web page, select Teams.
 
-4. Start the program and sign in with your work account.
+4. Open the Microsoft address that the page shows, on your phone or computer.
 
-5. Choose a colour for each state on the Lumnal web page.
+5. Enter the code that the page shows.
+
+6. Sign in with your work account.
+
+7. Choose a colour for each state on the Lumnal web page.
+
+The [device sign-in of Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
+describes the code and the address.
 
 ## The suggested states
 
@@ -47,5 +61,5 @@ Lumnal has no states for Teams. This idea uses its build states:
 ## Keep in mind
 
 - Your light shows your status to everyone who can see it.
-- The program must send the state at least every 5 minutes, or Lumnal shows an error.
-- The light stops changing when your computer sleeps. Lumnal then shows the error.
+- Lumnal keeps a sign-in token. On a prototype, a person with the unit and a USB cable can read it.
+- When the sign-in ends, Lumnal shows a connection error. Then you sign in again.

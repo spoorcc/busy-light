@@ -572,9 +572,8 @@
 ### TC-350 Teams availability reaches the ring
 
 - **Verifies:** SYS-055
-- **Level:** Test (host, with a simulated presence service) and Demonstration (real account and device)
-- **Procedure:** Feed each availability value to the program and record what it sends. Then change the status of a real account.
-- **Expected result / pass criteria:** the documented state for each value; the ring changes within the time of SYS-055.
-- **Automated:** no (the program does not exist)
+- **Level:** Test (host, with a simulated sign-in and presence service) and Demonstration (real account and device)
+- **Procedure:** Sign in against the simulated service and feed each availability value. Refuse and expire the sign-in. Factory reset. Then change the status of a real account.
+- **Expected result / pass criteria:** the documented state for each value; the indication of SYS-010 when the sign-in ends; no token after the reset; the ring changes within the time of SYS-055.
+- **Automated:** no (the function does not exist)
 - **Evidence:** not run
-
