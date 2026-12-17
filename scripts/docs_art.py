@@ -276,7 +276,6 @@ def spotlight(
     if picture is not None:
         lit_traces = traces(block_nets(refs, picture.net), layer, picture.tracks)
     holes = "".join(_hole(r, found[r], 'fill="black"') for r in shown)
-    marks = "".join(_hole(r, found[r], 'class="mark"') for r in shown)
     title = html.escape(BLOCKS[key][0])
     other = len(refs) - len(shown)
     note = f" {other} of them are on the other side." if other else ""
@@ -292,7 +291,7 @@ def spotlight(
         + _board_image(base, name)
         + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
         + "\n".join(lit_traces)
-        + f"\n{marks}\n"
+        + "\n"
         + "\n".join(body)
         + "\n</svg>\n"
         f"<figcaption><strong>Where it is.</strong> {len(shown)} parts and their signal traces "

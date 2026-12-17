@@ -81,10 +81,9 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
    and the stored schematic sheets (docs/design.md; the picture stays light, the page follows the theme) */
 .where-figure, .schematic-figure { margin: 1.6rem 0; padding: 1.1rem 1.1rem .9rem; border-radius: 16px; background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
 .where-figure svg { display: block; width: 100%; min-width: 620px; height: auto; }
-.where-figure .dim { fill: #0d1015; opacity: .78; }
+.where-figure .dim { fill: #0d1015; opacity: .84; }
 .where-figure .trace { stroke: #5fbdb8; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
 .where-figure .via { fill: #5fbdb8; stroke: #0d1015; stroke-width: 3; }
-.where-figure .mark { fill: #ffc14d; fill-opacity: .32; stroke: none; }
 .where-figure .lead { fill: none; stroke: var(--ring-teal); stroke-width: 2.5; }
 .where-figure text { fill: var(--color-foreground-primary); font: 700 40px "Inter", system-ui, sans-serif; }
 .where-figure text .value { fill: var(--color-foreground-secondary); font-weight: 400; }

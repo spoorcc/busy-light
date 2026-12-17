@@ -30,7 +30,8 @@ def test_the_ring_shows_every_led_once() -> None:
 def test_a_spotlight_marks_each_part_of_its_side() -> None:
     page = art.spotlight("test-and-assembly", BLOCKS["test-and-assembly"], FOUND, "")
     assert "board-bottom.png" in page
-    assert page.count('class="mark"') == len(BLOCKS["test-and-assembly"])
+    # each part is a hole in the dim layer: the mask cuts one out for every highlighted part
+    assert page.count('fill="black"') == len(BLOCKS["test-and-assembly"])
     top = art.spotlight("button", BLOCKS["button"], FOUND, "")
     assert "board-top.png" in top
 
