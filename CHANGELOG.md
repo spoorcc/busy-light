@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Preview tutorial for setting up Lumnal on a Wi-Fi network** (plan 29, SYS-012, SYS-013, SYS-014, SYS-039): seven steps with pictures of the three setup screens and the result screen, a troubleshooting table and a "not available yet" banner. The pictures come from a design prototype, not from the device. The setup long press is 5 seconds and the setup network stops after 10 minutes. The web password minimum is not yet agreed.
 - **Status pictures on the Jenkins and Teams guides** (plan 28, SYS-054): animated pictures of the LED ring show each Jenkins result and the suggested Teams colours. The colours and patterns are proposals, rendered from one script.
 - **Project status is easier to scan** (plan 28, SYS-054): the status table is now one section per area with short bullets, the planned connections have a drawn diagram instead of a code block, and the processor pin figure shows its last label in full.
 - **The logo marks the current page in the menu** (plan 28, SYS-054): it replaces the teal bar.

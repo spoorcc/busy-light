@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Design prototype of the setup web page (plan 29). Not the device firmware. Screens are rendered by scripts/build_setup_screens.sh. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Lumnal (design prototype)</title>
+  <link rel="icon" href="../../_art/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<main class="phone">
+
+  <!-- The top bar: the logo mark and the wordmark on every screen. -->
+  <header class="topbar">
+    <img class="logo" src="../../_art/logo.svg" alt="">
+    <span class="wordmark">Lumnal</span>
+    <span class="topbar-note">Setup</span>
+  </header>
+
+  <!-- Screen 1: choose the home network. Step 1 of 3. The ring shows the setup pattern (plan 29, O2). -->
+  <section class="screen" id="choose-network" aria-labelledby="t-choose">
+    <div class="stage" data-ring="setup"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Setup 1 of 3</p>
+    <h1 id="t-choose">Choose your<br>Wi-Fi network</h1>
+
+    <ul class="networks" aria-label="Wi-Fi networks">
+      <li><button class="network selected" aria-pressed="true" data-go="wifi-password">
+        <span class="net-name">Example Home</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button></li>
+      <li><button class="network" aria-pressed="false" data-go="wifi-password">
+        <span class="net-name">Example Office</span><span class="bars two" aria-hidden="true"><i></i><i></i><i></i></span></button></li>
+      <li><button class="network" aria-pressed="false" data-go="wifi-password">
+        <span class="net-name">Example Guest</span><span class="bars one" aria-hidden="true"><i></i><i></i><i></i></span></button></li>
+      <li><button class="network other" data-go="wifi-password">
+        <span class="net-name">Other network</span><span aria-hidden="true" class="chev">&rsaquo;</span></button></li>
+    </ul>
+
+    <button class="primary" data-go="wifi-password">Continue</button>
+  </section>
+
+  <!-- Screen 2: the Wi-Fi password. Step 2 of 3. -->
+  <section class="screen" id="wifi-password" aria-labelledby="t-wifi">
+    <div class="stage" data-ring="setup"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Setup 2 of 3</p>
+    <h1 id="t-wifi">Enter the<br>Wi-Fi password</h1>
+
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Wi-Fi password for Example Home</span>
+        <span class="input-row">
+          <input type="password" placeholder="Wi-Fi password" autocomplete="off">
+          <button type="button" class="reveal" aria-label="Show password">Show</button>
+        </span>
+      </label>
+
+      <button class="primary" type="button" data-go="web-password">Continue</button>
+      <button class="link" type="button" data-go="choose-network">Back</button>
+    </form>
+  </section>
+
+  <!-- Screen 3: the Lumnal web password. Step 3 of 3. -->
+  <section class="screen" id="web-password" aria-labelledby="t-web">
+    <div class="stage" data-ring="setup"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Setup 3 of 3</p>
+    <h1 id="t-web">Create the<br>Lumnal web password</h1>
+
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Lumnal web password</span>
+        <span class="input-row">
+          <input type="password" placeholder="At least 10 characters" autocomplete="new-password">
+          <button type="button" class="reveal" aria-label="Show password">Show</button>
+        </span>
+        <span class="hint">You need this password to open Lumnal later. Lumnal cannot show it again.</span>
+      </label>
+
+      <button class="primary" type="button" data-go="connecting">Connect Lumnal</button>
+      <button class="link" type="button" data-go="wifi-password">Back</button>
+    </form>
+  </section>
+
+  <!-- Screen 4: the device tests the join. -->
+  <section class="screen" id="connecting" aria-labelledby="t-connecting" aria-live="polite">
+    <div class="stage" data-ring="setup"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Connecting</p>
+    <h1 id="t-connecting">Connecting to<br>Example Home</h1>
+    <p class="lead">Lumnal is testing the connection. Keep this page open. This can take a moment.</p>
+  </section>
+
+  <!-- Screen 5: the join failed. The ring has a gap, in red. The entries are kept. -->
+  <section class="screen" id="could-not-connect" aria-labelledby="t-failed">
+    <div class="stage" data-ring="broken"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow alert"><span class="dot" aria-hidden="true">!</span>Not connected</p>
+    <h1 id="t-failed">Lumnal could not join Example Home</h1>
+    <p class="lead">Check the Wi-Fi password and try again. Your entries are kept.</p>
+    <button class="primary" type="button" data-go="wifi-password">Try again</button>
+    <button class="link" type="button" data-go="choose-network">Choose another network</button>
+  </section>
+
+  <!-- Screen 6: connected. -->
+  <section class="screen" id="ready" aria-labelledby="t-ready">
+    <div class="stage" data-ring="ready"><div class="ring" aria-hidden="true"></div><img class="mark" src="../../_art/logo.svg" alt=""></div>
+    <p class="eyebrow"><span class="dot" aria-hidden="true">&#10003;</span>Connected</p>
+    <h1 id="t-ready">Lumnal is<br>connected</h1>
+    <p class="lead">Switch your phone back to your home Wi-Fi network.</p>
+
+    <div class="address">
+      <span class="label">Open Lumnal at this address</span>
+      <span class="addr">https://lumnal-example.local</span>
+      <span class="hint">The address on your home network. Your browser may show a warning the first time.</span>
+    </div>
+
+    <button class="primary" type="button">Done</button>
+  </section>
+
+</main>
+<script src="setup.js"></script>
+</body>
+</html>
