@@ -45,3 +45,9 @@ def test_generate_writes_every_graphic(tmp_path: Path) -> None:
     assert (tmp_path / "art" / "logo.svg").read_text(encoding="utf-8").startswith("<svg")
     assert (tmp_path / "art" / "board-top.png").stat().st_size > 0
     assert len(list((tmp_path / "pages").glob("where-*.md"))) == len(BLOCKS)
+
+
+def test_the_tracked_logo_is_the_one_the_generator_writes() -> None:
+    # The README shows the logo from the repository, so the committed file must match the generator.
+    tracked = Path(__file__).resolve().parents[2] / "docs" / "site" / "_art" / "logo.svg"
+    assert tracked.read_text(encoding="utf-8") == art.logo_svg()
