@@ -920,7 +920,8 @@ def pin_figure(net: dc.Netlist, ref: str, base: str, board: Path = BOARD) -> str
         detail = f"{signal_name(name)} → {connected}"
         label = Callout(path, (x, y), edge + 14, row, title, detail)
         parts.append(_callout(label, "start", 30, NO_WRAP))
-    box = f"40 {y0} 1240 {height}"
+    # wide enough for the longest pin list (the last pin lists its connected parts past 1280)
+    box = f"40 {y0} 1300 {height}"
     return _figure("pins", box, "Connected pins of the radio module", "\n".join(parts))
 
 

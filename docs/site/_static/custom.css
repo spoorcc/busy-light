@@ -267,3 +267,6 @@ article blockquote p { margin: 0; }
 .req-bar .req-status-draft { background: var(--ring-amber); }
 .req-bar .req-status-approved { background: var(--ring-teal); }
 .req-bar .req-status-superseded { background: #8b9099; }
+/* long file names and identifiers wrap inside the column instead of pushing past it */
+article p, article li, article td { overflow-wrap: break-word; }
+article code { overflow-wrap: anywhere; }
