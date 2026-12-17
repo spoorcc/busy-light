@@ -44,6 +44,9 @@ def test_every_highlighted_part_has_a_text_block_with_its_designator() -> None:
     for key, refs in BLOCKS.items():
         page = art.spotlight(key, refs, FOUND, "", PICTURE)
         labels = re.findall(r"<text [^>]*><tspan>([^<]+)</tspan>", page)
+        labels += re.findall(
+            r"<li[^>]*><strong>([^<]+)</strong>", page
+        )  # the key of a numbered block
         assert sorted(labels) == sorted(refs), key
 
 
@@ -52,6 +55,8 @@ def test_the_text_blocks_of_one_column_do_not_overlap() -> None:
     for key, refs in BLOCKS.items():
         page = art.spotlight(key, refs, FOUND, "", PICTURE)
         places = re.findall(r'<text x="[-\d.]+" y="([\d.]+)" text-anchor="(\w+)"', page)
+        if 'class="part-key"' in page:  # a numbered block has no text blocks
+            continue
         for anchor in ("start", "end"):
             ys = sorted(float(y) for y, a in places if a == anchor)
             assert ys, key

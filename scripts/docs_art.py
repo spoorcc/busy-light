@@ -415,6 +415,70 @@ def traces(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
     return out
 
 
+NUMBERED_FROM = 24  # a block with more parts than this numbers them; leader lines would cross
+TAG_OFFSET = 62  # a number stands this far outside its part, in picture units
+
+
+def _ring_order(position: Position) -> tuple[float, float]:
+    """Parts in the order of a ring, from the top, clockwise; ties by distance from the centre."""
+    x, y = pixel(position)
+    angle = (math.atan2(y - CENTRE_PX[1], x - CENTRE_PX[0]) + math.pi / 2) % (2 * math.pi)
+    return round(angle, 3), math.dist((x, y), CENTRE_PX)
+
+
+def _numbered(block: Block, lit: list[str], frame: tuple[float, float, float]) -> str:
+    """The board with each LED and active part marked by a number; the key names them.
+
+    The other parts (capacitors, resistors) are listed under the key without a number. Net names
+    are not drawn here: the lit traces show them, and names would cover the numbers.
+    """
+    cx, cy, size = frame
+    order = sorted(block.shown, key=lambda r: _ring_order(block.found[r]))
+    numbered = [r for r in order if r.startswith(("D", "U"))]
+    rest = [r for r in order if r not in numbered]
+    marks: list[str] = []
+    items: list[str] = []
+    for number, ref in enumerate(numbered, start=1):
+        px, py = pixel(block.found[ref])
+        dx, dy = px - CENTRE_PX[0], py - CENTRE_PX[1]
+        length = math.hypot(dx, dy) or 1.0
+        mx, my = px + dx / length * TAG_OFFSET, py + dy / length * TAG_OFFSET
+        marks.append(
+            f'<text class="tag" x="{mx:.1f}" y="{my:.1f}" text-anchor="middle" '
+            f'dominant-baseline="central">{number}</text>'
+        )
+        items.append(f'<li value="{number}">{_entry(block, ref)}</li>')
+    part_key = '<ol class="part-key">' + "".join(items) + "</ol>\n"
+    if rest:
+        part_key += (
+            '<ul class="part-rest"><li class="lead-in">Not numbered:</li>'
+            + "".join(f"<li>{_entry(block, ref)}</li>" for ref in rest)
+            + "</ul>\n"
+        )
+    margin = TAG_OFFSET + 90
+    x0, y0 = cx - size / 2 - margin, cy - size / 2 - margin
+    side_len = size + 2 * margin
+    return _picture(
+        Figure(
+            block.key,
+            block.side,
+            block.base,
+            f"{x0:.0f} {y0:.0f} {side_len:.0f} {side_len:.0f}",
+            (x0, y0, side_len, side_len),
+            "".join(_lit(r, block.found[r]) for r in block.shown),
+            [*lit, *marks],
+            _caption(block.refs, block.shown, block.side, numbered=True),
+            part_key,
+        )
+    )
+
+
+def _entry(block: Block, ref: str) -> str:
+    """One part in the key: its designator in bold, then its value."""
+    detail = f" {html.escape(block.values[ref])}" if block.values.get(ref) else ""
+    return f"<strong>{html.escape(ref)}</strong>{detail}"
+
+
 def _frame(
     shown: list[str], nets: set[str], layer: str, found: dict[str, Position], tracks: Tracks
 ) -> tuple[float, float, float]:
@@ -475,7 +539,6 @@ def spotlight(
     values = picture.values if picture else {}
     side = block_side(refs, found)
     shown = [r for r in refs if r in found and found[r][2] == side]
-    name = "bottom" if side == "B.Cu" else "top"
     layer = "B.Cu" if side == "B.Cu" else "F.Cu"
     nets: set[str] = set()
     lit_traces: list[str] = []
@@ -486,6 +549,9 @@ def spotlight(
         lit_names = net_labels(nets, layer, picture.tracks)
     cx, cy, size = _frame(shown, nets, layer, found, picture.tracks if picture else ([], []))
     fx0, fx1 = cx - size / 2, cx + size / 2
+    block = Block(key, refs, shown, side, base, found, values)
+    if len(shown) > NUMBERED_FROM:
+        return _numbered(block, lit_traces, (cx, cy, size))
     ordered = sorted(shown, key=lambda r: pixel(found[r])[0])
     columns = {"left": ordered[: len(ordered) // 2], "right": ordered[len(ordered) // 2 :]}
     widths = {
@@ -517,29 +583,83 @@ def spotlight(
     x0 = fx0 - (COLUMN + TEXT_GAP + widths["left"] + 24)
     x1 = fx1 + COLUMN + TEXT_GAP + widths["right"] + 24
     holes = "".join(_lit(r, found[r]) for r in shown)
-    title = html.escape(BLOCKS[key][0])
+    box = f"{x0:.0f} {top:.0f} {x1 - x0:.0f} {height:.0f}"
+    return _picture(
+        Figure(
+            key,
+            side,
+            base,
+            box,
+            (x0, top, x1 - x0, height),
+            holes,
+            [*lit_traces, *lit_names, *body],
+            _caption(refs, shown, side),
+        )
+    )
+
+
+def _caption(refs: list[str], shown: list[str], side: str, numbered: bool = False) -> str:
+    where = "bottom" if side == "B.Cu" else "top"
     other = len(refs) - len(shown)
     note = f" {other} of them are on the other side." if other else ""
-    where = "bottom" if side == "B.Cu" else "top"
-    box = f"{x0:.0f} {top:.0f} {x1 - x0:.0f} {height:.0f}"
+    order = " The numbers follow the ring; the key below names them." if numbered else ""
+    return (
+        f"<figcaption><strong>Where it is.</strong> {len(shown)} parts and their signal traces "
+        f"highlighted on the {where} side of the board.{note}{order} Power and ground traces are "
+        "not highlighted.</figcaption>"
+    )
+
+
+@dataclass(frozen=True)
+class Block:
+    """One block on one board side: its parts and where they are."""
+
+    key: str
+    refs: list[str]
+    shown: list[str]  # the parts on the side of the picture
+    side: str
+    base: str
+    found: dict[str, Position]
+    values: dict[str, str]
+
+
+@dataclass(frozen=True)
+class Figure:
+    """What one block picture is drawn from, as SVG strings."""
+
+    key: str
+    side: str
+    base: str
+    box: str  # the viewBox
+    mask: tuple[float, float, float, float]  # the area of the dim layer: x, y, width, height
+    holes: str  # the cut-outs of the lit parts
+    drawn: list[str]  # the traces, names, leaders and text blocks, bottom to top
+    caption: str
+    part_key: str = ""  # the key of numbered parts, if any
+
+
+def _picture(fig: Figure) -> str:
+    """The fenced raw HTML of one block picture: board, dim layer, drawing, key and schematic."""
+    name = "bottom" if fig.side == "B.Cu" else "top"
+    where = name
+    title = html.escape(BLOCKS[fig.key][0])
+    x, y, width, height = fig.mask
     return (
         "```{raw} html\n"
         '<figure class="where-figure zoomable">\n'
-        f'<svg viewBox="{box}" role="img" aria-label="Board {where} side with the parts and the '
-        f'traces of {title} highlighted, each part with its designator">\n'
-        f'<defs><mask id="m-{key}"><rect x="{x0:.0f}" y="{top:.0f}" width="{x1 - x0:.0f}" '
-        f'height="{height:.0f}" fill="white"/>{holes}</mask></defs>\n'
-        + _board_image(base, name)
-        + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
-        + "\n".join(lit_traces)
-        + "\n"
-        + "\n".join(lit_names)
-        + "\n"
-        + "\n".join(body)
+        f'<svg viewBox="{fig.box}" role="img" aria-label="Board {where} side with the parts '
+        f'and the traces of {title} highlighted, each part marked">\n'
+        f'<defs><mask id="m-{fig.key}"><rect x="{x:.0f}" y="{y:.0f}" width="{width:.0f}" '
+        f'height="{height:.0f}" fill="white"/>{fig.holes}</mask></defs>\n'
+        + _board_image(fig.base, name)
+        + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{fig.key})"/>\n'
+        + "\n".join(fig.drawn)
         + "\n</svg>\n"
-        f"<figcaption><strong>Where it is.</strong> {len(shown)} parts and their signal traces "
-        f"highlighted on the {where} side of the board.{note} Power and ground traces are not "
-        "highlighted.</figcaption>\n</figure>\n" + schematic(key, base) + "```\n"
+        + fig.part_key
+        + fig.caption
+        + "\n</figure>\n"
+        + schematic(fig.key, fig.base)
+        + "```\n"
     )
 
 

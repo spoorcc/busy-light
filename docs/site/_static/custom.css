@@ -89,6 +89,13 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 .where-figure text { fill: var(--color-foreground-primary); font: 700 40px "Inter", system-ui, sans-serif; }
 .where-figure text.net { font: 600 30px "Inter", system-ui, sans-serif; fill: #a8e6e2; stroke: #0d1015; stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
 .where-figure text .value { fill: var(--color-foreground-secondary); font-weight: 400; }
+.where-figure text.tag { font: 700 34px "Inter", system-ui, sans-serif; fill: #e9fbf9; stroke: #0d1015; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; }
+.part-key { columns: 3 15rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: .8rem; line-height: 1.7; }
+.part-key li { break-inside: avoid; color: var(--color-foreground-secondary); }
+.part-key strong { color: var(--color-foreground-primary); }
+.part-rest { list-style: none; margin: .7rem 0 0; padding: 0; font-size: .75rem; line-height: 1.7; color: var(--color-foreground-muted); }
+.part-rest li { display: inline; margin-right: 1rem; }
+.part-rest li.lead-in { font-weight: 600; margin-right: .5rem; }
 .schematic-figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
 .where-figure figcaption, .schematic-figure figcaption { font-size: .8rem; line-height: 1.5; color: var(--color-foreground-muted); margin-top: .75rem; }
 .zoom-open, .zoom-close { font: 600 .78rem "Inter", system-ui, sans-serif; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--card-line); background: var(--card); color: var(--color-foreground-primary); cursor: pointer; }
