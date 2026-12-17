@@ -78,6 +78,10 @@ def generate(out: Path = OUT, src: Path = SRC) -> None:
         title = FILES[e.file][1]
         rows.append(f"| [{title}]({slug}.md) | {e.count} | {e.first} | {e.last} |")
     (out / "summary.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # with -I the script folder is not on the path
+    import docs_requirement_refs as refs  # the anchors of the requirement entries
+
+    (out / "all.md").write_text(refs.all_table(refs.requirements()), encoding="utf-8")
 
 
 if __name__ == "__main__":

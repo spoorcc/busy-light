@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Requirements are linked from the text**: every requirement ID named on a site page links to its entry, the requirements index lists all 124 requirements on one page, and the subject pages name the requirements their statements rest on (plan 28, SYS-054).
 - **Requirement references on every site page that covers requirements** (plan 28, SYS-054): each page ends with the requirements it covers, linked to their entries.
 - **All 124 requirements are on the documentation site** (plan 28, SYS-054): copied from `docs/requirements/` at each build, with a summary and one page per file. A test checks that no requirement is lost.
 - **The README is an overview**: its status, state table, build and check instructions moved to the documentation site (project status and build and check pages); the logo and the main pictures stay in the README.

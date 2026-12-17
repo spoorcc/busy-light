@@ -37,11 +37,11 @@ The order of work is in the hardware skill of the project. It has these steps:
 
 The flow is a chain of scripts. `route_all.py` draws the connections. `repair.py` joins the islands that remain.
 `tidy.py` and `simplify.py` remove small defects that the rules measure. `usb_gnd_patch.py` adds the ground patch under
-the USB pair (HW-025). Each script and its stage is listed in [hw/kicad/hand/README.md](repo:hw/kicad/hand/README.md).
+the USB pair ([HW-025](../reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair)). Each script and its stage is listed in [hw/kicad/hand/README.md](repo:hw/kicad/hand/README.md).
 
 ## What the rules measure
 
-The routing rules are the RQ rules of [the hardware quality standard](repo:docs/standards/hw-quality-rules.md). The
+The routing rules ([HW-023](../reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec)) are the RQ rules of [the hardware quality standard](repo:docs/standards/hw-quality-rules.md). The
 standard was approved on 2026-12-08 and amended on 2026-12-16. Every rule has a script check, and its numbers are in
 `scripts/hwq/thresholds.py`. The rules are project choices. No fabricator or standard asks for them.
 
@@ -89,7 +89,7 @@ rest for a person to check:
 - The **strict design rule check** and the **strict electrical rule check** decide whether a package is made. They
   block (see [fabrication output](../reference/fabrication-output.md)).
 
-- The **quality gate** of the RQ and SQ rules runs in `scripts/ci_hw.sh`. It reports only. It fails the job when
+- The **quality gate** of the RQ and SQ rules ([HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate)) runs in `scripts/ci_hw.sh`. It reports only. It fails the job when
   `HWQ_BLOCKING=1` is set. The owner decides when it blocks.
 
 - Waivers are kept in `hw/kicad/board/known-open-violations.json`, each with its decision number. The change log of

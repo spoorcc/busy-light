@@ -99,6 +99,15 @@ def block(page: Path, reqs: dict[str, tuple[str, str, str]], ids: list[str]) -> 
     return "\n".join(lines)
 
 
+def all_table(reqs: dict[str, tuple[str, str, str]]) -> str:
+    """The general requirements page: every requirement with its title and its entry. Linked from the index page."""
+    rows = ["| Requirement | Title |", "|---|---|"]
+    for rid in sorted(reqs, key=lambda i: (i.split("-")[0], int(i.rsplit("-", 1)[1]))):
+        title, file, anchor = reqs[rid]
+        rows.append(f"| [{rid}]({file}#{anchor}) | {title} |")
+    return "\n".join(rows) + "\n"
+
+
 def targets(reqs: dict) -> dict[Path, list[str]]:
     out: dict[Path, list[str]] = {}
     for page in sorted(SITE.rglob("*.md")):
@@ -112,12 +121,48 @@ def targets(reqs: dict) -> dict[Path, list[str]]:
     return out
 
 
-def apply(page: Path, text: str, new_block: str) -> str:
+# text that is not running text: code spans, links (text and target), HTML tags and heading lines
+SKIP = re.compile(r"(`[^`\n]*`|\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]*>)")
+
+
+def linkify(text: str, page: Path, reqs: dict[str, tuple[str, str, str]]) -> str:
+    """Every requirement ID in running text becomes a link to its entry (not in code, links or headings)."""
+    base = os.path.relpath(REQ_DIR, page.parent).replace(os.sep, "/")
+    out = []
+    for line in text.split("\n"):
+        if line.lstrip().startswith("#"):
+            out.append(line)
+            continue
+        pos = 0
+        pieces = []
+        for m in SKIP.finditer(line):
+            pieces.append(_link_ids(line[pos:m.start()], base, reqs))
+            pieces.append(m.group(0))
+            pos = m.end()
+        pieces.append(_link_ids(line[pos:], base, reqs))
+        out.append("".join(pieces))
+    return "\n".join(out)
+
+
+def _link_ids(fragment: str, base: str, reqs: dict[str, tuple[str, str, str]]) -> str:
+    def repl(m: re.Match) -> str:
+        rid = m.group(1)
+        if rid not in reqs:
+            return m.group(0)
+        _, file, anchor = reqs[rid]
+        return f"[{rid}]({base}/{file}#{anchor})"
+
+    return ID.sub(repl, fragment)
+
+
+def apply(page: Path, text: str, new_block: str, reqs: dict[str, tuple[str, str, str]] | None = None) -> str:
+    head, tail = text, ""
     if START in text:
         head, rest = text.split(START, 1)
         tail = rest.split(END, 1)[1] if END in rest else ""
-        return head.rstrip("\n") + "\n\n" + new_block + tail.lstrip("\n")
-    return text.rstrip("\n") + "\n\n" + new_block
+    if reqs is not None:
+        head = linkify(head, page, reqs)
+    return head.rstrip("\n") + "\n\n" + new_block + tail.lstrip("\n")
 
 
 def run(check: bool) -> int:
@@ -126,7 +171,7 @@ def run(check: bool) -> int:
     for page, ids in targets(reqs).items():
         new = block(page, reqs, ids)
         text = page.read_text(encoding="utf-8")
-        updated = apply(page, text, new)
+        updated = apply(page, text, new, reqs)
         if check:
             if updated != text:
                 stale.append(page.relative_to(ROOT).as_posix())

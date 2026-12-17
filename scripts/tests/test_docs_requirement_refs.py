@@ -17,3 +17,18 @@ def test_the_anchor_matches_the_heading_of_the_site_build() -> None:
 
 def test_the_requirement_blocks_are_up_to_date() -> None:
     assert rr.run(check=True) == 0
+
+
+def test_a_named_id_in_running_text_becomes_a_link_to_its_entry() -> None:
+    reqs = rr.requirements()
+    page = rr.SITE / "explanation" / "x.md"
+    out = rr.linkify("The housing has a label (MECH-006) and SYS-013 applies.", page, reqs)
+    assert "[MECH-006](../reference/requirements/mechanics.md#mech-006-label-area)" in out
+    assert "[SYS-013](../reference/requirements/system.md#sys-013-provisioning-security)" in out
+
+
+def test_ids_in_code_links_and_headings_are_not_changed() -> None:
+    reqs = rr.requirements()
+    page = rr.SITE / "explanation" / "x.md"
+    text = "## SYS-013 heading\n\n`SYS-013` in code, [SYS-013](here.md) as a link\n"
+    assert rr.linkify(text, page, reqs) == text

@@ -23,7 +23,7 @@ The antenna and the housing set much of the range, so the board layout is decide
 
 1. **Option A first.** The module, with its antenna on the board in the centre of the LED ring.
 
-2. **A measurement gate.** Spike 7.2 measures signal strength and packet loss at three distances.
+2. **A measurement gate.** Spike 7.2 measures signal strength and packet loss at three distances ([SYS-038](../reference/requirements/system.md#sys-038-wi-fi-range)).
 
 3. **Fallback B,** if option A fails. The module, with a connector and a small antenna on the housing wall.
 
@@ -44,7 +44,7 @@ of the board therefore keep their antenna findings open, and they say so.
 
 The housing is part of the radio path:
 
-- MECH-003 (antenna clearance) keeps metal and most parts away from the antenna.
+- [MECH-003](../reference/requirements/mechanics.md#mech-003-antenna-clearance) (antenna clearance) keeps metal and most parts away from the antenna.
 
 - The back mounting of [the housing](housing.md) is plastic only inside the antenna box. Accessories may contain metal
   only outside the 15 mm box (ADR-0014).
@@ -58,7 +58,7 @@ The housing is part of the radio path:
 
 - No radiated or conducted measurement of the built board exists in the repository.
 
-- The range requirement (NEED-001, SYS-001) has no recorded test result.
+- The range requirement ([NEED-001](../reference/requirements/needs.md#need-001-provision-over-the-devices-own-access-point), [SYS-001](../reference/requirements/system.md#sys-001-status-indicator-ring)) has no recorded test result.
 
 - No radio approval test is recorded in the repository.
 

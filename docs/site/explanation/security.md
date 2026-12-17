@@ -9,9 +9,9 @@ system requirements). The unit does not use a cloud service.
 
 ## First setup
 
-Setup is by a short-lived access point (ADR-0006, accepted 2026-11-07; SYS-012, SYS-013):
+Setup is by a short-lived access point (ADR-0006, accepted 2026-11-07; [SYS-012](../reference/requirements/system.md#sys-012-provisioning-access-point), [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security)):
 
-- The access point starts only when the unit has no credentials, or when the user holds the button for a long press.
+- The access point starts only when the unit has no credentials, or when the user holds the button for a long press ([SYS-012](../reference/requirements/system.md#sys-012-provisioning-access-point)).
 
 - It stops after 10 minutes (working value) without a completed setup. Then it waits for a new long press, so an
   unset unit does not stay open.
@@ -23,8 +23,8 @@ Setup is by a short-lived access point (ADR-0006, accepted 2026-11-07; SYS-012, 
 
 - The page never shows stored credentials or keys.
 
-- The passphrase is printed on a label on the back of the unit (MECH-006). The web login password is chosen by the user
-  (SYS-039).
+- The passphrase is printed on a label on the back of the unit ([MECH-006](../reference/requirements/mechanics.md#mech-006-label-area)). The web login password is chosen by the user
+  ([SYS-039](../reference/requirements/system.md#sys-039-web-password-rules)).
 
 The access point's driver allows five clients. The firmware enforces one, or a deviation record is needed.
 
@@ -32,19 +32,19 @@ The access point's driver allows five clients. The firmware enforces one, or a d
 
 Traffic follows two rules (ADR-0008, accepted 2026-11-07, option C):
 
-- Plain HTTP is used only inside the setup access point.
+- Plain HTTP is used only inside the setup access point ([SYS-034](../reference/requirements/system.md#sys-034-lan-transport-protection)).
 
 - On the local network, the unit uses TLS with a key that it creates itself (an EC P-256 key). A client checks the
   certificate by its fingerprint, so trust does not depend on dates.
 
 The certificate is valid from 2000-01-01 to 2049-12-31. The unit has no clock when it creates the certificate, so the
 dates are fixed. The rule that refuses a connection without a valid time applies to outgoing connections, not to the
-unit's own certificate. The requirements are SYS-034 (LAN transport protection) and SYS-035 (device certificate, so
+unit's own certificate. The requirements are [SYS-034](../reference/requirements/system.md#sys-034-lan-transport-protection) (LAN transport protection) and [SYS-035](../reference/requirements/system.md#sys-035-user-supplied-device-certificate) (device certificate, so
 that a company certificate can be used later).
 
 ## The firmware
 
-The bootloader is MCUboot. Every image is signed with ECDSA P-256 and SHA-256 from the first build (ADR-0007, accepted
+The bootloader is MCUboot. Every image is signed with ECDSA P-256 and SHA-256 from the first build ([SYS-043](../reference/requirements/system.md#sys-043-secure-boot-and-flash-encryption)) (ADR-0007, accepted
 2026-11-07, option C in stages):
 
 1. **Stage 1.** Build the signed update path first.
@@ -59,10 +59,10 @@ a differential update. The ADR does not choose among them.
 
 ## Updates
 
-SYS-029 requires the firmware update over the network. A bad or unsigned image must not run, and a power loss during an
-update must not brick the unit (SYS-029, SYS-027). The update image is signed like the boot image (ADR-0007).
+[SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network) requires the firmware update over the network. A bad or unsigned image must not run, and a power loss during an
+update must not brick the unit ([SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network), [SYS-027](../reference/requirements/system.md#sys-027-fault-recovery)). The update image is signed like the boot image (ADR-0007).
 
-SYS-016 covers access control to the interfaces.
+[SYS-016](../reference/requirements/system.md#sys-016-interface-access-control) covers access control to the interfaces.
 
 ## What is not built or tested
 

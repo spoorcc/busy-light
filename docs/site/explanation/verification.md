@@ -11,15 +11,15 @@ no procedure yet. The test case files have no result recorded in them.
 
 The strategy (`docs/process/verification-strategy.md`) sets one approach per area:
 
-- **Software.** Every change ships with a test in the same change. A bug fix starts with a failing regression test. The
+- **Software.** Every change ships with a test in the same change ([SYS-025](../reference/requirements/system.md#sys-025-host-testable-logic)). A bug fix starts with a failing regression test. The
   tests run on the development host and in CI, and coverage targets are set per requirement.
 
-- **Hardware.** Verify by simulation and analysis before the board is made, and by measurement after. The techniques
+- **Hardware.** Verify by simulation and analysis before the board is made, and by measurement after ([HW-009](../reference/requirements/hardware.md#hw-009-design-checks)). The techniques
   are electrical rule checks, design rule checks, SPICE simulation, worst-case and Monte Carlo analysis, power budget,
   thermal analysis, and bring-up measurements compared with the simulation. Each result is stored and referenced by a
   test case.
 
-- **Mechanical.** Clearance checks against the board's STEP file, tolerance stack-ups, finite element analysis where a
+- **Mechanical.** Clearance checks ([MECH-004](../reference/requirements/mechanics.md#mech-004-access-to-usb-c-and-button)) against the board's STEP file, tolerance stack-ups, finite element analysis where a
   risk justifies it, and first-article inspection of printed parts.
 
 - **Evidence.** Each report names the requirements and test cases, the revision under test, the tool versions, the
@@ -97,6 +97,7 @@ The requirements this page covers. Their text is on the [requirement pages](../r
 
 - [HW-009](../reference/requirements/hardware.md#hw-009-design-checks) Design checks
 - [HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [MECH-004](../reference/requirements/mechanics.md#mech-004-access-to-usb-c-and-button) Access to USB-C and button
 - [NEED-011](../reference/requirements/needs.md#need-011-professionally-engineered-testable-and-auditable) Professionally engineered, testable and auditable
 - [SW-003](../reference/requirements/software.md#sw-003-fuzz-tests-of-external-inputs) Fuzz tests of external inputs
 - [SYS-025](../reference/requirements/system.md#sys-025-host-testable-logic) Host-testable logic

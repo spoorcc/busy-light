@@ -2,7 +2,7 @@
 
 The fabrication output is the order package. It holds the files that a board shop and an assembler need to make and
 fit the board: the Gerber files, the drill data, the bill of materials, the placement file, the assembly drawings and
-the result of every gate. The package is made by `scripts/fab.sh` (plan 08, HW-008, HW-009).
+the result of every gate. The package is made by `scripts/fab.sh` (plan 08, [HW-008](requirements/hardware.md#hw-008-shop-manufacturability), [HW-009](requirements/hardware.md#hw-009-design-checks)).
 
 **Status, 2026-12-17:** no release tag `hw-x.y.z` exists yet. No package is orderable. Every package you find
 now is a draft, a diagnosis or a test.
@@ -46,7 +46,7 @@ Exit code 0 does not make a package orderable. Section 3 gives the conditions.
 ## Board identity
 
 Each package carries a board text, `lumnal <revision>`, and the same text is stamped on the copy of the board that is
-ordered (plan 21, HW-024, ADR-0034).
+ordered (plan 21, [HW-024](requirements/hardware.md#hw-024-board-marking), ADR-0034).
 
 - On a release, the revision is the tag, for example `hw-1.0.0`. No such tag exists yet.
 
