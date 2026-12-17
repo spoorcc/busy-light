@@ -64,6 +64,8 @@ Point at a block to find it on the board. Select it to learn how it works.
 [Tutorials](tutorials/first-circuit.md)
 
 Predict how a circuit of the board behaves, then check it in the simulator.
+
+Preview: [set up Lumnal on your Wi-Fi network](tutorials/set-up-lumnal.md), with pictures of the setup page.
 ::::
 ::::{container} card
 [How-to guides](how-to/connect-jenkins.md)
@@ -87,6 +89,7 @@ Understand why each circuit is there.
 :hidden:
 
 tutorials/first-circuit
+tutorials/set-up-lumnal
 ```
 
 ```{toctree}

@@ -13,7 +13,7 @@ You need a Lumnal, a Wi-Fi network, a phone and a Jenkins job.
 
 1. Connect Lumnal to a USB-C supply.
 
-2. Hold the button for 3 seconds. Lumnal starts its own Wi-Fi network.
+2. Hold the button for 5 seconds. Lumnal starts its own Wi-Fi network.
 
 3. Join that network with your phone. Use the password of your unit.
 

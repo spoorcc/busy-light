@@ -1,0 +1,189 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Design prototype of the setup web page (plan 29). Palette from docs/design.md and the site.
+   Each state keeps its full-bleed colour field. The look is technical: a grotesque for text, monospace for
+   labels and readouts, hairline borders, small radii, and a scale of ticks around the device disc.
+   No remote fonts: Inter is the local file the site ships. */
+
+@font-face {
+  font-family: "Inter"; font-weight: 100 900; font-display: swap;
+  src: url("../../_static/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --red: #c52525; --vermilion: #e55e02; --orange: #e57513; --amber: #e6a01c; --sand: #e6d09e;
+  --teal: #308c89; --deep: #1e4e5a; --ink: #1b1e23; --paper: #f4f3ee; --white: #ffffff;
+  --ramp: linear-gradient(90deg, #c52525, #e55e02, #e6a01c, #308c89, #1e4e5a);
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  /* state tokens, set per screen below */
+  --field: var(--paper); --fg: var(--ink); --muted: #4a4d53; --card: var(--white); --card-fg: var(--ink);
+  --action: var(--deep); --action-fg: var(--white); --link: var(--deep); --line: var(--ink);
+  font-family: var(--sans);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--field); color: var(--fg); }
+
+/* ---------- the screen fields: one colour per state ---------- */
+body[data-state="choose-network"] {
+  --field: radial-gradient(120% 60% at 50% -8%, #ffd36b 0%, #e6a01c 28%, #e57513 58%, #e55e02 100%);
+  --fg: var(--ink); --muted: #2f2614; --line: rgba(27, 30, 35, .8);
+}
+body[data-state="wifi-password"], body[data-state="web-password"] {
+  --field: linear-gradient(180deg, #1e4e5a 0%, #173d47 100%);
+  --fg: var(--paper); --muted: #c9dbd8; --card: var(--paper); --card-fg: var(--ink); --line: rgba(230, 208, 158, .7);
+  --action: var(--sand); --action-fg: var(--ink); --link: var(--sand);
+}
+body[data-state="connecting"] {
+  --field: linear-gradient(180deg, #e55e02 0%, #c94a00 100%);
+  --fg: var(--ink); --muted: #2b1606; --link: var(--ink); --line: var(--ink);
+}
+body[data-state="could-not-connect"] {
+  --field: linear-gradient(180deg, #c52525 0%, #a31b1b 100%);
+  --fg: var(--white); --muted: #ffe3df; --card: var(--white); --card-fg: var(--ink);
+  --action: var(--white); --action-fg: var(--red); --link: var(--white); --line: rgba(255, 255, 255, .85);
+}
+body[data-state="ready"] {
+  --field: radial-gradient(110% 55% at 50% 0%, #308c89 0%, #1e4e5a 55%, #16373f 100%);
+  --fg: var(--paper); --muted: #cfe0dd; --card: rgba(255, 255, 255, .06); --card-fg: var(--paper);
+  --action: var(--amber); --action-fg: var(--ink); --link: var(--sand); --line: rgba(230, 208, 158, .55);
+}
+
+.phone {
+  position: relative; max-width: 390px; min-height: 844px; margin: 0 auto; padding: 0 24px 36px;
+  display: flex; flex-direction: column; overflow: hidden; padding-bottom: 24px;
+}
+/* a thin ramp band across the top of every screen */
+.phone::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--ramp); }
+
+/* ---------- the stage: the ring on the device disc, with a scale of ticks ---------- */
+
+.stage { position: relative; height: 252px; margin: 0 -24px; display: grid; place-items: center; }
+.stage::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2a2e35 0%, var(--ink) 72%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+/* the scale: 120 ticks just outside the disc */
+.stage::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 252px; height: 252px; margin: -126px 0 0 -126px;
+  border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(27, 30, 35, .55) 0 1deg, transparent 1deg 3deg);
+  -webkit-mask: radial-gradient(circle, transparent 112px, #000 113px, #000 125px, transparent 126px);
+          mask: radial-gradient(circle, transparent 112px, #000 113px, #000 125px, transparent 126px);
+}
+.ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.led {
+  position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--c); transform: rotate(var(--a)) translateY(-94px); transition: opacity .3s ease;
+}
+.led.dim { opacity: .16; }
+.led.gap { background: transparent; box-shadow: inset 0 0 0 1.5px var(--red); }
+/* the setup pattern (plan 29, O2): the full rainbow ring dims slightly and brightens again at 0.3 Hz (period 3.33 s) */
+.stage[data-ring="setup"] .led, .stage[data-ring="ready"] .led { box-shadow: 0 0 10px 1px var(--c); animation: breathe 3.33s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .stage .led { animation: none; } }
+
+.wordmark {
+  position: relative; margin: 0; font-family: var(--sans); font-weight: 800; font-size: 1rem;
+  letter-spacing: .3em; text-transform: uppercase; color: var(--fg);
+}
+/* the logo: the top bar on every screen, and the centre of the ring */
+.topbar { display: flex; align-items: center; gap: 12px; height: 56px; margin: 0 -24px; padding: 0 24px; }
+.logo { width: 36px; height: 36px; flex: none; }
+.topbar-note {
+  margin-left: auto; font-family: var(--mono); font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.mark {
+  position: relative; width: 84px; height: 84px; display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35));
+}
+.stage[data-ring="ready"] .mark { width: 100px; height: 100px; }
+
+/* ---------- screens and type ---------- */
+
+.screen { display: none; flex-direction: column; flex: 1; gap: 12px; }
+.screen.active { display: flex; }
+
+.eyebrow {
+  margin: 2px 0 0; display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: .74rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.dot { display: inline-block; width: 22px; height: 4px; background: var(--ramp); flex: none; }
+.eyebrow.alert { color: var(--fg); }
+.eyebrow.alert .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+h1 {
+  margin: 0; font-family: var(--sans); font-size: 2.2rem; font-weight: 700; line-height: 1.04; letter-spacing: -.035em;
+  color: var(--fg);
+}
+h1::after { content: ""; display: block; width: 100%; height: 3px; background: var(--ramp); margin-top: 14px; }
+.lead { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--muted); }
+.hint { font-family: var(--mono); font-size: .78rem; line-height: 1.5; color: var(--muted); }
+.label { font-family: var(--mono); font-size: .76rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
+
+/* ---------- buttons ---------- */
+
+button { font: inherit; cursor: pointer; }
+.primary {
+  margin-top: auto; width: 100%; min-height: 56px; border: 1px solid var(--action); border-radius: 6px;
+  background: var(--action); color: var(--action-fg); font-family: var(--sans); font-size: 1.02rem; font-weight: 700;
+  letter-spacing: .01em;
+}
+.primary:focus-visible, .network:focus-visible, .reveal:focus-visible, .link:focus-visible, input:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 3px;
+}
+.link {
+  border: 0; background: none; color: var(--link); font-family: var(--mono); font-size: .86rem; font-weight: 600;
+  padding: 10px 0; text-align: center; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+
+/* ---------- network list: the chosen network is inverted ---------- */
+
+.networks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.network {
+  width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; border-radius: 16px; border: 0; background: var(--card);
+  color: var(--card-fg); text-align: left; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .35);
+}
+.network.selected { background: var(--deep); color: var(--paper); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .55), inset 0 0 0 2px var(--amber); }
+.network.selected .bars i { background: var(--sand); }
+.network.selected .bars.two i:nth-child(3), .network.selected .bars.one i:nth-child(2),
+.network.selected .bars.one i:nth-child(3) { background: rgba(230, 208, 158, .3); }
+.network.other { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
+.net-name { font-size: 1.04rem; font-weight: 700; }
+.chev { font-family: var(--mono); font-size: 1.1rem; font-weight: 600; }
+
+.bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
+.bars i { display: block; width: 4px; background: var(--ink); }
+.bars i:nth-child(1) { height: 6px; }
+.bars i:nth-child(2) { height: 11px; }
+.bars i:nth-child(3) { height: 16px; }
+.bars.two i:nth-child(3), .bars.one i:nth-child(2), .bars.one i:nth-child(3) { background: #c9c3ad; }
+
+/* ---------- form ---------- */
+
+.form { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.input-row { position: relative; display: block; }
+.input-row input {
+  width: 100%; min-height: 56px; padding: 0 84px 0 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); color: var(--card-fg); font: inherit; font-size: 1rem; font-weight: 500;
+}
+.input-row input::placeholder { color: #5a5d63; opacity: 1; }
+.reveal {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ---------- the address panel ---------- */
+
+.address {
+  display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 18px; background: var(--card);
+  border: 0; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .4);
+}
+.addr { font-family: var(--sans); font-size: 1.14rem; font-weight: 700; overflow-wrap: anywhere; color: var(--link); }
+.address .label { color: var(--card-fg); }
+.address .hint { color: var(--muted); }
+#connecting h1 { font-size: 2rem; }
