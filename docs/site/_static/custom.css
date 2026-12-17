@@ -77,13 +77,28 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 
 /* ---------- the board: where a block is, and the clickable map ---------- */
 
-.board-where { float: right; width: 19rem; margin: .4rem 0 1.4rem 1.8rem; padding: .9rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
-.board-where svg { width: 100%; height: auto; display: block; }
-.board-where figcaption { font-size: .76rem; line-height: 1.45; color: var(--color-foreground-muted); margin-top: .6rem; text-align: left; }
-.board-where .dim { fill: #10131a; opacity: .74; }
-.board-where .mark { fill: none; stroke: #ffc14d; stroke-width: 9; }
-.board-where .designator { fill: #ffffff; stroke: #10131a; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; font-weight: 700; font-family: var(--font-sans, Inter, sans-serif); }
-.board-where .leader { fill: none; stroke: #ffffff; stroke-width: 3px; }
+/* block pages: the board with its parts and signal traces lit, a text block and leader line for each part,
+   and the stored schematic sheets (docs/design.md; the picture stays light, the page follows the theme) */
+.where-figure, .schematic-figure { margin: 1.6rem 0; padding: 1.1rem 1.1rem .9rem; border-radius: 16px; background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
+.where-figure svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.where-figure .dim { fill: #0d1015; opacity: .78; }
+.where-figure .trace { stroke: #5fbdb8; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+.where-figure .via { fill: #5fbdb8; stroke: #0d1015; stroke-width: 3; }
+.where-figure .mark { fill: rgb(255 193 77 / 12%); stroke: #ffc14d; stroke-width: 10; }
+.where-figure .lead { fill: none; stroke: var(--ring-teal); stroke-width: 2.5; }
+.where-figure .dot { fill: #ffc14d; stroke: #1b1e23; stroke-width: 2.5; }
+.where-figure text { fill: var(--color-foreground-primary); font: 700 40px "Inter", system-ui, sans-serif; }
+.where-figure text .value { fill: var(--color-foreground-secondary); font-weight: 400; }
+.schematic-figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.where-figure figcaption, .schematic-figure figcaption { font-size: .8rem; line-height: 1.5; color: var(--color-foreground-muted); margin-top: .75rem; }
+.zoom-open, .zoom-close { font: 600 .78rem "Inter", system-ui, sans-serif; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--card-line); background: var(--card); color: var(--color-foreground-primary); cursor: pointer; }
+.zoom-open { float: right; margin: -.1rem 0 .4rem .8rem; }
+.zoom-open:hover, .zoom-close:hover { border-color: var(--ring-teal); color: var(--ring-teal); }
+dialog.zoom-dialog { width: min(96vw, 1400px); max-height: 94vh; padding: 1rem; border: 1px solid var(--card-line); border-radius: 16px; background: var(--card); color: var(--color-foreground-primary); box-shadow: var(--shadow); }
+dialog.zoom-dialog::backdrop { background: rgb(8 10 14 / 72%); }
+dialog.zoom-dialog .zoom-close { display: block; margin: 0 0 .7rem auto; }
+dialog.zoom-dialog svg, dialog.zoom-dialog img { display: block; width: 100%; height: auto; min-width: 0; border-radius: 10px; }
+dialog.zoom-dialog img { background: #fff; }
 
 .board-map { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; margin: 1.4rem 0; }
 .board-map > svg { width: 100%; height: auto; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 25%)); }
@@ -178,7 +193,6 @@ iframe.circuit { display: block; width: 100%; border: 0; }
   article h1 { font-size: 2rem; }
   .hero, .board-map, .lab-panel, .cards { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: 1fr 1fr; }
-  .board-where { float: none; width: auto; margin: 1rem 0; }
   .lab-readouts { border-left: 0; border-top: 1px solid var(--card-line); }
   .lab-hint { display: none; }
   .lab-hint.narrow { display: block; font-size: .7rem; line-height: 1.3; }

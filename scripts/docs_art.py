@@ -103,74 +103,42 @@ def _hole(ref: str, position: Position, attributes: str) -> str:
     return f'<circle cx="{x}" cy="{y}" r="{rx}" {attributes}/>'
 
 
-DESIGNATOR_SIZE = 34  # font size of a designator, in picture units (the picture is 1400 wide)
-GAP = 8  # from the edge of a mark to the nearest edge of its designator
-STEPS = 24  # directions tried around a mark, nearest to the outward one first
-FAR = 70  # a designator that cannot sit next to its mark is set this far out, with a leader line
-FARTHER = 150  # and, when that is taken too, this far
-CHAR_WIDTH = 0.62  # the width of a character of the designator font, in font sizes
-EDGE = 1400.0  # the picture; a designator stays inside it
+LABEL_SIZE = (
+    40  # font size of a part's text block, in picture units (the board picture is 1400 wide)
+)
+ROW = 56  # the smallest distance between two text blocks in one column
+SPREAD = 240  # the largest distance between two text blocks when a column has few of them
+COLUMN_SPAN = 1100  # a column with few text blocks spreads over this height
+CHAR_WIDTH = 0.62  # width of one character of the label font, in font sizes
+COLUMN = 10  # the leader lines start this far outside the board
+TEXT_GAP = 14  # from a text block to the end of its leader line
+ELBOW = 60  # a leader line runs straight out this far from the board before it turns to its part
+PICTURE = 1400.0  # the board picture is square
+TRACE_MIN = 6.0  # the thinnest highlighted trace, in picture units (a 0.2 mm track is 4.6 units)
 
-
-def _rect_hit(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
-    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-
-
-def designators(refs: list[str], found: dict[str, Position]) -> str:
-    """One designator next to the mark of each part, away from the other marks and labels.
-
-    A designator sits next to its circle on the side that points away from the centre of the board.
-    When every side is taken, it moves out along the same direction with a leader line.
-    """
-    extents = {r: _extent(r, found[r]) for r in refs}
-    taken = [(x - rx, y - ry, x + rx, y + ry) for x, y, rx, ry in (extents[r] for r in refs)]
-    centre_x, centre_y = CENTRE_PX
-    parts: list[str] = []
-    for ref in refs:
-        cx, cy, rx, ry = extents[ref]
-        width = CHAR_WIDTH * DESIGNATOR_SIZE * len(ref)
-        height = DESIGNATOR_SIZE
-        dx, dy = cx - centre_x, cy - centre_y
-        outward = math.atan2(dy, dx) if math.hypot(dx, dy) > 1 else -math.pi / 2
-        own = (cx - rx, cy - ry, cx + rx, cy + ry)
-        others = [box for box in taken if box != own]
-        chosen = None
-        for extra, leader in ((GAP, False), (FAR, True), (FARTHER, True)):
-            for step in sorted(
-                range(STEPS), key=lambda s: abs(_turn(s * math.tau / STEPS - outward))
-            ):
-                ux, uy = math.cos(step * math.tau / STEPS), math.sin(step * math.tau / STEPS)
-                reach = 1 / math.hypot(ux / rx, uy / ry)  # the edge of the mark in this direction
-                support = abs(ux) * width / 2 + abs(uy) * height / 2
-                lx, ly = cx + ux * (reach + extra + support), cy + uy * (reach + extra + support)
-                box = (lx - width / 2, ly - height / 2, lx + width / 2, ly + height / 2)
-                inside = box[0] >= 0 and box[1] >= 0 and box[2] <= EDGE and box[3] <= EDGE
-                if inside and not any(_rect_hit(box, other) for other in others):
-                    chosen = (box, (lx, ly), (cx + ux * reach, cy + uy * reach), leader)
-                    break
-            if chosen:
-                break
-        if chosen is None:  # every place is taken: the designator stays on the outward side
-            ux, uy = math.cos(outward), math.sin(outward)
-            reach = 1 / math.hypot(ux / rx, uy / ry)
-            support = abs(ux) * width / 2 + abs(uy) * height / 2
-            lx, ly = cx + ux * (reach + GAP + support), cy + uy * (reach + GAP + support)
-            chosen = (None, (lx, ly), (cx + ux * reach, cy + uy * reach), False)
-        box, (lx, ly), (ex, ey), leader = chosen
-        if box is not None:
-            taken.append(box)
-        if leader:
-            parts.append(f'<path class="leader" d="M{ex:.1f} {ey:.1f} L{lx:.1f} {ly:.1f}"/>')
-        parts.append(
-            f'<text class="designator" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" '
-            f'dominant-baseline="central" font-size="{DESIGNATOR_SIZE}">{html.escape(ref)}</text>'
-        )
-    return "".join(parts)
-
-
-def _turn(angle: float) -> float:
-    """The angle folded into -pi..pi."""
-    return math.atan2(math.sin(angle), math.cos(angle))
+# the stored schematic is one sheet cut in four (hw/kicad/gen/render_board_readme_images.sh)
+SHEETS = {
+    1: "USB-C power input and supply supervisor",
+    2: "Power rails",
+    3: "ESP32-C3 module, button and LED buffer",
+    4: "LED ring, chain positions 19 to 36",
+}
+SHEET_FILES = {
+    1: "input",
+    2: "power",
+    3: "module",
+    4: "leds",
+}  # the file names of the stored renders
+SHEET_OF_BLOCK = {  # the sheets that show the parts of each block, checked against the four renders
+    "usb-input": [1],
+    "supply-detection": [1],
+    "power": [2],
+    "processor": [3],
+    "button": [3],
+    "led-data": [3],
+    "led-ring": [4],
+    "test-and-assembly": [2, 3],
+}
 
 
 def block_side(refs: list[str], found: dict[str, Position]) -> str:
@@ -178,30 +146,175 @@ def block_side(refs: list[str], found: dict[str, Position]) -> str:
     return "B.Cu" if bottom * 2 > len(refs) else "F.Cu"
 
 
-def spotlight(key: str, refs: list[str], found: dict[str, Position], base: str) -> str:
-    """The board with everything dimmed except the parts of one block."""
+def _is_rail(net: str) -> bool:
+    """Supply and ground nets run through every block; lighting them would mark the whole board."""
+    return net in {"GND", "VDD_U1"} or net.startswith(("+", "VBUS"))
+
+
+def block_nets(refs: list[str], net: dc.Netlist) -> set[str]:
+    """The signal nets that touch a part of the block."""
+    wanted = set(refs)
+    return {
+        name
+        for name, nodes in net.nets.items()
+        if not _is_rail(name) and any(node.ref in wanted for node in nodes)
+    }
+
+
+Tracks = tuple[list[tuple], list[tuple]]  # track segments (layer, net, start, end, width), vias
+
+
+@dataclass(frozen=True)
+class Picture:
+    """What a block picture needs beyond the board positions: part values, nets and tracks."""
+
+    values: dict[str, str]
+    net: dc.Netlist
+    tracks: Tracks
+
+
+def board_tracks(board: Path = BOARD) -> Tracks:
+    """The track segments and the vias of the board file."""
+    tree = dc.parse_sexp(board.read_text(encoding="utf-8"))[0]
+    assert isinstance(tree, list)
+    segments = []
+    for seg in dc._children(tree, "segment"):
+        (_, x1, y1), (_, x2, y2) = dc._children(seg, "start")[0], dc._children(seg, "end")[0]
+        width = float(str(dc._children(seg, "width")[0][1]))
+        segments.append(
+            (
+                dc._atom(seg, "layer"),
+                dc._atom(seg, "net"),
+                (float(str(x1)), float(str(y1))),
+                (float(str(x2)), float(str(y2))),
+                width,
+            )
+        )
+    vias = []
+    for via in dc._children(tree, "via"):
+        at = dc._children(via, "at")[0]
+        vias.append(
+            (dc._atom(via, "net"), (float(str(at[1])), float(str(at[2]))), dc._atom(via, "layer"))
+        )
+    return segments, vias
+
+
+def _rows(count: int) -> list[float]:
+    """Vertical places of the text blocks of one column, centred on the board centre."""
+    if count == 1:
+        return [CENTRE_PX[1]]
+    pitch = max(ROW, min(SPREAD, COLUMN_SPAN / (count - 1)))
+    return [CENTRE_PX[1] + (n - (count - 1) / 2) * pitch for n in range(count)]
+
+
+def _text(ref: str, value: str, x: float, y: float, anchor: str) -> str:
+    detail = f'<tspan class="value"> · {html.escape(value)}</tspan>' if value else ""
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" dominant-baseline="central">'
+        f"<tspan>{html.escape(ref)}</tspan>{detail}</text>"
+    )
+
+
+def traces(nets: set[str], layer: str, found_tracks: Tracks) -> list[str]:
+    """SVG lines for the tracks of the given nets on one copper layer, and their vias."""
+    segments, vias = found_tracks
+    out = []
+    for seg_layer, name, start, end, width in segments:
+        if seg_layer == layer and name in nets:
+            (x1, y1), (x2, y2) = pixel((*start, layer)), pixel((*end, layer))
+            stroke = max(width * PX_PER_MM, TRACE_MIN)
+            out.append(
+                f'<line class="trace" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
+                f'stroke-width="{stroke:.1f}"/>'
+            )
+    for name, place, _ in vias:
+        if name in nets:
+            x, y = pixel((*place, layer))
+            out.append(f'<circle class="via" cx="{x}" cy="{y}" r="9"/>')
+    return out
+
+
+def spotlight(
+    key: str, refs: list[str], found: dict[str, Position], base: str, picture: Picture | None = None
+) -> str:
+    """The board with the parts and the signal traces of one block lit; a text block per part.
+
+    The text blocks stand in two columns, left and right of the board, and each leader line runs
+    from its text block to its part, as in the pin figure. The figure opens enlarged (lab.js).
+    """
+    values = picture.values if picture else {}
     side = block_side(refs, found)
     shown = [r for r in refs if r in found and found[r][2] == side]
     name = "bottom" if side == "B.Cu" else "top"
+    layer = "B.Cu" if side == "B.Cu" else "F.Cu"
+    ordered = sorted(shown, key=lambda r: pixel(found[r])[0])
+    columns = {"left": ordered[: len(ordered) // 2], "right": ordered[len(ordered) // 2 :]}
+    widths = {
+        side_name: max(
+            (CHAR_WIDTH * LABEL_SIZE * len(r + values.get(r, "")) for r in column), default=0.0
+        )
+        for side_name, column in columns.items()
+    }
+    rows = max(len(columns["left"]), len(columns["right"]), 1)
+    height = max(PICTURE, (rows - 1) * ROW + 240)
+    x0 = -(COLUMN + TEXT_GAP + widths["left"] + 24)
+    x1 = PICTURE + COLUMN + TEXT_GAP + widths["right"] + 24
+    top = CENTRE_PX[1] - height / 2
+    body: list[str] = []
+    for side_name, column in columns.items():
+        left = side_name == "left"
+        edge = -COLUMN if left else PICTURE + COLUMN
+        bend = edge + ELBOW if left else edge - ELBOW
+        text_x = edge - TEXT_GAP if left else edge + TEXT_GAP
+        anchor = "end" if left else "start"
+        by_height = sorted(column, key=lambda r: pixel(found[r])[1])
+        for row, ref in zip(_rows(len(by_height)), by_height, strict=True):
+            px, py = pixel(found[ref])
+            body.append(f'<path class="lead" d="M{edge} {row:.1f} H{bend} L{px} {py}"/>')
+            body.append(f'<circle class="dot" cx="{px}" cy="{py}" r="7"/>')
+            body.append(_text(ref, values.get(ref, ""), text_x, row, anchor))
+    lit_traces: list[str] = []
+    if picture is not None:
+        lit_traces = traces(block_nets(refs, picture.net), layer, picture.tracks)
     holes = "".join(_hole(r, found[r], 'fill="black"') for r in shown)
     marks = "".join(_hole(r, found[r], 'class="mark"') for r in shown)
     title = html.escape(BLOCKS[key][0])
     other = len(refs) - len(shown)
     note = f" {other} of them are on the other side." if other else ""
     where = "bottom" if side == "B.Cu" else "top"
+    box = f"{x0:.0f} {top:.0f} {x1 - x0:.0f} {height:.0f}"
     return (
         "```{raw} html\n"
-        '<figure class="board-where">\n'
-        f'<svg viewBox="0 0 1400 1400" role="img" aria-label="Board {where} side with the parts of '
-        f'{title} highlighted">\n'
-        f'<defs><mask id="m-{key}">'
-        f'<rect width="1400" height="1400" fill="white"/>{holes}</mask></defs>\n'
+        '<figure class="where-figure zoomable">\n'
+        f'<svg viewBox="{box}" role="img" aria-label="Board {where} side with the parts and the '
+        f'traces of {title} highlighted, each part with its designator">\n'
+        f'<defs><mask id="m-{key}"><rect width="1400" height="1400" fill="white"/>{holes}</mask>'
+        "</defs>\n"
         + _board_image(base, name)
         + f'<circle class="dim" cx="699.5" cy="699" r="668" mask="url(#m-{key})"/>\n'
-        f"{marks}\n{designators(shown, found)}\n</svg>\n"
-        f"<figcaption><strong>Where it is.</strong> {len(shown)} parts highlighted on the "
-        f"{where} side of the board.{note}</figcaption>\n</figure>\n```\n"
+        + "\n".join(lit_traces)
+        + f"\n{marks}\n"
+        + "\n".join(body)
+        + "\n</svg>\n"
+        f"<figcaption><strong>Where it is.</strong> {len(shown)} parts and their signal traces "
+        f"highlighted on the {where} side of the board.{note} Power and ground traces are not "
+        "highlighted.</figcaption>\n</figure>\n" + schematic(key, base) + "```\n"
     )
+
+
+def schematic(key: str, base: str) -> str:
+    """The stored sheets that show the parts of a block; each opens enlarged (lab.js)."""
+    figures = []
+    for number in SHEET_OF_BLOCK[key]:
+        title = html.escape(SHEETS[number])
+        figures.append(
+            '<figure class="schematic-figure zoomable">\n'
+            f'<img src="{base}schematic-{number}.png" loading="lazy" '
+            f'alt="Schematic sheet part {number} of 4: {title}">\n'
+            f"<figcaption><strong>Schematic.</strong> Sheet part {number} of 4: {title}."
+            "</figcaption>\n</figure>\n"
+        )
+    return "".join(figures)
 
 
 def board_map(
@@ -462,16 +575,24 @@ def generate(out: Path = dc.OUT, art: Path = ART) -> None:
     art.mkdir(parents=True, exist_ok=True)
     for side in ("top", "bottom"):
         shutil.copyfile(RENDERS / f"board-pcb-{side}3d.png", art / f"board-{side}.png")
+    for number in SHEETS:
+        shutil.copyfile(
+            RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png",
+            art / f"schematic-{number}.png",
+        )
     (art / "logo.svg").write_text(logo_svg(), encoding="utf-8")
+    net = dc.read_netlist(dc.NETLIST)
+    values = {ref: part.value for ref, part in net.parts.items()}
+    tracks = board_tracks()
     for key, refs in blocks.items():
         (out / f"where-{key}.md").write_text(
-            spotlight(key, refs, found, "../_static/"), encoding="utf-8"
+            spotlight(key, refs, found, "../_static/", Picture(values, net, tracks)),
+            encoding="utf-8",
         )
     (out / "board-map-home.md").write_text(
         board_map(blocks, found, "_static/", "explanation/"), encoding="utf-8"
     )
     (out / "board-map.md").write_text(board_map(blocks, found, "../_static/", ""), encoding="utf-8")
-    net = dc.read_netlist(dc.NETLIST)
     (out / "test-points.md").write_text(
         testpoint_figure(net, found, "../_static/"), encoding="utf-8"
     )

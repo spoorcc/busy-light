@@ -35,32 +35,44 @@ def test_a_spotlight_marks_each_part_of_its_side() -> None:
     assert "board-top.png" in top
 
 
-def test_every_highlighted_part_carries_its_designator() -> None:
-    # The designator sits next to the circle of its part: each circle gets one label with its name.
+NET = dc.read_netlist(dc.NETLIST)
+PICTURE = art.Picture({ref: part.value for ref, part in NET.parts.items()}, NET, art.board_tracks())
+
+
+def test_every_highlighted_part_has_a_text_block_with_its_designator() -> None:
     for key, refs in BLOCKS.items():
-        page = art.spotlight(key, refs, FOUND, "")
-        labels = re.findall(r'class="designator"[^>]*>([^<]+)</text>', page)
+        page = art.spotlight(key, refs, FOUND, "", PICTURE)
+        labels = re.findall(r"<text [^>]*><tspan>([^<]+)</tspan>", page)
         assert sorted(labels) == sorted(refs), key
 
 
-def test_designators_do_not_overlap_each_other() -> None:
-    # Labels never sit on one another. A label can still touch a neighbouring circle when the
-    # block is too crowded for a free place (the supply detection cluster); that is not tested here.
+def test_the_text_blocks_of_one_column_do_not_overlap() -> None:
+    # A column keeps at least one row of distance between two text blocks.
     for key, refs in BLOCKS.items():
-        page = art.spotlight(key, refs, FOUND, "")
-        texts = re.findall(r'<text class="designator" x="([\d.]+)" y="([\d.]+)"', page)
-        boxes = [
-            (
-                float(x) - art.CHAR_WIDTH * art.DESIGNATOR_SIZE * len(r) / 2,
-                float(y) - art.DESIGNATOR_SIZE / 2,
-                float(x) + art.CHAR_WIDTH * art.DESIGNATOR_SIZE * len(r) / 2,
-                float(y) + art.DESIGNATOR_SIZE / 2,
-            )
-            for (x, y), r in zip(texts, refs, strict=True)
-        ]
-        for i, a in enumerate(boxes):
-            for b in boxes[i + 1 :]:
-                assert not art._rect_hit(a, b), (key, a, b)
+        page = art.spotlight(key, refs, FOUND, "", PICTURE)
+        places = re.findall(r'<text x="([-\d.]+)" y="([\d.]+)"', page)
+        for side in (lambda x: x < 0, lambda x: x > art.PICTURE):
+            ys = sorted(float(y) for x, y in places if side(float(x)))
+            assert all(b - a >= art.ROW - 1 for a, b in zip(ys, ys[1:], strict=False)), key
+
+
+def test_the_block_traces_are_the_signal_nets_of_the_block_without_rails() -> None:
+    for key, refs in BLOCKS.items():
+        nets = art.block_nets(refs, NET)
+        assert not any(art._is_rail(n) for n in nets), key
+        for n in nets:
+            assert n in NET.nets
+
+
+def test_a_block_with_signal_traces_highlights_them() -> None:
+    page = art.spotlight("processor", BLOCKS["processor"], FOUND, "", PICTURE)
+    assert page.count('class="trace"') > 0
+    assert 'class="schematic-figure' in page
+
+
+def test_each_block_has_a_schematic_sheet() -> None:
+    for key in BLOCKS:
+        assert art.SHEET_OF_BLOCK[key], key
 
 
 def test_the_board_map_links_every_block() -> None:

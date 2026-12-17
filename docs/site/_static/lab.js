@@ -144,3 +144,28 @@ document.addEventListener("DOMContentLoaded", () => {
   system.addEventListener("change", show);
   show();
 });
+
+// Enlarge: a figure with the class zoomable opens a copy of its picture in a dialog. The pictures are
+// vectors or large renders, so they stay sharp at the size of the window.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("figure.zoomable").forEach((figure) => {
+    const picture = figure.querySelector("svg, img");
+    if (!picture) return;
+    const dialog = document.createElement("dialog");
+    dialog.className = "zoom-dialog";
+    dialog.setAttribute("aria-label", picture.getAttribute("aria-label") || "Enlarged picture");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "zoom-close";
+    close.textContent = "Close";
+    close.addEventListener("click", () => dialog.close());
+    dialog.append(close, picture.cloneNode(true));
+    document.body.append(dialog);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "zoom-open";
+    open.textContent = "Enlarge";
+    open.addEventListener("click", () => dialog.showModal());
+    figure.prepend(open);
+  });
+});
