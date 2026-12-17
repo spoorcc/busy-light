@@ -2,7 +2,7 @@
 
 The fabrication output is the order package. It holds the files that a board shop and an assembler need to make and
 fit the board: the Gerber files, the drill data, the bill of materials, the placement file, the assembly drawings and
-the result of every gate. The package is made by `scripts/fab.sh` (plan 08, [HW-008](requirements/hardware.md#hw-008-shop-manufacturability), [HW-009](requirements/hardware.md#hw-009-design-checks)).
+the result of every gate. The package is made by `scripts/fab.sh` (plan 08, [HW-008](../site/reference/requirements/hardware.md#hw-008-shop-manufacturability), [HW-009](../site/reference/requirements/hardware.md#hw-009-design-checks)).
 
 **Status, 2026-12-17:** no release tag `hw-x.y.z` exists yet. No package is orderable. Every package you find
 now is a draft, a diagnosis or a test.
@@ -46,7 +46,7 @@ Exit code 0 does not make a package orderable. Section 3 gives the conditions.
 ## Board identity
 
 Each package carries a board text, `lumnal <revision>`, and the same text is stamped on the copy of the board that is
-ordered (plan 21, [HW-024](requirements/hardware.md#hw-024-board-marking), ADR-0034).
+ordered (plan 21, [HW-024](../site/reference/requirements/hardware.md#hw-024-board-marking), ADR-0034).
 
 - On a release, the revision is the tag, for example `hw-1.0.0`. No such tag exists yet.
 
@@ -110,32 +110,32 @@ release body.
 
 The quality gate of the hardware (`scripts/hwq/`, the RQ and SQ rules) is not part of `fab.sh`. It runs in
 `scripts/ci_hw.sh`. It reports only, unless `HWQ_BLOCKING=1` is set. See
-[routing strategy](../explanation/routing-strategy.md).
+[routing strategy](routing-strategy.md).
 
 ## What the package does not contain
 
-- The sourcing data and the stock and price snapshots. See [sourcing](../explanation/sourcing.md).
+- The sourcing data and the stock and price snapshots. See [sourcing](sourcing.md).
 
 - The order itself. The owner places the order from a published release.
 
 - Any test result of the built board. The bench procedure is in
-  [the bring-up procedure](repo:docs/verification/p1-bring-up-procedure.md), and no bench test has run.
+  [the bring-up procedure](../verification/p1-bring-up-procedure.md), and no bench test has run.
 
-Background: [ADR-0020](repo:docs/decisions/ADR-0020-pcb-fab-rules-and-inner-layer-use.md) (fabricator rules),
-[ADR-0034](repo:docs/decisions/ADR-0034-board-revision-at-fab-time.md) (board revision at fab time),
-[plan 21](repo:docs/plans/21-board-identity.md) (board identity) and the workflow
-[fab-release](repo:.github/workflows/fab-release.yml).
+Background: [ADR-0020](../decisions/ADR-0020-pcb-fab-rules-and-inner-layer-use.md) (fabricator rules),
+[ADR-0034](../decisions/ADR-0034-board-revision-at-fab-time.md) (board revision at fab time),
+[plan 21](../plans/21-board-identity.md) (board identity) and the workflow
+[fab-release](../../.github/workflows/fab-release.yml).
 
 <!-- requirements:start -->
 
 ## Requirements
 
-The requirements this page covers. Their text is on the [requirement pages](requirements/index.md).
+The requirements this page covers. Their text is on the [requirement pages](../site/reference/requirements/index.md).
 
-- [HW-008](requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
-- [HW-009](requirements/hardware.md#hw-009-design-checks) Design checks
-- [HW-019](requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
-- [HW-024](requirements/hardware.md#hw-024-board-marking) Board marking
-- [SYS-022](requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
+- [HW-008](../site/reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-009](../site/reference/requirements/hardware.md#hw-009-design-checks) Design checks
+- [HW-019](../site/reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [HW-024](../site/reference/requirements/hardware.md#hw-024-board-marking) Board marking
+- [SYS-022](../site/reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
 
 <!-- requirements:end -->

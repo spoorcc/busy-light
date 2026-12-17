@@ -14,7 +14,7 @@ module is possible without a redesign of the rest.
 
 The decision applies to the prototype. Its confirmation for production waits for the quote at 1000 units. On
 2026-12-16 the owner replaced the module by its successor, the N4X variant, because the N4 is not recommended for new
-designs. See [sourcing](sourcing.md).
+designs. See [sourcing](repo:docs/contributing/sourcing.md).
 
 ## The antenna
 

@@ -67,7 +67,7 @@ update must not brick the unit ([SYS-029](../reference/requirements/system.md#sy
 ## What is not built or tested
 
 - The software test cases for these requirements are stubs. Of the 12 software test case blocks, 4 have no procedure
-  yet (`TBD`), and no security test is recorded as run (see [verification](verification.md)).
+  yet (`TBD`), and no security test is recorded as run (see [verification](repo:docs/contributing/verification.md)).
 
 - The prototype flash is not protected. This is recorded as RISK-013 and in the compliance matrix.
 

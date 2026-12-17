@@ -56,8 +56,6 @@ MAP: dict[str, list[str]] = {
         "NEED-010",
     ],
     "explanation/usb-input.md": ["HW-003", "HW-010", "HW-020", "HW-025", "SW-008"],
-    "explanation/routing-strategy.md": ["HW-009", "HW-019", "HW-022", "HW-023", "HW-025"],
-    "explanation/sourcing.md": ["HW-008", "HW-012", "SYS-021", "SYS-022"],
     "explanation/radio-and-antenna.md": ["NEED-001", "SYS-038", "HW-005", "HW-018", "MECH-003"],
     "explanation/housing.md": [
         "NEED-013",
@@ -89,10 +87,8 @@ MAP: dict[str, list[str]] = {
         "MECH-006",
     ],
     "explanation/regulatory.md": ["NEED-011", "NEED-012", "SYS-044", "SYS-045", "SYS-049"],
-    "explanation/verification.md": ["NEED-011", "SYS-025", "SYS-037", "SW-003", "HW-009", "HW-019"],
     "reference/test-points.md": ["HW-006"],
     "reference/processor-pins.md": ["HW-006", "SYS-023"],
-    "reference/fabrication-output.md": ["HW-008", "HW-009", "HW-019", "HW-024", "SYS-022"],
     "reference/project-status.md": [],
 }
 

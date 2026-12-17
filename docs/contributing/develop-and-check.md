@@ -1,7 +1,7 @@
 # Build and check the project
 
 This page says how to build the firmware and run the checks that CI runs. Read the
-[project status](../reference/project-status.md) first.
+[project status](../site/reference/project-status.md) first.
 
 **Software** (needs the Zephyr SDK and `west`):
 

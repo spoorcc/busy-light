@@ -17,7 +17,7 @@ autorouter for the stored board.
 
 The board that the hand flow produced is stored in `hw/kicad/board/`. It is round, 58.5 mm across, with 36 LEDs and
 four copper layers (F.Cu, In1.Cu, In2.Cu and B.Cu). The current state is in the
-[board notes](repo:hw/kicad/board/README.md).
+[board notes](../../hw/kicad/board/README.md).
 
 ## How a board is routed
 
@@ -37,11 +37,11 @@ The order of work is in the hardware skill of the project. It has these steps:
 
 The flow is a chain of scripts. `route_all.py` draws the connections. `repair.py` joins the islands that remain.
 `tidy.py` and `simplify.py` remove small defects that the rules measure. `usb_gnd_patch.py` adds the ground patch under
-the USB pair ([HW-025](../reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair)). Each script and its stage is listed in [hw/kicad/hand/README.md](repo:hw/kicad/hand/README.md).
+the USB pair ([HW-025](../site/reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair)). Each script and its stage is listed in [hw/kicad/hand/README.md](../../hw/kicad/hand/README.md).
 
 ## What the rules measure
 
-The routing rules ([HW-023](../reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec)) are the RQ rules of [the hardware quality standard](repo:docs/standards/hw-quality-rules.md). The
+The routing rules ([HW-023](../site/reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec)) are the RQ rules of [the hardware quality standard](../standards/hw-quality-rules.md). The
 standard was approved on 2026-12-08 and amended on 2026-12-16. Every rule has a script check, and its numbers are in
 `scripts/hwq/thresholds.py`. The rules are project choices. No fabricator or standard asks for them.
 
@@ -87,9 +87,9 @@ rest for a person to check:
 ## What the gates say
 
 - The **strict design rule check** and the **strict electrical rule check** decide whether a package is made. They
-  block (see [fabrication output](../reference/fabrication-output.md)).
+  block (see [fabrication output](fabrication-output.md)).
 
-- The **quality gate** of the RQ and SQ rules ([HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate)) runs in `scripts/ci_hw.sh`. It reports only. It fails the job when
+- The **quality gate** of the RQ and SQ rules ([HW-019](../site/reference/requirements/hardware.md#hw-019-hardware-quality-gate)) runs in `scripts/ci_hw.sh`. It reports only. It fails the job when
   `HWQ_BLOCKING=1` is set. The owner decides when it blocks.
 
 - Waivers are kept in `hw/kicad/board/known-open-violations.json`, each with its decision number. The change log of
@@ -107,29 +107,29 @@ built board.
 
 ## Background
 
-- [ADR-0012](repo:docs/decisions/ADR-0012-hardware-design-flow.md): the scripted design flow and its fallback.
+- [ADR-0012](../decisions/ADR-0012-hardware-design-flow.md): the scripted design flow and its fallback.
 
-- [ADR-0028](repo:docs/decisions/ADR-0028-stackup-and-layer-use-as-built.md): the layer stack as built.
+- [ADR-0028](../decisions/ADR-0028-stackup-and-layer-use-as-built.md): the layer stack as built.
 
-- [ADR-0020](repo:docs/decisions/ADR-0020-pcb-fab-rules-and-inner-layer-use.md): fabricator rules and inner-layer use.
+- [ADR-0020](../decisions/ADR-0020-pcb-fab-rules-and-inner-layer-use.md): fabricator rules and inner-layer use.
 
-- [Plan 22](repo:docs/plans/22-blocking-hardware-gate.md): the blocking hardware gate. Its step S5 produced the stored hand-routed board.
+- [Plan 22](../plans/22-blocking-hardware-gate.md): the blocking hardware gate. Its step S5 produced the stored hand-routed board.
 
-- [Plan 24](repo:docs/plans/24-in2-gnd-plane.md): the ground plane on the inner layer under the USB pair.
+- [Plan 24](../plans/24-in2-gnd-plane.md): the ground plane on the inner layer under the USB pair.
 
-- [Plan 23](repo:docs/plans/23-routing-rule-review-proposal.md): a proposal on RQ-01 and RQ-05. It is a draft, not
+- [Plan 23](../plans/23-routing-rule-review-proposal.md): a proposal on RQ-01 and RQ-05. It is a draft, not
   approved.
 
 <!-- requirements:start -->
 
 ## Requirements
 
-The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+The requirements this page covers. Their text is on the [requirement pages](../site/reference/requirements/index.md).
 
-- [HW-009](../reference/requirements/hardware.md#hw-009-design-checks) Design checks
-- [HW-019](../reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
-- [HW-022](../reference/requirements/hardware.md#hw-022-schematic-conforms-to-the-strict-schematic-lint) Schematic conforms to the strict schematic lint
-- [HW-023](../reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec) Routed copper conforms to the routing spec
-- [HW-025](../reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair) Ground reference under the USB data pair
+- [HW-009](../site/reference/requirements/hardware.md#hw-009-design-checks) Design checks
+- [HW-019](../site/reference/requirements/hardware.md#hw-019-hardware-quality-gate) Hardware quality gate
+- [HW-022](../site/reference/requirements/hardware.md#hw-022-schematic-conforms-to-the-strict-schematic-lint) Schematic conforms to the strict schematic lint
+- [HW-023](../site/reference/requirements/hardware.md#hw-023-routed-copper-conforms-to-the-routing-spec) Routed copper conforms to the routing spec
+- [HW-025](../site/reference/requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair) Ground reference under the USB data pair
 
 <!-- requirements:end -->

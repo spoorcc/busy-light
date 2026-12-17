@@ -21,7 +21,7 @@ A ring of RGB LEDs that shows your Jenkins build status or any other level, with
 [Documentation](docs/README.md) ·
 [Explanations](docs/site/index.md) ·
 [Project status](docs/site/reference/project-status.md) ·
-[Build and check](docs/site/how-to/develop-and-check.md) ·
+[Build and check](docs/contributing/develop-and-check.md) ·
 [Requirements](docs/requirements/needs.md) ·
 [Architecture decisions](docs/decisions/) ·
 [Roadmap](#roadmap) ·
@@ -99,7 +99,7 @@ The board is routed by script, not by an autorouter. The copper layers show the 
 |---|---|
 | <a href="docs/verification/reports/images/board-pcb-layers.png"><img src="docs/verification/reports/images/board-pcb-layers.png" alt="Four copper layers in a grid: F.Cu with the LED pads, In1.Cu as a ground plane, In2.Cu as a +5 V plane, B.Cu with tracks and test points" width="420"></a> | <img src="docs/verification/reports/images/board-panel-top3d.png" alt="The board in a panel of 58.5 by 72.5 mm with rails, tooling holes, fiducials and four mouse-bite tabs" width="420"> |
 
-How the copper is drawn, the layout rules that are checked and the gates are in the [routing strategy](docs/site/explanation/routing-strategy.md). The schematic crops are in the [board notes](hw/kicad/board/README.md).
+How the copper is drawn, the layout rules that are checked and the gates are in the [routing strategy](docs/contributing/routing-strategy.md). The schematic crops are in the [board notes](hw/kicad/board/README.md).
 
 ### Renders
 
@@ -159,7 +159,7 @@ west build -b <board> sw/app
 ```
 
 The repository checks, the hardware and mechanical checks and the order package are described in
-[build and check](docs/site/how-to/develop-and-check.md).
+[build and check](docs/contributing/develop-and-check.md).
 
 
 ## Contributing

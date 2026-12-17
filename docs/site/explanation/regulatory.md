@@ -85,7 +85,7 @@ requirements, the decisions and the fabrication output. None of it is yet the ev
 - A release is a signed git tag, and the technical file records the baseline tag of each release.
 
 - The order package carries hashes of every file, so a shipped build can be traced (see
-  [fabrication output](../reference/fabrication-output.md)).
+  [fabrication output](repo:docs/contributing/fabrication-output.md)).
 
 - Each change is checked against these laws with the project's regulatory check. The check keeps the matrix and the
   technical file current as evidence is made.
@@ -95,7 +95,7 @@ requirements, the decisions and the fabrication output. None of it is yet the ev
 - The conformity route for each law. The applicability assessment marks most of them *verify*.
 
 - The supplier declarations for RoHS and REACH. They belong in the technical file, section 07, and are open. Part
-  choices are in [sourcing](sourcing.md).
+  choices are in [sourcing](repo:docs/contributing/sourcing.md).
 
 - Emission and radio tests. No such test is recorded (see [radio and antenna](radio-and-antenna.md)).
 

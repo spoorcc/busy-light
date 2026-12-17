@@ -16,7 +16,7 @@ The project keeps these facts with a date and a source. Stock and price change, 
 | Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |
 | Snapshots of the stock and price checks | `docs/verification/reports/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
 | Second sources of the BOM | `docs/verification/reports/second-sources-2026-12-16.md` | Draft result, 2026-12-16 |
-| Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](repo:docs/decisions/ADR-0017-datasheet-evidence-format.md) |
+| Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](../decisions/ADR-0017-datasheet-evidence-format.md) |
 | Supplier declarations | `docs/regulatory/technical-file/07-supplier-declarations/` | Kept in the technical file |
 
 Each record names its evidence in the same line. A number that no source shows is not in the record.
@@ -57,7 +57,7 @@ These are facts of the record, not a claim about the board. The owner decides ev
 
 ## The planned structure
 
-[Plan 26](repo:docs/plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. It is not built yet. The plan
+[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. It is not built yet. The plan
 proposes:
 
 - a top-level folder `sourcing/`, with one file per part, one file per shop, the dated snapshots and the waivers;
@@ -88,18 +88,18 @@ Today no gate reads the lifecycle state or the second sources. The order check (
 when a BOM line has no LCSC number and no owner waiver. The plan would add a check of the records, but not a gate on
 stock or price.
 
-See also [the fabrication output](../reference/fabrication-output.md), which says where the order numbers are read
+See also [the fabrication output](fabrication-output.md), which says where the order numbers are read
 when a package is made.
 
 <!-- requirements:start -->
 
 ## Requirements
 
-The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+The requirements this page covers. Their text is on the [requirement pages](../site/reference/requirements/index.md).
 
-- [HW-008](../reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
-- [HW-012](../reference/requirements/hardware.md#hw-012-datasheet-evidence-for-analysed-part-values) Datasheet evidence for analysed part values
-- [SYS-021](../reference/requirements/system.md#sys-021-unit-cost) Unit cost
-- [SYS-022](../reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
+- [HW-008](../site/reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [HW-012](../site/reference/requirements/hardware.md#hw-012-datasheet-evidence-for-analysed-part-values) Datasheet evidence for analysed part values
+- [SYS-021](../site/reference/requirements/system.md#sys-021-unit-cost) Unit cost
+- [SYS-022](../site/reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
 
 <!-- requirements:end -->
