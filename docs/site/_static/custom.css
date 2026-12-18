@@ -122,10 +122,10 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 .schematic-figure .dark-only { display: none; }
 @media (prefers-color-scheme: dark) {
   body:not([data-theme="light"]) .schematic-figure .light-only { display: none; }
-  body:not([data-theme="light"]) .schematic-figure .dark-only { display: block; background: #22262c; }
+  body:not([data-theme="light"]) .schematic-figure .dark-only { display: block; background: #171a1f; }
 }
 body[data-theme="dark"] .schematic-figure .light-only { display: none; }
-body[data-theme="dark"] .schematic-figure .dark-only { display: block; background: #22262c; }
+body[data-theme="dark"] .schematic-figure .dark-only { display: block; background: #171a1f; }
 .where-figure figcaption, .schematic-figure figcaption { font-size: .8rem; line-height: 1.5; color: var(--color-foreground-muted); margin-top: .75rem; }
 .zoom-open, .zoom-close { font: 600 .78rem "Inter", system-ui, sans-serif; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--card-line); background: var(--card); color: var(--color-foreground-primary); cursor: pointer; }
 .zoom-open { float: right; margin: -.1rem 0 .4rem .8rem; }

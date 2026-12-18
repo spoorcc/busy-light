@@ -54,3 +54,12 @@ def test_the_yellow_part_body_becomes_a_faint_slate() -> None:
     r, g, b = dark.dark_pixel((255, 255, 194))
     assert b >= r  # no mustard: the tint is cool
     assert max(r, g, b) < 90  # and it stays dark
+
+
+def test_a_wire_takes_the_teal_of_the_live_circuits() -> None:
+    assert dark.dark_pixel((0, 150, 0)) == dark.TEAL
+
+
+def test_the_paper_is_the_background_of_the_live_circuits() -> None:
+    lab = (Path(__file__).resolve().parents[2] / "docs/site/_static/lab.js").read_text(encoding="utf-8")
+    assert "#{:02X}{:02X}{:02X}".format(*dark.PAPER) in lab
