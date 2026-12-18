@@ -46,7 +46,8 @@ def build(net: Netlist) -> Circuit:
     low_high = round(voh * 3.3, 2)
     threshold = round(vih * LED_SUPPLY_V, 2)
 
-    # Layout as in the schematic sheets: signals run from left to right, rails point up, grounds hang down.
+    # Layout as in the schematic sheets: signals run from left to right, rails point up, grounds
+    # hang down.
     c.text((32, 48), "LED data line: processor pin to the first LED", 18)
     c.text((64, 112), "Processor pin: open (reset), low, or high", 14)
     # the first position is left open: the pin does not drive the line

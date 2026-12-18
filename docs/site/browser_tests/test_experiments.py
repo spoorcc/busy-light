@@ -178,12 +178,8 @@ def test_led_e2_the_margin_without_the_buffer(page: Page, origin: str) -> None:
 def test_a_broken_circuit_fails_the_experiment(page: Page, origin: str) -> None:
     """The checks must be able to fail: without its limiter the short circuit draws no current."""
     circuit = docs_sim.load("usb-input", NET)
-    broken = (
-        "\n".join(
-            line for line in circuit.emit().splitlines() if not line.startswith("213 320 160 ")
-        )
-        + "\n"
-    )
+    limiter = next(e.line for e in circuit.elements if e.name == "U7")
+    broken = "\n".join(line for line in circuit.emit().splitlines() if line != limiter) + "\n"
     assert broken != circuit.emit()
     with pytest.raises(AssertionError):
         Sim(page, origin, circuit, broken)

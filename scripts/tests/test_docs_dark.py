@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Site colours of the schematic sheets (SYS-054): each kind of KiCad ink takes the colour that the site uses."""
+"""Site colours of the schematic sheets (SYS-054): each kind of KiCad ink takes the colour that the
+site uses."""
 
 from __future__ import annotations
 

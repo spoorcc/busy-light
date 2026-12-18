@@ -54,7 +54,8 @@ def build(net: Netlist) -> Circuit:
         "HW-020",
     )
 
-    # Layout as in the schematic sheets: signals run from left to right, rails point up, grounds hang down.
+    # Layout as in the schematic sheets: signals run from left to right, rails point up, grounds
+    # hang down.
     # ---- the current path (sheet "Power rails")
     c.text((32, 48), "Power path: connector, shunt, load switch, 5 V rail (HW-017, HW-020)", 18)
     c.supply("J1_VBUS", (64, 240), (64, 144), 5, "J1.A4 J1.A9 J1.B4 J1.B9")

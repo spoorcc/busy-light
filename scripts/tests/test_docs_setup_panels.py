@@ -23,7 +23,9 @@ def test_no_panel_shows_a_ring_pattern_of_the_device() -> None:
     """The pattern of the ring on Lumnal is not defined: the panels use one neutral colour."""
     for name in panels.PANELS:
         svg = panels.render(name)
-        assert panels.WARN not in svg.replace(f'stroke="{panels.WARN}"', "") or name == "x1-failed", name
+        assert (
+            panels.WARN not in svg.replace(f'stroke="{panels.WARN}"', "") or name == "x1-failed"
+        ), name
     svg = panels.device(100, 100, 2.5)
     assert svg.count(f'fill="{panels.ACCENT}"') == panels.RING_LEDS
 
@@ -64,7 +66,11 @@ def test_every_full_size_phone_has_the_same_size() -> None:
     for name in panels.PANELS:
         if name == "00-parts":
             continue
-        for match in re.finditer(r'<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)" rx="[\d.]+" fill="#1B1E23"', panels.render(name)):
+        for match in re.finditer(
+            r'<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)" '
+            r'rx="[\d.]+" fill="#1B1E23"',
+            panels.render(name),
+        ):
             if float(match.group(2)) > 200:  # a phone; the other dark rectangles are small
                 sizes.add((match.group(1), match.group(2)))
     assert sizes == {(f"{panels.PHONE_W:.1f}", f"{panels.PHONE_H:.1f}")}
@@ -79,11 +85,17 @@ def test_the_qr_picture_has_the_structure_of_a_qr_symbol() -> None:
     matrix = panels.qr_matrix()
     n = panels.QR_MODULES
     assert len(matrix) == n and all(len(row) == n for row in matrix)
-    for row0, col0 in ((0, 0), (0, n - 7), (n - 7, 0)):  # finder: dark ring, white ring, dark 3 x 3 centre
+    for row0, col0 in (
+        (0, 0),
+        (0, n - 7),
+        (n - 7, 0),
+    ):  # finder: dark ring, white ring, dark 3 x 3 centre
         assert all(matrix[row0][col0 + c] and matrix[row0 + 6][col0 + c] for c in range(7))
         assert all(not matrix[row0 + 1][col0 + c] for c in range(1, 6))
         assert all(matrix[row0 + r][col0 + c] for r in (2, 3, 4) for c in (2, 3, 4))
-    assert [matrix[6][i] for i in range(8, 17)] == [i % 2 == 0 for i in range(8, 17)]  # the timing pattern
+    assert [matrix[6][i] for i in range(8, 17)] == [
+        i % 2 == 0 for i in range(8, 17)
+    ]  # the timing pattern
 
 
 def test_the_qr_picture_is_about_half_dark_and_does_not_change() -> None:

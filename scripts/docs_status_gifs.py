@@ -17,9 +17,8 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 import docs_led_layout as layout
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "site" / "_art" / "status"
@@ -106,7 +105,8 @@ CENTRE_DOT = 4.5
 
 
 def _positions() -> list[tuple[float, float, float]]:
-    """(x, y, radius) of every LED, D1 to D36 at the positions of the board: the ring first, then the centre."""
+    """(x, y, radius) of every LED, D1 to D36 at the positions of the board: the ring first, then
+    the centre."""
     centre = SIZE / 2
     leds = layout.led_positions()
     return [

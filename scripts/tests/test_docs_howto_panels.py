@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import docs_howto_panels as panels  # noqa: E402
+from docs_setup_panels import ACCENT
 
 PAGES = Path(__file__).resolve().parents[2] / "docs" / "site" / "how-to"
 PAGE_OF = {"jenkins": PAGES / "connect-jenkins.md", "teams": PAGES / "teams-status.md"}
@@ -35,7 +36,11 @@ def test_every_panel_is_used_once_with_its_alt_text() -> None:
 
 def test_no_page_uses_a_panel_that_does_not_exist() -> None:
     for kind, path in PAGE_OF.items():
-        used = {line.split("_art/")[1].split(".svg")[0] for line in path.read_text().splitlines() if f"_art/{kind}/" in line and ".svg" in line}
+        used = {
+            line.split("_art/")[1].split(".svg")[0]
+            for line in path.read_text().splitlines()
+            if f"_art/{kind}/" in line and ".svg" in line
+        }
         assert used <= set(panels.PANELS), used - set(panels.PANELS)
 
 
@@ -43,7 +48,7 @@ def test_the_ring_is_one_neutral_colour() -> None:
     """The pattern of the ring is not defined, so no panel colours the LEDs by state."""
     for name in panels.PANELS:
         svg = panels.render(name)
-        assert svg.count(f'fill="{panels.ACCENT}"') >= 0
+        assert svg.count(f'fill="{ACCENT}"') >= 0
         assert "#1F78D1" not in svg, name
 
 

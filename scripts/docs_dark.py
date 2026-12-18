@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Colours of the stored schematic sheets for the documentation site, light and dark (SYS-054).
 
-The sheets are exports of KiCad: ink of a few fixed colours on white. Each pixel is sorted by hue into the
-kind of ink it belongs to (wire, part outline, text, note, heading, part body), and the kind is drawn in the
-colour that the site uses for the same job: the wires in the teal of the live circuits, the parts in their
+The sheets are exports of KiCad: ink of a few fixed colours on white. Each pixel is sorted by hue
+into the
+kind of ink it belongs to (wire, part outline, text, note, heading, part body), and the kind is
+drawn in the
+colour that the site uses for the same job: the wires in the teal of the live circuits, the parts
+in their
 grey, the text in the text colour of the theme. The strength of the ink (the antialiasing) is kept.
 Placement and text are not changed. This is a re-colouring of the export, not a KiCad colour theme.
 """
@@ -12,7 +15,7 @@ from __future__ import annotations
 
 import colorsys
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, TypeGuard
 
 from PIL import Image
 
@@ -37,7 +40,8 @@ def _hex(value: str) -> RGB:
     return int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16)
 
 
-# Site colours: custom.css and conf.py (text, muted, banner text, surface), lab.js (paper, wire, part)
+# Site colours: custom.css and conf.py (text, muted, banner text, surface), lab.js (paper, wire,
+# part)
 DARK = Palette(
     paper=_hex("#171A1F"),
     text=_hex("#F4F3EE"),
@@ -60,6 +64,10 @@ LIGHT = Palette(
 )
 
 
+def _is_rgb(value: object) -> TypeGuard[RGB]:
+    return isinstance(value, tuple) and len(value) == len(DARK.paper)  # an RGB triple
+
+
 def _mix(paper: RGB, ink: RGB, amount: float) -> RGB:
     amount = max(0.0, min(1.0, amount))
     r, g, b = (round(p + (i - p) * amount) for p, i in zip(paper, ink, strict=True))
@@ -67,7 +75,8 @@ def _mix(paper: RGB, ink: RGB, amount: float) -> RGB:
 
 
 def kind_of(hue: float) -> str:
-    """The ink of KiCad that has this hue (0 to 1): red parts, green wires, teal labels, blue headings, purple notes."""
+    """The ink of KiCad that has this hue (0 to 1): red parts, green wires, teal labels, blue
+    headings, purple notes."""
     if hue < 0.06 or hue >= 0.90:  # noqa: PLR2004
         return "part"
     if 0.25 <= hue < 0.42:  # noqa: PLR2004
@@ -87,7 +96,9 @@ def recolour_pixel(rgb: RGB, palette: Palette) -> RGB:
     if 0.10 <= hue <= 0.22 and high >= 240 and low >= 150:  # noqa: PLR2004  (the pale yellow of a body)
         return _mix(palette.paper, palette.body, (255 - low) / (255 - BODY_FILL))
     ink: RGB = getattr(palette, kind_of(hue))
-    return _mix(palette.paper, ink, (255 - low) / 255)  # the ink coverage: its smallest channel is 0
+    return _mix(
+        palette.paper, ink, (255 - low) / 255
+    )  # the ink coverage: its smallest channel is 0
 
 
 def recolour(source: Path, target: Path, palette: Palette) -> None:
@@ -95,7 +106,7 @@ def recolour(source: Path, target: Path, palette: Palette) -> None:
     colours = image.getcolors(MAX_COLOURS)
     if colours is None:
         raise ValueError(f"{source}: more than {MAX_COLOURS} colours")
-    table = {rgb: recolour_pixel(rgb, palette) for _count, rgb in colours}
+    table = {rgb: recolour_pixel(rgb, palette) for _count, rgb in colours if _is_rgb(rgb)}
     raw = image.tobytes()
     pixels = zip(raw[0::3], raw[1::3], raw[2::3], strict=True)
     out = Image.frombytes("RGB", image.size, bytes(v for p in pixels for v in table[p]))

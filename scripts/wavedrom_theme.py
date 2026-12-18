@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Apply the project theme to a WaveDrom SVG, in place.
 
-wavedrom-cli has no theme option, and its built-in skin uses Helvetica, black hairlines and blue labels.
+wavedrom-cli has no theme option, and its built-in skin uses Helvetica, black hairlines and blue
+labels.
 This script swaps the embedded stylesheet for one in the colours and font of the other diagrams
 (Mermaid init line, PlantUML skinparams) and adds a margin so thick strokes are not clipped.
 The wave geometry stays exactly as WaveDrom made it. Run by scripts/build_diagrams.sh.
@@ -38,7 +39,9 @@ STYLE = (
 
 _STYLE_BLOCK = re.compile(r"<style type=\"text/css\">.*?</style>", re.S)
 _GRID = re.compile(r"stroke:#888;stroke-width:0\.5;stroke-dasharray:1,3")
-_ROOT = re.compile(r'(<svg [^>]*?)height="(\d+)"([^>]*?)width="(\d+)"([^>]*?)viewBox="0 0 (\d+) (\d+)"')
+_ROOT = re.compile(
+    r'(<svg [^>]*?)height="(\d+)"([^>]*?)width="(\d+)"([^>]*?)viewBox="0 0 (\d+) (\d+)"'
+)
 _BACKGROUND = re.compile(r'<rect width="(\d+)" height="(\d+)" style="stroke:none;fill:white"/>')
 
 
@@ -57,8 +60,10 @@ def theme(svg: str) -> str:
 
     svg = _ROOT.sub(root, svg, count=1)
     return _BACKGROUND.sub(
-        lambda m: f'<rect x="{-_MARGIN}" y="{-_MARGIN}" width="{int(m.group(1)) + pad}" '
-        f'height="{int(m.group(2)) + pad}" style="stroke:none;fill:white"/>',
+        lambda m: (
+            f'<rect x="{-_MARGIN}" y="{-_MARGIN}" width="{int(m.group(1)) + pad}" '
+            f'height="{int(m.group(2)) + pad}" style="stroke:none;fill:white"/>'
+        ),
         svg,
         count=1,
     )

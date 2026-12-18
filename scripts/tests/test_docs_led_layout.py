@@ -2,6 +2,7 @@
 """Plan 28 (SYS-054): the LED positions of the pictures come from the board file."""
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +33,9 @@ def test_the_ring_is_two_arcs_of_16_with_the_same_pitch_and_two_equal_gaps() -> 
     angles = [layout.angle_deg(p) for p in LEDS[:32]]
     steps = [_step(angles[i], angles[(i + 1) % 32]) for i in range(32)]
     pitch = steps[0]
-    inside = [s for i, s in enumerate(steps) if i not in (15, 31)]  # D16 to D17 and D32 to D1 cross a gap
+    inside = [
+        s for i, s in enumerate(steps) if i not in (15, 31)
+    ]  # D16 to D17 and D32 to D1 cross a gap
     assert all(s == pytest.approx(pitch, abs=0.2) for s in inside)
     assert steps[15] == pytest.approx(steps[31], abs=0.2)
     assert steps[15] > 4 * pitch
@@ -40,7 +43,10 @@ def test_the_ring_is_two_arcs_of_16_with_the_same_pitch_and_two_equal_gaps() -> 
 
 def test_the_gaps_are_at_the_connector_and_the_radio_module() -> None:
     angles = sorted(layout.angle_deg(p) for p in LEDS[:32])
-    gaps = sorted(((b - a) % 360, (a + b) / 2) for a, b in zip(angles, angles[1:] + [angles[0] + 360], strict=True))
+    gaps = sorted(
+        ((b - a) % 360, (a + b) / 2)
+        for a, b in zip(angles, angles[1:] + [angles[0] + 360], strict=True)
+    )
     biggest = gaps[-2:]
     centres = sorted(round(c % 360) for _, c in biggest)
     assert centres == [90, 270]
@@ -58,9 +64,9 @@ def test_the_centre_leds_are_under_the_button() -> None:
 
 def test_the_setup_page_prototype_uses_the_angles_of_the_board() -> None:
     """The prototype copies the angles of D1 to D32; a changed board must change the prototype."""
-    import re
-
-    source = (Path(__file__).resolve().parents[2] / "docs" / "site" / "_prototype" / "setup" / "setup.js").read_text()
+    source = (
+        Path(__file__).resolve().parents[2] / "docs" / "site" / "_prototype" / "setup" / "setup.js"
+    ).read_text()
     match = re.search(r"var ANGLES = \[([^\]]+)\];", source)
     assert match, "setup.js has no ANGLES list"
     angles = [float(value) for value in match.group(1).split(",")]
