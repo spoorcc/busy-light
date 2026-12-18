@@ -1,6 +1,6 @@
 # 30 -- Orientation sensor on the board (HW-011, schematic and PCB)
 
-- **Status:** Draft (v2, after the first goldfish pass; the readiness pass is open)
+- **Status:** Approved by the owner 2026-12-18 (G1). Gates G2 to G5 and G7 stay open; the readiness pass of RV-039 was NO-GO on those gates, so no step after step 0 starts until its gate closes.
 - **Date:** 2026-12-18  **Owner:** Ben Spoor (decisions); assistant (draft)
 - **Area:** hw (with a firmware requirement gate, section 5.3)
 - **Requirements addressed:** HW-011 (Approved, values in brackets open), SYS-047 (Draft; traced through HW-011)
