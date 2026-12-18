@@ -24,6 +24,7 @@ on:
       - "scripts/panel*"
       - "scripts/requirements-fab*.txt"
       - "sourcing/**"
+      - "scripts/avl.py"
       - ".github/workflows/fab-release.yml"
 permissions:
   contents: read

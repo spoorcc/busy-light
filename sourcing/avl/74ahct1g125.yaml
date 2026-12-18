@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "74AHCT1G125"
+footprint: null
+part:
+  manufacturer: "Texas Instruments"
+  mpn: "SN74AHCT1G125DCKR"
+order_numbers:
+  lcsc: "C350557"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SC-70-5 (DCK), ADR-0023"

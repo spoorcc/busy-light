@@ -83,3 +83,123 @@ def test_duplicate_shop_name_fails(tmp_path: Path) -> None:
     (folder / "mouser2.yaml").write_text(GOOD.format(name="mouser"), encoding="utf-8")
     with pytest.raises(avl.AvlError, match="file name"):
         avl.load_suppliers(folder)
+
+
+# ------------------------------------------------------------------------ part records (plan 26 S2)
+PART = """\
+schema_version: "1"
+key: "10k"
+footprint: "R_0402_1005Metric"
+part:
+  manufacturer: "UNI-ROYAL"
+  mpn: "0402WGF1002TCE"
+order_numbers:
+  lcsc: "C25744"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "a provenance text"
+"""
+RECORD_NAME = "10k--r-0402-1005metric.yaml"
+EXPECTED_RECORDS = 34  # the used keys of the stored schematic (plan 26 S2.0)
+SHOPS = {"lcsc": {"name": "lcsc"}}
+
+
+def _records(tmp_path: Path, text: str = PART, name: str = RECORD_NAME) -> Path:
+    folder = tmp_path / "avl"
+    folder.mkdir()
+    (folder / name).write_text(text, encoding="utf-8")
+    return folder
+
+
+def test_repository_part_records_load() -> None:
+    records = avl.load_records()
+    assert len(records) == EXPECTED_RECORDS
+    esp = records[("ESP32-C3-MINI-1", None)]
+    assert esp["lifecycle"]["state"] == "active"
+    assert esp["order_numbers"]["lcsc"] == "C50390200"
+    assert (
+        avl.resolve("10k", "Resistor_SMD:R_0402_1005Metric", records)["part"]["mpn"]
+        == "0402WGF1002TCE"
+    )
+
+
+def test_resolution_prefers_the_footprint_record_then_the_value_record() -> None:
+    records = avl.load_records()
+    assert avl.resolve("10k", "Resistor_SMD:R_0603_1608Metric", records) is None
+    assert (
+        avl.resolve("WS2812B", "LED_SMD:LED_WS2812B-2020", records)["part"]["mpn"]
+        == "WS2812B-2020-V6"
+    )
+
+
+def test_valid_part_record_loads(tmp_path: Path) -> None:
+    assert set(avl.load_records(_records(tmp_path), SHOPS)) == {("10k", "R_0402_1005Metric")}
+
+
+def test_file_names_follow_the_slug_rule() -> None:
+    assert avl.record_file_name("16.2k 0.1%", None) == "16-2k-0-1.yaml"
+    assert avl.record_file_name("10k", "R_0402_1005Metric") == "10k--r-0402-1005metric.yaml"
+    with pytest.raises(avl.AvlError):
+        avl.record_file_name("%%", None)
+
+
+def test_part_record_folder_missing_or_empty_fails(tmp_path: Path) -> None:
+    with pytest.raises(avl.AvlError, match="missing"):
+        avl.load_records(tmp_path / "nope", SHOPS)
+    (tmp_path / "avl").mkdir()
+    with pytest.raises(avl.AvlError, match="no part record"):
+        avl.load_records(tmp_path / "avl", SHOPS)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (PART.replace('key: "10k"', "key: 100"), "key"),
+        (PART.replace('footprint: "R_0402_1005Metric"', "footprint: 1"), "footprint"),
+        (PART.replace('footprint: "R_0402_1005Metric"', "footprint: null"), "file name"),
+        (PART.replace('schema_version: "1"', "schema_version: 1"), "schema_version"),
+        (PART + "extra: 1\n", "unknown field"),
+        (PART.replace("no_order_number_reason: null\n", ""), "missing field"),
+        (PART.replace('  mpn: "0402WGF1002TCE"', ""), "mpn"),
+        (
+            PART.replace('  mpn: "0402WGF1002TCE"', '  mpn: "0402WGF1002TCE"\n  note: "x"'),
+            "exactly",
+        ),
+        (PART.replace('lcsc: "C25744"', 'arrow: "A1"'), "no shop record"),
+        (PART.replace('lcsc: "C25744"', "lcsc: {}"), "order number"),
+        (
+            PART.replace('order_numbers:\n  lcsc: "C25744"', "order_numbers: {}"),
+            "no_order_number_reason",
+        ),
+        (PART.replace('state: "unknown"', 'state: "maybe"'), "state"),
+        (PART.replace('state: "unknown"', 'state: "eol"'), "checked_on"),
+        (
+            PART.replace('state: "unknown"', 'state: "eol"').replace(
+                "checked_on: null", 'checked_on: "2026-12-18"'
+            ),
+            "source",
+        ),
+        (
+            PART.replace('state: "unknown"', 'state: "eol"')
+            .replace("checked_on: null", "checked_on: 2026-12-18")
+            .replace("source: null", 'source: "x.md"'),
+            "checked_on",
+        ),
+        (PART.replace("decision: null", 'decision: "maybe"'), "decision"),
+        (PART.replace('provenance: "a provenance text"', "provenance: "), "provenance"),
+    ],
+)
+def test_each_part_record_failure_raises(tmp_path: Path, text: str, message: str) -> None:
+    with pytest.raises(avl.AvlError, match=message):
+        avl.load_records(_records(tmp_path, text=text, name=RECORD_NAME), SHOPS)
+
+
+def test_duplicate_key_and_footprint_fails(tmp_path: Path) -> None:
+    folder = _records(tmp_path)
+    (folder / "10k--r-0402-1005metric-b.yaml").write_text(PART, encoding="utf-8")
+    with pytest.raises(avl.AvlError, match="duplicate|file name"):
+        avl.load_records(folder, SHOPS)

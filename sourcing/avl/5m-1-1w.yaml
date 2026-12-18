@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "5m 1% 1W"
+footprint: null
+part:
+  manufacturer: "TA-I Tech"
+  mpn: "RLM12FTCMR005"
+order_numbers:
+  lcsc: "C316225"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "JLCPCB part page 2026-11-22: 125,869 in stock, extended; LCSC 125,860; datasheet TRLM-120S032E: metal alloy, 1 W, +-1 %, +-50 ppm/degC, AEC-Q200 (hw/evidence/parts/rlm12.yaml); second source Prosemi LMS12CF1P0R005 C5121708"

@@ -1,0 +1,274 @@
+[
+ {
+  "value": "100n",
+  "footprint": "",
+  "MPN": "CL10B104KB8NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C1591",
+  "Evidence": "LCSC/JLCPCB listing, web lookup 2026-11-08; JLCPCB basic part; 0603 100 nF 50 V X7R 10%"
+ },
+ {
+  "value": "10u 10V X5R",
+  "footprint": "",
+  "MPN": "CL10A106KP8NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C19702",
+  "Evidence": "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0603 10 uF 10 V (C6); one LCSC page marks it not recommended for new designs"
+ },
+ {
+  "value": "10u 25V X5R",
+  "footprint": "",
+  "MPN": "CL21A106KAYNNNE",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C15850",
+  "Evidence": "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0805 10 uF 25 V (C3); listing showed 0 stock"
+ },
+ {
+  "value": "16.2k 0.1%",
+  "footprint": "",
+  "MPN": "RT0603BRD0716K2L",
+  "Manufacturer": "Yageo",
+  "LCSC": "C728583",
+  "Evidence": "JLCPCB part page C728583 read in full 2026-12-06: Yageo RT0603BRD0716K2L, 0603 thin film, 16.2 kohm 0.1 %, 25 ppm/K, 100 mW, Extended part (not Basic); LCSC page C728583 agrees (read through a model summary of its second half). The stock is not shown on either page (stock not shown: no figure, no price); 5,140 in stock appears only in a search-result snippet of an LCSC alternatives table (2026-12-06), so the stock is an open check before the order (RV-024 OB-8)"
+ },
+ {
+  "value": "2.2u 16V X5R",
+  "footprint": "",
+  "MPN": "CL10A225KO8NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C23630",
+  "Evidence": "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0603 2.2 uF 16 V, JLCPCB basic part (C5)"
+ },
+ {
+  "value": "4.7u 16V X5R",
+  "footprint": "",
+  "MPN": "CL10A475KO8NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C19666",
+  "Evidence": "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0603 4.7 uF 16 V, JLCPCB basic part (C2)"
+ },
+ {
+  "value": "5m 1% 1W",
+  "footprint": "",
+  "MPN": "RLM12FTCMR005",
+  "Manufacturer": "TA-I Tech",
+  "LCSC": "C316225",
+  "Evidence": "JLCPCB part page 2026-11-22: 125,869 in stock, extended; LCSC 125,860; datasheet TRLM-120S032E: metal alloy, 1 W, +-1 %, +-50 ppm/degC, AEC-Q200 (hw/evidence/parts/rlm12.yaml); second source Prosemi LMS12CF1P0R005 C5121708"
+ },
+ {
+  "value": "68n C0G 5% 50V",
+  "footprint": "",
+  "MPN": "GRM3195C1H683JA05D",
+  "Manufacturer": "Murata Electronics",
+  "LCSC": "C3847777",
+  "Evidence": "LCSC page 2026-11-24: 2,335 in stock; JLCPCB page 2,338 (extended); 1206 68 nF C0G 5 % 50 V (ADR-0025)"
+ },
+ {
+  "value": "74AHCT1G125",
+  "footprint": "",
+  "MPN": "SN74AHCT1G125DCKR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C350557",
+  "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SC-70-5 (DCK), ADR-0023"
+ },
+ {
+  "value": "74LVC1G04",
+  "footprint": "",
+  "MPN": "SN74LVC1G04DCKR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C8207",
+  "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SC-70-5 (DCK), ADR-0023"
+ },
+ {
+  "value": "887k",
+  "footprint": "",
+  "MPN": "AC0603FR-07887KL",
+  "Manufacturer": "Yageo",
+  "LCSC": "C228084",
+  "Evidence": "LCSC and JLCPCB part pages 2026-11-29 (2,300 and 2,407 in stock, extended); replaces 0603WAF8873T5E C23259 (0 stock); owner answer 2026-11-29 (plan 10); 0603 887 kohm 1 % 100 mW thick film; TUSB321 VBUS_DET resistor (R21)"
+ },
+ {
+  "value": "B3U-1000P",
+  "footprint": "",
+  "MPN": "B3U-1000P",
+  "Manufacturer": "Omron",
+  "LCSC": "C231329",
+  "Evidence": "plan 11 C8 and ADR-0026 (SW1 of the board); LCSC and JLCPCB part pages read 2026-11-29 (stock 33,790 and 39,397, life cycle normal, extended, MPN equals the page title); hw/evidence/parts/sw-b3u-1000p.yaml; re-check the stock on the order day"
+ },
+ {
+  "value": "BZT52C5V1S",
+  "footprint": "",
+  "MPN": "BZT52C5V1S",
+  "Manufacturer": "LGE",
+  "LCSC": "C545356",
+  "Evidence": "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SOD-323 5.1 V 200 mW zener (4.8 to 5.4 V at 5 mA in one JLCPCB listing of the same type); several makers; JLCPCB lists other makers as Extended; ADR-0023"
+ },
+ {
+  "value": "ESD diode",
+  "footprint": "",
+  "MPN": "PESD3V3L1BA,115",
+  "Manufacturer": "Nexperia",
+  "LCSC": "C51450",
+  "Evidence": "owner choice 2026-11-09; data sheet PESDxL1BA series Rev. 02 (2009, NXP era) read 2026-11-09 (hw/evidence/parts/pesd3v3l1ba.yaml, unverified claims); LCSC listing via web search, stock and Basic/Extended status not read; a newer Nexperia revision may differ"
+ },
+ {
+  "value": "ESP32-C3-MINI-1",
+  "footprint": "",
+  "MPN": "ESP32-C3-MINI-1-N4X",
+  "Manufacturer": "Espressif",
+  "LCSC": "C50390200",
+  "Evidence": "owner decision 2026-12-16, replaces ESP32-C3-MINI-1-N4 C2838502 (NRND, module datasheet v2.3); chip revision v1.1, same pin table and land pattern; JLCPCB and LCSC part pages 2026-12-16: stock 0"
+ },
+ {
+  "value": "TLV75733PDBV",
+  "footprint": "",
+  "MPN": "TLV75733PDBVR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C485517",
+  "Evidence": "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08 only; no TI page seen"
+ },
+ {
+  "value": "TPD4E05U06DQAR",
+  "footprint": "",
+  "MPN": "TPD4E05U06DQAR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C138714",
+  "Evidence": "LCSC part page 2026-12-09 (22,955 in stock) and JLCPCB part page 2026-12-09 (extended, overseas stock 39,734); datasheet SLVSBO7O (August 2024) read 2026-12-09, hw/evidence/parts/tpd4e05u06.yaml; ADR-0035 (Proposed)"
+ },
+ {
+  "value": "TPS2553",
+  "footprint": "",
+  "MPN": "TPS2553DBVR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C55266",
+  "Evidence": "TI package addendum 25-Mar-2026 and distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08; not the latch-off -1 version"
+ },
+ {
+  "value": "TPS3808G01",
+  "footprint": "",
+  "MPN": "TPS3808G01DBVR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C19653",
+  "Evidence": "LCSC and JLCPCB part pages 2026-11-24: LCSC stock 0, JLCPCB overseas stock 4 (thin; extended); datasheet SBVS050N (hw/evidence/parts/tps3808g01.yaml); fallback Q1 variant C130062, pin-compatible, datasheet not read"
+ },
+ {
+  "value": "TUSB321",
+  "footprint": "",
+  "MPN": "TUSB321RWBR",
+  "Manufacturer": "Texas Instruments",
+  "LCSC": "C139392",
+  "Evidence": "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08; LCSC notes not recommended for new designs"
+ },
+ {
+  "value": "TVS",
+  "footprint": "",
+  "MPN": "PESD5V0S1BA,115",
+  "Manufacturer": "Nexperia",
+  "LCSC": "C19224",
+  "Evidence": "owner choice 2026-11-09 (surge option S1); LCSC/JLCPCB listing and datasheet text via web search 2026-11-09: bidirectional 5 V stand-off, SOD-323, Cd 35 pF typ at 0 V, clamp 14 V max at 12 A; datasheet read 2026-11-09 (hw/evidence/parts/pesd5v0s1ba.yaml, unverified claims); does NOT keep the 6 V pins below 6 V on its own"
+ },
+ {
+  "value": "USB-C receptacle",
+  "footprint": "",
+  "MPN": "USB4085-GF-A",
+  "Manufacturer": "Global Connector Technology (GCT)",
+  "LCSC": "C7095263",
+  "Evidence": "GCT drawing USB4085 rev B read 2026-11-09 (hw/evidence/parts/usb-c-receptacle.yaml, unverified claims); LCSC listing via web search, one snapshot showed 0 stock, check live stock; through-hole part, hand or selective soldering at assembly"
+ },
+ {
+  "value": "WS2812B",
+  "footprint": "",
+  "MPN": "WS2812B-2020-V6",
+  "Manufacturer": "Worldsemi",
+  "LCSC": "C52917434",
+  "Evidence": "LCSC and JLCPCB part pages 2026-11-29 (597,535 and 615,410 in stock, extended, life cycle normal); replaces WS2812B-2020 C965555 (stop_product, 0 stock, JLCPCB 'no longer manufactured'); owner answer 2026-11-29 (plan 10); datasheet WS2812B-2020-V6 (10 pages, read 2026-11-29): pin 1 DO, 2 GND, 3 DI, 4 VDD, pads 0.7 x 0.7 mm at 1.1 and 1.83 mm = the stored footprint, body 2.2 x 2.0 mm; VDD 3.3 to 5.3 V abs max, 12 mA per channel, VIH 0.55 VDD, T0H 220 to 380 ns, T1L at least 580 ns, reset over 280 us (firmware timing note in plan 10)"
+ },
+ {
+  "value": "100",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF1000TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25076",
+  "Evidence": "JLCPCB part page 2026-11-22: 9,893,219 in stock, basic; 0402 thick film 1% 62.5 mW 50 V; ADR-0024"
+ },
+ {
+  "value": "100k",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF1003TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25741",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023"
+ },
+ {
+  "value": "100n",
+  "footprint": "C_0402_1005Metric",
+  "MPN": "CL05B104KO5NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C1525",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: basic part, 0402 100 nF 16 V X7R 10%; ADR-0023"
+ },
+ {
+  "value": "10k",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF1002TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25744",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023"
+ },
+ {
+  "value": "180k",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF1803TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25760",
+  "Evidence": "JLCPCB part page 2026-12-16: extended, no stock figure shown; 180 kohm 1% 62.5 mW 50 V"
+ },
+ {
+  "value": "1k",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF1001TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C11702",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023"
+ },
+ {
+  "value": "1n",
+  "footprint": "C_0402_1005Metric",
+  "MPN": "CL05B102KB5NNNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C14442",
+  "Evidence": "LCSC and JLCPCB part pages 2026-11-24: 0402 1 nF 50 V X7R 10 %, extended; ADR-0025 owner decision 2026-11-24"
+ },
+ {
+  "value": "1u",
+  "footprint": "C_0402_1005Metric",
+  "MPN": "CL05A105KA5NQNC",
+  "Manufacturer": "Samsung Electro-Mechanics",
+  "LCSC": "C52923",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: basic part, 0402 1 uF 25 V X5R 10%; ADR-0023"
+ },
+ {
+  "value": "330",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF3300TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25104",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023; the 330 ohm value is read from the part number, the listing text did not show it"
+ },
+ {
+  "value": "470",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "0402WGF4700TCE",
+  "Manufacturer": "UNI-ROYAL",
+  "LCSC": "C25117",
+  "Evidence": "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023"
+ },
+ {
+  "value": "910k 1%",
+  "footprint": "R_0402_1005Metric",
+  "MPN": "ERJ2RKF9103X",
+  "Manufacturer": "Panasonic",
+  "LCSC": "C409936",
+  "Evidence": "LCSC and JLCPCB part pages 2026-11-24 (500 and 540 in stock, extended); 910 k replaces 931 k, ADR-0025"
+ }
+]

@@ -388,7 +388,7 @@ def test_missing_list_format(tmp_path: Path) -> None:
 
 
 def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
-    """Every listed ref is on the board, and its value has an MPN but no LCSC number in sourcing.py.
+    """Every listed ref is on the board; its value has an MPN but no LCSC number in its record.
 
     A number added there makes this test ask for the list update. The board is the stored board
     when it exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005,

@@ -10,7 +10,7 @@ The project keeps these facts with a date and a source. Stock and price change, 
 
 | Kind of fact | Where | Size, 2026-12-17 |
 |--------------|-------|------------------|
-| MPN, manufacturer, LCSC number and the evidence of each | `hw/kicad/gen/sourcing.py`, read by the schematic generator | 53 records: 41 by symbol value, 12 by value and footprint |
+| MPN, manufacturer, LCSC number and the provenance of each | `sourcing/avl/`, read by `hw/kicad/gen/sourcing.py` (schematic generator) | 34 part records: 23 by symbol value, 11 by value and footprint; the records of unused keys are in git history |
 | Parts with no LCSC number yet | `sourcing/waivers/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
 | Waivers for must-place parts with no LCSC number | `sourcing/waivers/fab_owner_waivers.txt` | None (note of 2026-11-22) |
 | Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |

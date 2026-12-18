@@ -7,7 +7,7 @@ Where the sourcing information of the product is, and how to add or change it. D
 | Kind of information | Where | Notes |
 |---|---|---|
 | Shop records (one file per shop: role, status, sourced facts, what was not read) | [suppliers/](suppliers/) | `jlcpcb`, `lcsc`, `mouser`, `digikey`, `pcbway` |
-| Part records (manufacturer, MPN, order number per shop, lifecycle) | `avl/` | Added in plan 26 S2; one file per symbol value or value and footprint |
+| Part records (manufacturer, MPN, order number per shop, lifecycle) | [avl/](avl/) | 34 records of the used symbol values; one file per value or value and footprint |
 | Dated stock and price snapshots | [snapshots/](snapshots/) | Reports of the live check and of the browser checks, with their date |
 | Owner waivers and missing order numbers | [waivers/](waivers/) | Only the owner adds lines; the order check reads them |
 | Datasheet facts of each part | `hw/evidence/parts/` | Source of each part fact; the U10 package difference is noted there |
@@ -34,4 +34,4 @@ Copy the fields of an existing file in `suppliers/`. The file name is the shop n
 
 ## Add a part
 
-Part records arrive with plan 26 S2. Until then the part data stays in `hw/kicad/gen/sourcing.py`.
+Create one file in `avl/` named by the slug rule (`scripts/avl.py`, `record_file_name`): the key is the symbol Value text, and a footprint record also names the footprint without its library. Every shop named in `order_numbers` needs a shop record. Lifecycle is `unknown` unless a source and a date are known. The schematic generator reads the records; the loader fails closed, so a bad record stops the build.

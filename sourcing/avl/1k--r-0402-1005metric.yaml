@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "1k"
+footprint: "R_0402_1005Metric"
+part:
+  manufacturer: "UNI-ROYAL"
+  mpn: "0402WGF1001TCE"
+order_numbers:
+  lcsc: "C11702"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023"

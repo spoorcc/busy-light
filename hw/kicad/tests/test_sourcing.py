@@ -15,6 +15,25 @@ import sourcing  # noqa: E402
 from kiutils.schematic import Schematic  # noqa: E402
 
 
+GOLDEN = HERE / "data" / "sourcing-golden-s2.json"
+
+
+class GoldenRowsTest(unittest.TestCase):
+    """Plan 26 S2 (TC-334): the records give the same rows as the table before the change (all used keys).
+    Temporary: the golden file is deleted at S3."""
+
+    def test_the_records_equal_the_old_table_for_every_used_key(self):
+        import json
+
+        rows = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 34)
+        for r in rows:
+            fp = r["footprint"]
+            got = sourcing.SOURCING_BY_FP[(r["value"], fp)] if fp else sourcing.SOURCING[r["value"]]
+            want = {"MPN": r["MPN"], "Manufacturer": r["Manufacturer"], "LCSC": r["LCSC"], "Evidence": r["Evidence"]}
+            self.assertEqual(got, want, (r["value"], fp))
+
+
 class SourcingTableTest(unittest.TestCase):
     def test_every_entry_has_mpn_and_evidence(self):
         for value, e in sourcing.SOURCING.items():
@@ -46,16 +65,11 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         f = sourcing.sourcing_fields("887k", "Resistor_SMD:R_0603_1608Metric")
         self.assertEqual(f, {"MPN": "AC0603FR-07887KL", "Manufacturer": "Yageo", "LCSC": "C228084"})
 
-    def test_sw1_is_the_shou_han_switch(self):
-        f = sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")
-        self.assertEqual(f, {"MPN": "TS5215A 160gf", "Manufacturer": "SHOU HAN", "LCSC": "C412369"})
-
     def test_sw1_b3u_is_the_omron_switch(self):
         # plan 11 C8 / ADR-0026: the value of the board's SW1; the entry is keyed by value, so the TL3342 "Button" stays
         f = sourcing.sourcing_fields("B3U-1000P", "Button_Switch_SMD:SW_SPST_B3U-1000P")
         self.assertEqual(f, {"MPN": "B3U-1000P", "Manufacturer": "Omron", "LCSC": "C231329"})
         self.assertIn("2026-11-29", sourcing.SOURCING["B3U-1000P"]["Evidence"])
-        self.assertEqual(sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")["LCSC"], "C412369")
 
     def test_u5_is_unchanged(self):
         f = sourcing.sourcing_fields("TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6")
@@ -80,7 +94,7 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         self.assertEqual((f["MPN"], f["LCSC"]), ("RT0603BRD0716K2L", "C728583"))
 
     def test_the_new_entries_name_their_evidence(self):
-        for value in ("WS2812B", "887k", "Button"):
+        for value in ("WS2812B", "887k"):
             ev = sourcing.SOURCING[value]["Evidence"]
             self.assertIn("2026-11-29", ev, value)
 

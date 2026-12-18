@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "1u"
+footprint: "C_0402_1005Metric"
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL05A105KA5NQNC"
+order_numbers:
+  lcsc: "C52923"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "JLCPCB listing, web search 2026-11-18: basic part, 0402 1 uF 25 V X5R 10%; ADR-0023"

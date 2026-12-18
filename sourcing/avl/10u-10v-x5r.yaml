@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "10u 10V X5R"
+footprint: null
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL10A106KP8NNNC"
+order_numbers:
+  lcsc: "C19702"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0603 10 uF 10 V (C6); one LCSC page marks it not recommended for new designs"

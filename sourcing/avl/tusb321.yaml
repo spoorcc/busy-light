@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "TUSB321"
+footprint: null
+part:
+  manufacturer: "Texas Instruments"
+  mpn: "TUSB321RWBR"
+order_numbers:
+  lcsc: "C139392"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08; LCSC notes not recommended for new designs"
