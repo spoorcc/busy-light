@@ -213,7 +213,7 @@ def p_registry() -> str:
 
 
 def p_preset(label: str) -> str:
-    rows = p_registry() + text(150, 187, label, size=22, colour=ACCENT, anchor="start") + jenkins_mark(124, 177, 30, ACCENT)
+    rows = p_registry() + text(158, 187, label, size=22, colour=ACCENT, anchor="start") + jenkins_mark(126, 177, 38, ACCENT)
     return badge(2) + browser(60, 62, 360, 240, rows) + tap(372, 177)
 
 
@@ -231,7 +231,7 @@ def p_interval() -> str:
 
 
 def p_token_create() -> str:
-    return badge(1) + server(120, FLOW_Y) + jenkins_mark(120, 266, 36) + sent(200, 275) + key(365, FLOW_Y, 1.7)
+    return badge(1) + server(120, FLOW_Y) + jenkins_mark(120, 290, 76) + sent(200, 275) + key(365, FLOW_Y, 1.7)
 
 
 def p_admin() -> str:
@@ -281,7 +281,7 @@ def server_source(cx: float, cy: float) -> str:
 
 
 def jenkins_source(cx: float, cy: float) -> str:
-    return server(cx, cy) + jenkins_mark(cx, cy + 92, 48) + text(cx, cy + 130, "Jenkins", size=17, weight=600)
+    return server(cx, cy) + jenkins_mark(cx, cy + 112, 76)
 
 
 PANELS: dict[str, tuple[Callable[[], str], str]] = {
