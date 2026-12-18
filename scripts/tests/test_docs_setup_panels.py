@@ -73,3 +73,21 @@ def test_every_full_size_phone_has_the_same_size() -> None:
 def test_the_phone_screen_keeps_the_ratio_of_the_prototype_pictures() -> None:
     screen = (panels.PHONE_W - 14) / (panels.PHONE_H - 28)
     assert screen == pytest.approx(390 / 844, abs=0.01)
+
+
+def test_the_qr_picture_has_the_structure_of_a_qr_symbol() -> None:
+    matrix = panels.qr_matrix()
+    n = panels.QR_MODULES
+    assert len(matrix) == n and all(len(row) == n for row in matrix)
+    for row0, col0 in ((0, 0), (0, n - 7), (n - 7, 0)):  # finder: dark ring, white ring, dark 3 x 3 centre
+        assert all(matrix[row0][col0 + c] and matrix[row0 + 6][col0 + c] for c in range(7))
+        assert all(not matrix[row0 + 1][col0 + c] for c in range(1, 6))
+        assert all(matrix[row0 + r][col0 + c] for r in (2, 3, 4) for c in (2, 3, 4))
+    assert [matrix[6][i] for i in range(8, 17)] == [i % 2 == 0 for i in range(8, 17)]  # the timing pattern
+
+
+def test_the_qr_picture_is_about_half_dark_and_does_not_change() -> None:
+    matrix = panels.qr_matrix()
+    dark = sum(cell for row in matrix for cell in row) / panels.QR_MODULES**2
+    assert 0.4 < dark < 0.6
+    assert matrix == panels.qr_matrix()

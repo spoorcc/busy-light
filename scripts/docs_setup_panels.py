@@ -150,17 +150,64 @@ def device(cx: float, cy: float, scale: float = 2.5, lit: str = ACCENT, rays: bo
     return "".join(parts)
 
 
-def qr(x: float, y: float, size: float) -> str:
-    """A QR-like square (a picture, not a code that scans)."""
-    n = 9
-    cell = size / n
-    rows = ("1101011010", "0110101101", "1011010110", "0101101011", "1110010101", "0011101010", "1010110011", "0100011101", "1101001010")
-    out = [rect(x, y, size, size, r=4, fill=PAPER, width=3)]
+QR_MODULES = 25  # a version 2 symbol
+QR_QUIET = 2  # white modules round the symbol
+
+
+def qr_matrix() -> list[list[bool]]:
+    """A QR-like symbol of 25 x 25 modules: finder, timing and alignment patterns and about half dark data modules.
+
+    The data modules come from a fixed pseudo-random sequence. The symbol encodes nothing and does not scan.
+    """
+    n = QR_MODULES
+    fixed: dict[tuple[int, int], bool] = {}
+
+    def finder(row0: int, col0: int) -> None:
+        for r in range(-1, 8):  # the ring of white modules round the finder is the separator
+            for c in range(-1, 8):
+                row, col = row0 + r, col0 + c
+                if 0 <= row < n and 0 <= col < n:
+                    ring = max(abs(r - 3), abs(c - 3))
+                    fixed[(row, col)] = ring in (3, 1, 0) and 0 <= r <= 6 and 0 <= c <= 6 and ring != 2
+
+    finder(0, 0)
+    finder(0, n - 7)
+    finder(n - 7, 0)
+    for i in range(8, n - 8):  # the timing patterns
+        fixed[(6, i)] = i % 2 == 0
+        fixed[(i, 6)] = i % 2 == 0
+    for r in range(-2, 3):  # the alignment pattern of version 2
+        for c in range(-2, 3):
+            fixed[(n - 7 + r, n - 7 + c)] = max(abs(r), abs(c)) != 1
+    state = 0x2F6B
+    matrix = []
     for row in range(n):
+        line_ = []
         for col in range(n):
-            finder = (row < 3 and col < 3) or (row < 3 and col >= n - 3) or (row >= n - 3 and col < 3)
-            if finder or rows[row][col] == "1":
-                out.append(f'<rect x="{x + col * cell:.1f}" y="{y + row * cell:.1f}" width="{cell:.1f}" height="{cell:.1f}" fill="{INK}"/>')
+            state = (state * 1103515245 + 12345) & 0x7FFFFFFF
+            line_.append(fixed.get((row, col), bool((state >> 16) & 1)))
+        matrix.append(line_)
+    return matrix
+
+
+def qr(x: float, y: float, size: float) -> str:
+    """A QR-like picture (it does not scan). `size` includes the quiet zone."""
+    total = QR_MODULES + 2 * QR_QUIET
+    cell = size / total
+    out = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="{PAPER}"/>']
+    for row, cells in enumerate(qr_matrix()):
+        col = 0
+        while col < QR_MODULES:  # one rectangle for each run of dark modules in a row
+            if not cells[col]:
+                col += 1
+                continue
+            start = col
+            while col < QR_MODULES and cells[col]:
+                col += 1
+            out.append(
+                f'<rect x="{x + (QR_QUIET + start) * cell:.2f}" y="{y + (QR_QUIET + row) * cell:.2f}" '
+                f'width="{(col - start) * cell:.2f}" height="{cell:.2f}" fill="{INK}" shape-rendering="crispEdges"/>'
+            )
     return "".join(out)
 
 
@@ -212,7 +259,7 @@ def parts() -> str:
     cells = [
         (95, 100, "Lumnal", lambda cx, cy: device(cx, cy, 0.76, lit=INK)),
         (240, 100, "USB-C supply", lambda cx, cy: rect(cx - 28, cy - 24, 56, 48, r=8) + line(cx - 12, cy - 24, cx - 12, cy - 38) + line(cx + 12, cy - 24, cx + 12, cy - 38) + line(cx + 28, cy, cx + 44, cy, width=5)),
-        (385, 100, "Label", lambda cx, cy: rect(cx - 36, cy - 30, 72, 60, r=8) + qr(cx - 26, cy - 22, 36) + line(cx + 14, cy - 12, cx + 26, cy - 12, width=3) + line(cx + 14, cy, cx + 26, cy, width=3) + line(cx + 14, cy + 12, cx + 26, cy + 12, width=3)),
+        (385, 100, "Label", lambda cx, cy: rect(cx - 40, cy - 32, 80, 64, r=8) + qr(cx - 32, cy - 26, 52) + line(cx + 22, cy - 12, cx + 30, cy - 12, width=3) + line(cx + 22, cy, cx + 30, cy, width=3) + line(cx + 22, cy + 12, cx + 30, cy + 12, width=3)),
         (165, 250, "Wi-Fi password", lambda cx, cy: wifi(cx, cy - 4, 30) + rect(cx - 40, cy + 8, 80, 28, r=8, width=3) + text(cx, cy + 30, "••••", size=22)),
         (315, 246, "Phone", lambda cx, cy: phone(cx, cy - 58, scale=0.38)),
     ]
@@ -233,7 +280,7 @@ def p_plug() -> str:
 
 
 def p_scan() -> str:
-    label = rect(40, 105, 190, 130, r=10, fill="#F7F6F2") + qr(58, 121, 98) + line(172, 146, 208, 146, width=3) + line(172, 168, 208, 168, width=3) + line(172, 190, 208, 190, width=3)
+    label = rect(40, 105, 190, 130, r=10, fill="#F7F6F2") + qr(52, 115, 118) + line(184, 146, 214, 146, width=3) + line(184, 168, 214, 168, width=3) + line(184, 190, 214, 190, width=3)
     rays = line(318, 40, 232, 128, ACCENT, 3, "8 8") + line(318, 70, 232, 190, ACCENT, 3, "8 8")
     return badge(2) + label + rays + phone(390, PHONE_TOP)
 
