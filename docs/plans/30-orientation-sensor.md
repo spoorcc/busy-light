@@ -33,7 +33,7 @@ gate G4); the BMA400 alternative; the mechanical housing outside the ring-axis d
   traces, test points, connector pads), and the analysis is run up to the true limit (75 pF for 4.7 kohm, section 4.4). The prototype
   (TC-211) confirms the figure; it does not set it.
 - **2.4 GPIO3 and firmware.** GPIO3 is not free. The firmware sets it as an input with a pull-down (power-cap code, see section 1).
-  Using GPIO3 for `ORI_INT1` changes that code and the SW requirement that covers it (gate G3). ADR-0018 says all usable GPIOs are
+  Using GPIO3 for `ORI_INT1` changes that code and the SW requirement that covers it (gate G3). **Owner decision 2026-12-18: GPIO3 is accepted for `ORI_INT1` (D108).** SW-009 amendment 15 (unused pins) still has to be amended before the `sw/` change (G3). ADR-0018 says all usable GPIOs are
   used; that statement is out of date and is not edited here. GPIO3 is on ADC1, is not a strapping pin on the ESP32-C3-MINI-1 (the
   board's own `layout_full.py` comment and ADR-0009 E10 say the strapping pins are GPIO2, GPIO8 and GPIO9), and is not a USB pin. The
   module evidence file (`hw/evidence/parts/esp32-c3-mini-1.yaml`) is to be checked for this claim in step 0; it is not verified here.
@@ -193,7 +193,7 @@ Not run and not planned in this change: SPICE of the sensor's internal circuit (
 **Open questions for the owner (gates in 5.3)**
 - O1 (G2): sensor position and axis mapping (4.6).
 - O2: pull-up value is 4.7 kohm (4.4); the 10 kohm option is removed by calculation. Owner to confirm 4.7 kohm.
-- O3 (G7): second source with the same footprint.
+- O3 (G7): second source with the same footprint. Search 2026-12-18 (standard and extended): no non-ST part with a verified pinout in the same 2x2 mm LGA-12 package was found. Same-vendor members (LIS2DH12, LIS2HH12, LIS2DTW12, LIS2DS12) are alternates, not second sources, and their packages and pinouts are not verified here. BMA400 is a different device (LGA-12, 2x2 mm per its evidence file) with no verified pinout match. Owner to choose: a same-vendor alternate with its own driver, a verified pinout check on a named candidate, or a dated HW-028 waiver.
 - O4 (G4): the cost bracket figure, or the order to dated quotes.
 - O5 (G6): top-side placement (proposal: top).
 - O6 (G3): the SW requirement text for the driver and GPIO3.
