@@ -11,6 +11,7 @@ import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
 import docs_registers  # noqa: E402
 import docs_requirements  # noqa: E402
+import docs_howto_panels  # noqa: E402
 import docs_setup_panels  # noqa: E402
 import docs_sim  # noqa: E402
 import docs_status_gifs  # noqa: E402
@@ -114,6 +115,7 @@ docs_sim.generate()
 docs_art.generate()
 docs_status_gifs.generate()
 docs_setup_panels.generate()
+docs_howto_panels.generate()
 docs_requirements.generate()
 docs_trace.generate()
 docs_registers.generate()
