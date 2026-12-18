@@ -7,7 +7,7 @@
 - **Constraints:** HW-001, HW-003, HW-004, HW-005, HW-008, HW-012, HW-013, HW-026, HW-028, SW-009 (firmware GPIO use)
 - **Decisions:** ADR-0040 (LIS2DW12 with an interrupt line, Accepted 2026-12-18); ADR-0018 (GPIO1 and GPIO4 reserved, out of date, see 2.4); ADR-0009 (GPIO4 is JTAG MTMS); ADR-0037 (sourcing records)
 - **Owner decisions so far (2026-12-18, chat; to be recorded in `docs/journal/2026-12-18-hw-011-approval.md`):** (1) the HW-011 cost bracket is to be raised, figure not yet given; (2) the interrupt uses GPIO3; (3) schematic and PCB in one plan with one review.
-- **EGM review record:** comprehension pass done; antagonistic passes done (three lenses, 53 findings, all answered in section 10); readiness pass open. The record is `docs/reviews/` (to be numbered).
+- **EGM review record:** `docs/reviews/RV-039-plan-30-goldfish.md`. Comprehension pass matched; three antagonistic passes done (53 findings, all answered in section 10); readiness pass **NO-GO** (the plan stays Draft until G1 and the owner answers in section 7).
 
 ## 1. Problem definition
 
