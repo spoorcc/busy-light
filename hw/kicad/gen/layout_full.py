@@ -289,10 +289,11 @@ BOXES["U16"] = L.box_symbol("ESD_TPD4E05U06", [
     ("7", "CC1", "right", -2.54, "passive"), ("6", "CC2", "right", -5.08, "passive")], half_w=7.62, half_h=12.7)   # tall: the GND pin names inside the body must not meet CC2
 BOX_LIB["U16"] = "ESD_TPD4E05U06"
 # LIS2DW12 (DS11811 Rev 9, table 12 and figure 6, page 20): pin numbers as the datasheet; the sides are the figure's,
-# not the package's. Pins 6 and 8 are both GND. CS, SA0, RES and NC are straps (plan 30 section 4.2).
+# not the package's. Pins 6 and 8 are both GND. CS, SA0, RES and NC are straps (plan 30 section 4.2). SA0 is an
+# input like CS: a bidirectional pin on the GND flag net fails the ERC pin_to_pin rule.
 BOXES["U17"] = L.box_symbol("LIS2DW12", [
     ("1", "SCL", "left", 5.08, "bidirectional"), ("2", "CS", "left", 2.54, "input"),
-    ("3", "SA0", "left", 0, "bidirectional"), ("4", "SDA", "left", -2.54, "bidirectional"),
+    ("3", "SA0", "left", 0, "input"), ("4", "SDA", "left", -2.54, "bidirectional"),
     ("12", "INT1", "top", -2.54, "output"), ("11", "INT2", "top", 2.54, "no_connect"),
     ("10", "VDD_IO", "right", 5.08, "power_in"), ("9", "VDD", "right", 0, "power_in"), ("8", "GND", "right", -5.08, "power_in"),
     ("5", "NC", "bottom", -2.54, "passive"), ("6", "GND", "bottom", 0, "power_in"), ("7", "RES", "bottom", 2.54, "passive")],
