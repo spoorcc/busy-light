@@ -35,27 +35,42 @@ defaults:
   package: DBV
 pins:
 - id: SN74AHCT1G125.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: OE
   pin_type: input
   function: Output enable, active low
   source: {page: 3, locator: Table 4-1, quote: 1 OE I Output Enable}
 - id: SN74AHCT1G125.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: A
   pin_type: input
   source: {page: 3, locator: Table 4-1, quote: 2 A I Input A}
 - id: SN74AHCT1G125.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: GND
   pin_type: ground
   source: {page: 3, locator: Table 4-1, quote: 3 GND — Ground Pin}
 - id: SN74AHCT1G125.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: Y
   pin_type: output
   source: {page: 3, locator: Table 4-1, quote: 4 Y O Output Y}
 - id: SN74AHCT1G125.pin.5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: VCC
   pin_type: power

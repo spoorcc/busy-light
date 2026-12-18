@@ -29,18 +29,18 @@ defaults:
   status: unverified
   package: RWB
 pins:
-  - {id: TUSB321.pin.1, pin: "1", name: CC1, pin_type: io, source: {page: 3, locator: Pin Functions, quote: "CC1 1 I/O Type-C configuration channel signal 1"}}
-  - {id: TUSB321.pin.2, pin: "2", name: CC2, pin_type: io, source: {page: 3, locator: Pin Functions, quote: "CC2 2 I/O Type-C configuration channel signal 2"}}
-  - {id: TUSB321.pin.3, pin: "3", name: CURRENT_MODE, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "CURRENT_MODE 3 I L - Default Current."}}
-  - {id: TUSB321.pin.4, pin: "4", name: PORT, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "PORT 4 I"}}
-  - {id: TUSB321.pin.5, pin: "5", name: VBUS_DET, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "VBUS_DET 5 I"}}
-  - {id: TUSB321.pin.6, pin: "6", name: VCONN_FAULT, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "VCONN_FAULT 6 O"}}
-  - {id: TUSB321.pin.7, pin: "7", name: OUT1, pin_type: open_drain, function: UFP current detect output 1 (open drain), source: {page: 3, locator: Pin Functions, quote: "OUT1 7 I/O device is in UFP mode."}}
-  - {id: TUSB321.pin.8, pin: "8", name: OUT2, pin_type: open_drain, function: UFP current detect output 2 (open drain), source: {page: 3, locator: Pin Functions, quote: "OUT2 8 I/O device is in UFP mode: default or medium current mode detected (H); high current mode"}}
-  - {id: TUSB321.pin.9, pin: "9", name: ID, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "ID 9 O"}}
-  - {id: TUSB321.pin.10, pin: "10", name: GND, pin_type: ground, source: {page: 3, locator: Pin Functions, quote: "GND 10 G Ground"}}
-  - {id: TUSB321.pin.11, pin: "11", name: DIR, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "DIR 11 O"}}
-  - {id: TUSB321.pin.12, pin: "12", name: VDD, pin_type: power, source: {page: 3, locator: Pin Functions, quote: "VDD 12 P Positive supply voltage"}}
+  - {id: TUSB321.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "1", name: CC1, pin_type: io, source: {page: 3, locator: Pin Functions, quote: "CC1 1 I/O Type-C configuration channel signal 1"}}
+  - {id: TUSB321.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "2", name: CC2, pin_type: io, source: {page: 3, locator: Pin Functions, quote: "CC2 2 I/O Type-C configuration channel signal 2"}}
+  - {id: TUSB321.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "3", name: CURRENT_MODE, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "CURRENT_MODE 3 I L - Default Current."}}
+  - {id: TUSB321.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "4", name: PORT, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "PORT 4 I"}}
+  - {id: TUSB321.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "5", name: VBUS_DET, pin_type: input, source: {page: 3, locator: Pin Functions, quote: "VBUS_DET 5 I"}}
+  - {id: TUSB321.pin.6, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "6", name: VCONN_FAULT, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "VCONN_FAULT 6 O"}}
+  - {id: TUSB321.pin.7, status: disputed, notes: "Quote is not on page 3 as written; the description text between the type I/O and the rest of the quote is missing. Pin, name and type match.", pin: "7", name: OUT1, pin_type: open_drain, function: UFP current detect output 1 (open drain), source: {page: 3, locator: Pin Functions, quote: "OUT1 7 I/O device is in UFP mode."}}
+  - {id: TUSB321.pin.8, status: disputed, notes: "Quote is not on page 3 as written; the description text between the type I/O and the rest of the quote is missing. Pin, name and type match.", pin: "8", name: OUT2, pin_type: open_drain, function: UFP current detect output 2 (open drain), source: {page: 3, locator: Pin Functions, quote: "OUT2 8 I/O device is in UFP mode: default or medium current mode detected (H); high current mode"}}
+  - {id: TUSB321.pin.9, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "9", name: ID, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "ID 9 O"}}
+  - {id: TUSB321.pin.10, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "10", name: GND, pin_type: ground, source: {page: 3, locator: Pin Functions, quote: "GND 10 G Ground"}}
+  - {id: TUSB321.pin.11, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "11", name: DIR, pin_type: open_drain, source: {page: 3, locator: Pin Functions, quote: "DIR 11 O"}}
+  - {id: TUSB321.pin.12, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}, verified_on: "2026-12-18", pin: "12", name: VDD, pin_type: power, source: {page: 3, locator: Pin Functions, quote: "VDD 12 P Positive supply voltage"}}
 claims:
   - id: TUSB321.abs_max_vdd
     status: verified

@@ -34,11 +34,11 @@ defaults:
   status: unverified
   package: DBV
 pins:
-- {id: TPS25221.pin.1, pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Pin Functions", quote: "Input voltage and power switch drain; connect a 0.1 μF or greater"}}
-- {id: TPS25221.pin.3, pin: '3', name: EN, pin_type: input, source: {page: 3, locator: "Pin Functions", quote: "Enable input, logic high/low turns on power switch"}}
-- {id: TPS25221.pin.4, pin: '4', name: FAULT, pin_type: open_drain, source: {page: 3, locator: "Pin Functions", quote: "Active-low open-drain output, asserted during over-current"}}
-- {id: TPS25221.pin.5, pin: '5', name: ILIM, pin_type: passive, source: {page: 3, locator: "Pin Functions", quote: "External resistor used to set current limit threshold"}}
-- {id: TPS25221.pin.6, pin: '6', name: OUT, pin_type: output, source: {page: 3, locator: "Pin Functions", quote: "Power switch output, connect to load"}}
+- {id: TPS25221.pin.1, status: disputed, notes: "Type column prints I (input) for IN; the entry says power.", pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Pin Functions", quote: "Input voltage and power switch drain; connect a 0.1 μF or greater"}}
+- {id: TPS25221.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '3', name: EN, pin_type: input, source: {page: 3, locator: "Pin Functions", quote: "Enable input, logic high/low turns on power switch"}}
+- {id: TPS25221.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '4', name: FAULT, pin_type: open_drain, source: {page: 3, locator: "Pin Functions", quote: "Active-low open-drain output, asserted during over-current"}}
+- {id: TPS25221.pin.5, status: disputed, notes: "Type column prints O (output) for ILIM; the entry says passive.", pin: '5', name: ILIM, pin_type: passive, source: {page: 3, locator: "Pin Functions", quote: "External resistor used to set current limit threshold"}}
+- {id: TPS25221.pin.6, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '6', name: OUT, pin_type: output, source: {page: 3, locator: "Pin Functions", quote: "Power switch output, connect to load"}}
 claims:
 - id: TPS25221.abs_max_vin_out_en_fault_ilim
   status: verified

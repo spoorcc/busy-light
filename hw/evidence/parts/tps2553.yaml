@@ -29,12 +29,12 @@ defaults:
   status: unverified
   package: DBV
 pins:
-  - {id: TPS2553.pin.1, pin: "1", name: IN, pin_type: power, source: {page: 4, locator: Table 5-1, quote: "IN 1 6 1 6 I Input voltage; connect a 0.1µF or greater ceramic"}}
-  - {id: TPS2553.pin.2, pin: "2", name: GND, pin_type: ground, source: {page: 4, locator: Table 5-1, quote: "GND 2 5 2 5 — Ground connection; connect externally to PowerPAD™"}}
-  - {id: TPS2553.pin.3, pin: "3", name: EN, pin_type: input, function: "Enable, active high on the TPS2553", source: {page: 4, locator: Table 5-1, quote: "EN — — 3 4 I Enable input, logic high turns on power switch"}}
+  - {id: TPS2553.pin.1, status: disputed, notes: "Type column prints I (input) for IN; the entry says power.", pin: "1", name: IN, pin_type: power, source: {page: 4, locator: Table 5-1, quote: "IN 1 6 1 6 I Input voltage; connect a 0.1µF or greater ceramic"}}
+  - {id: TPS2553.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: "2", name: GND, pin_type: ground, source: {page: 4, locator: Table 5-1, quote: "GND 2 5 2 5 — Ground connection; connect externally to PowerPAD™"}}
+  - {id: TPS2553.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: "3", name: EN, pin_type: input, function: "Enable, active high on the TPS2553", source: {page: 4, locator: Table 5-1, quote: "EN — — 3 4 I Enable input, logic high turns on power switch"}}
   - {id: TPS2553.pin.4, pin: "4", name: FAULT, pin_type: open_drain, function: Active-low fault flag, source: {page: 4, locator: Table 5-1, quote: "FAULT 4 3 4 3 O Active-low open-drain output, asserted during"}}
-  - {id: TPS2553.pin.5, pin: "5", name: ILIM, pin_type: passive, function: Resistor to GND sets the current limit, source: {page: 4, locator: Table 5-1, quote: "ILIM 5 2 5 2 O External resistor used to set current-limit threshold;"}}
-  - {id: TPS2553.pin.6, pin: "6", name: OUT, pin_type: output, source: {page: 4, locator: Table 5-1, quote: "OUT 6 1 6 1 O Power-switch output"}}
+  - {id: TPS2553.pin.5, status: disputed, notes: "Type column prints O (output) for ILIM; the entry says passive.", pin: "5", name: ILIM, pin_type: passive, function: Resistor to GND sets the current limit, source: {page: 4, locator: Table 5-1, quote: "ILIM 5 2 5 2 O External resistor used to set current-limit threshold;"}}
+  - {id: TPS2553.pin.6, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: "6", name: OUT, pin_type: output, source: {page: 4, locator: Table 5-1, quote: "OUT 6 1 6 1 O Power-switch output"}}
 claims:
   - id: TPS2553.abs_max_v_pins
     status: verified

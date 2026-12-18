@@ -60,16 +60,25 @@ pins:
   function: Ground pads
   source: {page: 11, locator: Table 3-1, quote: GND P Ground}
 - id: ESP32-C3-MINI-1.pin.3V3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: 3V3
   pin_type: power
   source: {page: 11, locator: Table 3-1, quote: 3V3 3 P Power supply}
 - id: ESP32-C3-MINI-1.pin.NC
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: 4,7,9,10,15,17,24,25,28,29,32-35
   name: NC
   pin_type: nc
   source: {page: 11, locator: Table 3-1, quote: NC — NC}
 - id: ESP32-C3-MINI-1.pin.IO2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: IO2
   pin_type: io
@@ -78,6 +87,9 @@ pins:
   aliases:
   - GPIO2
 - id: ESP32-C3-MINI-1.pin.IO3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '6'
   name: IO3
   pin_type: io
@@ -91,6 +103,9 @@ pins:
   function: Chip enable, high = on
   source: {page: 11, locator: Table 3-1, quote: 'EN 8 I Low: off, the chip powers off.'}
 - id: ESP32-C3-MINI-1.pin.IO0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '12'
   name: IO0
   pin_type: io
@@ -98,6 +113,9 @@ pins:
   aliases:
   - GPIO0
 - id: ESP32-C3-MINI-1.pin.IO1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '13'
   name: IO1
   pin_type: io
@@ -105,6 +123,9 @@ pins:
   aliases:
   - GPIO1
 - id: ESP32-C3-MINI-1.pin.IO10
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '16'
   name: IO10
   pin_type: io
@@ -112,6 +133,9 @@ pins:
   aliases:
   - GPIO10
 - id: ESP32-C3-MINI-1.pin.IO4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '18'
   name: IO4
   pin_type: io
@@ -119,6 +143,9 @@ pins:
   aliases:
   - GPIO4
 - id: ESP32-C3-MINI-1.pin.IO5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '19'
   name: IO5
   pin_type: io
@@ -126,6 +153,9 @@ pins:
   aliases:
   - GPIO5
 - id: ESP32-C3-MINI-1.pin.IO6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '20'
   name: IO6
   pin_type: io
@@ -133,6 +163,9 @@ pins:
   aliases:
   - GPIO6
 - id: ESP32-C3-MINI-1.pin.IO7
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '21'
   name: IO7
   pin_type: io
@@ -140,6 +173,9 @@ pins:
   aliases:
   - GPIO7
 - id: ESP32-C3-MINI-1.pin.IO8
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '22'
   name: IO8
   pin_type: io
@@ -148,6 +184,9 @@ pins:
   aliases:
   - GPIO8
 - id: ESP32-C3-MINI-1.pin.IO9
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '23'
   name: IO9
   pin_type: io
@@ -156,6 +195,9 @@ pins:
   aliases:
   - GPIO9
 - id: ESP32-C3-MINI-1.pin.IO18
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '26'
   name: IO18
   pin_type: io
@@ -165,6 +207,9 @@ pins:
   - GPIO18
   - GPIO18 USB_D-
 - id: ESP32-C3-MINI-1.pin.IO19
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '27'
   name: IO19
   pin_type: io
@@ -174,6 +219,9 @@ pins:
   - GPIO19
   - GPIO19 USB_D+
 - id: ESP32-C3-MINI-1.pin.RXD0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '30'
   name: RXD0
   pin_type: io
@@ -183,6 +231,9 @@ pins:
   - GPIO20
   - GPIO20 U0RXD
 - id: ESP32-C3-MINI-1.pin.TXD0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '31'
   name: TXD0
   pin_type: io

@@ -33,23 +33,35 @@ defaults:
   package: SOT-666
 pins:
 - id: USBLC6-2P6.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: I/O1
   pin_type: io
   function: Data line 1 (pins 1 and 6 are the same line)
   source: {page: 1, locator: Functional diagram, quote: I/O1 1 6 I/O1}
 - id: USBLC6-2P6.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: GND
   pin_type: ground
   source: {page: 1, locator: Functional diagram, quote: GND 2 5 VBUS}
 - id: USBLC6-2P6.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: I/O2
   pin_type: io
   function: Data line 2 (pins 3 and 4 are the same line)
   source: {page: 1, locator: Functional diagram, quote: I/O2 3 4 I/O2}
 - id: USBLC6-2P6.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: I/O2
   pin_type: io
@@ -61,6 +73,9 @@ pins:
   function: Protected supply line
   source: {page: 1, locator: Functional diagram, quote: GND 2 5 VBUS}
 - id: USBLC6-2P6.pin.6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '6'
   name: I/O1
   pin_type: io

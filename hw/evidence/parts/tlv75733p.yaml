@@ -35,11 +35,11 @@ defaults:
   package: DBV
 # Pin numbers are the same for DBV and DYD (pin 4 is NC in both). Quotes are from page 3 of the cited document.
 pins:
-- {id: TLV75733P.pin.1, pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger is required from this"}}
-- {id: TLV75733P.pin.2, pin: '2', name: GND, pin_type: ground, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Ground pin."}}
-- {id: TLV75733P.pin.3, pin: '3', name: EN, pin_type: input, function: "Enable, active high", source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Drive EN greater than VHI to turn on the regulator."}}
-- {id: TLV75733P.pin.4, pin: '4', name: NC, pin_type: nc, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "No internal connection."}}
-- {id: TLV75733P.pin.5, pin: '5', name: OUT, pin_type: output, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger"}}
+- {id: TLV75733P.pin.1, status: disputed, notes: "The type column prints I (input) for IN, but the entry says power.", pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger is required from this"}}
+- {id: TLV75733P.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '2', name: GND, pin_type: ground, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Ground pin."}}
+- {id: TLV75733P.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '3', name: EN, pin_type: input, function: "Enable, active high", source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Drive EN greater than VHI to turn on the regulator."}}
+- {id: TLV75733P.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '4', name: NC, pin_type: nc, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "No internal connection."}}
+- {id: TLV75733P.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '5', name: OUT, pin_type: output, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger"}}
 claims:
 - id: TLV75733P.abs_max_vin
   status: verified

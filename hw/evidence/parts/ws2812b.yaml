@@ -34,21 +34,33 @@ defaults:
   package: PLCC4-5050
 pins:
 - id: WS2812B.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: VDD
   pin_type: power
   source: {page: 2, locator: PIN function, quote: 1 VDD Power supply LED}
 - id: WS2812B.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: DOUT
   pin_type: output
   source: {page: 2, locator: PIN function, quote: 2 DOUT Control data signal output}
 - id: WS2812B.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: VSS
   pin_type: ground
   source: {page: 2, locator: PIN function, quote: 3 VSS Ground}
 - id: WS2812B.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: DIN
   pin_type: input

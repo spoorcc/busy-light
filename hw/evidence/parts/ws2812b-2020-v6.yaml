@@ -38,21 +38,33 @@ defaults:
   package: PLCC4-2020
 pins:
 - id: WS2812B-2020-V6.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: DO
   pin_type: output
   source: {page: 2, locator: Pin Function, quote: '1 DO Data Output Control data signal output'}
 - id: WS2812B-2020-V6.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: GND
   pin_type: ground
   source: {page: 2, locator: Pin Function, quote: '2 GND Ground Signal ground and power ground'}
 - id: WS2812B-2020-V6.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: DI
   pin_type: input
   source: {page: 2, locator: Pin Function, quote: '3 DI Data Input Control Data Signal Input'}
 - id: WS2812B-2020-V6.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: VDD
   pin_type: power

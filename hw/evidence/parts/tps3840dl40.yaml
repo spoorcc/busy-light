@@ -34,28 +34,42 @@ defaults:
   package: DBV
 pins:
 - id: TPS3840DL40.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: RESET
   pin_type: open_drain
   function: Active-low reset output (DL variant is open drain)
   source: {page: 4, locator: Table 5-1, quote: 'RESET 1 N/A O Active-Low Output Reset Signal: This pin is asserted to logic low when either'}
 - id: TPS3840DL40.pin.2
+  status: disputed
+  notes: "Page 4 type column says I (input) for VDD, but the entry says power."
   pin: '2'
   name: VDD
   pin_type: power
   source: {page: 4, locator: Table 5-1, quote: VDD 2 2 I Input Supply Voltage.}
 - id: TPS3840DL40.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: GND
   pin_type: ground
   source: {page: 4, locator: Table 5-1, quote: GND 3 3 _ Ground}
 - id: TPS3840DL40.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: MR
   pin_type: input
   function: Manual reset, internal pull-up RMR; may be left floating
   source: {page: 4, locator: Table 5-1, quote: MR / NC 4 4 I Manual Reset.}
 - id: TPS3840DL40.pin.5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: CT
   pin_type: passive

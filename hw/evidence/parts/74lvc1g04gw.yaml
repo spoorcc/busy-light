@@ -33,11 +33,11 @@ defaults:
   status: unverified
   package: GW
 pins:
-- {id: 74LVC1G04GW.pin.1, pin: '1', name: n.c., pin_type: nc, source: {page: 3, locator: "Table 3 Pin description", quote: "not connected"}}
-- {id: 74LVC1G04GW.pin.2, pin: '2', name: A, pin_type: input, source: {page: 3, locator: "Table 3 Pin description", quote: "data input"}}
-- {id: 74LVC1G04GW.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 3, locator: "Table 3 Pin description", quote: "ground (0 V)"}}
-- {id: 74LVC1G04GW.pin.4, pin: '4', name: Y, pin_type: output, source: {page: 3, locator: "Table 3 Pin description", quote: "data output"}}
-- {id: 74LVC1G04GW.pin.5, pin: '5', name: VCC, pin_type: power, source: {page: 3, locator: "Table 3 Pin description", quote: "supply voltage"}}
+- {id: 74LVC1G04GW.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '1', name: n.c., pin_type: nc, source: {page: 3, locator: "Table 3 Pin description", quote: "not connected"}}
+- {id: 74LVC1G04GW.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '2', name: A, pin_type: input, source: {page: 3, locator: "Table 3 Pin description", quote: "data input"}}
+- {id: 74LVC1G04GW.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '3', name: GND, pin_type: ground, source: {page: 3, locator: "Table 3 Pin description", quote: "ground (0 V)"}}
+- {id: 74LVC1G04GW.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '4', name: Y, pin_type: output, source: {page: 3, locator: "Table 3 Pin description", quote: "data output"}}
+- {id: 74LVC1G04GW.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '5', name: VCC, pin_type: power, source: {page: 3, locator: "Table 3 Pin description", quote: "supply voltage"}}
 claims:
 - id: 74LVC1G04GW.abs_max_vcc
   status: verified

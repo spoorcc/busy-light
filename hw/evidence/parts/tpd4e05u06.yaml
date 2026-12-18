@@ -35,16 +35,16 @@ defaults:
   status: unverified
   package: USON-10
 pins:
-- {id: TPD4E05U06.pin.1, pin: '1', name: D1+, pin_type: io, function: ESD protected channel 1, source: {page: 4, locator: Table 4-2, quote: D1+ 1 I/O ESD protected channel(2)}}
-- {id: TPD4E05U06.pin.2, pin: '2', name: D1-, pin_type: io, function: ESD protected channel 2, source: {page: 4, locator: Table 4-2, quote: D1– 2 I/O ESD protected channel(2)}}
-- {id: TPD4E05U06.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 3 Ground Ground; Connect to ground}}
-- {id: TPD4E05U06.pin.4, pin: '4', name: D2+, pin_type: io, function: ESD protected channel 3, source: {page: 4, locator: Table 4-2, quote: D2+ 4 I/O ESD protected channel(2)}}
-- {id: TPD4E05U06.pin.5, pin: '5', name: D2-, pin_type: io, function: ESD protected channel 4, source: {page: 4, locator: Table 4-2, quote: D2– 5 I/O ESD protected channel(2)}}
-- {id: TPD4E05U06.pin.6, pin: '6', name: NC, pin_type: nc, function: 'Not connected inside; for straight-through routing, can be left floating or grounded', source: {page: 4, locator: Table 4-2, quote: NC 6}}
-- {id: TPD4E05U06.pin.7, pin: '7', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 7}}
-- {id: TPD4E05U06.pin.8, pin: '8', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 8}}
-- {id: TPD4E05U06.pin.9, pin: '9', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 9}}
-- {id: TPD4E05U06.pin.10, pin: '10', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 10}}
+- {id: TPD4E05U06.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '1', name: D1+, pin_type: io, function: ESD protected channel 1, source: {page: 4, locator: Table 4-2, quote: D1+ 1 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '2', name: D1-, pin_type: io, function: ESD protected channel 2, source: {page: 4, locator: Table 4-2, quote: D1– 2 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '3', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 3 Ground Ground; Connect to ground}}
+- {id: TPD4E05U06.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '4', name: D2+, pin_type: io, function: ESD protected channel 3, source: {page: 4, locator: Table 4-2, quote: D2+ 4 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '5', name: D2-, pin_type: io, function: ESD protected channel 4, source: {page: 4, locator: Table 4-2, quote: D2– 5 I/O ESD protected channel(2)}}
+- {id: TPD4E05U06.pin.6, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '6', name: NC, pin_type: nc, function: 'Not connected inside; for straight-through routing, can be left floating or grounded', source: {page: 4, locator: Table 4-2, quote: NC 6}}
+- {id: TPD4E05U06.pin.7, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '7', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 7}}
+- {id: TPD4E05U06.pin.8, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '8', name: GND, pin_type: ground, source: {page: 4, locator: Table 4-2, quote: GND 8}}
+- {id: TPD4E05U06.pin.9, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '9', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 9}}
+- {id: TPD4E05U06.pin.10, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p4"}, verified_on: "2026-12-18", pin: '10', name: NC, pin_type: nc, source: {page: 4, locator: Table 4-2, quote: NC 10}}
 claims:
 - id: TPD4E05U06.vrwm
   status: verified

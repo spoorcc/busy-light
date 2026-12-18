@@ -33,11 +33,11 @@ defaults:
   status: unverified
   package: SOT353
 pins:
-- {id: 74AHCT1G125-DIODES.pin.1, pin: '1', name: OE, pin_type: input, function: "Output enable, active low", source: {page: 2, locator: "Pin Descriptions", quote: "Output Enable"}}
-- {id: 74AHCT1G125-DIODES.pin.2, pin: '2', name: A, pin_type: input, source: {page: 2, locator: "Pin Descriptions", quote: "Data Input"}}
-- {id: 74AHCT1G125-DIODES.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 2, locator: "Pin Descriptions", quote: "Ground"}}
-- {id: 74AHCT1G125-DIODES.pin.4, pin: '4', name: Y, pin_type: output, source: {page: 2, locator: "Pin Descriptions", quote: "Data Output"}}
-- {id: 74AHCT1G125-DIODES.pin.5, pin: '5', name: VCC, pin_type: power, source: {page: 2, locator: "Pin Descriptions", quote: "Supply Voltage"}}
+- {id: 74AHCT1G125-DIODES.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '1', name: OE, pin_type: input, function: "Output enable, active low", source: {page: 2, locator: "Pin Descriptions", quote: "Output Enable"}}
+- {id: 74AHCT1G125-DIODES.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '2', name: A, pin_type: input, source: {page: 2, locator: "Pin Descriptions", quote: "Data Input"}}
+- {id: 74AHCT1G125-DIODES.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '3', name: GND, pin_type: ground, source: {page: 2, locator: "Pin Descriptions", quote: "Ground"}}
+- {id: 74AHCT1G125-DIODES.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '4', name: Y, pin_type: output, source: {page: 2, locator: "Pin Descriptions", quote: "Data Output"}}
+- {id: 74AHCT1G125-DIODES.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '5', name: VCC, pin_type: power, source: {page: 2, locator: "Pin Descriptions", quote: "Supply Voltage"}}
 claims:
 - id: 74AHCT1G125-DIODES.abs_max_vcc
   status: verified

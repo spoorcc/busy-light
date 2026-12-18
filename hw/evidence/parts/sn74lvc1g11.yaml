@@ -34,31 +34,49 @@ defaults:
   package: DBV
 pins:
 - id: SN74LVC1G11.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: A
   pin_type: input
   source: {page: 3, locator: Table 4-1, quote: A 1 A1 I A Input}
 - id: SN74LVC1G11.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: GND
   pin_type: ground
   source: {page: 3, locator: Table 4-1, quote: GND 2 B1 — Ground}
 - id: SN74LVC1G11.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: B
   pin_type: input
   source: {page: 3, locator: Table 4-1, quote: B 3 C1 I B Input}
 - id: SN74LVC1G11.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: Y
   pin_type: output
   source: {page: 3, locator: Table 4-1, quote: Y 4 C2 O Y Output}
 - id: SN74LVC1G11.pin.5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: VCC
   pin_type: power
   source: {page: 3, locator: Table 4-1, quote: VCC 5 B2 — Power Supply}
 - id: SN74LVC1G11.pin.6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '6'
   name: C
   pin_type: input
