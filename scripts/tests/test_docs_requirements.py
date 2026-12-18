@@ -49,11 +49,11 @@ def test_an_id_in_the_requirement_text_links_to_its_entry(tmp_path: Path) -> Non
     assert "## SW-001 " in sw
 
 
-def test_a_test_case_id_links_to_its_heading_in_the_verification_folder(tmp_path: Path) -> None:
+def test_a_test_case_id_links_to_its_entry_on_the_test_pages(tmp_path: Path) -> None:
     dr.generate(out=tmp_path)
     sw = (tmp_path / "sw.md").read_text(encoding="utf-8")
     assert (
-        "**Verified by:** [TC-101](repo:docs/verification/test-cases-sw.md"
+        "**Verified by:** [TC-101](../tests/software.md"
         "#tc-101-input-limits-of-the-extractor-and-mapper)" in sw
     )
 

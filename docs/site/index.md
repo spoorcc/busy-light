@@ -108,6 +108,7 @@ reference/test-points
 reference/processor-pins
 reference/project-status
 reference/requirements/index
+reference/tests/index
 reference/risk-register
 reference/evidence-register
 ```
