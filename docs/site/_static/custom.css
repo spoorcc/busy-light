@@ -298,11 +298,12 @@ article code { overflow-wrap: anywhere; }
 .hier-domains > .hier-card { flex: 1 1 10rem; }
 .hier-card {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 1rem; align-items: baseline;
-  padding: .7rem 1rem; border-radius: var(--radius); border: 1px solid var(--card-line);
-  border-left: 6px solid var(--hier, var(--ring-teal)); background: var(--card); box-shadow: var(--shadow);
-  text-decoration: none; color: var(--color-foreground-primary);
+  padding: .8rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--card-line);
+  background: var(--card); box-shadow: var(--shadow); text-decoration: none; color: var(--color-foreground-primary);
+  transition: transform .12s ease, box-shadow .12s ease;
 }
-.hier-card:hover { border-color: var(--hier, var(--ring-teal)); }
+.hier-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(27 30 35 / 8%), 0 14px 28px -12px rgb(27 30 35 / 22%); }
+.hier-card:focus-visible { outline: 2px solid var(--ring-teal); outline-offset: 2px; }
 .hier-card .req-bar { grid-column: 1 / -1; margin: .5rem 0 0; height: .5rem; }
 .hier-name { grid-column: 1; grid-row: 1; font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; opacity: .7; }
 .hier-count { grid-column: 1; grid-row: 2; font-family: var(--display); font-size: 2.2rem; font-weight: 900; line-height: 1; }
@@ -320,7 +321,7 @@ article code { overflow-wrap: anywhere; }
 .hier-node { margin: .25rem 0; }
 .hier-row {
   display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .35rem .6rem;
-  border: 1px solid var(--card-line); border-left: 4px solid var(--hier, var(--ring-teal)); border-radius: 8px;
+  border: 1px solid var(--card-line); border-radius: 8px;
   background: var(--card); font-size: .88rem;
 }
 summary.hier-row { cursor: pointer; }
