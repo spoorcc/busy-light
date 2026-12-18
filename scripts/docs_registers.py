@@ -113,15 +113,44 @@ def risk_urls(base: str) -> dict[str, str]:
 class Claim:
     cid: str
     part: str
+    parameter: str
+    category: str
+    vmin: str  # the numbers are text, so that 0 and 0.0 show as written
+    vtyp: str
+    vmax: str
+    unit: str
+    text: str  # a statement or a formula; empty for a number claim
+    condition: str
+    doc: str  # the document ID inside the part file; empty when no source is in hand
+    page: str
+    status: str
+
+
+@dataclass(frozen=True)
+class PartInfo:
+    key: str
     mpn: str
     manufacturer: str
     selection: str
-    parameter: str
-    category: str
-    value: str
-    condition: str
-    source: str
-    status: str
+    package: str
+    used_in: str
+    documents: tuple[tuple[str, str, str], ...]  # (ID, document number, title)
+
+
+_UNIT_TEXT = {
+    "degC": "°C",
+    "uA": "µA",
+    "ohm": "Ω",
+    "mohm": "mΩ",
+    "kohm": "kΩ",
+    "Mohm": "MΩ",
+    "uF": "µF",
+    "us": "µs",
+}
+
+
+def _unit(unit: object) -> str:
+    return " ".join(_UNIT_TEXT.get(w, w) for w in str(unit or "").split())
 
 
 def _num(v: object) -> str:
@@ -130,10 +159,21 @@ def _num(v: object) -> str:
 
 def _cond_value(v: object) -> str:
     if isinstance(v, dict):
+        unit = _unit(v.get("unit"))
         if "value" in v:
-            return f"{_num(v['value'])} {v.get('unit', '')}".strip()
-        parts = [f"{k} {_num(v[k])}" for k in ("min", "typ", "max") if k in v]
-        return ", ".join(parts) + (f" {v['unit']}" if "unit" in v else "")
+            return f"{_num(v['value'])} {unit}".strip()
+        lo, typ, hi = (_num(v[k]) if k in v else "" for k in ("min", "typ", "max"))
+        if lo and hi:
+            text = f"{lo} to {hi}"
+        elif lo:
+            text = f"≥ {lo}"
+        elif hi:
+            text = f"≤ {hi}"
+        else:
+            text = ""
+        if typ:
+            text = f"{text}, typ {typ}" if text else f"typ {typ}"
+        return f"{text} {unit}".strip()
     return _num(v)
 
 
@@ -141,64 +181,84 @@ def _words(text: object) -> str:
     return " ".join(str(text).split()).lower()
 
 
-def _value(c: dict[str, Any]) -> str:
+def _text(c: dict[str, Any]) -> str:
+    """A statement or a formula. A statement in the words of the document is not shown."""
     if "statement" in c:
-        # a statement in the words of the document is not shown: the register keeps no quotation
         quote = _words((c.get("source") or {}).get("quote", ""))
         if len(quote) > QUOTE_MIN and quote.rstrip(".") in _words(c["statement"]):
             return "(the statement repeats the document; not shown)"
         return " ".join(str(c["statement"]).split())
     if "formula" in c:
         f = c["formula"]
-        return f"{f['expression']} ({f['unit']})"
-    if "min" not in c and "typ" not in c and "max" not in c:
-        return "-"
-    parts = [f"{k} {_num(c[k])}" for k in ("min", "typ", "max") if k in c]
-    return ", ".join(parts) + (f" {c['unit']}" if "unit" in c else "")
+        return f"{f['expression']} ({_unit(f['unit'])})"
+    return ""
 
 
 def _condition(c: dict[str, Any]) -> str:
     cond = c.get("condition") or {}
-    return "; ".join(f"{k} {_cond_value(v)}" for k, v in cond.items()) or "-"
+    return ", ".join(f"{k.replace('_', ' ')} {_cond_value(v)}" for k, v in cond.items())
 
 
 @functools.cache
-def claims(src: Path = EVIDENCE_SRC) -> tuple[Claim, ...]:
+def _load(src: Path = EVIDENCE_SRC) -> tuple[tuple[Claim, ...], tuple[PartInfo, ...]]:
     out: list[Claim] = []
+    infos: list[PartInfo] = []
     for path in sorted(src.glob("*.yaml")):
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         part = data["part"]
         defaults = data.get("defaults") or {}
-        titles = {d["id"]: d.get("title", d["id"]) for d in data.get("documents") or []}
+        pkg = part.get("package") or {}
+        infos.append(
+            PartInfo(
+                key=part["key"],
+                mpn=part["mpn"],
+                manufacturer=part.get("manufacturer", "-"),
+                selection=part.get("selection", "-"),
+                package=str(pkg.get("name") or pkg.get("code") or "")
+                if isinstance(pkg, dict)
+                else str(pkg),
+                used_in=", ".join(part.get("used_in") or []),
+                documents=tuple(
+                    (d["id"], str(d.get("doc_number", "")), d.get("title", d["id"]))
+                    for d in data.get("documents") or []
+                ),
+            )
+        )
         for c in data.get("claims") or []:
             merged = {**defaults, **c}
             src_obj = c.get("source") or {}
             doc = src_obj.get("document", defaults.get("source_document"))
             if merged.get("status") == "source-missing" or not doc:
-                where = "no source in hand"
-            else:
-                where = titles.get(doc, doc)
-                if src_obj.get("page"):
-                    where = f"{where}, p. {src_obj['page']}"
+                doc = ""
             out.append(
                 Claim(
                     cid=c["id"],
                     part=part["key"],
-                    mpn=part["mpn"],
-                    manufacturer=part.get("manufacturer", "-"),
-                    selection=part.get("selection", "-"),
-                    parameter=str(c.get("parameter", "-")),
+                    parameter=" ".join(str(c.get("parameter", "-")).split()),
                     category=str(c.get("category", "-")),
-                    value=_value(c),
+                    vmin=_num(c["min"]) if "min" in c else "",
+                    vtyp=_num(c["typ"]) if "typ" in c else "",
+                    vmax=_num(c["max"]) if "max" in c else "",
+                    unit=_unit(c.get("unit")),
+                    text=_text(c),
                     condition=_condition(c),
-                    source=where,
+                    doc=doc,
+                    page=str(src_obj.get("page", "")) if doc else "",
                     status=str(merged.get("status", "unverified")),
                 )
             )
     ids = [c.cid for c in out]
     if len(ids) != len(set(ids)):
         raise ValueError("evidence register: a claim ID is used twice")
-    return tuple(out)
+    return tuple(out), tuple(infos)
+
+
+def claims(src: Path = EVIDENCE_SRC) -> tuple[Claim, ...]:
+    return _load(src)[0]
+
+
+def part_infos(src: Path = EVIDENCE_SRC) -> dict[str, PartInfo]:
+    return {p.key: p for p in _load(src)[1]}
 
 
 def claim_urls(base: str) -> dict[str, str]:
@@ -257,13 +317,113 @@ def risk_page(src: Path = RISK_SRC) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+CATEGORIES = (
+    ("abs_max", "Absolute maximum ratings"),
+    ("recommended", "Recommended operating conditions"),
+    ("electrical", "Electrical characteristics"),
+    ("timing", "Timing"),
+    ("thermal", "Thermal"),
+    ("mechanical", "Mechanical"),
+)
+STATUS_MARK = {"verified": "✓", "source-missing": "no source", "disputed": "⚠ disputed"}
+
+
+def _mark(status: str) -> str:
+    return STATUS_MARK.get(status, status)
+
+
+def _src(c: Claim, many_docs: bool) -> str:
+    if not c.doc:
+        return ""
+    where = (f"{c.doc} " if many_docs else "") + (f"p{c.page}" if c.page else "")
+    return where.strip()
+
+
+def _short_id(c: Claim) -> str:
+    prefix = c.part + "."
+    return c.cid[len(prefix) :] if c.cid.startswith(prefix) else c.cid
+
+
+def _id_cell(c: Claim) -> str:
+    return f'<span id="{claim_anchor(c.cid)}"></span>`{_short_id(c)}`'
+
+
+def _row(c: Claim, many_docs: bool, cells: list[str]) -> str:
+    src = _src(c, many_docs)
+    mark = _mark(c.status)
+    return "| " + " | ".join([*cells, f"{src} {mark}".strip(), _id_cell(c)]) + " |"
+
+
+def _part_block(info: PartInfo, rows: list[Claim]) -> list[str]:
+    many = len(info.documents) > 1
+    counts: dict[str, int] = {}
+    for c in rows:
+        counts[c.status] = counts.get(c.status, 0) + 1
+    tally = ", ".join(f"{n} {_mark(k)}" for k, n in sorted(counts.items(), key=lambda kv: -kv[1]))
+    facts = [
+        info.manufacturer,
+        info.selection,
+        info.package,
+        f"used in {info.used_in}" if info.used_in else "",
+    ]
+    out = [
+        f"### {info.key}",
+        "",
+        f"**{_cell(info.mpn)}** · "
+        + " · ".join(_cell(f) for f in facts if f)
+        + f" · {len(rows)} claims: {tally}",
+        "",
+    ]
+    docs = [f"{d} {n}".strip() + f", {_cell(t)}" for d, n, t in info.documents]
+    if docs:
+        out += ["Source: " + ("; ".join(docs) if many else docs[0].split(" ", 1)[-1]), ""]
+    numeric = [c for c in rows if c.vmin or c.vtyp or c.vmax]
+    for cat, title in CATEGORIES:
+        group = [c for c in numeric if c.category == cat]
+        if not group:
+            continue
+        out += [
+            f"**{title}**",
+            "",
+            "| Parameter | Conditions | Min | Typ | Max | Unit | Source | Claim |",
+            "|---|---|--:|--:|--:|---|---|---|",
+        ]
+        out += [
+            _row(
+                c,
+                many,
+                [_cell(c.parameter), _cell(c.condition), c.vmin, c.vtyp, c.vmax, _cell(c.unit)],
+            )
+            for c in group
+        ]
+        out.append("")
+    other = [c for c in numeric if c.category not in dict(CATEGORIES)]
+    facts_rows = [c for c in rows if c not in numeric] + other
+    if facts_rows:
+        out += [
+            "**Facts and formulas**",
+            "",
+            "| Parameter | Statement | Source | Claim |",
+            "|---|---|---|---|",
+        ]
+        for c in facts_rows:
+            text = (
+                c.text
+                or " ".join(x for x in (c.vmin, c.vtyp, c.vmax, c.unit) if x)
+                or "no source in hand"
+            )
+            out.append(_row(c, many, [_cell(c.parameter), _cell(text)]))
+        out.append("")
+    return out
+
+
 def evidence_page(src: Path = EVIDENCE_SRC) -> str:
     items = claims(src)
+    infos = part_infos(src)
     by_status: dict[str, int] = {}
-    for c in items:
-        by_status[c.status] = by_status.get(c.status, 0) + 1
     parts: dict[str, list[Claim]] = {}
     for c in items:
+        by_status[c.status] = by_status.get(c.status, 0) + 1
         parts.setdefault(c.part, []).append(c)
     status_line = ", ".join(f"{n} {k}" for k, n in sorted(by_status.items(), key=lambda kv: -kv[1]))
     out = [
@@ -271,35 +431,23 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
         "",
         f"{len(items)} claims from {len(parts)} parts: {status_line}.",
         "",
-        "| Part | Manufacturer | Selection | Claims |",
-        "|---|---|---|---:|",
+        "Each part below reads like a datasheet: one table per category, with the source page "
+        "in the *Source* column. ✓ means a second reader checked the value; any other mark "
+        "names the problem. An empty cell is a value that the document does not give.",
+        "",
+        "| Part | Manufacturer | Selection | Claims | Not verified |",
+        "|---|---|---|---:|---:|",
     ]
     for key, rows in parts.items():
-        first = rows[0]
+        info = infos[key]
+        open_ = sum(1 for c in rows if c.status != "verified")
         out.append(
-            f"| {_cell(key)} | {_cell(first.manufacturer)} | {_cell(first.selection)} "
-            f"| {len(rows)} |"
+            f"| [{_cell(key)}](#{refs.slug(key)}) | {_cell(info.manufacturer)} "
+            f"| {_cell(info.selection)} | {len(rows)} | {open_ or '-'} |"
         )
-    out += ["", "## Claims", ""]
+    out += ["", "## Parts", ""]
     for key, rows in parts.items():
-        first = rows[0]
-        out += [
-            f"### {key}",
-            "",
-            f"{_cell(first.mpn)}, {_cell(first.manufacturer)}, "
-            f"selection: {_cell(first.selection)}.",
-            "",
-            "| Claim | Parameter | Category | Value | Condition | Source | Status |",
-            "|---|---|---|---|---|---|---|",
-        ]
-        for c in rows:
-            anchor = claim_anchor(c.cid)
-            out.append(
-                f'| <span id="{anchor}"></span>`{c.cid}` | {_cell(c.parameter)} '
-                f"| {_cell(c.category)} | {_cell(c.value)} | {_cell(c.condition)} "
-                f"| {_cell(c.source)} | {_cell(c.status)} |"
-            )
-        out.append("")
+        out += _part_block(infos[key], rows)
     return "\n".join(out).rstrip() + "\n"
 
 

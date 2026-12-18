@@ -9,7 +9,6 @@ change the project: the checks, the build of the site, the order package and the
 | [Build and check the project](develop-and-check.md) | The firmware build, the repository checks and the CI jobs. |
 | [Run the hardware checks](run-hardware-checks.md) | The schematic and board checks, as CI runs them. |
 | [Build the site](build-the-site.md) | How to build and test the documentation site. |
-| [Add a circuit simulation](add-a-circuit.md) | How a circuit of the site is written as a file. |
 | [Project documents](documents.md) | The controlled documents and where they are. |
 | [Fabrication output](fabrication-output.md) | The order package for the board and its gates. |
 | [Sourcing](sourcing.md) | Where the part sourcing facts are and how they are checked. |

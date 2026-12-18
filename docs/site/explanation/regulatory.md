@@ -31,6 +31,10 @@ app, the data handling, the market or a function changes.
 
 ## Which laws apply
 
+![Applies, with evidence open: Cyber Resilience Act, Radio Equipment Directive, RoHS, REACH, WEEE. Not decided yet: General Product Safety Regulation, Ecodesign and power supplies. Not needed or covered, to verify: Low Voltage Directive, EMC Directive, GDPR. Not applicable: Batteries Regulation.](../../diagrams/generated/mermaid/user-regulatory-overview.svg)
+
+*Figure: the first reading by group. Dotted and dashed borders mark groups that are not settled. No law is shown as met. Source: [user-regulatory-overview.mmd](repo:docs/diagrams/mermaid/user-regulatory-overview.mmd).*
+
 The table gives the project's first reading. Items marked *verify* are not checked against the legal text yet.
 
 | Law | Project reading | Project status |

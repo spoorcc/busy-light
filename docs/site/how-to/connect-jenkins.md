@@ -11,27 +11,25 @@ You need a Lumnal, a Wi-Fi network, a phone and a Jenkins job.
 
 ## Connect Lumnal to your network
 
-1. Connect Lumnal to a USB-C supply.
-
-2. Hold the button for 5 seconds. Lumnal starts its own Wi-Fi network.
-
-3. Join that network with your phone. Use the password of your unit.
-
-4. Open the Lumnal web page.
-
-5. Enter the name and password of your Wi-Fi network.
-
-6. Set a password for the web page. Use at least 10 characters.
-
-7. Write down the certificate fingerprint that the page shows.
-
-After this, your browser warns you about the certificate of Lumnal.
-Compare the fingerprint in the browser with your note.
+Do the [setup tutorial](../tutorials/set-up-lumnal.md) first. Then come back to this page.
 
 ## Choose how the status arrives
 
-- **Lumnal asks Jenkins.** Use this when Lumnal can reach your Jenkins server. You change nothing in Jenkins jobs.
-- **Jenkins tells Lumnal.** Use this when you want a faster change. You add a step to the job.
+::::{container} panel-row
+
+:::{figure} ../_art/jenkins/00-ask.svg
+:alt: Lumnal sends a question to the Jenkins server. The server sends the build state back.
+
+**Lumnal asks Jenkins.** Use this when Lumnal can reach your Jenkins server. You change nothing in Jenkins jobs.
+:::
+
+:::{figure} ../_art/jenkins/00-tell.svg
+:alt: The Jenkins server sends the build state to Lumnal. Lumnal does not ask.
+
+**Jenkins tells Lumnal.** Use this for a faster change. You add a step to the job.
+:::
+
+::::
 
 ## Let Lumnal ask Jenkins
 
@@ -39,37 +37,71 @@ Compare the fingerprint in the browser with your note.
 With a plain `http` address, your user name and token cross the network in clear text. Use an `https` address.
 :::
 
-1. Create an API token for your user in Jenkins.
+::::{container} panel-row
 
-2. On the Lumnal web page, select the Jenkins preset.
+:::{figure} ../_art/jenkins/ax-https.svg
+:alt: An open lock with a cross marks the http address. A closed lock with a tick marks the https address.
 
-3. Enter the address of your Jenkins server.
+Use an `https` address. Do not use an `http` address.
+:::
 
-4. Enter the job, your user name and the API token.
+:::{figure} ../_art/jenkins/a1-token.svg
+:alt: A Jenkins server gives a key. The key stands for an API token.
 
-5. Set how often Lumnal asks. The default is 30 seconds.
+Create an API token for your user in Jenkins.
+:::
+
+:::{figure} ../_art/jenkins/a2-preset.svg
+:alt: The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.
+
+On the Lumnal web page, select the Jenkins preset.
+:::
+
+:::{figure} ../_art/jenkins/a3-fields.svg
+:alt: The Lumnal web page shows four fields: address, job, user name and API token.
+
+Enter the address of your Jenkins server. Enter the job, your user name and the API token.
+:::
+
+:::{figure} ../_art/jenkins/a4-interval.svg
+:alt: A clock shows 30 seconds, the default time between two questions.
+
+Set how often Lumnal asks. The default is 30 seconds.
+:::
+
+::::
 
 If your company signed the certificate of Jenkins, upload the company certificate to Lumnal first.
 
 ## Let Jenkins tell Lumnal
 
-1. Copy the access token from the Lumnal web page.
+::::{container} panel-row
 
-2. Store the token as a secret in Jenkins.
+:::{figure} ../_art/jenkins/t1-token.svg
+:alt: The key from the Lumnal web page goes into a secret store on the Jenkins server.
 
-3. Add a step at the start of the job. It sends this body to Lumnal in an HTTPS `POST`:
+Copy the access token from the Lumnal web page. Store it as a secret in Jenkins.
+:::
 
-   ```json
-   {"state": "building"}
-   ```
+:::{figure} ../_art/jenkins/t2-start.svg
+:alt: The first step of a Jenkins job sends the state building to Lumnal.
 
-4. Add a step at the end of the job. It sends `success`, `unstable`, `failure` or `aborted`.
+Add a step at the start of the job. It sends this body to Lumnal in an HTTPS `POST`: `{"state": "building"}`.
+:::
 
-5. Send this body at least every 5 minutes, also when no build runs:
+:::{figure} ../_art/jenkins/t3-end.svg
+:alt: The last step of a Jenkins job sends the result of the build to Lumnal.
 
-   ```json
-   {"heartbeat": true}
-   ```
+Add a step at the end of the job. It sends `success`, `unstable`, `failure` or `aborted`.
+:::
+
+:::{figure} ../_art/jenkins/t4-heartbeat.svg
+:alt: The Jenkins server sends a short message to Lumnal at least every 5 minutes.
+
+Send `{"heartbeat": true}` at least every 5 minutes. Do this also when no build runs.
+:::
+
+::::
 
 The address of the push page and the way to send the token are not decided.
 So this guide has no script yet.
@@ -85,20 +117,66 @@ A running build turns, as the Jenkins running icon does: one turn every 1.7 seco
 The pictures show the ring of 36 LEDs as a schematic, not the board.
 :::
 
-| Jenkins result | Lumnal state | Colour | Pattern | Picture |
-|---|---|---|---|---|
-| Running | `building` | blue | turn | ![Running: blue, turning](../_art/status/jenkins-building.gif) |
-| Success | `success` | blue | steady | ![Success: blue, steady](../_art/status/jenkins-success.gif) |
-| Unstable | `unstable` | yellow | steady | ![Unstable: yellow, steady](../_art/status/jenkins-unstable.gif) |
-| Failure | `failure` | red | steady | ![Failure: red, steady](../_art/status/jenkins-failure.gif) |
-| Aborted | `aborted` | grey | steady | ![Aborted: grey, steady](../_art/status/jenkins-aborted.gif) |
+::::{container} status-row
+
+:::{figure} ../_art/status/jenkins-building.gif
+:alt: Running: blue, turning
+
+**Running.** State `building`. Blue, turning.
+:::
+
+:::{figure} ../_art/status/jenkins-success.gif
+:alt: Success: blue, steady
+
+**Success.** State `success`. Blue, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-unstable.gif
+:alt: Unstable: yellow, steady
+
+**Unstable.** State `unstable`. Yellow, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-failure.gif
+:alt: Failure: red, steady
+
+**Failure.** State `failure`. Red, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-aborted.gif
+:alt: Aborted: grey, steady
+
+**Aborted.** State `aborted`. Grey, steady.
+:::
+
+::::
 
 ## Check the light
 
-1. Choose a colour for each state on the Lumnal web page.
+::::{container} panel-row
 
-2. Start a build. The ring shows the state `building`.
+:::{figure} ../_art/jenkins/c1-start.svg
+:alt: A finger starts a build of the Jenkins job.
 
-3. Wait for the end of the build. The ring shows the result.
+Start a build. Choose a colour for each state on the Lumnal web page first.
+:::
 
-If Lumnal does not get news, it shows a connection error. It does not keep an old green ring.
+:::{figure} ../_art/jenkins/c2-building.svg
+:alt: The ring of Lumnal shows the state building while the build runs.
+
+While the build runs, the ring shows the state `building`.
+:::
+
+:::{figure} ../_art/jenkins/c3-result.svg
+:alt: The ring of Lumnal shows the result when the build ends, marked with a tick.
+
+When the build ends, the ring shows the result.
+:::
+
+:::{figure} ../_art/jenkins/cx-lost.svg
+:alt: The ring of Lumnal shows a connection error when no news arrives. A cross marks the failure.
+
+No news? Lumnal shows a connection error. It does not keep an old green ring.
+:::
+
+::::

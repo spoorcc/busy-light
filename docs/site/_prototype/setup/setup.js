@@ -5,27 +5,33 @@
 
   var SCREENS = ["choose-network", "wifi-password", "web-password", "connecting", "could-not-connect", "ready"];
 
-  // The ring: 16 LEDs on one circle (NEED-003). Colours run around the circle along the ramp of docs/design.md.
-  // The ring pattern in each stage is an illustration of the design. The device states are not defined yet (plan 29, O2).
+  // The ring: 32 LEDs in two arcs of 16, as on the board (SYS-001, ADR-0027). The angles of D1 to D32, in degrees
+  // clockwise from the top, are the positions in hw/kicad/board/lumnal.kicad_pcb (scripts/tests/test_docs_led_layout.py
+  // checks them). The gaps are at the connector (right) and at the radio module (left). The 4 LEDs under the centre
+  // button are hidden by the logo. The ring is 26 mm in radius on a housing of 32.75 mm, which is 110 px here.
+  // Colours run along the ramp of docs/design.md in the order of the LEDs. The ring pattern in each stage is an
+  // illustration of the design. The device states are not defined yet (plan 29, O2).
   var RAMP = ["#c52525", "#e55e02", "#e57513", "#e6a01c", "#e6d09e", "#308c89", "#1e4e5a"];
-  var LEDS = 16;
+  var ANGLES = [65.5, 56.8, 48.0, 39.3, 30.6, 21.8, 13.1, 4.4, 355.6, 346.9, 338.2, 329.4, 320.7, 312.0, 303.2, 294.5, 245.5, 236.8, 228.0, 219.3, 210.6, 201.8, 193.1, 184.4, 175.6, 166.9, 158.2, 149.4, 140.7, 132.0, 123.2, 114.5];
+  var RING_PX = 26 * 110 / 32.75;
 
   function colourOf(i) {
-    return RAMP[Math.round(i * (RAMP.length - 1) / (LEDS - 1))];
+    return RAMP[Math.round(i * (RAMP.length - 1) / (ANGLES.length - 1))];
   }
 
   // Each stage shows one state. The setup pattern (plan 29, O2) is the full ring in rainbow colours, dimming slightly
-  // and brightening again at 0.3 Hz. The failed stage keeps the ring with a red gap at the top left.
+  // and brightening again at 0.3 Hz. The failed stage keeps the ring with a red gap at the top left (D13 to D16).
   function buildRing(stage) {
     var mode = stage.getAttribute("data-ring");
     var ring = stage.querySelector(".ring");
-    for (var i = 0; i < LEDS; i++) {
+    for (var i = 0; i < ANGLES.length; i++) {
       var led = document.createElement("span");
       led.className = "led";
-      led.style.setProperty("--a", (i * 360 / LEDS) + "deg");
+      led.style.setProperty("--a", ANGLES[i] + "deg");
+      led.style.setProperty("--r", RING_PX.toFixed(1) + "px");
       led.style.setProperty("--c", colourOf(i));
-      led.style.setProperty("--d", (i * 0.1) + "s");
-      if (mode === "broken" && i >= 13) { led.classList.add("gap"); }
+      led.style.setProperty("--d", (i * 0.05) + "s");
+      if (mode === "broken" && i >= 12 && i < 16) { led.classList.add("gap"); }
       ring.appendChild(led);
     }
   }

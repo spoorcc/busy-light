@@ -8,23 +8,29 @@ This is the busy light use case.
 cannot use Wi-Fi. Nobody has tried this route.
 :::
 
+Do the [setup tutorial](../tutorials/set-up-lumnal.md) first. Both routes need no program on your computer.
+
 ## Choose how the status arrives
 
-- **Lumnal asks Microsoft.** It needs access to the Internet and your sign-in.
-- **A server pushes to Lumnal.** It needs a server that can read your status and reach Lumnal.
+::::{container} panel-row
 
-Both ways need no program on your computer.
+:::{figure} ../_art/teams/00-ask.svg
+:alt: Lumnal sends a question to Microsoft. Microsoft sends your Teams status back.
+
+**Lumnal asks Microsoft.** It needs access to the Internet and your sign-in.
+:::
+
+:::{figure} ../_art/teams/00-tell.svg
+:alt: A server sends your Teams status to Lumnal. Lumnal does not ask.
+
+**A server pushes to Lumnal.** It needs a server that can read your status and reach Lumnal.
+:::
+
+::::
 
 ## Let Lumnal ask Microsoft
 
-
-1. You sign in one time, with a code that Lumnal shows.
-2. Lumnal asks for your status at a fixed interval.
-3. Lumnal turns the status into a state and shows it.
-
-Lumnal has no cloud service of its own.
-
-Microsoft offers your status through the
+Lumnal has no cloud service of its own. Microsoft offers your status through the
 [Graph presence call](https://learn.microsoft.com/en-us/graph/api/presence-get).
 It needs a work or school account. Personal accounts are not supported.
 
@@ -34,21 +40,39 @@ Your organization can block this sign-in method, and
 Ask your administrator before you rely on it.
 :::
 
-### What you would do
+::::{container} panel-row
 
-1. Connect Lumnal to your network, as in the [Jenkins guide](connect-jenkins.md#connect-lumnal-to-your-network).
+:::{figure} ../_art/teams/a1-admin.svg
+:alt: An administrator registers Lumnal with the permission Presence.Read, marked with a tick.
 
-2. Ask your administrator to register Lumnal with the permission `Presence.Read`.
+Ask your administrator to register Lumnal with the permission `Presence.Read`.
+:::
 
-3. On the Lumnal web page, select Teams.
+:::{figure} ../_art/teams/a2-teams.svg
+:alt: The Lumnal web page shows a list. A finger taps Teams.
 
-4. Open the Microsoft address that the page shows, on your phone or computer.
+On the Lumnal web page, select Teams.
+:::
 
-5. Enter the code that the page shows.
+:::{figure} ../_art/teams/a3-code.svg
+:alt: The Lumnal web page shows a code. A phone shows the Microsoft address and a field for the code.
 
-6. Sign in with your work account.
+Open the Microsoft address that the page shows, on your phone or computer. Enter the code that the page shows.
+:::
 
-7. Choose a colour for each state on the Lumnal web page.
+:::{figure} ../_art/teams/a4-signin.svg
+:alt: A phone shows the work account sign-in of Microsoft. A closed lock marks the sign-in.
+
+Sign in with your work account. You sign in one time.
+:::
+
+:::{figure} ../_art/teams/a5-colours.svg
+:alt: Four colours, one for each Teams state. A finger taps a colour for Lumnal.
+
+Choose a colour for each state on the Lumnal web page. Lumnal then asks for your status at a fixed interval.
+:::
+
+::::
 
 The [device sign-in of Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
 describes the code and the address.
@@ -57,16 +81,27 @@ describes the code and the address.
 
 Lumnal accepts a state from any sender that has its access token. Your organization could run such a server.
 
-1. Copy the access token from the Lumnal web page to the server.
+::::{container} panel-row
 
-2. Let the server send the state when your status changes, as in the
-   [Jenkins guide](connect-jenkins.md#let-jenkins-tell-lumnal). For example:
+:::{figure} ../_art/teams/b1-token.svg
+:alt: The key from the Lumnal web page goes into a secret store on your server.
 
-   ```json
-   {"state": "failure"}
-   ```
+Copy the access token from the Lumnal web page to the server.
+:::
 
-3. Let the server send the heartbeat at least every 5 minutes.
+:::{figure} ../_art/teams/b2-state.svg
+:alt: Your server sends a state to Lumnal when your Teams status changes.
+
+Let the server send the state when your status changes, as in the [Jenkins guide](connect-jenkins.md#let-jenkins-tell-lumnal). For example: `{"state": "failure"}`.
+:::
+
+:::{figure} ../_art/teams/b3-heartbeat.svg
+:alt: Your server sends a short message to Lumnal at least every 5 minutes.
+
+Let the server send the heartbeat at least every 5 minutes.
+:::
+
+::::
 
 Microsoft cannot send to Lumnal directly. Its
 [notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
@@ -90,12 +125,33 @@ Lumnal has no states for Teams. This idea uses its build states:
 animation. The pictures show the ring of 36 LEDs as a schematic, not the board.
 :::
 
-| Your Teams status | Lumnal state | Colour | Picture |
-|---|---|---|---|
-| Available | `success` | green | ![Available: green](../_art/status/teams-available.gif) |
-| Busy | `failure` | red | ![Busy: red](../_art/status/teams-busy.gif) |
-| Away | `unstable` | amber | ![Away: amber](../_art/status/teams-away.gif) |
-| Offline | `unknown` | grey (proposal) | ![Offline: grey](../_art/status/teams-offline.gif) |
+::::{container} status-row
+
+:::{figure} ../_art/status/teams-available.gif
+:alt: Available: green
+
+**Available.** State `success`. Green.
+:::
+
+:::{figure} ../_art/status/teams-busy.gif
+:alt: Busy: red
+
+**Busy.** State `failure`. Red.
+:::
+
+:::{figure} ../_art/status/teams-away.gif
+:alt: Away: amber
+
+**Away.** State `unstable`. Amber.
+:::
+
+:::{figure} ../_art/status/teams-offline.gif
+:alt: Offline: grey
+
+**Offline.** State `unknown`. Grey (proposal).
+:::
+
+::::
 
 ## Keep in mind
 

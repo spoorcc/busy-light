@@ -3,6 +3,68 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  // the requirement flow lights the lineage of the cell that the reader points at
+  for (const flow of document.querySelectorAll(".flow")) {
+    const edges = [...flow.querySelectorAll(".e")];
+    const above = new Map(); // id -> ids of its parents
+    const below = new Map(); // id -> ids of its children
+    for (const e of edges) {
+      const { p, c } = e.dataset;
+      if (!below.has(p)) below.set(p, []);
+      if (!above.has(c)) above.set(c, []);
+      below.get(p).push(c);
+      above.get(c).push(p);
+    }
+    const reach = (start, graph) => {
+      const seen = new Set([start]);
+      const todo = [start];
+      while (todo.length) for (const next of graph.get(todo.pop()) ?? []) if (!seen.has(next)) { seen.add(next); todo.push(next); }
+      return seen;
+    };
+    const clear = () => {
+      flow.classList.remove("focus");
+      for (const el of flow.querySelectorAll(".on")) el.classList.remove("on");
+    };
+    const light = (id) => {
+      clear();
+      const up = reach(id, above);
+      const down = reach(id, below);
+      flow.classList.add("focus");
+      for (const e of edges) {
+        const { p, c } = e.dataset;
+        if ((up.has(p) && up.has(c)) || (down.has(p) && down.has(c))) e.classList.add("on");
+      }
+      for (const n of flow.querySelectorAll(".n")) if (up.has(n.dataset.id) || down.has(n.dataset.id)) n.classList.add("on");
+    };
+    const tip = document.createElement("div");
+    tip.className = "flow-tip";
+    tip.hidden = true;
+    flow.append(tip);
+    const showTip = (n, x, y) => {
+      const [title, state] = n.dataset.title.split("|");
+      tip.replaceChildren();
+      const id = document.createElement("b");
+      id.textContent = n.dataset.id;
+      const name = document.createElement("span");
+      name.textContent = title;
+      const note = document.createElement("small");
+      note.textContent = state ?? "";
+      tip.append(id, name, note);
+      tip.hidden = false;
+      const box = flow.getBoundingClientRect();
+      const left = Math.min(Math.max(x - box.left, tip.offsetWidth / 2 + 4), box.width - tip.offsetWidth / 2 - 4);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${y - box.top - tip.offsetHeight - 14}px`;
+    };
+    const at = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top]; };
+    for (const n of flow.querySelectorAll(".n")) {
+      n.addEventListener("pointerenter", (e) => { light(n.dataset.id); showTip(n, e.clientX, n.getBoundingClientRect().top); });
+      n.addEventListener("pointermove", (e) => showTip(n, e.clientX, n.getBoundingClientRect().top));
+      n.addEventListener("focus", () => { light(n.dataset.id); showTip(n, ...at(n)); });
+      for (const ev of ["pointerleave", "blur"]) n.addEventListener(ev, () => { clear(); tip.hidden = true; });
+    }
+  }
+
   // the board map lights the parts of the block that the reader points at
   for (const link of document.querySelectorAll(".map-link")) {
     const group = link.closest(".board-map").querySelector(`.g[data-block="${link.dataset.block}"]`);

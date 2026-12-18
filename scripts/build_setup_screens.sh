@@ -9,9 +9,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROTO="$ROOT/docs/site/_prototype/setup/index.html"
 OUT="$ROOT/docs/site/_prototype/setup/screens"
 FIREFOX="${FIREFOX:-firefox}"
+# Without Firefox, a headless Chromium draws the pictures (set CHROMIUM=..., for example /opt/pw-browsers/chromium).
+CHROMIUM="${CHROMIUM:-}"
 
-if ! command -v "$FIREFOX" >/dev/null 2>&1; then
-  echo "build_setup_screens: Firefox not found (set FIREFOX=...)" >&2
+if ! command -v "$FIREFOX" >/dev/null 2>&1 && [[ -z "$CHROMIUM" ]]; then
+  echo "build_setup_screens: Firefox not found (set FIREFOX=... or CHROMIUM=...)" >&2
   exit 1
 fi
 
@@ -31,8 +33,13 @@ SCREENS=(
 
 for entry in "${SCREENS[@]}"; do
   read -r screen name <<<"$entry"
-  "$FIREFOX" --headless --profile "$PROFILE" --window-size=390,844 \
-    --screenshot "$OUT/$name.png" "file://$PROTO#$screen" >/dev/null 2>&1
+  if command -v "$FIREFOX" >/dev/null 2>&1; then
+    "$FIREFOX" --headless --profile "$PROFILE" --window-size=390,844 \
+      --screenshot "$OUT/$name.png" "file://$PROTO#$screen" >/dev/null 2>&1
+  else
+    "$CHROMIUM" --headless --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,844 \
+      --user-data-dir="$PROFILE" --screenshot="$OUT/$name.png" "file://$PROTO#$screen" >/dev/null 2>&1
+  fi
   if [[ ! -s "$OUT/$name.png" ]]; then
     echo "build_setup_screens: no picture for $screen" >&2
     exit 1

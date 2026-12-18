@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_registers as registers  # noqa: E402
 import docs_requirement_refs as refs  # noqa: E402
+import docs_trace as trace  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "requirements"
@@ -178,20 +179,19 @@ def check_links(name: str, text: str) -> None:
         )
 
 
-TC_FILES = ["test-cases-system.md", "test-cases-sw.md", "test-cases-hw-mech.md"]
 TC_HEADING = re.compile(r"^### +(TC-\d{3})\b(.*)$", re.M)
 TC_ID = re.compile(r"\b(TC-\d{3})\b")
 
 
 def case_urls() -> dict[str, str]:
-    """TC ID -> repo link to its heading in docs/verification/ (not a site page)."""
+    """TC ID -> its entry on the test pages of the site (the requirement pages sit beside them)."""
     urls: dict[str, str] = {}
-    for name in TC_FILES:
+    for name, (page, _, _) in trace.TC_FILES.items():
         for m in TC_HEADING.finditer(
             (ROOT / "docs" / "verification" / name).read_text(encoding="utf-8")
         ):
             tc, rest = m.group(1), m.group(2).strip()
-            urls[tc] = f"repo:docs/verification/{name}#{refs.slug(f'{tc} {rest}')}"
+            urls[tc] = f"../tests/{page}.md#{refs.slug(f'{tc} {rest}')}"
     return urls
 
 

@@ -12,7 +12,6 @@ MOVED = [
     "how-to/develop-and-check.md",
     "how-to/build-the-site.md",
     "how-to/run-hardware-checks.md",
-    "how-to/add-a-circuit.md",
     "tutorials/first-checks.md",
     "reference/documents.md",
     "reference/fabrication-output.md",

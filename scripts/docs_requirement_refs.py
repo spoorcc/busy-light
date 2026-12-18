@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
 REQ_DIR = SITE / "reference" / "requirements"
+TEST_DIR = SITE / "reference" / "tests"
 SRC = ROOT / "docs" / "requirements"
 
 START = "<!-- requirements:start -->"
@@ -153,7 +154,7 @@ def all_table(reqs: dict[str, tuple[str, str, str]]) -> str:
 def targets(reqs: dict[str, tuple[str, str, str]]) -> dict[Path, list[str]]:
     out: dict[Path, list[str]] = {}
     for page in sorted(SITE.rglob("*.md")):
-        if "_generated" in page.parts or REQ_DIR in page.parents or page.parent == REQ_DIR:
+        if "_generated" in page.parts or page.parent in (REQ_DIR, TEST_DIR):
             continue
         rel = page.relative_to(SITE).as_posix()
         ids = set(page_ids(page)) | set(MAP.get(rel, []))

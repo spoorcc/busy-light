@@ -74,6 +74,21 @@ article table.docutils tr:last-child td { border-bottom: 0; }
 article table.docutils th { background: transparent; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-foreground-muted); }
 article table.docutils tbody tr:hover { background: color-mix(in srgb, var(--ring-teal) 7%, transparent); }
 
+/* evidence register: a part's tables read like a datasheet (compact rows, fixed columns) */
+article table.docutils:has(td span[id^="claim-"]) { table-layout: fixed; font-size: .84rem; }
+article table.docutils:has(td span[id^="claim-"]) th { letter-spacing: .03em; font-size: .68rem; }
+article table.docutils:has(td span[id^="claim-"]) th,
+article table.docutils:has(td span[id^="claim-"]) td { padding: .3rem .55rem; line-height: 1.35; }
+article table.docutils:has(td span[id^="claim-"]) code { font-size: .72rem; padding: 0 .2rem; overflow-wrap: anywhere; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(1) { width: 25%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(2) { width: 18%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(3),
+article table.docutils:has(th:nth-child(8)) th:nth-child(4),
+article table.docutils:has(th:nth-child(8)) th:nth-child(5) { width: 7.5%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(6) { width: 7%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(7) { width: 10%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(8) { width: 19%; }
+
 /* code */
 article div[class*="highlight-"] .highlight { border-radius: var(--radius); border: 1px solid var(--card-line); }
 
@@ -85,7 +100,7 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 /* block pages: the board with its parts and signal traces lit, a text block and leader line for each part,
    and the stored schematic sheets (docs/design.md; the picture stays light, the page follows the theme) */
 .where-figure, .schematic-figure { margin: 1.6rem 0; padding: 1.1rem 1.1rem .9rem; border-radius: 16px; background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
-.where-figure svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.where-figure svg { display: block; width: 100%; max-width: 100%; height: auto; }
 .where-figure .dim { fill: #0d1015; opacity: .84; }
 .where-figure .trace { stroke: #5fbdb8; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
 .where-figure .via { fill: #5fbdb8; stroke: #0d1015; stroke-width: 3; }
@@ -103,6 +118,14 @@ article div[class*="highlight-"] .highlight { border-radius: var(--radius); bord
 .part-rest li { display: inline; margin-right: 1rem; }
 .part-rest li.lead-in { font-weight: 600; margin-right: .5rem; }
 .schematic-figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+/* the dark sheets (scripts/docs_dark.py) replace the light ones in the dark theme */
+.schematic-figure .dark-only { display: none; }
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) .schematic-figure .light-only { display: none; }
+  body:not([data-theme="light"]) .schematic-figure .dark-only { display: block; background: #171a1f; }
+}
+body[data-theme="dark"] .schematic-figure .light-only { display: none; }
+body[data-theme="dark"] .schematic-figure .dark-only { display: block; background: #171a1f; }
 .where-figure figcaption, .schematic-figure figcaption { font-size: .8rem; line-height: 1.5; color: var(--color-foreground-muted); margin-top: .75rem; }
 .zoom-open, .zoom-close { font: 600 .78rem "Inter", system-ui, sans-serif; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--card-line); background: var(--card); color: var(--color-foreground-primary); cursor: pointer; }
 .zoom-open { float: right; margin: -.1rem 0 .4rem .8rem; }
@@ -275,3 +298,83 @@ article blockquote p { margin: 0; }
 /* long file names and identifiers wrap inside the column instead of pushing past it */
 article p, article li, article td { overflow-wrap: break-word; }
 article code { overflow-wrap: anywhere; }
+
+/* ---------- requirement hierarchy and test cases (plan 28, SYS-054) ---------- */
+
+.flow { position: relative; margin: 1.2rem 0 1.8rem; padding: 1rem 1.1rem .8rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow); }
+.flow svg { display: block; width: 100%; height: auto; overflow: visible; }
+.flow .e { fill: none; stroke: var(--color-foreground-muted); stroke-opacity: .2; stroke-width: 1; transition: stroke-opacity .15s; }
+.flow .e-skip { stroke-opacity: .07; }
+.flow.focus .e { stroke-opacity: .04; }
+.flow.focus .e.on { stroke: var(--ring-vermilion); stroke-opacity: .95; stroke-width: 1.8; }
+.flow .n rect { transition: opacity .15s; stroke: var(--card); stroke-width: 1; }
+.flow .n { cursor: pointer; outline: none; }
+.flow .n:hover rect, .flow .n:focus rect { stroke: var(--color-foreground-primary); stroke-width: 2; }
+.flow.focus .n:not(.on) rect { opacity: .18; }
+.flow .s-approved rect, .flow i.s-approved { fill: var(--ring-teal); background: var(--ring-teal); }
+.flow .s-draft rect, .flow i.s-draft { fill: var(--ring-amber); background: var(--ring-amber); }
+.flow .s-other rect, .flow i.s-other { fill: #8b9099; background: #8b9099; }
+.flow .t-pass rect, .flow i.t-pass { fill: #1e4e5a; background: #1e4e5a; }
+.flow .t-written rect, .flow i.t-written { fill: #8bbfbd; background: #8bbfbd; }
+.flow .t-tbd rect, .flow i.t-tbd { fill: color-mix(in srgb, var(--ring-amber) 35%, var(--card)); background: color-mix(in srgb, var(--ring-amber) 35%, var(--card)); }
+.flow .fl { font: 700 13px "Inter", system-ui, sans-serif; fill: var(--color-foreground-primary); letter-spacing: .06em; text-transform: uppercase; }
+.flow .fl-n { font: 900 22px var(--display); letter-spacing: 0; }
+.flow .fl-rel { font: italic 12px "Inter", system-ui, sans-serif; fill: var(--color-foreground-secondary); }
+.flow-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0 0 .9rem; font-size: .76rem; color: var(--color-foreground-secondary); }
+.flow-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.flow-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; }
+.flow-legend .sep { flex: 0 0 1px; height: .9rem; background: var(--card-line); }
+.hier-tree, .hier-tree ul { list-style: none; margin: 0; padding-left: 1.1rem; border-left: 2px solid var(--card-line); }
+.hier-tree { padding-left: 0; border-left: 0; }
+.hier-node { margin: .25rem 0; }
+.hier-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .35rem .6rem;
+  border: 1px solid var(--card-line); border-radius: 8px;
+  background: var(--card); font-size: .88rem;
+}
+summary.hier-row { cursor: pointer; }
+.hier-id { font-weight: 800; }
+.hier-title { flex: 1 1 10rem; min-width: 0; }
+.hier-chips .req-chip { font-size: .7rem; padding: .08rem .5rem; box-shadow: none; }
+.hier-chips .req-chip-label { display: none; }
+.hier-tests { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.hier-n { font-size: .72rem; opacity: .6; }
+.hier-also, .hier-no-test { font-size: .72rem; color: var(--color-foreground-secondary); }
+.hier-no-test { font-style: italic; }
+.tc-badge {
+  font-size: .72rem; font-weight: 700; padding: .05rem .5rem; border-radius: 999px; text-decoration: none;
+  border: 1px solid #8b9099; background: color-mix(in srgb, #8b9099 16%, var(--card));
+}
+.tc-badge.tc-tbd { border-style: dashed; background: transparent; }
+.tc-procedure-written, .tc-automated-yes, .tc-evidence-pass { background: color-mix(in srgb, var(--ring-teal) 16%, var(--card)); border-color: var(--ring-teal); }
+.tc-procedure-tbd, .tc-automated-tbd, .tc-evidence-open { background: color-mix(in srgb, var(--ring-amber) 16%, var(--card)); border-color: var(--ring-amber); }
+.tc-evidence-report { background: color-mix(in srgb, #8b9099 18%, var(--card)); border-color: #8b9099; }
+.tc-bar-pass { background: var(--ring-teal); }
+.tc-bar-written { background: #8bbfbd; }
+.tc-bar-tbd { background: var(--ring-amber); }
+.flow-tip {
+  position: absolute; z-index: 5; transform: translateX(-50%); pointer-events: none; max-width: min(22rem, 90%);
+  display: flex; flex-direction: column; gap: .1rem; padding: .5rem .75rem; border-radius: 10px;
+  background: var(--color-foreground-primary); color: var(--color-background-primary); font-size: .82rem; line-height: 1.35;
+  box-shadow: 0 10px 28px -8px rgb(0 0 0 / 45%);
+}
+.flow-tip[hidden] { display: none; }
+.flow-tip b { font-size: .72rem; letter-spacing: .08em; opacity: .75; }
+.flow-tip small { font-size: .72rem; opacity: .75; }
+
+/* Rows of captioned pictures: setup screens and light states (plan 28, SYS-054) */
+.screen-row, .status-row { display: grid; gap: 1rem; margin: 1.4rem 0; }
+.screen-row { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.status-row { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.screen-row figure, .status-row figure { margin: 0; padding: .6rem; border-radius: 12px; background: var(--card); border: 1px solid var(--card-line); }
+.screen-row figure img, .status-row figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.screen-row figcaption, .status-row figcaption { font-size: .82rem; line-height: 1.45; margin-top: .6rem; color: var(--color-foreground-secondary); }
+.screen-row figcaption p, .status-row figcaption p { margin: 0; }
+
+/* Assembly-sheet panels of the setup tutorial: one big picture and one short instruction each */
+.panel-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.2rem; margin: 1.6rem 0; }
+.panel-row figure, figure.parts { margin: 0; padding: 0; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid var(--card-line); box-shadow: var(--shadow); }
+.panel-row figure img, figure.parts img { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.panel-row figcaption, figure.parts figcaption { padding: .7rem .9rem .8rem; font-size: .92rem; line-height: 1.4; background: var(--card); color: var(--color-foreground-primary); }
+.panel-row figcaption p, figure.parts figcaption p { margin: 0; }
+figure.parts { max-width: 30rem; }

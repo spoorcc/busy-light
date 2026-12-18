@@ -31,7 +31,7 @@ precise layout)? Write an ADR first; the replacement must also be text-based.
 5. **One message per diagram**, readable at A4 width, <= ~15 elements; split with C4 levels otherwise. Legend if symbols are not obvious.
 6. **Accessible:** every embedded diagram has a caption, alt text that states the message, and the surrounding text does not depend on the picture alone.
    Do not rely on colour alone; use shape/line style too; use a colour-blind-safe palette and sufficient contrast.
-7. **Style:** consistent theme in `docs/diagrams/plantuml/_style.iuml` (to be created once the first architecture diagram exists), same terms as the glossary.
+7. **Style:** WaveDrom has no theme option; `scripts/wavedrom_theme.py` restyles each rendered SVG (Noto Sans, the teal line colour, light grid). Set `"period": 0.5` on a signal to keep a long frame narrow, and use `.` to extend a level (repeating `1` draws tick marks). Consistent theme in `docs/diagrams/plantuml/_style.iuml` (to be created once the first architecture diagram exists), same terms as the glossary.
 8. **Embedding:** `![Alt text stating the message](../diagrams/generated/plantuml/name.svg)` followed by an italic caption
    and a link to the source. In user documentation, follow `docs/standards/writing.md`.
 9. **Review:** reviewers read the source diff and the rendered output; a diagram that contradicts the text is a finding.

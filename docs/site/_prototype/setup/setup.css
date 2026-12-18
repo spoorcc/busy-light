@@ -74,8 +74,8 @@ body[data-state="ready"] {
 }
 .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .led {
-  position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--c); transform: rotate(var(--a)) translateY(-94px); transition: opacity .3s ease;
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--c); transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); transition: opacity .3s ease;
 }
 .led.dim { opacity: .16; }
 .led.gap { background: transparent; box-shadow: inset 0 0 0 1.5px var(--red); }

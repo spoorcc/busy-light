@@ -6,8 +6,9 @@ Every picture is rendered from the LOOKS table below; nothing is drawn by hand. 
 the patterns are proposals. The Jenkins colours follow the meaning of Jenkins build states (blue
 success, red failure, yellow unstable, grey aborted; the running state turns, as the Jenkins running
 icon does). The Teams colours follow the suggested colours of docs/site/how-to/teams-status.md.
-Ring layout: SYS-001 (32 LEDs on the ring, 4 under the centre button); the drawn positions are a
-schematic circle, not the board.
+Ring layout: the positions of D1 to D36 are read from the stored board file (docs_led_layout.py):
+two arcs of 16 LEDs with a gap at each side, and 4 LEDs under the centre button (SYS-001, ADR-0027).
+The LED dots are drawn larger than the parts.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
+import docs_led_layout as layout
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,18 +99,20 @@ def frame_ms(pattern: str) -> int:
     return ROTATE_MS if pattern == "rotate" else FRAME_MS
 
 
+PX_PER_MM = 4.0  # the ring (radius 26 mm) fills most of the picture
+RING_DOT = 5.0
+CENTRE_DOT = 4.5
+
+
 def _positions() -> list[tuple[float, float, float]]:
-    """(x, y, radius) of every LED: the ring first, then the centre LEDs."""
+    """(x, y, radius) of every LED, D1 to D36 at the positions of the board: the ring first, then
+    the centre."""
     centre = SIZE / 2
-    ring = []
-    for i in range(RING_LEDS):
-        angle = -math.pi / 2 + 2 * math.pi * i / RING_LEDS
-        ring.append((centre + 96 * math.cos(angle), centre + 96 * math.sin(angle), 9.0))
-    offset = 20
-    centre_leds = [
-        (centre + dx * offset, centre + dy * offset, 6.0) for dx in (-1, 1) for dy in (-1, 1)
+    leds = layout.led_positions()
+    return [
+        (centre + x * PX_PER_MM, centre + y * PX_PER_MM, RING_DOT if i < RING_LEDS else CENTRE_DOT)
+        for i, (x, y) in enumerate(leds)
     ]
-    return ring + centre_leds[:CENTRE_LEDS]
 
 
 POSITIONS = _positions()

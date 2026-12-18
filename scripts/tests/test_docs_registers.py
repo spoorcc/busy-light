@@ -55,7 +55,7 @@ def test_the_evidence_page_shows_no_quotation_of_a_document() -> None:
 
 def test_a_claim_row_carries_its_anchor() -> None:
     page = dg.evidence_page()
-    assert '<span id="claim-tps3808g01-vit-ref"></span>`TPS3808G01.vit_ref`' in page
+    assert '<span id="claim-tps3808g01-vit-ref"></span>`vit_ref`' in page
 
 
 def test_a_risk_id_in_running_text_links_to_its_entry() -> None:
@@ -100,3 +100,11 @@ def test_the_generated_copies_are_written(tmp_path: Path) -> None:
     assert "511 claims from 40 parts" in (tmp_path / "evidence-register.md").read_text(
         encoding="utf-8"
     )
+
+
+def test_a_part_reads_like_a_datasheet() -> None:
+    page = dg.evidence_page()
+    block = page[page.index("### TPS2553") :].split("\n### ", 1)[0]
+    assert "**Absolute maximum ratings**" in block
+    assert "| Parameter | Conditions | Min | Typ | Max | Unit | Source | Claim |" in block
+    assert "| Voltage range from IN to OUT |  | -7 |  | 7 | V | p5 ✓ |" in block
