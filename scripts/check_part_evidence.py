@@ -519,7 +519,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--subset-netlist",
         action="store_true",
-        help="netlist covers only part of the board (for example a partial netlist): absent refs are a note",
+        help="netlist covers only part of the board (for example a partial netlist): "
+        "absent refs are a note",
     )
     return run(ap.parse_args(argv))
 
