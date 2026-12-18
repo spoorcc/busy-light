@@ -74,11 +74,10 @@ claims:
   unit: V
   source: {page: 5, locator: 6.3 Recommended operating conditions, quote: VDD Input supply range 1.7 6.5 V}
 - id: TPS3808G01.vit_accuracy
-  status: disputed
   status: verified
-  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g8"}
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
   verified_on: "2026-12-18"
-  notes: "Corrected 2026-12-18 after the goldfish check: the VIT <= 3.3 V row (-1.5 %, +-0.5 %, 1.5 %) applies to the 0.405 V threshold; the earlier value came from the 3.3 V < VIT <= 5.0 V row. Re-verification pending."
+  notes: "Corrected 2026-12-18: the VIT <= 3.3 V row (-1.5 %, +-0.5 %, 1.5 %) applies to the 0.405 V threshold; the earlier value came from the 3.3 V < VIT <= 5.0 V row. Re-checked 2026-12-18 against the copy in this register (tps3808-ds, SBVS050N): the same row is on page 6. Removed a duplicate status key left by the earlier correction."
   parameter: Negative-going input threshold accuracy, TPS3808G01
   category: electrical
   min: -1.5

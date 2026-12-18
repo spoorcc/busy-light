@@ -428,7 +428,9 @@ claims:
   notes: Datasheet value is 0.25 x VDD maximum on the CHIP_EN pin (EN).
   source: {page: 22, locator: Table 6-3, quote: VIL_nRST –0.3 — 0.25 × VDD 1 V}
 - id: ESP32-C3-MINI-1.i_wifi_tx_peak
-  status: disputed
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
   parameter: Peak Wi-Fi transmit current, 802.11b 1 Mbps at 20.5 dBm
   category: electrical
   condition:
@@ -436,8 +438,17 @@ claims:
     temperature: {value: 25, unit: degC}
   max: 350
   unit: mA
-  notes: Table header says Peak (mA). The word peak is taken as a maximum for the power budget.
-  source: {page: 22, locator: Table 6-4, quote: '802.11b, 1 Mbps, @20.5 dBm 350'}
+  notes: "Stored as a maximum. The column is headed Peak (mA). Section 6.4.1 of v2.3 says the TX current is rated at a 100% duty cycle, so 350 mA is the continuous worst case. Corrected 2026-12-18 on the owner's instruction, which asked for the claim to be corrected where the datasheet supports it; the owner has not separately confirmed the max convention."
+  source: {document: esp32-mini-ds-v23, page: 22, locator: Table 6-4, quote: '802.11b, 1 Mbps, @20.5 dBm 350'}
+- id: ESP32-C3-MINI-1.tx_rated_duty_cycle
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
+  parameter: Duty cycle on which the TX current is rated
+  category: electrical
+  statement: "TX current consumption is rated at a 100% duty cycle."
+  notes: "Supports reading the TX peak in ESP32-C3-MINI-1.i_wifi_tx_peak as a continuous worst case. Checked 2026-12-18 against v2.3."
+  source: {document: esp32-mini-ds-v23, page: 22, locator: 6.4.1 Current Consumption in Active Mode, quote: 'TX current consumption is rated at a 100% duty cycle.'}
 - id: ESP32-C3-MINI-1.en_not_floating
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}

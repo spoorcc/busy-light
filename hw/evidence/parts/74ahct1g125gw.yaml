@@ -163,7 +163,6 @@ claims:
   notes: "Maximum on the -40 degC to 125 degC column. Maximum at 25 degC is 1.0 uA on the same row."
   source: {page: 5, locator: "Static characteristics", quote: "- - 1.0 - 10 - 40 μA"}
 - id: 74AHCT1G125GW.tpd_45_55_15pf
-  status: disputed
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g8"}
   verified_on: "2026-12-18"

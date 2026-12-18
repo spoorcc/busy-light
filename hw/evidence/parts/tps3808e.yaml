@@ -104,8 +104,17 @@ claims:
   typ: 1
   max: 2
   unit: percent
-  notes: "The row is labelled Fixed threshold TPS3808EG01; the second row (-1.5 to 1.5 %) has no device label. The conservative reading (+-2 % for the EG01) is used; it equals the TPS3808G01 value. Disputed 2026-12-18: page 3 lists TPS3808EG01 as adjustable, so the datasheet conflicts with itself on the EG01 variant. Owner decides."
-  source: {page: 6, locator: 6.5 Electrical characteristics, quote: VIT-(UV) Negative-going threshold accuracy Fixed threshold TPS3808EG01 -2 ±1 2 %}
+  notes: "The row is labelled Fixed threshold TPS3808EG01; the second row (-1.5 to 1.5 %) has no device label. The conservative reading (+-2 % for the EG01) is kept. Disputed 2026-12-18: the device table (page 3, claim TPS3808E.eg01_threshold_option) lists TPS3808EG01 as adjustable, 0.405 V, so the label conflicts with it. The TPS3808 datasheet (tps3808-ds, SBVS050N, page 6) gives the adjustable G01 as -1.5 / +-0.5 / 1.5 % at VIT <= 3.3 V, which suggests the unlabelled row is the EG01 value. That is an inference, not a datasheet statement. Owner decides."
+  source: {document: tps3808e-ds, page: 6, locator: 6.5 Electrical characteristics, quote: VIT-(UV) Negative-going threshold accuracy Fixed threshold TPS3808EG01 -2 ±1 2 %}
+- id: TPS3808E.eg01_threshold_option
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
+  parameter: Device voltage threshold of TPS3808EG01
+  category: electrical
+  statement: "TPS3808EG01 is the adjustable option with a threshold voltage (VIT) of 0.405 V."
+  notes: "Checked 2026-12-18 on page 3 of tps3808e-ds (SNVSCE0B), section 4. This contradicts the label Fixed threshold TPS3808EG01 in the electrical table on page 6; see TPS3808E.vit_accuracy."
+  source: {document: tps3808e-ds, page: 3, locator: 4 Device Voltage Thresholds, quote: 'TPS3808EG01 Adjustable 0.405V'}
 - id: TPS3808E.vhys
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
