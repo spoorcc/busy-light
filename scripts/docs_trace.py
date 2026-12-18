@@ -23,7 +23,7 @@ from __future__ import annotations
 import html
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -286,52 +286,177 @@ def status_parts(items: list[Req]) -> list[tuple[str, int, str]]:
 # ---------------------------------------------------------------- overview page
 
 
-def layers(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[str]]) -> str:
-    """The levels of the hierarchy as cards, with the trace direction between them."""
-    by_kind = {k: [r for r in reqs.values() if r.kind == k] for k in KINDS}
+FLOW_W = 1000
+FLOW_CELL = 30
+FLOW_ROWS = {"NEED": 34, "SYS": 196, "DOM": 358, "TC": 520}
+FLOW_H = FLOW_ROWS["TC"] + FLOW_CELL + 8
+FLOW_GROUP_GAP = 24
+FLOW_LABEL = {
+    "NEED": "Needs",
+    "SYS": "System requirements",
+    "SW": "Software",
+    "HW": "Hardware",
+    "MECH": "Mechanics",
+    "TC": "Test cases",
+}
 
-    def card(kind: str, href: str, note: str, items: list[Req]) -> str:
+
+def _spread(count: int, gap: float, groups: int = 1) -> float:
+    """Width of one cell when `count` cells fill the row, `groups` groups apart."""
+    free = FLOW_W - (groups - 1) * FLOW_GROUP_GAP - (count - groups) * gap
+    return free / count
+
+
+@dataclass
+class Layout:
+    needs: list[Req]
+    sys_reqs: list[Req]
+    domain: list[list[Req]]
+    cases: list[Case]
+    pos: dict[str, tuple[float, float]]  # id -> (x, width)
+    group_x: list[float]
+
+
+def _layout(reqs: dict[str, Req], tcs: dict[str, Case]) -> Layout:
+    """Order the cells so that the lines run mostly straight down, and give each its x and width."""
+    needs = sorted((r for r in reqs.values() if r.kind == "NEED"), key=lambda r: _key(r.id))
+    need_x = {r.id: i for i, r in enumerate(needs)}
+
+    def first(r: Req, order: dict[str, int]) -> int:
+        return min((order[p] for p in r.parents if p in order), default=len(order))
+
+    sys_reqs = sorted(
+        (r for r in reqs.values() if r.kind == "SYS"), key=lambda r: (first(r, need_x), _key(r.id))
+    )
+    sys_x = {r.id: i for i, r in enumerate(sys_reqs)}
+    domain = [
+        sorted(
+            (r for r in reqs.values() if r.kind == kind),
+            key=lambda r: (first(r, sys_x), _key(r.id)),
+        )
+        for kind in ("SW", "HW", "MECH")
+    ]
+    order = {r.id: i for i, r in enumerate(sys_reqs + [r for g in domain for r in g])}
+    cases_sorted = sorted(
+        tcs.values(),
+        key=lambda c: (min((order.get(v, 10**6) for v in c.verifies), default=10**6), c.id),
+    )
+    pos: dict[str, tuple[float, float]] = {}
+
+    def place(items: Sequence[Req | Case], x0: float, width: float, gap: float) -> float:
+        for r in items:
+            pos[r.id] = (x0, width)
+            x0 += width + gap
+        return x0
+
+    place(needs, 0, _spread(len(needs), 3), 3)
+    place(sys_reqs, 0, _spread(len(sys_reqs), 3), 3)
+    w = _spread(sum(len(g) for g in domain), 3, groups=3)
+    x = 0.0
+    group_x = []
+    for group in domain:
+        group_x.append(x)
+        x = place(group, x, w, 3) - 3 + FLOW_GROUP_GAP
+    place(cases_sorted, 0, _spread(len(cases_sorted), 2), 2)
+    return Layout(needs, sys_reqs, domain, cases_sorted, pos, group_x)
+
+
+def _row_of(rid: str) -> str:
+    if rid.startswith("TC-"):
+        return "TC"
+    kind = rid.split("-", maxsplit=1)[0]
+    return kind if kind in ("NEED", "SYS") else "DOM"
+
+
+def _flow_edges(
+    reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[str]], lay: Layout
+) -> str:
+    pairs = [(p, r.id) for r in reqs.values() for p in r.parents if p in reqs]
+    pairs += [(rid, t) for rid, ids in links.items() for t in ids if t in tcs]
+    out = []
+    for p, c in pairs:
+        if p not in lay.pos or c not in lay.pos or _row_of(p) == _row_of(c):
+            continue
+        px, pw = lay.pos[p]
+        cx, cw = lay.pos[c]
+        y1 = FLOW_ROWS[_row_of(p)] + FLOW_CELL
+        y2 = FLOW_ROWS[_row_of(c)]
+        x1, x2, ym = px + pw / 2, cx + cw / 2, (y1 + y2) / 2
+        skip = " e-skip" if _row_of(c) == "TC" and _row_of(p) == "SYS" else ""
+        out.append(
+            f'<path class="e{skip}" data-p="{esc(p)}" data-c="{esc(c)}" '
+            f'd="M{x1:.1f},{y1} C{x1:.1f},{ym:.1f} {x2:.1f},{ym:.1f} {x2:.1f},{y2}"/>'
+        )
+    return "".join(out)
+
+
+def _flow_cells(lay: Layout) -> str:
+    out = []
+
+    def cell(rid: str, title: str, href: str, css: str) -> None:
+        x, w = lay.pos[rid]
+        y = FLOW_ROWS[_row_of(rid)]
+        out.append(
+            f'<a class="n {esc(css)}" data-id="{esc(rid)}" href="{esc(href)}">'
+            f"<title>{esc(rid)} {esc(title)}</title>"
+            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{FLOW_CELL}" rx="3"/></a>'
+        )
+
+    for r in lay.needs + lay.sys_reqs + [r for g in lay.domain for r in g]:
+        word = r.status if r.status in ("approved", "draft") else "other"
+        cell(r.id, f"{r.title} ({r.status})", r.href, f"s-{word} k-{r.kind.lower()}")
+    said = {"pass": "evidence recorded", "written": "procedure written", "tbd": "procedure to do"}
+    for c in lay.cases:
+        state = "pass" if c.evidence_state == "pass" else c.procedure_state
+        cell(c.id, f"{c.title} ({said[state]})", f"../tests/{c.page}.html#{c.anchor}", f"t-{state}")
+    return "".join(out)
+
+
+def _flow_labels(lay: Layout) -> str:
+    def text(name: str, count: int, x: float, row: str) -> str:
         return (
-            f'<a class="hier-card hier-{kind.lower()}" href="{esc(href)}">'
-            f'<span class="hier-name">{esc(KIND_NAME[kind])}</span>'
-            f'<span class="hier-count">{len(items)}</span>'
-            f'<span class="hier-note">{esc(note)}</span>'
-            f"{_bar(status_parts(items))}</a>"
+            f'<text class="fl" x="{x:.1f}" y="{FLOW_ROWS[row] - 12}">'
+            f'<tspan class="fl-n">{count}</tspan> {esc(name)}</text>'
         )
 
-    def arrow(text: str) -> str:
-        return f'<div class="hier-arrow" aria-hidden="true"><span>{esc(text)}</span></div>'
+    out = [
+        text(FLOW_LABEL["NEED"], len(lay.needs), 0, "NEED"),
+        text(FLOW_LABEL["SYS"], len(lay.sys_reqs), 0, "SYS"),
+        text(FLOW_LABEL["TC"], len(lay.cases), 0, "TC"),
+    ]
+    for kind, group, gx in zip(("SW", "HW", "MECH"), lay.domain, lay.group_x, strict=True):
+        out.append(text(FLOW_LABEL[kind], len(group), gx, "DOM"))
+    relation = {"NEED": "is met by", "SYS": "is built by", "DOM": "is verified by"}
+    out += [
+        f'<text class="fl-rel" x="{FLOW_W}" y="{FLOW_ROWS[k] + FLOW_CELL + 22}" '
+        f'text-anchor="end">{esc(t)}</text>'
+        for k, t in relation.items()
+    ]
+    return "".join(out)
 
-    case_list = list(tcs.values())
-    written = sum(1 for c in case_list if c.procedure_state == "written")
-    test_card = (
-        '<a class="hier-card hier-tc" href="../tests/index.html">'
-        '<span class="hier-name">Test cases</span>'
-        f'<span class="hier-count">{len(case_list)}</span>'
-        f'<span class="hier-note">{written} with a written procedure</span>'
-        + _bar(
-            [
-                ("tc-bar-written", written, "Procedure written"),
-                ("tc-bar-tbd", len(case_list) - written, "Procedure to do"),
-            ]
-        )
-        + "</a>"
+
+def flow(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[str]]) -> str:
+    """Every requirement and test case as one cell, in rows by level, with a line for each link.
+
+    Pointing at a cell lights its ancestors and its descendants (lab.js)."""
+    lay = _layout(reqs, tcs)
+    svg = (
+        f'<svg viewBox="0 0 {FLOW_W} {FLOW_H}" role="group" '
+        'aria-label="Every requirement and test case as one cell, joined to its parent">'
+        f'<g class="edges">{_flow_edges(reqs, tcs, links, lay)}</g>'
+        f'<g class="cells">{_flow_cells(lay)}</g><g class="labels">{_flow_labels(lay)}</g></svg>'
     )
-    return (
-        '<div class="hier-layers" role="group" aria-label="Levels of the requirement hierarchy">'
-        + card("NEED", "needs.html", "What the owner and the users need", by_kind["NEED"])
-        + arrow("is met by")
-        + card("SYS", "system.html", "What the whole product shall do", by_kind["SYS"])
-        + arrow("is built by")
-        + '<div class="hier-domains">'
-        + card("SW", "software.html", "Firmware", by_kind["SW"])
-        + card("HW", "hardware.html", "Circuit and board", by_kind["HW"])
-        + card("MECH", "mechanics.html", "Housing and button", by_kind["MECH"])
-        + "</div>"
-        + arrow("is verified by")
-        + test_card
-        + "</div>"
+    legend = (
+        '<p class="flow-legend">'
+        '<span><i class="s-approved"></i>Approved</span>'
+        '<span><i class="s-draft"></i>Draft</span>'
+        '<span><i class="s-other"></i>Other</span>'
+        '<span class="sep"></span>'
+        '<span><i class="t-pass"></i>Test with evidence</span>'
+        '<span><i class="t-written"></i>Procedure written</span>'
+        '<span><i class="t-tbd"></i>Procedure to do</span></p>'
     )
+    return f'<div class="flow">{legend}{svg}</div>'
 
 
 def coverage(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[str]]) -> str:
@@ -464,7 +589,7 @@ def orphans(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[st
 def overview(reqs: dict[str, Req], tcs: dict[str, Case]) -> str:
     links = tests_of(reqs, tcs)
     return (
-        layers(reqs, tcs, links)
+        flow(reqs, tcs, links)
         + "\n\n<!--split-->\n"
         + coverage(reqs, tcs, links)
         + "\n\n<!--split-->\n"

@@ -3,6 +3,45 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  // the requirement flow lights the lineage of the cell that the reader points at
+  for (const flow of document.querySelectorAll(".flow")) {
+    const edges = [...flow.querySelectorAll(".e")];
+    const above = new Map(); // id -> ids of its parents
+    const below = new Map(); // id -> ids of its children
+    for (const e of edges) {
+      const { p, c } = e.dataset;
+      if (!below.has(p)) below.set(p, []);
+      if (!above.has(c)) above.set(c, []);
+      below.get(p).push(c);
+      above.get(c).push(p);
+    }
+    const reach = (start, graph) => {
+      const seen = new Set([start]);
+      const todo = [start];
+      while (todo.length) for (const next of graph.get(todo.pop()) ?? []) if (!seen.has(next)) { seen.add(next); todo.push(next); }
+      return seen;
+    };
+    const clear = () => {
+      flow.classList.remove("focus");
+      for (const el of flow.querySelectorAll(".on")) el.classList.remove("on");
+    };
+    const light = (id) => {
+      clear();
+      const up = reach(id, above);
+      const down = reach(id, below);
+      flow.classList.add("focus");
+      for (const e of edges) {
+        const { p, c } = e.dataset;
+        if ((up.has(p) && up.has(c)) || (down.has(p) && down.has(c))) e.classList.add("on");
+      }
+      for (const n of flow.querySelectorAll(".n")) if (up.has(n.dataset.id) || down.has(n.dataset.id)) n.classList.add("on");
+    };
+    for (const n of flow.querySelectorAll(".n")) {
+      for (const ev of ["pointerenter", "focus"]) n.addEventListener(ev, () => light(n.dataset.id));
+      for (const ev of ["pointerleave", "blur"]) n.addEventListener(ev, clear);
+    }
+  }
+
   // the board map lights the parts of the block that the reader points at
   for (const link of document.querySelectorAll(".map-link")) {
     const group = link.closest(".board-map").querySelector(`.g[data-block="${link.dataset.block}"]`);

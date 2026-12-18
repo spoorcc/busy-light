@@ -9,8 +9,8 @@ requirement files, so they are never out of date.
 
 ## The levels
 
-Select a level to open its requirements. The bar under each level shows how many are approved (teal),
-draft (amber) or in another state (grey).
+Each square is one requirement or test case. A line joins it to its parent. Point at a square to light the
+chain above and below it: the need it serves and the tests that prove it. Select a square to open its entry.
 
 ```{include} ../../_generated/requirements/overview-layers.md
 ```

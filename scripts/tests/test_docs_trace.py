@@ -87,7 +87,8 @@ def test_the_state_of_a_test_case_is_read_from_its_fields(
 def test_generate_writes_the_overview_and_the_test_pages(tmp_path: Path) -> None:
     dt.generate(out=tmp_path)
     layers = (tmp_path / "requirements" / "overview-layers.md").read_text()
-    assert "hier-need" in layers and "hier-tc" in layers and "128" not in layers
+    assert layers.count('class="n ') == 128 + SOURCE_TC  # one cell for each entry
+    assert 'data-id="SYS-001"' in layers and 'data-id="TC-001"' in layers
     tree = (tmp_path / "requirements" / "overview-tree.md").read_text()
     assert tree.count('class="hier-node hier-need"') == 23
     assert "\n\n" not in tree.strip()  # a blank line would end the HTML block
