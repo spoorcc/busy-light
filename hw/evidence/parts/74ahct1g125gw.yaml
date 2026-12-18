@@ -1,0 +1,147 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the Nexperia 74AHCT1G125GW (SOT353-1), a candidate second source for U11 (SN74AHCT1G125DCKR).
+# Candidate only. TTL-level inputs (the 5 V LED data buffer needs them for 3.3 V data, HW-002). Same pin order as the TI part.
+# The datasheet is a combined 74AHC1G125 / 74AHCT1G125 document; this file uses only the AHCT rows.
+# Compare with hw/evidence/parts/sn74ahct1g125.yaml and hw/evidence/parts/74ahct1g125-diodes.yaml.
+schema_version: 1
+part:
+  key: 74AHCT1G125GW
+  mpn: 74AHCT1G125GW
+  manufacturer: Nexperia
+  description: "Bus buffer/line driver, 3-state, TTL input levels, TSSOP5 (SOT353-1), 4.5 V to 5.5 V"
+  selection: candidate
+  package:
+    code: GW
+    name: SOT353-1 (TSSOP5)
+    pin_count: 5
+  used_in: []
+documents:
+- id: nexperia-74ahc-ahct1g125-ds
+  title: "74AHC1G125; 74AHCT1G125 Bus buffer/line driver; 3-state, product data sheet"
+  doc_number: 74AHC_AHCT1G125
+  revision_date: "Rev. 15.1, 28 August 2024"
+  origin: owner-supplied
+  file: nexperia-74ahc-ahct1g125-rev15.1.pdf
+  sha256: afeea02c47761636ad4900023be27c52fd66424ef8ddd110cbba6c21967ebf7b
+  pages: 15
+  retrieved_on: '2026-12-18'
+  notes: "Uploaded by the owner on 2026-12-18. Physical page numbers equal the printed page numbers here. The datasheet has no Schmitt-trigger statement (searched)."
+defaults:
+  source_document: nexperia-74ahc-ahct1g125-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5.5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: GW
+pins:
+- {id: 74AHCT1G125GW.pin.1, pin: '1', name: OE, pin_type: input, function: "Output enable, active low", source: {page: 3, locator: "Table 3 Pin description", quote: "output enable input"}}
+- {id: 74AHCT1G125GW.pin.2, pin: '2', name: A, pin_type: input, source: {page: 3, locator: "Table 3 Pin description", quote: "data input"}}
+- {id: 74AHCT1G125GW.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 3, locator: "Table 3 Pin description", quote: "ground (0 V)"}}
+- {id: 74AHCT1G125GW.pin.4, pin: '4', name: Y, pin_type: output, source: {page: 3, locator: "Table 3 Pin description", quote: "data output"}}
+- {id: 74AHCT1G125GW.pin.5, pin: '5', name: VCC, pin_type: power, source: {page: 3, locator: "Table 3 Pin description", quote: "supply voltage"}}
+claims:
+- id: 74AHCT1G125GW.abs_max_vcc
+  parameter: Supply voltage VCC
+  category: abs_max
+  min: -0.5
+  max: 7.0
+  unit: V
+  source: {page: 3, locator: "Limiting values", quote: "VCC supply voltage -0.5 +7.0"}
+- id: 74AHCT1G125GW.rec_vcc
+  parameter: Supply voltage VCC, 74AHCT1G125 (5 V range)
+  category: recommended
+  min: 4.5
+  typ: 5.0
+  max: 5.5
+  unit: V
+  source: {page: 4, locator: "Recommended operating conditions", quote: "supply voltage 2.0 5.0 5.5 4.5 5.0 5.5"}
+- id: 74AHCT1G125GW.rec_dvdt_5v
+  parameter: Input transition rise and fall rate, VCC = 5.0 V
+  category: recommended
+  max: 20
+  unit: ns/V
+  condition: {supply_voltage: {value: 5.0, unit: V}}
+  source: {page: 4, locator: "Recommended operating conditions", quote: "VCC = 5.0 V ± 0.5 V - - 20 - - 20"}
+- id: 74AHCT1G125GW.vih_45_55
+  parameter: HIGH-level input voltage VIH, VCC = 4.5 V to 5.5 V
+  category: electrical
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 2.0
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "VCC = 4.5 V to 5.5 V 2.0 - - 2.0 - 2.0 - V"}
+- id: 74AHCT1G125GW.vil_45_55
+  parameter: LOW-level input voltage VIL, VCC = 4.5 V to 5.5 V
+  category: electrical
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.8
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "VCC = 4.5 V to 5.5 V - - 0.8 - 0.8 - 0.8 V"}
+- id: 74AHCT1G125GW.voh_45_m8_25c
+  parameter: HIGH-level output voltage, IO = -8.0 mA, 25 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
+  min: 3.94
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
+- id: 74AHCT1G125GW.voh_45_m8_85c
+  parameter: HIGH-level output voltage, IO = -8.0 mA, -40 degC to 85 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 3.8
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
+- id: 74AHCT1G125GW.voh_45_m8_125c
+  parameter: HIGH-level output voltage, IO = -8.0 mA, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 3.70
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
+- id: 74AHCT1G125GW.vol_45_8_25c
+  parameter: LOW-level output voltage, IO = 8.0 mA, 25 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 0.36
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
+- id: 74AHCT1G125GW.vol_45_8_85c
+  parameter: LOW-level output voltage, IO = 8.0 mA, -40 degC to 85 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.44
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
+- id: 74AHCT1G125GW.vol_45_8_125c
+  parameter: LOW-level output voltage, IO = 8.0 mA, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 0.55
+  unit: V
+  source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
+- id: 74AHCT1G125GW.icc_125c
+  parameter: Supply current ICC, VI = VCC or GND, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 5.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 40
+  unit: uA
+  notes: "Maximum on the -40 degC to 125 degC column. Maximum at 25 degC is 1.0 uA on the same row."
+  source: {page: 5, locator: "Static characteristics", quote: "- - 1.0 - 10 - 40 μA"}
+- id: 74AHCT1G125GW.tpd_45_55_15pf
+  parameter: Propagation delay A to Y, VCC = 4.5 V to 5.5 V, CL = 15 pF
+  category: timing
+  typ: 3.4
+  max: 6.5
+  unit: ns
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, load: {value: 15, unit: pF}, temperature: {min: -40, max: 85, unit: degC}}
+  notes: "Maximum at -40 degC to 85 degC is 6.5 ns on this row; at -40 degC to 125 degC it is 7.0 ns."
+  source: {page: 5, locator: "Dynamic characteristics", quote: "VCC = 4.5 V to 5.5 V; CL = 15 pF [3] - 3.4 5.5 1.0 6.5 1.0 7.0 ns"}
+- id: 74AHCT1G125GW.ttl_inputs
+  parameter: Input level type
+  category: function
+  statement: "For 74AHCT1G125 the inputs are TTL level (VIH 2.0 V minimum and VIL 0.8 V maximum at VCC = 4.5 V to 5.5 V)."
+  source: {page: 1, locator: "Features and benefits", quote: "For 74AHCT1G125: TTL level"}
+- id: 74AHCT1G125GW.overvoltage_inputs
+  parameter: Input overvoltage tolerance
+  category: function
+  statement: "Overvoltage tolerant inputs to 5.5 V."
+  source: {page: 1, locator: "Features and benefits", quote: "Overvoltage tolerant inputs to 5.5 V"}

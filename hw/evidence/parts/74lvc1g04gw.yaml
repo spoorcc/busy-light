@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the Nexperia 74LVC1G04GW (SOT353-1), a candidate second source for U2 (SN74LVC1G04DCKR).
+# Candidate only: the design uses the TI part. See docs/journal/2026-12-18-datasheet-check-u7-u8.md and the U2 notes in
+# docs/verification/reports/second-sources-2026-12-18.md. Compare with hw/evidence/parts/sn74lvc1g04.yaml.
+schema_version: 1
+part:
+  key: 74LVC1G04GW
+  mpn: 74LVC1G04GW
+  manufacturer: Nexperia
+  description: "Single inverter, TSSOP5 (SOT353-1), 1.65 V to 5.5 V; the inputs have Schmitt-trigger action"
+  selection: candidate
+  package:
+    code: GW
+    name: SOT353-1 (TSSOP5)
+    pin_count: 5
+  used_in: []
+documents:
+- id: nexperia-74lvc1g04-ds
+  title: "74LVC1G04 Single inverter, product data sheet"
+  doc_number: 74LVC1G04
+  revision_date: "Rev. 18.1, 2 September 2024"
+  origin: owner-supplied
+  file: nexperia-74lvc1g04-rev18.1.pdf
+  sha256: 32ce3e30a62bfef35e0fef8fdf579ac7c657ee4e7d46d7dce023652d682242f2
+  pages: 19
+  retrieved_on: '2026-12-18'
+  notes: "Uploaded by the owner on 2026-12-18 (not downloaded from Nexperia: the Nexperia host refused scripted access). Physical page numbers equal the printed page numbers here."
+defaults:
+  source_document: nexperia-74lvc1g04-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5.5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: GW
+pins:
+- {id: 74LVC1G04GW.pin.1, pin: '1', name: n.c., pin_type: nc, source: {page: 3, locator: "Table 3 Pin description", quote: "not connected"}}
+- {id: 74LVC1G04GW.pin.2, pin: '2', name: A, pin_type: input, source: {page: 3, locator: "Table 3 Pin description", quote: "data input"}}
+- {id: 74LVC1G04GW.pin.3, pin: '3', name: GND, pin_type: ground, source: {page: 3, locator: "Table 3 Pin description", quote: "ground (0 V)"}}
+- {id: 74LVC1G04GW.pin.4, pin: '4', name: Y, pin_type: output, source: {page: 3, locator: "Table 3 Pin description", quote: "data output"}}
+- {id: 74LVC1G04GW.pin.5, pin: '5', name: VCC, pin_type: power, source: {page: 3, locator: "Table 3 Pin description", quote: "supply voltage"}}
+claims:
+- id: 74LVC1G04GW.abs_max_vcc
+  parameter: Supply voltage VCC
+  category: abs_max
+  min: -0.5
+  max: 6.5
+  unit: V
+  source: {page: 4, locator: "Table 5 Limiting values", quote: "VCC supply voltage -0.5 +6.5"}
+- id: 74LVC1G04GW.rec_vcc
+  parameter: Supply voltage VCC
+  category: recommended
+  min: 1.65
+  max: 5.5
+  unit: V
+  source: {page: 5, locator: "Table 6 Recommended operating conditions", quote: "supply voltage 1.65 - 5.5"}
+- id: 74LVC1G04GW.rec_dvdt_165_27
+  parameter: Input transition rise and fall rate, VCC = 1.65 V to 2.7 V
+  category: recommended
+  max: 20
+  unit: ns/V
+  condition: {supply_voltage: {min: 1.65, max: 2.7, unit: V}}
+  source: {page: 5, locator: "Table 6 Recommended operating conditions", quote: "VCC = 1.65 V to 2.7 V - - 20"}
+- id: 74LVC1G04GW.vih_230_270
+  parameter: HIGH-level input voltage VIH
+  category: electrical
+  condition: {supply_voltage: {min: 2.3, max: 2.7, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 1.7
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 2.3 V to 2.7 V 1.7"}
+- id: 74LVC1G04GW.vil_230_270
+  parameter: LOW-level input voltage VIL
+  category: electrical
+  condition: {supply_voltage: {min: 2.3, max: 2.7, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.7
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 2.3 V to 2.7 V - - 0.7"}
+- id: 74LVC1G04GW.voh_30_m24
+  parameter: HIGH-level output voltage, IO = -24 mA
+  category: electrical
+  condition: {supply_voltage: {value: 3.0, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 2.3
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "IO = -24 mA; VCC = 3.0 V 2.3"}
+- id: 74LVC1G04GW.voh_30_m24_wide
+  parameter: HIGH-level output voltage, IO = -24 mA
+  category: electrical
+  condition: {supply_voltage: {value: 3.0, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 2.0
+  unit: V
+  source: {page: 6, locator: "Table 7 Static characteristics, -40 degC to +125 degC", quote: "IO = -24 mA; VCC = 3.0 V 2.0"}
+- id: 74LVC1G04GW.voh_45_m32
+  parameter: HIGH-level output voltage, IO = -32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 3.8
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "IO = -32 mA; VCC = 4.5 V 3.8"}
+- id: 74LVC1G04GW.voh_45_m32_wide
+  parameter: HIGH-level output voltage, IO = -32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 3.4
+  unit: V
+  source: {page: 6, locator: "Table 7 Static characteristics, -40 degC to +125 degC", quote: "IO = -32 mA; VCC = 4.5 V 3.4"}
+- id: 74LVC1G04GW.vol_45_32
+  parameter: LOW-level output voltage, IO = 32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.55
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "IO = 32 mA; VCC = 4.5 V - - 0.55"}
+- id: 74LVC1G04GW.vol_45_32_wide
+  parameter: LOW-level output voltage, IO = 32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 0.80
+  unit: V
+  source: {page: 6, locator: "Table 7 Static characteristics, -40 degC to +125 degC", quote: "IO = 32 mA; VCC = 4.5 V - - 0.80"}
+- id: 74LVC1G04GW.tpd_30_36
+  parameter: Propagation delay A to Y, VCC = 3.0 V to 3.6 V
+  category: timing
+  min: 0.5
+  typ: 2.0
+  max: 4.2
+  unit: ns
+  condition: {supply_voltage: {min: 3.0, max: 3.6, unit: V}, temperature: {min: -40, max: 85, unit: degC}, load: {value: 50, unit: pF}}
+  notes: "Values at -40 degC to +85 degC; the -40 degC to +125 degC maximum is 5.5 ns on the same row. Load and test figure are in Table 10."
+  source: {page: 7, locator: "Table 8 Dynamic characteristics", quote: "VCC = 3.0 V to 3.6 V 0.5 2.0 4.2 0.5 5.5"}
+- id: 74LVC1G04GW.schmitt_inputs
+  parameter: Input hysteresis (Schmitt-trigger action)
+  category: function
+  statement: "Schmitt-trigger action at all inputs makes the circuit tolerant of slower input rise and fall times."
+  source: {page: 1, locator: "1 General description", quote: "Schmitt-trigger action at all inputs makes the circuit tolerant of slower input rise and fall times."}
+- id: 74LVC1G04GW.overvoltage_inputs
+  parameter: Input overvoltage tolerance
+  category: function
+  statement: "Inputs tolerate voltages up to 5.5 V (overvoltage tolerant inputs to 5.5 V, see the features list)."
+  source: {page: 1, locator: "2 Features and benefits", quote: "Overvoltage tolerant inputs to 5.5 V"}

@@ -1,0 +1,147 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the TPS25221 current-limit switch, a candidate second source for U7 (TPS2553DBVR).
+# Candidate only: the design uses TPS2553DBVR. The ILIM analysis (HW-020, ADR-0016) must be redone before a swap:
+# at the same RILIM the TPS25221 limit is about twice the TPS2553 limit. See docs/journal/2026-12-18-datasheet-check-u7-u8.md.
+schema_version: 1
+part:
+  key: TPS25221
+  mpn: TPS25221DBVR
+  manufacturer: Texas Instruments
+  description: "2 A continuous current-limited power switch, SOT-23-6; TI states pin-to-pin with TPS2553"
+  selection: candidate
+  package:
+    code: DBV
+    name: SOT-23-6
+    pin_count: 6
+  used_in: []
+documents:
+- id: tps25221-ds
+  title: "TPS25221 2.5-V to 5.5-V, 2-A Continuous Current Limited Switch"
+  doc_number: SLVSDT3D
+  revision_date: "January 2018, revised December 2019"
+  origin: manufacturer
+  url: https://www.ti.com/lit/ds/symlink/tps25221.pdf
+  file: tps25221.pdf
+  sha256: b66c85ce8ef151d46a7ba074678ac5f06c1f694ea688b792ad0789aa3b766e17
+  pages: 36
+  retrieved_on: '2026-12-18'
+  notes: "Downloaded with a script on 2026-12-18. The revision is the one on the TI page that day; the file was not compared with a second copy."
+defaults:
+  source_document: tps25221-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5.5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: DBV
+pins:
+- {id: TPS25221.pin.1, pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Pin Functions", quote: "Input voltage and power switch drain; connect a 0.1 μF or greater"}}
+- {id: TPS25221.pin.3, pin: '3', name: EN, pin_type: input, source: {page: 3, locator: "Pin Functions", quote: "Enable input, logic high/low turns on power switch"}}
+- {id: TPS25221.pin.4, pin: '4', name: FAULT, pin_type: open_drain, source: {page: 3, locator: "Pin Functions", quote: "Active-low open-drain output, asserted during over-current"}}
+- {id: TPS25221.pin.5, pin: '5', name: ILIM, pin_type: passive, source: {page: 3, locator: "Pin Functions", quote: "External resistor used to set current limit threshold"}}
+- {id: TPS25221.pin.6, pin: '6', name: OUT, pin_type: output, source: {page: 3, locator: "Pin Functions", quote: "Power switch output, connect to load"}}
+claims:
+- id: TPS25221.abs_max_vin_out_en_fault_ilim
+  parameter: "Voltage range on IN, OUT, EN, FAULT, ILIM"
+  category: abs_max
+  min: -0.3
+  max: 6
+  unit: V
+  source: {page: 4, locator: "Section 7.1", quote: "Voltage range on IN, OUT, EN, FAULT,ILIM –0.3 6"}
+- id: TPS25221.abs_max_in_to_out
+  parameter: Voltage range from IN to OUT
+  category: abs_max
+  min: -6
+  max: 6
+  unit: V
+  source: {page: 4, locator: "Section 7.1", quote: "Voltage range from IN to OUT –6 6"}
+- id: TPS25221.rec_vin
+  parameter: Supply voltage VIN
+  category: recommended
+  min: 2.5
+  max: 5.5
+  unit: V
+  source: {page: 4, locator: "Section 7.3", quote: "VIN Supply voltage IN 2.5 5.5 V"}
+- id: TPS25221.rec_vih_en
+  parameter: High-level input voltage EN
+  category: recommended
+  min: 1.7
+  unit: V
+  source: {page: 4, locator: "Section 7.3", quote: "VIH High-level input voltage EN 1.7 V"}
+- id: TPS25221.rec_vil_en
+  parameter: Low-level input voltage EN
+  category: recommended
+  max: 0.66
+  unit: V
+  source: {page: 4, locator: "Section 7.3", quote: "VIL Low-level input voltage EN 0.66 V"}
+- id: TPS25221.rec_icon
+  parameter: Output continuous current OUT
+  category: recommended
+  min: 0
+  max: 2
+  unit: A
+  source: {page: 4, locator: "Section 7.3", quote: "ICON Output continuous current OUT 0 2 A"}
+- id: TPS25221.rec_rilim
+  parameter: "Current-limit threshold resistor range (nominal 1%) from ILIM to GND"
+  category: recommended
+  min: 20
+  max: 210
+  unit: kohm
+  source: {page: 4, locator: "Section 7.3", quote: "RILIM Current-limit threshold resistor range (nominal 1%) from ILIM to GND 20 210 kΩ"}
+- id: TPS25221.ios_20k_25c
+  parameter: "Current-limit threshold IOS, RILIM = 20 kohm, TJ = 25 degC"
+  category: electrical
+  condition: {rilim: {value: 20, unit: kohm}, temperature: {value: 25, unit: degC}}
+  min: 2585
+  typ: 2720
+  max: 2850
+  unit: mA
+  notes: "Row of the current-limit table; the three numbers are min, typ, max in that order (column header on page 5)."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 2585 2720 2850"}
+- id: TPS25221.ios_210k_25c
+  parameter: "Current-limit threshold IOS, RILIM = 210 kohm, TJ = 25 degC"
+  category: electrical
+  condition: {rilim: {value: 210, unit: kohm}, temperature: {value: 25, unit: degC}}
+  min: 220
+  typ: 275
+  max: 330
+  unit: mA
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 220 275 330"}
+- id: TPS25221.ios_210k_temp
+  parameter: "Current-limit threshold IOS, RILIM = 210 kohm, TJ = -40 degC to 125 degC"
+  category: electrical
+  condition: {rilim: {value: 210, unit: kohm}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 210
+  max: 370
+  unit: mA
+  notes: "No typical value is printed for this temperature range. Min and max are the two printed numbers."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "–40°C ≤TJ ≤125°C 210 370"}
+- id: TPS25221.ios_nom_eq
+  parameter: "Current-limit threshold nominal, equation (1)"
+  category: electrical
+  condition: {rilim: {min: 20, max: 210, unit: kohm}}
+  formula: {expression: "55960 / R**1.004", variables: {R: kohm}, unit: mA}
+  notes: "Exponent 1.004 is on the line below the quoted number in the text layer. Section 9.5.1; equation (1) also gives IOSmax and IOSmin with the same form."
+  source: {page: 13, locator: "Section 9.5.1, equation (1)", quote: "55960V"}
+- id: TPS25221.t_ios
+  parameter: Response time to short circuit
+  category: timing
+  typ: 1.5
+  unit: us
+  condition: {vin: {value: 5, unit: V}}
+  source: {page: 5, locator: "Electrical characteristics", quote: "tIOS VIN = 5 V (see Figure 4) 1.5 µs"}
+- id: TPS25221.fault_active_low
+  parameter: FAULT output polarity
+  category: function
+  statement: "FAULT is an active-low open-drain output, asserted during over-current and over-temperature."
+  source: {page: 3, locator: "Pin Functions", quote: "Active-low open-drain output, asserted during over-current"}
+- id: TPS25221.en_active_high
+  parameter: EN polarity
+  category: function
+  statement: "EN is active high on the TPS25221DBV: logic high turns on the power switch."
+  notes: "The pin table reads logic high/low; the comparison table says High for the DBV part (page 3)."
+  source: {page: 3, locator: "Device Comparison Table", quote: "2 N High Adjustable N SOT-23 (6) TPS25221DBV"}
+- id: TPS25221.latch_off
+  parameter: Latch-off after current limit
+  category: function
+  statement: "The DBV part has no latch-off (comparison table, column Latch off = N). Over-current is constant-current limiting, not latch-off."
+  source: {page: 3, locator: "Device Comparison Table", quote: "2 N High Adjustable N SOT-23 (6) TPS25221DBV"}
