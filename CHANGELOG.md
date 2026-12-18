@@ -103,6 +103,7 @@ hardware paths to current ones.
 ### Fixed
 
 - **LED key on the documentation site runs in several columns**: the numbered list of ring LEDs (D1 to D36) under the lit-board figure is a grid of columns that fill the width, so the list is short enough to read. Only the stylesheet changed (`docs/site/_static/custom.css`); the list text is the same.
+- **Ring LED numbers on the documentation site follow the designators**: the numbers on the lit-board figure and in its key run D1 to D16, then D17 to D32, then the four centre LEDs D33 to D36, each unbroken. Before, the centre LEDs were numbered among the ring LEDs by angle. Checked by `scripts/tests/test_docs_art.py`.
 - **Board pictures on the documentation site fit a phone screen**: the lit-board figures on block pages no longer have a minimum width of 620 px, so they scale to the card and are not cut off.
 
 ### Added

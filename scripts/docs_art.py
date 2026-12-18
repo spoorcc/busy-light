@@ -432,6 +432,17 @@ def _ring_order(position: Position) -> tuple[float, float]:
     return round(angle, 3), math.dist((x, y), CENTRE_PX)
 
 
+def _numbered_key(block: Block, ref: str) -> tuple[int, float, float]:
+    """Ring LEDs by designator: D1 to D16 (arc), D17 to D32 (arc), D33 to D36 (centre), each unbroken.
+
+    Other numbered parts (U, after the LEDs) follow clockwise from the top.
+    """
+    if re.fullmatch(r"D\d+", ref):
+        return 0, float(ref[1:]), 0.0
+    angle, distance = _ring_order(block.found[ref])
+    return 1, angle, distance
+
+
 def _numbered(block: Block, lit: list[str], frame: tuple[float, float, float]) -> str:
     """The board with each LED and active part marked by a number; the key names them.
 
@@ -441,7 +452,7 @@ def _numbered(block: Block, lit: list[str], frame: tuple[float, float, float]) -
     cx, cy, size = frame
     arrows = any(part.startswith('<path class="flow"') for part in lit)
     order = sorted(block.shown, key=lambda r: _ring_order(block.found[r]))
-    numbered = [r for r in order if r.startswith(("D", "U"))]
+    numbered = sorted((r for r in order if r.startswith(("D", "U"))), key=lambda r: _numbered_key(block, r))
     rest = [r for r in order if r not in numbered]
     marks: list[str] = []
     items: list[str] = []
