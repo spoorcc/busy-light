@@ -362,3 +362,11 @@ summary.hier-row { cursor: pointer; }
 .screen-row figure img, .status-row figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .screen-row figcaption, .status-row figcaption { font-size: .82rem; line-height: 1.45; margin-top: .6rem; color: var(--color-foreground-secondary); }
 .screen-row figcaption p, .status-row figcaption p { margin: 0; }
+
+/* Assembly-sheet panels of the setup tutorial: one big picture and one short instruction each */
+.panel-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.2rem; margin: 1.6rem 0; }
+.panel-row figure, figure.parts { margin: 0; padding: 0; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid var(--card-line); box-shadow: var(--shadow); }
+.panel-row figure img, figure.parts img { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.panel-row figcaption, figure.parts figcaption { padding: .7rem .9rem .8rem; font-size: .92rem; line-height: 1.4; background: var(--card); color: var(--color-foreground-primary); }
+.panel-row figcaption p, figure.parts figcaption p { margin: 0; }
+figure.parts { max-width: 30rem; }
