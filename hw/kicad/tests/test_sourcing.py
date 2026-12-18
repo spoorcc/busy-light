@@ -109,8 +109,8 @@ class SchematicFieldsTest(unittest.TestCase):
         """Plan 20 S1a port of test_passive_carries_fields (R2 and C24 went with the gate)."""
         self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
         self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29
-        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4X")   # N4 is NRND (datasheet v2.3); owner 2026-12-16
-        self.assertEqual(self.fields("U9")["LCSC"].value, "C50390200")
+        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-H4X")   # N4 is NRND; owner decision D102, 2026-12-18
+        self.assertEqual(self.fields("U9")["LCSC"].value, "C41349510")
 
     def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
         """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""

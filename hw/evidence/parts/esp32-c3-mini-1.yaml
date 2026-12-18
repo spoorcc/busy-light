@@ -5,7 +5,7 @@ part:
   key: ESP32-C3-MINI-1
   mpn: ESP32-C3-MINI-1
   manufacturer: Espressif Systems
-  description: Wi-Fi and Bluetooth LE module with ESP32-C3 (flash variant not decided in the design)
+  description: Wi-Fi and Bluetooth LE module with ESP32-C3, variant ESP32-C3-MINI-1-H4X (4 MB flash, 105 degC version, chip revision v1.1; owner decision D102, 2026-12-18)
   selection: chosen
   package:
     code: MINI-1
@@ -25,6 +25,16 @@ documents:
   pages: 48
   retrieved_on: '2026-11-05'
   notes: Espressif page numbers equal PDF page numbers for the pages cited. Download URL not recorded.
+- id: esp32-mini-ds-v23
+  title: ESP32-C3-MINI-1 & MINI-1U Datasheet
+  doc_number: v2.3
+  revision_date: '2026-12-11'
+  origin: manufacturer
+  file: esp32-c3-mini-1-v2.3.pdf
+  sha256: bf5e94014aaf13d09be3e03dac458c1406a8d79810730bf90c70755960f958c6
+  pages: 48
+  retrieved_on: '2026-12-18'
+  notes: Read on 2026-12-18 from https://documentation.espressif.com/esp32-c3-mini-1_datasheet_en.pdf (text extracted locally). Table 1-1 lists ESP32-C3-MINI-1-H4X as Recommended, 4 MB, chip revision v1.1, -40 to 105 degC; the pin numbers and names of the pin claims below match its Table 3-1; the land pattern (Figure 11-1) is one figure for all variants, not re-measured here. The PDF is not stored in the repository.
 - id: esp32-c3-ds
   title: ESP32-C3 Series Datasheet
   doc_number: v2.4

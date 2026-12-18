@@ -120,7 +120,7 @@ def test_repository_part_records_load() -> None:
     assert len(records) == EXPECTED_RECORDS
     esp = records[("ESP32-C3-MINI-1", None)]
     assert esp["lifecycle"]["state"] == "active"
-    assert esp["order_numbers"]["lcsc"] == "C50390200"
+    assert esp["order_numbers"]["lcsc"] == "C41349510"  # ESP32-C3-MINI-1-H4X, decision D102
     rec = avl.resolve("10k", "Resistor_SMD:R_0402_1005Metric", records)
     assert rec is not None
     assert rec["part"]["mpn"] == "0402WGF1002TCE"
