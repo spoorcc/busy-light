@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the Nexperia 74LVC1G125GW (SOT353-1), a candidate for U11 (74AHCT1G125DCKR, the 5 V LED data buffer, HW-002).
+# Not a substitute at VCC = 5 V: the input-high threshold is 0.7 x VCC (3.5 V at 5 V), above a 3.3 V processor output.
+# See hw/evidence/parts/sn74ahct1g125.yaml and ADR-0004 item 2.
+schema_version: 1
+part:
+  key: 74LVC1G125GW
+  mpn: 74LVC1G125GW
+  manufacturer: Nexperia
+  description: "Bus buffer/line driver, 3-state, TSSOP5 (SOT353-1), 1.65 V to 5.5 V; the inputs have Schmitt-trigger action"
+  selection: candidate
+  package:
+    code: GW
+    name: SOT353-1 (TSSOP5)
+    pin_count: 5
+  used_in: []
+documents:
+- id: nexperia-74lvc1g125-ds
+  title: "74LVC1G125 Bus buffer/line driver; 3-state, product data sheet"
+  doc_number: 74LVC1G125
+  revision_date: "Rev. 17.1, 3 September 2024"
+  origin: owner-supplied
+  file: nexperia-74lvc1g125-rev17.1.pdf
+  sha256: 328e3f53aaae3de57667cef293810b15dc2259fbeeaab8ff8886580a80cf1e3f
+  pages: 19
+  retrieved_on: '2026-12-18'
+  notes: "Uploaded by the owner on 2026-12-18. Physical page numbers equal the printed page numbers here."
+defaults:
+  source_document: nexperia-74lvc1g125-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5.5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: GW
+pins:
+- {id: 74LVC1G125GW.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '1', name: OE, pin_type: input, function: "Output enable, active low", source: {page: 4, locator: "Table 3 Pin description", quote: "output enable input"}}
+- {id: 74LVC1G125GW.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '2', name: A, pin_type: input, source: {page: 4, locator: "Table 3 Pin description", quote: "data input"}}
+- {id: 74LVC1G125GW.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '3', name: GND, pin_type: ground, source: {page: 4, locator: "Table 3 Pin description", quote: "ground (0 V)"}}
+- {id: 74LVC1G125GW.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '4', name: Y, pin_type: output, source: {page: 4, locator: "Table 3 Pin description", quote: "data output"}}
+- {id: 74LVC1G125GW.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '5', name: VCC, pin_type: power, source: {page: 4, locator: "Table 3 Pin description", quote: "supply voltage"}}
+claims:
+- id: 74LVC1G125GW.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Supply voltage VCC
+  category: abs_max
+  min: -0.5
+  max: 6.5
+  unit: V
+  source: {page: 4, locator: "Table 5 Limiting values", quote: "supply voltage -0.5 +6.5"}
+- id: 74LVC1G125GW.rec_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Supply voltage VCC
+  category: recommended
+  min: 1.65
+  max: 5.5
+  unit: V
+  source: {page: 5, locator: "Table 6 Recommended operating conditions", quote: "supply voltage 1.65 - 5.5"}
+- id: 74LVC1G125GW.rec_dvdt_165_27
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Input transition rise and fall rate, VCC = 1.65 V to 2.7 V
+  category: recommended
+  max: 20
+  unit: ns/V
+  condition: {supply_voltage: {min: 1.65, max: 2.7, unit: V}}
+  source: {page: 5, locator: "Table 6 Recommended operating conditions", quote: "VCC = 1.65 V to 2.7 V - - 20"}
+- id: 74LVC1G125GW.vih_270_36
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: HIGH-level input voltage VIH, VCC = 2.7 V to 3.6 V
+  category: electrical
+  condition: {supply_voltage: {min: 2.7, max: 3.6, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 2.0
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 2.7 V to 3.6 V 2.0"}
+- id: 74LVC1G125GW.vih_450_55_rule
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: HIGH-level input voltage VIH, VCC = 4.5 V to 5.5 V
+  category: electrical
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}}
+  statement: "At VCC = 4.5 V to 5.5 V the HIGH-level input voltage is at least 0.7 x VCC, which is 3.5 V at VCC = 5 V (Table 7). A 3.3 V input does not meet it."
+  notes: "Dimensionless factor times VCC: the threshold is 3.5 V at 5 V. This is the reason the part is not a substitute for U11 at 5 V."
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 4.5 V to 5.5 V 0.7 × VCC"}
+- id: 74LVC1G125GW.vil_450_55_rule
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: LOW-level input voltage VIL, VCC = 4.5 V to 5.5 V
+  category: electrical
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}}
+  statement: "At VCC = 4.5 V to 5.5 V the LOW-level input voltage is at most 0.3 x VCC (1.5 V at 5 V)."
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 4.5 V to 5.5 V - - 0.3 × VCC"}
+- id: 74LVC1G125GW.voh_45_m32
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: HIGH-level output voltage, IO = -32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 3.8
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 4.5 V; IO = -32 mA 3.8"}
+- id: 74LVC1G125GW.voh_45_m32_wide
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: HIGH-level output voltage, IO = -32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 3.4
+  unit: V
+  source: {page: 6, locator: "Table 7 Static characteristics, -40 degC to +125 degC", quote: "VCC = 4.5 V; IO = -32 mA 3.4"}
+- id: 74LVC1G125GW.vol_45_32
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: LOW-level output voltage, IO = 32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.55
+  unit: V
+  source: {page: 5, locator: "Table 7 Static characteristics", quote: "VCC = 4.5 V; IO = 32 mA - - 0.55"}
+- id: 74LVC1G125GW.vol_45_32_wide
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: LOW-level output voltage, IO = 32 mA
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 0.80
+  unit: V
+  source: {page: 6, locator: "Table 7 Static characteristics, -40 degC to +125 degC", quote: "VCC = 4.5 V; IO = 32 mA - - 0.80"}
+- id: 74LVC1G125GW.tpd_45_55
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Propagation delay A to Y, VCC = 4.5 V to 5.5 V
+  category: timing
+  min: 0.5
+  typ: 1.7
+  max: 4.0
+  unit: ns
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  notes: "Values at -40 degC to +85 degC; the -40 degC to +125 degC maximum is 5.5 ns on the same row."
+  source: {page: 7, locator: "Table 8 Dynamic characteristics", quote: "VCC = 4.5 V to 5.5 V 0.5 1.7 4.0 0.5 5.5"}
+- id: 74LVC1G125GW.schmitt_inputs
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Input hysteresis (Schmitt-trigger action)
+  category: function
+  statement: "Schmitt-trigger action at all inputs makes the circuit tolerant of slower input rise and fall times."
+  source: {page: 1, locator: "1 General description", quote: "Schmitt-trigger action at all inputs makes the circuit tolerant of slower input rise and fall times."}
+- id: 74LVC1G125GW.overvoltage_inputs
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Input overvoltage tolerance
+  category: function
+  statement: "Overvoltage tolerant inputs to 5.5 V."
+  source: {page: 1, locator: "2 Features and benefits", quote: "Overvoltage tolerant inputs to 5.5 V"}

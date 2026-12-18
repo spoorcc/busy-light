@@ -39,11 +39,12 @@ Run like a regulated-company project. **Read `docs/process/README.md` before doi
     change is reproducible. Do not commit build output.
 13. Add an entry to `CHANGELOG.md` (Keep a Changelog, section `[Unreleased]`) for every user-visible or release-relevant change.
 14. Commit only when asked. Do not rewrite history on `main`.
+15. **Every BOM line has an approved-parts record.** Each part of a populated schematic symbol has one record in `sourcing/avl/` (manufacturer, MPN, order number per shop, lifecycle state with date and source). A part change changes its record in the same change. A part replaced for sourcing reasons needs an owner decision (HW-028, HW-026).
 
 ## Layout
 `docs/` (process, requirements, architecture, decisions, risk, verification, reviews, plans, templates),
 `sw/` (west manifest + `app/`), `hw/` (kicad, fabrication, datasheets), `mech/` (freecad, exports, drawings),
-`scripts/`, `.claude/skills/`.
+`scripts/`, `sourcing/` (part records, shop records, dated snapshots, waivers; see `docs/contributing/sourcing.md`), `.claude/skills/`.
 
 ## Build
 `west init -l sw && west update`, then `west build -b <board> sw/app`.

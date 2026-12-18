@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "TVS"
+footprint: null
+part:
+  manufacturer: "Nexperia"
+  mpn: "PESD5V0S1BA,115"
+order_numbers:
+  lcsc: "C19224"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "owner choice 2026-11-09 (surge option S1); LCSC/JLCPCB listing and datasheet text via web search 2026-11-09: bidirectional 5 V stand-off, SOD-323, Cd 35 pF typ at 0 V, clamp 14 V max at 12 A; datasheet read 2026-11-09 (hw/evidence/parts/pesd5v0s1ba.yaml, unverified claims); does NOT keep the 6 V pins below 6 V on its own"

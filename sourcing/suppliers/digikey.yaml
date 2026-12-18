@@ -1,0 +1,14 @@
+schema_version: "1"
+name: "digikey"
+roles: ["distributor"]
+status: "candidate"
+facts:
+  - text: "DigiKey stock figures for several lines were taken from a model-made summary of the page, not from the page itself. Treat them as leads."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "false"
+  - text: "No DigiKey listing of the WS2812B-2020 chip was found; a XINGLIGHT part was suggested, its stock and pinout not verified."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "false"
+not_read: ["prices", "shipping", "tax"]

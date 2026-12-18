@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "BZT52C5V1S"
+footprint: null
+part:
+  manufacturer: "LGE"
+  mpn: "BZT52C5V1S"
+order_numbers:
+  lcsc: "C545356"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SOD-323 5.1 V 200 mW zener (4.8 to 5.4 V at 5 mA in one JLCPCB listing of the same type); several makers; JLCPCB lists other makers as Extended; ADR-0023"

@@ -32,18 +32,27 @@ defaults:
   status: unverified
 claims:
 - id: SW-KSC221.operating_force
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Operating force of the KSC221 type
   category: mechanical
   typ: 2
   unit: N
   source: {page: 3, locator: 'Mechanical table (type, force, life, travel)', quote: 'KSC221 2 ± 0.5 500,000 0.35 + 0.3/- 0.1'}
 - id: SW-KSC221.operating_force_tolerance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Tolerance of the operating force (plus and minus)
   category: mechanical
   typ: 0.5
   unit: N
   source: {page: 3, locator: 'Mechanical table (type, force, life, travel)', quote: 'KSC221 2 ± 0.5 500,000 0.35 + 0.3/- 0.1'}
 - id: SW-KSC221.travel
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Travel of the KSC221 type
   category: mechanical
   typ: 0.35
@@ -51,11 +60,17 @@ claims:
   notes: 'The sheet gives 0.35 + 0.3/- 0.1 mm, that is 0.25 mm to 0.65 mm (tolerance text-checked as part of the quote, not as a number field).'
   source: {page: 3, locator: 'Mechanical table (type, force, life, travel)', quote: 'KSC221 2 ± 0.5 500,000 0.35 + 0.3/- 0.1'}
 - id: SW-KSC221.lifetime
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Operating life of the KSC221 type
   category: mechanical
   statement: 500,000 operations (operating life column of the same row).
   source: {page: 3, locator: 'Mechanical table (type, force, life, travel)', quote: 'KSC221 2 ± 0.5 500,000 0.35 + 0.3/- 0.1'}
 - id: SW-KSC221.sealing
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Sealing
   category: other
   statement: IP67, except the KSC5 type (IP50).

@@ -39,7 +39,7 @@ if [[ -f "$pkg/fab_check.txt" ]]; then
 else
   echo "- fab_check: NOT RUN (no fab_check.txt)"
 fi
-echo "### Parts without an LCSC number (scripts/fab_missing_lcsc.txt)"
+echo "### Parts without an LCSC number (sourcing/waivers/fab_missing_lcsc.txt)"
 entries "$pkg/fab_missing_lcsc.txt" "- none listed"
-echo "### Owner waivers for must-place parts (scripts/fab_owner_waivers.txt)"
+echo "### Owner waivers for must-place parts (sourcing/waivers/fab_owner_waivers.txt)"
 entries "$pkg/fab_owner_waivers.txt" "- none"

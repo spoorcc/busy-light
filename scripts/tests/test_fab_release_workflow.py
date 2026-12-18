@@ -60,6 +60,8 @@ class FabReleaseWorkflow(unittest.TestCase):
         # plan 20 S3 (F13): the globs cover the renamed fab script and panel preset
         for glob in ("scripts/fab*", "scripts/panel*"):
             self.assertIn(glob, on["pull_request"]["paths"])
+        # plan 26 S2: the loader of the part records is read by the sourcing table the build imports
+        self.assertIn("scripts/avl.py", on["pull_request"]["paths"])
         for name in ("scripts/fab.sh", "scripts/panel.json", "scripts/fab_check.py"):
             self.assertTrue(
                 any(fnmatch.fnmatch(name, g) for g in on["pull_request"]["paths"]), name
@@ -248,14 +250,24 @@ class FabReleaseWorkflow(unittest.TestCase):
                 else:
                     continue
                 for top in (n.split(".")[0] for n in names):
-                    local = path.parent / f"{top}.py"
-                    if local.is_file():
+                    # plan 26 A4: a module of scripts/ (avl) imported by a gen module is local
+                    local = next(
+                        (
+                            c
+                            for c in (path.parent / f"{top}.py", ROOT / "scripts" / f"{top}.py")
+                            if c.is_file()
+                        ),
+                        None,
+                    )
+                    if local is not None:
                         todo.append(local)
                     elif top not in sys.stdlib_module_names:
                         third_party.add(top)
         req = (ROOT / "scripts" / "requirements-fab.txt").read_text(encoding="utf-8")
         pinned = {r.split("==")[0].lower() for r in req.splitlines() if "==" in r}
-        missing = sorted(third_party - {"pcbnew", "PIL"} - pinned)
+        # the import name yaml is the package pyyaml (plan 26 A4)
+        distribution = {"yaml": "pyyaml"}
+        missing = sorted({distribution.get(m, m) for m in third_party} - {"pcbnew", "PIL"} - pinned)
         self.assertEqual(missing, [])
 
     def test_pip_comes_from_apt_before_it_is_used(self) -> None:

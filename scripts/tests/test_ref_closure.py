@@ -12,6 +12,7 @@ def test_classes_by_path() -> None:
     assert ref_closure.classify("hw/kicad/x/tests/data/gate.net") == "e"
     assert ref_closure.classify("docs/journal/2026-12-07-x.md") == "d"
     assert ref_closure.classify("CHANGELOG.md") == "d"
+    assert ref_closure.classify("sourcing/snapshots/sourcing-check-2026-12-12.md") == "d"
     assert ref_closure.classify("hw/sim/analysis-ilim-switch-leakage.md") == "d"
     assert ref_closure.classify("docs/requirements/hw.md") == "b"
     assert ref_closure.classify("docs/decisions/ADR-0016-x.md") == "b"

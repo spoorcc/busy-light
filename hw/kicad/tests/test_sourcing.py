@@ -46,16 +46,11 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         f = sourcing.sourcing_fields("887k", "Resistor_SMD:R_0603_1608Metric")
         self.assertEqual(f, {"MPN": "AC0603FR-07887KL", "Manufacturer": "Yageo", "LCSC": "C228084"})
 
-    def test_sw1_is_the_shou_han_switch(self):
-        f = sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")
-        self.assertEqual(f, {"MPN": "TS5215A 160gf", "Manufacturer": "SHOU HAN", "LCSC": "C412369"})
-
     def test_sw1_b3u_is_the_omron_switch(self):
         # plan 11 C8 / ADR-0026: the value of the board's SW1; the entry is keyed by value, so the TL3342 "Button" stays
         f = sourcing.sourcing_fields("B3U-1000P", "Button_Switch_SMD:SW_SPST_B3U-1000P")
         self.assertEqual(f, {"MPN": "B3U-1000P", "Manufacturer": "Omron", "LCSC": "C231329"})
         self.assertIn("2026-11-29", sourcing.SOURCING["B3U-1000P"]["Evidence"])
-        self.assertEqual(sourcing.sourcing_fields("Button", "Button_Switch_SMD:SW_SPST_TL3342")["LCSC"], "C412369")
 
     def test_u5_is_unchanged(self):
         f = sourcing.sourcing_fields("TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6")
@@ -80,7 +75,7 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         self.assertEqual((f["MPN"], f["LCSC"]), ("RT0603BRD0716K2L", "C728583"))
 
     def test_the_new_entries_name_their_evidence(self):
-        for value in ("WS2812B", "887k", "Button"):
+        for value in ("WS2812B", "887k"):
             ev = sourcing.SOURCING[value]["Evidence"]
             self.assertIn("2026-11-29", ev, value)
 
@@ -114,8 +109,8 @@ class SchematicFieldsTest(unittest.TestCase):
         """Plan 20 S1a port of test_passive_carries_fields (R2 and C24 went with the gate)."""
         self.assertEqual(self.fields("R1")["MPN"].value, "0402WGF1003TCE")      # 0402 since ADR-0023
         self.assertEqual(self.fields("R21")["MPN"].value, "AC0603FR-07887KL")    # stays 0603; Yageo since 2026-11-29
-        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-N4X")   # N4 is NRND (datasheet v2.3); owner 2026-12-16
-        self.assertEqual(self.fields("U9")["LCSC"].value, "C50390200")
+        self.assertEqual(self.fields("U9")["MPN"].value, "ESP32-C3-MINI-1-H4X")   # N4 is NRND; owner decision D102, 2026-12-18
+        self.assertEqual(self.fields("U9")["LCSC"].value, "C41349510")
 
     def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
         """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""

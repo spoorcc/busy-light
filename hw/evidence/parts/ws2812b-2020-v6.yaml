@@ -17,8 +17,8 @@ part:
 documents:
 - id: v6-ds
   title: WS2812B-2020-V6 Smart External Control Integrated LED Light Source
-  doc_number: (no document number printed)
-  revision_date: (no date printed)
+  doc_number: V1.4 (printed revision log, last entry)
+  revision_date: July 28, 2026 (V1.4, last log entry)
   origin: distributor
   url: https://datasheet.lcsc.com/datasheet/pdf/a29e59ba4bc7e47e236b4d50b6c26345.pdf?productCode=C52917434
   file: ws2812b-2020-v6.pdf
@@ -26,9 +26,22 @@ documents:
   pages: 10
   retrieved_on: '2026-11-29'
   notes: >-
-    Copy of the Worldsemi datasheet (page footer www.world-semi.com) from the LCSC page of C52917434. The pin arrangement,
+    Copy of the Worldsemi datasheet (page footer www.world-semi.com) from the LCSC page of C52917434. The revision log
+    (checked 2026-12-18) ends at V1.4, 28 July 2026. The Key Features bullet 'Operating current per channel is 12 mA.' is on page 1 of this copy. The pin arrangement,
     the pad drawing and the dimensions are drawings (read as an image on 2026-11-29, pin 1 DO, 2 GND, 3 DI, 4 VDD, pads
     0.7 x 0.7 mm, 0.40 mm gap, 1.13 mm between the inner pad edges). They are not in the claims because a claim needs a quote.
+- id: v6-tme-v12
+  title: WS2812B-2020-V6 Smart External Control Integrated LED Light Source (distributor copy, file name V1.2)
+  doc_number: Revision log ends at V.2
+  revision_date: March 18, 2026 (V.2, last log entry)
+  origin: distributor
+  url: https://www.tme.com/Document/f57342b0dc3e7d573aa1f8b6b5942fcf/WS2812B-2020-V6_V1.2_EN.pdf
+  file: ws2812b-2020-v6-tme-v12.pdf
+  sha256: f7caa2c54f728f0249af24dbd9f65a0b8eeb630b3da1cbf16420417890a5dd77
+  pages: 9
+  retrieved_on: '2026-12-18'
+  notes: >-
+    Distributor copy (TME) read on 2026-12-18 by text extraction. It does not contain the bullet 'Operating current per channel is 12 mA.' and has no V1.3 or V1.4 log entry, so it is a different revision of the same part. No claim cites it. Kept so that the revision difference can be seen.
 defaults:
   source_document: v6-ds
   method: extracted
@@ -38,27 +51,42 @@ defaults:
   package: PLCC4-2020
 pins:
 - id: WS2812B-2020-V6.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: DO
   pin_type: output
   source: {page: 2, locator: Pin Function, quote: '1 DO Data Output Control data signal output'}
 - id: WS2812B-2020-V6.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: GND
   pin_type: ground
   source: {page: 2, locator: Pin Function, quote: '2 GND Ground Signal ground and power ground'}
 - id: WS2812B-2020-V6.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: DI
   pin_type: input
   source: {page: 2, locator: Pin Function, quote: '3 DI Data Input Control Data Signal Input'}
 - id: WS2812B-2020-V6.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: VDD
   pin_type: power
   source: {page: 2, locator: Pin Function, quote: '4 VDD Power Supply Power Supply Pin'}
 claims:
 - id: WS2812B-2020-V6.abs_max_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VDD
   category: abs_max
   min: 3.3
@@ -67,6 +95,9 @@ claims:
   notes: The table gives +3.3 to +5.3 V as the maximum rated value. A USB-C source may give up to 5.5 V, and the +5V net has no clamp (review RV-021).
   source: {page: 3, locator: Maximum Rated Values, quote: 'VDD +3.3 to +5.3 V'}
 - id: WS2812B-2020-V6.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Logic input voltage VI
   category: abs_max
   min: -0.3
@@ -74,6 +105,9 @@ claims:
   notes: Maximum is VDD + 0.7 V (relative).
   source: {page: 3, locator: Maximum Rated Values, quote: 'VI -0.3 V to VDD +0.7 V'}
 - id: WS2812B-2020-V6.abs_max_topt
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Operating temperature
   category: abs_max
   min: -40
@@ -81,6 +115,9 @@ claims:
   unit: degC
   source: {page: 3, locator: Maximum Rated Values, quote: 'Topt -40 to +85 °C'}
 - id: WS2812B-2020-V6.vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage on DIN, factor of VDD
   category: electrical
   min: 0.55
@@ -88,19 +125,29 @@ claims:
   notes: Times VDD.
   source: {page: 3, locator: Electrical Parameters, quote: 'VIH 0.55 VDD'}
 - id: WS2812B-2020-V6.vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage on DIN
   category: electrical
   max: 0.7
   unit: V
   notes: An absolute value, not a factor of VDD.
-  source: {page: 3, locator: Electrical Parameters, quote: 'VIL -0.3V 0.7V V DIN, SET'}
+  source: {page: 3, locator: Electrical Parameters, quote: 'VIL -0.3V — 0.7V V DIN, SET'}
 - id: WS2812B-2020-V6.i_channel
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
   parameter: Operating current per channel
   category: electrical
   typ: 12
   unit: mA
-  source: {page: 1, locator: Key Features, quote: 'Operating current per channel is 12 mA.'}
+  notes: "Source confirmed 2026-12-18 against the V1.4 copy (v6-ds). The datasheet states it as the operating current per channel, with no minimum or maximum. Whether 12 mA is the typical value for the power budget is the owner's decision. The same copy gives quiescent current Io max 1 uA with the RGB channels off (WS2812B-2020-V6.i_quiescent). The distributor copy v6-tme-v12 does not contain this bullet, so cite v6-ds."
+  source: {document: v6-ds, page: 1, locator: Key Features, quote: 'Operating current per channel is 12 mA.'}
 - id: WS2812B-2020-V6.i_quiescent
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Quiescent current Io, no signal transmission, RGB channels off
   category: electrical
   max: 1
@@ -113,6 +160,9 @@ claims:
     figure for a lit ring. Bench measurement (TC-219) decides.
   source: {page: 3, locator: Electrical Parameters, quote: 'Quiescent Current Io —— — 1 uA No signal transmission; RGB channels are off'}
 - id: WS2812B-2020-V6.t0h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, high time
   category: timing
   min: 220
@@ -121,6 +171,9 @@ claims:
   notes: The 0.4 us of the WS2812B (5050) is outside this window.
   source: {page: 5, locator: Data Transfer Time, quote: 'T0H Code 0, High-level duration 220 ns–380 ns'}
 - id: WS2812B-2020-V6.t1h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, high time
   category: timing
   min: 580
@@ -128,6 +181,9 @@ claims:
   notes: Maximum 1 us.
   source: {page: 5, locator: Data Transfer Time, quote: 'T1H Bit 1, High-level duration 580 ns–1 µs'}
 - id: WS2812B-2020-V6.t0l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, low time
   category: timing
   min: 580
@@ -135,6 +191,9 @@ claims:
   notes: Maximum 1 us.
   source: {page: 5, locator: Data Transfer Time, quote: 'T0L Code 0, Low-level duration 580 ns–1 µs'}
 - id: WS2812B-2020-V6.t1l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, low time
   category: timing
   min: 580
@@ -142,12 +201,18 @@ claims:
   notes: Maximum 1 us. The 0.45 us of the WS2812B (5050) is outside this window.
   source: {page: 5, locator: Data Transfer Time, quote: 'T1L Code 1, Low-level duration 580 ns to 1 µs'}
 - id: WS2812B-2020-V6.t_cycle
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data cycle
   category: timing
   min: 1.25
   unit: us
   source: {page: 5, locator: Data Transfer Time, quote: 'Data cycle: T0H + T0L, T1H + T1L ≥ 1.25 µs'}
 - id: WS2812B-2020-V6.t_res
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Reset (latch) low time per frame
   category: timing
   min: 280

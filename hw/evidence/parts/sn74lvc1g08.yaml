@@ -33,32 +33,50 @@ defaults:
   package: DBV
 pins:
 - id: SN74LVC1G08.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: A
   pin_type: input
   source: {page: 3, locator: Pin Functions, quote: A 1 1 2 Input}
 - id: SN74LVC1G08.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: B
   pin_type: input
   source: {page: 3, locator: Pin Functions, quote: B 2 2 1 Input}
 - id: SN74LVC1G08.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: GND
   pin_type: ground
   source: {page: 3, locator: Pin Functions, quote: GND 3 3 3 Ground}
 - id: SN74LVC1G08.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: Y
   pin_type: output
   source: {page: 3, locator: Pin Functions, quote: Y 4 4 4 Output}
 - id: SN74LVC1G08.pin.5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: VCC
   pin_type: power
   source: {page: 3, locator: Pin Functions, quote: VCC 5 6 5 Power pin}
 claims:
 - id: SN74LVC1G08.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Input voltage range
   category: abs_max
   min: -0.5
@@ -66,6 +84,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VI Input voltage range(2) –0.5 6.5 V}
 - id: SN74LVC1G08.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage range
   category: abs_max
   min: -0.5
@@ -73,6 +94,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VCC (1) Supply voltage range –0.5 6.5 V}
 - id: SN74LVC1G08.rec_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Input voltage (recommended)
   category: recommended
   min: 0
@@ -80,12 +104,18 @@ claims:
   unit: V
   source: {page: 5, locator: Section 5.3, quote: VI Input voltage 0 5.5 V}
 - id: SN74LVC1G08.vih_3v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage at VCC = 3 V to 3.6 V
   category: recommended
   min: 2
   unit: V
   source: {page: 5, locator: Section 5.3, quote: VCC = 3V to 3.6V 2}
 - id: SN74LVC1G08.vil_3v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage at VCC = 3 V to 3.6 V
   category: recommended
   max: 0.8

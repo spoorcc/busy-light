@@ -33,8 +33,18 @@ defaults:
   extracted_on: '2026-11-07'
   status: unverified
   package: DBV
+# Pin numbers are the same for DBV and DYD (pin 4 is NC in both). Quotes are from page 3 of the cited document.
+pins:
+- {id: TLV75733P.pin.1, status: disputed, notes: "The type column prints I (input) for IN, but the entry says power.", pin: '1', name: IN, pin_type: power, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger is required from this"}}
+- {id: TLV75733P.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '2', name: GND, pin_type: ground, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Ground pin."}}
+- {id: TLV75733P.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '3', name: EN, pin_type: input, function: "Enable, active high", source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "Drive EN greater than VHI to turn on the regulator."}}
+- {id: TLV75733P.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '4', name: NC, pin_type: nc, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "No internal connection."}}
+- {id: TLV75733P.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p3"}, verified_on: "2026-12-18", pin: '5', name: OUT, pin_type: output, source: {page: 3, locator: "Table 4-1 Pin Functions", quote: "A capacitor with a value of 1µF or larger"}}
 claims:
 - id: TLV75733P.abs_max_vin
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VIN
   category: abs_max
   min: -0.3
@@ -42,6 +52,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: "Supply voltage,VIN –0.3 6.0 V"}
 - id: TLV75733P.rec_vin
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Input voltage VIN
   category: recommended
   min: 1.45
@@ -49,6 +62,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.3, quote: VIN Input voltage 1.45 5.5 V}
 - id: TLV75733P.rec_iout
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Output current IOUT
   category: recommended
   min: 0
@@ -56,20 +72,19 @@ claims:
   unit: A
   source: {page: 4, locator: Section 5.3, quote: IOUT Output current 0 1 A}
 - id: TLV75733P.rth_ja.dyd_evm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Junction-to-ambient thermal resistance, DYD package, EVM board
   category: thermal
   typ: 60.3
   unit: K/W
   notes: 'First column of the row (DYD); the columns are DYD, DBV and DRV.'
   source: {page: 5, locator: Section 5.4, quote: RθJA Junction-to-ambient thermal resistance 60.3 100.8 N/A °C/W}
-- id: TLV75733P.rth_ja.dbv_evm
-  parameter: Junction-to-ambient thermal resistance, DBV package, EVM board
-  category: thermal
-  typ: 100.8
-  unit: K/W
-  notes: 'Second column of the row (DBV).'
-  source: {page: 5, locator: Section 5.4, quote: RθJA Junction-to-ambient thermal resistance 60.3 100.8 N/A °C/W}
 - id: TLV75733P.rth_ja.dbv_jedec
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Junction-to-ambient thermal resistance, DBV package, JEDEC board
   category: thermal
   typ: 231.1

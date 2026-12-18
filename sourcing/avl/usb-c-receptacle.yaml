@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "USB-C receptacle"
+footprint: null
+part:
+  manufacturer: "Global Connector Technology (GCT)"
+  mpn: "USB4085-GF-A"
+order_numbers:
+  lcsc: "C7095263"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "GCT drawing USB4085 rev B read 2026-11-09 (hw/evidence/parts/usb-c-receptacle.yaml, unverified claims); LCSC listing via web search, one snapshot showed 0 stock, check live stock; through-hole part, hand or selective soldering at assembly"

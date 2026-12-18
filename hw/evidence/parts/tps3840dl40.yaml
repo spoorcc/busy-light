@@ -34,28 +34,42 @@ defaults:
   package: DBV
 pins:
 - id: TPS3840DL40.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: RESET
   pin_type: open_drain
   function: Active-low reset output (DL variant is open drain)
   source: {page: 4, locator: Table 5-1, quote: 'RESET 1 N/A O Active-Low Output Reset Signal: This pin is asserted to logic low when either'}
 - id: TPS3840DL40.pin.2
+  status: disputed
+  notes: "Page 4 type column says I (input) for VDD, but the entry says power."
   pin: '2'
   name: VDD
   pin_type: power
   source: {page: 4, locator: Table 5-1, quote: VDD 2 2 I Input Supply Voltage.}
 - id: TPS3840DL40.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: GND
   pin_type: ground
   source: {page: 4, locator: Table 5-1, quote: GND 3 3 _ Ground}
 - id: TPS3840DL40.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: MR
   pin_type: input
   function: Manual reset, internal pull-up RMR; may be left floating
   source: {page: 4, locator: Table 5-1, quote: MR / NC 4 4 I Manual Reset.}
 - id: TPS3840DL40.pin.5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: CT
   pin_type: passive
@@ -63,6 +77,9 @@ pins:
   source: {page: 4, locator: Table 5-1, quote: CT 5 5 - Capacitor Time Delay Pin.}
 claims:
 - id: TPS3840DL40.abs_max_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: VDD
   category: abs_max
   min: -0.3
@@ -70,6 +87,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 6.1, quote: VDD –0.3 12}
 - id: TPS3840DL40.abs_max_reset_dl
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: RESET (TPS3840DL)
   category: abs_max
   min: -0.3
@@ -77,6 +97,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 6.1, quote: RESET (TPS3840DL) –0.3 12}
 - id: TPS3840DL40.abs_max_mr
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: MR
   category: abs_max
   min: -0.3
@@ -85,6 +108,9 @@ claims:
   notes: 'Footnote 2: VMR must not be higher than VDD.'
   source: {page: 5, locator: Section 6.1, quote: MR (2) –0.3 12}
 - id: TPS3840DL40.abs_max_ct
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: CT
   category: abs_max
   min: -0.3
@@ -92,6 +118,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 6.1, quote: CT –0.3 5.5}
 - id: TPS3840DL40.abs_max_i_reset
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: RESET pin current
   category: abs_max
   min: -70
@@ -99,12 +128,18 @@ claims:
   unit: mA
   source: {page: 5, locator: Section 6.1, quote: RESET pin and RESET pin ±70 mA}
 - id: TPS3840DL40.esd_hbm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: ESD, human body model
   category: abs_max
   max: 2000
   unit: V
   source: {page: 5, locator: Section 6.2, quote: JS-001(1) ± 2000}
 - id: TPS3840DL40.rec_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Input supply voltage
   category: recommended
   min: 1.5
@@ -112,6 +147,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 6.3, quote: VDD Input supply voltage 1.5 10 V}
 - id: TPS3840DL40.rec_vreset
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: RESET pin voltage
   category: recommended
   min: 0
@@ -119,6 +157,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 6.3, quote: 'VRESET , VRESET RESET pin and RESET pin voltage 0 10 V'}
 - id: TPS3840DL40.rec_ireset
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: RESET pin current
   category: recommended
   min: 0
@@ -127,6 +168,9 @@ claims:
   notes: Printed as 0 to +-5 mA.
   source: {page: 5, locator: Section 6.3, quote: 'IRESET , IRESET RESET pin and RESET pin current 0 ±5 mA'}
 - id: TPS3840DL40.rec_tj
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Junction temperature (free air temperature)
   category: recommended
   min: -40
@@ -134,6 +178,9 @@ claims:
   unit: degC
   source: {page: 5, locator: Section 6.3, quote: TJ Junction temperature (free air temperature) –40 125 °C}
 - id: TPS3840DL40.vit_minus
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Negative-going threshold VIT-, option 40
   category: electrical
   typ: 4.0
@@ -141,12 +188,18 @@ claims:
   notes: 'Typical value from the device-threshold table. The row has two numbers: threshold 4.0 V and hysteresis 0.200 V.'
   source: {page: 30, locator: Table 9-2, quote: TPS3840DL40 TPS3840PL40 TPS3840PH40 4.0 0.200}
 - id: TPS3840DL40.vhys.dl40
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Hysteresis, option 40 (typical)
   category: electrical
   typ: 0.2
   unit: V
   source: {page: 30, locator: Table 9-2, quote: TPS3840DL40 TPS3840PL40 TPS3840PH40 4.0 0.200}
 - id: TPS3840DL40.vit_accuracy
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Negative-going input threshold accuracy
   category: electrical
   condition:
@@ -157,6 +210,9 @@ claims:
   unit: percent
   source: {page: 6, locator: Section 6.5, quote: VIT- Negative-going input threshold accuracy(1) -40°C to 125°C –1.5 1 1.5 %}
 - id: TPS3840DL40.vhys.vit_3v1_4v9
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Hysteresis on VIT-
   category: electrical
   condition:
@@ -167,6 +223,9 @@ claims:
   unit: mV
   source: {page: 6, locator: Section 6.5, quote: VHYS Hysteresis on VIT- pin VIT- = 3.1V to 4.9V 175 200 225 mV}
 - id: TPS3840DL40.idd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Supply current into VDD
   category: electrical
   condition:
@@ -177,18 +236,27 @@ claims:
   unit: nA
   source: {page: 6, locator: Section 6.5, quote: IDD Supply current into VDD pin VDD > VIT+ (3) 300 700 nA}
 - id: TPS3840DL40.vmr_l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Manual reset logic low input
   category: electrical
   max: 600
   unit: mV
   source: {page: 6, locator: Section 6.5, quote: V MR_L Manual reset logic low input(2) 600 mV}
 - id: TPS3840DL40.rmr
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Manual reset internal pull-up resistance
   category: electrical
   typ: 100
   unit: kohm
   source: {page: 6, locator: Section 6.5, quote: RMR Manual reset internal pull-up resistance 100 kΩ}
 - id: TPS3840DL40.rct
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: CT pin internal resistance
   category: electrical
   min: 350
@@ -197,6 +265,9 @@ claims:
   unit: kohm
   source: {page: 6, locator: Section 6.5, quote: RCT CT pin internal resistance 350 500 650 kΩ}
 - id: TPS3840DL40.vpor_dl
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Power-on-reset voltage, open-drain
   category: electrical
   condition:
@@ -206,6 +277,9 @@ claims:
   notes: The TPS3840DL (open-drain) block of the table; some quoted rows also occur in the push-pull blocks. VPOR is the minimum VDD for a controlled output state.
   source: {page: 6, locator: Section 6.5, quote: VPOR Power on Reset Voltage(4) 950 mV}
 - id: TPS3840DL40.vol_dl
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Low-level output voltage, open-drain
   category: electrical
   condition:
@@ -217,6 +291,9 @@ claims:
   notes: The TPS3840DL (open-drain) block of the table; some quoted rows also occur in the push-pull blocks.
   source: {page: 6, locator: Section 6.5, quote: VOL VDD < VIT- 200 mV}
 - id: TPS3840DL40.ilkg_od
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Open-drain output leakage current
   category: electrical
   condition:
@@ -225,6 +302,9 @@ claims:
   unit: nA
   source: {page: 7, locator: Section 6.5, quote: Ilkg(OD) Open-Drain output leakage current VDD = VRESET = 5.5V 90 nA}
 - id: TPS3840DL40.t_strt
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Startup delay, CT open
   category: timing
   min: 100
@@ -233,6 +313,9 @@ claims:
   unit: us
   source: {page: 7, locator: Section 6.6, quote: tSTRT Startup Delay(1) CT pin open 100 220 350 µs}
 - id: TPS3840DL40.t_p_hl
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Propagation detect delay, VDD falling below VIT-
   category: timing
   condition:
@@ -242,6 +325,9 @@ claims:
   unit: us
   source: {page: 7, locator: Section 6.6, quote: tP_HL VDD = VIT+ to (VIT-) - 10%(2) 15 30 µs}
 - id: TPS3840DL40.t_d.ct_open
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay, CT open
   category: timing
   condition:
@@ -251,6 +337,9 @@ claims:
   notes: Value sits in the MAX column. The row label 'CT pin = open' is on the line above.
   source: {page: 7, locator: Section 6.6, quote: 50 µs}
 - id: TPS3840DL40.t_d.ct_10nf
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay, CT = 10 nF
   category: timing
   condition:
@@ -259,6 +348,9 @@ claims:
   unit: ms
   source: {page: 7, locator: Section 6.6, quote: CT pin = 10nF 6.2 ms}
 - id: TPS3840DL40.t_d.ct_1uf
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay, CT = 1 uF
   category: timing
   condition:
@@ -267,6 +359,9 @@ claims:
   unit: ms
   source: {page: 7, locator: Section 6.6, quote: CT pin = 1 µF 619 ms}
 - id: TPS3840DL40.t_d_eq3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay, equation 3 (typical)
   category: timing
   unit: second
@@ -280,6 +375,9 @@ claims:
   notes: R is RCT, C is CCT_EXT, t0 is tD(no cap).
   source: {page: 18, locator: Equation 3, quote: tD = − ln 0.29 × RCT × CCT_EXT + tD no cap}
 - id: TPS3840DL40.t_d_eq4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay, equation 4 (typical, with RCT = 500 kohm)
   category: timing
   unit: second
@@ -290,6 +388,9 @@ claims:
     unit: second
   source: {page: 18, locator: Equation 4, quote: tD = 618937 × CCT_EXT + 50μs}
 - id: TPS3840DL40.t_d_min_eq6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay minimum, equation 6
   category: timing
   unit: second
@@ -303,6 +404,9 @@ claims:
   notes: R is RCT min (350 kohm), C is the minimum capacitor value including its tolerance, t0 is tD(no cap) min. The datasheet table gives no tD(no cap) minimum, so t0 must be taken as 0 or measured; this is an open point.
   source: {page: 18, locator: Equation 6, quote: 'tD minimum = − ln 0.36 × RCT min × CCT min + tD no cap, min'}
 - id: TPS3840DL40.t_d_max_eq7
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Reset time delay maximum, equation 7
   category: timing
   unit: second
@@ -316,12 +420,18 @@ claims:
   notes: R is RCT max (650 kohm), C is the maximum capacitor value including its tolerance, t0 is tD(no cap) max (50 us).
   source: {page: 18, locator: Equation 7, quote: 'tD maximum = − ln 0.26 × RCT max × CCT max + tD no cap, max'}
 - id: TPS3840DL40.rec_cct_max
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Largest recommended delay capacitor
   category: recommended
   max: 10
   unit: uF
   source: {page: 18, locator: Section 7.3.2, quote: The reset time delay (tD) can be programmed by connecting a capacitor no larger than 10µF between CT pin and GND.}
 - id: TPS3840DL40.od_pullup_required
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g1"}
+  verified_on: "2026-12-18"
   parameter: Open-drain pull-up
   category: function
   statement: The DL variant needs an external pull-up resistor on RESET.

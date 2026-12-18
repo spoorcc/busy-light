@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for Murata GRM3195C1H683JA05D (1206, C0G, 68 nF, DC 50 V, 5 %): the C1 hold-off capacitor on the CT pin of U5 in the current
+# design (ADR-0025, hw/kicad/gen/layout_full.py, sourcing/avl/68n-c0g-5-50v.yaml). Filed 2026-12-18 from the owner's upload of the Murata
+# reference sheet. Status unverified. Used by C1 (see capacitors.yaml). See README.md.
+schema_version: 1
+part:
+  key: MURATA-GRM3195C1H683JA05D
+  mpn: GRM3195C1H683JA05D
+  manufacturer: Murata
+  description: Chip multilayer ceramic capacitor, C0G (EIA), 68 nF (68000 pF), 50 V, 5 %, size 1206 (3216 metric), low profile
+  selection: chosen
+  package:
+    code: '1206'
+    name: C_1206_3216Metric
+    pin_count: 2
+  used_in: [C1]
+documents:
+- id: h683-ds
+  title: Chip Multilayer Ceramic Capacitors for General Purpose, reference sheet (Murata)
+  doc_number: GRM3195C1H683JA05-01A
+  revision_date: product specifications as of Nov.25,2017
+  origin: manufacturer
+  url: not recorded (owner upload, 2026-12-18)
+  file: murata-grm3195c1h683ja05d.pdf
+  sha256: d5fcf454463b0468fc251890645259a5b0bf7ca881b5031e35888c8935ddcbf3
+  pages: 30
+  retrieved_on: '2026-12-18'
+  notes: >-
+    The PDF metadata title says Alldatasheet; the content is the Murata reference sheet (the part number and doc number are printed
+    on each page). Page 6 is the paper-tape dimension table.
+defaults:
+  source_document: h683-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5-5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+claims:
+- id: MURATA-GRM3195C1H683JA05D.nominal
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Nominal capacitance, rated voltage and dielectric
+  category: electrical
+  typ: 68000
+  unit: pF
+  source: {page: 1, locator: "Title and Rated Value table", quote: 'GRM3195C1H683JA05_(1206,C0G(EIA),68000pF,DC 50 V)'}
+- id: MURATA-GRM3195C1H683JA05D.rated_voltage
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Rated voltage (DC)
+  category: abs_max
+  max: 50
+  unit: V
+  notes: The rated voltage is the maximum voltage that may be applied continuously (test item 1).
+  source: {page: 1, locator: "Rated Value table", quote: 'DC 50 V 68000pF +/-5 % -55 to 125 ℃'}
+- id: MURATA-GRM3195C1H683JA05D.tolerance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Capacitance tolerance
+  category: electrical
+  min: -5
+  max: 5
+  unit: percent
+  source: {page: 1, locator: "Rated Value table", quote: 'GRM3195C1H683JA05_ 1.5 min. 0+/-30 ppm/℃ 25 to 125 ℃ 25 ℃ DC 50 V 68000pF +/-5 % -55 to 125 ℃'}
+- id: MURATA-GRM3195C1H683JA05D.tc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Temperature coefficient (C0G)
+  category: electrical
+  min: -30
+  max: 30
+  unit: ppm/degC
+  notes: Temperature coefficient or capacitance change, reference temperature 25 degC, range 25 to 125 degC.
+  source: {page: 1, locator: "Rated Value table", quote: '0+/-30 ppm/℃ 25 to 125 ℃ 25 ℃'}
+- id: MURATA-GRM3195C1H683JA05D.operating_temp
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Operating temperature range
+  category: abs_max
+  min: -55
+  max: 125
+  unit: degC
+  source: {page: 1, locator: "Rated Value table", quote: '-55 to 125 ℃'}
+- id: MURATA-GRM3195C1H683JA05D.thickness
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Body thickness T (low-profile 1206)
+  category: mechanical
+  typ: 0.85
+  unit: mm
+  notes: Tolerance +/-0.1 mm. This is lower than the 1.6 mm of the GRM31C5C parts on this sheet family; check the pad and height assumptions of the layout.
+  source: {page: 6, locator: "Paper tape dimension table, series row", quote: 'GRM31 9 3.2+/-0.15 1.6+/-0.15 0.85+/-0.1'}
+- id: MURATA-GRM3195C1H683JA05D.insulation
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Insulation resistance (product of R and C, minimum)
+  category: electrical
+  min: 500
+  unit: ohm F
+  notes: Measured at rated voltage and room temperature (test item 5).
+  source: {page: 2, locator: "Specifications and Test Methods, item 5", quote: 'More than 500Ω･F'}
+- id: MURATA-GRM3195C1H683JA05D.dissipation
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Quality factor Q (C0G), minimum
+  category: electrical
+  min: 1000
+  unit: dimensionless
+  source: {page: 2, locator: "Specifications and Test Methods, item 7", quote: 'Q≧1000'}
+- id: MURATA-GRM3195C1H683JA05D.packaging_180
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Packaging quantity per 180 mm reel (code D)
+  category: other
+  typ: 4000
+  unit: dimensionless
+  source: {page: 1, locator: "Package table", quote: 'D 4000 pcs./Reel'}
+- id: MURATA-GRM3195C1H683JA05D.packaging_330
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
+  parameter: Packaging quantity per 330 mm reel (code J)
+  category: other
+  typ: 10000
+  unit: dimensionless
+  source: {page: 1, locator: "Package table", quote: 'J 10000 pcs./Reel'}

@@ -94,3 +94,19 @@ Defects of the first hand board that the stored-board checks found, and their fi
 
 Not run: the order package in CI (the GitHub job), JLCPCB DFM check, bench tests, an electrical check of the shorter ILIM trace, housing fit, antenna range, thermal. The owner has not approved this board as a design. The comparison with the board of 2026-12-06 above is by the numbers in this report only.
 
+
+## Update 2026-12-18: ERC, DRC, fab check and power check on the stored board
+
+Run on the stored files, unchanged, with `HW_CI_OUT` in the session scratchpad (`scripts/ci_hw.sh`, exit 0). Asked by the question whether the 2026-12-18 evidence claims affect the schematic or the board (no claim changed the board; see `docs/journal/`). Not claimed: that the design is correct, or that it is approved.
+
+Observed (KiCad 10.0.8):
+- ERC, strict (`kicad_strict.py erc ... full`): 0 findings. Plain `kicad-cli sch erc --severity-all`: 0 violations.
+- DRC, strict, stitched-4l: 5 findings, all tolerated: 4 `courtyards_overlap` (limit 4, DQ-05), 1 `items_not_allowed` (U9, amendment A-1). 0 unconnected items.
+- Fab check (`pcb_fabcheck`): PASS, 223 vias, 664 tracks, 20 pad holes, 0 via in SMD pad.
+- Power check (four-layer): input path 15.9 mV copper (33.1 mV with R22 at 10 mohm, budget 100 mV); all nets within 50 mV (+3V3 4.8, +5V 8.3, VBUS 10.6, VBUS_IC 5.3 mV; analyst currents).
+- Quality gate (plan 12): 0 rules fail, 35 pass, 0 not run. DQ-04 PASS.
+- Regeneration check: NOT RUN (`hw/kicad/src/generate.py` is not in the repository).
+
+Not run in this update: `gnd_coverage.py`, `pcb_layout_check.py`, `pcb_testpoints`, the KiKit panel, the JLCPCB DFM check, images of the copper layers (layout intent, RV-037).
+
+Evidence questions and the board: `TPS2553` is on the schematic; `TPS25221` and `TPS3840DL40` are not (no references). The disputed pin types of `TPS2553` IN and ILIM did not produce an ERC finding. The board uses `TPS3808G01DBVR`; the `TPS3808E` EG01 value is not used on the board. Owner decisions still open: WS2812B 12 mA typical or not, ESP32 TX peak convention, TPS3808E EG01 value.

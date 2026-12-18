@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for Murata GRM31C5C1E474JE01 (1206, C0G, 0.47 uF, DC 25 V, 5 %). Filed 2026-12-18 from the owner's upload of the Murata
+# reference sheet. NOT the value on the current board: ADR-0025 and hw/kicad/gen/layout_full.py use one 68 nF C0G (GRM3195C1H683JA05D)
+# on C1, and the 470 nF value appears only in the older spike notes (capacitors.yaml). Used on no board. See README.md.
+schema_version: 1
+part:
+  key: MURATA-GRM31C5C1E474JE01
+  mpn: GRM31C5C1E474JE01
+  manufacturer: Murata
+  description: Chip multilayer ceramic capacitor, C0G (EIA), 0.47 uF, 25 V, 5 %, size 1206 (3216 metric)
+  selection: candidate
+  package:
+    code: '1206'
+    name: C_1206_3216Metric
+    pin_count: 2
+  used_in: []
+documents:
+- id: e474-ds
+  title: Chip Multilayer Ceramic Capacitors for Consumer Electronics & Industrial Equipment, reference sheet (Murata)
+  doc_number: GRM31C5C1E474JE01-01A
+  revision_date: product specifications as of Jun.30,2026
+  origin: manufacturer
+  url: not recorded (owner upload, 2026-12-18)
+  file: murata-grm31c5c1e474je01.pdf
+  sha256: 489af795e6d1e00cc7d87bff8be8304d6bf87b4d74ea111dad0dd7fce4592ece
+  pages: 33
+  retrieved_on: '2026-12-18'
+  notes: >-
+    The PDF metadata title says E-Switch Catalog; the content is the Murata reference sheet (the part number and doc number are printed
+    on each page). Murata's own site was not used for this copy.
+defaults:
+  source_document: e474-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5-5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+claims:
+- id: MURATA-GRM31C5C1E474JE01.nominal
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Nominal capacitance
+  category: electrical
+  typ: 0.47
+  unit: uF
+  source: {page: 2, locator: Title and Rated Value table, quote: 'GRM31C5C1E474JE01_(3216M(1206), C0G(EIA), 0.47μF, DC 25V)'}
+- id: MURATA-GRM31C5C1E474JE01.rated_voltage
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Rated voltage (DC)
+  category: abs_max
+  max: 25
+  unit: V
+  notes: The rated voltage is the maximum voltage that may be applied continuously (test method, item 1).
+  source: {page: 2, locator: Rated Value table, quote: 'DC 25V 0.47μF +/-5%'}
+- id: MURATA-GRM31C5C1E474JE01.tolerance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Capacitance tolerance
+  category: electrical
+  min: -5
+  max: 5
+  unit: percent
+  source: {page: 2, locator: Rated Value table, quote: '0+/-30 ppm/℃ 25 to 125℃ 25℃ DC 25V 0.47μF +/-5% -55 to 125℃ Flow, Reflow'}
+- id: MURATA-GRM31C5C1E474JE01.tc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Temperature coefficient (C0G)
+  category: electrical
+  min: -30
+  max: 30
+  unit: ppm/degC
+  notes: Temperature coefficient or capacitance change, reference temperature 25 degC, range 25 to 125 degC.
+  source: {page: 2, locator: Rated Value table, quote: '0+/-30 ppm/℃'}
+- id: MURATA-GRM31C5C1E474JE01.operating_temp
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Operating temperature range
+  category: abs_max
+  min: -55
+  max: 125
+  unit: degC
+  source: {page: 2, locator: Rated Value table, quote: '-55 to 125℃'}
+- id: MURATA-GRM31C5C1E474JE01.insulation
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Insulation resistance (product of R and C, minimum)
+  category: electrical
+  min: 500
+  unit: ohm F
+  notes: Measured at rated voltage and room temperature (test item 5).
+  source: {page: 3, locator: "Specifications and Test Methods, item 5", quote: 'More than 500Ω・F'}
+- id: MURATA-GRM31C5C1E474JE01.dissipation
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Quality factor Q (C0G), minimum
+  category: electrical
+  min: 1000
+  unit: dimensionless
+  source: {page: 3, locator: "Specifications and Test Methods, item 7", quote: 'Q≧1000'}
+- id: MURATA-GRM31C5C1E474JE01.packaging
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
+  parameter: Packaging quantity per reel (code L)
+  category: other
+  typ: 2000
+  unit: dimensionless
+  notes: Code L is a 180 mm reel. Code K (330 mm reel) holds 6000 pieces on this sheet.
+  source: {page: 2, locator: Package table, quote: '2000 pcs./Reel'}

@@ -69,7 +69,7 @@ update must not brick the unit ([SYS-029](../reference/requirements/system.md#sy
 - The software test cases for these requirements are stubs. Of the 12 software test case blocks, 4 have no procedure
   yet (`TBD`), and no security test is recorded as run (see [verification](repo:docs/contributing/verification.md)).
 
-- The prototype flash is not protected. This is recorded as RISK-013 and in the compliance matrix.
+- The prototype flash is not protected. This is recorded as [RISK-013](../reference/risk-register.md#risk-013-private-key-or-token-readable-on-prototypes) and in the compliance matrix.
 
 - No record of stage 2 (fuse procedure on sacrificial boards) or stage 3 (secure boot and flash encryption) is in the
   repository. Spike 7.1 looked at virtual eFuses, which simulate the fuse steps in RAM and are not a real fuse step.

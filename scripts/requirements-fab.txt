@@ -17,3 +17,5 @@ pypng==0.0.19 --hash=sha256:3145d042947fa8121e6bd5a7e59149871bf8c13675c42371e129
 scipy==1.18.1 --hash=sha256:fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9
 shapely==2.2.0 --hash=sha256:f340e7f99aaee3df5acd6b247cddf723051a7c93d1e1ef09025b80d84e4c0ded
 solidpython==1.1.3 --hash=sha256:062899ba8aef3e3e69376d4cd106de6cfc759002a97b78b9a72d7ee92b7d8b96
+# PyYAML (plan 26 A4): the part records of sourcing/avl/ are read by hw/kicad/gen/sourcing.py through scripts/avl.py.
+pyyaml==6.0.3 --hash=sha256:0f29edc409a6392443abf94b9cf89ce99889a1dd5376d94316ae5145dfedd5d6

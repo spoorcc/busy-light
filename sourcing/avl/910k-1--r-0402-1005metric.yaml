@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "910k 1%"
+footprint: "R_0402_1005Metric"
+part:
+  manufacturer: "Panasonic"
+  mpn: "ERJ2RKF9103X"
+order_numbers:
+  lcsc: "C409936"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages 2026-11-24 (500 and 540 in stock, extended); 910 k replaces 931 k, ADR-0025"

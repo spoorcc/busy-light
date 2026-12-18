@@ -34,27 +34,42 @@ defaults:
   package: PLCC4-5050
 pins:
 - id: WS2812B.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: VDD
   pin_type: power
   source: {page: 2, locator: PIN function, quote: 1 VDD Power supply LED}
 - id: WS2812B.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: DOUT
   pin_type: output
   source: {page: 2, locator: PIN function, quote: 2 DOUT Control data signal output}
 - id: WS2812B.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: VSS
   pin_type: ground
   source: {page: 2, locator: PIN function, quote: 3 VSS Ground}
 - id: WS2812B.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p6"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: DIN
   pin_type: input
   source: {page: 2, locator: PIN function, quote: 4 DIN Control data signal input}
 claims:
 - id: WS2812B.abs_max_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Power supply voltage
   category: abs_max
   min: 3.5
@@ -63,6 +78,9 @@ claims:
   notes: The table gives +3.5 to +5.3 V as the absolute maximum rating, while the electrical characteristics are specified for VDD = 4.5 to 5.5 V. The two ranges conflict inside the document (5.5 V is above 5.3 V).
   source: {page: 2, locator: Absolute Maximum Ratings, quote: Power supply voltage VDD +3.5~+5.3 V}
 - id: WS2812B.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Input voltage
   category: abs_max
   min: -0.5
@@ -70,6 +88,9 @@ claims:
   notes: Maximum is VDD + 0.5 V (relative).
   source: {page: 2, locator: Absolute Maximum Ratings, quote: Input voltage VI -0.5～VDD+0.5 V}
 - id: WS2812B.abs_max_topt
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Operation junction temperature
   category: abs_max
   min: -25
@@ -77,6 +98,9 @@ claims:
   unit: degC
   source: {page: 2, locator: Absolute Maximum Ratings, quote: Topt -25～+80}
 - id: WS2812B.abs_max_tstg
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Storage temperature range
   category: abs_max
   min: -40
@@ -84,6 +108,9 @@ claims:
   unit: degC
   source: {page: 2, locator: Absolute Maximum Ratings, quote: Storage temperature range Tstg -40~+105}
 - id: WS2812B.test_conditions
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: 'Conditions of the electrical characteristics: TA and VDD'
   category: recommended
   min: 4.5
@@ -92,6 +119,9 @@ claims:
   notes: VDD range of the electrical characteristics table; the ambient range is -20 to +70 degC.
   source: {page: 2, locator: Electrical Characteristics, quote: 'Electrical Characteristics（TA=-20～+70℃，VDD=4.5～5.5V,VSS=0V,unless otherwise specified）'}
 - id: WS2812B.ii
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Input current
   category: electrical
   min: -1
@@ -99,6 +129,9 @@ claims:
   unit: uA
   source: {page: 3, locator: Electrical Characteristics, quote: Input current II VI=VDD/VSS —— —— ±1 µA}
 - id: WS2812B.vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage on DIN, factor of VDD
   category: electrical
   condition:
@@ -108,6 +141,9 @@ claims:
   notes: 0.7 x VDD is 3.15 V at VDD = 4.5 V and 3.85 V at VDD = 5.5 V.
   source: {page: 3, locator: Electrical Characteristics, quote: VIH DIN，SET 0.7VDD —— —— V}
 - id: WS2812B.vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage on DIN, factor of VDD
   category: electrical
   condition:
@@ -116,12 +152,18 @@ claims:
   unit: dimensionless
   source: {page: 3, locator: Electrical Characteristics, quote: VIL DIN，SET —— —— 0.3 VDD V}
 - id: WS2812B.vh
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Hysteresis voltage on DIN
   category: electrical
   typ: 0.35
   unit: V
   source: {page: 3, locator: Electrical Characteristics, quote: Hysteresis voltage VH DIN，SET —— 0.35 —— V}
 - id: WS2812B.t0h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, high time
   category: timing
   condition:
@@ -130,6 +172,9 @@ claims:
   unit: us
   source: {page: 3, locator: Data transfer time, quote: 'T0H 0 code ,high voltage time 0.4us ±150ns'}
 - id: WS2812B.t1h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, high time
   category: timing
   condition:
@@ -138,6 +183,9 @@ claims:
   unit: us
   source: {page: 3, locator: Data transfer time, quote: 'T1H 1 code ,high voltage time 0.8us ±150ns'}
 - id: WS2812B.t0l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, low time
   category: timing
   condition:
@@ -146,6 +194,9 @@ claims:
   unit: us
   source: {page: 3, locator: Data transfer time, quote: 'T0L 0 code , low voltage time 0.85us ±150ns'}
 - id: WS2812B.t1l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, low time
   category: timing
   condition:
@@ -154,6 +205,9 @@ claims:
   unit: us
   source: {page: 3, locator: Data transfer time, quote: 'T1L 1 code ,low voltage time 0.45us ±150ns'}
 - id: WS2812B.t_res
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Reset (latch) low time
   category: timing
   min: 50

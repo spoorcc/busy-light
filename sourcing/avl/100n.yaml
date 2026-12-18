@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "100n"
+footprint: null
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL10B104KB8NNNC"
+order_numbers:
+  lcsc: "C1591"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC/JLCPCB listing, web lookup 2026-11-08; JLCPCB basic part; 0603 100 nF 50 V X7R 10%"

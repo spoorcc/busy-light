@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the Diodes Incorporated 74AHCT1G125 (SOT353), a candidate second source for U11 (SN74AHCT1G125DCKR).
+# Candidate only. Same pin order and supply range as the TI part; the datasheet is Diodes revision 1-2 dated May 2011
+# (the owner's upload; the vendor URL serves the same file on 2026-12-18). Compare with hw/evidence/parts/sn74ahct1g125.yaml.
+schema_version: 1
+part:
+  key: 74AHCT1G125-DIODES
+  mpn: 74AHCT1G125
+  manufacturer: Diodes Incorporated
+  description: "Single buffer gate with 3-state output, TTL-level inputs, SOT25 / SOT353, 4.5 V to 5.5 V; Schmitt-trigger inputs"
+  selection: candidate
+  package:
+    code: SOT353
+    name: SOT353 (SC-88A)
+    pin_count: 5
+  used_in: []
+documents:
+- id: diodes-74ahct1g125-ds
+  title: "74AHCT1G125 Single buffer gate with 3-state output"
+  doc_number: DS35186 Rev 1-2
+  revision_date: "May 2011"
+  origin: owner-supplied
+  file: diodes-74ahct1g125-ds35186-rev1-2.pdf
+  sha256: 1dc08dc39c2d40266c4a044fc2ba65253c8b5666f5e988a27e03948c768b6af3
+  pages: 9
+  retrieved_on: '2026-12-18'
+  notes: "Uploaded by the owner on 2026-12-18. The Diodes public URL https://www.diodes.com/assets/Datasheets/74AHCT1G125.pdf served the same file (same SHA-256) on 2026-12-18, so revision 1-2 (May 2011) is the current published revision. Physical page numbers equal the printed page numbers here."
+defaults:
+  source_document: diodes-74ahct1g125-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-haiku-5.5/extractor}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: SOT353
+pins:
+- {id: 74AHCT1G125-DIODES.pin.1, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '1', name: OE, pin_type: input, function: "Output enable, active low", source: {page: 2, locator: "Pin Descriptions", quote: "Output Enable"}}
+- {id: 74AHCT1G125-DIODES.pin.2, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '2', name: A, pin_type: input, source: {page: 2, locator: "Pin Descriptions", quote: "Data Input"}}
+- {id: 74AHCT1G125-DIODES.pin.3, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '3', name: GND, pin_type: ground, source: {page: 2, locator: "Pin Descriptions", quote: "Ground"}}
+- {id: 74AHCT1G125-DIODES.pin.4, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '4', name: Y, pin_type: output, source: {page: 2, locator: "Pin Descriptions", quote: "Data Output"}}
+- {id: 74AHCT1G125-DIODES.pin.5, status: verified, verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p1"}, verified_on: "2026-12-18", pin: '5', name: VCC, pin_type: power, source: {page: 2, locator: "Pin Descriptions", quote: "Supply Voltage"}}
+claims:
+- id: 74AHCT1G125-DIODES.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Supply voltage range VCC
+  category: abs_max
+  min: -0.5
+  max: 6.5
+  unit: V
+  source: {page: 3, locator: "Absolute Maximum Ratings", quote: "Supply Voltage Range -0.5 to 6.5"}
+- id: 74AHCT1G125-DIODES.rec_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Operating voltage VCC
+  category: recommended
+  min: 4.5
+  max: 5.5
+  unit: V
+  source: {page: 3, locator: "Recommended Operating Conditions", quote: "Operating Voltage 4.5 5.5"}
+- id: 74AHCT1G125-DIODES.rec_vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: High-level input voltage VIH
+  category: recommended
+  min: 2.0
+  unit: V
+  source: {page: 3, locator: "Recommended Operating Conditions", quote: "High-level Input Voltage 2.0"}
+- id: 74AHCT1G125-DIODES.rec_vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Low-level input voltage VIL
+  category: recommended
+  max: 0.8
+  unit: V
+  source: {page: 3, locator: "Recommended Operating Conditions", quote: "Low-level input voltage 0.8"}
+- id: 74AHCT1G125-DIODES.voh_45_m8_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: High-level output voltage, IOH = -8 mA, 25 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
+  min: 3.94
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, 25 degC column", quote: "IOH = -8mA 4.5V 3.94 3.8 3.70"}
+- id: 74AHCT1G125-DIODES.voh_45_m8_85c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: High-level output voltage, IOH = -8 mA, -40 degC to 85 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  min: 3.8
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, -40 to 85 degC column", quote: "IOH = -8mA 4.5V 3.94 3.8 3.70"}
+- id: 74AHCT1G125-DIODES.voh_45_m8_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: High-level output voltage, IOH = -8 mA, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 3.70
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, -40 to 125 degC column", quote: "IOH = -8mA 4.5V 3.94 3.8 3.70"}
+- id: 74AHCT1G125-DIODES.vol_45_8_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Low-level output voltage, IOL = 8 mA, 25 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 0.36
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, 25 degC column", quote: "IOL = 8mA 4.5V 0.36 0.44 0.55"}
+- id: 74AHCT1G125-DIODES.vol_45_8_85c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Low-level output voltage, IOL = 8 mA, -40 degC to 85 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
+  max: 0.44
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, -40 to 85 degC column", quote: "IOL = 8mA 4.5V 0.36 0.44 0.55"}
+- id: 74AHCT1G125-DIODES.vol_45_8_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Low-level output voltage, IOL = 8 mA, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 0.55
+  unit: V
+  source: {page: 4, locator: "Electrical Characteristics, -40 to 125 degC column", quote: "IOL = 8mA 4.5V 0.36 0.44 0.55"}
+- id: 74AHCT1G125-DIODES.icc_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Supply current ICC, VI = 5.5 V or GND, -40 degC to 125 degC
+  category: electrical
+  condition: {supply_voltage: {value: 5.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
+  max: 40
+  unit: uA
+  notes: "Maximum on the -40 degC to 125 degC column. Maximum at 25 degC is 1 uA on the same row."
+  source: {page: 4, locator: "Electrical Characteristics, -40 to 125 degC column", quote: "Supply Current 5.5V 1 10 40"}
+- id: 74AHCT1G125-DIODES.schmitt_inputs
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
+  parameter: Input hysteresis (Schmitt-trigger action)
+  category: function
+  statement: "The inputs have Schmitt-trigger action at all inputs, tolerant of slower input rise and fall times (features list)."
+  source: {page: 1, locator: "Features", quote: "Schmitt Trigger Action at All Inputs Make the Circuit"}

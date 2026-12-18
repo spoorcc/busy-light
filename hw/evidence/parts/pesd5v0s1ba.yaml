@@ -36,6 +36,9 @@ defaults:
   package: SOD-323
 claims:
 - id: PESD5V0S1BA.vrwm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Reverse stand-off voltage VRWM
   category: electrical
   condition:
@@ -44,6 +47,9 @@ claims:
   unit: V
   source: {page: 1, locator: Table 1 Quick reference data, quote: 'VRWM reverse standoff Tamb = 25 °C - - 5 V'}
 - id: PESD5V0S1BA.vbr
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Breakdown voltage VBR
   category: electrical
   condition:
@@ -55,6 +61,9 @@ claims:
   notes: The minimum of 5.5 V is the top of the USB VBUS tolerance. Leakage above the stand-off voltage of 5 V is not specified.
   source: {page: 4, locator: Table 6 Characteristics, quote: 'VBR breakdown voltage IR = 1 mA; Tamb = 25 °C 5.5 - 9.5 V'}
 - id: PESD5V0S1BA.irm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Reverse leakage current IRM
   category: electrical
   condition:
@@ -65,6 +74,9 @@ claims:
   unit: nA
   source: {page: 4, locator: Table 6 Characteristics, quote: 'IRM reverse leakage current VRWM = 5 V; Tamb = 25 °C - 5 100 nA'}
 - id: PESD5V0S1BA.cd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Diode capacitance Cd
   category: electrical
   condition:
@@ -76,6 +88,9 @@ claims:
   unit: pF
   source: {page: 4, locator: Table 6 Characteristics, quote: 'Cd diode capacitance f = 1 MHz; VR = 0 V; Tamb = 25 °C - 35 45 pF'}
 - id: PESD5V0S1BA.vcl.ipp_1a
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Clamping voltage VCL at IPP = 1 A, 8/20 us
   category: electrical
   condition:
@@ -86,6 +101,9 @@ claims:
   unit: V
   source: {page: 4, locator: Table 6 Characteristics, quote: 'VCL clamping voltage IPP = 1 A; Tamb = 25 °C [1] [2] - - 10 V'}
 - id: PESD5V0S1BA.vcl.ippm_12a
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Clamping voltage VCL at IPPM = 12 A, 8/20 us
   category: electrical
   condition:
@@ -97,6 +115,9 @@ claims:
   notes: Both clamp values are above the 6 V of the TUSB321 and TMUX1101 supply pins and the 7 V of the TPS2553 (ADR-0021).
   source: {page: 4, locator: Table 6 Characteristics, quote: 'IPPM = 12 A; Tamb = 25 °C [1] [2] - - 14 V'}
 - id: PESD5V0S1BA.rdiff
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Differential resistance Rdiff
   category: electrical
   condition:
@@ -106,24 +127,36 @@ claims:
   unit: ohm
   source: {page: 4, locator: Table 6 Characteristics, quote: 'Rdiff differential resistance IR = 1 mA; Tamb = 25 °C - - 50 Ω'}
 - id: PESD5V0S1BA.pppm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Rated peak pulse power PPPM, 8/20 us
   category: abs_max
   max: 130
   unit: W
   source: {page: 3, locator: Table 5 Limiting values, quote: 'PPPM rated peak pulse power tp = 8/20 µs [1] [2] - 130 W'}
 - id: PESD5V0S1BA.ippm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Rated peak pulse current IPPM, 8/20 us
   category: abs_max
   max: 12
   unit: A
   source: {page: 3, locator: Table 5 Limiting values, quote: 'IPPM rated peak pulse current [1] [2] - 12 A'}
 - id: PESD5V0S1BA.tj
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Junction temperature Tj
   category: abs_max
   max: 150
   unit: degC
   source: {page: 3, locator: Table 5 Limiting values, quote: 'Tj junction temperature - 150 °C'}
 - id: PESD5V0S1BA.vesd_contact
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Electrostatic discharge voltage, IEC 61000-4-2 contact discharge
   category: abs_max
   max: 30

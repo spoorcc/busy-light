@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "330"
+footprint: "R_0402_1005Metric"
+part:
+  manufacturer: "UNI-ROYAL"
+  mpn: "0402WGF3300TCE"
+order_numbers:
+  lcsc: "C25104"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "JLCPCB listing, web search 2026-11-18: JLCPCB basic part, 0402 thick film 1% 62.5 mW 50 V; ADR-0023; the 330 ohm value is read from the part number, the listing text did not show it"

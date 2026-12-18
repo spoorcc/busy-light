@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "100n"
+footprint: "C_0402_1005Metric"
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL05B104KO5NNNC"
+order_numbers:
+  lcsc: "C1525"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "JLCPCB listing, web search 2026-11-18: basic part, 0402 100 nF 16 V X7R 10%; ADR-0023"

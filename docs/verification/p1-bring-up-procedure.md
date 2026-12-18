@@ -13,7 +13,7 @@ Do these in order. Any "stop" blocks the order.
 1. **O0** Order only from a published, tagged release of the order package. Write down the hash of `manifest.json` in the log.
 2. **O1** Read the JLCPCB Economic PCBA rules on the order page. Check: one side, 4 layers, board size, panel acceptance, 0.4 mm pitch parts.
 3. **O2** Run `python3 scripts/sourcing_check.py --bom bom_full.csv --boards 2 --out-md sourcing.md` with network access and no cache. Stop on any blocking line.
-   - U5 (TPS3808G01DBVR) needs stock of 2 or more. If not, the owner adds a waiver line to `scripts/fab_owner_waivers.txt` and a new release is made. Then JLCPCB does not fit U5; the owner buys 2 and fits one by hand before section 2.
+   - U5 (TPS3808G01DBVR) needs stock of 2 or more. If not, the owner adds a waiver line to `sourcing/waivers/fab_owner_waivers.txt` and a new release is made. Then JLCPCB does not fit U5; the owner buys 2 and fits one by hand before section 2.
    - Do **not** replace U5 by the Q1 variant: its reset delay is up to 18 % longer, which breaks the HW-010 window.
 4. **O3** Upload the Gerbers to the JLCPCB DFM viewer. Record every finding. Expected: via ring at the minimum (0.15 mm), silkscreen text smaller than the JLCPCB minimum, 3.0 mm tabs.
 5. **O4** Check the pick-and-place preview. KiKit made no rotation correction. Check pin 1 and polarity of: U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U14, U15, DZ1, DZ14, DZ15, TVS1 to TVS4, all 36 LEDs, SW1, J1. U9 has its footprint origin 2.7 mm from the body centre: check its position too.

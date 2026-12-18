@@ -687,7 +687,18 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** An incident is not noticed, or a false all-clear is believed; the project is blamed for a claim it never made
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
 - **Mitigated by:** SYS-049, SYS-033, SYS-010
-- **Residual risk (after mitigation):** Not assessed. The use is a future direction and is not built. Any real incident or intervention use needs its own hazard analysis, NEED and ADR before work starts. Marketing text outside the repository is not controlled by this entry.
+- **Residual risk (after mitigation):** Not assessed. The use is a future direction and is not built. Lumnal is an indicator: it is not a safety-rated alarm. Any real incident or intervention use needs its own hazard analysis, NEED and ADR before work starts. Marketing text outside the repository is not controlled by this entry.
 - **Verified by:** TC-326
 - **Status:** Open
 
+
+### RISK-061 Single-source or withdrawn part stops a prototype build
+
+- **Hazard / failure mode:** A part of the bill of materials has one source, or its lifecycle changes (NRND or EOL), or it is out of stock at the shops used, so a build or an order cannot be completed
+- **Cause:** the processor module has one vendor (Espressif; the N4 part was NRND on 2026-12-12, the N4X had 0 stock at JLCPCB and LCSC on 2026-12-16 and 2026-12-18, so the H4X was chosen on 2026-12-18, D102); U5, U7, U8, U11 and U2 had 0 stock at one or more shops (2026-12-12 and 2026-12-16 reports); second sources are not checked for every line; the design standard asks for an alternates field, which the records lack (DEV-013)
+- **Effect:** a delay of a prototype order or a redesign of a part; a cost increase; no effect on safety or on any claim of the product
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Mitigated by:** plan 26 (lifecycle and source fields, check of records, HW-028 for NRND and EOL parts); the second-source reports 2026-12-16 and 2026-12-18; ADR-0037 (record format)
+- **Residual risk (after mitigation):** Not assessed. The records make the state visible; they do not add a second source.
+- **Verified by:** TC-332 (decision for NRND and EOL parts); TC-333 (dated sources). Not yet run (plan 26 S3).
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)

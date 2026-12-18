@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "887k"
+footprint: null
+part:
+  manufacturer: "Yageo"
+  mpn: "AC0603FR-07887KL"
+order_numbers:
+  lcsc: "C228084"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages 2026-11-29 (2,300 and 2,407 in stock, extended); replaces 0603WAF8873T5E C23259 (0 stock); owner answer 2026-11-29 (plan 10); 0603 887 kohm 1 % 100 mW thick film; TUSB321 VBUS_DET resistor (R21)"

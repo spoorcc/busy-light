@@ -34,6 +34,9 @@ defaults:
   package: DCK
 claims:
 - id: TMUX1101.abs_max_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VDD
   category: abs_max
   min: -0.5
@@ -41,6 +44,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 6.1, quote: VDD Supply voltage –0.5 6 V}
 - id: TMUX1101.rec_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VDD
   category: recommended
   min: 1.08

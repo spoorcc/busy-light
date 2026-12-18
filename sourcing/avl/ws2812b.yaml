@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "WS2812B"
+footprint: null
+part:
+  manufacturer: "Worldsemi"
+  mpn: "WS2812B-2020-V6"
+order_numbers:
+  lcsc: "C52917434"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages 2026-11-29 (597,535 and 615,410 in stock, extended, life cycle normal); replaces WS2812B-2020 C965555 (stop_product, 0 stock, JLCPCB 'no longer manufactured'); owner answer 2026-11-29 (plan 10); datasheet WS2812B-2020-V6 (10 pages, read 2026-11-29): pin 1 DO, 2 GND, 3 DI, 4 VDD, pads 0.7 x 0.7 mm at 1.1 and 1.83 mm = the stored footprint, body 2.2 x 2.0 mm; VDD 3.3 to 5.3 V abs max, 12 mA per channel, VIH 0.55 VDD, T0H 220 to 380 ns, T1L at least 580 ns, reset over 280 us (firmware timing note in plan 10)"

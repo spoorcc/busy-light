@@ -33,23 +33,35 @@ defaults:
   package: SOT-666
 pins:
 - id: USBLC6-2P6.pin.1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '1'
   name: I/O1
   pin_type: io
   function: Data line 1 (pins 1 and 6 are the same line)
   source: {page: 1, locator: Functional diagram, quote: I/O1 1 6 I/O1}
 - id: USBLC6-2P6.pin.2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '2'
   name: GND
   pin_type: ground
   source: {page: 1, locator: Functional diagram, quote: GND 2 5 VBUS}
 - id: USBLC6-2P6.pin.3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: I/O2
   pin_type: io
   function: Data line 2 (pins 3 and 4 are the same line)
   source: {page: 1, locator: Functional diagram, quote: I/O2 3 4 I/O2}
 - id: USBLC6-2P6.pin.4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '4'
   name: I/O2
   pin_type: io
@@ -61,12 +73,18 @@ pins:
   function: Protected supply line
   source: {page: 1, locator: Functional diagram, quote: GND 2 5 VBUS}
 - id: USBLC6-2P6.pin.6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p5"}
+  verified_on: "2026-12-18"
   pin: '6'
   name: I/O1
   pin_type: io
   source: {page: 1, locator: Functional diagram, quote: I/O1 1 6 I/O1}
 claims:
 - id: USBLC6-2P6.vpp_air
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Peak pulse voltage, IEC 61000-4-2 level 4 air discharge
   category: abs_max
   condition:
@@ -75,6 +93,9 @@ claims:
   unit: kV
   source: {page: 2, locator: Table 1, quote: Air discharge 15}
 - id: USBLC6-2P6.vpp_contact
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Peak pulse voltage, IEC 61000-4-2 level 4 contact discharge
   category: abs_max
   condition:
@@ -84,12 +105,18 @@ claims:
   notes: The table prints 15 kV for contact discharge; the first page prints 8 kV (contact) as the compliance level.
   source: {page: 2, locator: Table 1, quote: Contact discharge 15}
 - id: USBLC6-2P6.vpp_mil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Peak pulse voltage, MIL STD883G method 3015-7
   category: abs_max
   max: 25
   unit: kV
   source: {page: 2, locator: Table 1, quote: MIL STD883G-Method 3015-7 25}
 - id: USBLC6-2P6.tj_range
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Operating junction temperature range
   category: abs_max
   min: -40
@@ -97,6 +124,9 @@ claims:
   unit: degC
   source: {page: 2, locator: Table 1, quote: Tj Operating junction temperature range -40 to +150 °C}
 - id: USBLC6-2P6.irm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Leakage current
   category: electrical
   condition:
@@ -107,6 +137,9 @@ claims:
   unit: nA
   source: {page: 2, locator: Table 2, quote: IRM Leakage current VRM = 5.25 V 10 150 nA}
 - id: USBLC6-2P6.vbr
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Breakdown voltage between VBUS and GND
   category: electrical
   condition:
@@ -116,6 +149,9 @@ claims:
   unit: V
   source: {page: 2, locator: Table 2, quote: IR = 1 mA 6 V}
 - id: USBLC6-2P6.vf
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Forward voltage
   category: electrical
   condition:
@@ -125,6 +161,9 @@ claims:
   unit: V
   source: {page: 2, locator: Table 2, quote: VF Forward voltage IF = 10 mA 1.1 V}
 - id: USBLC6-2P6.vcl.ipp_1a
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Clamping voltage, any I/O pin to GND, IPP = 1 A 8/20 us
   category: electrical
   condition:
@@ -136,6 +175,9 @@ claims:
   notes: The quote matches the raw (reading order) text extraction, not the layout extraction.
   source: {page: 2, locator: Table 2, quote: 'IPP = 1 A, 8/20 μs Any I/O pin to GND 12 V'}
 - id: USBLC6-2P6.vcl.ipp_5a
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Clamping voltage, any I/O pin to GND, IPP = 5 A 8/20 us
   category: electrical
   condition:
@@ -147,6 +189,9 @@ claims:
   notes: The quote matches the raw (reading order) text extraction, not the layout extraction.
   source: {page: 2, locator: Table 2, quote: 'IPP = 5 A, 8/20 μs Any I/O pin to GND 17'}
 - id: USBLC6-2P6.c_io_gnd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Capacitance between I/O and GND
   category: electrical
   condition:
@@ -157,6 +202,9 @@ claims:
   unit: pF
   source: {page: 2, locator: Table 2, quote: Ci/o-GND between I/O and VR = 1.65 V 2.5 3.5}
 - id: USBLC6-2P6.c_io_io
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Capacitance between I/O and I/O
   category: electrical
   condition:
@@ -167,6 +215,9 @@ claims:
   unit: pF
   source: {page: 2, locator: Table 2, quote: Ci/o-i/o VR = 1.65 V 1.2 1.7}
 - id: USBLC6-2P6.dc_io_gnd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Capacitance matching I/O to GND
   category: electrical
   condition:

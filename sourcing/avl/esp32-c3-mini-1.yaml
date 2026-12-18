@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "ESP32-C3-MINI-1"
+footprint: null
+part:
+  manufacturer: "Espressif"
+  mpn: "ESP32-C3-MINI-1-H4X"
+order_numbers:
+  lcsc: "C41349510"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "hw/evidence/parts/esp32-c3-mini-1.yaml"
+  decision: "docs/journal/2026-12-18-u9-h4x.md#D102"
+provenance: "owner decision 2026-12-18, replaces ESP32-C3-MINI-1-N4X C50390200 (JLCPCB and LCSC stock 0 on 2026-12-18); module datasheet v2.3 (2026-12-11, Table 1-1: Recommended, 4 MB, chip revision v1.1, 105 degC version, 13.2 x 16.6 x 2.4 mm); JLCPCB part page 2026-12-18: stock 4271; LCSC 3217; radio certificates for the H4X not checked (the FCC, IC and RED documents name ESP32-C3-MINI-1 only); decision D102 on the same day; the N4X record is in git history"

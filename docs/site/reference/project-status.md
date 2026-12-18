@@ -24,7 +24,7 @@ The draft requirements [SYS-001](requirements/system.md#sys-001-status-indicator
 
 - Every package that is not a published `hw-x.y.z` release is marked NOT-FOR-ORDER (plan 21, ADR-0034). No release exists.
 
-- A stock check on 2026-12-06 found U5 (TPS3808G01DBVR) at stock 0. See the [report](repo:docs/verification/reports/sourcing-check-2026-12-06.md).
+- A stock check on 2026-12-06 found U5 (TPS3808G01DBVR) at stock 0. See the [report](repo:sourcing/snapshots/sourcing-check-2026-12-06.md).
 
 - On 2026-11-29 four independent reviews (RV-021) answered NO-GO for the gate, the manufacturing package and the layout. See the [order readiness register](repo:docs/verification/reports/order-readiness-p1.md).
 

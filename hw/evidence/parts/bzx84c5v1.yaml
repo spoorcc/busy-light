@@ -46,6 +46,9 @@ defaults:
   status: unverified
 claims:
 - id: BZX84C5V1.vz
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Zener voltage at the test current (5V1 type)
   category: electrical
   min: 4.8
@@ -53,30 +56,45 @@ claims:
   unit: V
   source: {page: 2, locator: Electrical characteristics table, quote: 5V1 KZ2 4.8 to 5.4 60 5.0 480 1.0 +0.005 2.0 2.0}
 - id: BZX84C5V1.zzt
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Dynamic resistance ZZT at the test current IZT of 5 mA
   category: electrical
   max: 60
   unit: ohm
   source: {page: 2, locator: Electrical characteristics table, quote: 5V1 KZ2 4.8 to 5.4 60 5.0 480 1.0 +0.005 2.0 2.0}
 - id: BZX84C5V1.zzk
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Dynamic resistance ZZK at the knee current IZK of 1 mA
   category: electrical
   max: 480
   unit: ohm
   source: {page: 2, locator: Electrical characteristics table, quote: 5V1 KZ2 4.8 to 5.4 60 5.0 480 1.0 +0.005 2.0 2.0}
 - id: BZX84C5V1.pd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Power dissipation on ceramic substrate 10 mm x 8 mm x 0.7 mm
   category: abs_max
   max: 350
   unit: mW
   source: {page: 1, locator: Absolute maximum ratings, quote: Power dissipation on ceramic substrate Pd 350 mW}
 - id: BZX84C5V1.rthja
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Thermal resistance junction to ambient on ceramic substrate
   category: thermal
   max: 420
   unit: K/W
   source: {page: 1, locator: Maximum thermal resistance, quote: Junction ambient on ceramic substrate 10mm x 8mm x 0.7mm RthJA 420 K/W}
 - id: BZX84C5V1.nx_vz_c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Working voltage VZ of the C grade at IZ = 5 mA (BZX84-C5V1)
   category: electrical
   min: 4.8
@@ -87,6 +105,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: 'C 4.80 5.40'}
 - id: BZX84C5V1.nx_rdif_5ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Maximum differential resistance rdif at IZ = 5 mA
   category: electrical
   max: 60
@@ -95,6 +116,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_rdif_1ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Maximum differential resistance rdif at IZ = 1 mA
   category: electrical
   max: 480
@@ -103,6 +127,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_ir
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Reverse current IR at VR = 2 V
   category: electrical
   condition:
@@ -113,6 +140,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_sz
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Temperature coefficient SZ at IZ = 5 mA
   category: electrical
   min: -2.7
@@ -122,6 +152,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_cd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Diode capacitance Cd at f = 1 MHz, VR = 0 V
   category: electrical
   condition:
@@ -134,6 +167,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_izsm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Non-repetitive peak reverse current IZSM, tp = 100 us
   category: abs_max
   max: 6
@@ -142,6 +178,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 5, locator: Table 8 Characteristics per type, quote: '5V1 A 5.04 5.16 480 60 2 2 -2.7 1.2 300 6.0'}
 - id: BZX84C5V1.nx_ptot
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Total power dissipation Ptot at Tamb up to 25 degC
   category: abs_max
   max: 250
@@ -150,6 +189,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 4, locator: Table 5 Limiting values, quote: 'Ptot total power dissipation Tamb ≤ 25 °C [2] - 250 mW'}
 - id: BZX84C5V1.nx_pzsm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Non-repetitive peak reverse power dissipation PZSM, tp = 100 us
   category: abs_max
   max: 40
@@ -158,6 +200,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 4, locator: Table 5 Limiting values, quote: 'PZSM non-repetitive peak [1] - 40 W'}
 - id: BZX84C5V1.nx_if
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Forward current IF
   category: abs_max
   max: 200
@@ -166,6 +211,9 @@ claims:
   extracted_on: '2026-11-09'
   source: {document: bzx84-ser-ds, page: 4, locator: Table 5 Limiting values, quote: 'IF forward current - 200 mA'}
 - id: BZX84C5V1.nx_rthja
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Thermal resistance junction to ambient, in free air
   category: thermal
   max: 500

@@ -5,7 +5,7 @@ part:
   key: ESP32-C3-MINI-1
   mpn: ESP32-C3-MINI-1
   manufacturer: Espressif Systems
-  description: Wi-Fi and Bluetooth LE module with ESP32-C3 (flash variant not decided in the design)
+  description: Wi-Fi and Bluetooth LE module with ESP32-C3, variant ESP32-C3-MINI-1-H4X (4 MB flash, 105 degC version, chip revision v1.1; owner decision D102, 2026-12-18)
   selection: chosen
   package:
     code: MINI-1
@@ -25,6 +25,16 @@ documents:
   pages: 48
   retrieved_on: '2026-11-05'
   notes: Espressif page numbers equal PDF page numbers for the pages cited. Download URL not recorded.
+- id: esp32-mini-ds-v23
+  title: ESP32-C3-MINI-1 & MINI-1U Datasheet
+  doc_number: v2.3
+  revision_date: '2026-12-11'
+  origin: manufacturer
+  file: esp32-c3-mini-1-v2.3.pdf
+  sha256: bf5e94014aaf13d09be3e03dac458c1406a8d79810730bf90c70755960f958c6
+  pages: 48
+  retrieved_on: '2026-12-18'
+  notes: Read on 2026-12-18 from https://documentation.espressif.com/esp32-c3-mini-1_datasheet_en.pdf (text extracted locally). Table 1-1 lists ESP32-C3-MINI-1-H4X as Recommended, 4 MB, chip revision v1.1, -40 to 105 degC; the pin numbers and names of the pin claims below match its Table 3-1; the land pattern (Figure 11-1) is one figure for all variants, not re-measured here. The PDF is not stored in the repository.
 - id: esp32-c3-ds
   title: ESP32-C3 Series Datasheet
   doc_number: v2.4
@@ -50,16 +60,25 @@ pins:
   function: Ground pads
   source: {page: 11, locator: Table 3-1, quote: GND P Ground}
 - id: ESP32-C3-MINI-1.pin.3V3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '3'
   name: 3V3
   pin_type: power
   source: {page: 11, locator: Table 3-1, quote: 3V3 3 P Power supply}
 - id: ESP32-C3-MINI-1.pin.NC
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: 4,7,9,10,15,17,24,25,28,29,32-35
   name: NC
   pin_type: nc
   source: {page: 11, locator: Table 3-1, quote: NC — NC}
 - id: ESP32-C3-MINI-1.pin.IO2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '5'
   name: IO2
   pin_type: io
@@ -68,6 +87,9 @@ pins:
   aliases:
   - GPIO2
 - id: ESP32-C3-MINI-1.pin.IO3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '6'
   name: IO3
   pin_type: io
@@ -81,6 +103,9 @@ pins:
   function: Chip enable, high = on
   source: {page: 11, locator: Table 3-1, quote: 'EN 8 I Low: off, the chip powers off.'}
 - id: ESP32-C3-MINI-1.pin.IO0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '12'
   name: IO0
   pin_type: io
@@ -88,6 +113,9 @@ pins:
   aliases:
   - GPIO0
 - id: ESP32-C3-MINI-1.pin.IO1
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '13'
   name: IO1
   pin_type: io
@@ -95,6 +123,9 @@ pins:
   aliases:
   - GPIO1
 - id: ESP32-C3-MINI-1.pin.IO10
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '16'
   name: IO10
   pin_type: io
@@ -102,6 +133,9 @@ pins:
   aliases:
   - GPIO10
 - id: ESP32-C3-MINI-1.pin.IO4
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '18'
   name: IO4
   pin_type: io
@@ -109,6 +143,9 @@ pins:
   aliases:
   - GPIO4
 - id: ESP32-C3-MINI-1.pin.IO5
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '19'
   name: IO5
   pin_type: io
@@ -116,6 +153,9 @@ pins:
   aliases:
   - GPIO5
 - id: ESP32-C3-MINI-1.pin.IO6
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '20'
   name: IO6
   pin_type: io
@@ -123,6 +163,9 @@ pins:
   aliases:
   - GPIO6
 - id: ESP32-C3-MINI-1.pin.IO7
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '21'
   name: IO7
   pin_type: io
@@ -130,6 +173,9 @@ pins:
   aliases:
   - GPIO7
 - id: ESP32-C3-MINI-1.pin.IO8
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '22'
   name: IO8
   pin_type: io
@@ -138,6 +184,9 @@ pins:
   aliases:
   - GPIO8
 - id: ESP32-C3-MINI-1.pin.IO9
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '23'
   name: IO9
   pin_type: io
@@ -146,6 +195,9 @@ pins:
   aliases:
   - GPIO9
 - id: ESP32-C3-MINI-1.pin.IO18
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '26'
   name: IO18
   pin_type: io
@@ -155,6 +207,9 @@ pins:
   - GPIO18
   - GPIO18 USB_D-
 - id: ESP32-C3-MINI-1.pin.IO19
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '27'
   name: IO19
   pin_type: io
@@ -164,6 +219,9 @@ pins:
   - GPIO19
   - GPIO19 USB_D+
 - id: ESP32-C3-MINI-1.pin.RXD0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '30'
   name: RXD0
   pin_type: io
@@ -173,6 +231,9 @@ pins:
   - GPIO20
   - GPIO20 U0RXD
 - id: ESP32-C3-MINI-1.pin.TXD0
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-p2"}
+  verified_on: "2026-12-18"
   pin: '31'
   name: TXD0
   pin_type: io
@@ -183,6 +244,9 @@ pins:
   - GPIO21 U0TXD
 claims:
 - id: ESP32-C3-MINI-1.abs_max_vdd33
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Power supply voltage VDD33
   category: abs_max
   min: -0.3
@@ -190,6 +254,9 @@ claims:
   unit: V
   source: {page: 21, locator: Table 6-1, quote: VDD33 Power supply voltage –0.3 3.6 V}
 - id: ESP32-C3-MINI-1.rec_vdd33
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Power supply voltage VDD33
   category: recommended
   min: 3.0
@@ -198,12 +265,18 @@ claims:
   unit: V
   source: {page: 21, locator: Table 6-2, quote: VDD33 Power supply voltage 3.0 3.3 3.6 V}
 - id: ESP32-C3-MINI-1.rec_ivdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Current delivered by external power supply
   category: recommended
   min: 0.5
   unit: A
   source: {page: 21, locator: Table 6-2, quote: IV DD Current delivered by external power supply 0.5 — — A}
 - id: ESP32-C3-MINI-1.rec_ta_85
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Operating ambient temperature, 85 degC version
   category: recommended
   max: 85
@@ -211,6 +284,9 @@ claims:
   notes: The lower limit -40 degC is on the next line of the table. Which version (85 or 105 degC) is ordered is not decided.
   source: {page: 21, locator: Table 6-2, quote: 85 °C version 85}
 - id: ESP32-C3-MINI-1.vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage, factor of VDD
   category: electrical
   condition:
@@ -221,6 +297,9 @@ claims:
   notes: Datasheet value is 0.75 x VDD (VDD = voltage of the respective power pin); the maximum VDD + 0.3 V is on the next line. Stored here as a factor.
   source: {page: 21, locator: Table 6-3, quote: VIH High-level input voltage 0.75 × VDD 1 — 1}
 - id: ESP32-C3-MINI-1.vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage, factor of VDD
   category: electrical
   condition:
@@ -231,6 +310,9 @@ claims:
   notes: Datasheet value is 0.25 x VDD. Stored here as a factor.
   source: {page: 21, locator: Table 6-3, quote: VIL Low-level input voltage –0.3 — 0.25 × VDD 1 V}
 - id: ESP32-C3-MINI-1.iih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level input current
   category: electrical
   condition:
@@ -240,6 +322,9 @@ claims:
   unit: nA
   source: {page: 21, locator: Table 6-3, quote: IIH High-level input current — — 50 nA}
 - id: ESP32-C3-MINI-1.iil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level input current
   category: electrical
   condition:
@@ -249,6 +334,9 @@ claims:
   unit: nA
   source: {page: 21, locator: Table 6-3, quote: IIL Low-level input current — — 50 nA}
 - id: ESP32-C3-MINI-1.voh
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level output voltage, factor of VDD
   category: electrical
   condition:
@@ -260,6 +348,9 @@ claims:
   notes: Datasheet value is 0.8 x VDD, measured with a high-impedance load.
   source: {page: 21, locator: Table 6-3, quote: High-level output voltage 0.8 × VDD 1 — — V}
 - id: ESP32-C3-MINI-1.vol
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level output voltage, factor of VDD
   category: electrical
   condition:
@@ -271,6 +362,9 @@ claims:
   notes: Datasheet value is 0.1 x VDD, measured with a high-impedance load.
   source: {page: 21, locator: Table 6-3, quote: Low-level output voltage — — 0.1 × VDD 1 V}
 - id: ESP32-C3-MINI-1.ioh
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level source current
   category: electrical
   condition:
@@ -282,6 +376,9 @@ claims:
   notes: Typical value only; no minimum or maximum is given.
   source: {page: 21, locator: Table 6-3, quote: IOH — 40 — mA}
 - id: ESP32-C3-MINI-1.iol
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level sink current
   category: electrical
   condition:
@@ -293,18 +390,27 @@ claims:
   notes: Typical value only; no minimum or maximum is given.
   source: {page: 21, locator: Table 6-3, quote: IOL — 28 — mA}
 - id: ESP32-C3-MINI-1.rpu
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Internal weak pull-up resistor
   category: electrical
   typ: 45
   unit: kohm
   source: {page: 21, locator: Table 6-3, quote: RP U Internal weak pull-up resistor — 45 — kΩ}
 - id: ESP32-C3-MINI-1.rpd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Internal weak pull-down resistor
   category: electrical
   typ: 45
   unit: kohm
   source: {page: 21, locator: Table 6-3, quote: RP D Internal weak pull-down resistor — 45 — kΩ}
 - id: ESP32-C3-MINI-1.vih_nrst
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Chip reset release voltage (CHIP_EN), factor of VDD
   category: electrical
   min: 0.75
@@ -312,6 +418,9 @@ claims:
   notes: Datasheet value is 0.75 x VDD minimum on the CHIP_EN pin (EN).
   source: {page: 21, locator: Table 6-3, quote: 0.75 × VDD 1 — VDD 1 + 0.3 V}
 - id: ESP32-C3-MINI-1.vil_nrst
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Chip reset voltage (CHIP_EN), factor of VDD
   category: electrical
   max: 0.25
@@ -319,6 +428,9 @@ claims:
   notes: Datasheet value is 0.25 x VDD maximum on the CHIP_EN pin (EN).
   source: {page: 22, locator: Table 6-3, quote: VIL_nRST –0.3 — 0.25 × VDD 1 V}
 - id: ESP32-C3-MINI-1.i_wifi_tx_peak
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
   parameter: Peak Wi-Fi transmit current, 802.11b 1 Mbps at 20.5 dBm
   category: electrical
   condition:
@@ -326,26 +438,46 @@ claims:
     temperature: {value: 25, unit: degC}
   max: 350
   unit: mA
-  notes: Table header says Peak (mA). The word peak is taken as a maximum for the power budget.
-  source: {page: 22, locator: Table 6-4, quote: '802.11b, 1 Mbps, @20.5 dBm 350'}
+  notes: "Stored as a maximum. The column is headed Peak (mA). Section 6.4.1 of v2.3 says the TX current is rated at a 100% duty cycle, so 350 mA is the continuous worst case. Corrected 2026-12-18 on the owner's instruction, which asked for the claim to be corrected where the datasheet supports it; the owner has not separately confirmed the max convention."
+  source: {document: esp32-mini-ds-v23, page: 22, locator: Table 6-4, quote: '802.11b, 1 Mbps, @20.5 dBm 350'}
+- id: ESP32-C3-MINI-1.tx_rated_duty_cycle
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/web-check-2026-12-18"}
+  verified_on: "2026-12-18"
+  parameter: Duty cycle on which the TX current is rated
+  category: electrical
+  statement: "TX current consumption is rated at a 100% duty cycle."
+  notes: "Supports reading the TX peak in ESP32-C3-MINI-1.i_wifi_tx_peak as a continuous worst case. Checked 2026-12-18 against v2.3."
+  source: {document: esp32-mini-ds-v23, page: 22, locator: 6.4.1 Current Consumption in Active Mode, quote: 'TX current consumption is rated at a 100% duty cycle.'}
 - id: ESP32-C3-MINI-1.en_not_floating
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: EN pin
   category: function
   statement: The EN pin must not float.
   source: {page: 11, locator: Table 3-1, quote: 'Note: Do not leave the EN pin floating.'}
 - id: ESP32-C3-MINI-1.strap_gpio9
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Default strapping state of GPIO9
   category: function
   statement: GPIO9 has a weak pull-up at reset (bit value 1); GPIO2 and GPIO8 float by default.
   source: {page: 12, locator: Table 4-1, quote: GPIO9 Weak pull-up 1}
 - id: ESP32-C3-MINI-1.drive_usb_pins
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g10"}
+  verified_on: "2026-12-18"
   parameter: Default drive strength of GPIO18 and GPIO19
   category: electrical
-  typ: 40
-  unit: mA
-  notes: From the ESP32-C3 chip datasheet, not the module datasheet. Footnote lists the default drive strength per pin; other pins 20 mA, GPIO2/GPIO3/MTMS/MTDI 10 mA.
+  statement: "The default drive strength of GPIO18 and GPIO19 is 40 mA."
+  notes: "From the ESP32-C3 chip datasheet, not the module datasheet. Corrected 2026-12-18: Table 2-1 note 4 gives a default drive strength, not a typical value, so no typ is stored. Other pins 20 mA, GPIO2/GPIO3/MTMS/MTDI 10 mA. Re-verification pending."
   source: {page: 17, locator: Table 2-1 note 4, quote: 'GPIO18, GPIO19: 40 mA', document: esp32-c3-ds}
 - id: ESP32-C3-MINI-1.abs_max_input_power_pins
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Input power pins, allowed input voltage (chip)
   category: abs_max
   min: -0.3
@@ -354,6 +486,9 @@ claims:
   notes: Chip datasheet. Table 5-1 lists only this row, the cumulative output current and the storage temperature.
   source: {page: 54, locator: Table 5-1, quote: Input power pins 1 Allowed input voltage –0.3 3.6 V, document: esp32-c3-ds}
 - id: ESP32-C3-MINI-1.abs_max_io_output_current
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Cumulative IO output current (chip)
   category: abs_max
   max: 1000

@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
+import docs_registers  # noqa: E402
 import docs_requirements  # noqa: E402
 import docs_sim  # noqa: E402
 import docs_status_gifs  # noqa: E402
@@ -55,6 +56,9 @@ myst_url_schemes = {
         "url": f"{REPOSITORY}/blob/{COMMIT}/{{{{path}}}}#{{{{fragment}}}}",
         "title": "{{path}}",
     },
+    # `evidence:` names a row of the evidence register page. The link check does not follow plain
+    # HTML anchors; the target is the built page, relative to the page that holds the link.
+    "evidence": {"url": "{{path}}#{{fragment}}", "title": "{{path}}"},
 }
 html_theme = "furo"
 html_title = "Lumnal"
@@ -108,6 +112,7 @@ docs_sim.generate()
 docs_art.generate()
 docs_status_gifs.generate()
 docs_requirements.generate()
+docs_registers.generate()
 
 
 def setup(app):

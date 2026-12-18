@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "B3U-1000P"
+footprint: null
+part:
+  manufacturer: "Omron"
+  mpn: "B3U-1000P"
+order_numbers:
+  lcsc: "C231329"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "plan 11 C8 and ADR-0026 (SW1 of the board); LCSC and JLCPCB part pages read 2026-11-29 (stock 33,790 and 39,397, life cycle normal, extended, MPN equals the page title); hw/evidence/parts/sw-b3u-1000p.yaml; re-check the stock on the order day"

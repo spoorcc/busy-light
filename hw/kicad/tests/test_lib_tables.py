@@ -6,7 +6,7 @@ kicad-cli loads a project library table only when a project file (<stem>.kicad_p
 the generated directory had neither a project file for the schematic nor library tables. These tests check that the
 generators write the project, both tables and the custom libraries, and that kicad-cli then reports no library finding.
 
-Run: cd hw/kicad/ && GATE_NET=tests/data/gate.net <venv python> -m unittest tests.test_lib_tables
+Run: cd hw/kicad/ && <venv python> -m unittest tests.test_lib_tables
 The PCB tests need pcbnew (system python3) and are skipped visibly without it.
 """
 import json
@@ -24,7 +24,6 @@ sys.path.insert(0, str(HERE))
 from netlist_path import netlist_path  # noqa: E402
 import lib_tables  # noqa: E402
 import layout_full  # noqa: E402
-import layout_sch  # noqa: E402
 
 try:
     import pcbnew  # noqa: E402,F401
@@ -139,18 +138,6 @@ class Full(unittest.TestCase):
         for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
         self.assertNotIn('"lumnal:', lib)
-
-
-class Gate(unittest.TestCase):
-    @unittest.skipUnless(HAVE_KICAD, "kicad-cli is not available")
-    def test_gate_layout_erc_reports_no_library_finding(self):
-        with tempfile.TemporaryDirectory() as t:
-            sch = Path(t) / "gate.kicad_sch"
-            layout_sch.write(str(HERE / "data" / "gate.net"), str(sch))
-            self.assertTrue((Path(t) / "sym-lib-table").is_file())
-            counts = erc_counts(sch)
-            for k in LIB_CLASSES:
-                self.assertEqual(counts.get(k, 0), 0, f"{k}: {counts}")
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")

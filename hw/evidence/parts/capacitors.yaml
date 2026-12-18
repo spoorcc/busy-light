@@ -67,33 +67,32 @@ defaults:
   status: source-missing
 claims:
 - id: CAPACITORS.c1_tolerance
-  parameter: 'C1 470n C0G 5 percent 25 V: capacitance tolerance, temperature drift and DC-bias behaviour of C0G'
+  parameter: 'C1 68n C0G 5 percent 50 V: capacitance tolerance, temperature drift and DC-bias behaviour of C0G'
   category: electrical
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact). Sets the TPS3840
-    hold-off delay together with RCT.
+  notes: The 68 nF part is filed as MURATA-GRM3195C1H683JA05D (murata-grm3195c1h683ja05d.yaml), tolerance 5 %, C0G +/-30 ppm/degC. Its DC-bias behaviour is not on the sheet (C0G, no DC-bias curve). The status stays source-missing for the claim until a human verifies it. Sets the TPS3808 hold-off delay together with RCT.
 - id: CAPACITORS.c1b_tolerance
   parameter: 'C27 150n C0G 5 percent 50 V: capacitance tolerance and drift'
   category: electrical
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact).
+  notes: Removed from the design (ADR-0025 option B, owner decision A 2026-12-18). The 150n Murata sheet is filed as MURATA-GRM31C5C1H154JE02 (murata-grm31c5c1h154je02.yaml) and is not used on any board.
 - id: CAPACITORS.c0g_insulation_resistance
   parameter: Insulation resistance / leakage of C0G capacitors at the CT pin (leakage shifts the delay)
   category: electrical
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact).
+  notes: Partly covered, the Murata 1206 C0G sheets give insulation resistance more than 500 ohm F (MURATA-GRM31C5C1E474JE01.insulation, MURATA-GRM31C5C1H154JE02.insulation). The 68 nF part (MURATA-GRM3195C1H683JA05D.insulation) gives the same value.
 - id: CAPACITORS.c0g_package
   parameter: 'C1 and C27 are 1206 in the spike gate and 0603 in the full-board netlist: availability of 470n and 150n C0G in 0603'
   category: other
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact).
+  notes: The filed Murata sheets (GRM31C5C1E474JE01, GRM31C5C1H154JE02) are both 1206 only. They show no 0603 variant, so this claim stays source-missing. The current C1 (68 nF) is 1206 per layout_full.py.
 - id: CAPACITORS.bulk_decoupling
   parameter: 'C2 (1u), C3 (10u), C4 (bulk), C5, C6 (tbd): values and DC-bias derating are not chosen'
   category: recommended
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact).
+  notes: No datasheet for these parts is filed. The Murata sheets filed on 2026-12-18 are for other values and do not cover them. The design value is taken from the netlist (not a datasheet fact).
 - id: CAPACITORS.led_decoupling
   parameter: C8 to C23 100n decoupling for D1 to D16
   category: recommended
   status: source-missing
-  notes: No capacitor datasheet is in the datasheets folder (the Murata GRM31C5C1E474JE01 and GRM31C5C1H154JE02 downloads failed, see the datasheets README). The design value is taken from the netlist (not a datasheet fact).
+  notes: No datasheet for the 100n parts is filed. The filed Murata sheets (470n, 150n) are for other values. The design value is taken from the netlist (not a datasheet fact).

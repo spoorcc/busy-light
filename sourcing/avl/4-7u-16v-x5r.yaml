@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "4.7u 16V X5R"
+footprint: null
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL10A475KO8NNNC"
+order_numbers:
+  lcsc: "C19666"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0603 4.7 uF 16 V, JLCPCB basic part (C2)"

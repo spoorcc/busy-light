@@ -22,10 +22,10 @@ Checks (each failure is listed):
      (HW-010, ADR-0023; RV-016 row 28: a "0.1%" substring test let a wrong value pass).
   7. Every BOM line with an empty LCSC number is listed. It fails unless each of its refs is named
      by --allow-missing-lcsc or by the list file (one ref per line, then the reason; `#` starts a
-     comment). Policy (plan 08 B2 fix): CI passes scripts/fab_missing_lcsc.txt and the release
-     notes print it. A ref in `MUST_PLACE` (the HW-010 gate and the HW-017 power path) fails even
-     when listed, unless the owner waiver file names it (RV-016 row 1: without U5 the gate fails
-     open; without R22 the board has no power). Same file format.
+     comment). Policy (plan 08 B2 fix): CI passes sourcing/waivers/fab_missing_lcsc.txt and the
+     release notes print it. A ref in `MUST_PLACE` (the HW-010 gate and the HW-017 power path)
+     fails even when listed, unless the owner waiver file names it (RV-016 row 1: without U5 the
+     gate fails open; without R22 the board has no power). Same file format.
   8. The bottom paste layer of the Gerbers is empty: the order is one-sided (HW-008; RV-016 row 17:
      the do-not-populate spares on the bottom had paste).
 Exit codes: 0 all checks pass, 1 a check fails, 2 an input is missing or cannot be read.

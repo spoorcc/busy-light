@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "16.2k 0.1%"
+footprint: null
+part:
+  manufacturer: "Yageo"
+  mpn: "RT0603BRD0716K2L"
+order_numbers:
+  lcsc: "C728583"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  decision: null
+provenance: "JLCPCB part page C728583 read in full 2026-12-06: Yageo RT0603BRD0716K2L, 0603 thin film, 16.2 kohm 0.1 %, 25 ppm/K, 100 mW, Extended part (not Basic); LCSC page C728583 agrees (read through a model summary of its second half). The stock is not shown on either page (stock not shown: no figure, no price); 5,140 in stock appears only in a search-result snippet of an LCSC alternatives table (2026-12-06), so the stock is an open check before the order (RV-024 OB-8)"

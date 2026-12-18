@@ -60,12 +60,18 @@ defaults:
   package: '0603'
 claims:
 - id: ILIM-RESISTORS.rt.tcr_code_d
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: TCR of the RT ordering code letter D (RT0603BRD07...)
   category: electrical
   max: 25
   unit: ppm/degC
   source: {page: 2, locator: Ordering information (4) Temperature coefficient of resistance, quote: 'D = 25 ppm/°C'}
 - id: ILIM-RESISTORS.rt.life_70c_1000h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after life/endurance, 70 degC, 1000 h, rated voltage
   category: electrical
   max: 0.5
@@ -73,6 +79,9 @@ claims:
   notes: The limit is plus or minus (0.5 % + 0.05 ohm); the absolute term is below 1e-6 of 47 kohm.
   source: {page: 7, locator: Table 4 Life/Endurance, quote: 'At 70± 5 °C for 1,000 hours, rated voltage applied ± (0.5%+0.05 Ω)'}
 - id: ILIM-RESISTORS.rt.soldering_heat
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after resistance to soldering heat, 260 degC, 10 s
   category: electrical
   max: 0.5
@@ -80,12 +89,18 @@ claims:
   source: {page: 8, locator: Table 4 Resistance to Soldering Heat, quote: 'Condition B, no pre-heat of samples. ± (0.5%+0.05 Ω)'}
   notes: IEC 60115-1 4.18, lead-free solder 260 degC for 10 s; the absolute term is below 1e-6 of 47 kohm.
 - id: ILIM-RESISTORS.at.tcr_code_d
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: TCR of the AT ordering code letter D (AT0603BRD07...)
   category: electrical
   max: 25
   unit: ppm/degC
   source: {document: yageo-at-ds, page: 2, locator: Ordering information (4) Temperature coefficient of resistance, quote: 'D = ± 25 ppm/°C'}
 - id: ILIM-RESISTORS.at.operational_life_70c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after operational life, 70 degC, 1000 h, RCWV
   category: electrical
   max: 0.1
@@ -93,6 +108,9 @@ claims:
   notes: The limit is plus or minus (0.1 % + 0.05 ohm).
   source: {document: yageo-at-ds, page: 6, locator: Table 4 Operational Life, quote: 'AEC-Q200 Test 8 1,000 hours at 70± 5 °C, RCWV applied for 1.5 ± (0.1%+0.05Ω)'}
 - id: ILIM-RESISTORS.at.soldering_heat
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after resistance to soldering heat, 260 degC, 10 s
   category: electrical
   max: 0.05
@@ -100,19 +118,28 @@ claims:
   notes: The limit is plus or minus (0.05 % + 0.05 ohm).
   source: {document: yageo-at-ds, page: 6, locator: Table 4 Resistance to Soldering Heat, quote: 'AEC-Q200 Test 15 Condition B, no pre-heat of samples ± (0.05%+0.05Ω)'}
 - id: ILIM-RESISTORS.mct.stability_class_above_10k
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Stability class of MCT 0603 above 10 kohm
   category: other
   statement: Stability class 0.25 applies to MCT 0603 above 10 kohm (class 0.1 only from 100 ohm to 10 kohm).
   source: {document: vishay-mct-ds, page: 6, locator: Test procedures and requirements, quote: 'to 511 k'}
   notes: The quoted range is the class 0.25 column of the MCT 0603 row; class 0.1 covers 100 ohm to 10 kohm.
 - id: ILIM-RESISTORS.mct.endurance_standard_class025
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g9"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after endurance at 70 degC, 1000 h, standard operation mode, stability class 0.25
   category: electrical
   max: 0.1
   unit: percent
   source: {document: vishay-mct-ds, page: 6, locator: Clause 4.25.1 standard operation mode, quote: '70 °C; 1000 h ± (0.1 % R + 0.02'}
-  notes: Standard operation mode row of the class 0.25 column; the precision mode row gives 0.05 % R.
+  notes: Standard operation mode row of the class 0.25 column; the precision mode row gives 0.05 % R. The datasheet value is 0.1 % R plus 0.02 ohm; only the 0.1 % R term is stored (the 0.02 ohm term is not stored).
 - id: ILIM-RESISTORS.mct.soldering_heat
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after resistance to soldering heat, 260 degC, 10 s
   category: electrical
   max: 0.05

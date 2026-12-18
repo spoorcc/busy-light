@@ -10,11 +10,11 @@ The project keeps these facts with a date and a source. Stock and price change, 
 
 | Kind of fact | Where | Size, 2026-12-17 |
 |--------------|-------|------------------|
-| MPN, manufacturer, LCSC number and the evidence of each | `hw/kicad/gen/sourcing.py`, read by the schematic generator | 53 records: 41 by symbol value, 12 by value and footprint |
-| Parts with no LCSC number yet | `scripts/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
-| Waivers for must-place parts with no LCSC number | `scripts/fab_owner_waivers.txt` | None (note of 2026-11-22) |
+| MPN, manufacturer, LCSC number and the provenance of each | `sourcing/avl/`, read by `hw/kicad/gen/sourcing.py` (schematic generator) | 34 part records: 23 by symbol value, 11 by value and footprint; the records of unused keys are in git history |
+| Parts with no LCSC number yet | `sourcing/waivers/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
+| Waivers for must-place parts with no LCSC number | `sourcing/waivers/fab_owner_waivers.txt` | None (note of 2026-11-22) |
 | Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |
-| Snapshots of the stock and price checks | `docs/verification/reports/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
+| Snapshots of the stock and price checks | `sourcing/snapshots/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
 | Second sources of the BOM | `docs/verification/reports/second-sources-2026-12-16.md` | Draft result, 2026-12-16 |
 | Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](../decisions/ADR-0017-datasheet-evidence-format.md) |
 | Supplier declarations | `docs/regulatory/technical-file/07-supplier-declarations/` | Kept in the technical file |
@@ -38,9 +38,10 @@ The design standard for hardware (`docs/standards/design-hw.md`, section 5) asks
 The records hold the MPN, the manufacturer and the LCSC number that the schematic generator reads. The rule above is not
 yet met in full:
 
-- **Lifecycle.** The records hold no lifecycle state. The state of a part is written only in its evidence text. An example
-  is the processor module: the first choice was recorded as NRND at a distributor on 2026-12-12. The owner decided on
-  2026-12-16 to use its successor, the ESP32-C3-MINI-1-N4X (owner decision D85).
+- **Lifecycle.** The records hold a lifecycle state only for the processor module, and the other parts are `unknown`.
+  The first choice of the module was recorded as NRND at a distributor on 2026-12-12. The owner decided on 2026-12-16 to
+  use its successor, the ESP32-C3-MINI-1-N4X (owner decision D85). On 2026-12-18, with no stock of the N4X at JLCPCB or
+  LCSC, the owner chose the ESP32-C3-MINI-1-H4X (owner decision D102); it is recommended in the module datasheet v2.3.
 
 - **Second sources.** The second-sources report of 2026-12-16 lists 12 BOM lines that the same part number has at a
   second distributor. It lists 12 more lines with a candidate alternate in stock. The other lines have no second source
@@ -57,8 +58,8 @@ These are facts of the record, not a claim about the board. The owner decides ev
 
 ## The planned structure
 
-[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. It is not built yet. The plan
-proposes:
+[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. Its steps S1 to S3 are built: the folder `sourcing/` with the reports, waivers, shop records and part records,
+and the offline check `scripts/check_sourcing.py` ([index](../../sourcing/README.md)). The plan proposes:
 
 - a top-level folder `sourcing/`, with one file per part, one file per shop, the dated snapshots and the waivers;
 
