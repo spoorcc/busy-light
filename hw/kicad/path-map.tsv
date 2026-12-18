@@ -104,3 +104,10 @@ hw/kicad/spike-gate/tests/test_layout_full_r58r8.py	hw/kicad/tests/test_layout_f
 hw/kicad/spike-gate/tests/test_netlist_profiles.py	hw/kicad/tests/test_netlist_source.py
 hw/kicad/spike-gate/tests/data/full-r58r8.net	hw/kicad/tests/data/board.net
 hw/kicad/spike-gate/tests/data/board-p1-r46.kicad_pcb	hw/kicad/tests/data/board-46mm.kicad_pcb
+docs/verification/reports/sourcing-check-2026-11-29.md	sourcing/snapshots/sourcing-check-2026-11-29.md
+docs/verification/reports/sourcing-check-2026-12-06.md	sourcing/snapshots/sourcing-check-2026-12-06.md
+docs/verification/reports/sourcing-check-2026-12-12.md	sourcing/snapshots/sourcing-check-2026-12-12.md
+docs/verification/reports/stock-check-button-switches.md	sourcing/snapshots/stock-check-button-switches.md
+docs/verification/reports/stock-check-ilim-holdoff.md	sourcing/snapshots/stock-check-ilim-holdoff.md
+scripts/fab_missing_lcsc.txt	sourcing/waivers/fab_missing_lcsc.txt
+scripts/fab_owner_waivers.txt	sourcing/waivers/fab_owner_waivers.txt

@@ -63,8 +63,8 @@ CONTENT_EXCLUDE = (
     RULES_FILE,  # the lint's own rules and allow list hold the labels
     ALLOW_FILE,
     "hw/kicad/tests/data/*",
-    "scripts/fab_owner_waivers.txt",
-    "scripts/fab_missing_lcsc.txt",
+    "sourcing/waivers/fab_owner_waivers.txt",
+    "sourcing/waivers/fab_missing_lcsc.txt",
     "scripts/hwq/policy/*.json",
     "*package-lock.json",
     "*.lock",

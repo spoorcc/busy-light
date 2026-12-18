@@ -9,7 +9,8 @@ a Python module, by `import`/`from` of the module) is listed and sorted into one
   b  controlled texts (docs/requirements, docs/decisions, docs/risk)         -> never edited; the
      deleted path must have a row in the path map
   c  other live text (*.md, *.yaml, *.txt, *.json)                          -> edit before deleting
-  d  historical records (journal, reviews, reports, plans, CHANGELOG, hw/sim/analysis-*.md)
+  d  historical records (journal, reviews, reports, plans, sourcing snapshots, CHANGELOG,
+     hw/sim/analysis-*.md)
   e  frozen test fixtures (**/tests/data/**)
 Any other file type is class "?" and stops the deletion.
 Exit codes: 0 the closure holds only classes a to e and every class b path is in the path map;
@@ -30,6 +31,7 @@ HISTORICAL = (
     "docs/journal/*",
     "docs/reviews/*",
     "docs/verification/reports/*",
+    "sourcing/snapshots/*",
     "docs/plans/*",
     "CHANGELOG.md",
     "hw/sim/analysis-*.md",

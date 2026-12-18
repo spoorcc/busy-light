@@ -21,9 +21,9 @@ POWER="$ROOT/hw/kicad/gen/pcb_power_check.py"
 LAYOUT="$ROOT/hw/kicad/gen/pcb_layout_check.py"
 LAYOUT_GATE="$ROOT/scripts/layout_gate.py"
 PRESET="$ROOT/scripts/panel.json"
-MISSING_LCSC="$ROOT/scripts/fab_missing_lcsc.txt"
+MISSING_LCSC="$ROOT/sourcing/waivers/fab_missing_lcsc.txt"
 # Owner waivers for must-place parts without an LCSC number (fab_check MUST_PLACE; RV-016 row 1). Only the owner adds lines.
-OWNER_WAIVERS="$ROOT/scripts/fab_owner_waivers.txt"
+OWNER_WAIVERS="$ROOT/sourcing/waivers/fab_owner_waivers.txt"
 # Mechanical azimuths of the panel tabs (scripts/panel_tabs.py explains the choice and the checks).
 # Equal to hw/kicad/gen/pcb_rules.py TAB_AZIMUTHS (the placer keeps the LED capacitors away from these).
 TAB_AZIMUTHS="${TAB_AZIMUTHS:-105,217.5,285,330}"

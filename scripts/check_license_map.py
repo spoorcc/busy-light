@@ -30,6 +30,9 @@ CODE_SUFFIXES = {
     ".patch",
 }
 CODE_NAMES = {"CMakeLists.txt", "Kconfig", "west.yml"}
+# Records of the sourcing folder (plan 26, ADR-0037): YAML data with shop and part facts,
+# licensed as documentation like hw/evidence/parts. A prefix rule: a new record needs no line here.
+RECORD_PREFIXES = ("sourcing/avl/", "sourcing/suppliers/")
 DOC_LICENCE = "CC-BY-NC-SA-4.0"
 # Files with a code-like suffix that are data or documentation (add with a reason).
 ALLOW: set[str] = {
@@ -72,6 +75,8 @@ ALLOW: set[str] = {
 
 
 def is_code(path: str) -> bool:
+    if path.startswith(RECORD_PREFIXES):
+        return False
     p = PurePosixPath(path)
     return p.suffix in CODE_SUFFIXES or p.name in CODE_NAMES
 

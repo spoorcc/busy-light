@@ -11,10 +11,10 @@ The project keeps these facts with a date and a source. Stock and price change, 
 | Kind of fact | Where | Size, 2026-12-17 |
 |--------------|-------|------------------|
 | MPN, manufacturer, LCSC number and the evidence of each | `hw/kicad/gen/sourcing.py`, read by the schematic generator | 53 records: 41 by symbol value, 12 by value and footprint |
-| Parts with no LCSC number yet | `scripts/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
-| Waivers for must-place parts with no LCSC number | `scripts/fab_owner_waivers.txt` | None (note of 2026-11-22) |
+| Parts with no LCSC number yet | `sourcing/waivers/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
+| Waivers for must-place parts with no LCSC number | `sourcing/waivers/fab_owner_waivers.txt` | None (note of 2026-11-22) |
 | Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |
-| Snapshots of the stock and price checks | `docs/verification/reports/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
+| Snapshots of the stock and price checks | `sourcing/snapshots/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
 | Second sources of the BOM | `docs/verification/reports/second-sources-2026-12-16.md` | Draft result, 2026-12-16 |
 | Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](../decisions/ADR-0017-datasheet-evidence-format.md) |
 | Supplier declarations | `docs/regulatory/technical-file/07-supplier-declarations/` | Kept in the technical file |
@@ -57,7 +57,8 @@ These are facts of the record, not a claim about the board. The owner decides ev
 
 ## The planned structure
 
-[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. It is not built yet. The plan
+[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. Its step S1 is built: the folder `sourcing/` with the reports, waivers and shop records
+([index](../../sourcing/README.md)). The part records and the offline check are not built yet. The plan
 proposes:
 
 - a top-level folder `sourcing/`, with one file per part, one file per shop, the dated snapshots and the waivers;

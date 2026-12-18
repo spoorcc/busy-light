@@ -9,7 +9,10 @@ basic or extended class and the price step. It never invents a value: a page tha
 is reported as NOT READ and blocks the line.
 
     python3 scripts/sourcing_check.py --bom <bom_full.csv> --boards 5 --pages-dir <cache dir> \
-        --out-json <file> --out-md <file>
+        --out-json <file> [--out-md <file>]
+
+The Markdown snapshot goes to sourcing/snapshots/sourcing-check-<date>.md unless --out-md names
+another file.
 
 The stock that counts for a JLCPCB assembly order is the JLCPCB stock (page of jlcpcb.com); the LCSC
 stock is shown next to it. The prices are the LCSC price ladder in USD. Not read and not in the
@@ -328,6 +331,9 @@ def page_text(cache: Path | None, site: str, code: str, url: str, offline: bool)
     return text
 
 
+SNAPSHOTS = Path(__file__).resolve().parents[1] / "sourcing" / "snapshots"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--bom", required=True, type=Path, help="bom_full.csv of an order package")
@@ -336,7 +342,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true", help="read the cache only, no network")
     ap.add_argument("--date", default=datetime.now(UTC).strftime("%Y-%m-%d"))
     ap.add_argument("--out-json", type=Path)
-    ap.add_argument("--out-md", type=Path)
+    ap.add_argument(
+        "--out-md",
+        type=Path,
+        help="Markdown snapshot (default sourcing/snapshots/sourcing-check-<date>.md)",
+    )
     a = ap.parse_args(argv)
     if a.boards < 1:
         print("sourcing_check: --boards must be at least 1", file=sys.stderr)
@@ -362,8 +372,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.out_json:
         a.out_json.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     md = render_markdown(res)
-    if a.out_md:
-        a.out_md.write_text(md, encoding="utf-8")
+    out_md = a.out_md or SNAPSHOTS / f"sourcing-check-{a.date}.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_md.write_text(md, encoding="utf-8")
     print(md)
     return 1 if res["blockers"] else 0
 

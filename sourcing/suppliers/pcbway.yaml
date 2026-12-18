@@ -1,0 +1,14 @@
+schema_version: "1"
+name: "pcbway"
+roles: ["pcb-fab", "assembler"]
+status: "candidate"
+facts:
+  - text: "Assembly pages list 0402 and 0201 passives, X-ray for QFN, and 3 fiducials per panel. They do not name X2QFN or USON, state no layer or thickness limit, and state no fees."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "false"
+  - text: "The pages state turnkey, consigned and partial sourcing and no LCSC support; they do not assemble boards made elsewhere."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "false"
+not_read: ["prices", "fees", "lead times", "layer limits"]

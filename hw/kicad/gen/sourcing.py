@@ -200,7 +200,7 @@ SOURCING.update(
             "Manufacturer": "Yageo",
             "LCSC": "C865349",
             "Evidence": (
-                "JLCPCB library mirror query recorded in docs/verification/reports/stock-check-ilim-holdoff.md (27.7 k row: "
+                "JLCPCB library mirror query recorded in sourcing/snapshots/stock-check-ilim-holdoff.md (27.7 k row: "
                 "0.1 % exists in 0805 only, C865349 RT0805BRD0727K7L); stock not confirmed; plan 08 trim T1, 2026-11-17"
             ),
         },

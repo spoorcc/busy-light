@@ -23,6 +23,7 @@ on:
       - "scripts/fab*"
       - "scripts/panel*"
       - "scripts/requirements-fab*.txt"
+      - "sourcing/**"
       - ".github/workflows/fab-release.yml"
 permissions:
   contents: read

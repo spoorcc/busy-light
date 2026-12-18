@@ -394,7 +394,7 @@ def test_committed_missing_list_matches_sourcing_and_the_board() -> None:
     when it exists. R22 left the list on 2026-11-22 (HW-017 amendment: RLM12FTCMR005,
     C316225); U5 on 2026-11-24 (ADR-0025).
     """
-    listed = fc.read_missing_list(ROOT / "scripts" / "fab_missing_lcsc.txt")
+    listed = fc.read_missing_list(ROOT / "sourcing" / "waivers" / "fab_missing_lcsc.txt")
     # 2026-11-18: ADR-0023 removed U10 and U13; U3, U4, U11 (SC-70) and U6 have LCSC numbers.
     # 2026-11-24: U5 left the list (ADR-0025: TPS3808G01DBVR, C19653), so the list is empty.
     assert set(listed) == set()

@@ -74,4 +74,4 @@ claims:
   status: source-missing
   method: extracted
   notes: 'Not machine-checked: the dimensions are in the drawing graphic only. The stored footprint holds a body of 5.2 x 5.2 mm and 6.4 mm over the terminals (F.Fab 6.4 x 5.2 mm,
-    courtyard 8.5 x 6.0 mm). LCSC and JLCPCB list 5.2 x 5.2 mm and a height of 1.54 mm (product pages read 2026-11-23, see docs/verification/reports/stock-check-button-switches.md).'
+    courtyard 8.5 x 6.0 mm). LCSC and JLCPCB list 5.2 x 5.2 mm and a height of 1.54 mm (product pages read 2026-11-23, see sourcing/snapshots/stock-check-button-switches.md).'

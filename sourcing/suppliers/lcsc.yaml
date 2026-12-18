@@ -1,0 +1,14 @@
+schema_version: "1"
+name: "lcsc"
+roles: ["distributor"]
+status: "used"
+facts:
+  - text: "Part pages give the LCSC stock and the USD price ladder; the live check reads them. The LCSC number is the order key of the JLCPCB assembly BOM."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "true"
+  - text: "LCSC part pages state a lifecycle (stop_product on 2026-11-29 for the LED C965555)."
+    source: "sourcing/snapshots/sourcing-check-2026-11-29.md"
+    read_on: "2026-11-29"
+    verified: "true"
+not_read: ["shipping", "tax", "minimum order fees"]

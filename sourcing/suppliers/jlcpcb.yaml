@@ -1,0 +1,14 @@
+schema_version: "1"
+name: "jlcpcb"
+roles: ["assembler", "pcb-fab"]
+status: "used"
+facts:
+  - text: "Part pages show the JLCPCB stock and the basic or extended class; the live check reads them. On 2026-12-12 every line had stock except U5 (stock 0, need 2)."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "true"
+  - text: "The order check counts the stock of each must-place line; a line without an LCSC number needs an owner waiver (HW-008)."
+    source: "scripts/fab_check.py"
+    read_on: "2026-12-18"
+    verified: "true"
+not_read: ["PCB price", "assembly fee", "extended-part fee", "shipping", "tax"]

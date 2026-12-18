@@ -53,7 +53,7 @@ class FabGates(unittest.TestCase):
         self.assertIn('--owner-waiver-file "$(rel "$OWNER_WAIVERS")"', self.text)
         self.assertIn('cp "$OWNER_WAIVERS" "$out/fab_owner_waivers.txt"', self.text)
         self.assertIn('--input "owner_waivers=', self.text)
-        waivers = SCRIPT.parent / "fab_owner_waivers.txt"
+        waivers = SCRIPT.parents[1] / "sourcing" / "waivers" / "fab_owner_waivers.txt"
         lines = waivers.read_text(encoding="utf-8").splitlines()
         given = [ln for ln in lines if ln.split("#")[0].strip()]
         self.assertEqual(given, [], "only the owner adds a waiver")

@@ -1,0 +1,14 @@
+schema_version: "1"
+name: "mouser"
+roles: ["distributor"]
+status: "candidate"
+facts:
+  - text: "Mouser Europe stock and EUR prices were read in the owner's browser on 2026-12-12 for 10 of the 20 non-commodity lines. U5 showed 16,162 in stock."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "true"
+  - text: "Mouser lists the maker of SW1 as Aratas (formerly Omron Components); the BOM says Omron."
+    source: "sourcing/snapshots/sourcing-check-2026-12-12.md"
+    read_on: "2026-12-12"
+    verified: "true"
+not_read: ["shipping", "duties", "fees", "stock outside Europe"]
