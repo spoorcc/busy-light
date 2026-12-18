@@ -69,15 +69,19 @@ def server(cx: float, cy: float, w: float = 110, h: float = 126) -> str:
 
 
 def key(cx: float, cy: float, s: float = 1.0) -> str:
-    """A key, for a token: one stroke weight for the bow, the shaft and the teeth."""
-    ring_r = 15 * s
+    """A key, for a token: an outlined bow, shaft and teeth in the line style of the panels."""
     ring_x = cx - 22 * s
+    bow_r = 16 * s
+    shaft_h = 10 * s
+    shaft_end = cx + 44 * s
+    teeth = rect(cx + 22 * s, cy, 7 * s, 14 * s, r=2, fill=PAPER) + rect(
+        shaft_end - 8 * s, cy, 8 * s, 10 * s, r=2, fill=PAPER
+    )
+    # Teeth and shaft first; the bow is drawn last, so it covers the joint.
     return (
-        circle(ring_x, cy, ring_r, fill=PAPER)
-        + circle(ring_x, cy, 4 * s, fill=INK, width=0)
-        + line(ring_x + ring_r, cy, cx + 42 * s, cy, INK, base.STROKE)
-        + line(cx + 26 * s, cy, cx + 26 * s, cy + 14 * s, INK, base.STROKE)
-        + line(cx + 42 * s, cy, cx + 42 * s, cy + 10 * s, INK, base.STROKE)
+        teeth
+        + rect(ring_x, cy - shaft_h / 2, shaft_end - ring_x, shaft_h, r=2, fill=PAPER)
+        + circle(ring_x, cy, bow_r, fill=PAPER)
     )
 
 
