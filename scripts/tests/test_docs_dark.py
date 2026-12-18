@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The dark schematic sheets (SYS-054): paper becomes the dark card, ink becomes light, hue stays."""
+
+from __future__ import annotations
+
+import colorsys
+from pathlib import Path
+
+import docs_dark as dark
+from PIL import Image
+
+
+def test_white_paper_becomes_the_dark_card() -> None:
+    assert dark.dark_pixel((255, 255, 255)) == dark.PAPER
+
+
+def test_black_ink_becomes_light() -> None:
+    assert min(dark.dark_pixel((0, 0, 0))) > 200
+
+
+def test_a_colour_keeps_its_hue() -> None:
+    hue = colorsys.rgb_to_hls(0.5, 0, 0)[0]
+    out = colorsys.rgb_to_hls(*(c / 255 for c in dark.dark_pixel((128, 0, 0))))
+    assert abs(out[0] - hue) < 0.01
+    assert out[1] > 0.5
+
+
+def test_a_picture_keeps_its_size(tmp_path: Path) -> None:
+    source = tmp_path / "a.png"
+    Image.new("RGB", (7, 5), (255, 255, 255)).save(source)
+    dark.darken(source, tmp_path / "b.png")
+    out = Image.open(tmp_path / "b.png")
+    assert out.size == (7, 5)
+    assert out.getpixel((0, 0)) == dark.PAPER

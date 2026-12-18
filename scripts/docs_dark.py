@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Dark variant of the stored schematic sheets for the dark theme of the documentation site (SYS-054).
+
+The sheets are exports of KiCad on white. This script turns the lightness of every pixel round and keeps hue
+and saturation: the paper becomes the colour of a dark card, black text becomes light, and the yellow part
+bodies become dark. Placement, lines and text are not changed. It is a re-colouring of the export, not a
+KiCad export with a dark colour theme.
+"""
+
+from __future__ import annotations
+
+import colorsys
+from pathlib import Path
+
+from PIL import Image
+
+PAPER = (0x22, 0x26, 0x2C)  # the dark card of the site (custom.css, --card)
+MAX_COLOURS = 1 << 20
+
+
+def dark_pixel(rgb: tuple[int, int, int]) -> tuple[int, int, int]:
+    hue, light, sat = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+    paper_light = colorsys.rgb_to_hls(*(c / 255 for c in PAPER))[1]
+    # white (1.0) lands on the paper, black (0.0) on 0.92: lightness is turned round inside that range
+    new_light = paper_light + (1 - light) * (0.92 - paper_light)
+    # a neutral pixel takes the tint of the paper, so the background is exactly the card colour
+    r, g, b = colorsys.hls_to_rgb(hue, new_light, sat)
+    if sat < 0.02:  # noqa: PLR2004  (grey: no hue of its own)
+        mix = (1 - light) ** 1.0
+        return tuple(round(p + (255 * 0.92 - p) * mix) for p in PAPER)  # type: ignore[return-value]
+    return round(r * 255), round(g * 255), round(b * 255)
+
+
+def darken(source: Path, target: Path) -> None:
+    image = Image.open(source).convert("RGB")
+    colours = image.getcolors(MAX_COLOURS)
+    if colours is None:
+        raise ValueError(f"{source}: more than {MAX_COLOURS} colours")
+    table = {rgb: dark_pixel(rgb) for _count, rgb in colours}
+    raw = image.tobytes()
+    pixels = zip(raw[0::3], raw[1::3], raw[2::3], strict=True)
+    out = Image.frombytes("RGB", image.size, bytes(v for p in pixels for v in table[p]))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    out.save(target, optimize=True)

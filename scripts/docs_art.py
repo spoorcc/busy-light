@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import docs_circuits as dc
+import docs_dark
 
 BOARD = dc.ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_pcb"
 RENDERS = dc.ROOT / "docs" / "verification" / "reports" / "images"
@@ -748,8 +749,10 @@ def schematic(key: str, base: str) -> str:
         title = html.escape(SHEETS[number])
         figures.append(
             '<figure class="schematic-figure zoomable">\n'
-            f'<img src="{base}schematic-{number}.png" loading="lazy" '
+            f'<img class="light-only" src="{base}schematic-{number}.png" loading="lazy" '
             f'alt="Schematic sheet part {number} of 4: {title}">\n'
+            f'<img class="dark-only" src="{base}schematic-{number}-dark.png" loading="lazy" '
+            f'alt="Schematic sheet part {number} of 4: {title} (dark colours)">\n'
             f"<figcaption><strong>Schematic.</strong> Sheet part {number} of 4: {title}."
             "</figcaption>\n</figure>\n"
         )
@@ -1019,6 +1022,10 @@ def generate(out: Path = dc.OUT, art: Path = ART) -> None:
         shutil.copyfile(
             RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png",
             art / f"schematic-{number}.png",
+        )
+        docs_dark.darken(
+            RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png",
+            art / f"schematic-{number}-dark.png",
         )
     (art / "logo.svg").write_text(logo_svg(), encoding="utf-8")
     net = dc.read_netlist(dc.NETLIST)
