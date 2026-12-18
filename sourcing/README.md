@@ -28,6 +28,13 @@ Where the sourcing information of the product is, and how to add or change it. D
 - Before an order, run the live check and keep its snapshot in `snapshots/`.
 - A shop fact needs its date and its source. A fact read from a model-made summary is marked `verified: "false"`.
 
+## Check
+
+`python3 -I scripts/check_sourcing.py` checks the stored schematic against the records, offline (CI job `python-tools`):
+every populated symbol has one record, its `MPN`, `Manufacturer` and `LCSC` fields equal the record, every record is used,
+`nrnd` and `eol` parts name an accepted decision, and named sources exist. A lifecycle that is `unknown` or older than 90 days
+gives one warning line. It does not check shop stock or prices: run `scripts/sourcing_check.py` for those, before an order.
+
 ## Add a shop
 
 Copy the fields of an existing file in `suppliers/`. The file name is the shop name, the `name` field is the same. Fill every field; use `not_read` for what was not read.

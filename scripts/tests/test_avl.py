@@ -121,19 +121,17 @@ def test_repository_part_records_load() -> None:
     esp = records[("ESP32-C3-MINI-1", None)]
     assert esp["lifecycle"]["state"] == "active"
     assert esp["order_numbers"]["lcsc"] == "C50390200"
-    assert (
-        avl.resolve("10k", "Resistor_SMD:R_0402_1005Metric", records)["part"]["mpn"]
-        == "0402WGF1002TCE"
-    )
+    rec = avl.resolve("10k", "Resistor_SMD:R_0402_1005Metric", records)
+    assert rec is not None
+    assert rec["part"]["mpn"] == "0402WGF1002TCE"
 
 
 def test_resolution_prefers_the_footprint_record_then_the_value_record() -> None:
     records = avl.load_records()
     assert avl.resolve("10k", "Resistor_SMD:R_0603_1608Metric", records) is None
-    assert (
-        avl.resolve("WS2812B", "LED_SMD:LED_WS2812B-2020", records)["part"]["mpn"]
-        == "WS2812B-2020-V6"
-    )
+    led = avl.resolve("WS2812B", "LED_SMD:LED_WS2812B-2020", records)
+    assert led is not None
+    assert led["part"]["mpn"] == "WS2812B-2020-V6"
 
 
 def test_valid_part_record_loads(tmp_path: Path) -> None:

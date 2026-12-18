@@ -15,25 +15,6 @@ import sourcing  # noqa: E402
 from kiutils.schematic import Schematic  # noqa: E402
 
 
-GOLDEN = HERE / "data" / "sourcing-golden-s2.json"
-
-
-class GoldenRowsTest(unittest.TestCase):
-    """Plan 26 S2 (TC-334): the records give the same rows as the table before the change (all used keys).
-    Temporary: the golden file is deleted at S3."""
-
-    def test_the_records_equal_the_old_table_for_every_used_key(self):
-        import json
-
-        rows = json.loads(GOLDEN.read_text(encoding="utf-8"))
-        self.assertEqual(len(rows), 34)
-        for r in rows:
-            fp = r["footprint"]
-            got = sourcing.SOURCING_BY_FP[(r["value"], fp)] if fp else sourcing.SOURCING[r["value"]]
-            want = {"MPN": r["MPN"], "Manufacturer": r["Manufacturer"], "LCSC": r["LCSC"], "Evidence": r["Evidence"]}
-            self.assertEqual(got, want, (r["value"], fp))
-
-
 class SourcingTableTest(unittest.TestCase):
     def test_every_entry_has_mpn_and_evidence(self):
         for value, e in sourcing.SOURCING.items():

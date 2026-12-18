@@ -57,9 +57,8 @@ These are facts of the record, not a claim about the board. The owner decides ev
 
 ## The planned structure
 
-[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. Its step S1 is built: the folder `sourcing/` with the reports, waivers and shop records
-([index](../../sourcing/README.md)). The part records and the offline check are not built yet. The plan
-proposes:
+[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. Its steps S1 to S3 are built: the folder `sourcing/` with the reports, waivers, shop records and part records,
+and the offline check `scripts/check_sourcing.py` ([index](../../sourcing/README.md)). The plan proposes:
 
 - a top-level folder `sourcing/`, with one file per part, one file per shop, the dated snapshots and the waivers;
 

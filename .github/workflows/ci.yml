@@ -44,6 +44,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ngspice
       - run: reuse lint
       - run: python3 scripts/check_license_map.py
+      - name: sourcing records against the stored schematic (plan 26 S3, ADR-0037)
+        run: python3 -I scripts/check_sourcing.py
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy scripts
