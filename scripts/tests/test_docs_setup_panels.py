@@ -56,3 +56,20 @@ def test_the_tutorial_uses_every_panel_with_the_alt_text_of_the_panel() -> None:
     for name, (_, label) in panels.PANELS.items():
         assert f"_art/setup/{name}.svg" in page, name
         assert f":alt: {label}" in page, name
+
+
+def test_every_full_size_phone_has_the_same_size() -> None:
+    """The phone is one size in all panels; only the parts panel shows it smaller."""
+    sizes = set()
+    for name in panels.PANELS:
+        if name == "00-parts":
+            continue
+        for match in re.finditer(r'<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)" rx="[\d.]+" fill="#1B1E23"', panels.render(name)):
+            if float(match.group(2)) > 200:  # a phone; the other dark rectangles are small
+                sizes.add((match.group(1), match.group(2)))
+    assert sizes == {(f"{panels.PHONE_W:.1f}", f"{panels.PHONE_H:.1f}")}
+
+
+def test_the_phone_screen_keeps_the_ratio_of_the_prototype_pictures() -> None:
+    screen = (panels.PHONE_W - 14) / (panels.PHONE_H - 28)
+    assert screen == pytest.approx(390 / 844, abs=0.01)

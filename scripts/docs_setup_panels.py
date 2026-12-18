@@ -35,6 +35,8 @@ SOFT = "#E4E2DA"
 STROKE = 4
 RING_LEDS = layout.RING_LEDS  # SYS-001
 CENTRE_LEDS = layout.CENTRE_LEDS  # SYS-001
+PX_PER_MM = 2.0  # one scale for the phone and for Lumnal in the full-size panels
+PHONE_W, PHONE_H = 142.0, 304.0  # a phone of 71 mm by 152 mm at PX_PER_MM; the screen keeps the 390:844 ratio
 SCREEN_PX = (195, 422)  # the prototype screens at half size, to keep the panels small
 
 
@@ -169,19 +171,30 @@ def screen_uri(name: str) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
-def phone(x: float, y: float, w: float, h: float, screen: str = "") -> str:
-    out = [rect(x, y, w, h, r=18, fill=INK, colour=INK)]
-    inner = (x + 7, y + 14, w - 14, h - 28)
+def phone(cx: float, y: float, screen: str = "", scale: float = 1.0) -> str:
+    """The one phone of all panels, centred on cx with its top at y. Only the parts panel scales it."""
+    w, h = PHONE_W * scale, PHONE_H * scale
+    x = cx - w / 2
+    out = [rect(x, y, w, h, r=18 * scale, fill=INK, colour=INK, width=max(1, round(STROKE * scale)))]
+    inner = (x + 7 * scale, y + 14 * scale, w - 14 * scale, h - 28 * scale)
     if screen:
         clip = "clip-" + Path(screen).stem
-        out.append(f'<clipPath id="{clip}"><rect x="{inner[0]}" y="{inner[1]}" width="{inner[2]}" height="{inner[3]}" rx="8"/></clipPath>')
+        out.append(f'<clipPath id="{clip}"><rect x="{inner[0]:.1f}" y="{inner[1]:.1f}" width="{inner[2]:.1f}" height="{inner[3]:.1f}" rx="{8 * scale:.1f}"/></clipPath>')
         out.append(
-            f'<image href="{screen_uri(screen)}" x="{inner[0]}" y="{inner[1]}" width="{inner[2]}" '
-            f'height="{inner[3]}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{clip})"/>'
+            f'<image href="{screen_uri(screen)}" x="{inner[0]:.1f}" y="{inner[1]:.1f}" width="{inner[2]:.1f}" '
+            f'height="{inner[3]:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{clip})"/>'
         )
     else:
-        out.append(rect(*inner, r=8, fill=PAPER, colour=PAPER, width=0))
+        out.append(rect(*inner, r=8 * scale, fill=PAPER, colour=PAPER, width=0))
     return "".join(out)
+
+
+PHONE_TOP = (H - PHONE_H) / 2
+
+
+def screen_y(fraction: float) -> float:
+    """The height of a point on the phone screen, as a fraction of the screen from the top."""
+    return PHONE_TOP + 14 + fraction * (PHONE_H - 28)
 
 
 # ---- panels --------------------------------------------------------------------------------
@@ -197,22 +210,22 @@ def _frame(body: str, label: str) -> str:
 
 def parts() -> str:
     cells = [
-        (95, 100, "Lumnal", lambda cx, cy: device(cx, cy, 1.1, lit=INK)),
+        (95, 100, "Lumnal", lambda cx, cy: device(cx, cy, 0.76, lit=INK)),
         (240, 100, "USB-C supply", lambda cx, cy: rect(cx - 28, cy - 24, 56, 48, r=8) + line(cx - 12, cy - 24, cx - 12, cy - 38) + line(cx + 12, cy - 24, cx + 12, cy - 38) + line(cx + 28, cy, cx + 44, cy, width=5)),
         (385, 100, "Label", lambda cx, cy: rect(cx - 36, cy - 30, 72, 60, r=8) + qr(cx - 26, cy - 22, 36) + line(cx + 14, cy - 12, cx + 26, cy - 12, width=3) + line(cx + 14, cy, cx + 26, cy, width=3) + line(cx + 14, cy + 12, cx + 26, cy + 12, width=3)),
         (165, 250, "Wi-Fi password", lambda cx, cy: wifi(cx, cy - 4, 30) + rect(cx - 40, cy + 8, 80, 28, r=8, width=3) + text(cx, cy + 30, "••••", size=22)),
-        (315, 250, "Phone", lambda cx, cy: phone(cx - 20, cy - 36, 40, 72)),
+        (315, 246, "Phone", lambda cx, cy: phone(cx, cy - 58, scale=0.38)),
     ]
     out = []
     for cx, cy, name, draw in cells:
         out.append(draw(cx, cy))
-        out.append(text(cx, cy + 62, name, size=17, weight=600))
+        out.append(text(cx, cy + (78 if name == "Phone" else 62), name, size=17, weight=600))
     return "".join(out)
 
 
 def p_plug() -> str:
-    scale = 2.3
-    cx, cy = 160, 170
+    scale = PX_PER_MM
+    cx, cy = 150, 170
     port_x = cx + layout.HOUSING_RADIUS_MM * scale  # the housing edge in the connector gap
     brick = rect(385, 135, 76, 70, r=10) + line(405, 135, 405, 112) + line(437, 135, 437, 112) + line(461, 170, 473, 170, width=3)
     cable = line(port_x + 8, cy, 385, 170, width=6) + rect(port_x - 2, cy - 10, 16, 20, r=4, fill=INK)
@@ -220,41 +233,41 @@ def p_plug() -> str:
 
 
 def p_scan() -> str:
-    label = rect(110, 44, 170, 126, r=10, fill="#F7F6F2") + qr(130, 62, 90) + line(236, 86, 262, 86, width=3) + line(236, 108, 262, 108, width=3) + line(236, 130, 262, 130, width=3)
-    rays = line(335, 150, 190, 176, ACCENT, 3, "8 8") + line(370, 150, 250, 176, ACCENT, 3, "8 8")
-    return badge(2) + label + rays + phone(320, 150, 80, 180)
+    label = rect(40, 105, 190, 130, r=10, fill="#F7F6F2") + qr(58, 121, 98) + line(172, 146, 208, 146, width=3) + line(172, 168, 208, 168, width=3) + line(172, 190, 208, 190, width=3)
+    rays = line(318, 40, 232, 128, ACCENT, 3, "8 8") + line(318, 70, 232, 190, ACCENT, 3, "8 8")
+    return badge(2) + label + rays + phone(390, PHONE_TOP)
 
 
 def p_join() -> str:
-    body = phone(160, 24, 160, 292)
-    wifi_big = wifi(240, 150, 56)
-    rows = rect(180, 200, 120, 34, r=8, fill="#F7F6F2", colour=INK, width=3) + wifi(198, 224, 10, INK)
-    rows += line(214, 217, 286, 217, SOFT, 6) + line(214, 228, 262, 228, SOFT, 6)
-    rows += rect(180, 246, 120, 34, r=8, fill=PAPER, colour=SOFT, width=3)
-    return badge(3) + body + wifi_big + rows + tap(300, 222) + tick(380, 222, 20)
+    body = phone(240, PHONE_TOP)
+    wifi_big = wifi(240, 140, 52)
+    rows = rect(186, 200, 108, 34, r=8, fill="#F7F6F2", colour=INK, width=3) + wifi(202, 224, 10, INK)
+    rows += line(216, 217, 282, 217, SOFT, 6) + line(216, 228, 264, 228, SOFT, 6)
+    rows += rect(186, 246, 108, 34, r=8, fill=PAPER, colour=SOFT, width=3)
+    return badge(3) + body + wifi_big + rows + tap(282, 222) + tick(385, 222, 20)
 
 
 def p_screen(number: int, name: str, extra: str = "") -> Callable[[], str]:
     def draw() -> str:
-        return badge(number) + phone(170, 12, 140, 316, name) + extra
+        return badge(number) + phone(240, PHONE_TOP, name) + extra
 
     return draw
 
 
 def p_web_password() -> str:
     extra = circle(380, 90, 46, fill=PAPER, colour=ACCENT, width=6) + text(380, 100, "10+", size=34, colour=ACCENT)
-    return p_screen(6, "03-web-password.png", extra + tap(240, 278))()
+    return p_screen(6, "03-web-password.png", extra + tap(240, screen_y(0.875)))()
 
 
 def p_back() -> str:
     home = wifi(95, 150, 50) + tick(95, 215, 18)
-    body = phone(270, 24, 130, 292)
-    bar = rect(280, 52, 110, 26, r=13, fill="#F7F6F2", colour=INK, width=3) + line(298, 65, 372, 65, SOFT, 6)
-    return badge(9) + home + arrow(165, 160, 250, 160) + body + bar + device(335, 180, 1.2)
+    body = phone(330, PHONE_TOP)
+    bar = rect(268, PHONE_TOP + 32, 124, 26, r=13, fill="#F7F6F2", colour=INK, width=3) + line(286, PHONE_TOP + 45, 374, PHONE_TOP + 45, SOFT, 6)
+    return badge(9) + home + arrow(165, 160, 250, 160) + body + bar + device(330, 190, PX_PER_MM * 0.5)
 
 
 def p_fail() -> str:
-    return phone(170, 12, 140, 316, "05-could-not-connect.png") + tap(240, 281) + cross(380, 120, 28)
+    return phone(240, PHONE_TOP, "05-could-not-connect.png") + tap(240, screen_y(0.885)) + cross(390, 120, 28)
 
 
 def p_hold() -> str:
@@ -272,11 +285,11 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     "01-plug": (p_plug, "A USB-C power supply is connected to the connector of Lumnal. The LED ring is lit."),
     "02-scan": (p_scan, "A phone camera points at the QR code on the label."),
     "03-join": (p_join, "The phone joins the setup network of Lumnal, shown by a Wi-Fi symbol and a tick."),
-    "04-choose": (p_screen(4, "01-choose-network.png", tap(240, 297)), "Setup page 1 of 3 on a phone: the list of Wi-Fi networks."),
-    "05-wifi-password": (p_screen(5, "02-wifi-password.png", tap(240, 278)), "Setup page 2 of 3 on a phone: the field for the Wi-Fi password."),
+    "04-choose": (p_screen(4, "01-choose-network.png", tap(240, screen_y(0.94))), "Setup page 1 of 3 on a phone: the list of Wi-Fi networks."),
+    "05-wifi-password": (p_screen(5, "02-wifi-password.png", tap(240, screen_y(0.875))), "Setup page 2 of 3 on a phone: the field for the Wi-Fi password."),
     "06-web-password": (p_web_password, "Setup page 3 of 3 on a phone: the field for the Lumnal web password. It needs 10 or more characters."),
     "07-wait": (p_screen(7, "04-connecting.png"), "The setup page shows that Lumnal is connecting."),
-    "08-done": (p_screen(8, "06-ready.png", tap(240, 297)), "The setup page shows that Lumnal is connected, with its address and a Done button."),
+    "08-done": (p_screen(8, "06-ready.png", tap(240, screen_y(0.94))), "The setup page shows that Lumnal is connected, with its address and a Done button."),
     "09-back": (p_back, "The phone switches back to your Wi-Fi network and opens the address of Lumnal."),
     "x1-failed": (p_fail, "The setup page shows that Lumnal is not connected. A cross marks the failure."),
     "x2-hold": (p_hold, "A finger presses the button of Lumnal for 5 seconds."),
