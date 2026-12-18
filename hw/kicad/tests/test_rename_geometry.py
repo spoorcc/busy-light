@@ -17,7 +17,9 @@ OLD_SNAKE = "busy" + "_light"
 # written here again, not imported from the rename script: the expectation must be independent of it
 MAP = [(f'"{OLD_KEBAB} ${{HW_REV}}"', '"lumnal ${HW_REV}"'), (f'"{OLD_KEBAB}"', '"lumnal"'), (f"{OLD_SNAKE}:", "lumnal:"),
        (f'(name "{OLD_SNAKE}")', '(name "lumnal")'), (f"/{OLD_SNAKE}.kicad_sym", "/lumnal.kicad_sym"),
-       (f"{OLD_KEBAB}-", "lumnal-"), (f'"{OLD_SNAKE}.kicad_', '"lumnal.kicad_'), (f'"name": "{OLD_SNAKE}"', '"name": "lumnal"')]
+       (f"{OLD_KEBAB}-", "lumnal-"), (f'"{OLD_SNAKE}.kicad_', '"lumnal.kicad_'), (f'"name": "{OLD_SNAKE}"', '"name": "lumnal"'),
+       # D102 (HW-008) changed the U9 MPN and LCSC number after the rename; the board fields are the only other change
+       ("ESP32-C3-MINI-1-N4X", "ESP32-C3-MINI-1-H4X"), ("C50390200", "C41349510")]
 
 
 def before(path: str) -> str | None:
