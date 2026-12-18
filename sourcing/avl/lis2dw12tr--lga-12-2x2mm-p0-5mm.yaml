@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "LIS2DW12TR"
+footprint: "LGA-12_2x2mm_P0.5mm"
+part:
+  manufacturer: "STMicroelectronics"
+  mpn: "LIS2DW12TR"
+order_numbers:
+  lcsc: "C189624"
+no_order_number_reason: null
+lifecycle:
+  state: "unknown"
+  checked_on: null
+  source: null
+  decision: null
+provenance: "ADR-0040 and plan 30 step 1. JLCPCB page read 2026-12-18 (Extended, LGA-12 2x2); stock, price and lifecycle NOT READ, see sourcing/snapshots/sourcing-check-2026-12-18-lis2dw12.md. Not ordered: the BOM line needs a dated stock and price check (G4) and the second source (G7)."
