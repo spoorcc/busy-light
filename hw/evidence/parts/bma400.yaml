@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the BMA400 3-axis accelerometer, a candidate for HW-011 (orientation sensor). See hw/evidence/README.md.
+# Candidate only: HW-011 is Draft and no part is chosen. All claims are extracted and unverified; none is checked by a second reader.
+# Price and stock are not datasheet facts and are not in this file (see sourcing/snapshots/).
+schema_version: 1
+part:
+  key: BMA400
+  mpn: BMA400
+  manufacturer: Bosch Sensortec
+  description: 3-axis ultra-low-power accelerometer, 1.72 V to 3.6 V, LGA-12 (2x2)
+  selection: candidate
+  package:
+    code: LGA-12
+    name: LGA-12 (2x2x0.95 mm)
+    pin_count: 12
+  used_in: []
+  ids: []
+documents:
+- id: bma400-bosch-ds
+  title: BMA400 3-axes ultra-low power accelerometer, data sheet
+  doc_number: BST-BMA400-DS000-14
+  revision_date: Revision 2.3, July 2025
+  origin: manufacturer
+  url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bma400-ds000.pdf
+  file: bma400-bosch-ds000.pdf
+  sha256: 8b48f12e94450b86404597c33f2edf1b542940bc1fa9e0a89d4981f25a8b1e8f
+  pages: 121
+  retrieved_on: '2026-12-18'
+  notes: Downloaded from the Bosch Sensortec URL above on 2026-12-18. A Mouser URL in the search results returned an HTML page, not the data sheet, and was not used. The table columns were read from the layout text and not yet checked by a second reader.
+defaults:
+  source_document: bma400-bosch-ds
+  method: extracted
+  extracted_by: {kind: ai, name: "claude-haiku-5-5/extractor"}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: LGA-12
+claims:
+- id: BMA400.rec_vdd
+  parameter: Supply voltage, VDD
+  category: recommended
+  min: 1.72
+  typ: 1.8
+  max: 3.6
+  unit: V
+  source: {page: 9, locator: Electrical characteristics table, quote: "Supply Voltage VDD 1.72 1.8 3.6 V"}
+- id: BMA400.range_2g
+  parameter: Acceleration range, gFS2g
+  category: electrical
+  max: 2
+  unit: g
+  source: {page: 9, locator: Electrical characteristics table, quote: "gFS2g ±2 g"}
+  notes: The table lists ±2 g, ±4 g, ±8 g and ±16 g. The value shown is the full-scale range.
+- id: BMA400.idd_lp_range
+  parameter: Supply current in low-power mode, performance setting dependent
+  category: electrical
+  condition:
+    other: low-power mode, OSR setting via ACC_CONFIG0.osr_lp
+  min: 800
+  max: 1200
+  unit: nA
+  source: {page: 17, locator: Section Supply Voltage and Power Management, quote: "Current consumption ranges between 800 nA and 1200 nA depending on performance setting."}
+  notes: The table gives 850 nA typ for low-power mode at 25 Hz ODR, OSR=0, 25 degC (page 9, row IDDlp1). The row is split across lines in the text layer and is not entered as a number here.
+- id: BMA400.sleep_text
+  parameter: Supply current in sleep mode
+  category: electrical
+  statement: The sleep-mode current is stated as 160 nA on page 12 and as 200 nA on page 17; the table row IDDsum on page 9 gives 160 nA typ at nominal VDD and VDDIO, 25 degC.
+  source: {page: 12, locator: Section on boot and sleep, quote: "the BMA400 enters sleep mode where it consumes 160nA"}
+  notes: The two text passages differ (160 nA and 200 nA). The table value is the one to use for a budget. The verifier must decide which applies and record it.
+- id: BMA400.interface
+  parameter: Digital interface
+  category: function
+  statement: The device communicates over I2C or SPI, selected by the application processor.
+  source: {page: 12, locator: Communication, quote: "will happen either over I2C"}
+- id: BMA400.package
+  parameter: Package
+  category: mechanical
+  statement: LGA package with 12 pins, footprint 2 mm x 2 mm, height 0.95 mm.
+  source: {page: 2, locator: Key features, quote: "LGA package (12 pins), footprint 2mm x 2mm, height 0.95 mm"}

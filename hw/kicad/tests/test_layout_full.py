@@ -270,9 +270,11 @@ class SupplyReadback(unittest.TestCase):
         self.assertEqual(layout_full.PARTS["R23"][3], "10k")
         self.assertEqual(self.members("CC_OK_RB"), {("U9", layout_full.pads("U9", "GPIO0")[0]), ("R23", "1")})
 
-    def test_sensor_pins_are_unused(self):
-        for pin in ("GPIO1", "GPIO4"):
-            self.assertNotIn(("U9", pin), self.pin_net)
+    def test_sensor_pins_are_on_the_sensor_nets(self):
+        """Plan 30 step 1: the I2C pins and the interrupt pin are on their nets."""
+        self.assertEqual(self.pin_net[("U9", "GPIO4")], "I2C_SDA")
+        self.assertEqual(self.pin_net[("U9", "GPIO1")], "I2C_SCL")
+        self.assertEqual(self.pin_net[("U9", "GPIO3")], "ORI_INT1")
 
 
 class CcProtection(unittest.TestCase):

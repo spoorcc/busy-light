@@ -211,6 +211,7 @@ CLEANED_STOCK = (
     ("Package_TO_SOT_SMD", "Texas_R-PDSO-G5_DCK-5"), ("Resistor_SMD", "R_0402_1005Metric"), ("Resistor_SMD", "R_0603_1608Metric"),
     ("Resistor_SMD", "R_1206_3216Metric"), ("TestPoint", "TestPoint_Pad_D1.5mm"),
     ("Button_Switch_SMD", "SW_SPST_B3U-1000P"),
+    ("Package_LGA", "LGA-12_2x2mm_P0.5mm"),      # plan 30: the orientation sensor U17 (LIS2DW12)
 )
 CLEANED_NICKS = frozenset(n for n, _ in CLEANED_STOCK)
 # Footprints that keep no silk at all. The ring LEDs sit next to their capacitors, and D15 to D18 inside the courtyard of the module

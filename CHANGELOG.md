@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Added
 
+- **Orientation sensor in the schematic (step 1 of plan 30, HW-011, ADR-0040)**: the LIS2DW12 accelerometer with I2C on GPIO4 and GPIO1 and its interrupt on GPIO3, 4.7 kohm pull-ups, 100 nF and 10 uF decoupling, and test points TP15 to TP17. The board is not yet routed or stored with the sensor: the stored board files are unchanged. Stock, price and lifecycle of the part are not yet read (see sourcing/snapshots).
+- **Electrical analysis of the orientation sensor bus (step 2 of plan 30, HW-011)**: rise time of the I2C pull-ups (199 ns at 50 pF, limit 300 ns), bus current (poll ceiling about 678 Hz for the 0.2 mA budget) and a netlist back-drive check. Result not released (HW-012). One open owner decision: the INT1 line has no series resistor.
 - **Risk register and evidence register are on the documentation site** (plan 28, SYS-054): both registers are copied at each build into one page each. Every risk ID and every evidence claim named on a site page links to its entry. The incident-use risk (RISK-060) now states that Lumnal is not a safety-rated alarm.
 - **Preview tutorial for setting up Lumnal on a Wi-Fi network** (plan 29, SYS-012, SYS-013, SYS-014, SYS-039): seven steps with pictures of the three setup screens and the result screen, a troubleshooting table and a "not available yet" banner. The pictures come from a design prototype, not from the device. The setup long press is 5 seconds and the setup network stops after 10 minutes. The web password minimum is not yet agreed.
 - **LED data page describes the data protocol** (plan 28, SYS-054): the bit shapes, the timing limits, the 24 bits per LED and the reset are shown with a WaveDrom figure. The channel order is not yet confirmed.
