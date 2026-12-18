@@ -123,8 +123,8 @@ claims:
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
   verified_on: '2026-12-18'
-  statement: Pin 5 is internally not connected and can be tied to VDD, VDDIO or GND.
-  source: {page: 20, locator: "Table 12. Internal pin status, pin 5", quote: "NC Internally not connected. Can be tied to VDD, VDDIO, or GND."}
+  statement: Pin 5 is internally not connected.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 5", quote: "NC Internally not connected."}
 - id: LIS2DW12.pin.res
   parameter: Pin 7 RES
   category: function
@@ -155,8 +155,8 @@ claims:
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
   verified_on: '2026-12-18'
-  statement: Pin 11 is interrupt pin 2; default push-pull output forced to GND; it is a clock input when selected for on-demand conversion.
-  source: {page: 20, locator: "Table 12. Internal pin status, pin 11", quote: "INT2 Interrupt pin 2. Clock input when selected in single data conversion on-demand. Default: push-pull output forced to Gnd"}
+  statement: Pin 11 is interrupt pin 2.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 11", quote: "INT2 Interrupt pin 2."}
 - id: LIS2DW12.i2c_pullup
   parameter: I2C bus pull-up
   category: recommended
