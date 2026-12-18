@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
 # Evidence for the LIS2DW12 3-axis accelerometer, a candidate for HW-011 (orientation sensor). See hw/evidence/README.md.
-# Candidate only: HW-011 is Draft and no part is chosen. All claims are extracted and unverified; none is checked by a second reader.
+# Part of HW-011 (Approved 2026-12-18, ADR-0040). All claims are extracted and unverified until a second reader checks them (HW-012); none is checked yet.
 # Price and stock are not datasheet facts and are not in this file (see sourcing/snapshots/).
 schema_version: 1
 part:
@@ -85,3 +85,103 @@ claims:
   category: function
   statement: The slave address is 0011000b or 0011001b, set by the SA0/SDO pin.
   source: {page: 28, locator: I2C operation, quote: "If the SA0/SDO pin is connected to the supply voltage, the address is 0011001b"}
+- id: LIS2DW12.pin.scl
+  parameter: Pin 1 SCL/SPC
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 1 is the I2C serial clock SCL (SPI clock SPC in SPI mode); default open drain.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 1", quote: "SCL I²C serial clock (SCL)"}
+- id: LIS2DW12.pin.cs
+  parameter: Pin 2 CS
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: CS selects the interface; 1 enables I2C; the pin has an internal pull-up by default, which can be disabled by CS_PU_DISC.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 2", quote: "1: SPI idle mode / I²C communication enabled"}
+- id: LIS2DW12.pin.sda
+  parameter: Pin 4 SDA/SDI/SDO
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 4 is the I2C serial data SDA (SPI data pins in SPI mode).
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 4", quote: "I²C serial data (SDA)"}
+- id: LIS2DW12.pin.sa0
+  parameter: Pin 3 SDO/SA0
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 3 is the I2C address bit SA0 (SDO in SPI mode); it has an internal pull-up by default.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 3", quote: "SA0 I²C less significant bit of the device address (SA0)"}
+- id: LIS2DW12.pin.nc
+  parameter: Pin 5 NC
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 5 is internally not connected and can be tied to VDD, VDDIO or GND.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 5", quote: "NC Internally not connected. Can be tied to VDD, VDDIO, or GND."}
+- id: LIS2DW12.pin.res
+  parameter: Pin 7 RES
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 7 is RES and shall be connected to GND.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 7", quote: "RES Connect to GND"}
+- id: LIS2DW12.pin.supply
+  parameter: Pins 9 and 10 supply
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 9 is the core supply VDD; pin 10 is the I/O supply VDD_IO; pins 6 and 8 are GND.
+  source: {page: 20, locator: "Table 12. Internal pin status, pins 6 to 10", quote: "VDD_IO Power supply for I/O pins"}
+- id: LIS2DW12.pin.int1
+  parameter: Pin 12 INT1
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 12 is interrupt pin 1; default push-pull output forced to GND.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 12", quote: "INT1 Interrupt pin 1 Default: push-pull output forced to Gnd"}
+- id: LIS2DW12.pin.int2
+  parameter: Pin 11 INT2
+  category: function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Pin 11 is interrupt pin 2; default push-pull output forced to GND; it is a clock input when selected for on-demand conversion.
+  source: {page: 20, locator: "Table 12. Internal pin status, pin 11", quote: "INT2 Interrupt pin 2. Clock input when selected in single data conversion on-demand. Default: push-pull output forced to Gnd"}
+- id: LIS2DW12.i2c_pullup
+  parameter: I2C bus pull-up
+  category: recommended
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Both SCL and SDA shall be connected to Vdd_IO through an external pull-up resistor.
+  source: {page: 27, locator: I2C operation, quote: "connected to Vdd_IO through an external pull-up resistor"}
+- id: LIS2DW12.i2c_pullup_example
+  parameter: I2C pull-up example value
+  category: recommended
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  condition:
+    other: example application circuit, Figure 6
+  typ: 10
+  unit: kohm
+  statement: The application figure labels the pull-ups Rpu = 10 kOhm on SCL and SDA.
+  source: {page: 19, locator: "Application figure (I2C configuration)", quote: "Rpu=10kOhm"}
+- id: LIS2DW12.decoupling
+  parameter: Supply decoupling
+  category: recommended
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/second-reader"}
+  verified_on: '2026-12-18'
+  statement: Supply decoupling capacitors (100 nF ceramic, 10 uF aluminium) should be placed as near as possible to pin 9 (common design practice).
+  source: {page: 19, locator: "Application notes, supply decoupling", quote: "Power supply decoupling capacitors (100 nF ceramic, 10 µF aluminum) should be placed as near as possible to pin 9"}
