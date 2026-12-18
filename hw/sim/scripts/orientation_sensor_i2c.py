@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Plan 30 step 2 (HW-011, ADR-0040): electrical analysis of the orientation sensor I2C bus and INT1 line.
 
-P1  rise time of the I2C lines with the 4.7 kohm pull-ups R30 and R31 (plan 30 section 4.4, 5.5).
-P2  back-drive and power-off: which drivers can reach SDA, SCL and ORI_INT1 with +3V3 off, read from the
+ rise time of the I2C lines with the 4.7 kohm pull-ups R30 and R31 (plan 30 section 4.4, 5.5).
+ back-drive and power-off: which drivers can reach SDA, SCL and ORI_INT1 with +3V3 off, read from the
     generated netlist (the nets must have no driver outside the +3V3 domain); the bound of the current that
     a driven line could push into an unpowered +3V3 net.
-P3  bus current: average pull-up current over the poll (plan 30 section 5.5), for the poll rate ceiling that
+ bus current: average pull-up current over the poll (plan 30 section 5.5), for the poll rate ceiling that
     G3 sets, and the continuous current with one line held low (finding F4; a fault condition).
 
 Results are desk calculations with the datasheet values as claims in `hw/evidence/parts/lis2dw12.yaml`. The
-claims are not all verified (HW-012), so every result is printed as "not released" until they are. Values
+claims are not all verified (HW-012), so every result is printed as "not released"until they are. Values
 that come from outside the evidence files (the I2C specification limit, the diode drop, the transaction
 length) are marked ASSUMPTION in the code and in the report.
 
@@ -29,7 +29,7 @@ DEFAULT_NETLIST = ROOT / "hw" / "kicad" / "tests" / "data" / "board-generated.ne
 # --- values (ohm, V, F, Hz, A, s) -----------------------------------------------------------------------------
 R_PULLUP = 4_700.0  # ohm, R30 and R31 (plan 4.4, layout_full.py)
 V_IO = 3.3  # V, +3V3 on VDD_IO and on the pull-ups (TLV75733P output, plan 4.3)
-CB_BOARD = 50e-12  # F, board budget of the bus capacitance (plan 5.5 P1)
+CB_BOARD = 50e-12  # F, board budget of the bus capacitance (plan 5.5 )
 K_RISE = 0.8473  # tr = K x R x C for the 30 % to 70 % rise (standard RC relation for the I2C pull-up)  ASSUMPTION
 TR_LIMIT_FAST = 300e-9  # s, fast-mode rise time limit (I2C specification, 400 kHz)  ASSUMPTION (not in evidence)
 F_SCL = 400_000.0  # Hz, fast mode (LIS2DW12 supports fast mode, claim LIS2DW12.i2c_fast)
@@ -86,7 +86,7 @@ class Result:
     note: str
 
 
-# --- P1 rise time -------------------------------------------------------------------------------------------------
+# ---  rise time -------------------------------------------------------------------------------------------------
 def rise_time(c_bus: float, r: float = R_PULLUP) -> float:
     """30 % to 70 % rise time of an open-drain line with the pull-up r and the bus capacitance c_bus (seconds)."""
     return K_RISE * r * c_bus
@@ -97,25 +97,25 @@ def max_bus_capacitance(r: float = R_PULLUP, t_limit: float = TR_LIMIT_FAST) -> 
     return t_limit / (K_RISE * r)
 
 
-def p1_rise_time() -> list[Result]:
+def rise_time_check() -> list[Result]:
     tr_board = rise_time(CB_BOARD)
     c_max = max_bus_capacitance()
     margin = TR_LIMIT_FAST - tr_board
     return [
         Result(
-            "P1 rise time at 50 pF",
+            "rise time at 50 pF",
             f"{tr_board * 1e9:.0f} ns",
             tr_board < TR_LIMIT_FAST,
             f"limit {TR_LIMIT_FAST * 1e9:.0f} ns; margin {margin * 1e9:.0f} ns",
         ),
         Result(
-            "P1 largest bus capacitance",
+            "largest bus capacitance",
             f"{c_max * 1e12:.1f} pF",
             None,
             "the pull-up value sets this; 50 pF is the board budget",
         ),
         Result(
-            "P1 10 kohm (not used)",
+            "10 kohm (not used)",
             f"{rise_time(CB_BOARD, 10_000.0) * 1e9:.0f} ns at 50 pF",
             None,
             "the datasheet example value; it fails the limit at the board budget (plan 4.4)",
@@ -123,7 +123,7 @@ def p1_rise_time() -> list[Result]:
     ]
 
 
-# --- P3 bus current -----------------------------------------------------------------------------------------------
+# ---  bus current -----------------------------------------------------------------------------------------------
 def line_current_low() -> float:
     """Current through one pull-up with the line held low, bounded at V_IO across R (no sink drop)."""
     return V_IO / R_PULLUP
@@ -145,30 +145,30 @@ def poll_ceiling(budget: float = BUDGET_I) -> float:
     return budget / (N_LINES * line_current_low() * transaction_time())
 
 
-def p3_bus_current() -> list[Result]:
+def bus_current_check() -> list[Result]:
     f_max = poll_ceiling()
     i_100 = average_current(100.0)
     return [
         Result(
-            "P3 transaction time",
+            "transaction time",
             f"{transaction_time() * 1e6:.0f} us",
             None,
             "one 6-byte read at 400 kHz (ASSUMPTION on the transaction, see the module note)",
         ),
         Result(
-            "P3 poll ceiling for 0.2 mA (bound)",
+            "poll ceiling for 0.2 mA (bound)",
             f"{f_max:.0f} Hz",
             None,
             "G3 sets the poll rate; this is the limit it must stay under",
         ),
         Result(
-            "P3 average at 100 Hz poll (bound)",
+            "average at 100 Hz poll (bound)",
             f"{i_100 * 1e6:.1f} uA",
             i_100 <= BUDGET_I,
             f"budget {BUDGET_I * 1e3:.1f} mA",
         ),
         Result(
-            "P3 continuous, one line low (F4)",
+            "continuous, one line low (F4)",
             f"{line_current_low() * 1e3:.2f} mA",
             None,
             "a fault condition, not averaged over a poll; checked against the 3V3 current limit below",
@@ -176,7 +176,7 @@ def p3_bus_current() -> list[Result]:
     ]
 
 
-# --- P2 back-drive and power-off (netlist) ------------------------------------------------------------------------
+# ---  back-drive and power-off (netlist) ------------------------------------------------------------------------
 NET_BLOCK = re.compile(
     r"\(net\s*\n\s*\(code \"[^\"]*\"\)\s*\n\s*\(name \"([^\"]*)\"\)(.*?)\n\t\t\)", re.S
 )
@@ -198,7 +198,7 @@ def load_nets(netlist: Path) -> dict[str, list[Node]]:
     return nets
 
 
-def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
+def backdrive_check(nets: dict[str, list[Node]]) -> list[Result]:
     out: list[Result] = []
     # 1. every node on the three nets is an allowed pin of the plan
     stray: list[str] = []
@@ -217,7 +217,7 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
                 stray.append(f"{net}: {want[0]}.{want[1]} missing")
     out.append(
         Result(
-            "P2 nodes on SDA, SCL, INT1",
+            "nodes on SDA, SCL, INT1",
             "only the planned pins" if not stray else f"{len(stray)} finding(s)",
             not stray,
             "; ".join(stray) if stray else "no other pin reaches the three nets",
@@ -230,7 +230,7 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
     unpowered = [f"{r}.{p}" for r, p in POWER_PINS if (r, p) not in p3v3]
     out.append(
         Result(
-            "P2 pins tied to +3V3",
+            "pins tied to +3V3",
             "all on +3V3" if not unpowered else "not on +3V3",
             not unpowered,
             ", ".join(unpowered) if unpowered else "U9.3, U17.9, U17.10, U17.2, R30.2, R31.2",
@@ -247,7 +247,7 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
     )
     out.append(
         Result(
-            "P2 drivers on +3V3",
+            "drivers on +3V3",
             ", ".join(f"{r}.{p} ({t})" for r, p, t in sources) or "none",
             None,
             "the regulator output is the only rail source; the other pins are loads",
@@ -260,7 +260,7 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
     i_back = (V_IO - V_DIODE) / R_PULLUP
     out.append(
         Result(
-            "P2 back-drive, I2C line (bound)",
+            "back-drive, I2C line (bound)",
             f"{i_back * 1e3:.2f} mA per line",
             None,
             "the MCU is powered from the same +3V3, so this needs a partly powered rail; not simulated",
@@ -270,7 +270,7 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
     #    GPIO3 drive strength, 10 mA, which is only in a note of claim ESP32-C3-MINI-1.drive_usb_pins (no quote yet)
     out.append(
         Result(
-            "P2 back-drive, ORI_INT1 (bound)",
+            "back-drive, ORI_INT1 (bound)",
             f"{I_GPIO3_DRIVE * 1e3:.0f} mA",
             None,
             "no series resistor on INT1; the GPIO3 drive strength is not yet a quoted claim (HW-012); "
@@ -280,12 +280,12 @@ def p2_backdrive(nets: dict[str, list[Node]]) -> list[Result]:
     return out
 
 
-def p3_fault_budget(i_fault: float = line_current_low(), limit_ma: float = 70.0) -> list[Result]:
+def fault_budget_check(i_fault: float = line_current_low(), limit_ma: float = 70.0) -> list[Result]:
     """Fault current against the average 3V3 current limit (about 70 mA, regulator heat, not yet a requirement)."""
     share = i_fault * 1e3 / limit_ma
     return [
         Result(
-            "P3 fault current vs 3V3 limit",
+            "fault current vs 3V3 limit",
             f"{i_fault * 1e3:.2f} mA of {limit_ma:.0f} mA ({share * 100:.1f} %)",
             None,
             "the 70 mA figure is the bracket of analysis-regulator-heat, not a requirement yet",
@@ -295,7 +295,7 @@ def p3_fault_budget(i_fault: float = line_current_low(), limit_ma: float = 70.0)
 
 def run(netlist: Path) -> list[Result]:
     nets = load_nets(netlist)
-    return p1_rise_time() + p2_backdrive(nets) + p3_bus_current() + p3_fault_budget()
+    return rise_time_check() + backdrive_check(nets) + bus_current_check() + fault_budget_check()
 
 
 def main() -> int:
