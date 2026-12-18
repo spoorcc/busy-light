@@ -7,8 +7,8 @@ part:
   key: SW-TL3342
   mpn: TL3342F160QG
   manufacturer: E-Switch
-  description: SMD tactile switch, 160 gf variant, silver contacts, gull-wing terminals; boot/user button
-  selection: chosen
+  description: SMD tactile switch, 160 gf variant, silver contacts, gull-wing terminals; alternative to the SW1 choice (ADR-0026)
+  selection: candidate
   package:
     code: TL3342
     name: SW_SPST_TL3342

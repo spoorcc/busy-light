@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
-# Evidence for the Omron B3U-1000P ultra-small tactile switch, small-body candidate for the centre-of-ring button (plan 09 step 0, alternative 1).
-# Not used on any board. The catalogue is the Chinese Omron sheet hosted by LCSC; the dimension drawings are graphics and are NOT text-checked.
+# Evidence for the Omron B3U-1000P ultra-small tactile switch, the chosen SW1 for the centre-of-ring button (ADR-0026; plan 09 step 0).
+# Used as SW1 in hw/kicad/gen/layout_full.py. The catalogue is the Chinese Omron sheet hosted by LCSC; the dimension drawings are graphics and are NOT text-checked.
 # See README.md.
 schema_version: 1
 part:
@@ -8,7 +8,7 @@ part:
   mpn: B3U-1000P
   manufacturer: Omron
   description: Ultra-small SMT tactile switch, vertical operation, 3.0 x 2.5 mm body, 1.5 N, no ground terminal
-  selection: candidate
+  selection: chosen
   package:
     code: B3U-1000P
     name: SW_SPST_B3U

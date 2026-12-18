@@ -93,7 +93,7 @@ claims:
   max: 0.7
   unit: V
   notes: An absolute value, not a factor of VDD.
-  source: {page: 3, locator: Electrical Parameters, quote: 'VIL -0.3V 0.7V V DIN, SET'}
+  source: {page: 3, locator: Electrical Parameters, quote: 'VIL -0.3V — 0.7V V DIN, SET'}
 - id: WS2812B-2020-V6.i_channel
   parameter: Operating current per channel
   category: electrical
