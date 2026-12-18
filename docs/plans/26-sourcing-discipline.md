@@ -159,7 +159,7 @@ Each increment ends with tests green, a commit and a push.
   - `avl.py` record loader and `resolve()`; a throwaway migration script writes `sourcing/avl/` for the used keys only. **Unused keys are not migrated**; git history
     keeps them. A test that only checks a removed key (for example the `Button` switch) is removed with it, and each one is listed in S2.0. The test that dead LCSC numbers do
     not return stays. Test boards built from `hw/kicad/tests/data/gate.net` use some unused keys and lose those fields; S2.0 lists them and the `pcb_full` tests must pass.
-  - Lifecycle is `unknown` except `ESP32-C3-MINI-1`: U9 is the N4X (owner decision D85, 2026-12-16, PR #20), so its state is `active` with the Espressif module
+  - Lifecycle is `unknown` except `ESP32-C3-MINI-1`: U9 was the N4X (owner decision D85, 2026-12-16, PR #20) and is the H4X (owner decision D102, 2026-12-18), so its state is `active` with the Espressif module
     datasheet v2.3 as source. **PR #20 is merged before this increment**, so that the golden file holds the N4X.
   - `hw/kicad/gen/sourcing.py` keeps its name and API and fills `SOURCING` and `SOURCING_BY_FP` from the records. Acceptance: golden equal; both identity tests,
     sourcing, board and layout tests green in the container; a loader test per failure case; the two changes of A4; `scripts/avl.py` in the `paths` filter of `fab-release.yml`; the header of `fab_missing_lcsc.txt` and the
@@ -190,7 +190,7 @@ lookups, any shop upload.
 | R6 | PR #19 (rename) changes the same files | Merge one first and rebase the other; not tested |
 | R7 | Invented facts | Lifecycle defaults to `unknown`; order numbers and shop facts only with a source |
 
-Decided: U9 is the N4X (D85); no alternates in this plan, a deviation instead (4.6). Open for the owner at S0b: (1) the text of DEV-013 and RISK-061; (2) the
+Decided: U9 is the H4X (D102, 2026-12-18; it was the N4X, D85); no alternates in this plan, a deviation instead (4.6). Open for the owner at S0b: (1) the text of DEV-013 and RISK-061; (2) the
 wording of the `CLAUDE.md` rule; (3) the U10
 evidence file names the DBV package while the BOM part is the DCK package (to verify; not part of this plan).
 

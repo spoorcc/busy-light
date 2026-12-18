@@ -17,7 +17,7 @@ def build(net: Netlist) -> Circuit:
         rails=("GND", "+5V"),
         left_out={"TP4": "test point"},
         mpns={
-            "U9": "ESP32-C3-MINI-1-N4X",
+            "U9": "ESP32-C3-MINI-1-H4X",
             "U11": "SN74AHCT1G125DCKR",
             "D17": "WS2812B-2020-V6",
         },

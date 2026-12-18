@@ -38,9 +38,10 @@ The design standard for hardware (`docs/standards/design-hw.md`, section 5) asks
 The records hold the MPN, the manufacturer and the LCSC number that the schematic generator reads. The rule above is not
 yet met in full:
 
-- **Lifecycle.** The records hold no lifecycle state. The state of a part is written only in its evidence text. An example
-  is the processor module: the first choice was recorded as NRND at a distributor on 2026-12-12. The owner decided on
-  2026-12-16 to use its successor, the ESP32-C3-MINI-1-N4X (owner decision D85).
+- **Lifecycle.** The records hold a lifecycle state only for the processor module, and the other parts are `unknown`.
+  The first choice of the module was recorded as NRND at a distributor on 2026-12-12. The owner decided on 2026-12-16 to
+  use its successor, the ESP32-C3-MINI-1-N4X (owner decision D85). On 2026-12-18, with no stock of the N4X at JLCPCB or
+  LCSC, the owner chose the ESP32-C3-MINI-1-H4X (owner decision D102); it is recommended in the module datasheet v2.3.
 
 - **Second sources.** The second-sources report of 2026-12-16 lists 12 BOM lines that the same part number has at a
   second distributor. It lists 12 more lines with a candidate alternate in stock. The other lines have no second source

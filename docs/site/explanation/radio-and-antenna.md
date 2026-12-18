@@ -13,8 +13,9 @@ The hardware keeps a thin layer around the radio: Wi-Fi, LED output, button, sto
 module is possible without a redesign of the rest.
 
 The decision applies to the prototype. Its confirmation for production waits for the quote at 1000 units. On
-2026-12-16 the owner replaced the module by its successor, the N4X variant, because the N4 is not recommended for new
-designs. See [sourcing](repo:docs/contributing/sourcing.md).
+On 2026-12-16 the owner replaced the module by its successor, the N4X variant, because the N4 is not recommended for new
+designs. On 2026-12-18 the N4X had no stock at JLCPCB or LCSC, and the owner chose the H4X variant: the same pins and
+size, rated to 105 degC. See [sourcing](repo:docs/contributing/sourcing.md).
 
 ## The antenna
 

@@ -10557,11 +10557,11 @@
 			(footprint "CUSTOM:ESP32-C3-MINI-1")
 			(fields
 				(field
-					(name "MPN") "ESP32-C3-MINI-1-N4X")
+					(name "MPN") "ESP32-C3-MINI-1-H4X")
 				(field
 					(name "Manufacturer") "Espressif")
 				(field
-					(name "LCSC") "C50390200")
+					(name "LCSC") "C41349510")
 				(field
 					(name "Function") "Radio module: runs the firmware, drives the LED data line, reads the button")
 				(field
@@ -10580,7 +10580,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "ESP32-C3-MINI-1-N4X")
+				(value "ESP32-C3-MINI-1-H4X")
 			)
 			(property
 				(name "Manufacturer")
@@ -10588,7 +10588,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C50390200")
+				(value "C41349510")
 			)
 			(property
 				(name "Function")

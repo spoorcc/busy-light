@@ -66,7 +66,9 @@ No other-vendor pin-compatible module was found. The search results mention:
 - ESP32-C6-MINI-1: a different chip with Wi-Fi 6, Thread and Zigbee. Pin-compatible in claims, but different firmware. Not a drop-in for this firmware.
 - BGM220PC22HNA2 (Silicon Labs): BLE only, not pin-compatible.
 
-**Result:** the module is **single-vendor** (Espressif). Treat as a recorded risk (RISK-061 candidate in plan 26), not a second source. The N4X stock at JLCPCB and LCSC was 0 on 2026-12-16 (2026-12-16 report).
+**Result:** the module is **single-vendor** (Espressif). Treat as a recorded risk (RISK-061 candidate in plan 26), not a second source. The N4X stock at JLCPCB and LCSC was 0 on 2026-12-16 (2026-12-16 report) and on 2026-12-18.
+
+**Update 2026-12-18:** the owner chose the ESP32-C3-MINI-1-H4X (LCSC C41349510, owner decision D102) in place of the N4X. It is the same module family and is recommended in datasheet v2.3; the stock on 2026-12-18 was 4,271 at JLCPCB and 3,217 at LCSC. Its radio certificates are not shown for the variant (`docs/journal/2026-12-18-u9-h4x.md`).
 
 ### WS2812B-2020 (D1 and the other LEDs), class C at Mouser: no second source
 | Candidate | Source | Finding | Status |

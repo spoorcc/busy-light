@@ -695,7 +695,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 ### RISK-061 Single-source or withdrawn part stops a prototype build
 
 - **Hazard / failure mode:** A part of the bill of materials has one source, or its lifecycle changes (NRND or EOL), or it is out of stock at the shops used, so a build or an order cannot be completed
-- **Cause:** the processor module has one vendor (Espressif; the N4 part was NRND on 2026-12-12, the N4X had 0 stock at JLCPCB and LCSC on 2026-12-16); U5, U7, U8, U11 and U2 had 0 stock at one or more shops (2026-12-12 and 2026-12-16 reports); second sources are not checked for every line; the design standard asks for an alternates field, which the records lack (DEV-013)
+- **Cause:** the processor module has one vendor (Espressif; the N4 part was NRND on 2026-12-12, the N4X had 0 stock at JLCPCB and LCSC on 2026-12-16 and 2026-12-18, so the H4X was chosen on 2026-12-18, D102); U5, U7, U8, U11 and U2 had 0 stock at one or more shops (2026-12-12 and 2026-12-16 reports); second sources are not checked for every line; the design standard asks for an alternates field, which the records lack (DEV-013)
 - **Effect:** a delay of a prototype order or a redesign of a part; a cost increase; no effect on safety or on any claim of the product
 - **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
 - **Mitigated by:** plan 26 (lifecycle and source fields, check of records, HW-028 for NRND and EOL parts); the second-source reports 2026-12-16 and 2026-12-18; ADR-0037 (record format)
