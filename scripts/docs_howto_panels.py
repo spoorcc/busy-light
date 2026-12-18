@@ -69,13 +69,15 @@ def server(cx: float, cy: float, w: float = 110, h: float = 126) -> str:
 
 
 def key(cx: float, cy: float, s: float = 1.0) -> str:
-    """A key, for a token."""
+    """A key, for a token: one stroke weight for the bow, the shaft and the teeth."""
+    ring_r = 15 * s
+    ring_x = cx - 22 * s
     return (
-        circle(cx - 22 * s, cy, 17 * s, fill=PAPER)
-        + circle(cx - 22 * s, cy, 5 * s, fill=INK, width=0)
-        + line(cx - 5 * s, cy, cx + 42 * s, cy, INK, 6)
-        + line(cx + 28 * s, cy, cx + 28 * s, cy + 15 * s, INK, 6)
-        + line(cx + 42 * s, cy, cx + 42 * s, cy + 11 * s, INK, 6)
+        circle(ring_x, cy, ring_r, fill=PAPER)
+        + circle(ring_x, cy, 4 * s, fill=INK, width=0)
+        + line(ring_x + ring_r, cy, cx + 42 * s, cy, INK, base.STROKE)
+        + line(cx + 26 * s, cy, cx + 26 * s, cy + 14 * s, INK, base.STROKE)
+        + line(cx + 42 * s, cy, cx + 42 * s, cy + 10 * s, INK, base.STROKE)
     )
 
 
