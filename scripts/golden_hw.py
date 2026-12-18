@@ -465,7 +465,7 @@ class Recorder:
     def suites(self) -> None:
         py, hw_dir = self.py, self.lay.tests.parent
         base = [py, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
-        gate = {"GATE_NET": "tests/data/gate.net"}
+        gate: dict[str, str] = {}   # the old gate netlist fixture is retired (its tests read the board netlist)
         runs: list[tuple[str, Path, list[str], dict[str, str]]] = [
             ("root", self.root, [], {}),
             ("hw", hw_dir, ["-m", "not r58", "tests"], gate),

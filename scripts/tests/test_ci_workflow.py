@@ -136,7 +136,7 @@ class ProfileSteps(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertNotIn("P1_PROFILE", lines[0])
         self.assertNotIn('-m "not', lines[0])
-        self.assertIn("GATE_NET=tests/data/gate.net python3", lines[0])
+        self.assertNotIn("gate.net", lines[0])
         for r in runs:
             self.assertNotIn("export P1_PROFILE", r)
 

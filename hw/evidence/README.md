@@ -200,7 +200,7 @@ Run only when the datasheets folder exists: SHA-256 of every document, page coun
 Without the folder these checks print `NOT RUN` and the exit status stays 0. A missing check is never reported as passed.
 
 Run only with `--netlist`: every `used_in` reference exists in the netlist (use `--subset-netlist` for a netlist that
-holds only part of the board, such as `gate.net`); the pin table of each part is compared with the pins of each of its references.
+holds only part of the board, such as a partial netlist); the pin table of each part is compared with the pins of each of its references.
 The pin report lists netlist pins that the table does not know (a mismatch), pins that match by name but not by number
 (the symbol has no pad numbers, so the pad number is not checked), and table pins that the netlist does not use.
 `--fail-on-pin-mismatch` makes a mismatch an error.

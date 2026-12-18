@@ -96,7 +96,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-hw.txt
+          (cd hw/kicad && python3 -m pytest -q -rsx -p no:cacheprovider tests) | tee pytest-hw.txt
           {
             echo "## Hardware tests"
             echo "- $(tail -1 pytest-hw.txt)"

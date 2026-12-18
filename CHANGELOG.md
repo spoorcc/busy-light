@@ -209,6 +209,7 @@ hardware paths to current ones.
 
 ### Removed
 
+- The legacy gate-fragment schematic writer in `layout_sch.py` (PLACE, build, write) and its netlist fixture `tests/data/gate.net`. The board schematic is drawn by `layout_full.py`; the hold-off set C27 to C31 stays removed (ADR-0025). The writer and holdoff tests now read the board netlist.
 - The commit-based board text `busy-light P1 <commit>`, its `BOARD_ID` override and the 0.8 mm and short-text fallbacks of `pcb_finish.py` (plan 21 S2).
 - Board-profile machinery and the `P1` switch; a set `P1_PROFILE` stops the tools (plan 20 S2).
 - The old `r58` board profile and its test data (plan 20 S1b).

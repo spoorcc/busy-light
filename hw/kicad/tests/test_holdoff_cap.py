@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 """N4: the parallel C0G hold-off set must keep tD inside 200 to 600 ms. Uses the netlist for the value present."""
-import os
 import re
 import sys
 import unittest
@@ -43,20 +42,19 @@ class HoldoffCap(unittest.TestCase):
         self.assertTrue(hc.fits(p))
 
     def test_netlist_set_is_the_selected_set(self):
-        """The hold-off capacitors in the netlist (C1, C27, C28, C29) are the set the window was computed for."""
-        net = Path(os.environ.get("GATE_NET", HERE / "data" / "gate.net"))
-        txt = net.read_text()
-        vals = {}
-        for ref in ("C1", "C27", "C28", "C29", "C30", "C31"):
-            blk = txt[txt.index('(ref "%s")' % ref):][:400]
-            m = re.search(r'\(value "(\d+)n C0G 5% (\d+)V"\)', blk)
-            self.assertIsNotNone(m, ref)
-            vals[ref] = int(m.group(1)) * 1e-9
-            self.assertIn("C_1206", blk)
-        self.assertEqual(sorted(round(v * 1e9) for v in vals.values()), [100] * 6)
-        parts = [(c, .05, ref) for ref, c in vals.items()]
-        self.assertTrue(hc.fits(parts))
-        self.assertNotIn('(ref "C27")\n      (value "150n', txt)
+        """ADR-0025 (owner 2026-11-24): the board netlist has one 68 nF C0G 1206 on C1 and no other hold-off capacitor."""
+        txt = (HERE / "data" / "board.net").read_text()
+        blk = txt[txt.index('(ref "C1")'):][:400]
+        m = re.search(r'\(value "(\d+)n C0G 5% (\d+)V"\)', blk)
+        self.assertIsNotNone(m)
+        self.assertEqual(int(m.group(1)), 68)
+        self.assertIn("C_1206", blk)
+        for gone in ("C27", "C28", "C29", "C30", "C31"):
+            self.assertNotIn('(ref "%s")' % gone, txt)
+        a, b = hc.tps3808_window(68, .05)
+        self.assertAlmostEqual(a * 1e3, 221.8, delta=0.1)
+        self.assertAlmostEqual(b * 1e3, 572.7, delta=0.1)
+        self.assertTrue(200e-3 <= a and b <= 600e-3)
 
 
 if __name__ == "__main__":

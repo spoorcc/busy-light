@@ -57,7 +57,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"   # root in the container; scripts/tests run git ls-files
           rc=0
           # plan 20 S1b: the hardware suite (hw/kicad/tests) once (the old profile is gone)
-          (cd hw/kicad && GATE_NET=tests/data/gate.net python3 -m pytest -q -rs tests) | tee pytest-hw.txt || rc=1
+          (cd hw/kicad && python3 -m pytest -q -rs tests) | tee pytest-hw.txt || rc=1
           python3 -m pytest -q -rs hw/sim/scripts scripts/tests | tee pytest-sim-fab.txt || rc=1
           {
             echo "## Tests"
