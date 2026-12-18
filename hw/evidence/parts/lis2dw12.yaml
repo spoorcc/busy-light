@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the LIS2DW12 3-axis accelerometer, a candidate for HW-011 (orientation sensor). See hw/evidence/README.md.
+# Candidate only: HW-011 is Draft and no part is chosen. All claims are extracted and unverified; none is checked by a second reader.
+# Price and stock are not datasheet facts and are not in this file (see sourcing/snapshots/).
+schema_version: 1
+part:
+  key: LIS2DW12
+  mpn: LIS2DW12TR
+  manufacturer: STMicroelectronics
+  description: 3-axis MEMS digital accelerometer, 1.62 V to 3.6 V, LGA-12 (2x2)
+  selection: candidate
+  package:
+    code: LGA-12
+    name: LGA-12 (2x2)
+    pin_count: 12
+  used_in: []
+  ids: []
+documents:
+- id: lis2dw12-st-ds
+  title: LIS2DW12 MEMS digital output motion sensor, ultralow-power 3-axis femto accelerometer
+  doc_number: DS11811
+  revision_date: Rev 9 (as printed on the document; the year is not printed in the text layer)
+  origin: manufacturer
+  url: https://www.st.com/resource/en/datasheet/lis2dw12.pdf
+  file: lis2dw12-st.pdf
+  sha256: 5208623aa91c63a33be0e930518c20f5210c4eb76932350f35369687ae1d0dd5
+  pages: 65
+  retrieved_on: '2026-12-18'
+  notes: Downloaded from the ST URL above on 2026-12-18. The text layer was read with pdftotext; the table columns were read from the layout text and not yet checked by a second reader.
+defaults:
+  source_document: lis2dw12-st-ds
+  method: extracted
+  extracted_by: {kind: ai, name: "claude-haiku-5-5/extractor"}
+  extracted_on: '2026-12-18'
+  status: unverified
+  package: LGA-12
+claims:
+- id: LIS2DW12.rec_vdd
+  parameter: Supply voltage, Vdd
+  category: recommended
+  min: 1.62
+  typ: 1.8
+  max: 3.6
+  unit: V
+  source: {page: 7, locator: Table 4 (electrical characteristics), quote: "Vdd Supply voltage 1.62 1.8 3.6 V"}
+  notes: The table row is taken as printed; the table number is read from the layout text and not confirmed.
+- id: LIS2DW12.iddlp.odr12_5
+  parameter: Supply current in low-power mode, ODR 12.5 Hz
+  category: electrical
+  condition:
+    supply_voltage: {value: 1.8, unit: V}
+    other: low-power mode 1, low-noise setting disabled
+  typ: 1
+  unit: uA
+  source: {page: 7, locator: "Electrical characteristics, IddLP row", quote: "ODR 12.5 Hz 1"}
+  notes: "Footnote 4 of the table: low-power mode 1, low-noise setting disabled. Table 10 (page 14) gives 1 uA for the same ODR at 1.8 V."
+- id: LIS2DW12.iddlp.odr1_6
+  parameter: Supply current in low-power mode, ODR 1.6 Hz
+  category: electrical
+  condition:
+    supply_voltage: {value: 1.8, unit: V}
+    other: low-power mode 1, low-noise setting disabled
+  typ: 0.38
+  unit: uA
+  source: {page: 7, locator: "Electrical characteristics, IddLP row", quote: "ODR 1.6 Hz 0.38"}
+  notes: Same footnote as the ODR 12.5 Hz row.
+- id: LIS2DW12.idd_pd
+  parameter: Supply current in power-down
+  category: electrical
+  typ: 50
+  unit: nA
+  source: {page: 7, locator: "Electrical characteristics, Idd_PD row", quote: "Idd_PD Supply current in power-down 50 nA"}
+- id: LIS2DW12.fs
+  parameter: Full-scale selection
+  category: function
+  statement: Full scale is user-selectable at plus or minus 2 g, 4 g, 8 g or 16 g.
+  source: {page: 1, locator: Features, quote: "±2g/±4g/±8g/±16g full scale"}
+- id: LIS2DW12.i2c_fast
+  parameter: I2C interface
+  category: function
+  statement: The I2C interface supports fast mode (400 kHz) as well as normal mode.
+  source: {page: 27, locator: I2C operation, quote: "supports fast mode (400 kHz)"}
+- id: LIS2DW12.i2c_address
+  parameter: I2C slave address
+  category: function
+  statement: The slave address is 0011000b or 0011001b, set by the SA0/SDO pin.
+  source: {page: 28, locator: I2C operation, quote: "If the SA0/SDO pin is connected to the supply voltage, the address is 0011001b"}
