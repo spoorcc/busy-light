@@ -394,21 +394,27 @@ def _flow_cells(lay: Layout) -> str:
     out = []
 
     def cell(rid: str, title: str, href: str, css: str) -> None:
+        # the label is shown by lab.js (data-title); the link keeps an aria-label for readers
         x, w = lay.pos[rid]
         y = FLOW_ROWS[_row_of(rid)]
         out.append(
-            f'<a class="n {esc(css)}" data-id="{esc(rid)}" href="{esc(href)}">'
-            f"<title>{esc(rid)} {esc(title)}</title>"
+            f'<a class="n {esc(css)}" data-id="{esc(rid)}" data-title="{esc(title)}" '
+            f'href="{esc(href)}" aria-label="{esc(rid)} {esc(title)}">'
             f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{FLOW_CELL}" rx="3"/></a>'
         )
 
     for r in lay.needs + lay.sys_reqs + [r for g in lay.domain for r in g]:
         word = r.status if r.status in ("approved", "draft") else "other"
-        cell(r.id, f"{r.title} ({r.status})", r.href, f"s-{word} k-{r.kind.lower()}")
+        cell(r.id, f"{r.title}|{r.status.capitalize()}", r.href, f"s-{word} k-{r.kind.lower()}")
     said = {"pass": "evidence recorded", "written": "procedure written", "tbd": "procedure to do"}
     for c in lay.cases:
         state = "pass" if c.evidence_state == "pass" else c.procedure_state
-        cell(c.id, f"{c.title} ({said[state]})", f"../tests/{c.page}.html#{c.anchor}", f"t-{state}")
+        cell(
+            c.id,
+            f"{c.title}|{said[state].capitalize()}",
+            f"../tests/{c.page}.html#{c.anchor}",
+            f"t-{state}",
+        )
     return "".join(out)
 
 

@@ -123,3 +123,10 @@ def test_a_test_case_that_names_incident_use_states_the_claim_boundary(tmp_path:
     for section in re.split(r"(?m)^(?=#{2,3} )", text):
         if re.search(r"(?i)\b(incident|intervention)", section):
             assert dt.BOUNDARY in " ".join(section.split()).lower()
+
+
+def test_each_cell_carries_a_label_for_the_hover_tip(tmp_path: Path) -> None:
+    dt.generate(out=tmp_path)
+    layers = (tmp_path / "requirements" / "overview-layers.md").read_text()
+    assert 'data-title="Status indicator ring|Approved"' in layers
+    assert 'aria-label="SYS-001 ' in layers
