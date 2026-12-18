@@ -74,6 +74,21 @@ article table.docutils tr:last-child td { border-bottom: 0; }
 article table.docutils th { background: transparent; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-foreground-muted); }
 article table.docutils tbody tr:hover { background: color-mix(in srgb, var(--ring-teal) 7%, transparent); }
 
+/* evidence register: a part's tables read like a datasheet (compact rows, fixed columns) */
+article table.docutils:has(td span[id^="claim-"]) { table-layout: fixed; font-size: .84rem; }
+article table.docutils:has(td span[id^="claim-"]) th { letter-spacing: .03em; font-size: .68rem; }
+article table.docutils:has(td span[id^="claim-"]) th,
+article table.docutils:has(td span[id^="claim-"]) td { padding: .3rem .55rem; line-height: 1.35; }
+article table.docutils:has(td span[id^="claim-"]) code { font-size: .72rem; padding: 0 .2rem; overflow-wrap: anywhere; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(1) { width: 25%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(2) { width: 18%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(3),
+article table.docutils:has(th:nth-child(8)) th:nth-child(4),
+article table.docutils:has(th:nth-child(8)) th:nth-child(5) { width: 7.5%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(6) { width: 7%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(7) { width: 10%; }
+article table.docutils:has(th:nth-child(8)) th:nth-child(8) { width: 19%; }
+
 /* code */
 article div[class*="highlight-"] .highlight { border-radius: var(--radius); border: 1px solid var(--card-line); }
 

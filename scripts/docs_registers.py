@@ -334,9 +334,9 @@ def _mark(status: str) -> str:
 
 def _src(c: Claim, many_docs: bool) -> str:
     if not c.doc:
-        return "-"
+        return ""
     where = (f"{c.doc} " if many_docs else "") + (f"p{c.page}" if c.page else "")
-    return where.strip() or "-"
+    return where.strip()
 
 
 def _short_id(c: Claim) -> str:
