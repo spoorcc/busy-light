@@ -555,7 +555,7 @@
 
 - **Verifies:** SYS-054
 - **Level:** Demonstration
-- **Procedure:** The owner or another person who did not write them follows both tutorials on a clean clone. Repeat when a step changes.
+- **Procedure:** The owner or another person who did not write them follows each tutorial on a clean clone. Repeat when a step changes.
 - **Expected result / pass criteria:** pass; findings recorded.
 - **Automated:** no
 - **Evidence:** not run
