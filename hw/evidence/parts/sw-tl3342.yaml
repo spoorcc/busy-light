@@ -34,11 +34,17 @@ defaults:
   status: unverified
 claims:
 - id: SW-TL3342.mpn
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Variant of the series for this part number
   category: other
   statement: 'The ordering key TL _ 3342_ F160_ Q_ G selects F160 (160 gf), Q (silver contacts) and G (gull wing).'
   source: {page: 1, locator: How to order, quote: 'TL _ 3342_ F160_ Q_ G'}
 - id: SW-TL3342.actuation_force
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Actuation force of the F160 variant
   category: mechanical
   typ: 160
@@ -46,6 +52,9 @@ claims:
   notes: 160 gf is about 1.57 N. The sheet lists the F160 and the F260 variant in one line; the F160 value is the first.
   source: {page: 1, locator: Specifications, quote: 'Actuation Force: 160± 50 gf, 260± 50 gf'}
 - id: SW-TL3342.actuation_force_tolerance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Tolerance of the actuation force (plus and minus)
   category: mechanical
   typ: 50
@@ -53,11 +62,17 @@ claims:
   notes: 50 gf is about 0.49 N, so the F160 variant clicks at 1.08 N to 2.06 N.
   source: {page: 1, locator: Specifications, quote: 'Actuation Force: 160± 50 gf, 260± 50 gf'}
 - id: SW-TL3342.contact_rating
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Contact rating
   category: electrical
   statement: 50 mA at 12 VDC; contact resistance 20 mohm maximum initial.
   source: {page: 1, locator: Specifications, quote: 'Contact Rating: 50mA @ 12 VDC'}
 - id: SW-TL3342.lifetime
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Mechanical life
   category: mechanical
   statement: 100,000 cycles typical. The sheet gives no force or travel change over life.

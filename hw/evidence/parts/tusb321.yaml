@@ -43,6 +43,9 @@ pins:
   - {id: TUSB321.pin.12, pin: "12", name: VDD, pin_type: power, source: {page: 3, locator: Pin Functions, quote: "VDD 12 P Positive supply voltage"}}
 claims:
   - id: TUSB321.abs_max_vdd
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Supply voltage VDD
     category: abs_max
     min: -0.3
@@ -50,6 +53,9 @@ claims:
     unit: V
     source: {page: 4, locator: Section 6.1, quote: "Supply voltage VDD –0.3 6 V"}
   - id: TUSB321.abs_max_cc
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Voltage on CC1, CC2
     category: abs_max
     min: -0.3
@@ -57,6 +63,9 @@ claims:
     unit: V
     source: {page: 4, locator: Section 6.1, quote: "CC1, CC2 –0.3 6 V"}
   - id: TUSB321.abs_max_out
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Voltage on OUT1, OUT2
     category: abs_max
     min: -0.3
@@ -64,6 +73,9 @@ claims:
     statement: Maximum is VDD + 0.3 V (a relative limit, so no absolute number is stored).
     source: {page: 4, locator: Section 6.1, quote: "OUT1, OUT2 –0.3 VDD + 0.3"}
   - id: TUSB321.abs_max_vbus_det
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Voltage on VBUS_DET
     category: abs_max
     min: -0.3
@@ -72,6 +84,9 @@ claims:
     notes: Reached through the external RVBUS resistor, not directly from VBUS.
     source: {page: 4, locator: Section 6.1, quote: "VBUS_DET –0.3 4"}
   - id: TUSB321.rec_vdd
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Supply voltage range VDD
     category: recommended
     min: 4.5
@@ -79,6 +94,9 @@ claims:
     unit: V
     source: {page: 4, locator: Section 6.3, quote: "VDD Supply voltage range 4.5 5.5 V"}
   - id: TUSB321.rec_vbus
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: System VBUS voltage
     category: recommended
     min: 4
@@ -87,6 +105,9 @@ claims:
     unit: V
     source: {page: 4, locator: Section 6.3, quote: "VBUS System VBUS voltage 4 5 28 V"}
   - id: TUSB321.rec_ta
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Operating free-air temperature range
     category: recommended
     min: 0
@@ -96,6 +117,9 @@ claims:
     notes: The range is 0 to 70 degC. Industrial range (-40 to 85) was deleted in a revision (page 2). Check against the product temperature requirement.
     source: {page: 4, locator: Section 6.3, quote: "TA Operating free air temperature range 0 25 70 °C"}
   - id: TUSB321.vbus_thr
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: VBUS threshold range
     category: electrical
     min: 2.95
@@ -104,6 +128,9 @@ claims:
     unit: V
     source: {page: 6, locator: Section 6.5, quote: "VBUS_THR VBUS threshold range 2.95 3.30 3.80 V"}
   - id: TUSB321.rvbus
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: External resistor between VBUS and VBUS_DET
     category: electrical
     min: 855
@@ -113,12 +140,18 @@ claims:
     notes: The design value R21 is 887k; the tolerance of the part must keep it inside 855 to 920 kohm.
     source: {page: 6, locator: Section 6.5, quote: "RVBUS External resistor between VBUS and VBUS_DET pin 855 887 920 KΩ"}
   - id: TUSB321.rvbus_pd
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Internal pulldown resistance for VBUS_DET
     category: electrical
     typ: 95
     unit: kohm
     source: {page: 6, locator: Section 6.5, quote: "RVBUS_PD Internal pulldown resistance for VBUS_DET 95 KΩ"}
   - id: TUSB321.vol_od
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Low-level output voltage (VCONN_FAULT, ID, OUT1, OUT2)
     category: electrical
     condition: {load: "IOL = -1.6 mA (sign as printed)"}
@@ -126,6 +159,9 @@ claims:
     unit: V
     source: {page: 5, locator: Section 6.5, quote: "VOL IOL = –1.6 mA 0.4 V"}
   - id: TUSB321.rp_od_ext
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: External pullup resistor on open-drain IOs
     category: electrical
     typ: 200
@@ -133,6 +169,9 @@ claims:
     notes: The number sits in the TYP column of the table (checked by x position). The table does not say whether it is a minimum or a recommended value.
     source: {page: 5, locator: Section 6.5, quote: "Rp_ODext 200 kΩ"}
   - id: TUSB321.rcc_d
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: CC pulldown resistor in UFP or DRP mode
     category: electrical
     min: 4.6
@@ -141,12 +180,18 @@ claims:
     unit: kohm
     source: {page: 5, locator: Section 6.5, quote: "RCC_D Pulldown resistor when in UFP or DRP mode. 4.6 5.1 5.6 kΩ"}
   - id: TUSB321.vil_ctrl
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Low-level input voltage (PORT, CURRENT_MODE)
     category: electrical
     max: 0.4
     unit: V
     source: {page: 5, locator: Section 6.5, quote: "VIL 0.4 V"}
   - id: TUSB321.i_unattached_ufp
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: Supply current, unattached UFP
     category: electrical
     condition: {supply_voltage: {value: 5, unit: V}, port: "PORT = L"}
@@ -154,32 +199,50 @@ claims:
     unit: uA
     source: {page: 5, locator: Section 6.5, quote: "IUNATTACHED_UFP unconnected and waiting for connection. (VDD = 5 V, PORT 100 µA"}
   - id: TUSB321.t_vbus_db
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g9"}
+    verified_on: "2026-12-18"
     parameter: Debounce of VBUS_DET after valid VBUS_THR
     category: timing
     typ: 2
     unit: ms
     source: {page: 6, locator: Section 6.5, quote: "tVBUS_DB Debounce of VBUS_DET pin after valid VBUS_THR (See Figure 1.) 2 ms"}
   - id: TUSB321.port_ufp
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: PORT pin level for UFP mode
     category: function
     statement: PORT low (pull-down or tie to GND) selects UFP mode.
     source: {page: 3, locator: Pin Functions, quote: "L - UFP (Pull-down or tie to GND if UFP mode is desired)"}
   - id: TUSB321.out_default_current
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: OUT1 for default USB current (UFP)
     category: function
     statement: Default current (500 mA USB 2.0) is signalled by OUT1 high.
     source: {page: 11, locator: Table 2, quote: "500 mA (USB2.0) OUT1 = High"}
   - id: TUSB321.out_medium_current
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: OUT1 and OUT2 for 1.5 A (UFP)
     category: function
     statement: A DFP advertising 1.5 A gives OUT1 low and OUT2 high (see Table 2).
     source: {page: 11, locator: Table 2, quote: "Medium - 1.5 A"}
   - id: TUSB321.out_high_current
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: OUT1 and OUT2 for 3 A (UFP)
     category: function
     statement: A DFP advertising 3 A gives OUT1 low and OUT2 low (see Table 2).
     source: {page: 11, locator: Table 2, quote: "High - 3 A"}
   - id: TUSB321.vbus_det_resistor_required
+    status: verified
+    verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+    verified_on: "2026-12-18"
     parameter: VBUS detection resistor
     category: function
     statement: In UFP or DRP mode the system VBUS must go through the RVBUS resistor to VBUS_DET.

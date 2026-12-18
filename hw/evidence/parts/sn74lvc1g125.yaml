@@ -60,6 +60,9 @@ pins:
   source: {page: 3, locator: Pin Functions, quote: VCC 5 6 5 A2 Power pin}
 claims:
 - id: SN74LVC1G125.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage range
   category: abs_max
   min: -0.5
@@ -67,6 +70,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VCC Supply voltage range –0.5 6.5 V}
 - id: SN74LVC1G125.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Input voltage range
   category: abs_max
   min: -0.5
@@ -75,6 +81,9 @@ claims:
   notes: Negative limits may be exceeded if the current ratings are observed (table footnote).
   source: {page: 4, locator: Section 5.1, quote: VI Input voltage range(2) –0.5 6.5 V}
 - id: SN74LVC1G125.abs_max_vo_hiz
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Voltage applied to any output in the high-impedance or power-off state
   category: abs_max
   min: -0.5
@@ -82,6 +91,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VO Voltage range applied to any output in the high-impedance or power-off state(2) –0.5 6.5 V}
 - id: SN74LVC1G125.abs_max_iik
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Input clamp current, VI < 0
   category: abs_max
   max: -50
@@ -89,6 +101,9 @@ claims:
   notes: Printed as -50 in the MAX column.
   source: {page: 4, locator: Section 5.1, quote: IIK Input clamp current VI < 0 –50 mA}
 - id: SN74LVC1G125.esd_hbm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: ESD, human-body model
   category: abs_max
   max: 2000
@@ -96,6 +111,9 @@ claims:
   source: {page: 4, locator: Section 5.2, quote: 'Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001(1) 0 2000'}
   notes: The datasheet prints 0 in the MIN column and 2000 in the MAX column.
 - id: SN74LVC1G125.rec_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage, operating
   category: recommended
   min: 1.65
@@ -103,6 +121,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 5.3, quote: Operating 1.65 5.5}
 - id: SN74LVC1G125.rec_vih.vcc_3v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage
   category: recommended
   condition:
@@ -111,6 +132,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 5.3, quote: VCC = 3V to 3.6V 2}
 - id: SN74LVC1G125.rec_vil.vcc_3v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage
   category: recommended
   condition:
@@ -119,6 +143,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 5.3, quote: VCC = 3V to 3.6V 0.8}
 - id: SN74LVC1G125.rec_vih.vcc_5v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage, factor of VCC
   category: recommended
   condition:
@@ -128,6 +155,9 @@ claims:
   notes: The datasheet value is 0.7 x VCC; this claim stores the factor.
   source: {page: 5, locator: Section 5.3, quote: VCC = 4.5V to 5.5V 0.7 × VCC}
 - id: SN74LVC1G125.rec_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Input voltage
   category: recommended
   min: 0
@@ -136,6 +166,9 @@ claims:
   notes: Valid with VCC in the operating range; the row carries no VCC condition.
   source: {page: 5, locator: Section 5.3, quote: VI Input voltage 0 5.5 V}
 - id: SN74LVC1G125.rec_ta
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Operating free-air temperature
   category: recommended
   min: -40
@@ -143,6 +176,9 @@ claims:
   unit: degC
   source: {page: 5, locator: Section 5.3, quote: TA Operating free-air temperature –40 125 °C}
 - id: SN74LVC1G125.voh.vcc_3v.ioh_24ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: High-level output voltage
   category: electrical
   condition:
@@ -152,6 +188,9 @@ claims:
   unit: V
   source: {page: 6, locator: Section 5.5, quote: IOH = –24mA 2.3 2.3}
 - id: SN74LVC1G125.vol.vcc_3v.iol_24ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Low-level output voltage
   category: electrical
   condition:
@@ -161,6 +200,9 @@ claims:
   unit: V
   source: {page: 6, locator: Section 5.5, quote: IOL = 24mA 0.55 0.55}
 - id: SN74LVC1G125.ii
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Input leakage current
   category: electrical
   condition:
@@ -171,6 +213,9 @@ claims:
   unit: uA
   source: {page: 6, locator: Section 5.5, quote: II VI = 5.5V or GND 0 to 5.5V ±5 ±5 μA}
 - id: SN74LVC1G125.ioff
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Partial-power-down output/input leakage
   category: electrical
   condition:
@@ -181,6 +226,9 @@ claims:
   unit: uA
   source: {page: 6, locator: Section 5.5, quote: Ioff VI or VO = 5.5V 0 ±10 ±10 μA}
 - id: SN74LVC1G125.icc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Supply current
   category: electrical
   condition:
@@ -190,6 +238,9 @@ claims:
   unit: uA
   source: {page: 6, locator: Section 5.5, quote: 'ICC VI = 5.5V or GND, IO = 0 1.65V to 5.5V 10 10 μA'}
 - id: SN74LVC1G125.ci
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Input capacitance
   category: electrical
   condition:
@@ -198,6 +249,9 @@ claims:
   unit: pF
   source: {page: 6, locator: Section 5.5, quote: CI VI = VCC or GND 3.3V 4 4 pF}
 - id: SN74LVC1G125.tpd.vcc_3v3
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Propagation delay
   category: timing
   condition:
@@ -209,11 +263,17 @@ claims:
   notes: The 3.3 V pair (0.6, 3.7) is the third pair in the row (1.8 V, 2.5 V, 3.3 V, 5 V). The load capacitance of this first row was not read.
   source: {page: 6, locator: Section 5.6, quote: tpd A Y 1.9 6.9 0.7 4.6 0.6 3.7 0.5 3.4 ns}
 - id: SN74LVC1G125.ioff_function
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Partial power down function
   category: function
   statement: The Ioff circuitry disables the outputs when the supply is 0 V, so there is no current backflow.
   source: {page: 10, locator: Section 7.3, quote: This device includes circuitry to disable all outputs when the supply pin is held at 0V.}
 - id: SN74LVC1G125.oe_active_low
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g3"}
+  verified_on: "2026-12-18"
   parameter: Output enable polarity
   category: function
   statement: 'OE is active low: OE high gives a high-impedance output; OE low gives Y = A.'

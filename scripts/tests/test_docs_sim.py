@@ -66,7 +66,7 @@ def test_the_source_table_states_the_status_of_each_source() -> None:
     table = ds.source_table(ds.load("usb-input", NET).sources)
     assert "HW-020 Approved" in table
     assert "model value" in table
-    assert "claim unverified" in ds.source_table(ds.load("led-data", NET).sources)
+    assert "claim verified" in ds.source_table(ds.load("led-data", NET).sources)  # goldfish check 2026-12-18
     assert ds.requirement_status("HW-002") == "HW-002 Draft"
     assert ds.requirement_status("ADR-0038") == "ADR-0038 Accepted"
 

@@ -62,6 +62,9 @@ pins:
   source: {page: 3, locator: Table 4-1, quote: 5 VCC — Power Pin}
 claims:
 - id: SN74AHCT1G125.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage range
   category: abs_max
   min: -0.5
@@ -69,6 +72,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VCC Supply voltage range –0.5 7 V}
 - id: SN74AHCT1G125.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input voltage range
   category: abs_max
   min: -0.5
@@ -76,18 +82,27 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.1, quote: VI (2) Input voltage range –0.5 7 V}
 - id: SN74AHCT1G125.abs_max_iik
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input clamp current, VI < 0
   category: abs_max
   max: -20
   unit: mA
   source: {page: 4, locator: Section 5.1, quote: IIK Input clamp current VI < 0 –20 mA}
 - id: SN74AHCT1G125.esd_hbm
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: ESD, human-body model
   category: abs_max
   max: 1000
   unit: V
   source: {page: 4, locator: Section 5.2, quote: 'Human body model (HBM), per ANSI/ESDA/JEDEC JS-001, all pins(1) ±1000'}
 - id: SN74AHCT1G125.rec_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage
   category: recommended
   min: 4.5
@@ -96,6 +111,9 @@ claims:
   notes: The part is specified only for 4.5 to 5.5 V; no value is given for 3.3 V operation.
   source: {page: 4, locator: Section 5.3, quote: VCC Supply voltage 4.5 5.5 V}
 - id: SN74AHCT1G125.rec_vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage
   category: recommended
   condition:
@@ -104,6 +122,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.3, quote: VIH High-level input voltage 2 V}
 - id: SN74AHCT1G125.rec_vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage
   category: recommended
   condition:
@@ -112,6 +133,9 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.3, quote: VIL Low-level input voltage 0.8 V}
 - id: SN74AHCT1G125.rec_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input voltage
   category: recommended
   min: 0
@@ -119,12 +143,18 @@ claims:
   unit: V
   source: {page: 4, locator: Section 5.3, quote: VI Input voltage 0 5.5 V}
 - id: SN74AHCT1G125.rec_ioh
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: High-level output current
   category: recommended
   max: -8
   unit: mA
   source: {page: 4, locator: Section 5.3, quote: IOH High-level output current –8 mA}
 - id: SN74AHCT1G125.rec_ta
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Operating free-air temperature
   category: recommended
   min: -40
@@ -132,6 +162,9 @@ claims:
   unit: degC
   source: {page: 4, locator: Section 5.3, quote: TA Operating free-air temperature –40 125 °C}
 - id: SN74AHCT1G125.voh.ioh_8ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: High-level output voltage
   category: electrical
   condition:
@@ -143,6 +176,9 @@ claims:
   notes: Minimum over -40 to 125 degC is 3.8 V (the 25 degC minimum is 3.94 V).
   source: {page: 5, locator: Section 5.5, quote: IOH = –8 mA 3.94 3.8 3.8}
 - id: SN74AHCT1G125.vol.iol_8ma
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Low-level output voltage
   category: electrical
   condition:
@@ -153,6 +189,9 @@ claims:
   unit: V
   source: {page: 5, locator: Section 5.5, quote: IOL = 8 mA 0.36 0.44 0.44}
 - id: SN74AHCT1G125.ii
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input leakage current
   category: electrical
   condition:
@@ -163,6 +202,9 @@ claims:
   unit: uA
   source: {page: 5, locator: Section 5.5, quote: VI = 5.5 V or GND ±0.1 ±1 ±1 µA}
 - id: SN74AHCT1G125.icc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply current
   category: electrical
   condition:
@@ -172,6 +214,9 @@ claims:
   unit: uA
   source: {page: 5, locator: Section 5.5, quote: ICC Supply current IO = 0 5.5 V 1 10 10 µA}
 - id: SN74AHCT1G125.tp_a_y.cl15
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Propagation delay A to Y (tPLH), 25 degC
   category: timing
   condition:
@@ -183,6 +228,9 @@ claims:
   unit: ns
   source: {page: 6, locator: Section 5.6, quote: tPLH 3.8 5.5 1 6.5 1 7}
 - id: SN74AHCT1G125.oe_active_low
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Output enable polarity
   category: function
   statement: 'OE is active low: OE high gives a high-impedance output; OE low gives Y = A.'

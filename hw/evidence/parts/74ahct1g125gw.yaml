@@ -41,6 +41,9 @@ pins:
 - {id: 74AHCT1G125GW.pin.5, pin: '5', name: VCC, pin_type: power, source: {page: 3, locator: "Table 3 Pin description", quote: "supply voltage"}}
 claims:
 - id: 74AHCT1G125GW.abs_max_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VCC
   category: abs_max
   min: -0.5
@@ -48,6 +51,9 @@ claims:
   unit: V
   source: {page: 3, locator: "Limiting values", quote: "VCC supply voltage -0.5 +7.0"}
 - id: 74AHCT1G125GW.rec_vcc
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VCC, 74AHCT1G125 (5 V range)
   category: recommended
   min: 4.5
@@ -56,6 +62,9 @@ claims:
   unit: V
   source: {page: 4, locator: "Recommended operating conditions", quote: "supply voltage 2.0 5.0 5.5 4.5 5.0 5.5"}
 - id: 74AHCT1G125GW.rec_dvdt_5v
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input transition rise and fall rate, VCC = 5.0 V
   category: recommended
   max: 20
@@ -63,6 +72,9 @@ claims:
   condition: {supply_voltage: {value: 5.0, unit: V}}
   source: {page: 4, locator: "Recommended operating conditions", quote: "VCC = 5.0 V ± 0.5 V - - 20 - - 20"}
 - id: 74AHCT1G125GW.vih_45_55
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: HIGH-level input voltage VIH, VCC = 4.5 V to 5.5 V
   category: electrical
   condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
@@ -70,6 +82,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "VCC = 4.5 V to 5.5 V 2.0 - - 2.0 - 2.0 - V"}
 - id: 74AHCT1G125GW.vil_45_55
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: LOW-level input voltage VIL, VCC = 4.5 V to 5.5 V
   category: electrical
   condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
@@ -77,6 +92,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "VCC = 4.5 V to 5.5 V - - 0.8 - 0.8 - 0.8 V"}
 - id: 74AHCT1G125GW.voh_45_m8_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: HIGH-level output voltage, IO = -8.0 mA, 25 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
@@ -84,6 +102,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
 - id: 74AHCT1G125GW.voh_45_m8_85c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: HIGH-level output voltage, IO = -8.0 mA, -40 degC to 85 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
@@ -91,6 +112,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
 - id: 74AHCT1G125GW.voh_45_m8_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: HIGH-level output voltage, IO = -8.0 mA, -40 degC to 125 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
@@ -98,6 +122,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = -8.0 mA 3.94 - - 3.8 - 3.70 - V"}
 - id: 74AHCT1G125GW.vol_45_8_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: LOW-level output voltage, IO = 8.0 mA, 25 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {value: 25, unit: degC}}
@@ -105,6 +132,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
 - id: 74AHCT1G125GW.vol_45_8_85c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: LOW-level output voltage, IO = 8.0 mA, -40 degC to 85 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 85, unit: degC}}
@@ -112,6 +142,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
 - id: 74AHCT1G125GW.vol_45_8_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: LOW-level output voltage, IO = 8.0 mA, -40 degC to 125 degC
   category: electrical
   condition: {supply_voltage: {value: 4.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
@@ -119,6 +152,9 @@ claims:
   unit: V
   source: {page: 5, locator: "Static characteristics, VCC = 4.5 V", quote: "IO = 8.0 mA - - 0.36 - 0.44 - 0.55 V"}
 - id: 74AHCT1G125GW.icc_125c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Supply current ICC, VI = VCC or GND, -40 degC to 125 degC
   category: electrical
   condition: {supply_voltage: {value: 5.5, unit: V}, temperature: {min: -40, max: 125, unit: degC}}
@@ -127,20 +163,41 @@ claims:
   notes: "Maximum on the -40 degC to 125 degC column. Maximum at 25 degC is 1.0 uA on the same row."
   source: {page: 5, locator: "Static characteristics", quote: "- - 1.0 - 10 - 40 μA"}
 - id: 74AHCT1G125GW.tpd_45_55_15pf
-  parameter: Propagation delay A to Y, VCC = 4.5 V to 5.5 V, CL = 15 pF
+  status: disputed
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g8"}
+  verified_on: "2026-12-18"
+  notes: "Corrected 2026-12-18 after the goldfish check: this is the 25 degC row. Table 8 gives typ 3.4 ns and max 5.5 ns at 25 degC. The -40 to 85 degC max is claim 74AHCT1G125GW.tpd_45_55_15pf_m40_85. Source page 6 (74AHCT1G125 block), checked 2026-12-18."
+  parameter: Propagation delay A to Y, VCC = 4.5 V to 5.5 V, CL = 15 pF, 25 degC
   category: timing
   typ: 3.4
+  max: 5.5
+  unit: ns
+  condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, load: {value: 15, unit: pF}, temperature: {min: 25, max: 25, unit: degC}}
+  source: {page: 6, locator: "Table 8 Dynamic characteristics, 74AHCT1G125", quote: "VCC = 4.5 V to 5.5 V; CL = 15 pF [3] - 3.4 5.5 1.0 6.5 1.0 7.0 ns"}
+- id: 74AHCT1G125GW.tpd_45_55_15pf_m40_85
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g8"}
+  verified_on: "2026-12-18"
+  parameter: Propagation delay A to Y, VCC = 4.5 V to 5.5 V, CL = 15 pF, -40 to 85 degC
+  category: timing
   max: 6.5
   unit: ns
   condition: {supply_voltage: {min: 4.5, max: 5.5, unit: V}, load: {value: 15, unit: pF}, temperature: {min: -40, max: 85, unit: degC}}
   notes: "Maximum at -40 degC to 85 degC is 6.5 ns on this row; at -40 degC to 125 degC it is 7.0 ns."
-  source: {page: 5, locator: "Dynamic characteristics", quote: "VCC = 4.5 V to 5.5 V; CL = 15 pF [3] - 3.4 5.5 1.0 6.5 1.0 7.0 ns"}
+  source: {page: 6, locator: "Table 8 Dynamic characteristics, 74AHCT1G125", quote: "VCC = 4.5 V to 5.5 V; CL = 15 pF [3] - 3.4 5.5 1.0 6.5 1.0 7.0 ns"}
 - id: 74AHCT1G125GW.ttl_inputs
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input level type
   category: function
   statement: "For 74AHCT1G125 the inputs are TTL level (VIH 2.0 V minimum and VIL 0.8 V maximum at VCC = 4.5 V to 5.5 V)."
   source: {page: 1, locator: "Features and benefits", quote: "For 74AHCT1G125: TTL level"}
 - id: 74AHCT1G125GW.overvoltage_inputs
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g5"}
+  verified_on: "2026-12-18"
   parameter: Input overvoltage tolerance
   category: function
   statement: "Overvoltage tolerant inputs to 5.5 V."

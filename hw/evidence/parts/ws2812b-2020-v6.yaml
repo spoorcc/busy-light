@@ -59,6 +59,9 @@ pins:
   source: {page: 2, locator: Pin Function, quote: '4 VDD Power Supply Power Supply Pin'}
 claims:
 - id: WS2812B-2020-V6.abs_max_vdd
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VDD
   category: abs_max
   min: 3.3
@@ -67,6 +70,9 @@ claims:
   notes: The table gives +3.3 to +5.3 V as the maximum rated value. A USB-C source may give up to 5.5 V, and the +5V net has no clamp (review RV-021).
   source: {page: 3, locator: Maximum Rated Values, quote: 'VDD +3.3 to +5.3 V'}
 - id: WS2812B-2020-V6.abs_max_vi
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Logic input voltage VI
   category: abs_max
   min: -0.3
@@ -74,6 +80,9 @@ claims:
   notes: Maximum is VDD + 0.7 V (relative).
   source: {page: 3, locator: Maximum Rated Values, quote: 'VI -0.3 V to VDD +0.7 V'}
 - id: WS2812B-2020-V6.abs_max_topt
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Operating temperature
   category: abs_max
   min: -40
@@ -81,6 +90,9 @@ claims:
   unit: degC
   source: {page: 3, locator: Maximum Rated Values, quote: 'Topt -40 to +85 °C'}
 - id: WS2812B-2020-V6.vih
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage on DIN, factor of VDD
   category: electrical
   min: 0.55
@@ -88,6 +100,9 @@ claims:
   notes: Times VDD.
   source: {page: 3, locator: Electrical Parameters, quote: 'VIH 0.55 VDD'}
 - id: WS2812B-2020-V6.vil
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage on DIN
   category: electrical
   max: 0.7
@@ -101,6 +116,9 @@ claims:
   unit: mA
   source: {page: 1, locator: Key Features, quote: 'Operating current per channel is 12 mA.'}
 - id: WS2812B-2020-V6.i_quiescent
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Quiescent current Io, no signal transmission, RGB channels off
   category: electrical
   max: 1
@@ -113,6 +131,9 @@ claims:
     figure for a lit ring. Bench measurement (TC-219) decides.
   source: {page: 3, locator: Electrical Parameters, quote: 'Quiescent Current Io —— — 1 uA No signal transmission; RGB channels are off'}
 - id: WS2812B-2020-V6.t0h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, high time
   category: timing
   min: 220
@@ -121,6 +142,9 @@ claims:
   notes: The 0.4 us of the WS2812B (5050) is outside this window.
   source: {page: 5, locator: Data Transfer Time, quote: 'T0H Code 0, High-level duration 220 ns–380 ns'}
 - id: WS2812B-2020-V6.t1h
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, high time
   category: timing
   min: 580
@@ -128,6 +152,9 @@ claims:
   notes: Maximum 1 us.
   source: {page: 5, locator: Data Transfer Time, quote: 'T1H Bit 1, High-level duration 580 ns–1 µs'}
 - id: WS2812B-2020-V6.t0l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 0, low time
   category: timing
   min: 580
@@ -135,6 +162,9 @@ claims:
   notes: Maximum 1 us.
   source: {page: 5, locator: Data Transfer Time, quote: 'T0L Code 0, Low-level duration 580 ns–1 µs'}
 - id: WS2812B-2020-V6.t1l
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data code 1, low time
   category: timing
   min: 580
@@ -142,12 +172,18 @@ claims:
   notes: Maximum 1 us. The 0.45 us of the WS2812B (5050) is outside this window.
   source: {page: 5, locator: Data Transfer Time, quote: 'T1L Code 1, Low-level duration 580 ns to 1 µs'}
 - id: WS2812B-2020-V6.t_cycle
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Data cycle
   category: timing
   min: 1.25
   unit: us
   source: {page: 5, locator: Data Transfer Time, quote: 'Data cycle: T0H + T0L, T1H + T1L ≥ 1.25 µs'}
 - id: WS2812B-2020-V6.t_res
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g4"}
+  verified_on: "2026-12-18"
   parameter: Reset (latch) low time per frame
   category: timing
   min: 280

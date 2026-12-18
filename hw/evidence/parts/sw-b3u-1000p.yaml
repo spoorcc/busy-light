@@ -46,6 +46,9 @@ defaults:
   status: unverified
 claims:
 - id: SW-B3U-1000P.operating_force
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Operating force (OF), vertical operation (B3U-1000 series)
   category: mechanical
   typ: 1.5
@@ -53,6 +56,9 @@ claims:
   notes: The second value in the row (1.59 N) is the lateral B3U-3000 series.
   source: {page: 1, locator: Operating characteristics table, quote: '动作力(OF) 1.50±0.49 N 1.59±0.49 N'}
 - id: SW-B3U-1000P.operating_force_tolerance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Tolerance of the operating force (plus and minus)
   category: mechanical
   typ: 0.49
@@ -60,6 +66,9 @@ claims:
   notes: So the click is at 1.01 N to 1.99 N.
   source: {page: 1, locator: Operating characteristics table, quote: '动作力(OF) 1.50±0.49 N 1.59±0.49 N'}
 - id: SW-B3U-1000P.pretravel
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Pre-travel (PT) to the click, vertical operation
   category: mechanical
   typ: 0.15
@@ -68,11 +77,17 @@ claims:
     No total travel, no over-travel and no force-travel curve are in this catalogue.'
   source: {page: 1, locator: Operating characteristics table, quote: '预行程(PT) 0.15 +- 0.1'}
 - id: SW-B3U-1000P.lifetime
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Mechanical life, vertical operation
   category: mechanical
   statement: 200,000 operations or more for the B3U-1000 series (100,000 or more for the lateral B3U-3000 series).
   source: {page: 1, locator: Ratings and performance table, quote: '寿命 200,000次以上'}
 - id: SW-B3U-1000P.headline_size
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Size named in the catalogue headline
   category: mechanical
   statement: 'Headline: height 1.2 mm, width 3 mm, depth 2.5 mm. The type table of the same sheet gives a height of 1.6 mm (the LCSC and JLCPCB pages also list 1.6 mm). The assistant reads 1.2 mm as the body and 1.6 mm as the top of the plunger; the drawing decides.'
@@ -84,6 +99,9 @@ claims:
   method: extracted
   notes: 'Not machine-checked (graphic). Read 2026-12-05 on page 2 of the Chinese catalogue by two readers (the assistant and a second agent, independently): recommended land for B3U-1000P(M) outer span 4.2 +-0.1 mm, gap 2.6 +-0.1, pad height 1.7 +-0.1, pad length derived 0.8, plunger 1.5 dia. Library pads (0.9 x 1.7 at x = +-1.7) differ by exactly 0.1 mm in pad length, outer span and gap, 0 in height and centre; none above 0.1 mm. Not marked verified here (no owner-recorded verifier); see docs/verification/reports/p1-rev8-implementation.md.'
 - id: SW-B3U-1000P.reflow_peak
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Reflow terminal temperature, peak limit (B3U series)
   category: thermal
   max: 260
@@ -91,12 +109,18 @@ claims:
   notes: 'Read on the rendered page 3 (profile graph): peak 260 degC max, a heating zone above 220 degC for 60 s max, preheating 150 to 180 degC for 60 to 120 s. Only "260 max." is text; the other numbers are graph labels. The text on the same page does not say which reflow standard the profile is measured to. The 2006 print is older than the Chinese catalogue. A-5 accepts 255 degC only for the LED, so the board profile must stay inside both.'
   source: {document: b3u-en, page: 3, locator: 'Soldering, terminal temperature profile graph', quote: '260 max.'}
 - id: SW-B3U-1000P.reflow_count
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Number of solderings
   category: thermal
   statement: Do not solder the switch more than twice, including rectification soldering, with five minutes between the first and the second.
   notes: The sentence is in the safety precautions page of the same catalogue (page 5), not in the B3U page; it may be the general tactile-switch text.
   source: {document: b3u-en, page: 5, locator: Precautions for Safe Use, quote: 'Do not solder the Switch more than twice, including rectification soldering.'}
 - id: SW-B3U-1000P.washing
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Washing
   category: thermal
   statement: The switch cannot be washed; washing agent, flux and dust enter the switch and cause malfunction.

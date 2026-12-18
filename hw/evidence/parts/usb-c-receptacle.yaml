@@ -53,12 +53,18 @@ defaults:
   status: unverified
 claims:
 - id: USB-C-RECEPTACLE.contacts_usb2
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Contacts of a USB 2.0 Type-C receptacle
   category: mechanical
   statement: 'A USB 2.0 Type-C receptacle has 16 contacts: A1, A4 to A9, A12, B1, B4 to B9 and B12 (matches the 16 pins of J1 in the netlist; the shell pin SH is separate).'
   notes: From the USB-IF compliance document (a standard, not a vendor datasheet for the chosen part).
   source: {page: 28, locator: Section 4.10.1.1.1, quote: '16 contacts: A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, and B12.'}
 - id: USB-C-RECEPTACLE.llcr_initial
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Low level contact resistance, initial
   category: electrical
   max: 40
@@ -72,6 +78,9 @@ claims:
   notes: The USB Type-C Cable and Connector Specification (the document that names the pins) is not in the datasheets folder, and the vendor datasheet of the chosen receptacle is missing. The contact numbers are known only from the compliance
     document (claim contacts_usb2).
 - id: USB-C-RECEPTACLE.vbus_current_rating
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: VBUS contacts current rating, all VBUS pins together
   category: electrical
   max: 5
@@ -79,12 +88,18 @@ claims:
   notes: 'The drawing also gives 6.25 A for the GND pins together, 1.25 A for A5/B5 and 0.25 A per pin for all other pins. The HW-010 top step is about 1.5 A.'
   source: {document: gct-usb4085-dwg, page: 1, locator: Specifications Electrical, quote: 'Current Rating: 5.00A collectively for VBUS pins'}
 - id: USB-C-RECEPTACLE.voltage_rating
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Voltage rating
   category: electrical
   max: 48
   unit: V
   source: {document: gct-usb4085-dwg, page: 1, locator: Specifications Electrical, quote: 'Voltage Rating: 48V DC'}
 - id: USB-C-RECEPTACLE.contact_resistance
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Contact resistance, initial
   category: electrical
   max: 40
@@ -92,6 +107,9 @@ claims:
   notes: 50 mohm after test (same block).
   source: {document: gct-usb4085-dwg, page: 1, locator: Specifications Electrical, quote: 'Contact Resistance: 40mΩ max initial.'}
 - id: USB-C-RECEPTACLE.temp_range
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Operating temperature
   category: recommended
   min: -40
@@ -99,17 +117,26 @@ claims:
   unit: degC
   source: {document: gct-usb4085-dwg, page: 1, locator: Specifications Mechanical and environmental, quote: 'Operating Temperature: -40°C to 85°C'}
 - id: USB-C-RECEPTACLE.durability
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Durability
   category: mechanical
   statement: 20,000 mating cycles.
   source: {document: gct-usb4085-dwg, page: 1, locator: Specifications Mechanical and environmental, quote: 'Durability: 20,000 cycles'}
 - id: USB-C-RECEPTACLE.mounting
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Mounting type of the USB4085
   category: mechanical
   statement: 'Dip type, PCB top mount (through-hole). The drawing shows no edge-mount variant; the ordering grid has only contact plating and packing options.'
   notes: The project footprint has the same pad pattern as the drawing (0.85 mm pitch, 1.35 mm row offset, shell tails 8.65 mm apart against 8.64 mm) and puts the connector at the PCB edge. The overhang and fit are a mechanical question and are not checked here.
   source: {document: gct-usb4085-dwg, page: 1, locator: Title block, quote: 'Dip Type, PCB Top Mount'}
 - id: USB-C-RECEPTACLE.mpn
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g7"}
+  verified_on: "2026-12-18"
   parameter: Manufacturer part number and ordering grid
   category: other
   statement: 'USB4085-GF-A: contact plating GF (gold flash, standard), packing A (tape and reel, 700 per reel).'

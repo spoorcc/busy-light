@@ -37,6 +37,9 @@ defaults:
   package: '1206'
 claims:
 - id: RLM12.code_c_1w
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Power rating of the ordering code letter C (RLM12FTC...)
   category: electrical
   max: 1
@@ -44,18 +47,27 @@ claims:
   notes: 'Feature table note: 1 W with a total solder pad and trace size of 300 mm2. At 1/4 W the rated current of 5 mohm is still 7.07 A.'
   source: {page: 1, locator: Type designation, quote: 'C=1W'}
 - id: RLM12.tolerance_code_f
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Tolerance of the ordering code letter F
   category: electrical
   max: 1
   unit: percent
   source: {page: 1, locator: Type designation, quote: 'F:±1%'}
 - id: RLM12.tcr
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Temperature coefficient of resistance
   category: electrical
   max: 50
   unit: ppm/degC
   source: {page: 2, locator: 4. Features, quote: 'Temperature Coefficient of Resistance ±50ppm/°C'}
 - id: RLM12.operating_temperature
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Operation temperature range
   category: recommended
   min: -55
@@ -63,24 +75,36 @@ claims:
   unit: degC
   source: {page: 2, locator: 4. Features, quote: 'Operation Temperature Range -55°C~+170°C'}
 - id: RLM12.operation_life
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after operation life, 70 degC, 1000 h
   category: electrical
   max: 1
   unit: percent
   source: {page: 2, locator: 5. Reliability tests, quote: '1000 h at +70 °C, 1.5 h “ON”, 0.5 h “OFF” < ±1%'}
 - id: RLM12.soldering_heat
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after resistance to soldering heat
   category: electrical
   max: 0.5
   unit: percent
   source: {page: 2, locator: 5. Reliability tests, quote: 'T=260+/-5°C solder,10+/-1 sec dwell < ±0.5%'}
 - id: RLM12.short_time_overload
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Resistance change after 5 times rated power for 5 s
   category: electrical
   max: 0.5
   unit: percent
   source: {page: 2, locator: 5. Reliability tests, quote: '5 X rated power for 5s < ±0.5%'}
 - id: RLM12.pads_2m_50m
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g6"}
+  verified_on: "2026-12-18"
   parameter: Recommended solder pad a, b, L for 2 to 50 mohm
   category: mechanical
   statement: a 1.8 mm, b 1.7 mm, L 1.6 mm (pad width, pad length and gap of the drawing). The KiCad R_1206_3216Metric pads differ; the footprint is not changed for P1 (not a Kelvin connection).

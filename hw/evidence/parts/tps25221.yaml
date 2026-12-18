@@ -41,6 +41,9 @@ pins:
 - {id: TPS25221.pin.6, pin: '6', name: OUT, pin_type: output, source: {page: 3, locator: "Pin Functions", quote: "Power switch output, connect to load"}}
 claims:
 - id: TPS25221.abs_max_vin_out_en_fault_ilim
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Voltage range on IN, OUT, EN, FAULT, ILIM"
   category: abs_max
   min: -0.3
@@ -48,6 +51,9 @@ claims:
   unit: V
   source: {page: 4, locator: "Section 7.1", quote: "Voltage range on IN, OUT, EN, FAULT,ILIM –0.3 6"}
 - id: TPS25221.abs_max_in_to_out
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Voltage range from IN to OUT
   category: abs_max
   min: -6
@@ -55,6 +61,9 @@ claims:
   unit: V
   source: {page: 4, locator: "Section 7.1", quote: "Voltage range from IN to OUT –6 6"}
 - id: TPS25221.rec_vin
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Supply voltage VIN
   category: recommended
   min: 2.5
@@ -62,18 +71,27 @@ claims:
   unit: V
   source: {page: 4, locator: "Section 7.3", quote: "VIN Supply voltage IN 2.5 5.5 V"}
 - id: TPS25221.rec_vih_en
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: High-level input voltage EN
   category: recommended
   min: 1.7
   unit: V
   source: {page: 4, locator: "Section 7.3", quote: "VIH High-level input voltage EN 1.7 V"}
 - id: TPS25221.rec_vil_en
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Low-level input voltage EN
   category: recommended
   max: 0.66
   unit: V
   source: {page: 4, locator: "Section 7.3", quote: "VIL Low-level input voltage EN 0.66 V"}
 - id: TPS25221.rec_icon
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Output continuous current OUT
   category: recommended
   min: 0
@@ -81,6 +99,9 @@ claims:
   unit: A
   source: {page: 4, locator: "Section 7.3", quote: "ICON Output continuous current OUT 0 2 A"}
 - id: TPS25221.rec_rilim
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Current-limit threshold resistor range (nominal 1%) from ILIM to GND"
   category: recommended
   min: 20
@@ -88,6 +109,9 @@ claims:
   unit: kohm
   source: {page: 4, locator: "Section 7.3", quote: "RILIM Current-limit threshold resistor range (nominal 1%) from ILIM to GND 20 210 kΩ"}
 - id: TPS25221.ios_20k_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Current-limit threshold IOS, RILIM = 20 kohm, TJ = 25 degC"
   category: electrical
   condition: {rilim: {value: 20, unit: kohm}, temperature: {value: 25, unit: degC}}
@@ -98,6 +122,9 @@ claims:
   notes: "Row of the current-limit table; the three numbers are min, typ, max in that order (column header on page 5)."
   source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 2585 2720 2850"}
 - id: TPS25221.ios_210k_25c
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Current-limit threshold IOS, RILIM = 210 kohm, TJ = 25 degC"
   category: electrical
   condition: {rilim: {value: 210, unit: kohm}, temperature: {value: 25, unit: degC}}
@@ -107,6 +134,9 @@ claims:
   unit: mA
   source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 220 275 330"}
 - id: TPS25221.ios_210k_temp
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Current-limit threshold IOS, RILIM = 210 kohm, TJ = -40 degC to 125 degC"
   category: electrical
   condition: {rilim: {value: 210, unit: kohm}, temperature: {min: -40, max: 125, unit: degC}}
@@ -116,6 +146,9 @@ claims:
   notes: "No typical value is printed for this temperature range. Min and max are the two printed numbers."
   source: {page: 5, locator: "Electrical characteristics, current limit", quote: "–40°C ≤TJ ≤125°C 210 370"}
 - id: TPS25221.ios_nom_eq
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: "Current-limit threshold nominal, equation (1)"
   category: electrical
   condition: {rilim: {min: 20, max: 210, unit: kohm}}
@@ -123,6 +156,9 @@ claims:
   notes: "Exponent 1.004 is on the line below the quoted number in the text layer. Section 9.5.1; equation (1) also gives IOSmax and IOSmin with the same form."
   source: {page: 13, locator: "Section 9.5.1, equation (1)", quote: "55960V"}
 - id: TPS25221.t_ios
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Response time to short circuit
   category: timing
   typ: 1.5
@@ -130,17 +166,26 @@ claims:
   condition: {vin: {value: 5, unit: V}}
   source: {page: 5, locator: "Electrical characteristics", quote: "tIOS VIN = 5 V (see Figure 4) 1.5 µs"}
 - id: TPS25221.fault_active_low
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: FAULT output polarity
   category: function
   statement: "FAULT is an active-low open-drain output, asserted during over-current and over-temperature."
   source: {page: 3, locator: "Pin Functions", quote: "Active-low open-drain output, asserted during over-current"}
 - id: TPS25221.en_active_high
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: EN polarity
   category: function
   statement: "EN is active high on the TPS25221DBV: logic high turns on the power switch."
   notes: "The pin table reads logic high/low; the comparison table says High for the DBV part (page 3)."
   source: {page: 3, locator: "Device Comparison Table", quote: "2 N High Adjustable N SOT-23 (6) TPS25221DBV"}
 - id: TPS25221.latch_off
+  status: verified
+  verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}
+  verified_on: "2026-12-18"
   parameter: Latch-off after current limit
   category: function
   statement: "The DBV part has no latch-off (comparison table, column Latch off = N). Over-current is constant-current limiting, not latch-off."
