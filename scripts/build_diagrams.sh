@@ -35,7 +35,12 @@ fi
 if ((${#wd[@]})); then
   need wavedrom-cli "Run: npm ci --prefix scripts/diagrams"
   mkdir -p "$OUT/wavedrom"
-  for f in "${wd[@]}"; do "$(bin wavedrom-cli)" -i "$f" -s "$OUT/wavedrom/$(basename "${f%.json}").svg"; done
+  # wavedrom-cli has no theme option; wavedrom_theme.py applies the project colours and font afterwards.
+  for f in "${wd[@]}"; do
+    svg="$OUT/wavedrom/$(basename "${f%.json}").svg"
+    "$(bin wavedrom-cli)" -i "$f" -s "$svg"
+    python3 -I "$ROOT/scripts/wavedrom_theme.py" "$svg"
+  done
 fi
 
 if [[ $CHECK -eq 1 ]]; then
