@@ -68,21 +68,26 @@ def server(cx: float, cy: float, w: float = 110, h: float = 126) -> str:
     return "".join(out)
 
 
-def key(cx: float, cy: float, s: float = 1.0) -> str:
-    """A key, for a token: an outlined bow, shaft and teeth in the line style of the panels."""
+def key(cx: float, cy: float, s: float = 1.0, angle: float = 135) -> str:
+    """A key, for a token: an outlined bow, shaft and teeth in the line style of the panels.
+
+    The angle is the turn of the key about its centre. The diagonal follows the Ionicons key
+    (MIT licence), which has a hollow bow at the top right and the teeth at the lower left.
+    """
     ring_x = cx - 22 * s
     bow_r = 16 * s
     shaft_h = 10 * s
     shaft_end = cx + 44 * s
     teeth = rect(cx + 22 * s, cy, 7 * s, 14 * s, r=2, fill=PAPER) + rect(
-        shaft_end - 8 * s, cy, 8 * s, 10 * s, r=2, fill=PAPER
+        shaft_end - 14 * s, cy, 6 * s, 10 * s, r=2, fill=PAPER
     )
     # Teeth and shaft first; the bow is drawn last, so it covers the joint.
-    return (
+    body = (
         teeth
         + rect(ring_x, cy - shaft_h / 2, shaft_end - ring_x, shaft_h, r=2, fill=PAPER)
         + circle(ring_x, cy, bow_r, fill=PAPER)
     )
+    return f'<g transform="rotate({angle:.0f} {cx:.1f} {cy:.1f})">{body}</g>'
 
 
 def lock(cx: float, cy: float, s: float = 1.0, colour: str = INK, shut: bool = True) -> str:
