@@ -42,6 +42,8 @@ hardware paths to current ones.
 
 ### Changed
 
+- **Part datasheet claims checked against the datasheets** (hw/evidence, 2026-12-18): 467 of 470 unverified claims are `verified` by a separate AI check (not a human review); 2 are `disputed` and 1 stays unverified. Three claims were corrected to the datasheet and one mislabelled thermal claim was removed. Details and the open items: `docs/journal/2026-12-18-goldfish-evidence-check.md`.
+- **Part lifecycle states are dated** (plan 26 S3, HW-026, HW-028): 33 part records that were `unknown` are `active`, checked on 2026-12-18 against the LCSC part pages (`sourcing/snapshots/sourcing-check-2026-12-18.md`). The sourcing check now gives no warning.
 - **Radio module U9 is the ESP32-C3-MINI-1-H4X** (HW-008, owner decision D102, 2026-12-18): the N4X had no stock at JLCPCB or LCSC. Same pin table, land pattern and size; the chip revision is v1.1 as before; rated to 105 degC. The radio certificates of the module family do not name this variant, and the owner accepts that for the proto phase (`docs/journal/2026-12-18-u9-h4x.md`).
 - **Part records and offline sourcing check** (plan 26 S2 and S3, ADR-0037, HW-026 to HW-029): the BOM order numbers and part data are one record per part in `sourcing/avl/`; `scripts/check_sourcing.py` checks the stored schematic against them. The stored schematic and board are unchanged.
 - **Sourcing folder** (plan 26 S1, ADR-0037, HW-026 to HW-029): the sourcing reports move to `sourcing/snapshots/` and the order waiver lists to `sourcing/waivers/`; the five shop records are in `sourcing/suppliers/`, read by `scripts/avl.py`. The order files and checks read the new paths; no stored board or schematic byte changes.
