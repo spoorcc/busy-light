@@ -41,3 +41,16 @@ def test_the_render_script_exports_a_dark_twin_of_each_sheet() -> None:
     assert "--theme" in script
     assert script.count('"$BG" -dark') == 2  # the two halves of the sheet
     assert "gave a light page" in script  # a theme that is not dark stops the script
+
+
+def test_dark_blue_text_becomes_a_light_soft_blue() -> None:
+    hue, light, sat = colorsys.rgb_to_hls(*(c / 255 for c in dark.dark_pixel((0, 0, 194))))
+    assert 0.55 <= hue <= 0.75
+    assert light >= 0.75
+    assert sat <= 0.75
+
+
+def test_the_yellow_part_body_becomes_a_faint_slate() -> None:
+    r, g, b = dark.dark_pixel((255, 255, 194))
+    assert b >= r  # no mustard: the tint is cool
+    assert max(r, g, b) < 90  # and it stays dark
