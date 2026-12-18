@@ -61,9 +61,9 @@ Point at a block to find it on the board. Select it to learn how it works.
 
 :::::{container} cards
 ::::{container} card
-[Tutorials](tutorials/first-circuit.md)
+[Tutorials](tutorials/set-up-lumnal.md)
 
-Predict how a circuit of the board behaves, then check it in the simulator.
+Follow a lesson from start to finish.
 
 Preview: [set up Lumnal on your Wi-Fi network](tutorials/set-up-lumnal.md), with pictures of the setup page.
 ::::
@@ -88,7 +88,6 @@ Understand why each circuit is there.
 :caption: Tutorials
 :hidden:
 
-tutorials/first-circuit
 tutorials/set-up-lumnal
 ```
 
