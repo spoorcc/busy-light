@@ -20,6 +20,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import docs_led_layout as layout
+
 ROOT = Path(__file__).resolve().parents[1]
 SCREENS = ROOT / "docs" / "site" / "_prototype" / "setup" / "screens"
 OUT = ROOT / "docs" / "site" / "_art" / "setup"
@@ -31,8 +33,8 @@ WARN = "#D32F2F"
 PAPER = "#FFFFFF"
 SOFT = "#E4E2DA"
 STROKE = 4
-RING_LEDS = 32  # SYS-001
-CENTRE_LEDS = 4  # SYS-001
+RING_LEDS = layout.RING_LEDS  # SYS-001
+CENTRE_LEDS = layout.CENTRE_LEDS  # SYS-001
 SCREEN_PX = (195, 422)  # the prototype screens at half size, to keep the panels small
 
 
@@ -119,29 +121,30 @@ def wifi(cx: float, cy: float, size: float = 40, colour: str = INK) -> str:
     return "".join(arcs) + circle(cx, cy, 4.5, fill=colour, width=0)
 
 
-def ring(cx: float, cy: float, r: float, gap: bool = False) -> str:
-    """The ring of 32 LEDs round 4 centre LEDs, as a rainbow; with `gap`, three LEDs are red."""
+def ring(cx: float, cy: float, scale: float, lit: str = ACCENT) -> str:
+    """The LEDs D1 to D36 at the positions of the board. `scale` is pixels per millimetre."""
     dots = []
-    gap_leds = (0, 1, 2, 3)
-    for i in range(RING_LEDS):
-        a = 2 * math.pi * i / RING_LEDS - math.pi / 2
-        red = gap and i in gap_leds
-        # with a gap, the rainbow skips red so that only the gap is red
-        hue = 0.1 + 0.75 * (i - len(gap_leds)) / (RING_LEDS - len(gap_leds)) if gap else i / RING_LEDS
-        colour = WARN if red else _hex(hue)
-        dots.append(circle(cx + r * math.cos(a), cy + r * math.sin(a), r * (0.11 if red else 0.075), fill=colour, width=0))
-    for i in range(CENTRE_LEDS):
-        a = math.pi / 4 + i * math.pi / 2
-        dots.append(circle(cx + r * 0.2 * math.cos(a), cy + r * 0.2 * math.sin(a), r * 0.06, fill=SOFT, width=0))
+    for i, (x, y) in enumerate(layout.led_positions()):
+        centre_led = i >= RING_LEDS
+        colour = SOFT if centre_led else lit
+        dots.append(circle(cx + x * scale, cy + y * scale, scale * (1.2 if centre_led else 1.7), fill=colour, width=0))
     return "".join(dots)
 
 
-def device(cx: float, cy: float, r: float = 80, gap: bool = False, rays: bool = False) -> str:
-    parts = [circle(cx, cy, r * 1.22, fill="#F7F6F2"), circle(cx, cy, r * 0.42, fill=PAPER, width=3), ring(cx, cy, r, gap)]
+def device(cx: float, cy: float, scale: float = 2.5, lit: str = ACCENT, rays: bool = False) -> str:
+    """Lumnal from above: housing, connector in the right gap, centre button and LEDs."""
+    housing = layout.HOUSING_RADIUS_MM * scale
+    box_x, box_y, half_x, half_y = layout.connector_box_mm()
+    parts = [
+        circle(cx, cy, housing, fill="#F7F6F2", width=max(2, round(scale * 1.2))),
+        rect(cx + (box_x - half_x) * scale, cy + (box_y - half_y) * scale, 2 * half_x * scale, 2 * half_y * scale, r=3, fill=SOFT, width=max(2, round(scale))),
+        circle(cx, cy, layout.BUTTON_RADIUS_MM * scale, fill=PAPER, width=max(2, round(scale))),
+        ring(cx, cy, scale, lit),
+    ]
     if rays:
         for i in range(12):
             a = 2 * math.pi * i / 12
-            parts.append(line(cx + r * 1.38 * math.cos(a), cy + r * 1.38 * math.sin(a), cx + r * 1.52 * math.cos(a), cy + r * 1.52 * math.sin(a), ACCENT, 4))
+            parts.append(line(cx + housing * 1.12 * math.cos(a), cy + housing * 1.12 * math.sin(a), cx + housing * 1.26 * math.cos(a), cy + housing * 1.26 * math.sin(a), ACCENT, 4))
     return "".join(parts)
 
 
@@ -194,7 +197,7 @@ def _frame(body: str, label: str) -> str:
 
 def parts() -> str:
     cells = [
-        (95, 100, "Lumnal", lambda cx, cy: device(cx, cy, 34)),
+        (95, 100, "Lumnal", lambda cx, cy: device(cx, cy, 1.1, lit=INK)),
         (240, 100, "USB-C supply", lambda cx, cy: rect(cx - 28, cy - 24, 56, 48, r=8) + line(cx - 12, cy - 24, cx - 12, cy - 38) + line(cx + 12, cy - 24, cx + 12, cy - 38) + line(cx + 28, cy, cx + 44, cy, width=5)),
         (385, 100, "Label", lambda cx, cy: rect(cx - 36, cy - 30, 72, 60, r=8) + qr(cx - 26, cy - 22, 36) + line(cx + 14, cy - 12, cx + 26, cy - 12, width=3) + line(cx + 14, cy, cx + 26, cy, width=3) + line(cx + 14, cy + 12, cx + 26, cy + 12, width=3)),
         (165, 250, "Wi-Fi password", lambda cx, cy: wifi(cx, cy - 4, 30) + rect(cx - 40, cy + 8, 80, 28, r=8, width=3) + text(cx, cy + 30, "••••", size=22)),
@@ -208,9 +211,12 @@ def parts() -> str:
 
 
 def p_plug() -> str:
-    brick = rect(40, 135, 76, 70, r=10) + line(62, 135, 62, 112) + line(94, 135, 94, 112) + line(40, 170, 28, 170, width=3)
-    cable = line(116, 170, 238, 170, width=6) + rect(232, 160, 18, 20, r=4, fill=INK)
-    return badge(1) + brick + cable + device(340, 170, 70, rays=True)
+    scale = 2.3
+    cx, cy = 160, 170
+    port_x = cx + layout.HOUSING_RADIUS_MM * scale  # the housing edge in the connector gap
+    brick = rect(385, 135, 76, 70, r=10) + line(405, 135, 405, 112) + line(437, 135, 437, 112) + line(461, 170, 473, 170, width=3)
+    cable = line(port_x + 8, cy, 385, 170, width=6) + rect(port_x - 2, cy - 10, 16, 20, r=4, fill=INK)
+    return badge(1) + device(cx, cy, scale, rays=True) + cable + brick
 
 
 def p_scan() -> str:
@@ -244,16 +250,17 @@ def p_back() -> str:
     home = wifi(95, 150, 50) + tick(95, 215, 18)
     body = phone(270, 24, 130, 292)
     bar = rect(280, 52, 110, 26, r=13, fill="#F7F6F2", colour=INK, width=3) + line(298, 65, 372, 65, SOFT, 6)
-    return badge(9) + home + arrow(165, 160, 250, 160) + body + bar + device(335, 180, 38)
+    return badge(9) + home + arrow(165, 160, 250, 160) + body + bar + device(335, 180, 1.2)
 
 
 def p_fail() -> str:
-    return phone(60, 12, 140, 316, "05-could-not-connect.png") + tap(130, 281) + arrow(225, 170, 280, 170) + device(380, 170, 56, gap=True) + cross(380, 285, 14)
+    return phone(170, 12, 140, 316, "05-could-not-connect.png") + tap(240, 281) + cross(380, 120, 28)
 
 
 def p_hold() -> str:
-    pressed = circle(240, 150, 40, fill=PAPER, colour=ACCENT, width=6) + circle(240, 150, 22, fill=ACCENT, width=0)
-    return device(240, 150, 80) + pressed + circle(240, 150, 56, fill="none", colour=ACCENT, width=3) + text(240, 300, "5 s", size=44, colour=ACCENT)
+    scale = 2.7
+    pressed = circle(240, 150, layout.BUTTON_RADIUS_MM * scale, fill=PAPER, colour=ACCENT, width=6) + circle(240, 150, 14, fill=ACCENT, width=0)
+    return device(240, 150, scale, lit=INK) + pressed + circle(240, 150, layout.BUTTON_RADIUS_MM * scale + 14, fill="none", colour=ACCENT, width=3) + text(240, 318, "5 s", size=40, colour=ACCENT)
 
 
 def p_parts() -> str:
@@ -262,7 +269,7 @@ def p_parts() -> str:
 
 PANELS: dict[str, tuple[Callable[[], str], str]] = {
     "00-parts": (p_parts, "The parts you need: Lumnal, a USB-C power supply, the label, your Wi-Fi password and a phone."),
-    "01-plug": (p_plug, "A USB-C power supply is connected to Lumnal. The ring lights in a rainbow."),
+    "01-plug": (p_plug, "A USB-C power supply is connected to the connector of Lumnal. The LED ring is lit."),
     "02-scan": (p_scan, "A phone camera points at the QR code on the label."),
     "03-join": (p_join, "The phone joins the setup network of Lumnal, shown by a Wi-Fi symbol and a tick."),
     "04-choose": (p_screen(4, "01-choose-network.png", tap(240, 297)), "Setup page 1 of 3 on a phone: the list of Wi-Fi networks."),
@@ -271,7 +278,7 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     "07-wait": (p_screen(7, "04-connecting.png"), "The setup page shows that Lumnal is connecting."),
     "08-done": (p_screen(8, "06-ready.png", tap(240, 297)), "The setup page shows that Lumnal is connected, with its address and a Done button."),
     "09-back": (p_back, "The phone switches back to your Wi-Fi network and opens the address of Lumnal."),
-    "x1-failed": (p_fail, "The setup page shows that Lumnal is not connected. The ring has a red gap."),
+    "x1-failed": (p_fail, "The setup page shows that Lumnal is not connected. A cross marks the failure."),
     "x2-hold": (p_hold, "A finger presses the button of Lumnal for 5 seconds."),
 }
 

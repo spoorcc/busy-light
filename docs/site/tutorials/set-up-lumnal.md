@@ -21,9 +21,9 @@ What you need.
 ::::{container} panel-row
 
 :::{figure} ../_art/setup/01-plug.svg
-:alt: A USB-C power supply is connected to Lumnal. The ring lights in a rainbow.
+:alt: A USB-C power supply is connected to the connector of Lumnal. The LED ring is lit.
 
-Connect Lumnal to the USB-C power supply. Wait for the rainbow ring.
+Connect Lumnal to the USB-C power supply. Wait until the ring shows the setup pattern.
 :::
 
 :::{figure} ../_art/setup/02-scan.svg
@@ -86,9 +86,9 @@ Compare the fingerprint that the web interface shows with the fingerprint in you
 ::::{container} panel-row
 
 :::{figure} ../_art/setup/x1-failed.svg
-:alt: The setup page shows that Lumnal is not connected. The ring has a red gap.
+:alt: The setup page shows that Lumnal is not connected. A cross marks the failure.
 
-Red gap in the ring? Check the Wi-Fi password. Tap **Try again**. Still no? Tap **Choose another network**.
+Red gap in the ring on the setup page? Check the Wi-Fi password. Tap **Try again**. Still no? Tap **Choose another network**.
 :::
 
 :::{figure} ../_art/setup/x2-hold.svg
@@ -102,7 +102,7 @@ Setup page closed? Hold the button for 5 seconds. Forgot the web password? The s
 You lost the label? Only a USB cable and the physical Lumnal can read the setup password.
 [Procedure to be defined.]
 
-The rainbow ring is the setup pattern on the setup page. The pattern on Lumnal itself is not defined yet.
+On the setup page, a rainbow ring is the setup pattern and a red gap means the connection failed. The ring pictures on this page do not show the pattern of Lumnal. That pattern is not defined yet.
 
 ## Next step
 

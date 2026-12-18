@@ -16,14 +16,16 @@ PAGE = Path(__file__).resolve().parents[2] / "docs" / "site" / "tutorials" / "se
 
 def test_the_ring_has_36_leds_as_in_sys_001() -> None:
     assert panels.RING_LEDS + panels.CENTRE_LEDS == 36
-    svg = panels.ring(0, 0, 80)
-    assert svg.count("<circle") == 36
+    assert panels.ring(0, 0, 2.5).count("<circle") == 36
 
 
-def test_a_ring_with_a_gap_has_exactly_four_red_leds() -> None:
-    svg = panels.ring(0, 0, 80, gap=True)
-    assert svg.count(f'fill="{panels.WARN}"') == 4
-    assert panels.ring(0, 0, 80).count(f'fill="{panels.WARN}"') == 0
+def test_no_panel_shows_a_ring_pattern_of_the_device() -> None:
+    """The pattern of the ring on Lumnal is not defined: the panels use one neutral colour."""
+    for name in panels.PANELS:
+        svg = panels.render(name)
+        assert panels.WARN not in svg.replace(f'stroke="{panels.WARN}"', "") or name == "x1-failed", name
+    svg = panels.device(100, 100, 2.5)
+    assert svg.count(f'fill="{panels.ACCENT}"') == panels.RING_LEDS
 
 
 @pytest.mark.parametrize("name", list(panels.PANELS))
