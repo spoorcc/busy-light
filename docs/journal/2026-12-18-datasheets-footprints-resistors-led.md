@@ -4,7 +4,7 @@ Owner request: package drawings for four footprints, four resistor datasheets, t
 
 ## Decisions taken for the request
 - LED: stays. ADR-0004 and `hw/kicad/gen/layout_full.py` use the WS2812B-2020 footprint. WS2812B-2020-V6 datasheet fetched.
-- SW1: not treated as open. ADR-0026 (Accepted for the working direction, 2026-11-29) chooses the Omron B3U-1000P, and the generated board uses it. KSC221 and TL3342 were not fetched. Open point for the owner: `hw/evidence/parts/sw-tl3342.yaml` still says `selection: chosen`, which contradicts ADR-0026.
+- SW1: not treated as open. ADR-0026 (Accepted for the working direction, 2026-11-29) chooses the Omron B3U-1000P, and the generated board uses it. KSC221 and TL3342 were not fetched. Open point for the owner: `hw/evidence/parts/sw-tl3342.yaml` still says `selection: chosen`, which contradicts ADR-0026. (Resolved the same day: commit `0301cb6` set it to `candidate`; see the update at the end.)
 
 ## Package drawings (already in the local PDFs, except the Diodes land pattern)
 Folder: `/home/ben/Programming/busy-light-datasheets/`
@@ -53,7 +53,7 @@ Checker after these changes: 39 files, 624 ids, 0 errors. `claim:source-missing=
 Still open:
 - Datasheet for GRM3195C1H683JA05D (the 68 nF C1 part).
 - Owner decision on whether C27 stays, and at what value.
-- Owner decision on SW1. The TL3342 and KSC221 sheets are filed, but ADR-0026 chose the B3U-1000P. `sw-tl3342.yaml` still says `selection: chosen`.
+- Owner decision on SW1. The TL3342 and KSC221 sheets are filed, but ADR-0026 chose the B3U-1000P. `sw-tl3342.yaml` says `selection: candidate` (set in `0301cb6`; see the update at the end).
 - The journal and the datasheets README now cover the uploads above. Nothing committed.
 
 ## Later on 2026-12-18: C1 datasheet (68 nF)
@@ -69,3 +69,8 @@ Still open:
 - The Murata 150 nF record (`murata-grm31c5c1h154je02.yaml`) stays as a candidate with `used_in: []`.
 - Tests before the change (scratch venv, system Python with pcbnew 10.0.8, pinned test packages without hash check for pyyaml): 1058 passed, 4 skipped, 1 failed. The failure is `test_stored_board.py` (panel_tabs output parse), present before the change and not related to C27.
 - Not run: the CI workflow itself (only its test), KiCad ERC/DRC on the stored board (no board output changed).
+
+## Update 2026-12-18
+
+- `hw/evidence/parts/sw-tl3342.yaml` is `selection: candidate` in HEAD (set by `0301cb6`). The open point above is closed.
+- The file `review busy-light.eml` in the repository root was deleted at the owner's request. It was never tracked and is excluded by `.git/info/exclude`.
