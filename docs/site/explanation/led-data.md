@@ -15,6 +15,30 @@ The signal takes this path:
 
 Background: [HW-002](repo:docs/requirements/hw.md), [ADR-0004](repo:docs/decisions/ADR-0004-led-type-and-drive.md).
 
+## Data protocol
+
+The line carries one wire of pulses. Each bit has a high pulse, then a low pulse. The length of the high pulse sets the bit value.
+A 0 has a short high pulse. A 1 has a long high pulse. Both bits end with a low pulse.
+
+![Two bit shapes and a frame of bits 1, 0, 1, then a reset low. A 1 has a long high pulse, a 0 a short one. The line stays low to reset.](../../diagrams/generated/wavedrom/led-data-bits.svg)
+
+*Figure: the bit shapes. Each tick is 0.1 µs. The pulse lengths in the figure lie inside the limits of the table below. They are not settings of a device.*
+
+| Part of a bit | Minimum | Maximum |
+|---------------|---------|---------|
+| High pulse of a 0 | 0.22 µs | 0.38 µs |
+| High pulse of a 1 | 0.58 µs | 1 µs |
+| Low pulse of a 0 | 0.58 µs | 1 µs |
+| Low pulse of a 1 | 0.58 µs | 1 µs |
+| One bit period (high and low) | 1.25 µs | not limited in the datasheet |
+| Reset (low between frames) | 280 µs | not limited in the datasheet |
+
+The limits come from the [datasheet record of the LED](repo:hw/evidence/parts/ws2812b-2020-v6.yaml). The record is not yet checked against a copy of the manufacturer datasheet.
+
+Each LED takes 24 bits for its colour: 8 bits for each of the three channels, so 256 levels per channel. The first LED takes the first 24 bits and passes the rest on at its data output. The order of the three channels inside the 24 bits is not yet in the record. It must be confirmed before the firmware is written.
+
+After the last bit, the line stays low for at least 280 µs. The LEDs then show the new frame.
+
 ## Try it
 
 Use the controls below the circuit. The values on the right change at once.
