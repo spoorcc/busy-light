@@ -56,8 +56,8 @@ myst_url_schemes = {
         "url": f"{REPOSITORY}/blob/{COMMIT}/{{{{path}}}}#{{{{fragment}}}}",
         "title": "{{path}}",
     },
-    # `evidence:` names a row of the evidence register page (plain HTML anchors, which the link check
-    # does not follow); the target is the built page, relative to the page that holds the link.
+    # `evidence:` names a row of the evidence register page. The link check does not follow plain
+    # HTML anchors; the target is the built page, relative to the page that holds the link.
     "evidence": {"url": "{{path}}#{{fragment}}", "title": "{{path}}"},
 }
 html_theme = "furo"

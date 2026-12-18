@@ -13,7 +13,8 @@ the hand-written pages, and --check fails when a page is out of date or names an
 
 Usage:
   python3 -I scripts/docs_registers.py          write the links into the hand-written site pages
-  python3 -I scripts/docs_registers.py --check  exit 1 when a page is out of date or a risk is unknown
+  python3 -I scripts/docs_registers.py --check  exit 1 when a page is out of date
+                                                or a risk is unknown
 """
 
 from __future__ import annotations
@@ -25,16 +26,17 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_requirement_refs as refs  # noqa: E402
-
 import yaml  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
 REFERENCE = SITE / "reference"
 OUT = SITE / "_generated" / "registers"
+QUOTE_MIN = 40  # a quoted phrase at least this long is not repeated in the register
 RISK_SRC = ROOT / "docs" / "risk" / "risk-register.md"
 EVIDENCE_SRC = ROOT / "hw" / "evidence" / "parts"
 
@@ -71,7 +73,7 @@ def claim_anchor(cid: str) -> str:
     return "claim-" + re.sub(r"[^a-z0-9]+", "-", cid.lower()).strip("-")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def risks(src: Path = RISK_SRC) -> tuple[Risk, ...]:
     text = src.read_text(encoding="utf-8")
     out = []
@@ -139,11 +141,11 @@ def _words(text: object) -> str:
     return " ".join(str(text).split()).lower()
 
 
-def _value(c: dict) -> str:
+def _value(c: dict[str, Any]) -> str:
     if "statement" in c:
         # a statement in the words of the document is not shown: the register keeps no quotation
         quote = _words((c.get("source") or {}).get("quote", ""))
-        if len(quote) > 40 and quote.rstrip(".") in _words(c["statement"]):
+        if len(quote) > QUOTE_MIN and quote.rstrip(".") in _words(c["statement"]):
             return "(the statement repeats the document; not shown)"
         return " ".join(str(c["statement"]).split())
     if "formula" in c:
@@ -155,12 +157,12 @@ def _value(c: dict) -> str:
     return ", ".join(parts) + (f" {c['unit']}" if "unit" in c else "")
 
 
-def _condition(c: dict) -> str:
+def _condition(c: dict[str, Any]) -> str:
     cond = c.get("condition") or {}
     return "; ".join(f"{k} {_cond_value(v)}" for k, v in cond.items()) or "-"
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def claims(src: Path = EVIDENCE_SRC) -> tuple[Claim, ...]:
     out: list[Claim] = []
     for path in sorted(src.glob("*.yaml")):
@@ -233,8 +235,12 @@ def risk_page(src: Path = RISK_SRC) -> str:
     rows = ["| Risk | Title | Initial risk | Status |", "|---|---|---:|---|"]
     for r in items:
         anchor = risk_anchor(r.rid, r.title)
-        rows.append(f"| [{r.rid}](#{anchor}) | {_cell(r.title)} | {r.initial} | {_cell(r.status)} |")
-    summary = ", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda kv: -kv[1]))
+        rows.append(
+            f"| [{r.rid}](#{anchor}) | {_cell(r.title)} | {r.initial} | {_cell(r.status)} |"
+        )
+    summary = ", ".join(
+        f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda kv: -kv[1])
+    )
     out = [
         intro.rstrip(),
         "",
@@ -271,7 +277,8 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
     for key, rows in parts.items():
         first = rows[0]
         out.append(
-            f"| {_cell(key)} | {_cell(first.manufacturer)} | {_cell(first.selection)} | {len(rows)} |"
+            f"| {_cell(key)} | {_cell(first.manufacturer)} | {_cell(first.selection)} "
+            f"| {len(rows)} |"
         )
     out += ["", "## Claims", ""]
     for key, rows in parts.items():
@@ -279,7 +286,8 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
         out += [
             f"### {key}",
             "",
-            f"{_cell(first.mpn)}, {_cell(first.manufacturer)}, selection: {_cell(first.selection)}.",
+            f"{_cell(first.mpn)}, {_cell(first.manufacturer)}, "
+            f"selection: {_cell(first.selection)}.",
             "",
             "| Claim | Parameter | Category | Value | Condition | Source | Status |",
             "|---|---|---|---|---|---|---|",
@@ -287,8 +295,9 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
         for c in rows:
             anchor = claim_anchor(c.cid)
             out.append(
-                f'| <span id="{anchor}"></span>`{c.cid}` | {_cell(c.parameter)} | {_cell(c.category)} '
-                f"| {_cell(c.value)} | {_cell(c.condition)} | {_cell(c.source)} | {_cell(c.status)} |"
+                f'| <span id="{anchor}"></span>`{c.cid}` | {_cell(c.parameter)} '
+                f"| {_cell(c.category)} | {_cell(c.value)} | {_cell(c.condition)} "
+                f"| {_cell(c.source)} | {_cell(c.status)} |"
             )
         out.append("")
     return "\n".join(out).rstrip() + "\n"

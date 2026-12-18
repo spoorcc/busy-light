@@ -70,6 +70,14 @@ ALLOW: set[str] = {
     "hw/evidence/parts/usblc6-2p6.yaml",
     "hw/evidence/parts/ws2812b-2020-v6.yaml",
     "hw/evidence/parts/ws2812b.yaml",
+    "hw/evidence/parts/74ahct1g125-diodes.yaml",
+    "hw/evidence/parts/74ahct1g125gw.yaml",
+    "hw/evidence/parts/74lvc1g04gw.yaml",
+    "hw/evidence/parts/74lvc1g125gw.yaml",
+    "hw/evidence/parts/murata-grm3195c1h683ja05d.yaml",
+    "hw/evidence/parts/murata-grm31c5c1e474je01.yaml",
+    "hw/evidence/parts/murata-grm31c5c1h154je02.yaml",
+    "hw/evidence/parts/tps25221.yaml",
     "hw/evidence/schema/part-evidence.schema.json",
 }
 
