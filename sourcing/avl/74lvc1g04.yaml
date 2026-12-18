@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C8207"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SC-70-5 (DCK), ADR-0023"

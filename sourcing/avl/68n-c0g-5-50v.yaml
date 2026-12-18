@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C3847777"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "LCSC page 2026-11-24: 2,335 in stock; JLCPCB page 2,338 (extended); 1206 68 nF C0G 5 % 50 V (ADR-0025)"

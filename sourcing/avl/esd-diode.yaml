@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C51450"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "owner choice 2026-11-09; data sheet PESDxL1BA series Rev. 02 (2009, NXP era) read 2026-11-09 (hw/evidence/parts/pesd3v3l1ba.yaml, unverified claims); LCSC listing via web search, stock and Basic/Extended status not read; a newer Nexperia revision may differ"

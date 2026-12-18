@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C15850"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "LCSC/JLCPCB listing, web lookup 2026-11-09; X5R +-10 %. DC-bias curve read from the Samsung Component Library 2026-11-09 and applied in hw/sim/scripts/dc_bias_caps.py; 0805 10 uF 25 V (C3); listing showed 0 stock"

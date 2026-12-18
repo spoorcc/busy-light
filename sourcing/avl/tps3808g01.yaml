@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C19653"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "LCSC and JLCPCB part pages 2026-11-24: LCSC stock 0, JLCPCB overseas stock 4 (thin; extended); datasheet SBVS050N (hw/evidence/parts/tps3808g01.yaml); fallback Q1 variant C130062, pin-compatible, datasheet not read"

@@ -286,7 +286,7 @@ def test_sc08_unknown_and_stale_records_are_one_warning_line(tree: Path) -> None
 def test_the_repository_passes_and_lists_its_warnings() -> None:
     report = cs.check(today=TODAY)
     assert report.errors == []
-    assert len(report.warnings) == 1 and "lifecycle unknown" in report.warnings[0]
+    assert report.warnings == []  # every record has a dated lifecycle (snapshot of 2026-12-18)
     assert cs.main(["--today", "2026-12-18"]) == 0
 
 

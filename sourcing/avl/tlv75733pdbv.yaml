@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C485517"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08 only; no TI page seen"

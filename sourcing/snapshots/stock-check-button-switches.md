@@ -8,12 +8,12 @@ change). The other owner questions of plan 09 section 7 stay open.
 ## 1. Method and access
 
 - Product pages of LCSC (`www.lcsc.com/product-detail/C...`) and JLCPCB (`jlcpcb.com/partdetail/C...`) were fetched with `curl` from the container
-  (both hosts are allowed in the `busy-light` environment) and the embedded page data was read with a script. The datasheets were fetched from
+  (both hosts are allowed in the repository's environment) and the embedded page data was read with a script. The datasheets were fetched from
   `datasheet.lcsc.com` (links on the LCSC pages). The assistant's WebFetch helper agents could not resolve the two hosts (DNS error); the `curl` path worked.
 - **Stock.** The LCSC page data holds the part's own stock (`stockNumber`). The JLCPCB page data holds the class (`componentLibraryType`: `base` = Basic,
   `expand` = Extended) but **not** the part's own JLCPCB stock: its `stockCount` values belong to related parts, so the JLCPCB stock of these parts was **not read**.
   The JLCPCB `overseasStockCount` is listed below as a second, unlabelled number. The class has one source (the JLCPCB page).
-- The PDFs are in a scratch folder outside the repository (`BUSY_LIGHT_DATASHEETS`), as for the other parts. `check_part_evidence.py` ran on the three switch
+- The PDFs are in a scratch folder outside the repository (the datasheet folder variable, see `hw/evidence/README.md`), as for the other parts. `check_part_evidence.py` ran on the three switch
   files against that folder: 3 document hashes and 15 quotes checked, 0 errors. Dimensions come from drawings and are **not** machine-checked (carried in `notes`).
 - Not done: no JLCPCB search API (a POST was denied earlier in the session and was not retried), no distributor other than LCSC, no vendor contact, no sample.
 

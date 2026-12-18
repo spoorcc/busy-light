@@ -8,8 +8,8 @@ order_numbers:
   lcsc: "C138714"
 no_order_number_reason: null
 lifecycle:
-  state: "unknown"
-  checked_on: null
-  source: null
+  state: "active"
+  checked_on: "2026-12-18"
+  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
   decision: null
 provenance: "LCSC part page 2026-12-09 (22,955 in stock) and JLCPCB part page 2026-12-09 (extended, overseas stock 39,734); datasheet SLVSBO7O (August 2024) read 2026-12-09, hw/evidence/parts/tpd4e05u06.yaml; ADR-0035 (Proposed)"
