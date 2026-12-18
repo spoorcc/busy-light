@@ -1023,10 +1023,12 @@ def generate(out: Path = dc.OUT, art: Path = ART) -> None:
             RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png",
             art / f"schematic-{number}.png",
         )
-        docs_dark.darken(
-            RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png",
-            art / f"schematic-{number}-dark.png",
-        )
+        light = RENDERS / f"board-schematic-{number}-{SHEET_FILES[number]}.png"
+        exported = light.with_name(light.stem + "-dark.png")  # a KiCad export with a dark theme
+        if exported.is_file():
+            shutil.copyfile(exported, art / f"schematic-{number}-dark.png")
+        else:  # until the render script has run with a dark theme: re-colour the light sheet
+            docs_dark.darken(light, art / f"schematic-{number}-dark.png")
     (art / "logo.svg").write_text(logo_svg(), encoding="utf-8")
     net = dc.read_netlist(dc.NETLIST)
     values = {ref: part.value for ref, part in net.parts.items()}

@@ -6,6 +6,9 @@
 #   <panel.kicad_pcb>   the panel of the order package: scripts/fab.sh <board> <package dir> writes it
 # Writes board-schematic-1-input.png to board-schematic-4-leds.png (four crops of the sheet), board-pcb-layers.png, board-pcb-top3d.png,
 # board-pcb-bottom3d.png and board-panel-top3d.png.
+# Each schematic crop also gets a dark twin (same name with -dark before .png) for the dark theme of the documentation site
+# (SYS-054): the same sheet exported with the KiCad colour theme SCH_DARK_THEME (default "KiCad Classic"), cut with the
+# geometry of the light sheet. Set SCH_DARK_THEME=none to skip. The script stops if the theme does not give a dark page.
 # Needs kicad-cli (KiCad 10), pdftoppm (poppler) and ImageMagick (convert, montage) with the DejaVu Sans font.
 # The 3D views also need pcbnew in python3: render_models.py copies the board and adds the models KiCad does not have.
 # Images are tool exports; nothing is edited by hand. Some models are plain solids of the body size; the 3D views
@@ -64,13 +67,32 @@ cutpx() { # cutpx <mm or empty>: pixel column in the trimmed drawing, or "none"
 XT=$(cutpx "$(wordgap 0 "$YSPLIT" 215 270)")
 XB=$(cutpx "$(wordgap "$YSPLIT" 1000 200 225)")
 [ "$XT" != none ] && [ "$XB" != none ] || { echo "no word-free gap for the cut of the schematic" >&2; exit 1; }
-crop4() { # crop4 <image> <x> <left name> <right name>
+crop4() { # crop4 <image> <x> <left name> <right name> [border colour [name suffix]]
   WW=$(convert "$1" -format '%w' info:); HH=$(convert "$1" -format '%h' info:)
-  convert "$1" -crop "${2}x${HH}+0+0" +repage -trim +repage -bordercolor white -border 20 -strip "$OUT/$3"
-  convert "$1" -crop "$((WW - $2))x${HH}+$2+0" +repage -trim +repage -bordercolor white -border 20 -strip "$OUT/$4"
+  BC=${5:-white}; SUF=${6:-}
+  convert "$1" -crop "${2}x${HH}+0+0" +repage -trim +repage -bordercolor "$BC" -border 20 -strip "$OUT/${3%.png}$SUF.png"
+  convert "$1" -crop "$((WW - $2))x${HH}+$2+0" +repage -trim +repage -bordercolor "$BC" -border 20 -strip "$OUT/${4%.png}$SUF.png"
 }
 crop4 "$T/sch_top.png" "$XT" "board-schematic-1-input.png" "board-schematic-2-power.png"
 crop4 "$T/sch_bottom.png" "$XB" "board-schematic-3-module.png" "board-schematic-4-leds.png"
+
+# Dark twins of the four crops. The page is cut with the geometry of the light export ($GEO, $CUT, $XT, $XB), so the dark
+# crops have the same size and the same cuts; the page background is drawn here (no --no-background-color).
+SCH_DARK_THEME=${SCH_DARK_THEME:-KiCad Classic}
+if [ "$SCH_DARK_THEME" != none ]; then
+  kicad-cli sch export pdf --theme "$SCH_DARK_THEME" --exclude-drawing-sheet --exclude-pdf-property-popups \
+    --exclude-pdf-metadata -o "$T/sch_dark.pdf" "$SCH" >/dev/null
+  pdftoppm -r 250 -png -singlefile "$T/sch_dark.pdf" "$T/sch_dark"
+  LUM=$(convert "$T/sch_dark.png" -crop 1x1+0+0 +repage -format '%[fx:luminance]' info:)
+  awk -v l="$LUM" 'BEGIN { exit !(l < 0.3) }' ||
+    { echo "colour theme '$SCH_DARK_THEME' gave a light page (luminance $LUM); set SCH_DARK_THEME to a dark theme or none" >&2; exit 1; }
+  BG=$(convert "$T/sch_dark.png" -format '%[pixel:p{0,0}]' info:)
+  convert "$T/sch_dark.png" -crop "$GEO" +repage "$T/sch_dark_trim.png"
+  convert "$T/sch_dark_trim.png" -crop "x$CUT+0+0" +repage "$T/sch_dark_top.png"
+  convert "$T/sch_dark_trim.png" -crop "x$((H - CUT))+0+$CUT" +repage "$T/sch_dark_bottom.png"
+  crop4 "$T/sch_dark_top.png" "$XT" "board-schematic-1-input.png" "board-schematic-2-power.png" "$BG" -dark
+  crop4 "$T/sch_dark_bottom.png" "$XB" "board-schematic-3-module.png" "board-schematic-4-leds.png" "$BG" -dark
+fi
 
 # Copper layers, each with the board outline, seen from the top; KiCad's default layer colours; 2 x 2 tiles.
 kicad-cli pcb export pdf --mode-separate --layers F.Cu,In1.Cu,In2.Cu,B.Cu --common-layers Edge.Cuts \

@@ -32,3 +32,12 @@ def test_a_picture_keeps_its_size(tmp_path: Path) -> None:
     out = Image.open(tmp_path / "b.png")
     assert out.size == (7, 5)
     assert out.getpixel((0, 0)) == dark.PAPER
+
+
+def test_the_render_script_exports_a_dark_twin_of_each_sheet() -> None:
+    script = (Path(__file__).resolve().parents[2] / "hw/kicad/gen/render_board_readme_images.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "--theme" in script
+    assert script.count('"$BG" -dark') == 2  # the two halves of the sheet
+    assert "gave a light page" in script  # a theme that is not dark stops the script
