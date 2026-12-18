@@ -68,26 +68,27 @@ def server(cx: float, cy: float, w: float = 110, h: float = 126) -> str:
     return "".join(out)
 
 
-def key(cx: float, cy: float, s: float = 1.0, angle: float = 135) -> str:
-    """A key, for a token: an outlined bow, shaft and teeth in the line style of the panels.
+def key(cx: float, cy: float, s: float = 1.0) -> str:
+    """A key, for a token: a solid silhouette with a round bow, a hole, a shaft and zigzag teeth.
 
-    The angle is the turn of the key about its centre. The diagonal follows the Ionicons key
-    (MIT licence), which has a hollow bow at the top right and the teeth at the lower left.
+    The shape follows a plain key silhouette (the reference picture for plan 28). Local units
+    put the centre of the bow at (0, 0) with a radius of 170; `k` turns them into pixels.
     """
-    ring_x = cx - 22 * s
-    bow_r = 16 * s
-    shaft_h = 10 * s
-    shaft_end = cx + 44 * s
-    teeth = rect(cx + 22 * s, cy, 7 * s, 14 * s, r=2, fill=PAPER) + rect(
-        shaft_end - 14 * s, cy, 6 * s, 10 * s, r=2, fill=PAPER
+    k = 0.11 * s
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        return cx + (x - 200) * k, cy + y * k
+
+    shaft = [
+        (0, -72), (505, -72), (570, 0), (505, 68), (455, 28), (405, 68),
+        (360, 28), (310, 68), (265, 28), (220, 68), (0, 68),
+    ]  # fmt: skip
+    points = " ".join(f"{x:.1f},{y:.1f}" for x, y in map(lambda q: at(*q), shaft))
+    return (
+        circle(*at(0, 0), 170 * k, fill=INK, width=0)
+        + f'<polygon points="{points}" fill="{INK}" stroke="none"/>'
+        + circle(*at(-65, 0), 53 * k, fill=PAPER, width=0)
     )
-    # Teeth and shaft first; the bow is drawn last, so it covers the joint.
-    body = (
-        teeth
-        + rect(ring_x, cy - shaft_h / 2, shaft_end - ring_x, shaft_h, r=2, fill=PAPER)
-        + circle(ring_x, cy, bow_r, fill=PAPER)
-    )
-    return f'<g transform="rotate({angle:.0f} {cx:.1f} {cy:.1f})">{body}</g>'
 
 
 def lock(cx: float, cy: float, s: float = 1.0, colour: str = INK, shut: bool = True) -> str:
