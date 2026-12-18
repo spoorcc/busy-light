@@ -71,7 +71,7 @@ class FunctionTexts(unittest.TestCase):
         self.assertEqual(
             part_functions.VISIBLE,
             {"TVS1", "U16", "R21", "R1", "R6", "R26", "R27", "R_ILIM1", "R8", "R9", "TVS2", "R12", "R11", "R10",
-             "C4", "C32", "DZ1", "R28", "R24", "R25", "R23", "R16", "R17", "R29"},
+             "C4", "C32", "DZ1", "R28", "R24", "R25", "R23", "R16", "R17", "R29", "R30", "R31"},   # R30, R31: plan 30 pull-ups
         )
 
     def test_ring_leds_and_capacitors_name_their_partner(self):

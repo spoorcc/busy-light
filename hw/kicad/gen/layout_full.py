@@ -68,6 +68,9 @@ LED = ("LED", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")   # 20
 ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
 SW1_PART = ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P")      # plan 11 C8, ADR-0026; LCSC C231329
 R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_KELVIN_PINS (plan 11 C5)
+# plan 30: 2.0 x 2.0 mm LGA-12, pitch 0.5 mm; pad numbers 1 to 12 as the LIS2DW12 datasheet figure 6 (top view). The pad
+# geometry is the library's, not ST's drawing (TN0018 is not in the repository): to be checked before the layout release.
+SENSOR_FP = "Package_LGA:LGA-12_2x2mm_P0.5mm"
 
 _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "J1": ("Connector", "USB_C_Receptacle_USB2.0_16P", "CUSTOM:USB_C_Receptacle_GCT_USB4085_edge", "USB-C receptacle"),
@@ -102,6 +105,11 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "R_SU1": (*R0402, "470"),
     "C26": (*C0402, "100n"),
     "DZ1": (*ZENER, "BZT52C5V1S"),
+    # plan 30 step 1 (HW-011, ADR-0040): orientation sensor U17 (LIS2DW12, box symbol in BOXES, land pattern of the KiCad
+    # library Package_LGA), I2C pull-ups R30 (SDA) and R31 (SCL), supply decoupling C61 to C63 (plan 30 section 4.3 and 4.4)
+    "U17": (None, None, SENSOR_FP, "LIS2DW12TR"),
+    "R30": (*R0402, "4.7k"), "R31": (*R0402, "4.7k"),
+    "C61": (*C0402, "100n"), "C62": (*C, "10u 10V X5R"), "C63": (*C0402, "100n"),
 }
 
 
@@ -112,6 +120,8 @@ GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_I
 # Plan 11 additions: redundant CC pull-up (R28), local bypass of the module and U2, five test points, the Kelvin shunt.
 TEST_POINTS_PLAN11 = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
                     ("TP12", "TP_KS_VBUS_IC"), ("TP13", "TP_TXD0"), ("TP14", "TP_RXD0"))
+# plan 30 section 4.5: the sensor's I2C lines and interrupt
+TEST_POINTS_PLAN30 = (("TP15", "TP_I2C_SDA"), ("TP16", "TP_I2C_SCL"), ("TP17", "TP_ORI_INT1"))
 
 
 def build_parts():
@@ -129,7 +139,7 @@ def build_parts():
     parts["R29"] = (*R0402, "180k")          # lower leg under R6: HOLD_OK goes straight to GPIO6 (ADR-0036), 0.64 x VDD_U1
     for ref in ("C55", "C56", "C60"):
         parts[ref] = (*C0402, "100n")                            # as C33 (plan 11 C3)
-    for ref, name in TEST_POINTS_PLAN11:
+    for ref, name in (*TEST_POINTS_PLAN11, *TEST_POINTS_PLAN30):
         parts[ref] = (*TP, name)
     return parts
 
@@ -150,7 +160,7 @@ FUNCTION_TEXT = {
     'R16': (0.0, 8.0, 'left'),
     'R17': (0.0, 8.0, 'left'),
     'R21': (2.0, -4.0, 'left'),
-    'R23': (0.0, 6.0, 'left'),
+    'R23': (0.0, -7.0, 'left'), 'R30': (3.0, 0.0, 'left'), 'R31': (3.0, 0.0, 'left'),   # plan 30: the I2C_SCL label of GPIO1 runs at the level of the old text (6 mm below)
     'R24': (-10.0, 4.0, 'right'),
     'R25': (0.0, 16.0, 'right'),
     'R26': (-18.5, 0.0, 'right'),
@@ -174,7 +184,8 @@ FRAMES = [
      [("Function: takes 5 V from USB-C, reads the current, holds the supply off", 18.0, 19.2, 1.27)]),
     ("power rails", (246.0, 13.8, 480.0, 146.0),
      [("Power rails", 248.0, 16.0, 1.8), ("Function: 5 V and 3.3 V rails", 248.0, 19.5, 1.27)]),
-    ("processor", (12.0, 167.4, 212.0, 284.0),
+    ("processor", (12.0, 167.4, 212.0, 326.0),   # plan 30: the orientation sensor (U17) and its pull-ups sit below the MCU
+
      [("Function: runs the firmware, reads the button, drives the LEDs", 15.0, 176.5, 1.27)]),
     ("ring, chain 1 to 18", (226.0, 153.0, 440.0, 237.5),
      [("Function: 36 WS2812B LEDs in one chain, positions 1 to 18", 252.0, 163.5, 1.27)]),
@@ -277,6 +288,16 @@ BOXES["U16"] = L.box_symbol("ESD_TPD4E05U06", [
     ("10", "D+", "right", 2.54, "passive"), ("9", "D-", "right", 5.08, "passive"),
     ("7", "CC1", "right", -2.54, "passive"), ("6", "CC2", "right", -5.08, "passive")], half_w=7.62, half_h=12.7)   # tall: the GND pin names inside the body must not meet CC2
 BOX_LIB["U16"] = "ESD_TPD4E05U06"
+# LIS2DW12 (DS11811 Rev 9, table 12 and figure 6, page 20): pin numbers as the datasheet; the sides are the figure's,
+# not the package's. Pins 6 and 8 are both GND. CS, SA0, RES and NC are straps (plan 30 section 4.2).
+BOXES["U17"] = L.box_symbol("LIS2DW12", [
+    ("1", "SCL", "left", 5.08, "bidirectional"), ("2", "CS", "left", 2.54, "input"),
+    ("3", "SA0", "left", 0, "bidirectional"), ("4", "SDA", "left", -2.54, "bidirectional"),
+    ("12", "INT1", "top", -2.54, "output"), ("11", "INT2", "top", 2.54, "no_connect"),
+    ("10", "VDD_IO", "right", 5.08, "power_in"), ("9", "VDD", "right", 0, "power_in"), ("8", "GND", "right", -5.08, "power_in"),
+    ("5", "NC", "bottom", -2.54, "passive"), ("6", "GND", "bottom", 0, "power_in"), ("7", "RES", "bottom", 2.54, "passive")],
+    half_w=7.62, half_h=7.62)
+BOX_LIB["U17"] = "LIS2DW12"
 
 LED_X0, LED_PITCH = 252.0, 20.32     # plan 22 S2a: 34 mm right, clear of the power-input frame (SQ-05)
 # Paper size, LEDs per row and the y of each row of the LED block (chain order, left to right, top to bottom). Legibility, no
@@ -299,6 +320,10 @@ PLACE = {
     "R10": (203.0, 190.0, 90), "C4": (206.0, 205.0, 0), "C32": (218.0, 205.0, 0),
     "R_SU1": (290.0, 143.0, 90), "C26": (306.0, 149.0, 0), "DZ1": (316.0, 149.0, 270),
     "R22": (385.0, 143.0, 90),   # HW-017 damping link
+    # plan 30 step 1: sensor block below U9 (free area; the net names join the parts, so the wires are short stubs)
+    "U17": (80.0, 300.0, 0), "R30": (46.0, 288.0, 0), "R31": (46.0, 306.0, 0),
+    "C61": (62.0, 270.0, 0), "C62": (76.0, 270.0, 0), "C63": (100.0, 270.0, 0),
+    "TP15": (30.0, 288.0, 0), "TP16": (30.0, 306.0, 0), "TP17": (30.0, 320.0, 0),
 }
 # plan 11 S2: placements of the new parts (assistant's choice; free sheet area, checked by ERC and the drawn-sheet tests)
 _PLACE_PLAN11 = {
@@ -786,8 +811,6 @@ def _build():
     # ------------------------------------------------------------ MCU
     s.pw("+3V3", ("U9", "3V3"))
     s.pw("GND", ("U9", "GND"))
-    for pin in ("GPIO3",):      # a step select went with the gate: the pin stays free (no-connect flag)
-        s.nc(P("U9", pin))
     for pin, net in (("GPIO5", "BUTTON"), ("GPIO6", "HOLD_OK"), ("GPIO7", "LED_DATA"), ("GPIO10", "FAULT_N")):
         s.stub(net, ("U9", pin), 5.08, 0, 0)
     # GPIO0 reads CC_OK_1A5 through R23 (owner decision 2 of 2026-11-22, ADR-0024): a GPIO0 driven high cannot hold the gate open
@@ -802,8 +825,10 @@ def _build():
     e = (P("R23", far)[0] + 5.08, a[1])
     s.wire(P("R23", far), e)
     s.label("CC_OK_1A5", e[0], e[1])
-    s.nc(P("U9", "GPIO4"))   # reserved for the orientation sensor (HW-011)
-    s.nc(P("U9", "GPIO1"))   # was CC_OK_3A: OUT2 reading deleted (owner decision 2026-11-07)
+    # plan 30 step 1 (HW-011): GPIO4 is SDA, GPIO1 is SCL and GPIO3 is the sensor interrupt ORI_INT1 (D106, D108)
+    s.stub("I2C_SDA", ("U9", "GPIO4"), 5.08, 0, 0)
+    s.stub("I2C_SCL", ("U9", "GPIO1"), 5.08, 0, 0)
+    s.stub("ORI_INT1", ("U9", "GPIO3"), 5.08, 0, 0)
     s.stub("USB_DN", ("U9", "GPIO18"), -5.08, 0, 180)
     s.stub("USB_DP", ("U9", "GPIO19"), -5.08, 0, 180)
     # test points on the left side
@@ -851,6 +876,45 @@ def _build():
     s.bind("CHIP_EN", "C7", 1)
     s.junction(*P("C7", "1"))
     s.pw("GND", ("C7", "2"), True)
+
+    # ------------------------------------------------------------ orientation sensor (plan 30, HW-011, ADR-0040)
+    # I2C address 0x18 (CS high, SA0 low); VDD and VDD_IO on +3V3; pull-ups 4.7 kohm (plan 30 section 4.4)
+    s.stub("I2C_SCL", ("U17", "1"), -5.08, 0, 180)
+    s.stub("I2C_SDA", ("U17", "4"), -5.08, 0, 180)
+    a = P("U17", "12")                        # INT1: up and aside, so the label is horizontal (SQ-20)
+    s.bind("ORI_INT1", "U17", "12")
+    s.wire(a, (a[0], a[1] - 5.08), (a[0] - 5.08, a[1] - 5.08))
+    s.label("ORI_INT1", a[0] - 5.08, a[1] - 5.08, 180)
+    s.nc(P("U17", "11"))                      # INT2: not used (plan 30 section 4.1)
+    for pin, dx in (("2", -5.08), ("9", 5.08), ("10", 5.08)):   # CS, VDD, VDD_IO go to +3V3 through a short wire
+        a = P("U17", pin)
+        s.bind("+3V3", "U17", pin)
+        s.wire(a, (a[0] + dx, a[1]))
+        s.pw("+3V3", (a[0] + dx, a[1]))
+    a = P("U17", "3")                         # SA0 to GND (address 0x18)
+    s.bind("GND", "U17", "3")
+    s.wire(a, (a[0] - 5.08, a[1]))
+    s.pw("GND", (a[0] - 5.08, a[1]))
+    s.pw("GND", ("U17", "8"))                 # right side
+    s.pw("GND", ("U17", "6"))                 # bottom centre
+    for pin, dx in (("5", -5.08), ("7", 5.08)):   # NC and RES to GND: down and aside, so the three GND symbols do not meet
+        a = P("U17", pin)
+        s.bind("GND", "U17", pin)
+        s.wire(a, (a[0], a[1] + 5.08), (a[0] + dx, a[1] + 5.08))
+        s.pw("GND", (a[0] + dx, a[1] + 5.08))
+    # pull-ups R30 and R31 (drawn from PLACE): pin 1 to the line, pin 2 to +3V3
+    s.stub("I2C_SDA", ("R30", "1"), -5.08, 0, 180)
+    for ref in ("R30", "R31"):                # the rail symbol stays upright (SQ-20): down and aside from pin 2
+        a = P(ref, "2")
+        s.bind("+3V3", ref, "2")
+        s.wire(a, (a[0], a[1] + 5.08), (a[0] - 5.08, a[1] + 5.08))
+        s.pw("+3V3", (a[0] - 5.08, a[1] + 5.08))
+    s.stub("I2C_SCL", ("R31", "1"), -5.08, 0, 180)
+    for ref in ("C61", "C62", "C63"):          # decoupling, 100 nF and 10 uF on +3V3 and GND
+        s.pw("+3V3", (ref, "1"))
+        s.pw("GND", (ref, "2"), True)
+    for ref, net in (("TP15", "I2C_SDA"), ("TP16", "I2C_SCL"), ("TP17", "ORI_INT1")):
+        s.stub(net, (ref, "1"), -5.08, 0, 180)
 
     # ------------------------------------------------------------ button
     bt = (124.0, 190.0)

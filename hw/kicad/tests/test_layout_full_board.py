@@ -118,7 +118,7 @@ class Sheet(unittest.TestCase):
 
     def test_test_points_are_not_in_the_bom(self):
         tps = [s for s in self.sch.schematicSymbols if any(p.key == "Reference" and p.value.startswith("TP") for p in s.properties)]
-        self.assertEqual(len(tps), 14)
+        self.assertEqual(len(tps), 17)   # 14 + TP15 to TP17 of the orientation sensor (plan 30)
         self.assertTrue(all(s.inBom is False for s in tps))
 
     # ---- R22 Kelvin (plan 11 C5)
@@ -165,19 +165,24 @@ class Sheet(unittest.TestCase):
         for gpio, net, tp in (("GPIO21", "/UART_TXD", "TP13"), ("GPIO20", "/UART_RXD", "TP14")):
             self.assertEqual(set(self.nets[net]), {("U9", layout_full.pads("U9", gpio)[0]), (tp, "1")}, net)
 
-    def test_the_freed_gpio_pins_have_no_net_and_are_not_left_open(self):
+    def test_the_sensor_gpio_pins_are_on_their_nets_and_not_left_open(self):
+        """Plan 30 step 1: GPIO4 is SDA, GPIO1 is SCL, GPIO3 is ORI_INT1 (the no-connect flags are gone)."""
         import layout_full
         text = netlist_path().read_text()
-        for gpio in ("GPIO3",):
+        for gpio, net in (("GPIO4", "I2C_SDA"), ("GPIO1", "I2C_SCL"), ("GPIO3", "ORI_INT1")):
             pad = layout_full.pads("U9", gpio)[0]
-            self.assertNotIn(("U9", pad), self.pin_net, gpio)
+            self.assertEqual(self.pin_net[("U9", pad)], net, gpio)
+        # the stored netlist (board.net) changes only at the store step: it still has the no-connect flags
+        for gpio in ("GPIO4", "GPIO1", "GPIO3"):
+            pad = layout_full.pads("U9", gpio)[0]
             self.assertRegex(text, r'unconnected-\(U9-%s[^"]*-Pad%s\)' % (gpio, pad), gpio)
 
     def test_every_gpio_in_use_is_listed(self):
         import layout_full
         used = {p for r, p in self.pin_net if r == "U9"} - set(layout_full.pads("U9", "GND")) - {"3"}
         self.assertEqual(used, {layout_full.pads("U9", n)[0] for n in (
-            "GPIO0", "GPIO5", "GPIO6", "GPIO10", "GPIO7", "GPIO18", "GPIO19", "GPIO9", "GPIO2", "GPIO8", "EN", "GPIO20", "GPIO21")})
+            "GPIO0", "GPIO5", "GPIO6", "GPIO10", "GPIO7", "GPIO18", "GPIO19", "GPIO9", "GPIO2", "GPIO8", "EN", "GPIO20", "GPIO21",
+            "GPIO1", "GPIO3", "GPIO4")})   # GPIO1, GPIO3, GPIO4: the orientation sensor (plan 30)
 
     def test_no_named_net_has_a_single_pin(self):
         single = sorted(n for n, pins in self.nets.items() if not n.startswith("unconnected-") and len(pins) < 2)

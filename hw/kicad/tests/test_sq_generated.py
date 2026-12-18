@@ -104,7 +104,9 @@ class GeneratedSheet(unittest.TestCase):
             {"U7", "C2", "C3", "R_ILIM1", "R8", "TP7", "TP1", "TP2", "TP3", "TP8", "TP10", "U8", "C5", "C6", "R22",
              "TP11", "TP12", "R_SU1", "C26", "DZ1"},
             {"U9", "R23", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U11",
-             "R11", "TP4", "R10", "C60", "TP13", "TP14"},
+             "R11", "TP4", "R10", "C60", "TP13", "TP14",
+             # plan 30 step 1: the orientation sensor, its pull-ups, decoupling and test points
+             "U17", "R30", "R31", "C61", "C62", "C63", "TP15", "TP16", "TP17"},
             half(ring[:18]),
             half(ring[18:]) | {"C4", "C32"},
         ]  # fmt: skip

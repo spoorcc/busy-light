@@ -41,11 +41,17 @@ _VISIBLE_TEXT = {
     "R23": "Series R before GPIO0",
     "R16": "GPIO2 pull-up to 3V3",
     "R17": "GPIO8 pull-up to 3V3",
+    "R30": "I2C SDA pull-up to 3V3",
+    "R31": "I2C SCL pull-up to 3V3",
 }
 VISIBLE = frozenset(_VISIBLE_TEXT)
 
 # Hidden fields (they go to the BOM): the other parts.
 _HIDDEN_TEXT = {
+    "U17": "Orientation sensor LIS2DW12: I2C 0x18, interrupt ORI_INT1 (HW-011)",
+    "C61": "100 nF decoupling of U17 VDD",
+    "C62": "10 uF decoupling of U17 VDD",
+    "C63": "100 nF decoupling of U17 VDD_IO",
     "J1": "USB-C receptacle: the 5 V supply and the data input of the light",
     "U1": "CC detection IC: the 5.1 kohm sink resistors and the advertised-current outputs",
     "U2": "Inverter: CC_OUT1_N low (1.5 A or more advertised) becomes CC_OK_1A5 high",
@@ -85,6 +91,9 @@ _TEST_POINT_TEXT = {
     "TP12": "Kelvin sense point on the VBUS_IC side of R22",
     "TP13": "Test point on UART0 TXD of the module (ROM log, debug)",
     "TP14": "Test point on UART0 RXD of the module (debug)",
+    "TP15": "Test point on I2C_SDA of the orientation sensor",
+    "TP16": "Test point on I2C_SCL of the orientation sensor",
+    "TP17": "Test point on ORI_INT1, the sensor interrupt",
 }
 
 

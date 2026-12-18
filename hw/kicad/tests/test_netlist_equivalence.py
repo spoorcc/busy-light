@@ -60,6 +60,26 @@ def s2b_expected(golden):
     return out
 
 
+# plan 30 step 1 (HW-011): the orientation sensor U17 and its pins, added to the S2b graph. GPIO4, GPIO1 and GPIO3 leave
+# the no-connect list and join the I2C and interrupt nets; the +3V3 and GND nets gain the sensor's supply, strap and decoupling pins
+S30_NEW_NETS = {"I2C_SDA": ("U9.18", "U17.4", "R30.1", "TP15.1"), "I2C_SCL": ("U9.13", "U17.1", "R31.1", "TP16.1"),
+                "ORI_INT1": ("U9.6", "U17.12", "TP17.1")}
+S30_ADDED = {"+3V3": ("U17.2", "U17.9", "U17.10", "R30.2", "R31.2", "C61.1", "C62.1", "C63.1"),
+             "GND": ("U17.3", "U17.5", "U17.6", "U17.7", "U17.8", "C61.2", "C62.2", "C63.2")}
+
+
+def s30_expected(golden):
+    """The S2b graph with the plan 30 step 1 change applied (the sensor pins listed in the constants above)."""
+    out = {name: list(pins) for name, pins in golden.items()}
+    for gpio in ("GPIO1-Pad13", "GPIO4-Pad18", "GPIO3-Pad6"):      # the no-connect flags of the three pins go
+        out.pop(f"unconnected-(U9-{gpio})")
+    for name, pins in S30_ADDED.items():
+        out[name].extend(pins)
+    out.update({name: list(pins) for name, pins in S30_NEW_NETS.items()})
+    out["unconnected-(U17-INT2-Pad11)"] = ["U17.11"]      # INT2 is not used: a no-connect flag (plan 30 section 4.1)
+    return out
+
+
 def model_nets(sch_path):
     """frozenset of "ref.pin" (no power symbols or flags) -> net name (None when the sheet names none)."""
     s = hwq_sch.load(Path(sch_path))
@@ -93,7 +113,7 @@ class Equivalence(unittest.TestCase):
         sch, _intent = build_sheet(cls._tmp.name)   # its own process: a build mutates layout_full.PLACE
         cls.model = model_nets(sch)
         cls.s0 = json.loads(GOLDEN.read_text(encoding="utf-8"))
-        cls.golden = s2b_expected(cls.s0)
+        cls.golden = s30_expected(s2b_expected(cls.s0))
 
     @classmethod
     def tearDownClass(cls):
@@ -121,7 +141,7 @@ class Equivalence(unittest.TestCase):
             self.assertIn(old, self.s0)
 
     def test_the_expected_graph_loses_only_the_removed_parts_and_their_nets(self):
-        self.assertEqual(len(self.golden), 87 - 4)   # two merged nets, GATE_OK_RB and the one-pin net of GPIO10; UART replaces two one-pin nets
+        self.assertEqual(len(self.golden), 87 - 4 + 1 - 3 + 3)   # two merged nets, GATE_OK_RB and the one-pin net of GPIO10; UART replaces two one-pin nets; plan 30: INT2 and the sensor nets, minus the three no-connect flags
         old = {p for pins in self.s0.values() for p in pins if p.split(".")[0] in OLD_PARTS}
         self.assertEqual(len(old), 6 + 2 + 2)        # U6 has six pins, TVS3 and TVS4 two each
         self.assertFalse({p for pins in self.golden.values() for p in pins} & old)
