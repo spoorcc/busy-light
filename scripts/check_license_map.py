@@ -39,6 +39,8 @@ ALLOW: set[str] = {
     # Datasheet evidence data (HW-012, ADR-0017): repository-authored data with short vendor quotes,
     # treated as documentation (CC-BY-NC-SA-4.0). Owner/lawyer to confirm; see consolidation report.
     "hw/evidence/parts/2n7002.yaml",
+    "hw/evidence/parts/bma400.yaml",
+    "hw/evidence/parts/lis2dw12.yaml",
     "hw/evidence/parts/74lvc1g02.yaml",
     "hw/evidence/parts/bzx84c5v1.yaml",
     "hw/evidence/parts/capacitors.yaml",
