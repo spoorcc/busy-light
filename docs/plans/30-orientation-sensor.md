@@ -193,7 +193,13 @@ Not run and not planned in this change: SPICE of the sensor's internal circuit (
 **Open questions for the owner (gates in 5.3)**
 - O1 (G2): sensor position and axis mapping (4.6).
 - O2: pull-up value is 4.7 kohm (4.4); the 10 kohm option is removed by calculation. Owner to confirm 4.7 kohm.
-- O3 (G7): second source with the same footprint. Search 2026-12-18 (standard and extended): no non-ST part with a verified pinout in the same 2x2 mm LGA-12 package was found. Same-vendor members (LIS2DH12, LIS2HH12, LIS2DTW12, LIS2DS12) are alternates, not second sources, and their packages and pinouts are not verified here. BMA400 is a different device (LGA-12, 2x2 mm per its evidence file) with no verified pinout match. Owner to choose: a same-vendor alternate with its own driver, a verified pinout check on a named candidate, or a dated HW-028 waiver.
+- O3 (G7): second source with the same footprint. **Pinout check 2026-12-18** (datasheets read from text; vendor PDFs are not kept in the repository):
+  - **LIS2DTW12** (ST, same family): pin table identical to LIS2DW12 on all 12 pins (pin 5 NC, 6 and 8 GND, 7 RES, 9 VDD, 10 VDD_IO, 11 INT2, 12 INT1, 1 SCL, 2 CS, 3 SA0, 4 SDA). Package LGA-12L 2.0 x 2.0 x 0.7 mm. 1.62 to 3.6 V. **Pin-compatible, same vendor: an alternate, not a second source.**
+  - **LIS2DH12** (ST): pins 1 to 4, 9 to 12 identical to LIS2DW12; pin 5 is RES and pin 7 is GND (both tied to GND in section 4.2, so the connections are identical). LGA-12, 1.71 to 3.6 V; the package size is not legible in the text and is to be checked on the outline. **Pin-compatible for the design's connections, same vendor.** Different register map and WHO_AM_I.
+  - **BMA400** (Bosch): **not pin-compatible**. Pin 1 SDO/address, 2 SDX (SDA), 3 VDDIO, 4 NC, 5 INT1, 6 INT2, 7 VDD, 8 GNDIO, 9 GND, 10 CSB (must be at VDDIO for I2C), 11 NC, 12 SCX (SCL). Pad functions differ on 9 of 12 pads, so no net assignment works for both parts. Software cannot change which pad a net reaches, so the BMA400 cannot be used as a software-only alternate on this footprint.
+  - **Non-ST second source:** none found in two web searches (standard and extended). Not verified.
+  - **Software path:** the LIS2DH12 and LIS2DTW12 differ from the LIS2DW12 in register map and WHO_AM_I, so the driver must read WHO_AM_I and select the register set. This is a firmware change and sits behind gate G3.
+  - Owner to choose: (a) a same-vendor pin-compatible alternate with a driver that selects by WHO_AM_I, and a dated HW-028 waiver for the second-source wording; (b) a dated HW-028 waiver for the second source without an alternate; (c) keep searching for a non-ST part.
 - O4 (G4): the cost bracket figure, or the order to dated quotes.
 - O5 (G6): top-side placement (proposal: top).
 - O6 (G3): the SW requirement text for the driver and GPIO3.
