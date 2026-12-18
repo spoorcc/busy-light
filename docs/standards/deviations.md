@@ -152,6 +152,16 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 - **Scope & duration:** this one pad pair, permanent while J1 is this receptacle. Any other detour still fails RQ-13.
 - **Approved by / date:** owner, 2026-12-16 (D87)
 
+### DEV-013 Prototype parts without a second source and without an alternates field (design-hw section 5; plan 26)
+
+- **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+- **Rule / requirement deviated from:** `docs/standards/design-hw.md` section 5: for each BOM line, a lifecycle status that is not NRND or EOL, at least two sources or a recorded risk acceptance (`RISK-nnn`), and the listed alternates.
+- **Location:** the bill of materials of the stored board `hw/kicad/board/` (33 to 34 BOM lines); the part records of `sourcing/` when plan 26 S2 is done. Known lines: U9 (single vendor, Espressif module, RISK-061); U2, U7, U8, U11 (no second source checked at a shop); WS2812B-2020 (no checked second source); TVS2 (no checked second source); R22 (no Kelvin alternate found); the rest by the second-source report `docs/verification/reports/second-sources-2026-12-18.md`.
+- **Justification:** the board is a prototype for a first order of five boards. Plan 26 records the state of each line instead of blocking the order: the lifecycle is recorded as `unknown` or with a source, and the second sources are found and listed in the reports. An alternates field and a complete second-source check would need the datasheets of every candidate, which are not read yet.
+- **Risk assessment:** a part that is withdrawn or out of stock during the prototype stops a build; the effect is a delay, not a safety or compliance effect. RISK-061 holds it.
+- **Scope & duration:** prototype only. The deviation is reviewed at the first order of a product build, and at the latest before the first release tag `hw-1.0.0`.
+- **Approved by / date:** owner, Ben Spoor, 2026-12-18 (chat "Yes approve"; `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
 ### DEV-014 Stored KiCad files renamed by a closed-pattern text substitution (plan 25)
 
 - **Status:** Approved (owner, 2026-12-16, decision D98; recorded by the assistant)

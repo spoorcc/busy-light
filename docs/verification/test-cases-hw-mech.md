@@ -445,3 +445,48 @@
 - **Expected result / pass criteria:** pass with the hashes the owner approved after seeing the diff (plan 25 S3 item 7), not before.
 - **Automated:** yes (S3)
 - **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-330 Every populated symbol has one part record
+
+- **Verifies:** HW-026
+- **Level:** Test (unit and stored files)
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_check_sourcing.py -k resolve` and `python3 scripts/check_sourcing.py` on the stored repository. Fixtures: an unknown value, footprint precedence, a DNP symbol, a test point, an unused record, a duplicate, a footprint with and without library prefix, a value with a trailing space.
+- **Expected result / pass criteria:** the stored schematic reports no SC-01 or SC-03; each fixture gives the stated result.
+- **Automated:** yes (S3)
+- **Evidence:** not run (planned for S3 of plan 26)
+
+### TC-331 Schematic part fields equal the part record
+
+- **Verifies:** HW-027
+- **Level:** Test (unit and stored files)
+- **Procedure:** Run `python3 scripts/check_sourcing.py` on the stored schematic. Run it on a copy with an edited `LCSC`, `MPN` and `Manufacturer` field.
+- **Expected result / pass criteria:** no SC-02 on the stored schematic; the copy fails with SC-02; a part with no order number gives an empty `LCSC` field.
+- **Automated:** yes (S3)
+- **Evidence:** not run (planned for S3 of plan 26)
+
+### TC-332 Not-recommended and end-of-life parts need a decision
+
+- **Verifies:** HW-028
+- **Level:** Test (unit)
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_check_sourcing.py -k decision`. Fixtures: state `nrnd` without decision; a Proposed ADR; a missing file; a missing or duplicate journal row; an Accepted ADR; one journal row.
+- **Expected result / pass criteria:** the first four fixtures fail with SC-05; the Accepted ADR and the journal row pass.
+- **Automated:** yes (S3)
+- **Evidence:** not run (planned for S3 of plan 26)
+
+### TC-333 Shop facts and snapshots carry a date and a source
+
+- **Verifies:** HW-029
+- **Level:** Test (unit) and inspection
+- **Procedure:** Run `python3 -m pytest scripts/tests/test_check_sourcing.py -k source`. Fixtures: a lifecycle state without date or source; a shop fact without source or date; a type error; an integer key; an unquoted date; an unknown field; a slug collision; an unknown shop name in `order_numbers`; SC-07 on a listed reference with an LCSC number. Inspect the snapshots in `sourcing/snapshots/` once.
+- **Expected result / pass criteria:** each fixture fails with its stated error; the snapshots each name a date and a source.
+- **Automated:** yes (fixtures); inspection by hand (snapshots)
+- **Evidence:** not run (planned for S3 of plan 26)
+
+### TC-334 Migration keeps the schematic and the order package unchanged
+
+- **Verifies:** HW-026, HW-027
+- **Level:** Test
+- **Procedure:** Compare the generated rows for the used keys with the golden file written before the change (plan 26 S2.0). Run the identity, sourcing, board and layout tests in the container; the fab tests with the new waiver paths; `ref_closure.py`, `check_traceability.py`, `check_docs_style.py`, `check_version_names.py`, `ruff` and `mypy scripts`.
+- **Expected result / pass criteria:** golden rows equal; all listed tests pass; no schematic or board byte changes.
+- **Automated:** yes (S2 and S3)
+- **Evidence:** not run (planned for S2 and S3 of plan 26)

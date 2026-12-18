@@ -405,3 +405,55 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-12-11, chat answer "Approve" to "Do you approve HW-025 as written?"; decision D80 in `docs/journal/2026-12-11-in2-gnd-plane-experiment.md`; recorded by the assistant; the value in square brackets stays a working value; the literal text cannot be met by any board: see the amendment)
 - **Approved amendment (owner, Ben Spoor, 2026-12-11, chat answer "Approve both", decision D82 in `docs/journal/2026-12-11-in2-gnd-plane-experiment.md`; recorded by the assistant; drafted 2026-12-11 after the owner's direction D81 "Yes, exempt only those holes"; the Approved text above stays and the amendment governs where it differs):** the Statement and criterion (1) read "outside the pads and vias of the pair" as follows: a point of a pair track is exempt when it lies (a) within [0.35] mm of the edge of a via or pad of the pair, or (b) inside the field of through-hole pads of a part that carries a pair pad (the bounding box of its through-hole pads plus [0.35] mm); the plane has a clearance hole at these places and no copper can lie there. Every other point stays strict. Reason: the first try of the A6 patch (`docs/journal/2026-12-11-in2-gnd-plane-experiment.md`) showed that the literal text cannot be met by any board. `gnd_coverage.py` implements the amendment (constant `RING_MM`); its new hash needs the owner's approval. With the amended check the stored board gives 0 points not over GND (19 pair tracks), the generator's pair on the hand-placed board 125 and the same board with the first patch 96.
+
+### HW-026 Every populated symbol has one part record
+
+- **Statement:** Every populated symbol of the stored schematic shall resolve to exactly one part record in `sourcing/avl/`.
+- **Rationale:** A part without a record has no recorded manufacturer, part number or source (plan 26, section 4.4).
+- **Parent:** HW-008 (Approved), SYS-022 (Approved)
+- **Acceptance criteria:** `scripts/check_sourcing.py` reports no SC-01 and no SC-03 on the stored schematic. Fixtures with an unknown value and with a duplicate record fail the check.
+- **Verification method:** Test
+- **Verified by:** TC-330
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### HW-027 Schematic part fields equal the part record
+
+- **Statement:** The `MPN`, `Manufacturer` and `LCSC` fields of each populated symbol of the stored schematic shall equal the values of its part record.
+- **Rationale:** A hand edit of a symbol field must not bypass the records (plan 26, section 4.5).
+- **Parent:** HW-008 (Approved)
+- **Acceptance criteria:** `scripts/check_sourcing.py` reports no SC-02 on the stored schematic. A copy with an edited field fails the check.
+- **Verification method:** Test
+- **Verified by:** TC-331
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### HW-028 A part that is not recommended or end of life has a decision
+
+- **Statement:** Every part record whose lifecycle state is `nrnd` or `eol` shall name an existing owner decision (an Accepted ADR, or a journal entry with a decision row).
+- **Rationale:** A part that is going away needs a recorded decision before it is ordered (plan 26, section 4.5; the processor module of 2026-12-16).
+- **Parent:** HW-008 (Approved)
+- **Acceptance criteria:** Fixtures with `nrnd` and no decision, a Proposed ADR, a missing file or a duplicate row fail. An Accepted ADR and one journal row pass.
+- **Verification method:** Test
+- **Verified by:** TC-332
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### HW-029 Shop facts and snapshots carry a date and a source
+
+- **Statement:** Every stated lifecycle state, shop fact and stock or price snapshot in `sourcing/` shall give its date and its source.
+- **Rationale:** Shop data ages; an undated figure cannot be checked (plan 26, section 4.5).
+- **Parent:** HW-008 (Approved), SYS-021 (Approved)
+- **Acceptance criteria:** Fixtures with a lifecycle state without date or source, and a shop fact without source or date, fail the check. The snapshots are inspected once at S3.
+- **Verification method:** Test and inspection
+- **Verified by:** TC-333
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
