@@ -20,6 +20,7 @@ from pathlib import Path
 
 # With -I the script folder is not on the path; the reference module lives beside this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs_registers as registers  # noqa: E402
 import docs_requirement_refs as refs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,6 +246,8 @@ def generate(out: Path = OUT, src: Path = SRC) -> None:
         # the copy is included by the requirement pages, which sit beside the other requirement
         # pages: an ID in the text links to its entry there (Parent, rationale, verification)
         linked = refs.link_text(refs.linkify_in(arrange(body(text)), ".", reqs), tcs, TC_ID)
+        # a risk and an evidence claim named in the text link to the register pages, one folder up
+        linked = registers.link_all(linked, "..")
         (out / name).write_text(linked, encoding="utf-8")
     rows = ["| File | Entries | First | Last |", "|---|---|---|---|"]
     for e in entries():

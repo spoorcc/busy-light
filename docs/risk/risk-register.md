@@ -687,7 +687,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** An incident is not noticed, or a false all-clear is believed; the project is blamed for a claim it never made
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
 - **Mitigated by:** SYS-049, SYS-033, SYS-010
-- **Residual risk (after mitigation):** Not assessed. The use is a future direction and is not built. Any real incident or intervention use needs its own hazard analysis, NEED and ADR before work starts. Marketing text outside the repository is not controlled by this entry.
+- **Residual risk (after mitigation):** Not assessed. The use is a future direction and is not built. Lumnal is an indicator: it is not a safety-rated alarm. Any real incident or intervention use needs its own hazard analysis, NEED and ADR before work starts. Marketing text outside the repository is not controlled by this entry.
 - **Verified by:** TC-326
 - **Status:** Open
 

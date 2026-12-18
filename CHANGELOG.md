@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Risk register and evidence register are on the documentation site** (plan 28, SYS-054): both registers are copied at each build into one page each. Every risk ID and every evidence claim named on a site page links to its entry. The incident-use risk (RISK-060) now states that Lumnal is not a safety-rated alarm.
 - **Preview tutorial for setting up Lumnal on a Wi-Fi network** (plan 29, SYS-012, SYS-013, SYS-014, SYS-039): seven steps with pictures of the three setup screens and the result screen, a troubleshooting table and a "not available yet" banner. The pictures come from a design prototype, not from the device. The setup long press is 5 seconds and the setup network stops after 10 minutes. The web password minimum is not yet agreed.
 - **LED data page describes the data protocol** (plan 28, SYS-054): the bit shapes, the timing limits, the 24 bits per LED and the reset are shown with a WaveDrom figure. The channel order is not yet confirmed.
 - **Status pictures on the Jenkins and Teams guides** (plan 28, SYS-054): animated pictures of the LED ring show each Jenkins result and the suggested Teams colours. The colours and patterns are proposals, rendered from one script.

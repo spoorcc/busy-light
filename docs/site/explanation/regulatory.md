@@ -54,7 +54,7 @@ any of them is met.
 
 The compliance matrix maps each legal clause to a project requirement, a test and an evidence file. Its rows come from a
 first draft of 2026-11-03, and none is verified. The cybersecurity rows point at requirements such as [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security) and
-[SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network), and at the test cases TC-013 and TC-029. Each row is open, and the prototype flash protection (RISK-013) is
+[SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network), and at the test cases TC-013 and TC-029. Each row is open, and the prototype flash protection ([RISK-013](../reference/risk-register.md#risk-013-private-key-or-token-readable-on-prototypes)) is
 noted as open.
 
 The technical file is the folder that a conformity assessment reads. Its index lists the sections:

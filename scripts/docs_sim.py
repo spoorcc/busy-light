@@ -20,6 +20,7 @@ from urllib.parse import quote
 
 import yaml
 from docs_circuits import NETLIST, OUT, ROOT, Netlist, read_netlist
+import docs_registers as registers
 
 Point = tuple[int, int]
 CIRCUITS = {"usb-input": "960 / 760", "led-data": "900 / 500"}  # page key and frame aspect ratio
@@ -408,6 +409,8 @@ def generate(out: Path = OUT, netlist: Path = NETLIST) -> None:
     for key, ratio in CIRCUITS.items():
         circuit = load(key, net)
         (out / f"sim-{key}.md").write_text(frame(circuit, ratio), encoding="utf-8")
+        # the claims of the table link to the evidence register; the page includes this from explanation/
         (out / f"sources-{key}.md").write_text(
-            folded(source_table(circuit.sources)), encoding="utf-8"
+            folded(registers.link_all(source_table(circuit.sources), "../reference")),
+            encoding="utf-8",
         )

@@ -75,7 +75,7 @@ Use the device: show a Jenkins build, or show your Teams status.
 ::::{container} card
 [Reference](reference/requirements/index.md)
 
-Look up a fact: test points, processor pins, the requirements, the project status.
+Look up a fact: test points, processor pins, the requirements, the risks, the evidence, the project status.
 ::::
 ::::{container} card
 [Explanation](explanation/system.md)
@@ -108,6 +108,8 @@ reference/test-points
 reference/processor-pins
 reference/project-status
 reference/requirements/index
+reference/risk-register
+reference/evidence-register
 ```
 
 ```{toctree}
