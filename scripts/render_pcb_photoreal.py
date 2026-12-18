@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Path-traced render of the stored board from its GLB export (Blender Cycles).
 
-Run: blender -b -P scripts/render_pcb_photoreal.py -- <board.glb> <out.png> [samples]
+Run: blender -b -P scripts/render_pcb_photoreal.py -- <board.glb> <out.png> [samples] [standins.json]
 The GLB comes from `kicad-cli pcb export glb` (see mech/render_board_images.sh). The script only reads it.
+standins.json comes from scripts/export_standin_placements.py. Without it the LEDs, the ESP32 module and
+the power IC are missing, because KiCad's GLB export leaves out their VRML stand-in models.
 
 Materials: KiCad's glTF export gives flat colours with roughness 1 and metallic 1 on most parts. The
 script sets real finishes on them: green gloss soldermask, FR-4 substrate, ENIG and copper pads, tin or
@@ -13,7 +15,9 @@ Depth of field focuses on the board centre. The image is a tool export; nothing 
 It is a visual, not a fit check: the 3D models of some parts are stand-ins.
 """
 
+import json
 import math
+import re
 import sys
 
 import bpy
@@ -56,6 +60,72 @@ def argv_after_dashes():
     return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
+VRML_UNIT_MM = 2.54  # hw/kicad/gen/render_models.py writes VRML in units of 0.1 in
+
+
+def parse_vrml(path):
+    """Shapes of a VRML 2.0 file as (diffuse colour, vertices, faces); only IndexedFaceSet with -1 separators."""
+    text = open(path, encoding="utf-8").read()
+    shapes = []
+    for block in text.split("Shape")[1:]:
+        colour = re.search(r"diffuseColor\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", block)
+        points = re.search(r"point\s*\[(.*?)\]", block, re.S)
+        index = re.search(r"coordIndex\s*\[(.*?)\]", block, re.S)
+        if not (colour and points and index):
+            continue
+        nums = [float(v) for v in points.group(1).replace(",", " ").split()]
+        verts = [tuple(nums[i:i + 3]) for i in range(0, len(nums), 3)]
+        faces, face = [], []
+        for tok in index.group(1).replace(",", " ").split():
+            i = int(tok)
+            if i == -1:
+                if len(face) >= 3:
+                    faces.append(face)
+                face = []
+            else:
+                face.append(i)
+        shapes.append(((float(colour.group(1)), float(colour.group(2)), float(colour.group(3))), verts, faces))
+    return shapes
+
+
+def add_standins(json_path, board_top_m=0.0016):
+    """Place the VRML stand-in solids (LEDs, ESP32 module, power IC) at their footprints.
+
+    KiCad's GLB export leaves VRML out. The board-to-Blender mapping is the one the GLB import gives:
+    Blender x = (X - 40 mm) / 1000, y = -(Y - 40 mm) / 1000, rotation about Z = footprint angle (checked
+    against imported R10, C36, J1, U5). The origin is SW1 at the board centre (ADR-0026). Footprint-local
+    VRML points are KiCad frame (y down), so they get the same y flip before the rotation.
+    """
+    with open(json_path, encoding="utf-8") as fh:
+        rows = json.load(fh)
+    cache = {}
+    for row in rows:
+        if row["model"] not in cache:
+            cache[row["model"]] = parse_vrml(row["model"])
+        ang = math.radians(row["angle_deg"])
+        c, s = math.cos(ang), math.sin(ang)
+        px = (row["x_mm"] - 40.0) / 1000.0
+        py = -(row["y_mm"] - 40.0) / 1000.0
+        for k, (colour, verts, faces) in enumerate(cache[row["model"]]):
+            scale = VRML_UNIT_MM / 1000.0
+            out = []
+            for u, v, w in verts:
+                lx, ly, lz = u * scale, -v * scale, w * scale
+                out.append((px + c * lx - s * ly, py + s * lx + c * ly, board_top_m + lz))
+            mesh = bpy.data.meshes.new(f"{row['ref']}_standin{k}")
+            mesh.from_pydata(out, [], faces)
+            mesh.update()
+            mat = bpy.data.materials.new(f"{row['ref']}_standin_mat{k}")
+            mat.use_nodes = True
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.35
+            bsdf.inputs["Metallic"].default_value = 0.0
+            mesh.materials.append(mat)
+            obj = bpy.data.objects.new(f"{row['ref']}_standin{k}", mesh)
+            bpy.context.scene.collection.objects.link(obj)
+
+
 def set_material(mat, base, metallic, rough, clearcoat):
     """Replace the export's flat colour with a PBR finish, keeping the material slot."""
     mat.use_nodes = True
@@ -82,6 +152,62 @@ def fix_materials():
             mat.blend_method = "OPAQUE"
 
 
+def new_material(name, colour, metallic, rough):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = rough
+    return mat
+
+
+def style_usb_connector():
+    """The USB-C receptacle (J1) in metal: a steel shell, gold contacts, a dark insulator."""
+    replace = {
+        "mat_11": new_material("usbc_shell_steel", (0.62, 0.63, 0.66), 1.0, 0.22),
+        "mat_12": new_material("usbc_contacts_gold", (0.85, 0.66, 0.32), 1.0, 0.18),
+        "mat_9": new_material("usbc_insulator", (0.03, 0.03, 0.035), 0.0, 0.45),
+    }
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH":
+            continue
+        p = obj
+        while p is not None and p.name != "J1":
+            p = p.parent
+        if p is None:
+            continue
+        for slot in obj.material_slots:
+            if slot.material and slot.material.name in replace:
+                slot.material = replace[slot.material.name]
+
+
+def add_surface_texture(mat_name, scale, bump):
+    """Fine procedural bump on a board surface, so flat colour reads as a real surface."""
+    mat = bpy.data.materials.get(mat_name)
+    if mat is None or not mat.use_nodes:
+        return
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.6
+    bump_node = nt.nodes.new("ShaderNodeBump")
+    bump_node.inputs["Strength"].default_value = bump
+    bump_node.inputs["Distance"].default_value = 0.0005
+    nt.links.new(noise.outputs["Fac"], bump_node.inputs["Height"])
+    nt.links.new(bump_node.outputs["Normal"], bsdf.inputs["Normal"])
+
+
+def texture_everything():
+    # solder mask, FR-4 core, silkscreen and the metal finishes get a fine orange-peel and grain
+    for name, scale, bump in [("mat_17", 900.0, 0.04), ("mat_18", 900.0, 0.04), ("mat_19", 350.0, 0.10),
+                              ("mat_15", 900.0, 0.02), ("mat_16", 900.0, 0.02), ("mat_13", 1200.0, 0.02),
+                              ("mat_12", 1200.0, 0.02)]:
+        add_surface_texture(name, scale, bump)
+
+
 def add_floor(centre, size):
     """A matte, slightly glossy dark floor under the board, so the board casts a soft shadow."""
     bpy.ops.mesh.primitive_plane_add(size=size * 12, location=(centre.x, centre.y, centre.z - 0.0025))
@@ -90,7 +216,7 @@ def add_floor(centre, size):
     mat.use_nodes = True
     bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Base Color"].default_value = (0.008, 0.008, 0.009, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.42
+    bsdf.inputs["Roughness"].default_value = 0.7
     floor.data.materials.append(mat)
 
 
@@ -111,10 +237,15 @@ def main():
         raise SystemExit("usage: blender -b -P render_pcb_photoreal.py -- <board.glb> <out.png> [samples]")
     glb, out = args[0], args[1]
     samples = int(args[2]) if len(args) > 2 else 256
+    standins = args[3] if len(args) > 3 else None
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=glb)
     fix_materials()
+    texture_everything()
+    style_usb_connector()
+    if standins:
+        add_standins(standins)
 
     # bounding box of all mesh objects (world space) for the framing
     pts = []
@@ -141,22 +272,22 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Base Contrast"
-    scene.view_settings.exposure = -0.5
+    scene.view_settings.exposure = -2.0
 
     # world: a dim studio backdrop; the lights do the modelling
     world = bpy.data.worlds.new("studio")
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (0.02, 0.022, 0.026, 1.0)
-    bg.inputs["Strength"].default_value = 0.15
+    bg.inputs["Strength"].default_value = 0.03
     scene.world = world
 
     add_floor(centre, size)
 
     # three soft area lights: a large key above and in front, a fill from the left, a rim from behind
-    area("key", centre + Vector((-size * 0.25, -size * 0.7, size * 1.5)), 1.2, size * 0.9, centre, centre)
-    area("fill", centre + Vector((size * 1.1, -size * 0.3, size * 0.9)), 0.4, size * 0.9, centre, centre)
-    area("rim", centre + Vector((0.0, size * 1.0, size * 0.9)), 1.2, size * 0.7, centre, centre)
+    area("key", centre + Vector((-size * 0.25, -size * 0.7, size * 1.5)), 0.5, size * 0.9, centre, centre)
+    area("fill", centre + Vector((size * 1.1, -size * 0.3, size * 0.9)), 0.15, size * 0.9, centre, centre)
+    area("rim", centre + Vector((0.0, size * 1.0, size * 0.9)), 0.5, size * 0.7, centre, centre)
 
     # camera: the board lies in XY (Z is the thickness), so view it from above at 50 degrees elevation
     bpy.ops.object.camera_add()
