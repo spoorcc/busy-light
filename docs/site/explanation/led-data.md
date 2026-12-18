@@ -8,10 +8,9 @@ their supply voltage. A buffer on the 5 V rail closes this gap.
 
 The signal takes this path:
 
-1. It leaves the processor, where R11 holds it low while nothing drives it.
-2. The buffer U11 repeats it at 5 V.
-3. It passes the series resistor R10.
-4. It enters the first LED, D17.
+![The processor sends a 3.3 V data signal to the buffer U11, which repeats it at 5 V. The signal passes the series resistor R10 and enters the first LED, D17. The resistor R11 holds the line low while nothing drives it.](../../diagrams/generated/mermaid/hw-led-data-path.svg)
+
+*Figure: the data path. Source: [hw-led-data-path.mmd](repo:docs/diagrams/mermaid/hw-led-data-path.mmd).*
 
 Background: [HW-002](repo:docs/requirements/hw.md), [ADR-0004](repo:docs/decisions/ADR-0004-led-type-and-drive.md).
 

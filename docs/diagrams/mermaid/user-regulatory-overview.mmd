@@ -1,0 +1,41 @@
+%%{init: {"theme": "base", "fontFamily": "Noto Sans, sans-serif", "themeVariables": {"dropShadow": "none", "fontFamily": "Noto Sans, sans-serif", "fontSize": "15px", "primaryColor": "#F7F6F2", "primaryBorderColor": "#1E4E5A", "primaryTextColor": "#1B1E23", "lineColor": "#308C89", "secondaryColor": "#FBF3E0", "tertiaryColor": "#FFFFFF"}, "flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 36, "padding": 10}}}%%
+%% Regulatory page (docs/site/explanation/regulatory.md): the first reading of RAA-001, by group. No law is shown as met.
+flowchart TB
+  subgraph g4["Not applicable"]
+    direction TB
+    c11["Batteries<br/>Regulation"]
+  end
+  subgraph g3["Not needed or covered<br/>(to verify)"]
+    direction TB
+    c8["Low Voltage<br/>Directive"]
+    c9["EMC Directive"]
+    c10["GDPR"]
+  end
+  subgraph g2["Not decided yet"]
+    direction TB
+    c6["General Product<br/>Safety Regulation"]
+    c7["Ecodesign and<br/>power supplies"]
+  end
+  subgraph g1["Applies<br/>(evidence open)"]
+    direction TB
+    c1["Cyber Resilience Act"]
+    c2["Radio Equipment<br/>Directive"]
+    c3["RoHS"]
+    c4["REACH"]
+    c5["WEEE"]
+  end
+  c1 ~~~ c2 ~~~ c3 ~~~ c4 ~~~ c5
+  c6 ~~~ c7
+  c8 ~~~ c9 ~~~ c10
+  classDef applies fill:#FFFFFF,stroke:#1E4E5A,stroke-width:3px
+  classDef undecided fill:#FBF3E0,stroke:#E6A01C,stroke-dasharray:6 4
+  classDef verify fill:#F7F6F2,stroke:#55585E,stroke-dasharray:2 3
+  classDef na fill:#EFEDE7,stroke:#B4B7BC
+  class c1,c2,c3,c4,c5 applies
+  class c6,c7 undecided
+  class c8,c9,c10 verify
+  class c11 na
+  style g1 fill:#FFFFFF,stroke:#1E4E5A,stroke-width:3px
+  style g2 fill:#FFFFFF,stroke:#E6A01C,stroke-dasharray:6 4
+  style g3 fill:#FFFFFF,stroke:#55585E,stroke-dasharray:2 3
+  style g4 fill:#FFFFFF,stroke:#B4B7BC

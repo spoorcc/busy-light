@@ -85,13 +85,39 @@ A running build turns, as the Jenkins running icon does: one turn every 1.7 seco
 The pictures show the ring of 36 LEDs as a schematic, not the board.
 :::
 
-| Jenkins result | Lumnal state | Colour | Pattern | Picture |
-|---|---|---|---|---|
-| Running | `building` | blue | turn | ![Running: blue, turning](../_art/status/jenkins-building.gif) |
-| Success | `success` | blue | steady | ![Success: blue, steady](../_art/status/jenkins-success.gif) |
-| Unstable | `unstable` | yellow | steady | ![Unstable: yellow, steady](../_art/status/jenkins-unstable.gif) |
-| Failure | `failure` | red | steady | ![Failure: red, steady](../_art/status/jenkins-failure.gif) |
-| Aborted | `aborted` | grey | steady | ![Aborted: grey, steady](../_art/status/jenkins-aborted.gif) |
+::::{container} status-row
+
+:::{figure} ../_art/status/jenkins-building.gif
+:alt: Running: blue, turning
+
+**Running.** State `building`. Blue, turning.
+:::
+
+:::{figure} ../_art/status/jenkins-success.gif
+:alt: Success: blue, steady
+
+**Success.** State `success`. Blue, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-unstable.gif
+:alt: Unstable: yellow, steady
+
+**Unstable.** State `unstable`. Yellow, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-failure.gif
+:alt: Failure: red, steady
+
+**Failure.** State `failure`. Red, steady.
+:::
+
+:::{figure} ../_art/status/jenkins-aborted.gif
+:alt: Aborted: grey, steady
+
+**Aborted.** State `aborted`. Grey, steady.
+:::
+
+::::
 
 ## Check the light
 

@@ -1,0 +1,11 @@
+%%{init: {"theme": "base", "fontFamily": "Noto Sans, sans-serif", "themeVariables": {"dropShadow": "none", "fontFamily": "Noto Sans, sans-serif", "fontSize": "15px", "primaryColor": "#F7F6F2", "primaryBorderColor": "#1E4E5A", "primaryTextColor": "#1B1E23", "lineColor": "#308C89", "secondaryColor": "#FBF3E0", "tertiaryColor": "#FFFFFF"}, "flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 36, "padding": 10, "wrappingWidth": 420}}}%%
+%% Setup tutorial: what to do for each problem. Draft requirements, not a design fact.
+flowchart LR
+  root(["Setup does<br/>not work"])
+  root --> p1["Setup network is<br/>not in the list"] --> a1["Wait until the ring shows the setup pattern.<br/>Then check the list again."]
+  root --> p2["Setup page<br/>does not open"] --> a2["Open the address printed<br/>on the label in your browser."]
+  root --> p3["Setup page closes<br/>before you finish"] --> a3["Lumnal stops the setup network after 10 minutes<br/>without a completed setup.<br/>Hold the button for 5 seconds to start it again."]
+  root --> p4["You lost<br/>the label"] --> a4["The password can be read only with a USB cable<br/>and the physical Lumnal.<br/>(Procedure to be defined.)"]
+  root --> p5["You forgot the<br/>web password"] --> a5["Hold the button for 5 seconds, Lumnal in your hand.<br/>Lumnal clears the web password and the Wi-Fi settings.<br/>Set up Lumnal again."]
+  classDef action fill:#FFFFFF,stroke:#1E4E5A
+  class a1,a2,a3,a4,a5 action

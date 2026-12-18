@@ -353,3 +353,12 @@ summary.hier-row { cursor: pointer; }
 .flow-tip[hidden] { display: none; }
 .flow-tip b { font-size: .72rem; letter-spacing: .08em; opacity: .75; }
 .flow-tip small { font-size: .72rem; opacity: .75; }
+
+/* Rows of captioned pictures: setup screens and light states (plan 28, SYS-054) */
+.screen-row, .status-row { display: grid; gap: 1rem; margin: 1.4rem 0; }
+.screen-row { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.status-row { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.screen-row figure, .status-row figure { margin: 0; padding: .6rem; border-radius: 12px; background: var(--card); border: 1px solid var(--card-line); }
+.screen-row figure img, .status-row figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.screen-row figcaption, .status-row figcaption { font-size: .82rem; line-height: 1.45; margin-top: .6rem; color: var(--color-foreground-secondary); }
+.screen-row figcaption p, .status-row figcaption p { margin: 0; }

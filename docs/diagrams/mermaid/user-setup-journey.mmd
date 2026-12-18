@@ -1,0 +1,10 @@
+%%{init: {"theme": "base", "fontFamily": "Noto Sans, sans-serif", "themeVariables": {"dropShadow": "none", "fontFamily": "Noto Sans, sans-serif", "fontSize": "15px", "primaryColor": "#F7F6F2", "primaryBorderColor": "#1E4E5A", "primaryTextColor": "#1B1E23", "lineColor": "#308C89", "secondaryColor": "#FBF3E0", "tertiaryColor": "#FFFFFF"}, "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 28, "padding": 10}}}%%
+%% Setup tutorial (docs/site/tutorials/set-up-lumnal.md): the seven steps and the failure loop. Draft requirements, not a design fact.
+flowchart LR
+  s1["1 · Power"] --> s2["2 · Join<br/>setup network"] --> s3["3 · Choose<br/>network"] --> s4["4 · Wi-Fi<br/>password"] --> s5["5 · Web<br/>password"] --> s6["6 · Wait"]
+  s6 -->|connected| s7["7 · Note address,<br/>tap Done"]
+  s6 -. failed .-> fail["Not connected<br/>(red gap in ring)"]
+  fail -. Try again .-> s4
+  fail -. Choose another network .-> s3
+  classDef fail fill:#FBE3E0,stroke:#B3261E,color:#1B1E23
+  class fail fail

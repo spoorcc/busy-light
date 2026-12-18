@@ -1,0 +1,5 @@
+%%{init: {"theme": "base", "fontFamily": "Noto Sans, sans-serif", "themeVariables": {"dropShadow": "none", "fontFamily": "Noto Sans, sans-serif", "fontSize": "15px", "primaryColor": "#F7F6F2", "primaryBorderColor": "#1E4E5A", "primaryTextColor": "#1B1E23", "lineColor": "#308C89", "secondaryColor": "#FBF3E0", "tertiaryColor": "#FFFFFF"}, "flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 36, "padding": 10}}}%%
+%% LED data page (docs/site/explanation/led-data.md): the path of the data signal (HW-002, ADR-0004).
+flowchart LR
+  mcu["Processor<br/>3.3 V signal"] -->|data| buf["Buffer U11<br/>repeats it at 5 V"] --> r10["Series<br/>resistor R10"] -->|data at 5 V| led["First LED<br/>D17"]
+  r11["R11 holds the line low<br/>while nothing drives it"] -.- mcu

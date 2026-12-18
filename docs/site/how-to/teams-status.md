@@ -15,6 +15,10 @@ cannot use Wi-Fi. Nobody has tried this route.
 
 Both ways need no program on your computer.
 
+![Two routes. In route 1, Lumnal shows a code, you sign in one time, and Lumnal asks Microsoft for your status at a fixed interval. In route 2, a server sends a state with the access token, and a heartbeat at least every 5 minutes. In both routes, Lumnal shows the status as a state on the ring.](../../diagrams/generated/plantuml/user-teams-routes.svg)
+
+*Figure: the two routes. This is an idea, not a design. Source: [user-teams-routes.puml](repo:docs/diagrams/plantuml/user-teams-routes.puml).*
+
 ## Let Lumnal ask Microsoft
 
 
@@ -90,12 +94,33 @@ Lumnal has no states for Teams. This idea uses its build states:
 animation. The pictures show the ring of 36 LEDs as a schematic, not the board.
 :::
 
-| Your Teams status | Lumnal state | Colour | Picture |
-|---|---|---|---|
-| Available | `success` | green | ![Available: green](../_art/status/teams-available.gif) |
-| Busy | `failure` | red | ![Busy: red](../_art/status/teams-busy.gif) |
-| Away | `unstable` | amber | ![Away: amber](../_art/status/teams-away.gif) |
-| Offline | `unknown` | grey (proposal) | ![Offline: grey](../_art/status/teams-offline.gif) |
+::::{container} status-row
+
+:::{figure} ../_art/status/teams-available.gif
+:alt: Available: green
+
+**Available.** State `success`. Green.
+:::
+
+:::{figure} ../_art/status/teams-busy.gif
+:alt: Busy: red
+
+**Busy.** State `failure`. Red.
+:::
+
+:::{figure} ../_art/status/teams-away.gif
+:alt: Away: amber
+
+**Away.** State `unstable`. Amber.
+:::
+
+:::{figure} ../_art/status/teams-offline.gif
+:alt: Offline: grey
+
+**Offline.** State `unknown`. Grey (proposal).
+:::
+
+::::
 
 ## Keep in mind
 
