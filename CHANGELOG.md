@@ -102,6 +102,7 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **LED key on the documentation site runs in several columns**: the numbered list of ring LEDs (D1 to D36) under the lit-board figure is a grid of columns that fill the width, so the list is short enough to read. Only the stylesheet changed (`docs/site/_static/custom.css`); the list text is the same.
 - **Board pictures on the documentation site fit a phone screen**: the lit-board figures on block pages no longer have a minimum width of 620 px, so they scale to the card and are not cut off.
 
 ### Added

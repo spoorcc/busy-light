@@ -126,8 +126,8 @@ body[data-theme="dark"] .where-figure {
 .where-figure text.net { font: 600 30px "Inter", system-ui, sans-serif; fill: var(--wf-net); stroke: var(--wf-halo); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
 .where-figure text .value { fill: var(--color-foreground-secondary); font-weight: 400; }
 .where-figure text.tag { font: 700 34px "Inter", system-ui, sans-serif; fill: var(--wf-tag); stroke: var(--wf-halo); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; }
-.part-key { columns: 3 15rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: .8rem; line-height: 1.7; }
-.part-key li { break-inside: avoid; color: var(--color-foreground-secondary); }
+.part-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); column-gap: 1.2rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: .8rem; line-height: 1.7; }
+.part-key li { color: var(--color-foreground-secondary); }
 .part-key strong { color: var(--color-foreground-primary); }
 .part-rest { list-style: none; margin: .7rem 0 0; padding: 0; font-size: .75rem; line-height: 1.7; color: var(--color-foreground-muted); }
 .part-rest li { display: inline; margin-right: 1rem; }
