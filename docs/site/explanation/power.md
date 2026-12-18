@@ -17,6 +17,8 @@ Background: [ADR-0019](repo:docs/decisions/ADR-0019-3v3-regulator.md).
 
 <!-- requirements:start -->
 
+Vendor-document values are listed, with their source pages and status, in the [evidence register](../reference/evidence-register.md).
+
 ## Requirements
 
 The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).

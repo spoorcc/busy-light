@@ -23,6 +23,8 @@ Background: [HW-001](repo:docs/requirements/hw.md), [ADR-0027](repo:docs/decisio
 
 <!-- requirements:start -->
 
+Vendor-document values are listed, with their source pages and status, in the [evidence register](../reference/evidence-register.md).
+
 ## Requirements
 
 The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).

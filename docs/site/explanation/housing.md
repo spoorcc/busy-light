@@ -49,6 +49,8 @@ and C, are to be built in the pre-order coupon gate. The choice is made on the m
 stiffness, disc luminance and appearance. The assistant's scores favoured option C (107 against 94), mainly for look and
 feel and tolerance to print variation.
 
+Vendor-document values are listed, with their source pages and status, in the [evidence register](../reference/evidence-register.md).
+
 ## Requirements
 
 | ID | Subject |
