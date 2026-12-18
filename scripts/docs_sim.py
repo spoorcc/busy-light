@@ -23,7 +23,7 @@ import yaml
 from docs_circuits import NETLIST, OUT, ROOT, Netlist, read_netlist
 
 Point = tuple[int, int]
-CIRCUITS = {"usb-input": "960 / 760", "led-data": "900 / 500"}  # page key and frame aspect ratio
+CIRCUITS = {"usb-input": "960 / 960", "led-data": "900 / 500"}  # page key and frame aspect ratio
 GROUND = "GND"
 TWO_WAY = 2
 
