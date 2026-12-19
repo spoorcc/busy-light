@@ -299,15 +299,6 @@ def p_registry() -> str:
     return rows
 
 
-def p_preset(label: str) -> str:
-    rows = (
-        p_registry()
-        + text(158, 187, label, size=22, colour=ACCENT, anchor="start")
-        + jenkins_mark(126, 177, 38, ACCENT)
-    )
-    return badge(2) + browser(60, 62, 360, 240, rows) + tap(372, 177)
-
-
 def p_fields() -> str:
     rows = ""
     for k, width in enumerate((200, 90, 120, 0)):
@@ -412,10 +403,6 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     "jenkins/a1-token": (
         p_token_create,
         "A Jenkins server gives a key. The key stands for an API token.",
-    ),
-    "jenkins/a2-preset": (
-        lambda: p_preset("Jenkins"),
-        "The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.",
     ),
     "jenkins/a3-fields": (
         p_fields,
