@@ -54,3 +54,16 @@ def test_the_appearance_defaults_are_the_approved_table_of_sys_061() -> None:
 def test_the_prototype_is_marked_as_a_design_and_not_the_device() -> None:
     assert "Design prototype" in HTML
     assert "not the device" in HTML.lower()
+
+
+def test_the_ring_uses_the_led_positions_of_the_setup_page() -> None:
+    """The web ring and the setup ring draw the same two arches (SYS-001, ADR-0027)."""
+    setup_js = (ROOT / "docs" / "site" / "_prototype" / "setup" / "setup.js").read_text(encoding="utf-8")
+
+    def angles(text: str) -> list[str]:
+        match = re.search(r"var ANGLES = \[([^\]]+)\]", text)
+        assert match is not None
+        return re.findall(r"[0-9.]+", match.group(1))
+
+    assert angles(JS) == angles(setup_js)
+    assert len(angles(JS)) == 32

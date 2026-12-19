@@ -18,6 +18,11 @@ Start on the flow of the screens. Click a frame to open a screen. Click **Flow**
 
 [Open the demo in a new tab](../_static/web/index.html#flow).
 
+## The ring
+
+The ring uses the two arches of the board. Each arch has 16 LEDs. A gap sits at the connector and another at the radio module.
+The setup page and the web interface use the same LED positions. A connection error shows both arches in grey with a red gap.
+
 ## Screens and their next steps
 
 | Screen | Purpose | Leads to | Requirement |
