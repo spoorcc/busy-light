@@ -29,7 +29,7 @@ MATERIAL_ROLES = {
     "mat_17": ((0.003, 0.034, 0.013), 0.0, 0.35, 0.2),
     "mat_18": ((0.003, 0.034, 0.013), 0.0, 0.35, 0.2),
     # FR-4 substrate, tan core showing at the edge and under open areas
-    "mat_19": ((0.45, 0.38, 0.24), 0.0, 0.70, 0.0),
+    "mat_19": ((0.05, 0.13, 0.08), 0.0, 0.70, 0.0),
     # silkscreen, white, slightly matte
     "mat_15": ((0.92, 0.92, 0.90), 0.0, 0.55, 0.0),
     "mat_16": ((0.92, 0.92, 0.90), 0.0, 0.55, 0.0),
@@ -60,6 +60,23 @@ def argv_after_dashes():
     return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
+# docs/site/_static/custom.css: --ring-amber, --ring-teal, --ring-vermilion, ink
+def srgb_to_linear(c):
+    return tuple((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
+
+
+def hex_linear(h):
+    return srgb_to_linear(tuple(int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)))
+
+
+SITE_AMBER = hex_linear("#e6a01c")
+SITE_TEAL = hex_linear("#308c89")
+SITE_VERMILION = hex_linear("#e55e02")
+SITE_INK = hex_linear("#1b1e23")
+
+# fraction of the soldermask that stays opaque; the rest is see-through, so the copper traces show
+MASK_OPAQUE = 0.8
+
 VRML_UNIT_MM = 2.54  # hw/kicad/gen/render_models.py writes VRML in units of 0.1 in
 
 
@@ -88,6 +105,32 @@ def parse_vrml(path):
     return shapes
 
 
+# docs/site/_art/logo.svg ring gradient, top to bottom: red, vermilion, amber, teal
+LOGO_RAMP = [(0.0, "#C52525"), (0.35, "#E55E02"), (0.65, "#E6A01C"), (1.0, "#308C89")]
+LED_EMISSION = 1.5  # dim glow of the logo colour; the LED body stays dark
+
+
+def logo_colour(t):
+    """Colour of the logo ring at position t (0 at the top of the board, 1 at the bottom)."""
+    t = min(max(t, 0.0), 1.0)
+    for (t0, h0), (t1, h1) in zip(LOGO_RAMP, LOGO_RAMP[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            a, b = hex_linear(h0), hex_linear(h1)
+            return tuple(a[i] + (b[i] - a[i]) * k for i in range(3))
+    return hex_linear(LOGO_RAMP[-1][1])
+
+
+def led_colours(rows):
+    """Logo colour for each WS2812B stand-in, by its height on the board (mm)."""
+    leds = [r for r in rows if "LED" in r["model"].split("/")[-1]]
+    if not leds:
+        return {}
+    ys = [r["y_mm"] for r in leds]
+    lo, hi = min(ys), max(ys)
+    return {r["ref"]: logo_colour((r["y_mm"] - lo) / (hi - lo) if hi > lo else 0.5) for r in leds}
+
+
 def add_standins(json_path, board_top_m=0.0016):
     """Place the VRML stand-in solids (LEDs, ESP32 module, power IC) at their footprints.
 
@@ -99,6 +142,7 @@ def add_standins(json_path, board_top_m=0.0016):
     with open(json_path, encoding="utf-8") as fh:
         rows = json.load(fh)
     cache = {}
+    colours = led_colours(rows)
     for row in rows:
         if row["model"] not in cache:
             cache[row["model"]] = parse_vrml(row["model"])
@@ -121,6 +165,12 @@ def add_standins(json_path, board_top_m=0.0016):
             bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
             bsdf.inputs["Roughness"].default_value = 0.35
             bsdf.inputs["Metallic"].default_value = 0.0
+            if row["ref"] in colours:
+                # a dark body, so the emission (the logo colour) is what shows
+                tint = colours[row["ref"]]
+                bsdf.inputs["Base Color"].default_value = (*(c * 0.08 for c in tint), 1.0)
+                bsdf.inputs["Emission Color"].default_value = (*tint, 1.0)
+                bsdf.inputs["Emission Strength"].default_value = LED_EMISSION
             mesh.materials.append(mat)
             obj = bpy.data.objects.new(f"{row['ref']}_standin{k}", mesh)
             bpy.context.scene.collection.objects.link(obj)
@@ -200,6 +250,25 @@ def add_surface_texture(mat_name, scale, bump):
     nt.links.new(bump_node.outputs["Normal"], bsdf.inputs["Normal"])
 
 
+def make_mask_see_through(opaque=MASK_OPAQUE):
+    """Mix the soldermask with a transparent BSDF, so the copper under it shows (KiCad's copper view)."""
+    for name in ("mat_17", "mat_18"):
+        mat = bpy.data.materials.get(name)
+        if mat is None or not mat.use_nodes:
+            continue
+        nt = mat.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        src = out.inputs["Surface"].links[0].from_socket if out.inputs["Surface"].links else bsdf.outputs["BSDF"]
+        clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        mix.inputs["Fac"].default_value = 1.0 - opaque
+        nt.links.new(src, mix.inputs[2])
+        nt.links.new(clear.outputs["BSDF"], mix.inputs[1])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+        mat.blend_method = "BLEND" if hasattr(mat, "blend_method") else mat.blend_method
+
+
 def texture_everything():
     # solder mask, FR-4 core, silkscreen and the metal finishes get a fine orange-peel and grain
     for name, scale, bump in [("mat_17", 900.0, 0.04), ("mat_18", 900.0, 0.04), ("mat_19", 350.0, 0.10),
@@ -220,11 +289,12 @@ def add_floor(centre, size):
     floor.data.materials.append(mat)
 
 
-def area(name, location, energy, size, target, centre):
+def area(name, location, energy, size, target, centre, colour=(1.0, 1.0, 1.0)):
     bpy.ops.object.light_add(type="AREA", location=location)
     light = bpy.context.object
     light.name = name
     light.data.energy = energy
+    light.data.color = colour
     light.data.size = size
     direction = centre - light.location
     light.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
@@ -243,6 +313,7 @@ def main():
     bpy.ops.import_scene.gltf(filepath=glb)
     fix_materials()
     texture_everything()
+    make_mask_see_through()
     style_usb_connector()
     if standins:
         add_standins(standins)
@@ -272,22 +343,22 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Base Contrast"
-    scene.view_settings.exposure = -2.0
+    scene.view_settings.exposure = -2.6
 
     # world: a dim studio backdrop; the lights do the modelling
     world = bpy.data.worlds.new("studio")
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value = (0.02, 0.022, 0.026, 1.0)
+    bg.inputs["Color"].default_value = (*SITE_INK, 1.0)
     bg.inputs["Strength"].default_value = 0.03
     scene.world = world
 
     add_floor(centre, size)
 
     # three soft area lights: a large key above and in front, a fill from the left, a rim from behind
-    area("key", centre + Vector((-size * 0.25, -size * 0.7, size * 1.5)), 0.5, size * 0.9, centre, centre)
-    area("fill", centre + Vector((size * 1.1, -size * 0.3, size * 0.9)), 0.15, size * 0.9, centre, centre)
-    area("rim", centre + Vector((0.0, size * 1.0, size * 0.9)), 0.5, size * 0.7, centre, centre)
+    area("key", centre + Vector((-size * 1.2, -size * 0.2, size * 0.9)), 1.2, size * 0.8, centre, centre, SITE_AMBER)
+    area("fill", centre + Vector((size * 1.2, -size * 0.2, size * 0.9)), 1.2, size * 0.8, centre, centre, SITE_TEAL)
+    area("rim", centre + Vector((0.0, size * 1.0, size * 0.9)), 0.0, size * 0.7, centre, centre, SITE_VERMILION)
 
     # camera: the board lies in XY (Z is the thickness), so view it from above at 50 degrees elevation
     bpy.ops.object.camera_add()
