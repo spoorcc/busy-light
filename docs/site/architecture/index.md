@@ -30,7 +30,7 @@ follows ports and adapters (ADR-0040): the domain and the application know nothi
 platform. Every external dependency is reached through a port, and an adapter implements the port
 on the target.
 
-![Inputs (GPIO, button, Jenkins poll or push) enter through inbound ports into the hexagonal core. The core reaches the outputs through outbound ports.](../../diagrams/generated/graphviz/sw-ports-adapters.svg)
+![Inputs (supply edges, timing tick, and planned operator and status ports) enter the hexagonal core. The core owns its ports: outbound ports for supply state, power-state store, LED frames and device services.](../../diagrams/generated/graphviz/sw-ports-adapters.svg)
 
 *Figure: firmware layers. Source: [sw-ports-adapters.dot](repo:docs/diagrams/graphviz/sw-ports-adapters.dot).*
 

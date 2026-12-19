@@ -1,65 +1,67 @@
 // SPDX-License-Identifier: Apache-2.0
-// Firmware ports and adapters (ADR-0040, proposed). The core is a hexagon; its ports sit on the edges.
-// Inbound ports (left edges) take input from driving adapters; outbound ports (right edges) reach the
-// driven adapters. Dashed boxes are planned, not yet in the code. Positions are fixed (neato -n2),
-// in points, centre at 0,0, hexagon 288 x 216 pt. Rendered by scripts/build_diagrams.sh.
+// Firmware ports and adapters (ADR-0040, proposed, revised 2026-12-19). The core is a hexagon that owns
+// its ports. Inbound ports (left) are what the outside asks of the core; outbound ports (right, bottom)
+// are what the core needs from the platform. Logging is a utility, not a port. Dashed boxes and ports are
+// planned: their requirements are draft. Positions are fixed (neato -n2), in points, centre 0,0,
+// hexagon 288 x 216 pt. Rendered by scripts/build_diagrams.sh.
 digraph sw_ports_adapters {
   graph [bgcolor="#FFFFFF", pad=0.3, fontname="Noto Sans", fontsize=18, fontcolor="#1B1E23",
          label="Lumnal firmware - ports and adapters (ADR-0040, proposed)", labelloc=t, splines=line];
   edge  [color="#55585E", penwidth=1.4, arrowsize=0.75, fontname="Noto Sans", fontsize=11, fontcolor="#55585E"];
   node  [fontname="Noto Sans", fontsize=12, fontcolor="#1B1E23", style="filled", color="#308C89", penwidth=1.4];
 
-  // The core: a regular hexagon, pointed left and right (vertices at x = +-144, y = 0; +-72, +-108).
   core [shape=polygon, sides=6, width=4, height=3, fixedsize=true, fillcolor="#E8F3F2", pos="0,0!",
         label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
           <TR><TD><B><FONT COLOR="#1E4E5A" POINT-SIZE="14">Core</FONT></B></TD></TR>
-          <TR><TD><FONT POINT-SIZE="11">pure C, no Zephyr</FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="11">pure C, owns its ports</FONT></TD></TR>
           <TR><TD HEIGHT="6"></TD></TR>
           <TR><TD><B>power_cap</B> <FONT POINT-SIZE="10">SW-005 to SW-010</FONT></TD></TR>
           <TR><TD><B>led_out</B> <FONT POINT-SIZE="10">SW-011 choke point</FONT></TD></TR>
           <TR><TD><B>power_cap_app</B> <FONT POINT-SIZE="10">sequence, loop</FONT></TD></TR>
         </TABLE>>];
 
-  // Inbound ports on the left edges: upper-left edge, left vertex, lower-left edge.
-  p_edge   [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="-108,54!", xlabel="on_edge"];
-  p_press  [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="-144,0!", xlabel="on_press"];
-  p_source [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="-108,-54!", xlabel="on_source"];
+  // Inbound ports (left edges and top edge).
+  i_supply [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="-108,54!", xlabel="Supply events"];
+  i_operator [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFFFFF", color="#E6A01C", style="filled,dashed", pos="-144,0!", xlabel="Operator commands (planned)"];
+  i_tick   [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="-108,-54!", xlabel="Timing tick"];
+  i_status [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFFFFF", color="#E6A01C", style="filled,dashed", pos="0,108!", xlabel="Status feed (planned)"];
 
-  // Outbound ports on the right edges: upper-right edge and lower-right edge.
-  o_platform [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="108,54!", xlabel="platform_port"];
-  o_led      [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="108,-54!", xlabel="led_driver.h"];
+  // Outbound ports (right edges and bottom edge).
+  o_supply [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="108,54!", xlabel="Supply state"];
+  o_store  [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="144,0!", xlabel="Power-state store"];
+  o_led    [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="108,-54!", xlabel="LED frames"];
+  o_device [shape=circle, width=0.26, fixedsize=true, label="", fillcolor="#FFF4DC", color="#E6A01C", pos="0,-108!", xlabel="Device services"];
 
-  // Driving (input) adapters, left.
-  gpio   [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="-430,150!", width=3.3, height=0.55, fixedsize=true,
+  // Driving adapters (left).
+  gpio   [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="-430,160!", width=3.3, height=0.55, fixedsize=true,
           label=<<B>GPIO edge interrupts</B><BR/><FONT POINT-SIZE="10">supply, CC, fault (SW-009)</FONT>>];
-  button [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="-430,0!", width=3.3, height=0.55, fixedsize=true,
+  button [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="-430,20!", width=3.3, height=0.55, fixedsize=true,
           label=<<B>Button</B><BR/><FONT POINT-SIZE="10">GPIO interrupt (ARCH-004), planned</FONT>>];
-  poll   [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="-430,-110!", width=3.3, height=0.55, fixedsize=true,
+  loop   [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="-430,-110!", width=3.3, height=0.55, fixedsize=true,
+          label=<<B>Zephyr main loop</B><BR/><FONT POINT-SIZE="10">calls one pass per period (SW-010)</FONT>>];
+  poll   [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="-150,265!", width=3.3, height=0.55, fixedsize=true,
           label=<<B>Remote server poll</B><BR/><FONT POINT-SIZE="10">REST fetch from Jenkins (ARCH-012), planned</FONT>>];
-  push   [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="-430,-200!", width=3.3, height=0.55, fixedsize=true,
+  push   [shape=box, style="filled,rounded,dashed", fillcolor="#FFFFFF", color="#E6A01C", pos="150,265!", width=3.3, height=0.55, fixedsize=true,
           label=<<B>Remote server push</B><BR/><FONT POINT-SIZE="10">HTTPS event from Jenkins (ARCH-012), planned</FONT>>];
 
-  // Driven (output) adapters, right.
-  store  [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,130!", width=3.3, height=0.55, fixedsize=true,
+  // Driven adapters (right and bottom).
+  pins   [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,200!", width=3.3, height=0.55, fixedsize=true,
+          label=<<B>GPIO pins</B><BR/><FONT POINT-SIZE="10">power_cap_zephyr (SW-009)</FONT>>];
+  store  [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,0!", width=3.3, height=0.55, fixedsize=true,
           label=<<B>Retained store and reset cause</B><BR/><FONT POINT-SIZE="10">power_cap_hw (SW-007)</FONT>>];
-  wdt    [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,40!", width=3.3, height=0.55, fixedsize=true,
-          label=<<B>Watchdog</B><BR/><FONT POINT-SIZE="10">power_cap_hw (SW-010)</FONT>>];
-  clk    [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,-50!", width=3.3, height=0.55, fixedsize=true,
-          label=<<B>Clock, GPIO, log</B><BR/><FONT POINT-SIZE="10">Zephyr, power_cap_zephyr</FONT>>];
-  led    [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,-150!", width=3.3, height=0.55, fixedsize=true,
-          label=<<B>LED driver</B><BR/><FONT POINT-SIZE="10">led_driver_stub, real driver later</FONT>>];
+  led    [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="430,-120!", width=3.3, height=0.55, fixedsize=true,
+          label=<<B>LED driver</B><BR/><FONT POINT-SIZE="10">led_driver_stub, real driver later (SW-011)</FONT>>];
+  device [shape=box, style="filled,rounded", fillcolor="#F4F3EE", color="#B4B7BC", pos="0,-240!", width=3.3, height=0.55, fixedsize=true,
+          label=<<B>Watchdog and kernel clock</B><BR/><FONT POINT-SIZE="10">power_cap_hw (SW-010), Zephyr</FONT>>];
 
-  gpio -> p_edge;
-  button -> p_press;
-  poll -> p_source;
-  push -> p_source;
-  p_edge -> core [style=invis];
-  p_press -> core [style=invis];
-  p_source -> core [style=invis];
-  o_platform -> core [style=invis];
-  o_led -> core [style=invis];
-  o_platform -> store;
-  o_platform -> wdt;
-  o_platform -> clk;
+  gpio -> i_supply;
+  button -> i_operator [style=dashed];
+  loop -> i_tick;
+  poll -> i_status [style=dashed];
+  push -> i_status [style=dashed];
+
+  o_supply -> pins;
+  o_store -> store;
   o_led -> led;
+  o_device -> device;
 }
