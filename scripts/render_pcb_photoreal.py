@@ -1,14 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 """Path-traced render of the stored board from its GLB export (Blender Cycles).
 
-Run: blender -b -P scripts/render_pcb_photoreal.py -- <board.glb> <out.png> [samples] [standins.json]
-The GLB comes from `kicad-cli pcb export glb` (see mech/render_board_images.sh). The script only reads it.
-standins.json comes from scripts/export_standin_placements.py; the optional marking.png is the ESP32 top
-marking from scripts/make_esp32_marking.py (the module's can is brushed silver with it when given). Without it the LEDs, the ESP32 module and
+Run: blender -b -P scripts/render_pcb_photoreal.py -- <board.glb> <out.png> [samples]
+[standins.json]
+The GLB comes from `kicad-cli pcb export glb` (see mech/render_board_images.sh). The script only
+reads it.
+standins.json comes from scripts/export_standin_placements.py; the optional marking.png is the ESP32
+top
+marking from scripts/make_esp32_marking.py (the module's can is brushed silver with it when given).
+Without it the LEDs, the ESP32 module and
 the power IC are missing, because KiCad's GLB export leaves out their VRML stand-in models.
 
 Materials: KiCad's glTF export gives flat colours with roughness 1 and metallic 1 on most parts. The
-script sets real finishes on them: green gloss soldermask, FR-4 substrate, ENIG and copper pads, tin or
+script sets real finishes on them: green gloss soldermask, FR-4 substrate, ENIG and copper pads, tin
+or
 gold leads, dark dielectric bodies. The roles are matched by the material names in the export (see
 MATERIAL_ROLES); a material it does not know keeps the export colour with a metal/rough fix.
 Lighting: three soft area lights (key, fill, rim) on a matte dark floor, no HDRI file.
@@ -58,7 +63,7 @@ MATERIAL_ROLES = {
 
 
 def argv_after_dashes():
-    return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    return sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 
 # docs/site/_static/custom.css: --ring-amber, --ring-teal, --ring-vermilion, ink
@@ -67,7 +72,7 @@ def srgb_to_linear(c):
 
 
 def hex_linear(h):
-    return srgb_to_linear(tuple(int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)))
+    return srgb_to_linear(tuple(int(h[i : i + 2], 16) / 255.0 for i in (1, 3, 5)))
 
 
 SITE_AMBER = hex_linear("#e6a01c")
@@ -82,8 +87,10 @@ VRML_UNIT_MM = 2.54  # hw/kicad/gen/render_models.py writes VRML in units of 0.1
 
 
 def parse_vrml(path):
-    """Shapes of a VRML 2.0 file as (diffuse colour, vertices, faces); only IndexedFaceSet with -1 separators."""
-    text = open(path, encoding="utf-8").read()
+    """Shapes of a VRML 2.0 file as (diffuse colour, vertices, faces); only IndexedFaceSet with -1
+    separators."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     shapes = []
     for block in text.split("Shape")[1:]:
         colour = re.search(r"diffuseColor\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", block)
@@ -92,7 +99,7 @@ def parse_vrml(path):
         if not (colour and points and index):
             continue
         nums = [float(v) for v in points.group(1).replace(",", " ").split()]
-        verts = [tuple(nums[i:i + 3]) for i in range(0, len(nums), 3)]
+        verts = [tuple(nums[i : i + 3]) for i in range(0, len(nums), 3)]
         faces, face = [], []
         for tok in index.group(1).replace(",", " ").split():
             i = int(tok)
@@ -102,7 +109,9 @@ def parse_vrml(path):
                 face = []
             else:
                 face.append(i)
-        shapes.append(((float(colour.group(1)), float(colour.group(2)), float(colour.group(3))), verts, faces))
+        shapes.append(
+            ((float(colour.group(1)), float(colour.group(2)), float(colour.group(3))), verts, faces)
+        )
     return shapes
 
 
@@ -114,7 +123,7 @@ LED_EMISSION = 2.5  # glow of the logo colour; the LED body stays dark
 def logo_colour(t):
     """Colour of the logo ring at position t (0 at the top of the board, 1 at the bottom)."""
     t = min(max(t, 0.0), 1.0)
-    for (t0, h0), (t1, h1) in zip(LOGO_RAMP, LOGO_RAMP[1:]):
+    for (t0, h0), (t1, h1) in zip(LOGO_RAMP, LOGO_RAMP[1:], strict=False):
         if t <= t1:
             k = (t - t0) / (t1 - t0)
             a, b = hex_linear(h0), hex_linear(h1)
@@ -139,13 +148,16 @@ MODULE_GLYPH_RGB = (0.17, 0.17, 0.18)  # its dark printed marking, replaced by t
 def add_module_can(ref, shapes, marking_png, board_top_m, px, py, c, s_):
     """The ESP32 can in brushed silver with the top marking (scripts/make_esp32_marking.py) on it.
 
-    The stand-in's dark glyph geometry is left out: the marking is a texture on the can. Planar UVs run
+    The stand-in's dark glyph geometry is left out: the marking is a texture on the can. Planar UVs
+    run
     over the can's footprint in the module frame, so the marking sits on the top face.
     """
     can = [(v, f) for c, v, f in shapes if c == MODULE_CAN_RGB]
     allv = [p for v, _ in can for p in v]
-    umin = min(p[0] for p in allv); umax = max(p[0] for p in allv)
-    vmin = min(p[1] for p in allv); vmax = max(p[1] for p in allv)
+    umin = min(p[0] for p in allv)
+    umax = max(p[0] for p in allv)
+    vmin = min(p[1] for p in allv)
+    vmax = max(p[1] for p in allv)
     img = bpy.data.images.load(marking_png)
     mat = bpy.data.materials.new(f"{ref}_can_marking")
     mat.use_nodes = True
@@ -154,7 +166,9 @@ def add_module_can(ref, shapes, marking_png, board_top_m, px, py, c, s_):
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.5  # half metal: the print and the silver both read in a dark studio
+    bsdf.inputs[
+        "Metallic"
+    ].default_value = 0.5  # half metal: the print and the silver both read in a dark studio
     bsdf.inputs["Roughness"].default_value = 0.4
     for k, (verts, faces) in enumerate([(v, f) for v, f in can]):
         scale = VRML_UNIT_MM / 1000.0
@@ -179,9 +193,12 @@ def add_module_can(ref, shapes, marking_png, board_top_m, px, py, c, s_):
 def add_standins(json_path, board_top_m=0.0016, marking_png=None):
     """Place the VRML stand-in solids (LEDs, ESP32 module, power IC) at their footprints.
 
-    KiCad's GLB export leaves VRML out. The board-to-Blender mapping is the one the GLB import gives:
-    Blender x = (X - 40 mm) / 1000, y = -(Y - 40 mm) / 1000, rotation about Z = footprint angle (checked
-    against imported R10, C36, J1, U5). The origin is SW1 at the board centre (ADR-0026). Footprint-local
+    KiCad's GLB export leaves VRML out. The board-to-Blender mapping is the one the GLB import
+    gives:
+    Blender x = (X - 40 mm) / 1000, y = -(Y - 40 mm) / 1000, rotation about Z = footprint angle
+    (checked
+    against imported R10, C36, J1, U5). The origin is SW1 at the board centre (ADR-0026). Footprint-
+    local
     VRML points are KiCad frame (y down), so they get the same y flip before the rotation.
     """
     with open(json_path, encoding="utf-8") as fh:
@@ -201,7 +218,8 @@ def add_standins(json_path, board_top_m=0.0016, marking_png=None):
             if row["ref"] not in done_modules:
                 done_modules.add(row["ref"])
                 add_module_can(row["ref"], shapes, marking_png, board_top_m, px, py, c, s)
-            # the module's other parts (PCB, pads, can) go through the normal path below, minus the can
+            # the module's other parts (PCB, pads, can) go through the normal path below, minus the
+            # can
             cache_shapes = [(c, v, f) for c, v, f in shapes if c != MODULE_CAN_RGB]
         else:
             cache_shapes = cache[row["model"]]
@@ -251,7 +269,11 @@ def fix_materials():
             set_material(mat, *MATERIAL_ROLES[mat.name])
         else:
             # unknown part: keep its colour, but a plain metal at roughness 1 reads as flat grey
-            bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat.use_nodes else None
+            bsdf = (
+                next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if mat.use_nodes
+                else None
+            )
             if bsdf and bsdf.inputs["Metallic"].default_value >= 0.99:
                 bsdf.inputs["Roughness"].default_value = 0.3
             mat.blend_method = "OPAQUE"
@@ -306,7 +328,8 @@ def add_surface_texture(mat_name, scale, bump):
 
 
 def make_mask_see_through(opaque=MASK_OPAQUE):
-    """Mix the soldermask with a transparent BSDF, so the copper under it shows (KiCad's copper view)."""
+    """Mix the soldermask with a transparent BSDF, so the copper under it shows (KiCad's copper
+    view)."""
     for name in ("mat_17", "mat_18"):
         mat = bpy.data.materials.get(name)
         if mat is None or not mat.use_nodes:
@@ -314,7 +337,11 @@ def make_mask_see_through(opaque=MASK_OPAQUE):
         nt = mat.node_tree
         out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
         bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-        src = out.inputs["Surface"].links[0].from_socket if out.inputs["Surface"].links else bsdf.outputs["BSDF"]
+        src = (
+            out.inputs["Surface"].links[0].from_socket
+            if out.inputs["Surface"].links
+            else bsdf.outputs["BSDF"]
+        )
         clear = nt.nodes.new("ShaderNodeBsdfTransparent")
         mix = nt.nodes.new("ShaderNodeMixShader")
         mix.inputs["Fac"].default_value = 1.0 - opaque
@@ -326,15 +353,23 @@ def make_mask_see_through(opaque=MASK_OPAQUE):
 
 def texture_everything():
     # solder mask, FR-4 core, silkscreen and the metal finishes get a fine orange-peel and grain
-    for name, scale, bump in [("mat_17", 900.0, 0.04), ("mat_18", 900.0, 0.04), ("mat_19", 350.0, 0.10),
-                              ("mat_15", 900.0, 0.02), ("mat_16", 900.0, 0.02), ("mat_13", 1200.0, 0.02),
-                              ("mat_12", 1200.0, 0.02)]:
+    for name, scale, bump in [
+        ("mat_17", 900.0, 0.04),
+        ("mat_18", 900.0, 0.04),
+        ("mat_19", 350.0, 0.10),
+        ("mat_15", 900.0, 0.02),
+        ("mat_16", 900.0, 0.02),
+        ("mat_13", 1200.0, 0.02),
+        ("mat_12", 1200.0, 0.02),
+    ]:
         add_surface_texture(name, scale, bump)
 
 
 def add_floor(centre, size):
     """A matte, slightly glossy dark floor under the board, so the board casts a soft shadow."""
-    bpy.ops.mesh.primitive_plane_add(size=size * 12, location=(centre.x, centre.y, centre.z - 0.0025))
+    bpy.ops.mesh.primitive_plane_add(
+        size=size * 12, location=(centre.x, centre.y, centre.z - 0.0025)
+    )
     floor = bpy.context.object
     mat = bpy.data.materials.new("floor")
     mat.use_nodes = True
@@ -359,7 +394,9 @@ def area(name, location, energy, size, target, centre, colour=(1.0, 1.0, 1.0)):
 def main():
     args = argv_after_dashes()
     if len(args) < 2:
-        raise SystemExit("usage: blender -b -P render_pcb_photoreal.py -- <board.glb> <out.png> [samples]")
+        raise SystemExit(
+            "usage: blender -b -P render_pcb_photoreal.py -- <board.glb> <out.png> [samples]"
+        )
     glb, out = args[0], args[1]
     samples = int(args[2]) if len(args) > 2 else 256
     standins = args[3] if len(args) > 3 and args[3] else None
@@ -411,12 +448,38 @@ def main():
 
     add_floor(centre, size)
 
-    # three soft area lights: a large key above and in front, a fill from the left, a rim from behind
-    area("key", centre + Vector((-size * 1.2, -size * 0.2, size * 0.9)), 1.2, size * 0.8, centre, centre, SITE_AMBER)
-    area("fill", centre + Vector((size * 1.2, -size * 0.2, size * 0.9)), 1.2, size * 0.8, centre, centre, SITE_TEAL)
-    area("rim", centre + Vector((0.0, size * 1.0, size * 0.9)), 0.0, size * 0.7, centre, centre, SITE_VERMILION)
+    # three soft area lights: a large key above and in front, a fill from the left, a rim from
+    # behind
+    area(
+        "key",
+        centre + Vector((-size * 1.2, -size * 0.2, size * 0.9)),
+        1.2,
+        size * 0.8,
+        centre,
+        centre,
+        SITE_AMBER,
+    )
+    area(
+        "fill",
+        centre + Vector((size * 1.2, -size * 0.2, size * 0.9)),
+        1.2,
+        size * 0.8,
+        centre,
+        centre,
+        SITE_TEAL,
+    )
+    area(
+        "rim",
+        centre + Vector((0.0, size * 1.0, size * 0.9)),
+        0.0,
+        size * 0.7,
+        centre,
+        centre,
+        SITE_VERMILION,
+    )
 
-    # camera: the board lies in XY (Z is the thickness), so view it from above at 50 degrees elevation
+    # camera: the board lies in XY (Z is the thickness), so view it from above at 50 degrees
+    # elevation
     bpy.ops.object.camera_add()
     cam = bpy.context.object
     dist = size * 2.2

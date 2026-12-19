@@ -87,8 +87,6 @@ The simulation is not verification evidence. The behaviour of each IC in it is o
 
 <!-- requirements:start -->
 
-Vendor-document values are listed, with their source pages and status, in the [evidence register](../reference/evidence-register.md).
-
 ## Requirements
 
 The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).

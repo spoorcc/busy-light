@@ -77,6 +77,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 "scripts/hwq/canary/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004"]
 # Plan 23 evidence scripts and their tests (hw/sim/scripts): long explanatory comment lines, literal expected counts, helpers with many parameters.
 "hw/sim/scripts/*.py" = ["E501", "PLR2004", "PLR0913", "PLR0917"]
+# Blender scene script (one Cycles render of the stored board): the scene builders take many parameters, and the
+# constants are scene values (colours, light energies, tone curves) checked by the render itself.
+"scripts/render_pcb_photoreal.py" = ["PLR0913", "PLR0917", "PLR0915", "PLR2004"]
 # Plan 13 S2 check-script tests: tree builders with many keywords.
 "scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
 

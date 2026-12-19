@@ -31,6 +31,8 @@ W, H = 1120, 1000
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 INK = (236, 238, 240)  # light print on silver
+ARGC = 2  # program name and the output path
+FILL_DENSITY = 0.45  # share of the data matrix cells that are filled
 DM_INK = (40, 42, 44)  # data matrix modules print dark on the light label
 
 MODULE_NAME = "ESP32-C3-MINI-1"
@@ -122,7 +124,7 @@ def build_image(spec=None):
     for i in range(14):
         for j in range(14):
             edge = (i in (0, 13) and j % 2 == 0) or (j in (0, 13) and i % 2 == 1)
-            if edge or rnd.random() < 0.45:
+            if edge or rnd.random() < FILL_DENSITY:
                 x, y = x0 + i * m, y0 + j * m
                 d.rectangle([x, y, x + m - 3, y + m - 3], fill=DM_INK)
 
@@ -135,7 +137,7 @@ def main(out, spec=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != ARGC:
         print("usage: make_esp32_marking.py <out.png>", file=sys.stderr)
         sys.exit(2)
     main(sys.argv[1])
