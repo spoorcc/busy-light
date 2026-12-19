@@ -29,10 +29,12 @@ import pcb_rules as R  # noqa: E402
 KEY = ["/CC1_IC", "/CC2_IC", "Net-(U9-GPIO8_(strap))", "VBUS_IC", "VBUS"]
 # Routed before the long nets: pad 5 of U9 lies between pin 3 (+3V3) and the decoupling capacitor C6 of that net. When the long +3V3 net comes
 # first, its track walls the strap in and the strap needs two vias and 6.5 mm for pads 3.8 mm apart (RQ-05); first, it passes between the pads of C6.
-EARLY_NETS = ("Net-(U9-GPIO2_(strap))",)
+# plan 30 section 4.6: the sensor nets are routed before the other nets crowd the sensor area (the pads sit on a 0.5 mm pitch)
+EARLY_NETS = ("Net-(U9-GPIO2_(strap))", "/I2C_SDA", "/I2C_SCL", "/ORI_INT1")
 SKIP = {"GND", "+5V", "/USB_DP", "/USB_DN"}
 RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
+STUB_NECK = 0.15      # fine-pitch neck of a stub (layout intent RV-037: 0.15 mm is the floor, short necks at fine-pitch pads only)
 ACUTE_TOL_DEG = 0.5      # the quality gate tolerates 0.5 degrees below its 90 degree minimum corner (scripts/hwq/rules_pcb.py)
 MULTI_VIA = (("U7", "6", "+5V", 2),)             # HW-018 (3): at least two +5V vias from the output pad of the switch to the In2 plane
 VIA_APART = 1.0                                  # centre distance of two vias of one pad (mm)
@@ -41,7 +43,7 @@ SAMPLE = 0.6
 WIDE_FROM = 1.1                                  # connect(): a first path longer than 1.1 x the straight distance triggers the wide search
 WIDE_REACH = 8.0                                 # middle leg of a 3-leg path up to 8 mm in that search (3 mm in the normal one)
 TP_KEEP_ID = (24.0, 53.5, 52.0, 59.0)             # x0, y0, x1, y1: bottom strip kept free of test points for the identification text of the finishing step
-EARLY_FANOUT = (("U7", "2"), ("U1", "4"))      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
+EARLY_FANOUT = (("U7", "2"), ("U1", "4"), ("U17", "2"), ("U17", "3"), ("U17", "4"), ("U17", "5"), ("U17", "6"), ("U17", "7"), ("U17", "8"), ("U17", "9"), ("U17", "10"), ("U17", "12"), ("U17", "1"))  # the orientation sensor: its pads are nearly square, so stage 0 skips them (plan 30 step 5)      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
 TP_SPACING = 2.7       # centre distance of two test points: their courtyards are 2.59 mm squares
 TP_HALF = 1.3          # half the courtyard of a test point footprint (2.59 mm)
 
@@ -151,7 +153,7 @@ class Router:
         return out
 
     # ---- fan-out of a plane pad
-    def fanout(self, net, ref, num, layer="F.Cu", center=None, apart=()):
+    def fanout(self, net, ref, num, layer="F.Cu", center=None, apart=(), stub=STUB):
         """Stub and via from a pad; `apart`: via centres that the new via keeps VIA_APART away from (a second via of one pad). Returns the via centre."""
         _, c, poly = self.model.pad(ref, num)
         if center is not None:                         # parts with several pads of one number (the module ground pads): the pad at this centre
@@ -165,7 +167,7 @@ class Router:
                     continue
                 if any(math.hypot(v[0] - a[0], v[1] - a[1]) < VIA_APART for a in apart):
                     continue
-                got = kit.best_path(self.model, net, layer, c, v, STUB, max_legs=2)
+                got = kit.best_path(self.model, net, layer, c, v, stub, max_legs=2)
                 if got is None:
                     continue
                 pts = got[0]
@@ -178,7 +180,7 @@ class Router:
                 break
         if best is None:
             return False
-        self.draw(net, layer, best[1], STUB)
+        self.draw(net, layer, best[1], stub)
         self.via(net, best[2])
         return best[2]
 
@@ -682,7 +684,9 @@ def main(src, dst, report=None):
             (esc["ok"] if rt.escape(ref, num, n, w) else esc["failed"]).append("%s.%s %s" % (ref, num, n))
         for ref, num in EARLY_FANOUT:                  # ground pads that later nets would wall in
             n, c, poly = rt.model.pad(ref, num)
-            if rt.fanout(n, ref, num, "F.Cu", center=c):
+            # the sensor pads sit on a 0.5 mm pitch: a 0.15 mm neck (the floor, allowed at a fine-pitch pad: layout intent) leaves them
+            neck = STUB_NECK if ref == "U17" else STUB
+            if rt.fanout(n, ref, num, "F.Cu", center=c, stub=neck):
                 esc["ok"].append("%s.%s %s early" % (ref, num, n))
             else:
                 esc["failed"].append("%s.%s %s early" % (ref, num, n))
