@@ -27,7 +27,7 @@ intended design. Try the [live web interface demo](../explanation/web-interface-
 
 **Screen path:** Sign in → Status → Sources → Microsoft Teams. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
 
-::::{container} panel-row
+::::{container} screen-flow
 
 :::{figure} ../_art/flow/03-sources.png
 :alt: The Sources screen with three tiles: Jenkins, Push and Teams. The Teams tile is marked Later.
@@ -79,7 +79,7 @@ Sign in with your work account. You sign in one time.
 
 **Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
 
-::::{container} panel-row
+::::{container} screen-flow
 
 :::{figure} ../_art/flow/03-sources.png
 :alt: The Sources screen with three tiles: Jenkins, Push and Teams.

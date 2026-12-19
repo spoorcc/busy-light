@@ -27,7 +27,7 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 
 **Screen path:** Sign in → Status → Sources → Jenkins job → Save → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-1-lumnal-asks-jenkins).
 
-::::{container} panel-row
+::::{container} screen-flow
 
 :::{figure} ../_art/flow/01-sign-in.png
 :alt: The Sign in screen. One field for the Lumnal web password and a Sign in button.
@@ -87,7 +87,7 @@ Set **Seconds**, the poll interval. The default is 30.
 
 **Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
 
-::::{container} panel-row
+::::{container} screen-flow
 
 :::{figure} ../_art/flow/03-sources.png
 :alt: The Sources screen with three tiles: Jenkins, Push and Teams.
