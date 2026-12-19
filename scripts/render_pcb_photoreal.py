@@ -3,7 +3,8 @@
 
 Run: blender -b -P scripts/render_pcb_photoreal.py -- <board.glb> <out.png> [samples] [standins.json]
 The GLB comes from `kicad-cli pcb export glb` (see mech/render_board_images.sh). The script only reads it.
-standins.json comes from scripts/export_standin_placements.py. Without it the LEDs, the ESP32 module and
+standins.json comes from scripts/export_standin_placements.py; the optional marking.png is the ESP32 top
+marking from scripts/make_esp32_marking.py (the module's can is brushed silver with it when given). Without it the LEDs, the ESP32 module and
 the power IC are missing, because KiCad's GLB export leaves out their VRML stand-in models.
 
 Materials: KiCad's glTF export gives flat colours with roughness 1 and metallic 1 on most parts. The
@@ -107,7 +108,7 @@ def parse_vrml(path):
 
 # docs/site/_art/logo.svg ring gradient, top to bottom: red, vermilion, amber, teal
 LOGO_RAMP = [(0.0, "#C52525"), (0.35, "#E55E02"), (0.65, "#E6A01C"), (1.0, "#308C89")]
-LED_EMISSION = 1.5  # dim glow of the logo colour; the LED body stays dark
+LED_EMISSION = 2.5  # glow of the logo colour; the LED body stays dark
 
 
 def logo_colour(t):
@@ -131,7 +132,51 @@ def led_colours(rows):
     return {r["ref"]: logo_colour((r["y_mm"] - lo) / (hi - lo) if hi > lo else 0.5) for r in leds}
 
 
-def add_standins(json_path, board_top_m=0.0016):
+MODULE_CAN_RGB = (0.56, 0.57, 0.58)  # the metal can of ESP32-C3-MINI-1 in its stand-in
+MODULE_GLYPH_RGB = (0.17, 0.17, 0.18)  # its dark printed marking, replaced by the texture
+
+
+def add_module_can(ref, shapes, marking_png, board_top_m, px, py, c, s_):
+    """The ESP32 can in brushed silver with the top marking (scripts/make_esp32_marking.py) on it.
+
+    The stand-in's dark glyph geometry is left out: the marking is a texture on the can. Planar UVs run
+    over the can's footprint in the module frame, so the marking sits on the top face.
+    """
+    can = [(v, f) for c, v, f in shapes if c == MODULE_CAN_RGB]
+    allv = [p for v, _ in can for p in v]
+    umin = min(p[0] for p in allv); umax = max(p[0] for p in allv)
+    vmin = min(p[1] for p in allv); vmax = max(p[1] for p in allv)
+    img = bpy.data.images.load(marking_png)
+    mat = bpy.data.materials.new(f"{ref}_can_marking")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.5  # half metal: the print and the silver both read in a dark studio
+    bsdf.inputs["Roughness"].default_value = 0.4
+    for k, (verts, faces) in enumerate([(v, f) for v, f in can]):
+        scale = VRML_UNIT_MM / 1000.0
+        mesh = bpy.data.meshes.new(f"{ref}_can{k}")
+        world = []
+        for u, v, w in verts:
+            lx, ly, lz = u * scale, -v * scale, w * scale
+            world.append((px + c * lx - s_ * ly, py + s_ * lx + c * ly, board_top_m + lz))
+        mesh.from_pydata(world, [], faces)
+        mesh.update()
+        uv = mesh.uv_layers.new(name="UVMap")
+        for poly in mesh.polygons:
+            for li in poly.loop_indices:
+                vi = mesh.loops[li].vertex_index
+                u, v, _ = verts[vi]
+                uv.data[li].uv = ((u - umin) / (umax - umin), 1.0 - (v - vmin) / (vmax - vmin))
+        mesh.materials.append(mat)
+        obj = bpy.data.objects.new(f"{ref}_can{k}", mesh)
+        bpy.context.scene.collection.objects.link(obj)
+
+
+def add_standins(json_path, board_top_m=0.0016, marking_png=None):
     """Place the VRML stand-in solids (LEDs, ESP32 module, power IC) at their footprints.
 
     KiCad's GLB export leaves VRML out. The board-to-Blender mapping is the one the GLB import gives:
@@ -143,6 +188,7 @@ def add_standins(json_path, board_top_m=0.0016):
         rows = json.load(fh)
     cache = {}
     colours = led_colours(rows)
+    done_modules = set()
     for row in rows:
         if row["model"] not in cache:
             cache[row["model"]] = parse_vrml(row["model"])
@@ -150,7 +196,16 @@ def add_standins(json_path, board_top_m=0.0016):
         c, s = math.cos(ang), math.sin(ang)
         px = (row["x_mm"] - 40.0) / 1000.0
         py = -(row["y_mm"] - 40.0) / 1000.0
-        for k, (colour, verts, faces) in enumerate(cache[row["model"]]):
+        if marking_png and "ESP32" in row["model"].split("/")[-1]:
+            shapes = [(c, v, f) for c, v, f in cache[row["model"]] if c != MODULE_GLYPH_RGB]
+            if row["ref"] not in done_modules:
+                done_modules.add(row["ref"])
+                add_module_can(row["ref"], shapes, marking_png, board_top_m, px, py, c, s)
+            # the module's other parts (PCB, pads, can) go through the normal path below, minus the can
+            cache_shapes = [(c, v, f) for c, v, f in shapes if c != MODULE_CAN_RGB]
+        else:
+            cache_shapes = cache[row["model"]]
+        for k, (colour, verts, faces) in enumerate(cache_shapes):
             scale = VRML_UNIT_MM / 1000.0
             out = []
             for u, v, w in verts:
@@ -307,7 +362,8 @@ def main():
         raise SystemExit("usage: blender -b -P render_pcb_photoreal.py -- <board.glb> <out.png> [samples]")
     glb, out = args[0], args[1]
     samples = int(args[2]) if len(args) > 2 else 256
-    standins = args[3] if len(args) > 3 else None
+    standins = args[3] if len(args) > 3 and args[3] else None
+    marking = args[4] if len(args) > 4 else None
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=glb)
@@ -316,7 +372,7 @@ def main():
     make_mask_see_through()
     style_usb_connector()
     if standins:
-        add_standins(standins)
+        add_standins(standins, marking_png=marking)
 
     # bounding box of all mesh objects (world space) for the framing
     pts = []
