@@ -231,11 +231,11 @@ def p_send(number: int, lit: int, words: list[str]) -> str:
 
 
 def p_heartbeat(number: int) -> str:
-    """The sender repeats a short message to Lumnal at least every 5 minutes."""
+    """The sender repeats a short message to Lumnal more often than every 5 minutes (SYS-033)."""
     out = badge(number) + server(85, FLOW_Y, 104, 120) + lumnal(405)
     for x in (160, 225, 290):
         out += arrow(x, 215, x + 45, 215)
-    return out + clock(245, 120, 32) + text(245, 190, "5 min", size=22, colour=ACCENT)
+    return out + clock(245, 120, 32) + text(245, 190, "under 5 min", size=22, colour=ACCENT)
 
 
 def p_start_build() -> str:
@@ -379,12 +379,6 @@ def p_signin() -> str:
     return badge(4) + body + avatar + fields + button + tap(240, 269) + lock(405, 150, 1.4, ACCENT)
 
 
-def p_colours() -> str:
-    swatches = ""
-    for k, name in enumerate(("teams-available", "teams-busy", "teams-away", "teams-offline")):
-        colour = next(look.colour for look in gifs.LOOKS if look.name == name)
-        swatches += circle(90 + 100 * k, 120, 38, fill=colour, colour=INK, width=4)
-    return badge(5) + swatches + tap(330, 168) + device(240, 265, 1.0)
 
 
 def p_state_sent() -> str:
@@ -453,7 +447,7 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     ),
     "jenkins/t4-heartbeat": (
         lambda: p_heartbeat(4),
-        "The Jenkins server sends a short message to Lumnal at least every 5 minutes.",
+        "The Jenkins server sends a short message to Lumnal more often than every 5 minutes.",
     ),
     "jenkins/c1-start": (p_start_build, "A finger starts a build of the Jenkins job."),
     "jenkins/c2-building": (
@@ -491,10 +485,6 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
         p_signin,
         "A phone shows the work account sign-in of Microsoft. A closed lock marks the sign-in.",
     ),
-    "teams/a5-colours": (
-        p_colours,
-        "Four colours, one for each Teams state. A finger taps a colour for Lumnal.",
-    ),
     "teams/b1-token": (
         p_token_copy,
         "The key from the Lumnal web page goes into a secret store on your server.",
@@ -505,7 +495,7 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     ),
     "teams/b3-heartbeat": (
         lambda: p_heartbeat(3),
-        "Your server sends a short message to Lumnal at least every 5 minutes.",
+        "Your server sends a short message to Lumnal more often than every 5 minutes.",
     ),
 }
 

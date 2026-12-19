@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Design prototype of the Lumnal web interface (SYS-014, SYS-015, SYS-016; plans 29 and 30). Not the device firmware. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumnal web interface (design prototype)</title>
+  <link rel="icon" href="../../_art/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="web.css">
+</head>
+<body>
+<main class="page" id="page">
+
+  <header class="topbar">
+    <img class="logo" src="../../_art/logo.svg" alt="">
+    <span class="wordmark">Lumnal</span>
+    <a class="flow-link" href="#flow">Flow</a>
+    <span class="topbar-note">Prototype</span>
+  </header>
+
+  <p class="proto-note" role="note">Design prototype. The pictures show the design, not the device. Requirements are Draft.</p>
+
+  <!-- Flow: every screen as a frame, with the transitions between them (overview of the user interface). -->
+  <section class="screen" id="flow" aria-labelledby="t-flow">
+    <h1 id="t-flow">Flow of the web interface</h1>
+    <p class="lead">Each frame is one screen. Click a frame to open it. The arrows show where a screen leads.</p>
+    <div class="canvas" id="flow-canvas" role="region" aria-label="Flow of screens"></div>
+  </section>
+
+  <!-- Sign in: the password of the web interface (SYS-016). -->
+  <section class="screen" id="login" aria-labelledby="t-login">
+    <h1 id="t-login">Sign in</h1>
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Lumnal web password</span>
+        <span class="input-row">
+          <input type="password" autocomplete="current-password">
+          <button type="button" class="reveal" aria-label="Show password">Show</button>
+        </span>
+      </label>
+      <button class="primary" type="button" data-go="status">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Status: the current state and the time of the last valid update (SYS-015). -->
+  <section class="screen" id="status" aria-labelledby="t-status">
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab current" href="#status" aria-current="page">Status</a>
+      <a class="tab" href="#sources">Sources</a>
+      <a class="tab" href="#appearance">Appearance</a>
+      <a class="tab" href="#settings">Settings</a>
+    </nav>
+    <h1 id="t-status">Status</h1>
+
+    <div class="ring-stage"><div class="ring" id="status-ring" data-look="building" aria-hidden="true"></div></div>
+    <p class="state-line"><strong id="state-name">building</strong> <span class="state-hint">Jenkins job nightly-build</span></p>
+
+    <dl class="facts">
+      <dt>Last valid update</dt><dd>14:32:05</dd>
+      <dt>Source</dt><dd>Jenkins job (preset)</dd>
+      <dt>Poll interval</dt><dd>30 s</dd>
+    </dl>
+
+    <div class="connection-error" id="status-error" hidden role="alert">
+      <strong>Connection error.</strong> Lumnal could not reach Jenkins three times in a row. Check the address and the API token under Sources.
+    </div>
+
+    <label class="field demo">
+      <span class="label">Preview a state (prototype only)</span>
+      <select id="preview-state" aria-label="Preview a state">
+        <option value="unknown">unknown</option>
+        <option value="building" selected>building</option>
+        <option value="success">success</option>
+        <option value="unstable">unstable</option>
+        <option value="failure">failure</option>
+        <option value="aborted">aborted</option>
+        <option value="lost">connection error</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- Sources: where the state comes from. -->
+  <section class="screen" id="sources" aria-labelledby="t-sources">
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#status">Status</a>
+      <a class="tab current" href="#sources" aria-current="page">Sources</a>
+      <a class="tab" href="#appearance">Appearance</a>
+      <a class="tab" href="#settings">Settings</a>
+    </nav>
+    <h1 id="t-sources">Sources</h1>
+    <p class="lead">Choose where Lumnal gets the state.</p>
+
+    <ul class="cards">
+      <li><a class="card" href="#jenkins">
+        <span class="card-title">Jenkins job</span>
+        <span class="card-body">Lumnal asks Jenkins. Preset for the Jenkins JSON API.</span>
+        <span class="badge ok">Available</span>
+      </a></li>
+      <li><a class="card" href="#push">
+        <span class="card-title">Push from a server</span>
+        <span class="card-body">A server sends each state to Lumnal with the access token.</span>
+        <span class="badge ok">Available</span>
+      </a></li>
+      <li><a class="card" href="#teams">
+        <span class="card-title">Microsoft Teams</span>
+        <span class="card-body">Your Teams availability on the ring.</span>
+        <span class="badge">Not available yet</span>
+      </a></li>
+    </ul>
+  </section>
+
+  <!-- Jenkins job preset (SYS-006, SYS-007). -->
+  <section class="screen" id="jenkins" aria-labelledby="t-jenkins">
+    <a class="back" href="#sources">&lsaquo; Sources</a>
+    <h1 id="t-jenkins">Jenkins job</h1>
+
+    <form class="form" id="jenkins-form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Address of Jenkins</span>
+        <input type="url" id="jenkins-address" value="https://jenkins.example.com" autocomplete="off">
+      </label>
+      <p class="alert" id="http-warning" hidden role="alert">
+        This address uses plain http. Your user name and API token cross the network in clear text. Use https.
+      </p>
+
+      <label class="field">
+        <span class="label">Job</span>
+        <input type="text" value="nightly-build" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">User name</span>
+        <input type="text" value="build-user" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">API token</span>
+        <span class="input-row">
+          <input type="password" id="api-token" placeholder="Jenkins API token" autocomplete="off">
+          <button type="button" class="reveal" aria-label="Show API token">Show</button>
+        </span>
+      </label>
+      <label class="field">
+        <span class="label">Poll interval (seconds)</span>
+        <input type="number" id="poll" value="30" min="5" max="300" step="1">
+        <span class="hint">Default 30 s. You can set 5 to 300 s.</span>
+      </label>
+      <p class="alert" id="poll-error" hidden role="alert">Enter a number from 5 to 300.</p>
+
+      <button class="primary" type="button" id="jenkins-save" data-go="sources">Save</button>
+    </form>
+  </section>
+
+  <!-- Push from a server (SYS-003, SYS-004, SYS-040). The address of the push page is not decided. -->
+  <section class="screen" id="push" aria-labelledby="t-push">
+    <a class="back" href="#sources">&lsaquo; Sources</a>
+    <h1 id="t-push">Push from a server</h1>
+    <p class="lead">Your server sends the state with this access token. Keep the token secret.</p>
+
+    <div class="token-box">
+      <span class="label">Access token</span>
+      <span class="token" id="token-value">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+      <span class="input-row">
+        <button type="button" class="reveal" id="token-show" aria-label="Show access token">Show</button>
+        <button type="button" class="reveal" id="token-copy">Copy</button>
+      </span>
+    </div>
+
+    <button class="link" type="button" id="token-new">Create a new token</button>
+    <p class="hint">A new token replaces the old one. Servers that use the old token stop working.</p>
+  </section>
+
+  <!-- Teams: a proposal, not yet a requirement (SYS-055, Draft). -->
+  <section class="screen" id="teams" aria-labelledby="t-teams">
+    <a class="back" href="#sources">&lsaquo; Sources</a>
+    <h1 id="t-teams">Microsoft Teams</h1>
+    <p class="alert info" role="note">Not available yet. This screen is a proposal for the sign-in code.</p>
+    <div class="code-box">
+      <span class="label">Enter this code at the Microsoft sign-in address</span>
+      <span class="code" aria-label="Code, not yet defined">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <button class="primary" type="button" disabled>Start sign-in</button>
+  </section>
+
+  <!-- Appearance: colour and pattern of each state (SYS-002, SYS-061). Defaults are the approved table. -->
+  <section class="screen" id="appearance" aria-labelledby="t-appearance">
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#status">Status</a>
+      <a class="tab" href="#sources">Sources</a>
+      <a class="tab current" href="#appearance" aria-current="page">Appearance</a>
+      <a class="tab" href="#settings">Settings</a>
+    </nav>
+    <h1 id="t-appearance">Appearance</h1>
+    <p class="lead">Set the colour and the pattern of each state. The defaults are shown first.</p>
+
+    <table class="states" id="states">
+      <thead><tr><th scope="col">State</th><th scope="col">Colour</th><th scope="col">Pattern</th></tr></thead>
+      <tbody>
+        <tr data-state-row="unknown" data-colour="#ffffff" data-pattern="steady" data-brightness="20">
+          <th scope="row">unknown</th>
+          <td><input type="color" value="#ffffff" aria-label="Colour of unknown"></td>
+          <td><select aria-label="Pattern of unknown"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select>
+          <span class="hint">Default: 20 % brightness.</span></td>
+        </tr>
+        <tr data-state-row="building" data-colour="#1f78d1" data-pattern="rotate">
+          <th scope="row">building</th>
+          <td><input type="color" value="#1f78d1" aria-label="Colour of building"></td>
+          <td><select aria-label="Pattern of building"><option>steady</option><option>blink</option><option>pulse</option><option selected>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="success" data-colour="#2e9e44" data-pattern="steady">
+          <th scope="row">success</th>
+          <td><input type="color" value="#2e9e44" aria-label="Colour of success"></td>
+          <td><select aria-label="Pattern of success"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="unstable" data-colour="#f2c12e" data-pattern="steady">
+          <th scope="row">unstable</th>
+          <td><input type="color" value="#f2c12e" aria-label="Colour of unstable"></td>
+          <td><select aria-label="Pattern of unstable"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="failure" data-colour="#d32f2f" data-pattern="blink">
+          <th scope="row">failure</th>
+          <td><input type="color" value="#d32f2f" aria-label="Colour of failure"></td>
+          <td><select aria-label="Pattern of failure"><option>steady</option><option selected>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="aborted" data-colour="#7b3fb0" data-pattern="steady">
+          <th scope="row">aborted</th>
+          <td><input type="color" value="#7b3fb0" aria-label="Colour of aborted"></td>
+          <td><select aria-label="Pattern of aborted"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button class="link" type="button" id="reset-defaults">Reset to defaults</button>
+  </section>
+
+  <!-- Settings: device name, brightness and Advanced (SYS-015, SYS-039). -->
+  <section class="screen" id="settings" aria-labelledby="t-settings">
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#status">Status</a>
+      <a class="tab" href="#sources">Sources</a>
+      <a class="tab" href="#appearance">Appearance</a>
+      <a class="tab current" href="#settings" aria-current="page">Settings</a>
+    </nav>
+    <h1 id="t-settings">Settings</h1>
+
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Device name</span>
+        <input type="text" value="Lumnal desk" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">Brightness</span>
+        <input type="range" min="0" max="100" value="60" aria-describedby="brightness-value">
+        <span class="hint" id="brightness-value">60 %</span>
+      </label>
+    </form>
+
+    <details class="advanced">
+      <summary>Advanced</summary>
+      <div class="advanced-body">
+        <label class="field">
+          <span class="label">Certificate and key (PEM)</span>
+          <input type="file" accept=".pem,.crt,.key">
+          <span class="hint">A PEM chain of at most 8 KiB and its matching key. Lumnal does not show the key again.</span>
+        </label>
+        <p class="hint">Firmware version and build: shown here when the firmware exists.</p>
+      </div>
+    </details>
+  </section>
+
+</main>
+<script src="web.js"></script>
+</body>
+</html>

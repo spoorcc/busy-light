@@ -1,154 +1,179 @@
-# Show your Teams status
+# Show your Teams status on Lumnal
 
-This guide shows how Lumnal could show your Microsoft Teams status to the people near you.
-This is the busy light use case.
+This guide shows how to set up Lumnal to show your Microsoft Teams status on the ring. This is the busy light use case.
 
 :::{important}
-**Not available yet, and only an idea.** No requirement is approved. No hardware exists, and the firmware
-cannot use Wi-Fi. Nobody has tried this route.
+**Not available yet, and only a plan.** The requirement [SYS-055](repo:docs/requirements/system.md) is a draft.
+No hardware exists, and the firmware cannot use Wi-Fi yet.
+
+The steps show the intended design. Names and screens can change. Try the
+[live web interface demo](../explanation/web-interface-flow.md) to see the screens.
 :::
 
-Do the [setup tutorial](../tutorials/set-up-lumnal.md) first. Both routes need no program on your computer.
+## What you need
+
+- Lumnal, connected to your Wi-Fi network. See the [setup tutorial](../tutorials/set-up-lumnal.md).
+- A phone or a computer with a web browser.
+- A work or school Microsoft account. Personal accounts are not supported.
+- About 10 minutes, and the help of your administrator.
+
+No program on your computer is needed. Lumnal has no cloud service of its own.
 
 ## Choose how the status arrives
+
+Lumnal supports two routes. Choose one.
 
 ::::{container} panel-row
 
 :::{figure} ../_art/teams/00-ask.svg
 :alt: Lumnal sends a question to Microsoft. Microsoft sends your Teams status back.
 
-**Lumnal asks Microsoft.** It needs access to the Internet and your sign-in.
+**Lumnal asks Microsoft.** Lumnal needs Internet access and your sign-in.
 :::
 
 :::{figure} ../_art/teams/00-tell.svg
 :alt: A server sends your Teams status to Lumnal. Lumnal does not ask.
 
-**A server pushes to Lumnal.** It needs a server that can read your status and reach Lumnal.
+**A server pushes to Lumnal.** A server must read your status and reach Lumnal on your network.
 :::
 
 ::::
 
-## Let Lumnal ask Microsoft
+## Route 1: Lumnal asks Microsoft
 
-Lumnal has no cloud service of its own. Microsoft offers your status through the
+Lumnal reads your presence from Microsoft with the
 [Graph presence call](https://learn.microsoft.com/en-us/graph/api/presence-get).
-It needs a work or school account. Personal accounts are not supported.
+It signs in with the [device sign-in of Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code).
 
 :::{warning}
-Your organization can block this sign-in method, and
-[Microsoft advises to block it](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows).
+Your organization can block this sign-in method. Microsoft advises to block it in some cases.
 Ask your administrator before you rely on it.
 :::
+
+### Step 1: Ask your administrator to register Lumnal
 
 ::::{container} panel-row
 
 :::{figure} ../_art/teams/a1-admin.svg
 :alt: An administrator registers Lumnal with the permission Presence.Read, marked with a tick.
 
-Ask your administrator to register Lumnal with the permission `Presence.Read`.
+Ask your administrator to register Lumnal with the permission `Presence.Read`. Lumnal asks for no other permission.
 :::
+
+::::
+
+### Step 2: Select Microsoft Teams
+
+::::{container} panel-row
 
 :::{figure} ../_art/teams/a2-teams.svg
 :alt: The Lumnal web page shows a list. A finger taps Teams.
 
-On the Lumnal web page, select Teams.
+Open **Sources** in the Lumnal web interface. Tap **Microsoft Teams**.
 :::
+
+::::
+
+### Step 3: Enter the sign-in code
+
+::::{container} panel-row
 
 :::{figure} ../_art/teams/a3-code.svg
 :alt: The Lumnal web page shows a code. A phone shows the Microsoft address and a field for the code.
 
-Open the Microsoft address that the page shows, on your phone or computer. Enter the code that the page shows.
+The Lumnal web page shows a code. Open the Microsoft sign-in address on your phone or computer. Enter the code.
 :::
 
 :::{figure} ../_art/teams/a4-signin.svg
 :alt: A phone shows the work account sign-in of Microsoft. A closed lock marks the sign-in.
 
-Sign in with your work account. You sign in one time.
-:::
-
-:::{figure} ../_art/teams/a5-colours.svg
-:alt: Four colours, one for each Teams state. A finger taps a colour for Lumnal.
-
-Choose a colour for each state on the Lumnal web page. Lumnal then asks for your status at a fixed interval.
+Sign in with your work account. You sign in one time. Lumnal keeps the sign-in.
 :::
 
 ::::
 
-The [device sign-in of Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
-describes the code and the address.
+The format of the code is not defined yet. The Lumnal web page shows the code in the same place.
 
-## Let a server push your status
+### Step 4: Check the status
 
-Lumnal accepts a state from any sender that has its access token. Your organization could run such a server.
+After the sign-in, Lumnal asks for your status at a fixed interval. When your availability changes, the ring changes
+within 60 seconds. This interval is a draft value.
+
+When the sign-in ends or Microsoft refuses it, the ring shows the connection error. Then sign in again.
+
+## Route 2: A server pushes your status
+
+A server that you control sends each change to Lumnal. Lumnal accepts a state from any sender that has the access
+token. The server sends the state as in the [Jenkins guide](connect-jenkins.md#route-2-jenkins-tells-lumnal).
+
+:::{warning}
+The access token is a password. Store it as a secret on your server. Do not write it in plain text.
+:::
 
 ::::{container} panel-row
 
 :::{figure} ../_art/teams/b1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on your server.
 
-Copy the access token from the Lumnal web page to the server.
+Open **Sources**, then **Push from a server**. Copy the access token. Store it as a secret on your server.
 :::
 
 :::{figure} ../_art/teams/b2-state.svg
 :alt: Your server sends a state to Lumnal when your Teams status changes.
 
-Let the server send the state when your status changes, as in the [Jenkins guide](connect-jenkins.md#let-jenkins-tell-lumnal). For example: `{"state": "failure"}`.
+When your Teams status changes, send the state. For example: `{"state": "failure"}`.
 :::
 
 :::{figure} ../_art/teams/b3-heartbeat.svg
-:alt: Your server sends a short message to Lumnal at least every 5 minutes.
+:alt: Your server sends a short message to Lumnal more often than every 5 minutes.
 
-Let the server send the heartbeat at least every 5 minutes.
+Send `{"heartbeat": true}` more often than every 5 minutes. Lumnal shows the stale indication after 5 minutes without a message.
 :::
 
 ::::
 
 Microsoft cannot send to Lumnal directly. Its
-[notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
-need a public address, and Lumnal is only on your local network.
+[change notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
+need a public address. Lumnal is only on your local network. A server on your network must read your status instead.
 
-## The suggested states
+## The states on the ring
 
-Lumnal has no states for Teams. This idea uses its build states:
+Lumnal has no states for Teams. The Teams availability maps to the six states of Lumnal. This mapping is a proposal.
 
-| Your Teams status | Lumnal state | Suggested colour |
+| Your Teams availability | Lumnal state | Default appearance |
 |---|---|---|
-| Available | `success` | green |
-| Busy, in a call or meeting, presenting, focusing, do not disturb | `failure` | red |
-| Away, be right back | `unstable` | amber |
-| Offline, unknown | `unknown` | your choice |
+| Available | `success` | green, steady |
+| Busy, in a call, in a meeting, presenting, focusing, do not disturb | `failure` | red, blinking once per second |
+| Away, be right back | `unstable` | yellow, steady |
+| Offline, unknown | `unknown` | white, 20 % brightness |
 
-### How the suggested colours look
-
-:::{important}
-**A proposal.** The colours are the suggestion of this page, not a requirement, and the Teams status has no
-animation. The pictures show the ring of 36 LEDs as a schematic, not the board.
-:::
+The default appearance is the approved table of SYS-061. You can change it for each state under **Appearance**.
+The pictures show the ring of 36 LEDs as a schematic, not the board.
 
 ::::{container} status-row
 
 :::{figure} ../_art/status/teams-available.gif
-:alt: Available: green
+:alt: Available: green, steady
 
-**Available.** State `success`. Green.
+**Available.** Green, steady.
 :::
 
 :::{figure} ../_art/status/teams-busy.gif
-:alt: Busy: red
+:alt: Busy: red, blinking
 
-**Busy.** State `failure`. Red.
+**Busy.** Red, blinking once per second.
 :::
 
 :::{figure} ../_art/status/teams-away.gif
-:alt: Away: amber
+:alt: Away: yellow, steady
 
-**Away.** State `unstable`. Amber.
+**Away.** Yellow, steady.
 :::
 
 :::{figure} ../_art/status/teams-offline.gif
-:alt: Offline: grey
+:alt: Offline: white, dimmed to 20 percent
 
-**Offline.** State `unknown`. Grey (proposal).
+**Offline.** White, dimmed to 20 %.
 :::
 
 ::::
@@ -156,5 +181,5 @@ animation. The pictures show the ring of 36 LEDs as a schematic, not the board.
 ## Keep in mind
 
 - Your light shows your status to everyone who can see it.
-- When Lumnal asks Microsoft, it keeps a sign-in token. On a prototype, a person with the unit and a USB cable can read it.
-- When the sign-in ends, Lumnal shows a connection error. Then you sign in again.
+- When Lumnal asks Microsoft, it keeps a sign-in. Anyone with the unit and a USB cable could read stored data on a prototype.
+- When the sign-in ends, the ring shows the connection error. Sign in again to continue.

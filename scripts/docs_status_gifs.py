@@ -30,6 +30,9 @@ RING_LEDS = 32  # SYS-001
 CENTRE_LEDS = 4  # SYS-001
 PULSE_FRAMES = 24
 FRAME_MS = 50
+# Blink at 1 Hz (SYS-061): two frames of 500 ms, lit then dark.
+BLINK_FRAMES = 2
+BLINK_MS = 500
 # Jenkins running icon: one turn of the outer icon every 1.7 s at constant speed (the page's own
 # stylesheet, `animation: 1.7s linear infinite` on the outer status icon). One frame per LED,
 # 1700 ms / 32 = 53 ms.
@@ -43,20 +46,24 @@ FLOOR = 0.2  # lowest brightness of a pulse, so the pattern never goes fully dar
 @dataclass(frozen=True)
 class Look:
     name: str
-    colour: str  # hex, a proposal
-    pattern: str  # "steady", "pulse" or "rotate"
+    colour: str  # hex: the default appearance of the state (SYS-061)
+    pattern: str  # "steady", "blink", "pulse" or "rotate"
+    level: float = 1.0  # brightness of the lit LEDs, from 0 to 1 (unknown: 20 %, SYS-061)
 
 
+# Jenkins colours and patterns are the default appearance of SYS-061 (approved): success green,
+# unstable yellow, failure red blinking at 1 Hz, aborted purple, building blue rotating.
 LOOKS = (
-    Look("jenkins-success", "#1F78D1", "steady"),
-    Look("jenkins-failure", "#D32F2F", "steady"),
+    Look("jenkins-success", "#2E9E44", "steady"),
+    Look("jenkins-failure", "#D32F2F", "blink"),
     Look("jenkins-unstable", "#F2C12E", "steady"),
-    Look("jenkins-aborted", "#9E9E9E", "steady"),
+    Look("jenkins-aborted", "#7B3FB0", "steady"),
     Look("jenkins-building", "#1F78D1", "rotate"),
-    Look("teams-available", "#6BB700", "steady"),
-    Look("teams-busy", "#C50F1F", "steady"),
-    Look("teams-away", "#FFAA44", "steady"),
-    Look("teams-offline", "#8A8886", "steady"),
+    # Teams: the state mapping is a proposal (SYS-055); the appearance is that of the state.
+    Look("teams-available", "#2E9E44", "steady"),
+    Look("teams-busy", "#D32F2F", "blink"),
+    Look("teams-away", "#F2C12E", "steady"),
+    Look("teams-offline", "#FFFFFF", "steady", 0.2),
 )
 
 
@@ -74,6 +81,8 @@ def brightness(pattern: str, index: int) -> float:
     """Brightness of every LED in the frame with this index, from 0 to 1 (steady and pulse)."""
     if pattern == "steady":
         return 1.0
+    if pattern == "blink":  # 1 Hz: on for the first half of each second (SYS-061)
+        return 1.0 if index % BLINK_FRAMES == 0 else 0.0
     if pattern == "pulse":
         phase = index / PULSE_FRAMES
         return FLOOR + (1 - FLOOR) * 0.5 * (1 - math.cos(2 * math.pi * phase))
@@ -92,10 +101,12 @@ def led_level(pattern: str, index: int, led: int) -> float:
 
 
 def frame_count(pattern: str) -> int:
-    return {"steady": 1, "pulse": PULSE_FRAMES, "rotate": ROTATE_FRAMES}[pattern]
+    return {"steady": 1, "blink": BLINK_FRAMES, "pulse": PULSE_FRAMES, "rotate": ROTATE_FRAMES}[pattern]
 
 
 def frame_ms(pattern: str) -> int:
+    if pattern == "blink":
+        return BLINK_MS
     return ROTATE_MS if pattern == "rotate" else FRAME_MS
 
 
@@ -130,6 +141,7 @@ def frame(look: Look, index: int) -> Image.Image:
         else:  # the centre LEDs take part only in steady and pulse
             pattern = "steady" if look.pattern == "rotate" else look.pattern
             levels.append(led_level(pattern, index, led))
+    levels = [level * look.level for level in levels]
     for (x, y, radius), level in zip(POSITIONS, levels, strict=True):
         halo = mix(BACKGROUND, lit, GLOW * level)
         draw.ellipse((x - radius - 6, y - radius - 6, x + radius + 6, y + radius + 6), fill=halo)
