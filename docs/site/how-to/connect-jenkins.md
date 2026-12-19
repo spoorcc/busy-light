@@ -25,6 +25,8 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 
 ## Route 1: Lumnal asks Jenkins
 
+**Screen path:** Sign in → Status → Sources → Jenkins job → Save → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-1-lumnal-asks-jenkins).
+
 ::::{container} panel-row
 
 :::{figure} ../_art/jenkins/a1-token.svg
@@ -36,7 +38,7 @@ Create an API token in Jenkins.
 :::{figure} ../_art/jenkins/a2-preset.svg
 :alt: The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.
 
-Tap **Jenkins** under **Sources**.
+Tap **Jenkins** under **Sources**. Lumnal opens the **Jenkins job** screen.
 :::
 
 :::{figure} ../_art/jenkins/a3-fields.svg
@@ -54,14 +56,16 @@ Use `https`. Lumnal shows **Use https** for `http`.
 :::{figure} ../_art/jenkins/a4-interval.svg
 :alt: A clock shows 30 seconds, the default time between two questions.
 
-Set **Seconds**. The default is 30.
+Set **Seconds**, the poll interval. The default is 30.
 :::
 
 ::::
 
-Tap **Save**.
+Tap **Save**. Lumnal returns to **Sources**.
 
 ## Route 2: Jenkins tells Lumnal
+
+**Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
 
 :::{warning}
 The token is a password. Store it as a secret in Jenkins, not in the job text.
@@ -72,7 +76,7 @@ The token is a password. Store it as a secret in Jenkins, not in the job text.
 :::{figure} ../_art/jenkins/t1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on the Jenkins server.
 
-Tap **Push** under **Sources**. Copy the token into a Jenkins secret.
+Tap **Push** under **Sources**. Tap **Copy**. Store the token as a Jenkins secret.
 :::
 
 :::{figure} ../_art/jenkins/t2-start.svg
@@ -95,11 +99,13 @@ Add a timer job. Send `{"heartbeat": true}` more often than every 5 minutes.
 
 ::::
 
+Tap **Done**. Lumnal returns to **Sources**.
+
 The address of the push endpoint is not decided. This route has no script yet.
 
 ## The states
 
-The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
+The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Appearance** screen. The demo shows the heading **Colours**.
 
 | State | Jenkins result | Default |
 |---|---|---|

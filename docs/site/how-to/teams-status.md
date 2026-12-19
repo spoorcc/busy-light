@@ -25,6 +25,8 @@ intended design. Try the [live web interface demo](../explanation/web-interface-
 
 ## Route 1: Lumnal asks Microsoft
 
+**Screen path:** Sign in → Status → Sources → Microsoft Teams. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
+
 :::{warning}
 Your organization can block this sign-in. Ask your administrator first.
 :::
@@ -40,7 +42,7 @@ Ask your administrator to allow `Presence.Read`. Lumnal needs no other permissio
 :::{figure} ../_art/teams/a2-teams.svg
 :alt: The Lumnal web page shows a list. A finger taps Teams.
 
-Tap **Teams** under **Sources**.
+Tap **Teams** under **Sources**. Lumnal opens the **Microsoft Teams** screen.
 :::
 
 :::{figure} ../_art/teams/a3-code.svg
@@ -59,6 +61,8 @@ Sign in with your work account. You sign in one time.
 
 ## Route 2: A server tells Lumnal
 
+**Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
+
 :::{warning}
 The token is a password. Store it as a secret on your server.
 :::
@@ -68,7 +72,7 @@ The token is a password. Store it as a secret on your server.
 :::{figure} ../_art/teams/b1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on your server.
 
-Tap **Push** under **Sources**. Copy the token to your server.
+Tap **Push** under **Sources**. Tap **Copy**. Store the token on your server.
 :::
 
 :::{figure} ../_art/teams/b2-state.svg
@@ -85,13 +89,15 @@ Send `{"heartbeat": true}` more often than every 5 minutes.
 
 ::::
 
+Tap **Done**. Lumnal returns to **Sources**.
+
 Microsoft cannot send to Lumnal directly. Its
 [change notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
 need a public address. Lumnal is only on your local network.
 
 ## The states
 
-This mapping is a proposal. The colours are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
+This mapping is a proposal. The colours are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Appearance** screen. The demo shows the heading **Colours**.
 
 | Teams availability | State | Default |
 |---|---|---|
