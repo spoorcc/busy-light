@@ -27,6 +27,22 @@ intended design. Try the [live web interface demo](../explanation/web-interface-
 
 **Screen path:** Sign in → Status → Sources → Microsoft Teams. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
 
+::::{container} panel-row
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams. The Teams tile is marked Later.
+
+Tap **Teams**. The tile is marked **Later**: not available yet.
+:::
+
+:::{figure} ../_art/flow/06-microsoft-teams.png
+:alt: The Microsoft Teams screen with an empty code field and a dimmed Sign in button.
+
+The **Sign in** button is dimmed. Teams sign-in is not available yet.
+:::
+
+::::
+
 :::{warning}
 Your organization can block this sign-in. Ask your administrator first.
 :::
@@ -62,6 +78,22 @@ Sign in with your work account. You sign in one time.
 ## Route 2: A server tells Lumnal
 
 **Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
+
+::::{container} panel-row
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams.
+
+Tap **Push**.
+:::
+
+:::{figure} ../_art/flow/05-push-from-a-server.png
+:alt: The Push screen with a masked token, Show and Copy buttons, and a Done button.
+
+Tap **Copy**. Tap **Done**. Lumnal returns to **Sources**.
+:::
+
+::::
 
 :::{warning}
 The token is a password. Store it as a secret on your server.

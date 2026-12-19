@@ -29,6 +29,34 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 
 ::::{container} panel-row
 
+:::{figure} ../_art/flow/01-sign-in.png
+:alt: The Sign in screen. One field for the Lumnal web password and a Sign in button.
+
+Sign in with the Lumnal web password.
+:::
+
+:::{figure} ../_art/flow/02-status.png
+:alt: The Status screen. A Sources button is at the bottom.
+
+On **Status**, tap **Sources**.
+:::
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams.
+
+Tap **Jenkins**.
+:::
+
+:::{figure} ../_art/flow/04-jenkins-job.png
+:alt: The Jenkins job screen with fields for address, job, user, token and seconds, and a Save button.
+
+Fill in the fields. Tap **Save**. Lumnal returns to **Sources**.
+:::
+
+::::
+
+::::{container} panel-row
+
 :::{figure} ../_art/jenkins/a1-token.svg
 :alt: A Jenkins server gives a key. The key stands for an API token.
 
@@ -66,6 +94,22 @@ Tap **Save**. Lumnal returns to **Sources**.
 ## Route 2: Jenkins tells Lumnal
 
 **Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
+
+::::{container} panel-row
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams.
+
+Tap **Push**.
+:::
+
+:::{figure} ../_art/flow/05-push-from-a-server.png
+:alt: The Push screen with a masked token, Show and Copy buttons, and a Done button.
+
+Tap **Copy**. Tap **Done**. Lumnal returns to **Sources**.
+:::
+
+::::
 
 :::{warning}
 The token is a password. Store it as a secret in Jenkins, not in the job text.
