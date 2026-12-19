@@ -44,7 +44,7 @@ On **Status**, tap **Sources**.
 :::{figure} ../_art/flow/03-sources.png
 :alt: The Sources screen with three tiles: Jenkins, Push and Teams.
 
-Tap **Jenkins**.
+Tap **Jenkins**. Lumnal opens the **Jenkins job** screen.
 :::
 
 :::{figure} ../_art/flow/04-jenkins-job.png
@@ -61,12 +61,6 @@ Fill in the fields. Tap **Save**. Lumnal returns to **Sources**.
 :alt: A Jenkins server gives a key. The key stands for an API token.
 
 Create an API token in Jenkins.
-:::
-
-:::{figure} ../_art/jenkins/a2-preset.svg
-:alt: The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.
-
-Tap **Jenkins** under **Sources**. Lumnal opens the **Jenkins job** screen.
 :::
 
 :::{figure} ../_art/jenkins/a3-fields.svg
@@ -88,8 +82,6 @@ Set **Seconds**, the poll interval. The default is 30.
 :::
 
 ::::
-
-Tap **Save**. Lumnal returns to **Sources**.
 
 ## Route 2: Jenkins tells Lumnal
 
