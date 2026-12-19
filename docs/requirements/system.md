@@ -53,7 +53,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-003 Push input
 
-- **Statement:** The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event.
+- **Statement:** The device shall accept a status event as an HTTPS POST request at a documented endpoint on the local network (plain HTTP only in the provisioning access point, ADR-0008) and update the ring within [1] s of receiving a valid event.
 - **Rationale:** Jenkins pushes build status when a build starts and ends.
 - **Parent:** NEED-005
 - **Acceptance criteria:** 95 % of valid events update the ring within 1 s of receipt (measured at the ring).
@@ -62,7 +62,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Performance
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`)
 
 ### SYS-004 Push authentication
 
@@ -75,7 +75,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`)
 
 ### SYS-005 Push robustness
 
@@ -88,7 +88,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Robustness
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`)
 
 ### SYS-006 REST polling
 
@@ -101,7 +101,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`)
 
 ### SYS-007 Jenkins preset
 
@@ -114,7 +114,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`)
 
 ### SYS-008 Value mapping
 

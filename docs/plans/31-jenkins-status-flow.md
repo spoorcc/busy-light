@@ -3,7 +3,7 @@
 - **Status:** Draft. Design only: no code, no requirement changed, nothing approved. The owner decides the open points in section 7 and approves the requirement amendments.
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, new status core and adapters), docs (how-to `connect-jenkins.md` stays "not available yet" until approval)
-- **Requirements addressed:** NEED-005, NEED-006, SYS-003, SYS-004, SYS-005, SYS-006, SYS-007, SYS-010, SYS-031, SYS-034 (all Draft)
+- **Requirements addressed:** NEED-005, NEED-006, SYS-003, SYS-004, SYS-005, SYS-006, SYS-007, SYS-010, SYS-031, SYS-034 (SYS-003 to SYS-007 Approved 2026-12-19; SYS-010, SYS-031, SYS-034 Draft)
 - **Decision records:** ADR-0002 (platform, Accepted), ADR-0005 (mapping model, Accepted, option A), ADR-0008 (transport, Accepted, option C), ADR-0040 (ports and adapters, Proposed). This plan works inside them; section 7 lists the points that would change one.
 - **EGM review record:** not run. The owner did not ask for goldfish subagents in this session.
 - **Deliverables on approval:** the status core and its host tests, the two adapters, the Jenkins preset, and the bench steps in section 6.
