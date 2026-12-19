@@ -68,3 +68,9 @@
 - **Readiness verdict (round 1): NO-GO for steps 1 and 2.** Items R1 to R8 each need a design or owner decision; revision 2 resolves the design ones and lists the owner ones. **Steps 1 and 2 become eligible for a new readiness pass once annex revision 4 and the plan 5.2 and 5.3 changes are approved.** No GO is claimed.
 - **Open for the owner:** B1, B2 (with Q-D), E2 (F15), the annex revision 4 list, the plan 5.2 load API and the plan 5.3 render location.
 - **Not run:** revision 2 has not been re-reviewed by a goldfish; no code, test or target measurement exists; the system RAM peak of the loading path is not budgeted (plan 31, spike).
+
+## Update of 2026-12-19 (owner answers)
+- **Answers** (`docs/journal/2026-12-19-plan-30-detailed-design-decisions.md`): F2 deferred to the Q-D analysis (parameter, both readings tested); F3 observe all frames, hold only flow frames; plan 5.2 and 5.3 changes approved; annex revision 4 drafted; F13 and F14 linearised luminance plus per-LED detectors; F15 all sources (SYS-033 amendment proposed, Draft).
+- **Changed:** detailed design revision 3, annex revision 4 (Draft), plan 30 sections 5.2, 5.3 and 4.7, SYS-033 proposed amendment. Findings B1, B2 and E2 are now **drafted in the annex**, not closed: the numbers and the standard stay with the Q-D analysis, and the SYS-033 text waits for the owner.
+- **New cost found:** the per-LED detectors raise the resident estimate from 19.1 to 20.2 KiB (margin 3.8 KiB) and the loading peak with one transient document to about 25.1 KiB, above the 24 KiB of SW-015. Open for plan 31 and the spike.
+- **Not done:** no goldfish re-review of revision 3 or of annex revision 4. No GO is claimed.

@@ -461,6 +461,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058). "Push is the only configured source" means that the enabled flows contain no `src.poll` and no `src.jenkins`; the clock starts at load.
+- **Proposed amendment (detailed design of plan 30, owner answer 2026-12-19 "all sources"; this text is Draft and not approved):** Every `src.poll` and `src.jenkins` node also goes stale: when it has had neither a valid post nor a failed-poll report for the larger of 3 x its interval and [5] min (counted from load or its last post), the ring shows the stale indication until the next valid post. Rationale: a poller whose glue hangs without reporting an error would otherwise leave the last state on the ring (finding F15 of RV-040). Acceptance criterion to add: a fake source that posts nothing and reports no error produces the stale indication after that time (tolerance 10 s), and a valid post restores the state. Annex 6.7.
 
 ### SYS-034 LAN transport protection
 

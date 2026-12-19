@@ -1,6 +1,6 @@
 # Flow engine and light composition: detailed design (increment 1a, element ARCH-020)
 
-- **Status:** Draft, revision 2 (after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`). Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: **NO-GO until annex revision 4 is approved** (section 13); no GO is claimed.
+- **Status:** Draft, revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: **NO-GO until annex revision 4 is approved** (section 13); no GO is claimed.
 - **Date:** 2026-12-19  **Author:** the assistant (Elephant), for the owner Ben Spoor
 - **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 3, Draft), ADR-0040 (Accepted)
 - **Requirements:** SYS-056 to SYS-063, SW-012 to SW-022, SW-011, SW-015 (Approved); SYS-057 numbers still open (Q-D)
@@ -11,7 +11,7 @@
 
 Plan 30 fixes the *what* (node set, formats, limits, rules, signatures). This document fixes the *how* below that level: module boundaries, the memory layout, the algorithms, the locking, the failure paths and the test seams, so that an implementer needs no further design decision.
 
-Order of authority when texts differ: approved requirements, then the annex (normative for formats and arithmetic), then plan 30, then this document. This document **never changes a rule silently**. Where the design needs a rule that the annex or the plan does not give, or where they conflict, the point is a numbered finding in section 2 with a proposed resolution and the person who decides. Design text that depends on a proposed resolution is marked **[P]**. Nothing marked **[P]** is built until the owner has decided.
+Order of authority when texts differ: approved requirements, then the annex (normative for formats and arithmetic), then plan 30, then this document. This document **never changes a rule silently**. Where the design needs a rule that the annex or the plan does not give, or where they conflict, the point is a numbered finding in section 2 with a proposed resolution and the person who decides. Design text that depends on a proposed resolution is marked **[P]**. Nothing marked **[P]** is built until the owner has decided. **Revision 3:** the owner answered on 2026-12-19 (section 2.1). The **[P]** marks in the findings table record the proposal as it was made; section 2.1 and section 13 say what was decided and what is still open.
 
 ## 2. Findings against plan 30 and the annex
 
@@ -19,7 +19,7 @@ Found while detailing the design. Severity as in the process (Critical, High, Me
 
 | # | Sev | Finding | Evidence | Proposed resolution | Decides |
 |---|-----|---------|----------|---------------------|---------|
-| F1 | High | **RAM budget is not met by the plan's layout.** Plan A-F3 keeps each enabled flow as a `struct flow_doc` (4.6 KB, 18.4 KB for four) and `struct flow_value` is 52 bytes because it embeds a 32-byte text. Value cells for 64 nodes with up to 4 outputs then take up to 13.3 KB. Together about 31.8 KB, against the [24] KiB of SW-015. | `sizeof` of the plan's structs (scratchpad, gcc, 64-bit): `flow_doc` 4612, `flow_value` 52, 64 x 4 x 52 = 13 312. | The engine holds a **runtime image** (section 4): 12-byte cells, text in four shared slots, parameters in one shared arena, no `flow_doc` kept after load. Estimate 19.1 KiB (section 4). The `flow_doc` stays as the transient loader and exporter form. No requirement text changes. | Design |
+| F1 | High | **RAM budget is not met by the plan's layout.** Plan A-F3 keeps each enabled flow as a `struct flow_doc` (4.6 KB, 18.4 KB for four) and `struct flow_value` is 52 bytes because it embeds a 32-byte text. Value cells for 64 nodes with up to 4 outputs then take up to 13.3 KB. Together about 31.8 KB, against the [24] KiB of SW-015. | `sizeof` of the plan's structs (scratchpad, gcc, 64-bit): `flow_doc` 4612, `flow_value` 52, 64 x 4 x 52 = 13 312. | The engine holds a **runtime image** (section 4): 12-byte cells, text in four shared slots, parameters in one shared arena, no `flow_doc` kept after load. Estimate 20.2 KiB after the per-LED safety detectors of revision 3 (section 4). The `flow_doc` stays as the transient loader and exporter form. No requirement text changes. | Design |
 | F2 | High (safety) | **The flash count is ambiguous and the literal reading contradicts the validator.** Annex 10: "A flash is two consecutive changes. Count the flashes whose second change is less than 1000 ms old". If consecutive pairs overlap, a 2 Hz blink counts 4 flashes (held) and the 3 Hz minimum that the validator accepts (`on_ms + off_ms` >= 334) counts 6. If a flash is a pair of opposing changes, 3 Hz counts 3 and passes at the limit. | Model of annex 10 for one region at 20 ms ticks (scratchpad `flash.py`): 500/500 ms gives 2 (overlapping) or 1 (paired); 250/250 gives 4 or 2; 167/167 gives 6 or 3; 100/100 gives 10 or 5. | **[P]** Define: flashes = `ceil(changes in the last 1000 ms / 2)`; the stage holds a candidate that would make that number exceed [3] (that is, a 7th change inside the window; the literal reading allows 3 changes). The swing detector alternates direction by construction, so changes pair as opposing. This matches the validator minimum of 334 ms and the preset `failure` (1 Hz). One normative sentence is added to annex 10 and to SYS-057. This is part of the open photosensitivity analysis. | Owner (Q-D) |
 | F3 | High (safety) | **Device indications bypass the detectors.** SYS-057 says the *device* shall not output more than [3] flashes, "whatever the flows are". Plan 5.3 filters only the flow frame, then lets `frame_mux` choose a device frame. A switch between a flow frame and a device frame (Wi-Fi flapping between `DP_CONNECTING` and the flow output; the user pressing the button) is a change that no detector sees, so flow plus device frames can exceed the limit although each stream is compliant. Pattern changes are not bounded by this design. | Plan 4.4 and 5.3; SYS-057 statement; SYS-018 patterns are Draft and change with connection state. | **[P]** `frame_mux` chooses the candidate first, then passes **every** candidate through `flow_safety_filter` with a flag `holdable` (true for the flow frame and the idle frame, false for device off and device patterns, fault, error and stale). A non-holdable frame always passes but is observed, so the next flow frame is held if the combined sequence would exceed the limit. A real device pattern that flashes by itself is a defect of the pattern and is caught by the T6 test of the real patterns. Changes plan 5.3 order and annex 10 last paragraph. | Owner |
 | F4 | Medium | **The compact pool cannot be decoded before types are known.** Annex 13 encodes each element "as its type", but the type of the keys of `map_state` rows and of the `cmp` constant comes from the wire into `in` or `a`, which exists only after type inference, which needs the decoded graph. | Annex 3 and 8: `map_state` input is number, text or bool; `cmp.value` takes the type of `a`. | **[P]** One tag byte per `map_state` row key and per `cmp.value`: 0 number (4 bytes), 1 text (length byte and text), 2 bool (1 byte). A text tag that meets a state-typed input is resolved to a state id by name at validation (`_STATE_NAME` when unknown). All other elements keep their implied type. | Owner (annex rev 4) |
@@ -39,6 +39,17 @@ Found while detailing the design. Severity as in the process (Critical, High, Me
 | F19 | Medium | **A source error must show as `unknown`, not hold the old value.** Plan 4.7 says the source node outputs `unknown`; the first draft of 6.2 and section 10 kept the old value. Found by review. | Plan 4.7. | Plan wins: when a source enters `in_error` the engine sets its `state` cell to valid `unknown` and runs a pass, so the flow itself also stops showing the old state (on top of the engine's rank 4 indication). | Design |
 | F20 | Medium | **A lost load must be visible.** A flow that failed to load has no fault bit, so if every flow fails the device shows the idle pattern, which looks healthy. Found by review. | Section 10 first row. | `flow_status.load_failed` (set by a failed `load_commit` or by the glue through `flow_engine_note_load_failure`) forces rank 3 until the next successful load. | Design |
 | F12 | Low | **The reference frame counts hidden effects.** Plan 4.4: the reference is the per-LED maximum of the peaks of *all active effects that cover the LED*. A white gradient at priority 0 fully hidden under a green solid at priority 3 still raises the reference, so the limiter dims the visible green. | Plan 4.4, SW-011 criteria 2 and 10. | Keep (it is safe and keeps the scale constant when the top effect ends and the lower one shows). Record it in the user documentation limits and in T16 as a known consequence. | Design (noted) |
+
+### 2.1 Owner answers of 2026-12-19 (recorded in `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md`)
+
+| Finding | Answer | Effect in this revision |
+|---------|--------|-------------------------|
+| F2 | Deferred to the Q-D analysis | The maximum change count is a parameter (6 paired, 3 literal); both are tested (T32); step 3 stays blocked |
+| F3 | Observe all frames, hold only flow frames | Section 8 and 9 as written; annex 10 revision 4 |
+| F16 and the render location (6.5) | Approved | Plan 30 sections 5.2 and 5.3 changed; sections 4 and 6 as written |
+| F4, F5, F7, F17, F18 | Draft annex revision 4 | Done: `docs/schema/lumnal-flow-1-nodes.md` revision 4 (Draft; the owner approves its text) |
+| F13, F14 | Linearise plus per-LED check | Section 8; annex 10; RAM and flash cost in 4.3; numbers still with the Q-D analysis |
+| F15 | All sources | Annex 6.7 (b); SYS-033 amendment proposed (Draft); section 6.2 and 10 |
 
 Findings F2, F3, F13 and F14 are safety findings and block step 3 together with the open analysis of Q-D. F4, F5, F7, F17 and F18 need annex revision 4; F16 needs a change of plan 5.2. None of the findings changes an Approved requirement text. F2 may change the bracketed numbers of SYS-057, which the requirement already says the analysis confirms or changes.
 
@@ -90,11 +101,11 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 
 ### 4.1 Rules
 
-All storage is static and sized by `flow_config.h` (Kconfig values with `#ifndef` fallbacks). No heap. The default sizes below are the bracketed values of plan 4.4 and annex 8. `flow_config.h` carries `_Static_assert` for F11 and for `sizeof(struct flow_engine) + sizeof(struct flow_fx_ctx) + 2 * sizeof(struct flow_safety) + 2 * sizeof(struct flow_pub) + 3 frame buffers <= LUMNAL_FLOW_RAM_MAX` ([24] KiB, SW-015); a second assert requires the safety timestamp ring to be larger than `FLOW_SAFETY_MAX_CHANGES`. The same assert runs in the host build, so the budget is checked on every CI run; the target figure still needs the spike.
+All storage is static and sized by `flow_config.h` (Kconfig values with `#ifndef` fallbacks). No heap. The default sizes below are the bracketed values of plan 4.4 and annex 8. `flow_config.h` carries `_Static_assert` for F11 and for `sizeof(struct flow_engine) + sizeof(struct flow_fx_ctx) + sizeof(struct flow_safety) + 2 * sizeof(struct flow_pub) + 3 frame buffers <= LUMNAL_FLOW_RAM_MAX` ([24] KiB, SW-015); a second assert requires the safety timestamp ring to be larger than `FLOW_SAFETY_MAX_CHANGES`. The same assert runs in the host build, so the budget is checked on every CI run; the target figure still needs the spike.
 
 ### 4.2 Transient forms (loader and exporter only)
 
-`struct flow_doc` is as in plan 5.2, with two additions: `uint16_t src_off` in `struct flow_node` and `struct flow_wire` (F6) and the pool record order of 5.3. Size about 4.6 KB plus 384 bytes. **One** instance exists at a time per loading thread (a caller-owned workspace). Documents are added to the engine one at a time (F16), so the set never needs two. After `flow_engine_load_commit` the document is discarded: the stored compact form is the master. **What counts against SW-015:** the resident engine, effects, safety and frame buffers of 4.3. The caller's text buffer (up to 16 KiB for an import), the document, and the export and compact buffers are **transient and belong to the loading path (plan 31)**; their sum is a system RAM peak that plan 31 and the spike must budget. They are not hidden: with the document alone the peak is 19.1 + 4.9 = 24.0 KiB, at the limit.
+`struct flow_doc` is as in plan 5.2, with two additions: `uint16_t src_off` in `struct flow_node` and `struct flow_wire` (F6) and the pool record order of 5.3. Size about 4.6 KB plus 384 bytes. **One** instance exists at a time per loading thread (a caller-owned workspace). Documents are added to the engine one at a time (F16), so the set never needs two. After `flow_engine_load_commit` the document is discarded: the stored compact form is the master. **What counts against SW-015:** the resident engine, effects, safety and frame buffers of 4.3. The caller's text buffer (up to 16 KiB for an import), the document, and the export and compact buffers are **transient and belong to the loading path (plan 31)**; their sum is a system RAM peak that plan 31 and the spike must budget. They are not hidden: with the document alone the peak is 20.2 + 4.9 = 25.1 KiB, **above the 24 KiB** that SW-015 states for the resident engine. The loading path (plan 31) therefore has to run when the stored form is read in pieces, or the budget has to be restated by the owner after the spike. This is an open item, not a closed one.
 
 ### 4.3 Runtime image (steady state)
 
@@ -127,11 +138,11 @@ struct flow_rt_node {         /* 48 bytes */
 | dirty bitmap, rate windows, load generation, counters | about 130 B | |
 | **`struct flow_engine`** | **15 536 B** | computed by compiling the layout (scratchpad `rt2.c`, `-std=c11 -Wall -Wextra -Wconversion`) |
 | `struct flow_fx_ctx` (16 slots x (52 + 96 B fade origin), last frame, index map) | 2 452 B | per-LED origin for `fx.fade` (zone up to 32 LEDs); private to the flow thread (6.5) |
-| 2 x `struct flow_safety` (live and candidate copy) | 808 B | 4 regions x 2 signals x 8 timestamps, plus the previous output frame |
+| 1 x `struct flow_safety` (8 region detectors with 32-bit timestamps, 72 per-LED detectors with 16-bit timestamps, previous output and reference frames) | 1 952 B | no second copy: a detector is tried on a temporary copy of itself (8) |
 | 2 x `struct flow_pub` (published composed frame and reference, 36 LEDs, sequence) | 440 B | section 6.5 |
 | three mux frame buffers (candidate, output, previous), 36 LEDs | 324 B | |
-| **Total steady state** | **about 19.1 KiB** | margin to [24] KiB: 4.9 KiB (20 %). Computed, not measured. The 25 % margin of SYS-026 is about flash, not this figure |
-| Peak while loading | steady + about 5 KB | the transient `flow_doc`: about 24.0 KiB, at the limit; one more transient buffer exceeds it |
+| **Total steady state** | **about 20.2 KiB** | margin to [24] KiB: 3.8 KiB (16 %). Computed (`s.c`, `rt2.c`), not measured. The 25 % margin of SYS-026 is about flash, not this figure. Flash adds the 256-byte `lin[]` table |
+| Peak while loading | steady + about 5 KB | the transient `flow_doc`: about 25.1 KiB, **over** 24 KiB; see 4.2 |
 
 The decoded parameter form (arena) is little-endian, aligned to 4 bytes per record and fixed per node type by `flow_desc.c`, so the node evaluators read typed fields by offset and never parse the pool at run time. **The arena limit is checked on the decoded size** (computed per node from the descriptor: aligned fields, rows expanded, text with its length), not on pool bytes. `union flow_nstate` (32 bytes) holds, by node type: `delay` (due, held cell), `debounce` (candidate, since, last output), `stale` and `src.timer` (due, flags), `edge`, `latch` and `hyst` (two bits) and `fx` (effect slot index only; the last command is held by `flow_fx`).
 
@@ -187,7 +198,7 @@ Called from other threads. It does **no evaluation**.
 - Under the lock: look up the output port. A **value port** (state, level, value, text, ok) has one pending slot (`struct flow_pend`: flag and cell). A new post overwrites an unhandled one and increments `coalesced`. An **event port** (heartbeat, error, manual `out`) appends `(cell, produced_ms)` to the ring of [16]; a full ring sets the flow fault bit for the owning flow, increments `overruns` and returns `-ENOSPC` (never a silent drop, SW-020).
 - Rate limit (annex 6.6): a window of 1000 ms per port, [10] posts ([2] for `src.manual`). The window start is the `produced_ms` of the first post; wrap-safe subtraction. An excess post is coalesced (value ports) or dropped from the queue **and counted and reported** through `coalesced` (events), and a log line is written by the glue through the status counters (rate limited by SW-016).
 - Value slots exist only for value ports of sources: 2 for push (`state`, `level`) and at most 3 for each of at most 4 poll or Jenkins nodes: 14 in all. The slot of the `text` port carries its own 33-byte buffer; the text is copied into the engine's text slot during the drain (6.3 step 1), so a later post cannot overwrite a text that a pass is reading. An overrun of the event ring caused through the shared push endpoint sets the fault bit of **every** flow that contains a `src.push` node.
-- `flow_engine_post_error(source)`: under the lock, increments `fails`, posts the `error` event, and for `src.poll` sets `ok` false through its value slot. Three successive fails set `in_error` (annex 6.7) and, by F19, set the source `state` cell to valid `unknown` and request a pass; any valid value post for that source clears `fails` and `in_error`. A valid post to the push endpoint stores its `produced_ms` as `push_last_ms` (input of `src_stale`, annex 6.7).
+- `flow_engine_post_error(source)`: under the lock, increments `fails`, posts the `error` event, and for `src.poll` sets `ok` false through its value slot. Three successive fails set `in_error` (annex 6.7) and, by F19, set the source `state` cell to valid `unknown` and request a pass; any valid value post for that source clears `fails` and `in_error`. Every source entry keeps `last_post_ms` (set by a valid post or by `post_error`, and at load); the push endpoint's value is the input of `src_stale` (a) and each poll or Jenkins entry gives `src_stale` (b), both of annex 6.7 (F15 answered). The test is `(uint32_t)(now - last_post_ms) >= max(3 * interval_ms, [300000])`.
 - A post whose id carries another load generation than the current one is refused with `-ENOENT`. The check is under the lock, and `_commit` changes the generation under the same lock, so a post can never land on a different node of a new image.
 
 ### 6.3 Evaluation (`flow_engine_run`)
@@ -202,7 +213,7 @@ Run on the flow thread every [20] ms. Steps, in this order:
 3. **Timer pass** (annex 6.5). `FIRED` flags are cleared at the start of the pass and set on the output of each `src.timer` that fires. Every timed node whose `due_ms` has passed (`(uint32_t)(now - due) < 0x80000000`) is collected; nodes that emit mark their consumers dirty; one scan evaluates the union once. A tick has one timer pass.
 4. **Effect commands.** An `fx.*` node evaluated in a pass appends a `struct flow_fx_cmd` to a private command buffer of [16] entries (one per effect node; a later command of the same node in the same run replaces the earlier one) and, for `fx.off`, sets bit `zone * 8 + priority` of a 32-bit mask. **After the whole run** the commands are applied to `flow_fx`, which belongs to the flow thread (6.5), so no lock is needed: `flow_fx_apply` per command, then the mask. The commands of a flow that faulted during the run are **discarded**. For `fx.level`, `a` is the level, `b` the start and `c` bit 0 the "background none" flag; a `fx.gradient` whose `enable` is false issues `flow_fx_stop_node`.
 5. **Cost.** The counter is read in a fixed sequence: once at the start of `run`, once after each pass and once at the end (T21 relies on it). The glue supplies **thread execution time**, not wall-clock time, so a preemption by Wi-Fi or TLS does not count. The limits are **detected after the fact, not enforced**: a pass cannot be interrupted, so the real bound is the 64-node limit and the time per node, which only the spike (T13) can establish. A pass above [2] ms or a run above [5] ms sets the fault bit of the flow that was running (the node's `flow` field) and **stops evaluating that flow** (its nodes are skipped); the other flows continue. The fault effect is immediate: the fault bit is read by `frame_mux` at its next tick (plan 4.7: indication at the first fault).
-6. **Render and publish.** After step 4 the flow thread calls `flow_fx_render` (section 7) and, in **one** lock section, copies the composed frame, its reference frame and `struct flow_status` (fault bits, `load_failed`, `src_error`, `src_stale`, counters, a run heartbeat) into the published block, so the mux never sees new effects with old status. The heartbeat and a fault word are also written as atomics that the mux reads without the lock (6.5). `src_stale` is true only when at least one `src.push` node is loaded and no poll or Jenkins node is.
+6. **Render and publish.** After step 4 the flow thread calls `flow_fx_render` (section 7) and, in **one** lock section, copies the composed frame, its reference frame and `struct flow_status` (fault bits, `load_failed`, `src_error`, `src_stale`, counters, a run heartbeat) into the published block, so the mux never sees new effects with old status. The heartbeat and a fault word are also written as atomics that the mux reads without the lock (6.5). `src_stale` follows annex 6.7 (a) and (b).
 
 The fault state is **sticky until `flow_engine_load`** (annex 6.8), so a faulted flow cannot recover silently into a stale green. A flow that faults is also reported to the glue so that the store marks it disabled and applies the boot-loop guard of SYS-062 (1b).
 
@@ -250,18 +261,21 @@ Cost: at most 16 slots x 32 LEDs = 512 effect evaluations per tick, each a few i
 
 ## 8. Flash safety stage (`flow_safety`)
 
-State per region (`ring`, `arc_a`, `arc_b`, `centre`) and signal (`Y`, `R`): `dir`, `ref`, a ring of the timestamps of the last 8 changes (`FLOW_SAFETY_RING` 8, which must exceed `FLOW_SAFETY_MAX_CHANGES`: a static assert). 8 detectors of about 40 bytes, plus the previous output frame and the previous reference frame.
+Normative definition: annex 10 revision 4. This section is the implementation design.
 
-`flow_safety_filter(s, now, in, out, n, holdable)` (the `holdable` argument is the F3 change **[P]**):
-1. Compute the region values: per LED `y = (2126 r + 7152 g + 722 b) / 10000`, `red = r` if `4g <= r` and `4b <= r` else 0; region value = sum / LED count, truncated (annex 10). `uint32_t` sums cannot overflow (32 x 255).
-2. **Purge** the timestamps of the live detectors with `(uint32_t)(now - t) >= 1000` (also while holding, so an old timestamp cannot look recent after 2^32 ms). Copy the 8 detectors to the candidate set (404 bytes), run the swing detector of annex 10 on the copy, and count `changes_in_window` per detector.
-3. **[P] (F2):** `changes` is the number of timestamps left in the window. If any detector has `changes > FLOW_SAFETY_MAX_CHANGES` ([6]: three flashes of two opposing changes) **and** `holdable`, output the previous output frame, keep the **live** detectors unchanged except that the held frame is fed as the new sample (so a release is checked like any change), record the hold and return `FLOW_SAFETY_HELD`. The **reference frame is held with it** (the caller keeps the previous reference while held), so the limiter does not change the scale inside a held frame. A hold cannot last longer than the window: after 1000 ms the timestamps are purged. If the previous output was a non-holdable indication frame, that frame stays for at most that window after its cause has gone; this is stated, accepted and tested (T33).
-4. Otherwise commit the copy, store `out = in` as the previous output and return `FLOW_SAFETY_PASS`. A non-holdable frame always takes this path (its changes are counted, so the next flow frame sees them).
-5. The first frame has no previous output and passes.
+**State.** 8 region detectors (`ring`, `arc_a`, `arc_b`, `centre` x `y`, `red`) with 32-bit timestamp rings, 72 LED detectors (36 LEDs x `y`, `red`) with 16-bit timestamp rings (ages stay below 1000 ms because every call purges, so 16-bit subtraction is wrap-safe), the previous output frame and its reference. Each ring holds `FLOW_SAFETY_RING` ([8]) entries, a static assert requires it to exceed `FLOW_SAFETY_MAX_CHANGES`. The `lin[]` table (256 bytes, flash) is generated by a script kept beside it and checked by a test against the sRGB formula.
 
-Detectors work on integers only; no allocation; O(36 + 8 x 8) per tick. The thresholds (`pp` of 10 and 5, [3] flashes, 1000 ms) are `flow_config.h` values that the analysis of Q-D may change without changing the algorithm. Because the rule is a count of changes, the two readings of F2 differ only in one constant (6 changes for the paired reading, 3 for the literal one, because each change in the window then has a predecessor and counts as one flash). The tests parametrise it so that both readings can be run until the owner decides.
+`flow_safety_filter(s, now, in, out, n, holdable, ref_in, ref_out)`:
+1. **Purge** every detector's timestamps older than 1000 ms (also while holding).
+2. **Signals.** Per LED: `lr, lg, lb = lin[r], lin[g], lin[b]`; `y = (2126 lr + 7152 lg + 722 lb) / 10000`; `red = lr` if `4 lg <= lr` and `4 lb <= lr` else 0. Region value = sum / LED count, truncated; sums fit `uint32_t`.
+3. **Trial.** For each of the 80 detectors, run the swing step on a **temporary copy of that one detector** (about 36 bytes) and note whether it makes a change and what its change count would be. The candidate is **over the limit** if any trial count exceeds `FLOW_SAFETY_MAX_CHANGES`.
+4. If not over the limit, or `holdable` is false: commit every trial copy, store `out = in` and `ref_out = ref_in`, return `FLOW_SAFETY_PASS`.
+5. Otherwise: output the previous output frame and **previous reference**, feed the held frame to the detectors as the new sample (a repeat of the previous output, so a release is checked like any change), record the hold, return `FLOW_SAFETY_HELD`.
+6. The first frame passes.
 
-**Limits of the stage (open, Q-D analysis):** the luminance weighting on gamma-coded values (F13) and the region averages (F14) are properties of annex 10 that this design does not change. **What the stage does not see:** the scaling of the limiter after it. A change of the cap (SW-007 back-off, at most one per [60] s) changes brightness for the whole ring at once. It is recorded as a residual item for the Q-D analysis, not handled here.
+Cost: 80 trials x a few integer operations plus 36 table lookups x 3, O(300) per 20 ms tick. The numbers `pp` 10 and 5, the window 1000 ms and `FLOW_SAFETY_MAX_CHANGES` are `flow_config.h` values. **F2 is deferred (owner):** the tests run the table of section 2 (F2) with the constant at 6 and at 3 (T32); the product value is set after the Q-D analysis. The per-LED detectors make a fast chase flagged: a `fx.rotate` with `turn_ms` below about 333 ms gives 2 changes per LED per turn and is held at the paired value 6; the validator minimum `turn_ms` 100 (annex 8) is then only a courtesy, as for blink.
+
+**What the stage does not see:** the scaling of the limiter after it (a cap change, at most one per [60] s by SW-007) and the standard that applies to an indicator light (open). It is recorded as a residual item for the Q-D analysis.
 
 ## 9. `frame_mux`
 
@@ -296,13 +310,13 @@ The **only** caller of `led_out_submit` and `led_out_set_reference` is this func
 | Event ring full | `post` | `-ENOSPC`, fault bit of the owner flow (all flows with `src.push` for the push endpoint) | rank 3 within one run plus one mux tick (up to about 40 ms); the flow output may show until then | on `load_commit` |
 | Source: 3 failed polls | `post_error` | `in_error`, source `state` cell set to valid `unknown` and a pass run (F19); the **engine indication** shows | rank 4 | next valid post |
 | Push-only (a `src.push` node and no poll or Jenkins node) and 5 min without a valid push | status | `src_stale` | rank 5 | next valid push |
-| Poll or Jenkins glue hangs and never calls `post_error` | nothing yet (**F15, open**) | the old state stays shown | none | owner decision |
+| Poll or Jenkins glue hangs and never calls `post_error` | per-source `last_post_ms` age (annex 6.7 b, SYS-033 amendment **Draft**) | `src_stale` | rank 5 | next valid post |
 | Safety violation | `flow_safety_filter` | previous frame held, count and log (rate limited) | previous frame | window passes |
 | Main loop cannot take the lock in 5 ms | `frame_mux_step` | previous frame again, miss counted; after [3] misses rank 3 (fail closed, lock-free atomics) | unchanged, then rank 3 | next successful take |
 | Flow thread stalls (heartbeat unchanged for [3] ticks, no load in progress) | atomic heartbeat read by the mux without the lock | rank 3 forced by the mux | rank 3 | restart of the thread and `load_commit` |
 | Internal assertion (`FLOW_ASSERT` on an index out of table) | node evaluators | same as a time overrun | rank 3 | on `load_commit` |
 
-No path **in this table, except the F15 row**, leaves a flow output visible after a fault of that flow: rank 3 outranks rank 6. The F15 row is an open safety gap, not a closed case.
+No path in this table leaves a flow output visible after a fault of that flow: rank 3 outranks rank 6. The F15 row depends on the SYS-033 amendment, which is Draft until the owner approves it.
 
 ## 11. Configuration, build and CI
 
@@ -354,7 +368,9 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 | T30 | Unit | Text to compact to text and text to text give identical bytes for `"green"`, `"#00ff00"` and `off` / `"#000000"` | F5 |
 | T31 | Script | `check_flow_annex.py` against `--dump-desc`, with a mutant table | 3.2 |
 | T32 | Unit | Flash count: the table of section 2 F2 as expected values for both readings; a held frame is followed by a release that is checked | F2 |
-| T33 | Integration | Switch between a flow frame and a non-holdable frame at 10 Hz: output stays within the limit | F3 |
+| T33 | Integration | Switch between a flow frame and a non-holdable frame at 10 Hz: output stays within the limit; a held frame after an indication lasts at most 1000 ms | F3 |
+| T41 | Unit | `lin[]` equals the sRGB formula for all 256 codes; a 230 to 255 step counts as a change; one moving bright LED (`fx.rotate` tail 1) is held at turn 300 ms and passes at turn 400 ms (paired value) | F13, F14 |
+| T42 | Unit | A poll or Jenkins source with no post and no error becomes stale after `max(3 x interval, 5 min)` (tolerance 10 s); a valid post restores the state; near 2^32 ms | F15 |
 | T34 | Unit | The push endpoint reaches every `src.push` node of two flows with one post; a post with an old load generation gets `-ENOENT` | F8, A2 |
 | T35 | Unit | Load: a failing `_add` leaves the running image unchanged; `load_failed` shows rank 3; documents are added one at a time | F16, F20 |
 | T36 | Unit | Two-phase parser: `type` after `params`, `states` after `nodes`, wires before nodes; error precedence per corpus file; a node with too many parameter ranges | 5.1 |
@@ -367,14 +383,14 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 
 | Item | Decided by | Blocks |
 |------|------------|--------|
-| F2, F3, F13, F14 (flash count, device frames, luminance, region averages) | Owner, with the Q-D analysis | Steps 3 and 4, SYS-057 numbers |
-| F15 (staleness of poll and Jenkins sources) | Owner (extends SYS-033) | Release; not step 1 or 2 |
-| F16 (incremental load API, plan 5.2) and the render-in-flow-thread change of 6.5 (plan 5.3) | Owner (plan is Approved) | Step 2 and step 4 |
-| F4, F5, F7, F17, F18 (annex revision 4, below) | Owner approves the annex text | Step 1 |
+| F2 value of the change limit, the flash standard, thresholds and the final numbers (Q-D analysis) | Owner, with the analysis | Steps 3 and 4, SYS-057 numbers |
+| Text of annex revision 4 (drafted, Draft) | Owner approves the text | Step 1 |
+| SYS-033 amendment (all sources), proposed as Draft | Owner approves the text | Release; not step 1 or 2 |
+| System RAM peak of the loading path (25.1 KiB with one transient document) | Owner, after the spike and with plan 31 | Plan 31 |
 | F1, F6, F8, F9, F10, F11, F19, F20 | Decided here (Design); the owner reviews this document | none; the owner may override |
 | Q-L, Q-M, Q-I, spike numbers | As in plan 30 | As in plan 30 |
 
-**Annex revision 4: edits proposed** (nothing is edited yet; the annex is Draft and the owner approves its text):
+**Annex revision 4: edits made (Draft, owner answer 2026-12-19)** in `docs/schema/lumnal-flow-1-nodes.md`, marked (r4) there. The list below is what changed:
 1. Section 2: colour canonical spelling (F5); "exactly as present" limited to which parameters are present.
 2. Section 3: text values may feed only `cmp` and `map_state` (F18 b); the first wired **data** input gives the type of a polymorphic node (`select`: `a`, then `b`).
 3. Section 6.1 and 6.2: a node that computes and emits triggers its consumers; `delay`, `debounce` and event-input nodes without a fired input do not trigger on arrival (F9, R-P); value ports of one source are evaluated in one pass; a source in error outputs valid `unknown` (F19).
@@ -383,9 +399,9 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 6. Section 10: flash count rule (F2), luminance and area (F13, F14), `holdable` frames (F3).
 7. Section 12: add `FLOW_ERR_COMPACT`, `FLOW_ERR_CRC`, `FLOW_ERR_NEWER` (F7); define `_TYPE` for a wrong JSON type, `_SCHEMA` for a missing top-level key, `_SYNTAX` for a malformed wire pair (F18 c); error precedence (5.1).
 8. Section 13: pool record length 2 bytes (F17); tag byte for `map_state` keys and `cmp.value` (F4); id = table index + 1 (F18 e); state ids 0 to 5 built-in, 6 and up declared (F18 d); `FLOW_ERR_COMPACT` for an unknown tag.
-Plan 30 edits proposed: 5.2 load API (F16), 5.3 render location and `holdable` filter (6.5, F3), 4.7 wording for `load_failed`.
+Plan 30 edits made (approved by the owner answers of 2026-12-19): 5.2 load API (F16), 5.3 render location and `holdable` filter (6.5, F3), 4.7 row for a flow that does not load.
 
-**Review status:** round 1 (two stateless goldfish) is recorded in `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; findings are resolved in this revision or listed above. The comprehension reviewer returned **NO-GO for steps 1 and 2** because they need the annex revision 4 decisions. This revision has **not** been re-reviewed.
+**Review status:** round 1 (two stateless goldfish) is recorded in `docs/reviews/RV-040-flow-detailed-design-goldfish.md`. The comprehension reviewer returned **NO-GO for steps 1 and 2** because they needed the annex revision 4 decisions. The decisions are now drafted; **revision 3 of this document and annex revision 4 have not been re-reviewed**, so a readiness pass must run before any GO (skill `egm-review`). No GO is claimed.
 
 **Diagrams:** the sequence diagram was rendered with PlantUML 1.2026.8 (the jar of the CI pin, checksum verified); the Mermaid figure is inline and was **not rendered** here (`mmdc` is not installed); `scripts/build_diagrams.sh --check` was not completed for that reason.
 

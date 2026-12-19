@@ -1,6 +1,7 @@
 # 30 -- Flow-based programming of the light (design doc)
 
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "I approve all"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-owner-approval.md`). Revision 4, after goldfish round 1 and four readiness passes, **all NO-GO; no GO was obtained**. The approval covers this plan, the defaults of its open questions and annex 11a; it does not cover the requirement drafts, the ADR or the risk entries, which are drafted after it. **Update 2026-12-19:** the owner approved the drafted requirements (NEED-024, NEED-025, SYS-056 to SYS-063, SW-012 to SW-022) and ADR-0040 (`docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Still Draft: the amendments to existing requirements, the risk entries, ARCH-020 and the test cases. Still open: the photosensitivity analysis (gates step 3 and the final numbers of SYS-057) and the spike (gates the bracketed numbers).
+- **Update 2026-12-19 (detailed design, RV-040; owner answers in `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md`):** sections 5.2 and 5.3 changed (incremental load API; the flow thread renders; device frames are observed by the flash stage) and annex revision 4 is drafted (Draft). The detailed design is `docs/architecture/flow-engine-detailed-design.md`.
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (engine, flow format, presets), later web (editor); docs
 - **Requirements addressed (status read from the repo on 2026-12-19):** Approved: SYS-032, SW-011. **Draft:** NEED-004, NEED-007, SYS-002, SYS-006, SYS-007, SYS-008, SYS-009, SYS-010, SYS-011, SYS-017, SYS-018, SYS-033, SYS-040, SYS-041, SYS-047. New requirements are drafted in section 8 (R1 to R20); they do not exist yet.
@@ -244,6 +245,7 @@ The `teams-busy-light` preset is not part of version 1.
 | Safety stage violation | Last compliant frame held; counted; logged |
 | All flows disabled | Idle pattern (documented) |
 | Time not available | HTTPS polls wait; connection-error indication shown (SYS-031) |
+| A stored flow does not load (any reason) | `load_failed` set; fault indication (also when every flow failed); other flows keep running |
 | Flash write fails on save | Old flow set stays; page reports the error |
 | Newer schema after an image rollback | Those flows disabled; fault indication |
 
@@ -327,8 +329,9 @@ struct flow_doc {
 
 int  flow_parse(const char *text, size_t len, struct flow_doc *out, struct flow_error *err);   /* 0 or -EINVAL; syntax, charset, numbers, keys, limits of size and strings; resolves type and port names */
 int  flow_validate(struct flow_doc *doc, struct flow_error *err);                               /* semantics; rewrites doc in canonical order */
-/* docs holds ALL stored flows; enabled[i] says which of them run. Checks the cross-flow limits. */
-int  flow_set_check(const struct flow_doc *const *docs, const bool *enabled, size_t n_stored, struct flow_error *err);
+/* Cross-flow limits, checked one document at a time (update 2026-12-19: no two documents are resident together). */
+int  flow_set_add(struct flow_set_acc *acc, const struct flow_doc *doc, struct flow_error *err);   /* first call after memset of acc */
+int  flow_set_end(const struct flow_set_acc *acc, struct flow_error *err);
 int  flow_export_text(const struct flow_doc *doc, char *buf, size_t cap, size_t *len);          /* canonical; -ENOSPC if cap too small */
 int  flow_export_compact(const struct flow_doc *doc, uint8_t *buf, size_t cap, size_t *len);
 int  flow_import_compact(const uint8_t *buf, size_t len, struct flow_doc *out, struct flow_error *err); /* checks length and CRC, then flow_validate */
@@ -342,8 +345,12 @@ struct flow_engine_config {
 };
 struct flow_status { bool fault; uint8_t faulted_flows; /* bit per enabled flow */ bool src_error; bool src_stale; uint32_t posts_coalesced; uint32_t overruns; };
 int  flow_engine_init(struct flow_engine *e, const struct flow_engine_config *cfg);
-/* The enabled flows. Assigns source ids in node order over the flows, sets source `state` outputs to valid `unknown`, runs the initial pass (annex 6.0), clears the fault of the loaded flows. */
-int  flow_engine_load(struct flow_engine *e, const struct flow_doc *const *docs, size_t n, uint32_t now_ms);
+/* The enabled flows, one document at a time (update 2026-12-19). begin and add only stage and check, so a failure leaves the running image unchanged; commit swaps the image under the lock, increments the load generation, assigns source ids (generation << 8 | index; all src.push nodes share index 0), sets source `state` outputs to valid `unknown`, runs the initial pass (annex 6.0) and clears the faults. */
+int  flow_engine_load_begin(struct flow_engine *e, uint32_t now_ms);
+int  flow_engine_load_add(struct flow_engine *e, const struct flow_doc *doc, struct flow_error *err);
+int  flow_engine_load_commit(struct flow_engine *e);
+void flow_engine_note_load_failure(struct flow_engine *e);   /* glue: a stored flow did not load; shows the fault indication */
+int  flow_engine_source_info(const struct flow_engine *e, uint8_t index, struct flow_source_info *out);
 /* One value to one output port of a source node. -ENOSPC: event queue full (fault raised). */
 int  flow_engine_post(struct flow_engine *e, uint16_t source_id, uint8_t port, const struct flow_value *v);
 void flow_engine_post_error(struct flow_engine *e, uint16_t source_id);
@@ -391,7 +398,7 @@ int  flow_cred_match(const struct flow_cred_slot *slot, const char *scheme, cons
 
 ### 5.3 The hook into the existing loop (step 4)
 
-`led_out_submit` has no caller today. The limiter context `lo` is static in `power_cap_zephyr.c` and reachable through `power_cap_zephyr_led_out()`; the main loop is `power_cap_zephyr_pass()` called from `power_cap_zephyr_run()`. Step 4 adds `void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user)`, and `power_cap_zephyr_pass()` calls the hook once, before the first `led_out_poll`. `main.c` registers a function that calls `frame_mux_step`. The `power_cap_zephyr` suite gets a test for the hook (called once per pass, before the first poll, none registered gives the old behaviour). The flow thread (`flow_thread.c`, 5.1) runs `flow_engine_run` every [20] ms under the lock; the engine posts effect commands to `flow_fx`. **`frame_mux_step` runs in the main loop** and keeps its own 20 ms tick: when at least [20] ms have passed since its last tick it runs one tick (no catch-up of several), in which it takes the lock, calls `flow_fx_render`, releases the lock, calls `flow_safety_filter` exactly once, and then chooses the frame by the precedence of annex section 11, sets or clears the reference frame (cleared whenever a device indication or the idle frame is shown), and calls `led_out_submit`. A static frame is submitted again every [1000] ms. Device indication frames are built in the mux and pass through the safety stage in tests, not in the product path (they are flash-safe by construction). A hung flow thread leaves the last effects in place; the engine's own watchdog is the cost check, and a missed deadline of [3] consecutive ticks sets the flow fault. Step 4 begins by reading `power_cap_zephyr.c` and `main.c` again and records any difference from this section in its change.
+`led_out_submit` has no caller today. The limiter context `lo` is static in `power_cap_zephyr.c` and reachable through `power_cap_zephyr_led_out()`; the main loop is `power_cap_zephyr_pass()` called from `power_cap_zephyr_run()`. Step 4 adds `void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user)`, and `power_cap_zephyr_pass()` calls the hook once, before the first `led_out_poll`. `main.c` registers a function that calls `frame_mux_step`. The `power_cap_zephyr` suite gets a test for the hook (called once per pass, before the first poll, none registered gives the old behaviour). The flow thread (`flow_thread.c`, 5.1) runs `flow_engine_run` every [20] ms under the lock; the engine posts effect commands to `flow_fx`. **Update 2026-12-19:** the **flow thread renders** (`flow_fx_render` at the end of each `flow_engine_run`) and publishes the composed frame, its reference and the status in one short lock section. **`frame_mux_step` runs in the main loop** and keeps its own 20 ms tick: when at least [20] ms have passed since its last tick it runs one tick (no catch-up of several), in which it copies the published block (bounded lock wait; a lock miss or a frozen heartbeat for [3] ticks forces the fault indication), chooses the candidate frame by the precedence of annex section 11, calls `flow_safety_filter` exactly once on the candidate with the flag `holdable` (device indications are observed and never held), sets or clears the reference frame (the previous one while held; cleared whenever a device indication or the idle frame is shown), and calls `led_out_submit`. Details: `docs/architecture/flow-engine-detailed-design.md` sections 6.5 and 9. A static frame is submitted again every [1000] ms. Device indication frames are built in the mux and pass through the safety stage in tests, not in the product path (they are flash-safe by construction). A hung flow thread leaves the last effects in place; the engine's own watchdog is the cost check, and a missed deadline of [3] consecutive ticks sets the flow fault. Step 4 begins by reading `power_cap_zephyr.c` and `main.c` again and records any difference from this section in its change.
 
 ### 5.4 Order of work (each step ends with passing tests and a reviewed change)
 
