@@ -59,6 +59,17 @@
     legend.className = "legend";
     legend.textContent = "Click a frame to open it. Dashed frame: not available yet.";
     canvas.appendChild(legend);
+    fitCanvas();
+    window.addEventListener("resize", fitCanvas);
+  }
+
+  // Scale the flow canvas to the width of its window, so a narrow docs column still shows every frame.
+  function fitCanvas() {
+    var canvas = document.getElementById("flow-canvas");
+    if (!canvas || !canvas.parentElement) { return; }
+    var width = canvas.parentElement.clientWidth;
+    if (width <= 0) { return; } // hidden screen: fit when it is shown
+    canvas.style.zoom = Math.min(1, (width - 2) / 1000);
   }
 
   // The ring colours come from the Appearance table, so a change there shows on the Status ring.
@@ -71,6 +82,7 @@
     var ring = document.getElementById("status-ring");
     var row = rowOf(state);
     if (state === "lost") {
+      ring.style.setProperty("--c", "var(--look-lost)");
       ring.setAttribute("data-look", "lost");
       ring.className = "ring lost";
       document.getElementById("state-name").textContent = "connection error";
@@ -81,6 +93,7 @@
     var colour = row.querySelector('input[type="color"]').value;
     var pattern = row.querySelector("select").value;
     setStateColour(state);
+    ring.style.setProperty("--c", "var(--look-" + state + ")");
     ring.setAttribute("data-look", state);
     ring.className = "ring " + pattern;
     ring.style.opacity = state === "unknown" ? "0.2" : "1"; // unknown: white at 20 % (SYS-061)
@@ -102,6 +115,7 @@
     document.body.setAttribute("data-screen", name);
     var page = document.getElementById("page");
     if (page) { page.classList.toggle("wide", name === "flow"); }
+    if (name === "flow") { fitCanvas(); }
     window.scrollTo(0, 0);
   }
 
