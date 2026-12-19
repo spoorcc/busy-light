@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Zephyr adapter of the power cap application (plan 13 S2, ADR-0040, plan 30). It implements
- * struct platform_port for the inputs GPIO0 (CC_OK_1A5), GPIO6 (GATE_OK_RB) and GPIO10 (FAULT_N),
+ * the role ports of app/power_cap_app.h for the inputs GPIO0 (CC_OK_1A5), GPIO6 (GATE_OK_RB) and
+ * GPIO10 (FAULT_N),
  * their edge interrupts, the main loop and the log. The application is in app/power_cap_app.c, the
  * logic in power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in
  * power_cap_hw.h (the retained store, the reset cause and the watchdog).

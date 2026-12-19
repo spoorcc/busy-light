@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Zephyr adapter of the power cap application (ADR-0040, plan 30). It fills struct platform_port
- * with the GPIO pins, their interrupts, the hardware seam (power_cap_hw.h), the kernel clock and
- * the log. The logic is in app/power_cap_app.c, power_cap.c and led_out.c. Requirements SW-005 to
- * SW-011 (plan 13 S2).
+ * Zephyr adapter of the power cap application (ADR-0040, plan 30). It implements the role ports of
+ * app/power_cap_app.h with the GPIO pins and their interrupts, the hardware seam (power_cap_hw.h),
+ * the kernel clock and the log. The logic is in app/power_cap_app.c, power_cap.c and led_out.c.
+ * Requirements SW-005 to SW-011 (plan 13 S2).
  */
 #include "power_cap_zephyr.h"
 
@@ -16,7 +16,6 @@
 
 #include "app/power_cap_app.h"
 #include "power_cap_hw.h"
-#include "ports/platform_port.h"
 
 LOG_MODULE_REGISTER(power_cap_zephyr, LOG_LEVEL_INF);
 
@@ -32,22 +31,29 @@ static const struct gpio_dt_spec pin_unused[] = {
 static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
 
 static struct power_cap_app app;
-static platform_edge_fn edge_fn;
-static void *edge_ctx;
+/* Set by supply.arm, cleared by supply.disarm. The interrupts only read it. */
+static const struct supply_event_sink *edge_sink;
 static struct gpio_callback cb_supply;
 static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
 
 /* ---- interrupts: forward the edge to the application, which only latches (SW-009) ---- */
 
+static void edge_forward(enum power_edge edge)
+{
+	const struct supply_event_sink *s = edge_sink;
+
+	if (s != NULL) {
+		s->on_edge(s->ctx, edge);
+	}
+}
+
 static void supply_isr(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
 {
 	ARG_UNUSED(port);
 	ARG_UNUSED(cb);
 	ARG_UNUSED(pins);
-	if (edge_fn != NULL) {
-		edge_fn(edge_ctx, POWER_EDGE_SUPPLY_OK_FALL);
-	}
+	edge_forward(POWER_EDGE_SUPPLY_OK_FALL);
 }
 
 static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
@@ -55,9 +61,7 @@ static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 	ARG_UNUSED(port);
 	ARG_UNUSED(cb);
 	ARG_UNUSED(pins);
-	if (edge_fn != NULL) {
-		edge_fn(edge_ctx, POWER_EDGE_CC_LEAVES_HIGH);
-	}
+	edge_forward(POWER_EDGE_CC_LEAVES_HIGH);
 }
 
 static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb,
@@ -131,36 +135,32 @@ static bool supply_good(void)
 	return (gpio_pin_get_dt(&pin_supply) > 0) && (gpio_pin_get_dt(&pin_fault) > 0);
 }
 
-/* ---- struct platform_port of the target ---- */
+/* ---- supply state port (ports/supply_state.h) ---- */
 
-static int p_configure_inputs(void *user)
+static int supply_prepare(void *user)
 {
 	ARG_UNUSED(user);
 	return configure_inputs();
 }
 
-static bool p_read_input(void *user, enum platform_input input)
+static bool supply_advertised_high(void *user)
 {
 	ARG_UNUSED(user);
-	if (input == PLATFORM_INPUT_CC_HIGH) {
-		return gpio_pin_get_dt(&pin_cc) > 0;
-	}
+	return gpio_pin_get_dt(&pin_cc) > 0;
+}
+
+static bool supply_is_good(void *user)
+{
+	ARG_UNUSED(user);
 	return supply_good();
 }
 
-static void p_disarm_edges(void *user)
-{
-	ARG_UNUSED(user);
-	remove_edges();
-}
-
-static int p_arm_edges(void *user, platform_edge_fn on_edge, void *ctx)
+static int supply_arm(void *user, const struct supply_event_sink *sink)
 {
 	int rc;
 
 	ARG_UNUSED(user);
-	edge_fn = on_edge;
-	edge_ctx = ctx;
+	edge_sink = sink;
 	rc = install_edge(&pin_supply, &cb_supply, supply_isr);
 	if (rc == 0) {
 		rc = install_edge(&pin_fault, &cb_fault, supply_isr);
@@ -171,81 +171,104 @@ static int p_arm_edges(void *user, platform_edge_fn on_edge, void *ctx)
 	return rc;
 }
 
-static enum power_reset_cause p_reset_cause(void *user)
+static void supply_disarm(void *user)
+{
+	ARG_UNUSED(user);
+	remove_edges();
+	edge_sink = NULL;
+}
+
+/* ---- power-state port (ports/power_state.h) ---- */
+
+static enum power_reset_cause state_reset_cause(void *user)
 {
 	ARG_UNUSED(user);
 	return power_cap_hw_reset_cause();
 }
 
-static void p_store_read(void *user, struct power_cap_store *out)
+static void state_load(void *user, struct power_cap_store *out)
 {
 	ARG_UNUSED(user);
 	power_cap_hw_store_read(out);
 }
 
-static void p_store_write(void *user, const struct power_cap_store *s)
+static void state_save(void *user, const struct power_cap_store *s)
 {
 	ARG_UNUSED(user);
 	power_cap_hw_store_write(s);
 }
 
-static int p_wdt_start(void *user)
+/* ---- device-services port (ports/device_services.h) ---- */
+
+static int device_wdt_start(void *user)
 {
 	ARG_UNUSED(user);
 	return power_cap_hw_wdt_start();
 }
 
-static void p_wdt_feed(void *user)
+static void device_wdt_feed(void *user)
 {
 	ARG_UNUSED(user);
 	power_cap_hw_wdt_feed();
 }
 
-static uint32_t p_now_ms(void *user)
+static uint32_t device_now_ms(void *user)
 {
 	ARG_UNUSED(user);
 	return k_uptime_get_32();
 }
 
-static void p_event(void *user, enum platform_event ev, uint32_t a, uint32_t b)
+/* ---- logging utility (ports/app_log.h) ---- */
+
+static void zephyr_log(enum app_event ev, uint32_t a, uint32_t b)
 {
-	ARG_UNUSED(user);
 	switch (ev) {
-	case PLATFORM_EVENT_STARTED:
+	case APP_EVENT_STARTED:
 		LOG_INF("power cap started: reset cause %d, locked %d", (int)a, (int)b);
 		break;
-	case PLATFORM_EVENT_CAP_CHANGED:
+	case APP_EVENT_CAP_CHANGED:
 		LOG_INF("cap level %d, LED budget %u uA", (int)a, (unsigned int)b);
 		break;
-	case PLATFORM_EVENT_LOCKED:
+	case APP_EVENT_LOCKED:
 		LOG_WRN("power cap locked at DEFAULT until the next power-up (SW-007)");
 		break;
-	case PLATFORM_EVENT_WDT_START_FAILED:
+	case APP_EVENT_WDT_START_FAILED:
 		LOG_ERR("watchdog start failed: %d", (int)a);
+		break;
+	default:
 		break;
 	}
 }
 
-static const struct platform_port zephyr_port = {
-	.user = NULL,
-	.configure_inputs = p_configure_inputs,
-	.read_input = p_read_input,
-	.disarm_edges = p_disarm_edges,
-	.arm_edges = p_arm_edges,
-	.reset_cause = p_reset_cause,
-	.store_read = p_store_read,
-	.store_write = p_store_write,
-	.wdt_start = p_wdt_start,
-	.wdt_feed = p_wdt_feed,
-	.now_ms = p_now_ms,
-	.event = p_event,
+static const struct power_cap_ports zephyr_ports = {
+	.supply = {
+		.user = NULL,
+		.prepare = supply_prepare,
+		.advertised_high = supply_advertised_high,
+		.supply_good = supply_is_good,
+		.arm = supply_arm,
+		.disarm = supply_disarm,
+	},
+	.state = {
+		.user = NULL,
+		.reset_cause = state_reset_cause,
+		.load = state_load,
+		.save = state_save,
+	},
+	.device = {
+		.user = NULL,
+		.wdt_start = device_wdt_start,
+		.wdt_feed = device_wdt_feed,
+		.now_ms = device_now_ms,
+	},
+	.log = zephyr_log,
 };
 
 /* ---- entry points (power_cap_zephyr.h) ---- */
 
 int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg)
 {
-	return power_cap_app_init(&app, &zephyr_port, cfg, lcfg);
+	return power_cap_app_init(&app, &zephyr_ports, cfg, lcfg);
 }
 
 void power_cap_zephyr_pass(void)

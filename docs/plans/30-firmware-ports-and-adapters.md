@@ -1,7 +1,7 @@
 # 30 -- Firmware ports and adapters (design and record)
 
-- **Status:** Draft. Step 1 to 7 are done on the branch (a single platform table, verified on the host). Steps 8 to 10 (the role ports of ADR-0040) are not started. ADR-0040 is Proposed; the owner decides it.
-- **Date:** 2026-12-19 (revised the same day to match ADR-0040)  **Owner:** Ben Spoor
+- **Status:** Draft. Steps 1 to 8 and 10 are done on the branch: the application calls role ports, the Zephyr adapter implements them, and the host suite passes. Step 9 (structural check) is not started. ADR-0040 is Proposed; the owner decides it.
+- **Date:** 2026-12-19 (revised the same day to match ADR-0040 and the role ports)  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, `sw/app/tests`, `scripts/ci_sw.sh`)
 - **Requirements addressed:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (all approved). No new requirement (owner decision, 2026-12-19).
 - **Decision record:** ADR-0040 (Proposed; role ports owned by the core, alternatives A to E).
@@ -13,78 +13,92 @@ Structure the power cap firmware as ports and adapters in C (ADR-0040): the core
 
 ## 2. Where the code is, and where ADR-0040 says it should go
 
-The code has one step of the target design so far. The table below separates them.
-
 | Layer | Now (in code, branch) | Target (ADR-0040) |
 |-------|-----------------------|-------------------|
 | Domain | `power_cap.c/.h`, `led_out.c/.h`, unchanged | same |
-| Application | `app/power_cap_app.c/.h`: boot sequence and loop pass, calling one platform table | same sequence, calling the role ports |
-| Ports | `ports/platform_port.h`: one table with every platform call; `led_driver.h` for LED frames | role ports, owned by the core (section 3) |
-| Adapters (Zephyr) | `power_cap_zephyr.c` fills the table; `power_cap_hw.c` (store, reset cause, watchdog) | one adapter per role: GPIO pins and edges, power-state store, device services, LED driver |
+| Application | `app/power_cap_app.c/.h`: boot sequence and loop pass, calling the role ports through `struct power_cap_ports` | same |
+| Ports (core-owned) | `ports/supply_events.h` (inbound), `ports/supply_state.h`, `ports/power_state.h`, `ports/device_services.h` (outbound); `ports/app_log.h` (utility, not a port); `led_driver.h` for LED frames | role ports, owned by the core (section 3) |
+| Adapters (Zephyr) | `power_cap_zephyr.c` implements the role ports with the GPIO pins and edges, `power_cap_hw.c` (store, reset cause, watchdog), the kernel clock and the log | one adapter per role: GPIO pins and edges, power-state store, device services, LED driver |
 | Composition | `main.c` calls `power_cap_zephyr_init` and `power_cap_zephyr_run` | same |
 
 Dependency rule (both): the domain and the application include no Zephyr header and no adapter header. The LED port is called only from `led_out.c` (`scripts/check_led_choke_point.py`).
 
-## 3. Port mapping: current table to role ports
+## 3. Port mapping: the former single table to the role ports
 
-The current `struct platform_port` fields and where each goes under ADR-0040:
+The former `struct platform_port` (one table with every platform call) and where each field went:
 
-| Current field | Role port (ADR-0040) | Direction | Note |
-|---------------|----------------------|-----------|------|
-| `read_input` (CC, supply) | Supply state | outbound | intent-named: "supply state", not "pin" |
-| `configure_inputs`, `disarm_edges`, `arm_edges` | adapter internals of Supply events and Supply state | — | GPIO setup stays in the adapter |
-| edge callback passed to `arm_edges` | Supply events | inbound | today a function pointer inside the table; becomes a port the core owns |
-| `store_read`, `store_write` | Power-state store | outbound | one record, as now |
-| `reset_cause` | Power-state store (boot input) | outbound | open point: ADR-0040 does not name it. It is read once at boot with the store, so it is placed there. Confirm before coding |
+| Former field | Role port (ADR-0040) | Direction | Note |
+|--------------|----------------------|-----------|------|
+| `read_input` (CC) | Supply state, `advertised_high` | outbound | intent-named: "supply state", not "pin" |
+| `read_input` (supply) | Supply state, `supply_good` | outbound | GATE_OK_RB (ADR-0036) |
+| `configure_inputs` | Supply state, `prepare` | outbound | pin setup (SW-009) |
+| `disarm_edges`, `arm_edges` | Supply state, `disarm`, `arm` | outbound | **deviation from ADR-0040, to confirm:** ADR-0040 names the supply state port as a read port only. Arm and disarm act on the same pins, and a separate port would hold one function. |
+| edge callback passed to `arm_edges` | Supply events (`supply_event_sink`) | inbound | the core owns the sink; the adapter keeps the pointer until disarm |
+| `store_read`, `store_write` | Power-state, `load`, `save` | outbound | one record, as now |
+| `reset_cause` | Power-state, `reset_cause` | outbound | **open point:** ADR-0040 does not name it. It is read once at boot with the store, so it is placed there. Confirm with the owner. |
 | `wdt_start`, `wdt_feed` | Device services | outbound | ADR-0040 bundles watchdog and time on purpose |
-| `now_ms` | Device services | outbound | as above |
-| `event` | not a port: a logging utility injected as a plain function | — | ADR-0040: logging is a utility |
-| (main loop calling `power_cap_app_pass`) | Timing tick | inbound | today a direct call from the adapter |
+| `now_ms` | Device services, `now_ms` | outbound | as above |
+| `event` | Logging utility (`app_log_fn`) | — | ADR-0040: logging is a utility. The core calls a plain function; the adapter maps each event to `LOG_*` |
+| (main loop calling `power_cap_app_pass`) | Timing tick | inbound | today a direct call from the adapter's loop; no port yet (see section 7) |
 | (LED frames, `led_driver.h`) | LED frames | outbound | already a port, unchanged |
 | (planned) button, Jenkins poll and push | Operator commands, Status feed | inbound | not coded: requirements are draft |
 
 ## 4. Steps and what was done
 
-1. Port header `sw/app/src/ports/platform_port.h`: done (single table; to be split, step 8).
-2. Application `sw/app/src/app/power_cap_app.c/.h` with the boot sequence and the pass, same order of calls: done.
-3. Adapter `sw/app/src/power_cap_zephyr.c` filling the table; entry points `power_cap_zephyr_init/pass/run/led_out/ctx` kept, so `sw/app/tests/power_cap_zephyr` (glue suite) and its fakes are unchanged: done.
-4. CMake: `sw/app/CMakeLists.txt` adds `src` as an include root and the application file; the glue suite's CMake adds the application file: done.
-5. Host check of the application: `scripts/ci_sw.sh` compiles it pure (`-Werror`) and runs clang-tidy on it: done in the script; run locally (section 5).
-6. Test suite `sw/app/tests/power_cap_app` with a fake of the single table (ten cases, section 6): written and run locally through a ztest shim.
-7. ADR-0040 (revised to role ports), this plan, `sw/app/tests/README.md`, `CHANGELOG.md`, the figure `docs/diagrams/graphviz/sw-ports-adapters.dot` (role ports, neato): done.
-8. **Split the single table into the role ports** of section 3. Not started. Each role port gets: a fake for the core tests, an adapter in the Zephyr glue, and a test per port. The inbound edge callback becomes a port. The loop calls the timing tick port.
+1. Application `sw/app/src/app/power_cap_app.c/.h` with the boot sequence and the pass, same order of calls: done.
+2. Adapter `sw/app/src/power_cap_zephyr.c` with the entry points `power_cap_zephyr_init/pass/run/led_out/ctx` kept, so `sw/app/tests/power_cap_zephyr` (glue suite) keeps its entry points: done.
+3. CMake: `sw/app/CMakeLists.txt` adds `src` as an include root and the application file; the glue suite's CMake adds the application file: done.
+4. Host check of the application: `scripts/ci_sw.sh` compiles it pure (`-Werror`) and runs clang-tidy on it: done in the script; run locally (section 5).
+5. Test suite `sw/app/tests/power_cap_app` (section 6): done, first against one table, now against the role ports.
+6. ADR-0040 (role ports, alternatives A to E), this plan, `sw/app/tests/README.md`, `CHANGELOG.md`, the figure `docs/diagrams/graphviz/sw-ports-adapters.dot`: done.
+7. Single table split into role ports (`ports/supply_events.h`, `supply_state.h`, `power_state.h`, `device_services.h`) and `struct power_cap_ports` in `power_cap_app.h`; the Zephyr adapter implements each role; `ports/platform_port.h` is removed: done.
+8. Logging as a plain utility (`ports/app_log.h`, `app_log_fn`) replaces the `event` field; the application treats a NULL log as "no log": done (part of step 7 in the code).
 9. **Structural check** that the core and application include no Zephyr header and no adapter header, in the style of `check_led_choke_point.py`. Not started.
-10. **Logging utility**: replace the `event` field with a plain logging function injected into the application. Not started.
 
-Steps 8 to 10 are the change the ADR asks for. Until they are done, the code does not match ADR-0040.
+Steps 7 and 8 are the change the ADR asks for. Step 9 is the check that keeps it so.
 
-## 5. Verification record (step 1 to 7, this change)
+## 5. Verification record (this change)
 
 | Check | Result |
 |-------|--------|
-| `gcc -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only` on `power_cap_app.c` (CI flags) | passed after one fix (missing `<stddef.h>`, found by this check) |
-| Same flags on `power_cap.c`, `led_out.c` (unchanged) | passed |
-| `clang-tidy --config-file=sw/.clang-tidy` on `power_cap_app.c` | no findings in project code (warnings from system headers suppressed, as in CI) |
-| `scripts/check_led_choke_point.py` | passed |
-| `scripts/check_power_budgets.py` | passed |
-| `sw/app/tests/power_cap_app`, built with gcc against a local ztest shim (`-Werror`), run | 10 of 10 passed |
-| gcov on `power_cap_app.c` from that run | 98.46 % lines (gate 90 %), 96.15 % branches taken (gate 80 %) |
+| `gcc -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only` on `app/power_cap_app.c`, `power_cap.c`, `led_out.c` (CI flags) | passed |
+| Same flags on each role-port header (`supply_events.h`, `supply_state.h`, `power_state.h`, `device_services.h`, `app_log.h`) | passed |
+| `clang-tidy --config-file=sw/.clang-tidy` on `power_cap_app.c` | not re-run after the split; run in CI |
+| `sw/app/tests/power_cap_app`, built with gcc against a local ztest shim (`-std=gnu11 -Wall -Wextra -Wconversion`), run | 12 of 12 passed |
+| gcov on `power_cap_app.c` from that run | 100 % lines, 100 % branches (CI gate for pure files: 100 %) |
 | Zephyr build and twister (`west twister -T sw/app/tests`, native_sim), the glue suite, the coverage gates of `ci_sw.sh` | **not run**: no Zephyr toolchain in the working container. Needed before merge. |
 | Target build `esp32c3_devkitm` | not run (RISC-V toolchain), as before |
 
-The adapter `power_cap_zephyr.c` is not compiled here (it needs Zephyr headers). Its review is by reading against the previous version: the same calls in the same order; the GPIO code and the interrupt code are unchanged; the events map one to one to the old log lines.
+The adapter `power_cap_zephyr.c` is not compiled here (it needs Zephyr headers). Its review is by reading against the previous version: the same GPIO calls, the same interrupt code, the same call order in the application; each role port maps one-to-one to the functions of the former table.
+
+The `-Wpedantic` flag is not applied to the test build because the ztest shim's `ZTEST_SUITE` macro ends in a semicolon; the CI pedantic gate covers the application source only.
 
 The figure (`sw-ports-adapters.dot`) is rendered with `neato -n2`; the render was checked by eye, not by `build_diagrams.sh --check` (needs the Mermaid and WaveDrom tools).
 
-## 6. Test cases of the new suite
+## 6. Test cases of the suite
 
-`power_cap_app`: boot order and the started event; refusal of bad arguments before any platform call; configure failure; watchdog failure reported with its code; arm failure; led_out refusal; pass reads and one feed; edges from the platform latch in the domain; cap change reaches the held frame and the event; lock reported once. These test the single table; steps 8 and 9 add one test per role port.
+`power_cap_app` (12 cases, one fake per role port, all recording into one call record):
+
+- boot order and the started event (SW-007, SW-009);
+- refusal of bad arguments before any port call;
+- a NULL log port is allowed and reports nothing;
+- configure failure stops before the watchdog and the edges;
+- watchdog failure is reported with its code and the edges stay disarmed;
+- arm failure fails the start;
+- led_out refusal fails the start (SW-011);
+- pass reads both inputs, takes the time, feeds the watchdog once (SW-010);
+- an edge from the supply sink latches in the domain and does not feed the watchdog;
+- cap change reaches the held frame and the log port (SW-011);
+- lock reported once per start (SW-007);
+- a domain config that breaks the reaction bound (SW-006) is refused after the disarm only.
 
 ## 7. Open points
 
 - Zephyr build and native_sim suites must run before this is merged (section 5).
 - ADR-0040 needs the owner's acceptance. Goldfish review not run.
-- Where `reset_cause` belongs (section 3). Decide with the owner before step 8.
+- **Owner decision needed:** where `reset_cause` belongs. It is in the power-state port for now (section 3).
+- **Owner decision needed:** arm and disarm in the supply-state port. ADR-0040 has no such operation; the code has it. Either amend ADR-0040 or move arm and disarm to a separate port.
 - Whether the device services port should be split into watchdog and time. ADR-0040 keeps them together; split only when a second implementation exists.
+- The timing tick (main loop) is still a direct call from the adapter. It becomes a port only when a second caller exists.
 - `docs/architecture/blocks.md` ARCH-011 names a `core/` directory for a PC runtime; reconcile the layer names with it when the first feature port is planned.
 - Future ports (operator commands, status feed) need approved requirements before code (CLAUDE.md rule 1).

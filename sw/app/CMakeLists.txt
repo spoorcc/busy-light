@@ -4,7 +4,7 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(lumnal)
 
 # Plan 13 S2: gate.c is gone; power_cap and led_out are pure C. ADR-0040 (plan 30): the application
-# layer app/power_cap_app.c is pure C and reaches the platform only through ports/platform_port.h;
+# layer app/power_cap_app.c is pure C and reaches the outside only through the role ports in ports/;
 # power_cap_zephyr.c and power_cap_hw.c are the Zephyr adapters. src/ is an include root, so that
 # "ports/..." and "app/..." resolve in every file.
 # led_driver_stub.c is the app's stand-in until the real driver exists (CONFIG_LUMNAL_LED_DRIVER_STUB).

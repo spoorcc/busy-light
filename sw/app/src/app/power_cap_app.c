@@ -5,25 +5,32 @@
 #include <errno.h>
 #include <stddef.h>
 
+static void log_event(const struct power_cap_app *a, enum app_event ev, uint32_t x, uint32_t y)
+{
+	if (a->p->log != NULL) {
+		a->p->log(ev, x, y);
+	}
+}
+
 static void ops_store_save(void *user, const struct power_cap_store *s)
 {
 	struct power_cap_app *a = user;
 
-	a->plat->store_write(a->plat->user, s);
+	a->p->state.save(a->p->state.user, s);
 }
 
 static void ops_cap_changed(void *user, enum power_level level, uint32_t budget_ua)
 {
 	struct power_cap_app *a = user;
 
-	a->plat->event(a->plat->user, PLATFORM_EVENT_CAP_CHANGED, (uint32_t)level, budget_ua);
+	log_event(a, APP_EVENT_CAP_CHANGED, (uint32_t)level, budget_ua);
 }
 
 static void ops_wdt_feed(void *user)
 {
 	struct power_cap_app *a = user;
 
-	a->plat->wdt_feed(a->plat->user);
+	a->p->device.wdt_feed(a->p->device.user);
 }
 
 static uint32_t led_budget(void *user)
@@ -33,7 +40,7 @@ static uint32_t led_budget(void *user)
 	return power_cap_budget_ua(&a->pc);
 }
 
-/* The edge interrupt of the adapter: latches only (power_cap_on_edge). */
+/* The edge sink of the adapter: latches only (power_cap_on_edge). */
 static void app_on_edge(void *ctx, enum power_edge edge)
 {
 	struct power_cap_app *a = ctx;
@@ -41,7 +48,7 @@ static void app_on_edge(void *ctx, enum power_edge edge)
 	power_cap_on_edge(&a->pc, edge);
 }
 
-int power_cap_app_init(struct power_cap_app *a, const struct platform_port *plat,
+int power_cap_app_init(struct power_cap_app *a, const struct power_cap_ports *ports,
 		       const struct power_cap_config *cfg, const struct led_out_config *lcfg)
 {
 	struct power_cap_ops ops;
@@ -50,38 +57,40 @@ int power_cap_app_init(struct power_cap_app *a, const struct platform_port *plat
 	bool supply_first;
 	int rc;
 
-	if ((a == NULL) || (plat == NULL) || (cfg == NULL) || (lcfg == NULL) ||
+	if ((a == NULL) || (ports == NULL) || (cfg == NULL) || (lcfg == NULL) ||
 	    (lcfg->n_led > POWER_CAP_APP_MAX_LED)) {
 		return -EINVAL;
 	}
-	a->plat = plat;
+	a->p = ports;
 	a->lock_logged = false;
+	a->sink.ctx = a;
+	a->sink.on_edge = app_on_edge;
 	ops.store_save = ops_store_save;
 	ops.cap_changed = ops_cap_changed;
 	ops.wdt_feed = ops_wdt_feed;
 	ops.user = a;
 
-	plat->disarm_edges(plat->user);
+	ports->supply.disarm(ports->supply.user);
 	rc = power_cap_init(&a->pc, cfg, &ops); /* inputs are not valid: DEFAULT (SW-009) */
 	if (rc != 0) {
 		return rc;
 	}
-	rc = plat->configure_inputs(plat->user);
+	rc = ports->supply.prepare(ports->supply.user);
 	if (rc != 0) {
 		return rc;
 	}
 	/* First read of GATE_OK_RB, before power_cap_boot (SW-007, SW-009). */
-	supply_first = plat->read_input(plat->user, PLATFORM_INPUT_SUPPLY_OK);
-	cause = plat->reset_cause(plat->user);
-	plat->store_read(plat->user, &retained);
+	supply_first = ports->supply.supply_good(ports->supply.user);
+	cause = ports->state.reset_cause(ports->state.user);
+	ports->state.load(ports->state.user, &retained);
 	power_cap_boot(&a->pc, cause, supply_first, &retained);
 
-	rc = plat->wdt_start(plat->user);
+	rc = ports->device.wdt_start(ports->device.user);
 	if (rc != 0) {
-		plat->event(plat->user, PLATFORM_EVENT_WDT_START_FAILED, (uint32_t)rc, 0U);
+		log_event(a, APP_EVENT_WDT_START_FAILED, (uint32_t)rc, 0U);
 		return rc;
 	}
-	rc = plat->arm_edges(plat->user, app_on_edge, a);
+	rc = ports->supply.arm(ports->supply.user, &a->sink);
 	if (rc != 0) {
 		return rc;
 	}
@@ -90,24 +99,23 @@ int power_cap_app_init(struct power_cap_app *a, const struct platform_port *plat
 		return rc; /* the inputs stay invalid: DEFAULT (SW-009) */
 	}
 	power_cap_set_inputs_valid(&a->pc, true); /* last: pins, store, watchdog and edges are ready */
-	plat->event(plat->user, PLATFORM_EVENT_STARTED, (uint32_t)cause,
-		    power_cap_locked(&a->pc) ? 1U : 0U);
+	log_event(a, APP_EVENT_STARTED, (uint32_t)cause, power_cap_locked(&a->pc) ? 1U : 0U);
 	return 0;
 }
 
 void power_cap_app_pass(struct power_cap_app *a)
 {
-	const struct platform_port *p = a->plat;
+	const struct power_cap_ports *p = a->p;
 	struct power_cap_inputs in;
 
 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
-	in.cc_high = p->read_input(p->user, PLATFORM_INPUT_CC_HIGH);
-	in.supply_ok = p->read_input(p->user, PLATFORM_INPUT_SUPPLY_OK);
+	in.cc_high = p->supply.advertised_high(p->supply.user);
+	in.supply_ok = p->supply.supply_good(p->supply.user);
 	led_out_poll(&a->lo);
-	power_cap_service(&a->pc, &in, p->now_ms(p->user));
+	power_cap_service(&a->pc, &in, p->device.now_ms(p->device.user));
 	led_out_poll(&a->lo);
 	if (power_cap_locked(&a->pc) && !a->lock_logged) {
 		a->lock_logged = true;
-		p->event(p->user, PLATFORM_EVENT_LOCKED, 0U, 0U);
+		log_event(a, APP_EVENT_LOCKED, 0U, 0U);
 	}
 }

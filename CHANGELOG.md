@@ -53,7 +53,7 @@ hardware paths to current ones.
 
 ### Changed
 
-- Firmware: the power cap glue is split into a pure-C application layer and a Zephyr adapter behind a platform port table (ADR-0040, plan 30). No behaviour change; SW-005 to SW-011 unchanged.
+- Firmware: the power cap glue is split into a pure-C application layer and a Zephyr adapter behind role ports owned by the core (ADR-0040, plan 30). No behaviour change; SW-005 to SW-011 unchanged.
 - **Key picture in the Jenkins guide redrawn** (SYS-054): the key in the Jenkins token panels is now a solid key silhouette with a round bow and hole, a flat shaft, a pointed tip and zigzag teeth. `scripts/docs_howto_panels.py` draws it.
 - **Board pictures are light in light mode** (SYS-054): the "Where it is" board figures on the documentation site show a pale board with orange signal traces and orange part names in light mode. Dark mode keeps the dark board with cyan traces. Only the site stylesheet (`docs/site/_static/custom.css`) changed; the highlighted parts and traces are the same.
 - **Data protocol figure matches the site style** (SYS-054): the WaveDrom bit-shape figure now uses Noto Sans, the teal line colour and a light grid like the Mermaid and PlantUML figures, instead of the default black hairlines and blue labels. It is 1080 px wide instead of 2060, so the text stays readable at page width, and the tick marks that broke the lines are gone. The 0 bit in the frame row had a low pulse of 1.1 µs; it is now 1.0 µs like the single 0 bit above it (both inside the table limits). `scripts/wavedrom_theme.py` applies the theme after `wavedrom-cli` in `scripts/build_diagrams.sh`.
