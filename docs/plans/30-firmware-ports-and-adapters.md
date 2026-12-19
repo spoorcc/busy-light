@@ -68,10 +68,14 @@ Steps 7 to 9 are the change the ADR asks for, and the check that keeps it so.
 | `scripts/check_port_boundary.py` and its 16 pytest cases | passed, re-run on the branch |
 | `sw/app/tests/power_cap_app`, built with gcc against a local ztest shim (`-std=gnu11 -Wall -Wextra -Wconversion`), run | 12 of 12 passed |
 | gcov on `power_cap_app.c` from that run | 100 % lines, 100 % branches. The CI gate for `power_cap_app.c` is 90 % lines and 80 % branches (`scripts/ci_sw.sh`, the `app/` gate); it is not in the 100 % list (`PURE_C`: `power_cap`, `led_out`). |
-| Zephyr build and twister (`west twister -T sw/app/tests`, native_sim), the glue suite, the coverage gates of `ci_sw.sh` | **not run**: no Zephyr toolchain in the working container. Needed before merge. |
+| `west twister -T sw/app/tests -p native_sim/native/64 --enable-coverage` (all four app suites, host gcc) | **passed**: 4 of 4 configurations, 109 of 109 test cases, including `power_cap_app` (12) and the `power_cap_zephyr` glue suite (18). Run on the branch at d440ea8 with `ZEPHYR_TOOLCHAIN_VARIANT=host` (no Zephyr SDK in the container). |
+| Coverage gates of `ci_sw.sh` on that run | **passed**: `power_cap.c` 100 % lines and branches, `led_out.c` 100 %, the other `app/` and `src/` files at or above 90 % lines and 80 % branches (`power_cap_app.c` 100 %, `power_cap_zephyr.c` 96 %) |
+| Sanitizers (`--enable-asan --enable-lsan --enable-ubsan`) | **passed**: 109 of 109 test cases |
+| `west build -b native_sim/native/64 sw/app --pristine` | **passed** |
+| Zephyr build with the Zephyr SDK toolchain (CI) | not run here: the container has no SDK. CI uses it, so the result there is not yet seen. |
 | Target build `esp32c3_devkitm` | not run (RISC-V toolchain), as before |
 
-The adapter `power_cap_zephyr.c` is not compiled here (it needs Zephyr headers). Its review is by reading against the previous version: the same GPIO calls, the same interrupt code, the same call order in the application; each role port maps one-to-one to the functions of the former table.
+The adapter `power_cap_zephyr.c` is compiled and tested by the native_sim glue suite (twister row above). The earlier review by reading still applies to the GPIO calls and the interrupt code on the target, which only the hardware bench test can confirm.
 
 The `-Wpedantic` flag is not applied to the test build because the ztest shim's `ZTEST_SUITE` macro ends in a semicolon; the CI pedantic gate covers the application source only.
 
@@ -102,9 +106,9 @@ The figure (`sw-ports-adapters.dot`) is rendered with `neato -n2`; the render wa
 - **Possible lost update of the supply flag (review RV-039, medium, unconfirmed by test):** the loop reads and clears `supply_flag` (`power_cap.c:296-297`) with no atomic guard against the ISR that sets it (`power_cap.c:175`). Not confirmed on target.
 - Arm rollback: if the second or third edge install fails, the edges already installed stay enabled (`power_cap_zephyr.c:163-171`). Not changed by this refactor; pre-existing.
 - Unreadable reset cause: `hwinfo_get_reset_cause` errors map to `POWER_RESET_OTHER`, which never counts as an event (`power_cap_hw.c:47-49`). Pre-existing; owner decision on the fallback.
-- The 12-case host run needs a ztest shim that lives only in the scratchpad; it is not reproducible from the repo until twister runs.
+- The 12-case host run is now reproduced by twister in the repo (section 5); the scratchpad ztest shim is no longer needed for the record.
 
-- Zephyr build and native_sim suites must run before this is merged (section 5).
+- Native_sim twister, sanitizers, coverage gates and the native_sim application build now pass (section 5). The CI run with the Zephyr SDK toolchain and the target build `esp32c3_devkitm` are still to be seen before merge.
 - ADR-0040 needs the owner's acceptance. The goldfish review ran (record: `docs/reviews/RV-039-adr-0040-goldfish.md`); the implementation-readiness check returned NO-GO, so the design is not accepted and the branch code depends on an unaccepted ADR.
 - **Owner decision needed:** where `reset_cause` belongs. It is in the power-state port for now (section 3).
 - **Owner decision needed:** arm and disarm in the supply-state port. ADR-0040 has no such operation; the code has it. Either amend ADR-0040 or move arm and disarm to a separate port.
