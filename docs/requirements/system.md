@@ -153,7 +153,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`; approved as written)
 
 ### SYS-011 Safe start state
 

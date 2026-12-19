@@ -11,8 +11,8 @@ Jenkins). Set to `Approved`:
 | SYS-006 | REST polling | none |
 | SYS-007 | Jenkins preset | none |
 
-Not approved in this step (still Draft): SYS-010 (stale and failed data), SYS-031 (network time), SYS-034 (transport
-protection). Plan 31 section 8 does not list them as gates for steps 1 to 3, but the poll adapter and the push transport
+Later on 2026-12-19, owner: "approve SYS-010", approved as written. Not approved (still Draft): SYS-031 (network time),
+SYS-034 (transport protection), SYS-008. Plan 31 section 8 does not list them as gates for steps 1 to 3, but the poll adapter and the push transport
 rely on them. Their approval is a separate owner decision.
 
 The plan itself (plan 31) stays Draft. The Jenkins how-to page stays "Not available yet" until the bench test of TC-007 is
