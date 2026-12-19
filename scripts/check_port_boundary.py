@@ -39,6 +39,13 @@ CORE_FILES = (
     "ports/power_state.h",
     "ports/device_services.h",
     "ports/app_log.h",
+    "core/status_state.h",
+    "core/status_json.h",
+    "core/status_json.c",
+    "core/status_mapper.h",
+    "core/status_mapper.c",
+    "core/status_poll.h",
+    "core/status_poll.c",
 )
 ZEPHYR_PREFIX = "zephyr/"
 ADAPTER_HEADERS = ("power_cap_hw.h", "power_cap_zephyr.h", "led_driver_stub.h", "app_config.h")
