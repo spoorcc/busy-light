@@ -125,7 +125,7 @@
     var name = document.getElementById("state-name");
     if (state === "lost") {
       paintLost(statusStage);
-      name.textContent = "connection error";
+      name.textContent = "lost";
       error.hidden = false;
       document.body.setAttribute("data-look-alert", "lost");
       return;
@@ -218,7 +218,7 @@
     previewState = state;
     var look = appearanceOf(state);
     paintState(appearanceStage, look.colour, look.pattern, state === "unknown");
-    document.getElementById("preview-caption").textContent = "Preview: " + state + " (" + look.pattern + ")";
+    document.getElementById("preview-caption").textContent = state;
   }
   document.querySelectorAll("tr[data-state-row]").forEach(function (row) {
     var state = row.getAttribute("data-state-row");
@@ -284,15 +284,11 @@
       link.href = "#" + f.id;
       link.style.left = f.x + "px";
       link.style.top = f.y + "px";
-      link.innerHTML = '<span class="frame-id">' + f.id + '</span><span class="frame-title"></span><span class="frame-note"></span>';
+      link.innerHTML = '<span class="frame-title"></span>';
       link.querySelector(".frame-title").textContent = f.title;
-      link.querySelector(".frame-note").textContent = f.note;
+      link.setAttribute("aria-label", f.title);
       canvas.appendChild(link);
     });
-    var legend = document.createElement("span");
-    legend.className = "legend";
-    legend.textContent = "Click a frame to open it. Dashed frame: not available yet.";
-    canvas.appendChild(legend);
     window.addEventListener("resize", fitCanvas);
   }
 
