@@ -77,16 +77,16 @@ We choose B: role ports named by intent. The core owns the ports. The ports are:
 
 | Port | Role | Adapter today | Requirement | Status |
 |------|------|---------------|-------------|--------|
-| Supply events | supply lost, supply restored, advertised current changed | GPIO interrupts (supply, CC, fault pins) | SW-008, SW-009 | in code, via the current table |
-| Timing tick | the loop asks the core to run one pass | Zephyr main loop | SW-005, SW-010 | in code, called directly |
-| Operator commands | a user request from the button or the web API | none | ARCH-004, ARCH-016 (draft) | planned, not coded |
+| Supply events | supply lost (falling edge), advertised current changed | GPIO interrupts (supply, CC, fault pins) | SW-008, SW-009 | in code (`ports/supply_events.h`, plan 30 step 7). "Supply restored" is not an event in the code or the requirements. |
+| Timing tick | the loop asks the core to run one pass | Zephyr main loop | SW-005, SW-010 | not a port yet: a direct call from the adapter; it becomes a port when a second caller exists (plan 30, section 7) |
+| Operator commands | a user request from the button or the web API | none | SYS-017 (button, draft), ARCH-016 (web, draft) | planned, not coded; provisional, not decided (payload, auth and parsing side open) |
 | Status feed | a status received from a source | none | ARCH-012 (draft), SYS-003 to SYS-006 | planned, not coded |
 
 **Outbound (the core needs things from the platform):**
 
 | Port | Role | Adapter today | Requirement |
 |------|------|---------------|-------------|
-| Supply state | read the current supply and advertised-current state | GPIO pins | SW-009 |
+| Supply state | read the current supply and advertised-current state (the code also arms and disarms the edges here; open deviation, see Consequences) | GPIO pins | SW-009 |
 | Power-state store | load and save the retained power state (one record) | `.rtc_noinit` via `power_cap_hw` | SW-007 |
 | Device services | kick the watchdog; read the time in milliseconds | watchdog driver; Zephyr kernel clock | SW-010, SW-005 |
 | LED frames | send one frame through the choke point | `led_driver.h` (stub today) | SW-011 |
@@ -99,9 +99,10 @@ The first draft's diagram (device-named ports, one table) is withdrawn. The inbo
 
 - Positive: the core owns a few ports, each with one role; the port names match the requirements; the planned button and Jenkins adapters plug into existing roles without touching the core.
 - **Negative / trade-offs accepted:**
-  - The current code still has the one table. Moving to role ports is a separate change with its own tests; until then the code does not match this ADR.
+  - The role ports are in the code on the working branch (plan 30, steps 7 to 9): the single platform table is removed and the Zephyr adapter implements each role. The Zephyr build is not yet run, so the match to this ADR is verified on the host only.
+  - Two deviations from the port lists above are open for the owner, recorded in plan 30 section 7. (a) Arm and disarm of the supply edges sit in the supply state port, although this ADR names that port as read-only. Either this ADR is amended, or they move to a separate port. (b) The reset cause is read in the power-state port, which this ADR does not name.
   - The device services port bundles two roles (watchdog and time). That is a deliberate trade: two small functions do not justify two ports yet. If one of them needs a second implementation, split it.
-  - Logging is not a port, so a Zephyr log call could appear in the core by mistake. Mitigation: a structural check in `scripts/` like `check_led_choke_point.py` (to be written with the refactor).
+  - Logging is not a port, so a Zephyr log call could appear in the core by mistake. Mitigation: the structural check `scripts/check_port_boundary.py` (16 pytest cases) fails when one of 11 listed core files includes a `zephyr/` header or a named adapter header. It is a denylist over a fixed file list: a new core file is not scanned until it is added, legacy names such as `<zephyr.h>` are not caught, and includes are not followed. It checks includes only, not symbols.
   - The boundary can still be wrong. The Operator commands and Status feed ports are drawn from draft requirements and may change when those are approved.
 - New risks (to add to the risk register): a wrong port boundary is costly to change once adapters exist. Mitigation: keep the planned ports unbuilt until their requirements are approved.
 - Requirements created or changed: none. Owner decision, 2026-12-19: no new SW requirement for this structure.

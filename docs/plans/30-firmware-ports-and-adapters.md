@@ -1,6 +1,6 @@
 # 30 -- Firmware ports and adapters (design and record)
 
-- **Status:** Draft. Steps 1 to 9 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes, and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it.
+- **Status:** Draft. Steps 1 to 9 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes on the author's machine with a scratchpad ztest shim (not in the repo; twister not run), and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it. Goldfish review RV-039: readiness NO-GO, not approved.
 - **Date:** 2026-12-19 (revised the same day to match ADR-0040 and the role ports)  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, `sw/app/tests`, `scripts/ci_sw.sh`)
 - **Requirements addressed:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (all approved). No new requirement (owner decision, 2026-12-19).
@@ -67,7 +67,7 @@ Steps 7 to 9 are the change the ADR asks for, and the check that keeps it so.
 | `gcc` with CI flags on `power_cap.c`, `led_out.c` | passed, re-run on the branch |
 | `scripts/check_port_boundary.py` and its 16 pytest cases | passed, re-run on the branch |
 | `sw/app/tests/power_cap_app`, built with gcc against a local ztest shim (`-std=gnu11 -Wall -Wextra -Wconversion`), run | 12 of 12 passed |
-| gcov on `power_cap_app.c` from that run | 100 % lines, 100 % branches (CI gate for pure files: 100 %) |
+| gcov on `power_cap_app.c` from that run | 100 % lines, 100 % branches. The CI gate for `power_cap_app.c` is 90 % lines and 80 % branches (`scripts/ci_sw.sh`, the `app/` gate); it is not in the 100 % list (`PURE_C`: `power_cap`, `led_out`). |
 | Zephyr build and twister (`west twister -T sw/app/tests`, native_sim), the glue suite, the coverage gates of `ci_sw.sh` | **not run**: no Zephyr toolchain in the working container. Needed before merge. |
 | Target build `esp32c3_devkitm` | not run (RISC-V toolchain), as before |
 
@@ -96,8 +96,16 @@ The figure (`sw-ports-adapters.dot`) is rendered with `neato -n2`; the render wa
 
 ## 7. Open points
 
+- **Owner decision needed (safety review, RV-039):** what the device does when init fails after `wdt_start`. Today `power_cap_app_init` returns on an `arm` or `led_out_init` error with the watchdog still running (`power_cap_app.c:88-101`), so the device resets about 8 s later. That reset is a WATCHDOG cause, which counts toward the SW-007 lock. The comment in `sw/app/src/main.c` says the watchdog "is not fed", which is only true if `wdt_start` itself failed. No test covers this path yet.
+- **Edges armed after a failed start (review RV-039, high):** `power_cap_app_init` arms the edges (`power_cap_app.c:93`) before `led_out_init` (`:97`), and a `led_out_init` failure returns without disarming (`:99`). The inputs stay invalid, but the edge sink stays live. The same order exists before the split (`git show e5306b8^:sw/app/src/app/power_cap_app.c`), so this is pre-existing. Owner decision on the fail-safe state; the test `test_led_out_refusal_fails_the_start` does not check `armed`.
+- **Edge ISR writes the retained store (review RV-039, high):** `power_cap_on_edge` calls `store_save` (`power_cap.c:175-180`), so the interrupt context does a store write, not only a latch. The port header `ports/supply_events.h` and the plan's section 6 describe it as "latches only". Record the ISR duration against the SW-009 latency budget, or defer the write to the loop (owner decision).
+- **Possible lost update of the supply flag (review RV-039, medium, unconfirmed by test):** the loop reads and clears `supply_flag` (`power_cap.c:296-297`) with no atomic guard against the ISR that sets it (`power_cap.c:175`). Not confirmed on target.
+- Arm rollback: if the second or third edge install fails, the edges already installed stay enabled (`power_cap_zephyr.c:163-171`). Not changed by this refactor; pre-existing.
+- Unreadable reset cause: `hwinfo_get_reset_cause` errors map to `POWER_RESET_OTHER`, which never counts as an event (`power_cap_hw.c:47-49`). Pre-existing; owner decision on the fallback.
+- The 12-case host run needs a ztest shim that lives only in the scratchpad; it is not reproducible from the repo until twister runs.
+
 - Zephyr build and native_sim suites must run before this is merged (section 5).
-- ADR-0040 needs the owner's acceptance. Goldfish review not run.
+- ADR-0040 needs the owner's acceptance. The goldfish review ran (record: `docs/reviews/RV-039-adr-0040-goldfish.md`); the implementation-readiness check returned NO-GO, so the design is not accepted and the branch code depends on an unaccepted ADR.
 - **Owner decision needed:** where `reset_cause` belongs. It is in the power-state port for now (section 3).
 - **Owner decision needed:** arm and disarm in the supply-state port. ADR-0040 has no such operation; the code has it. Either amend ADR-0040 or move arm and disarm to a separate port.
 - Whether the device services port should be split into watchdog and time. ADR-0040 keeps them together; split only when a second implementation exists.
