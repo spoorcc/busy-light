@@ -21,6 +21,7 @@ TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
 
 echo "== sw: structural checks"
 python3 -I scripts/check_led_choke_point.py
+python3 -I scripts/check_port_boundary.py
 python3 -I scripts/check_power_budgets.py
 
 echo "== sw: host compile of the pure C modules (-Wall -Wextra -Werror)"

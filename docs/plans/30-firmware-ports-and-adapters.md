@@ -1,6 +1,6 @@
 # 30 -- Firmware ports and adapters (design and record)
 
-- **Status:** Draft. Steps 1 to 8 and 10 are done on the branch: the application calls role ports, the Zephyr adapter implements them, and the host suite passes. Step 9 (structural check) is not started. ADR-0040 is Proposed; the owner decides it.
+- **Status:** Draft. Steps 1 to 10 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes, and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it.
 - **Date:** 2026-12-19 (revised the same day to match ADR-0040 and the role ports)  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, `sw/app/tests`, `scripts/ci_sw.sh`)
 - **Requirements addressed:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (all approved). No new requirement (owner decision, 2026-12-19).
@@ -53,9 +53,9 @@ The former `struct platform_port` (one table with every platform call) and where
 6. ADR-0040 (role ports, alternatives A to E), this plan, `sw/app/tests/README.md`, `CHANGELOG.md`, the figure `docs/diagrams/graphviz/sw-ports-adapters.dot`: done.
 7. Single table split into role ports (`ports/supply_events.h`, `supply_state.h`, `power_state.h`, `device_services.h`) and `struct power_cap_ports` in `power_cap_app.h`; the Zephyr adapter implements each role; `ports/platform_port.h` is removed: done.
 8. Logging as a plain utility (`ports/app_log.h`, `app_log_fn`) replaces the `event` field; the application treats a NULL log as "no log": done (part of step 7 in the code).
-9. **Structural check** that the core and application include no Zephyr header and no adapter header, in the style of `check_led_choke_point.py`. Not started.
+9. **Structural check** `scripts/check_port_boundary.py` (tests `scripts/tests/test_check_port_boundary.py`, 16 cases): the core (domain, `app/`, `ports/`) includes no `zephyr/` header and no adapter header (`power_cap_hw.h`, `power_cap_zephyr.h`, `led_driver_stub.h`, `app_config.h`). A missing core file fails. Run in `ci_sw.sh`: done. The check is by include, not by symbol: a core file could still call a Zephyr function through a header it does not include, which only review catches.
 
-Steps 7 and 8 are the change the ADR asks for. Step 9 is the check that keeps it so.
+Steps 7 to 9 are the change the ADR asks for, and the check that keeps it so.
 
 ## 5. Verification record (this change)
 
