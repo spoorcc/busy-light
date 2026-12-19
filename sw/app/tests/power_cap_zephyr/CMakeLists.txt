@@ -16,5 +16,6 @@ target_sources(app PRIVATE
   ../../src/app_config.c
   ../../src/power_cap.c
   ../../src/led_out.c
+  ../../src/app/power_cap_app.c
   ../../src/power_cap_zephyr.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

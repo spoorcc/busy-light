@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Zephyr glue, see power_cap_zephyr.h. Requirements SW-005 to SW-011 (plan 13 S2). */
+/*
+ * Zephyr adapter of the power cap application (ADR-0040, plan 30). It fills struct platform_port
+ * with the GPIO pins, their interrupts, the hardware seam (power_cap_hw.h), the kernel clock and
+ * the log. The logic is in app/power_cap_app.c, power_cap.c and led_out.c. Requirements SW-005 to
+ * SW-011 (plan 13 S2).
+ */
 #include "power_cap_zephyr.h"
 
 #include <errno.h>
@@ -9,7 +14,9 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "app/power_cap_app.h"
 #include "power_cap_hw.h"
+#include "ports/platform_port.h"
 
 LOG_MODULE_REGISTER(power_cap_zephyr, LOG_LEVEL_INF);
 
@@ -24,50 +31,23 @@ static const struct gpio_dt_spec pin_unused[] = {
 };
 static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
 
-static struct power_cap_ctx pc;
-static struct led_out_ctx lo;
-static struct led_rgb led_held[POWER_CAP_ZEPHYR_MAX_LED];
-static struct led_rgb led_ref[POWER_CAP_ZEPHYR_MAX_LED];
-static struct led_rgb led_out_buf[POWER_CAP_ZEPHYR_MAX_LED];
+static struct power_cap_app app;
+static platform_edge_fn edge_fn;
+static void *edge_ctx;
 static struct gpio_callback cb_supply;
 static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
-static bool lock_logged;
 
-/* ---- ops of power_cap ---- */
-
-static void ops_store_save(void *user, const struct power_cap_store *s)
-{
-	ARG_UNUSED(user);
-	power_cap_hw_store_write(s);
-}
-
-static void ops_cap_changed(void *user, enum power_level level, uint32_t budget_ua)
-{
-	ARG_UNUSED(user);
-	LOG_INF("cap level %d, LED budget %u uA", (int)level, (unsigned int)budget_ua);
-}
-
-static void ops_wdt_feed(void *user)
-{
-	ARG_UNUSED(user);
-	power_cap_hw_wdt_feed();
-}
-
-static uint32_t led_budget(void *user)
-{
-	ARG_UNUSED(user);
-	return power_cap_budget_ua(&pc);
-}
-
-/* ---- interrupts: latch only (SW-009) ---- */
+/* ---- interrupts: forward the edge to the application, which only latches (SW-009) ---- */
 
 static void supply_isr(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
 {
 	ARG_UNUSED(port);
 	ARG_UNUSED(cb);
 	ARG_UNUSED(pins);
-	power_cap_on_edge(&pc, POWER_EDGE_SUPPLY_OK_FALL);
+	if (edge_fn != NULL) {
+		edge_fn(edge_ctx, POWER_EDGE_SUPPLY_OK_FALL);
+	}
 }
 
 static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
@@ -75,7 +55,9 @@ static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 	ARG_UNUSED(port);
 	ARG_UNUSED(cb);
 	ARG_UNUSED(pins);
-	power_cap_on_edge(&pc, POWER_EDGE_CC_LEAVES_HIGH);
+	if (edge_fn != NULL) {
+		edge_fn(edge_ctx, POWER_EDGE_CC_LEAVES_HIGH);
+	}
 }
 
 static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb,
@@ -143,46 +125,42 @@ static int configure_inputs(void)
 }
 
 /* GATE_OK_RB of the requirements: the hold-off is over AND the load switch reports no fault
- * (ADR-0036). A failed read is low. A fall of either line latches the edge. */
+ * (ADR-0036). A failed read is low. */
 static bool supply_good(void)
 {
 	return (gpio_pin_get_dt(&pin_supply) > 0) && (gpio_pin_get_dt(&pin_fault) > 0);
 }
 
-int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg)
+/* ---- struct platform_port of the target ---- */
+
+static int p_configure_inputs(void *user)
 {
-	struct power_cap_ops ops = {.store_save = ops_store_save,
-				    .cap_changed = ops_cap_changed,
-				    .wdt_feed = ops_wdt_feed,
-				    .user = NULL};
-	struct power_cap_store retained;
-	enum power_reset_cause cause;
-	bool supply_first;
+	ARG_UNUSED(user);
+	return configure_inputs();
+}
+
+static bool p_read_input(void *user, enum platform_input input)
+{
+	ARG_UNUSED(user);
+	if (input == PLATFORM_INPUT_CC_HIGH) {
+		return gpio_pin_get_dt(&pin_cc) > 0;
+	}
+	return supply_good();
+}
+
+static void p_disarm_edges(void *user)
+{
+	ARG_UNUSED(user);
+	remove_edges();
+}
+
+static int p_arm_edges(void *user, platform_edge_fn on_edge, void *ctx)
+{
 	int rc;
 
-	if ((cfg == NULL) || (lcfg == NULL) || (lcfg->n_led > POWER_CAP_ZEPHYR_MAX_LED)) {
-		return -EINVAL;
-	}
-	remove_edges();
-	rc = power_cap_init(&pc, cfg, &ops); /* inputs are not valid: DEFAULT (SW-009) */
-	if (rc != 0) {
-		return rc;
-	}
-	rc = configure_inputs();
-	if (rc != 0) {
-		return rc;
-	}
-	/* First read of GATE_OK_RB, before power_cap_boot (SW-007, SW-009). */
-	supply_first = supply_good();
-	cause = power_cap_hw_reset_cause();
-	power_cap_hw_store_read(&retained);
-	power_cap_boot(&pc, cause, supply_first, &retained);
-	lock_logged = false;
-	rc = power_cap_hw_wdt_start();
-	if (rc != 0) {
-		LOG_ERR("watchdog start failed: %d", rc);
-		return rc;
-	}
+	ARG_UNUSED(user);
+	edge_fn = on_edge;
+	edge_ctx = ctx;
 	rc = install_edge(&pin_supply, &cb_supply, supply_isr);
 	if (rc == 0) {
 		rc = install_edge(&pin_fault, &cb_fault, supply_isr);
@@ -190,34 +168,89 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	if (rc == 0) {
 		rc = install_edge(&pin_cc, &cb_cc, cc_isr);
 	}
-	if (rc != 0) {
-		return rc;
+	return rc;
+}
+
+static enum power_reset_cause p_reset_cause(void *user)
+{
+	ARG_UNUSED(user);
+	return power_cap_hw_reset_cause();
+}
+
+static void p_store_read(void *user, struct power_cap_store *out)
+{
+	ARG_UNUSED(user);
+	power_cap_hw_store_read(out);
+}
+
+static void p_store_write(void *user, const struct power_cap_store *s)
+{
+	ARG_UNUSED(user);
+	power_cap_hw_store_write(s);
+}
+
+static int p_wdt_start(void *user)
+{
+	ARG_UNUSED(user);
+	return power_cap_hw_wdt_start();
+}
+
+static void p_wdt_feed(void *user)
+{
+	ARG_UNUSED(user);
+	power_cap_hw_wdt_feed();
+}
+
+static uint32_t p_now_ms(void *user)
+{
+	ARG_UNUSED(user);
+	return k_uptime_get_32();
+}
+
+static void p_event(void *user, enum platform_event ev, uint32_t a, uint32_t b)
+{
+	ARG_UNUSED(user);
+	switch (ev) {
+	case PLATFORM_EVENT_STARTED:
+		LOG_INF("power cap started: reset cause %d, locked %d", (int)a, (int)b);
+		break;
+	case PLATFORM_EVENT_CAP_CHANGED:
+		LOG_INF("cap level %d, LED budget %u uA", (int)a, (unsigned int)b);
+		break;
+	case PLATFORM_EVENT_LOCKED:
+		LOG_WRN("power cap locked at DEFAULT until the next power-up (SW-007)");
+		break;
+	case PLATFORM_EVENT_WDT_START_FAILED:
+		LOG_ERR("watchdog start failed: %d", (int)a);
+		break;
 	}
-	rc = led_out_init(&lo, lcfg, led_budget, NULL, led_held, led_ref, led_out_buf);
-	if (rc != 0) {
-		return rc; /* the inputs stay invalid: DEFAULT (SW-009) */
-	}
-	power_cap_set_inputs_valid(&pc, true); /* last: pins, store, watchdog and edges are ready */
-	LOG_INF("power cap started: reset cause %d, locked %d", (int)cause,
-		(int)power_cap_locked(&pc));
-	return 0;
+}
+
+static const struct platform_port zephyr_port = {
+	.user = NULL,
+	.configure_inputs = p_configure_inputs,
+	.read_input = p_read_input,
+	.disarm_edges = p_disarm_edges,
+	.arm_edges = p_arm_edges,
+	.reset_cause = p_reset_cause,
+	.store_read = p_store_read,
+	.store_write = p_store_write,
+	.wdt_start = p_wdt_start,
+	.wdt_feed = p_wdt_feed,
+	.now_ms = p_now_ms,
+	.event = p_event,
+};
+
+/* ---- entry points (power_cap_zephyr.h) ---- */
+
+int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg)
+{
+	return power_cap_app_init(&app, &zephyr_port, cfg, lcfg);
 }
 
 void power_cap_zephyr_pass(void)
 {
-	struct power_cap_inputs in;
-	int cc = gpio_pin_get_dt(&pin_cc);
-
-	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
-	in.cc_high = (cc > 0);
-	in.supply_ok = supply_good();
-	led_out_poll(&lo);
-	power_cap_service(&pc, &in, k_uptime_get_32());
-	led_out_poll(&lo);
-	if (power_cap_locked(&pc) && !lock_logged) {
-		lock_logged = true;
-		LOG_WRN("power cap locked at DEFAULT until the next power-up (SW-007)");
-	}
+	power_cap_app_pass(&app);
 }
 
 /* GCOVR_EXCL_START: the loop never returns, so no host test can run it; the pass inside it is
@@ -233,10 +266,10 @@ void power_cap_zephyr_run(void)
 
 struct led_out_ctx *power_cap_zephyr_led_out(void)
 {
-	return &lo;
+	return &app.lo;
 }
 
 const struct power_cap_ctx *power_cap_zephyr_ctx(void)
 {
-	return &pc;
+	return &app.pc;
 }

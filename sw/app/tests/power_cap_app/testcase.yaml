@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: power_cap_app
+  timeout: 120
+tests:
+  lumnal.power_cap_app: {}
