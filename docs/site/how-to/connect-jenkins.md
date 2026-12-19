@@ -99,7 +99,7 @@ The address of the push endpoint is not decided. This route has no script yet.
 
 ## The states
 
-The colours and patterns are the defaults of SYS-061. Change them under **Colours**.
+The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
 
 | State | Jenkins result | Default |
 |---|---|---|
@@ -173,3 +173,13 @@ No news? The ring shows the connection error after three failed polls.
 :::
 
 ::::
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows) Predefined flows
+
+<!-- requirements:end -->

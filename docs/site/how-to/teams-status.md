@@ -91,7 +91,7 @@ need a public address. Lumnal is only on your local network.
 
 ## The states
 
-This mapping is a proposal. The colours are the defaults of SYS-061. Change them under **Colours**.
+This mapping is a proposal. The colours are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
 
 | Teams availability | State | Default |
 |---|---|---|
@@ -132,3 +132,14 @@ This mapping is a proposal. The colours are the defaults of SYS-061. Change them
 
 - Your light shows your status to everyone who can see it.
 - Lumnal keeps the sign-in. Sign in again when the connection is lost.
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [SYS-055](../reference/requirements/system.md#sys-055-teams-status-on-the-ring) Teams status on the ring
+- [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows) Predefined flows
+
+<!-- requirements:end -->

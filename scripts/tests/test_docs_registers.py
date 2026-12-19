@@ -11,8 +11,8 @@ import yaml
 
 def test_every_risk_of_the_register_is_parsed_once() -> None:
     items = dg.risks()
-    assert len(items) == 61
-    assert len({r.rid for r in items}) == 61
+    assert len(items) == 66
+    assert len({r.rid for r in items}) == 66
     assert all(r.status != "-" and r.initial != "-" for r in items)
 
 
@@ -37,8 +37,8 @@ def test_the_risk_anchor_is_the_heading_anchor_of_the_site_build() -> None:
 
 def test_the_risk_page_has_one_entry_per_risk() -> None:
     page = dg.risk_page()
-    assert page.count("\n### RISK-") == 61
-    assert "| [RISK-061](#" in page
+    assert page.count("\n### RISK-") == 66
+    assert "| [RISK-066](#" in page
 
 
 def test_the_evidence_page_shows_no_quotation_of_a_document() -> None:
@@ -96,7 +96,7 @@ def test_the_hand_written_pages_carry_the_links() -> None:
 def test_the_generated_copies_are_written(tmp_path: Path) -> None:
     dg.generate(out=tmp_path)
     assert "## Summary" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
-    assert "61 risks" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
+    assert "66 risks" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
     assert "511 claims from 40 parts" in (tmp_path / "evidence-register.md").read_text(
         encoding="utf-8"
     )
