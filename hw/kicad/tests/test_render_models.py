@@ -48,11 +48,11 @@ def test_the_render_script_uses_the_copy_for_every_view():
 
 
 def test_module_marking_is_the_repository_variant():
-    # ESP32-C3-MINI-1-H4X (sourcing/avl, decision D102): mass production (XX), 105 degC (H), 4 MB flash (4).
-    # Packaging PDF section 2.1: XXH4 is the module specification identifier; the module has no pin-1 mark.
+    # ESP32-C3-MINI-1-H4X (sourcing/avl, decision D102): XX, H (105 degC), 4 MB flash.
+    # Packaging PDF section 2.1: XXH4 is the module specification identifier; no pin-1 mark.
     assert render_models.MODULE_SPEC == "XXH4"
     assert all(ch in render_models._GLYPHS for ch in render_models.MODULE_SPEC)
-    colours = {solid[3] for solid in render_models.module()}
-    assert render_models.MARK in colours  # the printed marking is still drawn
-    assert not any(solid[0] and len(solid[0]) == 32 and solid[3] == render_models.MARK and solid[1] == 2.40
-                   for solid in render_models.module()), "pin-1 dot (a 32-sided disc) must not be drawn"
+    solids = render_models.module()
+    assert any(solid[3] == render_models.MARK for solid in solids)  # printed marking is drawn
+    discs = [s for s in solids if len(s[0]) == 32]  # the pin-1 dot is the only 32-sided solid
+    assert not discs, "pin-1 dot must not be drawn on the module"

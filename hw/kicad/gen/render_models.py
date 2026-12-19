@@ -80,7 +80,8 @@ _GLYPHS = {
     "H": "101101111101101",
     "4": "101101111001001",
 }
-MODULE_SPEC = "XXH4"  # Specification Identifier of ESP32-C3-MINI-1-H4X (packaging PDF section 2.1, Fig. 11)
+# Specification Identifier of ESP32-C3-MINI-1-H4X (packaging PDF section 2.1, Fig. 11)
+MODULE_SPEC = "XXH4"
 
 
 def text(label, cx, cy, pixel, z):
@@ -113,7 +114,7 @@ def module():
     for i in range(12):
         y = -4.4 + 0.8 * i
         out += [box(x, y - 0.2, x + 0.45, y + 0.2, 0.8, 0.82, GOLD) for x in (-6.6, 6.15)]
-    # shield can with a low rim and a flat top, and the marking (module silk, packaging PDF section 2.1: no pin-1 mark)
+    # shield can with a low rim and a flat top; marking per packaging PDF section 2.1 (no pin-1 mark)
     out += [
         box(-5.9, -5.4, 5.9, 5.2, 0.8, 2.25, METAL),
         box(-5.65, -5.15, 5.65, 4.95, 2.25, 2.40, METAL),
