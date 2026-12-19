@@ -112,7 +112,7 @@ The token is a password. Store it as a secret in Jenkins, not in the job text.
 :::{figure} ../_art/jenkins/t1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on the Jenkins server.
 
-Tap **Push** under **Sources**. Tap **Copy**. Store the token as a Jenkins secret.
+Store the token as a Jenkins secret.
 :::
 
 :::{figure} ../_art/jenkins/t2-start.svg
@@ -134,8 +134,6 @@ Add a timer job. Send `{"heartbeat": true}` more often than every 5 minutes.
 :::
 
 ::::
-
-Tap **Done**. Lumnal returns to **Sources**.
 
 The address of the push endpoint is not decided. This route has no script yet.
 

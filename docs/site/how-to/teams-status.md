@@ -104,7 +104,7 @@ The token is a password. Store it as a secret on your server.
 :::{figure} ../_art/teams/b1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on your server.
 
-Tap **Push** under **Sources**. Tap **Copy**. Store the token on your server.
+Store the token on your server.
 :::
 
 :::{figure} ../_art/teams/b2-state.svg
@@ -120,8 +120,6 @@ Send `{"heartbeat": true}` more often than every 5 minutes.
 :::
 
 ::::
-
-Tap **Done**. Lumnal returns to **Sources**.
 
 Microsoft cannot send to Lumnal directly. Its
 [change notifications](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks)
