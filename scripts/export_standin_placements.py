@@ -16,7 +16,7 @@ import pcbnew
 ARGC = 3  # program name, models.kicad_pcb, out.json
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     if len(argv) != ARGC:
         print("usage: export_standin_placements.py <models.kicad_pcb> <out.json>", file=sys.stderr)
         return 2

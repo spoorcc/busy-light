@@ -43,7 +43,7 @@ SPEC_TEMPERATURE = ("N", "H")  # N: -40 to +85 C, H: -40 to +105 C
 SPEC_STATUS = ("XX", "MN")  # mass production; MN for new chip revisions
 
 
-def spec_identifier(flash_mb, temperature, status="XX"):
+def spec_identifier(flash_mb: int, temperature: str, status: str = "XX") -> str:
     """Specification Identifier of a module without PSRAM (PDF section 2.1, Fig. 12).
 
     No PSRAM field and no reserved field: the mass-production form, e.g. "XXN4" or "XXH4".
@@ -57,7 +57,7 @@ def spec_identifier(flash_mb, temperature, status="XX"):
     return f"{status}{temperature}{flash_mb}"
 
 
-def spec_from_mpn(mpn):
+def spec_from_mpn(mpn: str) -> str:
     """Specification Identifier for an MPN such as ESP32-C3-MINI-1-H4X.
 
     The temperature letter and the flash size in MB come from the MPN suffix.
@@ -68,14 +68,14 @@ def spec_from_mpn(mpn):
     return spec_identifier(int(m.group(2)), m.group(1))
 
 
-def font(path, size):
+def font(path: str, size: int) -> ImageFont.ImageFont | ImageFont.FreeTypeFont:
     try:
         return ImageFont.truetype(path, size)
     except OSError:
         return ImageFont.load_default()
 
 
-def build_image(spec=None):
+def build_image(spec: str | None = None) -> Image.Image:
     """The marking as a PIL image (W x H, RGB)."""
     spec = spec or spec_from_mpn("ESP32-C3-MINI-1-H4X")
     rnd = random.Random(7)  # fixed seed: the same image every run
@@ -131,7 +131,7 @@ def build_image(spec=None):
     return img
 
 
-def main(out, spec=None):
+def main(out: str, spec: str | None = None) -> None:
     build_image(spec).save(out)
     print(f"wrote {out}")
 
