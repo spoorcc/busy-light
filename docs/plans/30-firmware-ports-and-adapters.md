@@ -1,6 +1,6 @@
 # 30 -- Firmware ports and adapters (design and record)
 
-- **Status:** Draft. Steps 1 to 10 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes, and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it.
+- **Status:** Draft. Steps 1 to 9 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes, and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it.
 - **Date:** 2026-12-19 (revised the same day to match ADR-0040 and the role ports)  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, `sw/app/tests`, `scripts/ci_sw.sh`)
 - **Requirements addressed:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (all approved). No new requirement (owner decision, 2026-12-19).
@@ -63,7 +63,9 @@ Steps 7 to 9 are the change the ADR asks for, and the check that keeps it so.
 |-------|--------|
 | `gcc -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only` on `app/power_cap_app.c`, `power_cap.c`, `led_out.c` (CI flags) | passed |
 | Same flags on each role-port header (`supply_events.h`, `supply_state.h`, `power_state.h`, `device_services.h`, `app_log.h`) | passed |
-| `clang-tidy --config-file=sw/.clang-tidy` on `power_cap_app.c` | not re-run after the split; run in CI |
+| `clang-tidy --config-file=sw/.clang-tidy` on `power_cap_app.c` | passed (exit 0; no warnings in project files, 276 suppressed in system headers), re-run on the branch |
+| `gcc` with CI flags on `power_cap.c`, `led_out.c` | passed, re-run on the branch |
+| `scripts/check_port_boundary.py` and its 16 pytest cases | passed, re-run on the branch |
 | `sw/app/tests/power_cap_app`, built with gcc against a local ztest shim (`-std=gnu11 -Wall -Wextra -Wconversion`), run | 12 of 12 passed |
 | gcov on `power_cap_app.c` from that run | 100 % lines, 100 % branches (CI gate for pure files: 100 %) |
 | Zephyr build and twister (`west twister -T sw/app/tests`, native_sim), the glue suite, the coverage gates of `ci_sw.sh` | **not run**: no Zephyr toolchain in the working container. Needed before merge. |
