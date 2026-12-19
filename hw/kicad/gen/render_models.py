@@ -31,6 +31,7 @@ DIE, CHIP, RED, GREEN, BLUE = (
     (0.15, 0.30, 0.75),
 )
 PCB_BLACK, METAL, MARK = (0.05, 0.08, 0.07), (0.56, 0.57, 0.58), (0.17, 0.17, 0.18)
+INK = (0.93, 0.93, 0.94)  # light print on the can
 TRACE, GOLD = (0.30, 0.26, 0.12), (0.80, 0.64, 0.25)
 
 
@@ -63,39 +64,8 @@ def led():
     ]
 
 
-# 5 rows from the top, 3 or 5 pixels wide, for the marking of the module shield
-_GLYPHS = {
-    "E": "111100110100111",
-    "S": "011100010001110",
-    "P": "110101110100100",
-    "3": "110001010001110",
-    "2": "110001010100111",
-    "-": "000000111000000",
-    "C": "011100100100011",
-    "M": "1000111011101011000110001",
-    "I": "111010010010111",
-    "N": "1000111001101011001110001",
-    "1": "010110010010111",
-    "X": "101010010010101",
-    "H": "101101111101101",
-    "4": "101101111001001",
-}
-# Specification Identifier of ESP32-C3-MINI-1-H4X (packaging PDF section 2.1, Fig. 11)
-MODULE_SPEC = "XXH4"
-
-
-def text(label, cx, cy, pixel, z):
-    """The label as small square solids, centred on (cx, cy)."""
-    widths = [len(_GLYPHS[c]) // 5 for c in label]
-    x = cx - (sum(widths) + len(label) - 1) * pixel / 2
-    out = []
-    for char, width in zip(label, widths):
-        for i, bit in enumerate(_GLYPHS[char]):
-            if bit == "1":
-                px, py = x + (i % width) * pixel, cy + (i // width - 2.5) * pixel
-                out.append(box(px, py, px + pixel, py + pixel, z, z + 0.01, MARK))
-        x += (width + 1) * pixel
-    return out
+# The module's top marking is the image of scripts/make_esp32_marking.py, on the can's top face
+MARKING_RECT = (-5.65, -5.15, 5.65, 4.95)  # x0, y0, x1, y1 of the inner can top, mm (module frame)
 
 
 def module():
@@ -114,13 +84,46 @@ def module():
     for i in range(12):
         y = -4.4 + 0.8 * i
         out += [box(x, y - 0.2, x + 0.45, y + 0.2, 0.8, 0.82, GOLD) for x in (-6.6, 6.15)]
-    # shield can with a low rim and a flat top; marking per packaging PDF section 2.1 (no pin-1 mark)
+    # shield can with a low rim and a flat top; the marking is added by marking_solids()
     out += [
         box(-5.9, -5.4, 5.9, 5.2, 0.8, 2.25, METAL),
-        box(-5.65, -5.15, 5.65, 4.95, 2.25, 2.40, METAL),
+        box(*MARKING_RECT, 2.25, 2.40, METAL),
     ]
-    out += text("ESP32-C3", 0.0, -1.2, 0.24, 2.40) + text("MINI-1", 0.0, 0.9, 0.24, 2.40)
-    out += text(MODULE_SPEC, 0.0, 3.2, 0.24, 2.40)
+    return out
+
+
+def marking_solids(cols=224, rows=200, light=190, dark=90):
+    """The top marking as flat solids: the image of scripts/make_esp32_marking.py, cut into cols x rows cells.
+
+    KiCad's VRML import does not show image textures (the module then disappears from the render), so the
+    marking is drawn as runs of flat solids on the can top: light print (INK) and dark print (MARK, the
+    data matrix modules). Logo, wordmark, CE, the Chinese company line and the data matrix come from the image.
+    """
+    from PIL import Image
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+    import make_esp32_marking
+
+    img = make_esp32_marking.build_image().convert("L").resize((cols, rows), Image.BOX)
+    x0, y0, x1, y1 = MARKING_RECT
+    cw, ch = (x1 - x0) / cols, (y1 - y0) / rows
+    pix = img.load()
+
+    def cls(v):  # 1 light print, -1 dark print, 0 the can's own silver
+        return 1 if v >= light else (-1 if v <= dark else 0)
+
+    out = []
+    for j in range(rows):
+        i = 0
+        while i < cols:
+            c = cls(pix[i, j])
+            k = i + 1
+            while k < cols and cls(pix[k, j]) == c:
+                k += 1
+            if c:
+                colour = INK if c > 0 else MARK
+                out.append(box(x0 + i * cw, y0 + j * ch, x0 + k * cw, y0 + (j + 1) * ch, 2.40, 2.415, colour))
+            i = k
     return out
 
 
@@ -134,6 +137,7 @@ def x2qfn():
 
 
 # footprint name -> solids in footprint coordinates (y down), z above the board
+MARKED = "ESP32-C3-MINI-1"
 SOLIDS = {
     "LED_WS2812B-2020_PLCC4_2.0x2.0mm": led(),
     "ESP32-C3-MINI-1": module(),
@@ -166,7 +170,9 @@ def model_for(name: str, out_dir: Path) -> str | None:
         return LIB + STAND_IN[name]
     if name in SOLIDS:
         path = out_dir / f"{name}.wrl"
-        path.write_text(vrml(SOLIDS[name]), encoding="utf-8")
+        solids = SOLIDS[name] + marking_solids() if name == MARKED else SOLIDS[name]
+        text = vrml(solids)
+        path.write_text(text, encoding="utf-8")
         return str(path)
     return None
 

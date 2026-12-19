@@ -31,6 +31,7 @@ W, H = 1120, 1000
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 INK = (236, 238, 240)  # light print on silver
+DM_INK = (40, 42, 44)  # data matrix modules print dark on the light label
 
 MODULE_NAME = "ESP32-C3-MINI-1"
 COMPANY_LINES = ("乐鑫信息科技（上海）", "股份有限公司")  # Espressif Systems (Shanghai) Co., Ltd
@@ -72,7 +73,8 @@ def font(path, size):
         return ImageFont.load_default()
 
 
-def main(out, spec=None):
+def build_image(spec=None):
+    """The marking as a PIL image (W x H, RGB)."""
     spec = spec or spec_from_mpn("ESP32-C3-MINI-1-H4X")
     rnd = random.Random(7)  # fixed seed: the same image every run
     img = Image.new("RGB", (W, H), (168, 170, 172))
@@ -122,9 +124,13 @@ def main(out, spec=None):
             edge = (i in (0, 13) and j % 2 == 0) or (j in (0, 13) and i % 2 == 1)
             if edge or rnd.random() < 0.45:
                 x, y = x0 + i * m, y0 + j * m
-                d.rectangle([x, y, x + m - 3, y + m - 3], fill=INK)
+                d.rectangle([x, y, x + m - 3, y + m - 3], fill=DM_INK)
 
-    img.save(out)
+    return img
+
+
+def main(out, spec=None):
+    build_image(spec).save(out)
     print(f"wrote {out}")
 
 
