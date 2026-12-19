@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+// Firmware structure: ports and adapters (ADR-0040, proposed). Rendered by scripts/build_diagrams.sh.
+digraph sw_ports_adapters {
+  graph [rankdir=LR, bgcolor="#FFFFFF", pad=0.3, nodesep=0.55, ranksep=1.1,
+         fontname="Noto Sans", fontsize=18, fontcolor="#1B1E23",
+         label="Lumnal firmware - ports and adapters (ADR-0040, proposed)", labelloc=t];
+  edge  [color="#55585E", penwidth=1.5, fontname="Noto Sans", fontsize=12, fontcolor="#55585E", arrowsize=0.8];
+  node  [fontname="Noto Sans", fontsize=13, fontcolor="#1B1E23", style="filled", color="#308C89", penwidth=1.5];
+
+  core [shape=hexagon, width=4.6, height=3.2, fixedsize=true, fillcolor="#E8F3F2",
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+          <TR><TD><B><FONT COLOR="#1E4E5A" POINT-SIZE="15">Core</FONT></B></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12">pure C, no Zephyr</FONT></TD></TR>
+          <TR><TD HEIGHT="10"></TD></TR>
+          <TR><TD><B>power_cap</B></TD></TR>
+          <TR><TD><FONT POINT-SIZE="11">SW-005 to SW-010</FONT></TD></TR>
+          <TR><TD><B>led_out</B></TD></TR>
+          <TR><TD><FONT POINT-SIZE="11">SW-011 choke point</FONT></TD></TR>
+          <TR><TD><B>power_cap_app</B></TD></TR>
+          <TR><TD><FONT POINT-SIZE="11">boot sequence and loop pass</FONT></TD></TR>
+        </TABLE>>];
+
+  platform [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", width=2.6,
+            label=<<B>platform_port</B><BR/><FONT POINT-SIZE="11">inputs, edges, store,<BR/>watchdog, clock, events</FONT>>];
+  ledport  [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", width=2.2,
+            label=<<B>led_driver.h</B><BR/><FONT POINT-SIZE="11">LED output</FONT>>];
+
+  zephyr [shape=box, style="rounded,filled", fillcolor="#F4F3EE", color="#B4B7BC", width=2.8,
+          label=<<B>Zephyr adapter</B><BR/><FONT POINT-SIZE="11">power_cap_zephyr: GPIO, interrupts, clock, log<BR/>power_cap_hw: retained store, reset cause, watchdog</FONT>>];
+  drv    [shape=box, style="rounded,filled", fillcolor="#F4F3EE", color="#B4B7BC", width=2.8,
+          label=<<B>led_driver_stub</B><BR/><FONT POINT-SIZE="11">LED driver (until the real driver exists)</FONT>>];
+
+  core -> platform [label="calls"];
+  core -> ledport  [label="only call site (led_out.c)"];
+  zephyr -> platform [label="implements", style=dashed];
+  drv -> ledport     [label="implements", style=dashed];
+
+  { rank=same; core; }
+  { rank=same; platform; ledport; }
+  { rank=same; zephyr; drv; }
+}

@@ -30,9 +30,9 @@ follows ports and adapters (ADR-0040): the domain and the application know nothi
 platform. Every external dependency is reached through a port, and an adapter implements the port
 on the target.
 
-![Pure C domain and application call a platform port table. The Zephyr adapter fills it. LED output goes through led_driver.h.](../../diagrams/generated/plantuml/sw-ports-adapters.svg)
+![Pure C domain and application call a platform port table. The Zephyr adapter fills it. LED output goes through led_driver.h.](../../diagrams/generated/graphviz/sw-ports-adapters.svg)
 
-*Figure: firmware layers. Source: [sw-ports-adapters.puml](repo:docs/diagrams/plantuml/sw-ports-adapters.puml).*
+*Figure: firmware layers. Source: [sw-ports-adapters.dot](repo:docs/diagrams/graphviz/sw-ports-adapters.dot).*
 
 The rules that follow from the figure:
 

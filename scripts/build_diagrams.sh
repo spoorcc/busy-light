@@ -3,7 +3,7 @@
 # Render diagram sources (docs/diagrams/{plantuml,mermaid,wavedrom}) to SVG in docs/diagrams/generated/.
 #   scripts/build_diagrams.sh          render all
 #   scripts/build_diagrams.sh --check  render to a temp dir and fail if committed outputs differ (CI)
-# Tools: plantuml (system), mmdc + wavedrom-cli (npm ci --prefix scripts/diagrams).
+# Tools: plantuml (system), dot (Graphviz, system), mmdc + wavedrom-cli (npm ci --prefix scripts/diagrams).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/docs/diagrams"
@@ -16,7 +16,7 @@ need() { command -v "$1" >/dev/null 2>&1 || [[ -x "$NPXBIN/$1" ]] || { echo "ERR
 bin()  { if [[ -x "$NPXBIN/$1" ]]; then echo "$NPXBIN/$1"; else command -v "$1"; fi; }
 
 shopt -s nullglob
-puml=("$SRC"/plantuml/*.puml); mmd=("$SRC"/mermaid/*.mmd); wd=("$SRC"/wavedrom/*.json)
+puml=("$SRC"/plantuml/*.puml); mmd=("$SRC"/mermaid/*.mmd); wd=("$SRC"/wavedrom/*.json); dots=("$SRC"/graphviz/*.dot)
 
 if ((${#puml[@]})); then
   need plantuml "Install PlantUML (e.g. pacman -S plantuml)."
@@ -30,6 +30,14 @@ if ((${#mmd[@]})); then
   # Set PUPPETEER_EXECUTABLE_PATH to use an installed Chromium instead of the downloaded one.
   for f in "${mmd[@]}"; do
     "$(bin mmdc)" -q -p "$ROOT/scripts/diagrams/puppeteer-config.json" -i "$f" -o "$OUT/mermaid/$(basename "${f%.mmd}").svg"
+  done
+fi
+if ((${#dots[@]})); then
+  need dot "Install Graphviz (e.g. apt install graphviz)."
+  mkdir -p "$OUT/graphviz"
+  # Graphviz draws true polygons (a hexagon), which PlantUML cannot (ADR-0040 figure).
+  for f in "${dots[@]}"; do
+    "$(bin dot)" -Tsvg "$f" -o "$OUT/graphviz/$(basename "${f%.dot}").svg"
   done
 fi
 if ((${#wd[@]})); then
