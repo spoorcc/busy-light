@@ -119,7 +119,7 @@ Risks:
 
 Order of delivery, each step gated by an approved requirement and a passing test:
 
-0. **Spike (no product code):** RAM and flash of the TLS server and client on the ESP32-C3 with Wi-Fi on. Result in `docs/verification/reports/`. Gate for steps 2 and 3.
+0. **Spike (no product code):** RAM and flash of the TLS server and client on the ESP32-C3 with Wi-Fi on, written up in plan 32 (`docs/plans/32-spike-jenkins-tls-ram.md`). Result in `docs/verification/reports/spike-32-tls-ram.md`. Gate for steps 2 and 3.
 1. **Status core (host only):** the state model, mapper, JSON extractor, failure counter, with the tests of section 6. Needs SYS-007 and ADR-0005 approved as written.
 2. **Push adapter:** HTTPS server, token check, limits, fuzz test. Needs SYS-003 (amended, Q4), SYS-004, SYS-005 approved; ADR-0008 already Accepted.
 3. **Poll adapter:** SNTP, HTTPS client, Jenkins preset. Needs SYS-006, SYS-007, SYS-031 approved and Q1 and Q2 decided.
