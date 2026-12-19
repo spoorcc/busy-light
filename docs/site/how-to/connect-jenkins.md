@@ -25,18 +25,42 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 
 ## Route 1: Lumnal asks Jenkins
 
+**Screen path:** Sign in → Status → Sources → Jenkins job → Save → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-1-lumnal-asks-jenkins).
+
+::::{container} screen-flow
+
+:::{figure} ../_art/flow/01-sign-in.png
+:alt: The Sign in screen. One field for the Lumnal web password and a Sign in button.
+
+Sign in with the Lumnal web password.
+:::
+
+:::{figure} ../_art/flow/02-status.png
+:alt: The Status screen. A Sources button is at the bottom.
+
+On **Status**, tap **Sources**.
+:::
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams.
+
+Tap **Jenkins**. Lumnal opens the **Jenkins job** screen.
+:::
+
+:::{figure} ../_art/flow/04-jenkins-job.png
+:alt: The Jenkins job screen with fields for address, job, user, token and seconds, and a Save button.
+
+Fill in the fields. Tap **Save**. Lumnal returns to **Sources**.
+:::
+
+::::
+
 ::::{container} panel-row
 
 :::{figure} ../_art/jenkins/a1-token.svg
 :alt: A Jenkins server gives a key. The key stands for an API token.
 
 Create an API token in Jenkins.
-:::
-
-:::{figure} ../_art/jenkins/a2-preset.svg
-:alt: The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.
-
-Tap **Jenkins** under **Sources**.
 :::
 
 :::{figure} ../_art/jenkins/a3-fields.svg
@@ -54,14 +78,30 @@ Use `https`. Lumnal shows **Use https** for `http`.
 :::{figure} ../_art/jenkins/a4-interval.svg
 :alt: A clock shows 30 seconds, the default time between two questions.
 
-Set **Seconds**. The default is 30.
+Set **Seconds**, the poll interval. The default is 30.
 :::
 
 ::::
 
-Tap **Save**.
-
 ## Route 2: Jenkins tells Lumnal
+
+**Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
+
+::::{container} screen-flow
+
+:::{figure} ../_art/flow/03-sources.png
+:alt: The Sources screen with three tiles: Jenkins, Push and Teams.
+
+Tap **Push**.
+:::
+
+:::{figure} ../_art/flow/05-push-from-a-server.png
+:alt: The Push screen with a masked token, Show and Copy buttons, and a Done button.
+
+Tap **Copy**. Tap **Done**. Lumnal returns to **Sources**.
+:::
+
+::::
 
 :::{warning}
 The token is a password. Store it as a secret in Jenkins, not in the job text.
@@ -72,7 +112,7 @@ The token is a password. Store it as a secret in Jenkins, not in the job text.
 :::{figure} ../_art/jenkins/t1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on the Jenkins server.
 
-Tap **Push** under **Sources**. Copy the token into a Jenkins secret.
+Store the token as a Jenkins secret.
 :::
 
 :::{figure} ../_art/jenkins/t2-start.svg
@@ -99,7 +139,7 @@ The address of the push endpoint is not decided. This route has no script yet.
 
 ## The states
 
-The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
+The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Appearance** screen. The demo shows the heading **Colours**.
 
 | State | Jenkins result | Default |
 |---|---|---|

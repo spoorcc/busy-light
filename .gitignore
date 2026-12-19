@@ -52,3 +52,5 @@ __pycache__/
 docs/site/_generated/
 docs/site/_art/*
 !docs/site/_art/logo.svg
+# Captures of the web prototype (scripts/docs_flow_shots.js), committed because CI has no browser
+!docs/site/_art/flow/
