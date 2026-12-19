@@ -1,11 +1,11 @@
 # 30 -- Flow-based programming of the light (design doc)
 
-- **Status:** Draft, revision 2 (after goldfish round 1, see section 9). Not approved. Only the owner approves.
+- **Status:** Draft, revision 3 (after goldfish round 1 and two readiness passes, see section 9). Not approved. Only the owner approves.
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (engine, flow format, presets), later web (editor); docs
 - **Requirements addressed (status read from the repo on 2026-12-19):** Approved: SYS-032, SW-011. **Draft:** NEED-004, NEED-007, SYS-002, SYS-006, SYS-007, SYS-008, SYS-009, SYS-010, SYS-011, SYS-017, SYS-018, SYS-033, SYS-040, SYS-041, SYS-047. New requirements are drafted in section 8 (R1 to R20); they do not exist yet.
 - **Decision record:** a new ADR is needed (section 3). It supersedes ADR-0005 items 1, 6, 7 and 8 and keeps items 2 to 5 by reference (section 8). ADR-0005 is Accepted and immutable. The next free ADR number is ADR-0040 (the folder holds ADR-0001 to ADR-0039; ADR-0031 and ADR-0032 do not exist and are not reused).
-- **EGM review record:** round 1 in `docs/reviews/RV-039-plan-30-goldfish.md`. Round 2 (implementation readiness): **NO-GO** on the first revision; gaps in structs, ports and tests were closed afterwards and the pass has not been repeated. See the record.
+- **EGM review record:** round 1 in `docs/reviews/RV-039-plan-30-goldfish.md`. Readiness passes 2 and 3: **NO-GO** both times; revision 3 closes the document defects they found (interfaces, annex, scope split). A fourth pass has not been run. See the record.
 
 ## 1. Problem definition
 
@@ -28,8 +28,8 @@ of shipped code. The behavioural baseline is the **text of the requirements** (g
 | Q3 | Existing fixed functions? | Built as predefined flows on one engine. Device patterns and the current limiter stay outside the engine. |
 | Q4 | First increment? | Engine and JSON flow format with validator, presets, import and export, tested on the PC. The graphical editor is the second increment. |
 
-**In scope (increment 1):** flow format, validator, engine, node catalogue, compositor with priorities, safety stage, predefined flows,
-import and export (JSON), storage, a minimal authenticated list/enable/import/export page, user documentation.
+**In scope, increment 1a (this plan's approval scope, pure C that runs on the PC):** flow format, parser, validator, canonical export, engine, node catalogue, compositor with priorities, flash safety stage, device indication frames, `frame_mux`, predefined flows as data, pure host and credential-slot matching functions.
+**Increment 1b (own plan 31, written after its dependencies have plans):** source glue to the network (poll, push endpoint), credential storage, flow store and migration, the authenticated page for list, enable, import and export, summary, user documentation. Its dependencies do not exist yet and have no plan: the SW-001 extractor, the SYS-040 push endpoint, the web server and login (SYS-016), the settings store (ARCH-018), the HTTP and TLS client. Tests T10 (network cases), T12, T17, T19 and T22 belong to 1b.
 **In scope (increment 2, own plan later):** the graphical editor.
 **Out of scope:** scripting (Lua, WASM, JavaScript on the device); a flow marketplace or cloud sync (A3); continuous signal graphs;
 new hardware; changes to the current limiter or to the device patterns; **Teams** (`src.teams` and its preset wait for SYS-055 and its ADR; the format reserves the name only);
@@ -103,7 +103,7 @@ flowchart TD
 Order of authority, highest first. A lower level cannot read, stop or imitate a higher one:
 1. **Device off** (SYS-017). The ring is dark. A flow cannot consume the short press in version 1 (there is no `src.button` node; Q-E stays for a later version).
 2. **Device patterns** (SYS-018: start, AP, connecting, connection lost, update, reset) and the **flow fault indication** (new pattern, distinct from all job states; extends SYS-018 and its blind test).
-3. **Built-in source error and stale indication.** The engine, not the flow, enforces it. If any enabled source node fails ([3] successive polls fail: SYS-010) or is stale (SYS-033: no valid update or heartbeat for [5] min where a push is the only source), the connection-error or stale indication shows over the flow output, until the source is valid again. A user flow cannot remove this. Rationale: SYS-010 is a Safety requirement ("a stale green ring would mislead the user"). If the owner prefers that users may remove it, SYS-010 and SYS-033 need an owner decision and a hazard entry (Q-H).
+3. **Built-in source error and stale indication.** The engine, not the flow, enforces it. If any enabled source node fails ([3] successive polls fail: SYS-010) or is stale (SYS-033: no valid update or heartbeat for [5] min where a push is the only source), the connection-error or stale indication shows over the flow output, until the source is valid again. A user flow cannot remove this. Rationale: SYS-010 is a Safety requirement ("a stale green ring would mislead the user"). **Decided by the owner on 2026-12-19 (Q-H): the engine enforces it.** SYS-010 and SYS-033 keep their meaning and apply to every flow; they are amended only to name the engine as the place that enforces them.
 4. **Flow output**, priorities 0 to 5 for user flows. Priorities 6 and 7 are reserved for shipped presets.
 5. Idle pattern when no effect is active (documented, distinct).
 
@@ -112,14 +112,14 @@ The engine and safety stage never see the device indications and never call `led
 ### 4.2 Value types and timing
 
 `event` (a pulse), `bool`, `number` (int32; levels in permille), `colour` (r, g, b), `state` (building, success, unstable, failure, aborted, unknown as in SYS-002, plus user-named states, at most [8] per flow, names stored in the flow), `text` (at most [32] bytes, comparison only).
-Every value from a source carries a **produced-at time** (event time or request start time of a poll), as SYS-009 requires. Implicit conversions: `state -> text`, `bool -> number`, `number -> bool` only.
+Every value has a `valid` flag (invalid = no value yet) and a **produced-at time** (event time or request start time of a poll), as SYS-009 requires. Implicit conversions: `state -> text`, `bool -> number`, `number -> bool` only.
 All times are milliseconds (`*_ms`) in the format. `now_ms` is `uint32_t`; all differences use unsigned subtraction and are tested near wrap (T18).
 **Initial output** of every source node is `unknown` until its first valid value (SYS-011). `stale` starts "not stale" and counts from enable. `latch` starts reset. `delay` and `debounce` start empty.
 
 ### 4.3 Node catalogue, version 1 (closed set; a new node type needs a requirement and tests)
 
 Every input accepts **exactly one wire** (the validator rejects fan-in). Fan-out is allowed. To merge, use `latest`, `or` or `select`. Nodes run once per event in topological order, so no node runs twice and diamonds give no glitch.
-Ports and parameters are normative in the annex `docs/schema/lumnal-flow-1-nodes.md` (a draft exists; the spike fixes the bracketed numbers). The table below lists names and purpose. Port names in the example of 4.5 follow the annex.
+`docs/schema/lumnal-flow-1-nodes.md` (the annex, revision 2) is **normative** for ports, parameters, types, evaluation, effect arithmetic, colours, zones, device indication frames, error codes and the stored form. The table below is a summary for reading and is not a specification; where it differs, the annex wins. Additions made after review round 2: `edge` (bool to event), `in_range`, a constant `value` on `cmp`, an `enable` input on `fx.gradient`, `states` declaration at the top of a flow.
 
 | Group | Node | Inputs -> outputs | Notes |
 |-------|------|-------------------|-------|
@@ -162,19 +162,15 @@ Ports and parameters are normative in the annex `docs/schema/lumnal-flow-1-nodes
 
 ### 4.4 Safety, security and limits (a flow cannot change any of these)
 
-**Flash safety on the final frame (answers the Critical findings).** The check runs in `flow_safety` on the **composited frame sequence** that leaves the flow path, so it also covers event-driven toggling (a `select` or a push that flips two `fx.solid` nodes), `fx.rotate`, scrolling gradients, fades, and overlapping zones. Definition (working text, to be fixed by the analysis in Q-D):
-- Relative luminance of each region (`arc_a`, `arc_b`, `centre`, and the whole ring) is computed per frame from the frame **before** the current limiter.
-- A *flash* is a pair of opposite luminance changes, each of at least [10] % of full scale, within one second. A saturated-red transition counts at a lower threshold ([5] %, to be set by the analysis).
-- More than [3] flashes in any sliding one-second window, in any region, is a violation.
-- On a violation the stage **holds the last compliant frame** until the window clears, counts the event and logs it (rate-limited). It does not change the flow.
-- The validator also rejects flows that name a blink, pulse or rotation rate that can only violate this, so the author sees the problem at import. The run-time stage is the guarantee; the validator is a courtesy.
-The 3 Hz figure follows the usual guidance of "no more than three flashes in any one second" (WCAG 2.3.1 style). **Which standard applies to a light indicator, and the thresholds, are not known.** The analysis is a **gate**: R4 is not drafted as final, and no `fx.*` code is written, until `regulatory-check` and a photosensitivity analysis are recorded in `docs/regulatory/` (Q-D is blocking).
+**Flash safety on the final frame (answers the Critical findings).** The check runs in `flow_safety` on the **composited frame sequence** that leaves the flow path, so it also covers event-driven toggling (a `select` or a push that flips two `fx.solid` nodes), `fx.rotate`, scrolling gradients, fades, and overlapping zones. Definition: annex section 10 (luminance sample per region and tick, a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] of the red sample, at most [3] in any sliding 1000 ms, the candidate frame is accepted only if it keeps every region within the limit, otherwise the previous output frame is held). The history holds the output frames, so a release from a hold is tested like any other change. The validator also rejects flows that name a blink, pulse or rotation rate that can only violate this, so the author sees the problem at import. The run-time stage is the guarantee; the validator is a courtesy.
+
+The 3 per second figure follows the usual guidance of "no more than three flashes in any one second" (WCAG 2.3.1 style, from memory, *(verify)*). **Owner decision of 2026-12-19 (Q-D): this is adopted as the working design basis.** It is a design choice, not evidence. `regulatory-check` was run on 2026-12-19 and wrote a guidance record (`docs/regulatory/technical-file/03-risk-and-safety/flow-flash-safety-basis.md`, matrix section "Regulatory check of plan 30", findings F34 to F37). **Which standard applies to a light indicator is still not established**, no standard text was read and nothing was measured. The numbers stay in brackets. The remaining analysis (the open work in section 4 of that record) is a **gate for `fx.*` code and for finalising R4**, not for drafting the requirements and the ADR.
 
 **Limiter and reference frame (SW-011, Approved).** The compositor builds the *reference frame* for `led_out_set_reference` on every composed frame: per LED, the componentwise maximum over the **declared peak** of all active effects that cover it (solid: its colour; fade: the larger endpoint; blink and pulse: the on colour; gradient and rotate: the componentwise maximum of the stops over the zone, for every position; level: the arc colour over the whole arc). The reference is cleared when `frame_mux` switches to a device indication and set again on return. For `fx.level` the SYS-032 amendment applies: lit LEDs may dim at DEFAULT as the arc grows. T16 runs the real `led_out` at the DEFAULT and HIGH budgets.
 
-**Input queue and storms.** Network threads and timers post events to a queue of [16] entries (no direct call into the engine). Each source has a rate limit ([10] events per second; excess is dropped and counted). If the queue overflows, the engine does **not** drop silently: it raises the flow fault indication (fail safe, never a stale green). Effect starts are limited to [10] per second per node.
+**Input queue and storms.** Annex section 6, rules 5 to 7: each source has one slot that keeps the latest pending value (coalescing, so a dropped intermediate value never leaves an old state); event sources share an ordered queue of [16] entries whose overflow raises the flow fault (never a silent drop); rate limits count and log excess posts. An effect cannot be started more often than its node is activated.
 
-**Time and count budget.** Each node runs at most once per event, so the cost is at most the node count; the earlier "[256] activations" figure is **removed** (it was unreachable). The enforced limit is **time**: one event at most [2] ms and one tick at most [5] ms, measured with a monotonic counter; if exceeded, the flow fault indication shows and that flow is disabled. The figures are placeholders until the spike.
+**Time and count budget.** Each node runs at most once per event, so the cost is at most the node count; the earlier "[256] activations" figure is **removed** (it was unreachable). The enforced limit is **time**: one event at most [2] ms and one tick at most [5] ms, measured with an injected microsecond counter (a fake in tests); if exceeded, the flow fault indication shows and that flow is disabled. The figures are placeholders until the spike.
 
 **Execution context.** One flow thread of lower priority than the cap and LED loop runs the event layer, the tick and the compositor; `frame_mux` is called from the main LED loop, which keeps the watchdog (C10). Network threads only enqueue. A hung flow thread cannot block the watchdog, and a missed deadline of the flow thread shows the fault indication.
 
@@ -214,15 +210,15 @@ JSON text, UTF-8, at most [16] KiB. Canonical export: stable key order, no crede
   "name": "Jenkins job",
   "description": "Building, success, failure on the ring",
   "nodes": [
-    {"id": "j",  "type": "src.jenkins", "params": {"credential": "jenkins-main", "url": "https://ci.example.org/job/app", "interval_ms": 30000}},
-    {"id": "m",  "type": "map_colour", "params": {"rows": [["success", "green"], ["failure", "red"], ["building", "blue"]]}},
+    {"id": "j", "type": "src.jenkins", "params": {"url": "https://ci.example.org/job/app", "interval_ms": 30000, "credential": "jenkins-main"}},
+    {"id": "m", "type": "map_colour", "params": {"rows": [["success", "green"], ["failure", "red"], ["building", "blue"]]}},
     {"id": "fx", "type": "fx.solid", "params": {"zone": "ring", "priority": 3}}
   ],
   "wires": [["j.state", "m.in"], ["m.out", "fx.colour"]]
 }
 ```
 
-This example is also a golden test vector (T1). Ports of each node are in the annex.
+The example is shown with white space for reading. The golden file `sw/app/tests/flow_corpus/accept/jenkins_job.json` holds the same flow in the compact canonical form of annex section 2 (T1, T11). Ports of each node are in the annex.
 
 ### 4.6 Predefined flows (shipped in the image)
 
@@ -251,93 +247,168 @@ The `teams-busy-light` preset is not part of version 1.
 | Flash write fails on save | Old flow set stays; page reports the error |
 | Newer schema after an image rollback | Those flows disabled; fault indication |
 
-## 5. Detailed implementation plan (increment 1)
+## 5. Detailed implementation plan (increment 1a)
 
-Nothing here starts before the owner approves this plan, the requirements R1 to R20 and the ADR, and before the gate of Q-D is closed.
+Nothing here starts before the owner approves this plan, the requirements R1 to R20 and the ADR. The photosensitivity analysis (Q-D, open work) gates the `fx.*` code and the safety stage (step 3) and the final R4; it does not gate steps 1 and 2.
 
-**Increment 0, before code: spike and decisions.** Branch `spike/flow-engine` (never merged as-is). Measure engine RAM, compact flow size, event cost, tick time, settings-area use and the 36-LED send time on `native_sim` and the ESP32-C3 build. Build all presets and the use-case list of A-F1 as flows. Write the ADR and the requirement drafts from the findings. The spike result is a **gate for the numbers in section 4.4**. Run `regulatory-check` and the photosensitivity analysis (Q-D) in parallel.
+**Increment 0, before code: spike.** Branch `spike/flow-engine` (never merged as-is). Measure engine RAM, compact flow size, event cost, tick time and the 36-LED send time on `native_sim` and the ESP32-C3 build; build all presets and the use-case list of A-F1 as flows. The result may change **Kconfig values only**, not the rules of the annex. Steps 1 and 2 use the bracketed values as Kconfig defaults and may start before the spike ends. `regulatory-check` ran on 2026-12-19 (guidance record only); the photosensitivity analysis (Q-D, open work) runs in parallel.
 
-**Files to create (exact paths).** `core` in ADR-0005 item 1 is read as "pure C, no Zephyr include", as `led_out.c` is; no `core/` directory exists and none is created.
+**Conventions.** `core` in ADR-0005 item 1 is read as "pure C, no Zephyr include", as `led_out.c` is; no `core/` directory is created. Pure modules take their limits from `flow_config.h`, which uses `CONFIG_LUMNAL_FLOW_*` when defined and the bracketed values as `#ifndef` fallbacks, so the host compile of `ci_sw.sh` works without Kconfig. The fuzz method is a **seeded mutation loop inside a ztest suite** (a fixed seed, [10000] mutants per run, a count set by an environment variable for the one-hour release run); no libFuzzer. The "no heap" check links the test with `-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free` and fails when a wrapper is called after init. Seeds are logged.
 
-| Path | Content |
-|------|---------|
-| `sw/app/src/flow/flow_types.h` | Value types, limits from Kconfig, error enum `flow_err` |
-| `sw/app/src/flow/flow_parse.c/.h` | Bounded non-recursive tokenizer. `int flow_parse(const char *text, size_t len, struct flow_doc *out, struct flow_error *err)` |
-| `sw/app/src/flow/flow_validate.c/.h` | Schema, ports, types, fan-in, limits, cycles, order. `int flow_validate(const struct flow_doc *doc, struct flow_error *err)` |
-| `sw/app/src/flow/flow_export.c/.h` | Canonical writer. `int flow_export(const struct flow_doc *doc, char *buf, size_t cap, size_t *len)` |
-| `sw/app/src/flow/flow_summary.c/.h` | Plain-language summary from the compact form: hosts, slots, zones, priorities |
-| `sw/app/src/flow/flow_engine.c/.h` | `flow_engine_init`, `flow_engine_load`, `flow_engine_post(engine, source_id, const struct flow_value *v)` (queue), `flow_engine_run(engine, uint32_t now_ms)` |
-| `sw/app/src/flow/flow_nodes_logic.c` | Logic nodes of 4.3 |
-| `sw/app/src/flow/flow_nodes_src.c` | Source glue: `src.push`, `src.poll`, `src.jenkins`, `src.timer`, `src.manual`; uses the ADR-0005 extractor (a pure file; the extractor itself is built under the requirement SW-001, not here) |
-| `sw/app/src/flow/flow_fx.c/.h` | Effects, compositor, reference frame. `void flow_fx_render(struct flow_fx_ctx *c, uint32_t now_ms, struct led_rgb *frame, struct led_rgb *reference, uint16_t n_led)` |
-| `sw/app/src/flow/flow_safety.c/.h` | Flash-rate stage on the final frame: `bool flow_safety_filter(struct flow_safety *s, uint32_t now_ms, const struct led_rgb *in, struct led_rgb *out)`; no dependency on the engine |
-| `sw/app/src/flow/flow_store.c/.h` | Persistence, migration, hash |
-| `sw/app/src/flow/flow_credentials.c/.h` | Slots; `flow_cred_for(slot, scheme, host, port)` returns a handle or `-EACCES` |
-| `sw/app/src/flow/flow_hosts.c/.h` | Host normalisation, allow-list, refused addresses |
-| `sw/app/src/flow/presets/*.json` | Preset flows |
-| `sw/app/src/frame_mux.c/.h` | Device off, device patterns, built-in error and stale, then flow frame; the only caller of `led_out_submit` and `led_out_set_reference` |
-| `docs/schema/lumnal-flow-1.schema.json`, `docs/schema/lumnal-flow-1-nodes.md` | Format documentation and the normative port annex |
-| `sw/app/tests/flow_corpus/` | Shared accept/reject corpus, golden frame tables |
-| `sw/app/Kconfig.lumnal` (change) | Kconfig for all limits in 4.4 |
-| `sw/app/CMakeLists.txt` (change) | Add `flow/` sources and `frame_mux.c` |
-| `scripts/check_led_choke_point.py` (change) | **New rule**, not an edit of an existing one: only `frame_mux.c` may name `led_out_submit` and `led_out_set_reference`; `flow/` may not. Own test and mutant in `scripts/tests/` |
-| `scripts/ci_sw.sh` (change) | Add the flow suites; add `flow_validate.c`, `flow_parse.c` and `flow_safety.c` to the 100 % statement and branch list; the other flow files use the 90 % and 80 % rule |
-| `scripts/run_mutants.sh`, `sw/app/tests/mutants/` (change) | Mutants of M1 |
-| `scripts/check_flow_presets.py` | Runs the host build of the validator over `presets/*.json`; own test in `scripts/tests/test_check_flow_presets.py` with one valid and one invalid preset, and a mutant that skips the check |
+### 5.1 Files to create (exact paths)
 
-**Data structures (header contracts, fixed in step 1 and reviewed with it):**
-- `struct flow_value { enum flow_type type; int32_t num; struct led_rgb colour; uint8_t state; char text[32]; uint32_t produced_ms; }`.
-- `struct flow_node { uint8_t type; uint8_t n_in; uint8_t n_out; uint8_t in_wire[LUMNAL_FLOW_MAX_IN]; uint8_t params_off; }`, `struct flow_wire { uint8_t from_node; uint8_t from_port; uint8_t to_node; uint8_t to_port; }`. `struct flow_doc` holds `name[33]`, `n_nodes`, `n_wires`, the arrays, and a parameter byte pool; all arrays are sized by Kconfig, no pointers into the input text.
-- `struct flow_error { enum flow_err code; uint16_t node; uint16_t offset; }` with named codes (`FLOW_ERR_LIMIT`, `_CYCLE`, `_FANIN`, `_TYPE`, `_SCHEMA`, `_UTF8`, `_DUP_KEY`, `_DEPTH`, `_HOST`).
-- `source_id` is the index of the source node in the enabled node table, assigned at `flow_engine_load`; the push endpoint, the poller and the timer glue hold the index of their node.
-- `struct flow_fx_ctx` holds the active effect table ([16] entries: node index, zone, priority, start time, phase, peak frame reference) and the per-LED output. `struct flow_safety` holds per-region ring buffers of the last [50] luminance samples (20 ms each) and counters.
-- The compact stored form is the node and wire arrays and the parameter pool of `struct flow_doc` plus a header (schema number, length, CRC-32); the spike fixes its size. Text of `description` is kept only in the stored form of the export (at most [128] bytes).
-- `main.c` change (step 4): the LED loop replaces its direct `led_out_submit` call by `frame_mux_step(&mux, now_ms)`. `frame_mux` owns the call to `led_out_submit` and `led_out_set_reference`; the existing power-cap glue calls stay in `main.c`. `led_driver_stub.c` keeps being the recording sink of the tests.
+| Path | Step | Content |
+|------|------|---------|
+| `sw/app/src/flow/flow_config.h` | 1 | Limits with fallbacks (see above) |
+| `sw/app/src/flow/flow_types.h` | 1 | Enums, `struct flow_value`, `struct flow_doc`, `struct flow_error`, `enum flow_err` (annex section 12) |
+| `sw/app/src/flow/flow_parse.c/.h` | 1 | Syntax, charset, number grammar, unknown keys, duplicate keys, depth, limits on size and strings; resolves node type and port names to ids; fills `flow_doc` |
+| `sw/app/src/flow/flow_validate.c/.h` | 1 | Semantics: ports, types, fan-in, unwired inputs, parameters, cycles, topological order (written into the doc), per-flow limits; plus the cross-flow check `flow_set_check` |
+| `sw/app/src/flow/flow_export.c/.h` | 1 | Canonical writer (annex section 2) and compact form writer and reader (annex section 13) |
+| `sw/app/src/flow/flow_nodes_logic.c` | 2 | Logic nodes of annex section 8 |
+| `sw/app/src/flow/flow_engine.c/.h` | 2 | Engine, queue, timers, status, cost check; source and fx nodes enter as ports (stubs in tests) |
+| `sw/app/src/flow/flow_fx.c/.h` | 3 | Effect table, compositor, reference frame (annex section 9) |
+| `sw/app/src/flow/flow_safety.c/.h` | 3 | Flash stage (annex section 10) |
+| `sw/app/src/flow/flow_hosts.c/.h` | 5 | Pure functions: host normalisation, allow-list match, refused addresses (no network) |
+| `sw/app/src/flow/flow_credentials.c/.h` | 5 | Pure slot table and `flow_cred_match(slot, scheme, host, port)`; storage is 1b |
+| `sw/app/src/flow/presets/default-status.json`, `jenkins-build.json`, `level-gauge.json`, `blink-on-failure.json`, `meeting-and-build.json` | 5 | Presets, compact canonical form |
+| `sw/app/src/frame_mux.c/.h` | 4 | Multiplexer and device indication frames (annex section 11) |
+| `sw/app/tools/flow_validate_cli.c` | 1 | Host command line wrapper around `flow_parse` and `flow_validate`; built by `scripts/build_flow_tools.sh` with the host compiler |
+| `scripts/build_flow_tools.sh` | 1 | Builds the CLI into the scratch build folder |
+| `scripts/check_flow_presets.py` | 5 | Runs the CLI over `presets/*.json`; own test `scripts/tests/test_check_flow_presets.py` (one valid, one invalid preset, one mutant that skips the check) |
+| `scripts/check_flow_schema.py` | 1 | Checks that `docs/schema/lumnal-flow-1.schema.json` accepts every file in `flow_corpus/accept/` and rejects every file in `flow_corpus/reject_schema/` (cases that a schema can express); own test; uses the Python package `jsonschema` (to be added to the CI requirements) |
+| `docs/schema/lumnal-flow-1.schema.json` | 1 | Format documentation |
+| `sw/app/tests/flow_corpus/accept/*.json`, `reject/*.json`, `reject_schema/*.json` | 1 | Shared corpus; each reject file name starts with the `FLOW_ERR_*` code it must give |
+| `sw/app/tests/flow_parse/`, `flow_validate/`, `flow_engine/`, `flow_fx/`, `flow_safety/`, `flow_mux/`, `flow_hosts/`, `flow_presets/` | 1 to 5 | One ztest suite each (`CMakeLists.txt`, `prj.conf`, `testcase.yaml`, `src/main.c`), as `sw/app/tests/led_out/` |
+| `sw/app/Kconfig.lumnal` (change) | 1 | `LUMNAL_FLOW_*` limits |
+| `sw/app/CMakeLists.txt` (change) | 4 | Add `flow/*.c` and `frame_mux.c` to the app |
+| `sw/app/src/power_cap_zephyr.c/.h` (change) | 4 | One new call, see 5.3 |
+| `scripts/check_led_choke_point.py` (change) | 4 | **New rule**, not an edit: scanning every `.c` and `.h` under `sw/app/src`, only `frame_mux.c` may name `led_out_submit` and `led_out_set_reference`, and files under `flow/` may not include `led_out.h`; own test in `scripts/tests/` and a mutant |
+| `scripts/ci_sw.sh` (change) | 1 to 5 | `PURE_C` gets the pure flow modules (host compile, clang-tidy); the 100 % statement and branch list gets `flow_validate.c`, `flow_parse.c`, `flow_safety.c`, `flow_hosts.c`; the generic 90 % and 80 % rule covers the other flow files; the flow suites; `check_flow_schema.py`; `check_flow_presets.py` |
+| `scripts/run_mutants.sh`, `sw/app/tests/mutants/mutants.json` (change) | 1 to 5 | Mutants of M1 |
 
-**Order of work (each step ends with passing tests and a reviewed change):**
-1. Types, parser, validator, annex, corpus, canonical export, fuzz targets (`flow_parse`, `flow_store_load`).
-2. Logic nodes and the engine with queue and fake clock.
-3. Effects, compositor, reference frame, safety stage against a recording frame sink.
-4. `frame_mux`, hook into `led_out_submit` with the real limiter, new choke-point rule.
-5. Presets with golden frame tables.
-6. Credential slots, host rules, source glue (needs the extractor of SW-001 and the push endpoint of SYS-040 from their own plans).
-7. Store, migration, authenticated list/enable/import/export page, summary, user documentation (`write-user-docs`), glossary, CHANGELOG.
-8. Editor plan (increment 2), own EGM review.
+### 5.2 Data structures and signatures (contracts; byte layout of the stored form is annex section 13)
+
+```c
+enum flow_type { FLOW_T_EVENT, FLOW_T_BOOL, FLOW_T_NUMBER, FLOW_T_COLOUR, FLOW_T_STATE, FLOW_T_TEXT };
+
+struct flow_value {
+	enum flow_type type;
+	bool valid;
+	uint32_t produced_ms;
+	int32_t num;               /* number, bool (0/1), state id, event count */
+	struct led_rgb colour;
+	char text[LUMNAL_FLOW_TEXT_MAX + 1]; /* 32 + NUL */
+};
+
+struct flow_error { enum flow_err code; uint16_t node; uint16_t offset; };
+
+/* All arrays are sized by flow_config.h; no pointer points into the input text. */
+struct flow_doc {
+	char name[33], description[129], author[33], licence[33], version[17];
+	uint8_t n_states;  char state_name[LUMNAL_FLOW_STATES_MAX][17];
+	uint16_t n_nodes;  struct flow_node nodes[LUMNAL_FLOW_NODES_MAX];
+	uint16_t n_wires;  struct flow_wire wires[LUMNAL_FLOW_WIRES_MAX];
+	uint16_t order[LUMNAL_FLOW_NODES_MAX];     /* topological order, written by flow_validate */
+	uint16_t pool_len; uint8_t pool[LUMNAL_FLOW_POOL_MAX];
+};
+struct flow_node { uint8_t type; char id[17]; uint8_t n_in; uint8_t in_wire[LUMNAL_FLOW_MAX_IN]; /* wire index or 0xFF */ uint16_t params_off, params_len; };
+struct flow_wire { uint8_t from_node, from_port, to_node, to_port; };
+
+int  flow_parse(const char *text, size_t len, struct flow_doc *out, struct flow_error *err);   /* 0 or -EINVAL; err filled */
+int  flow_validate(struct flow_doc *doc, struct flow_error *err);                               /* writes doc->order */
+int  flow_set_check(const struct flow_doc *const *docs, size_t n_enabled, size_t n_stored, struct flow_error *err);
+int  flow_export_text(const struct flow_doc *doc, char *buf, size_t cap, size_t *len);          /* canonical, -ENOSPC if cap too small */
+int  flow_export_compact(const struct flow_doc *doc, uint8_t *buf, size_t cap, size_t *len);
+int  flow_import_compact(const uint8_t *buf, size_t len, struct flow_doc *out, struct flow_error *err); /* checks CRC, then flow_validate */
+
+/* Engine */
+struct flow_engine_config { uint32_t (*cost_us)(void *user); void *user; struct flow_fx_ctx *fx; };
+struct flow_status { bool fault; bool src_error; bool src_stale; uint32_t posts_coalesced; uint32_t overruns; };
+int  flow_engine_init(struct flow_engine *e, const struct flow_engine_config *cfg);
+int  flow_engine_load(struct flow_engine *e, const struct flow_doc *const *docs, size_t n);  /* the enabled flows; assigns source_id (index into the engine's source table) */
+int  flow_engine_post(struct flow_engine *e, uint16_t source_id, const struct flow_value *v);   /* queue; 0 or -ENOSPC (fault raised) */
+void flow_engine_post_error(struct flow_engine *e, uint16_t source_id);                          /* source failed once */
+void flow_engine_run(struct flow_engine *e, uint32_t now_ms);                                    /* one tick: events, timers, fx update */
+void flow_engine_status(const struct flow_engine *e, struct flow_status *out);
+
+/* Effects (the engine calls these when an fx.* node activates) */
+enum flow_fx_kind { FX_SOLID, FX_FADE, FX_BLINK, FX_PULSE, FX_GRADIENT, FX_ROTATE, FX_LEVEL, FX_OFF };
+struct flow_fx_cmd { uint16_t node; enum flow_fx_kind kind; uint8_t zone, priority; uint32_t expiry_ms;
+                     struct led_rgb colour; struct led_rgb stops[4]; uint8_t n_stops; int32_t a, b, c; };
+int  flow_fx_apply(struct flow_fx_ctx *c, const struct flow_fx_cmd *cmd, uint32_t now_ms);   /* start, replace or ignore an equal value (lifetime rules 1 to 3) */
+void flow_fx_stop_node(struct flow_fx_ctx *c, uint16_t node);
+void flow_fx_stop_all(struct flow_fx_ctx *c);
+bool flow_fx_render(struct flow_fx_ctx *c, uint32_t now_ms, struct led_rgb *frame, struct led_rgb *reference, uint16_t n_led);  /* true when the frame differs from the previous one */
+
+/* Safety */
+enum flow_safety_result { FLOW_SAFETY_PASS, FLOW_SAFETY_HELD };
+void flow_safety_init(struct flow_safety *s);
+enum flow_safety_result flow_safety_filter(struct flow_safety *s, uint32_t now_ms, const struct led_rgb *in, struct led_rgb *out, uint16_t n_led);
+
+/* Multiplexer */
+enum device_pattern { DP_NONE, DP_START, DP_AP, DP_CONNECTING, DP_CONN_LOST, DP_UPDATE, DP_RESET };
+struct frame_mux_inputs { bool device_off; enum device_pattern pattern; };   /* the other states come from the engine status */
+int  frame_mux_init(struct frame_mux *m, struct led_out_ctx *lo, struct flow_engine *e, const struct frame_mux_inputs *(*get_inputs)(void *user), void *user);
+enum led_out_result frame_mux_step(struct frame_mux *m, uint32_t now_ms);   /* chooses the frame, sets or clears the reference, calls led_out_submit; refreshes a static frame every [1000] ms */
+
+/* Pure host and slot functions */
+int  flow_host_normalise(const char *in, char *out, size_t cap, uint16_t *port);  /* lower case, no trailing dot, punycode kept as given, no userinfo; -EINVAL else */
+bool flow_host_refused(const char *host);       /* loopback, link-local, multicast, "localhost", the device's own name or address */
+int  flow_cred_match(const struct flow_cred_slot *slot, const char *scheme, const char *host, uint16_t port); /* 0 or -EACCES */
+```
+
+`source_id` is the index of a source node in the engine's source table, assigned in `flow_engine_load` in node order over the enabled flows; glue code (1b) keeps the ids it was given. One push endpoint delivers each value to every `src.push` node (annex section 8).
+
+### 5.3 The hook into the existing loop (step 4)
+
+`led_out_submit` has no caller today. The limiter context `lo` is static in `power_cap_zephyr.c` and reachable through `power_cap_zephyr_led_out()`; the main loop is `power_cap_zephyr_pass()` called from `power_cap_zephyr_run()`. Step 4 adds `void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user)`, and `power_cap_zephyr_pass()` calls the hook once, before the first `led_out_poll`. `main.c` registers a function that calls `frame_mux_step`. The `power_cap_zephyr` suite gets a test for the hook (called once per pass, before the first poll, none registered gives the old behaviour). The flow thread of 4.4 runs `flow_engine_run` every [20] ms and only writes the engine state; `frame_mux_step` runs in the main loop and reads the composed frame under a short lock. Step 4 begins by reading `power_cap_zephyr.c` and `main.c` again and records any difference from this section in its change.
+
+### 5.4 Order of work (each step ends with passing tests and a reviewed change)
+
+1. `flow_config.h`, types, parser, validator, set check, canonical and compact export, annex, corpus, CLI, schema check, `ci_sw.sh` entries. Tests T1, T2 (parser and validator), T11, T23, M1 for these files.
+2. Logic nodes and the engine with queue, timers, cost check and status; source and fx nodes as test stubs. Tests T3, T4, T15, T18, T20, T21.
+3. Effects, compositor, reference frame and flash stage. **Gated by Q-D (open work).** Tests T5, T6, T7.
+4. `frame_mux`, device indication frames, the hook, the new choke-point rule. Tests T8, T16, T24.
+5. Presets, pure host and slot functions. Tests T9, T10 (pure cases), M1.
+6. (1b) Source glue, credential storage, store, page, summary, user documentation, glossary, CHANGELOG; plan 31.
+7. (increment 2) Editor plan, own EGM review.
 
 ## 6. Test and verification plan
 
-Zephyr ztest on `native_sim/native/64`, new suites `sw/app/tests/flow_*`, run by `scripts/ci_sw.sh`. TC numbers are assigned when the requirements are drafted. Seeds of random tests are fixed and logged.
+Zephyr ztest on `native_sim/native/64`, suites under `sw/app/tests/flow_*` (names in 5.1), run by `scripts/ci_sw.sh`. TC numbers are assigned when the requirements are drafted; every test cites its TC. Seeds are fixed and logged.
 
-| Label | Level | What | Pass criterion |
-|-------|-------|------|----------------|
-| T1 | Unit | Parser and validator: every limit one over and at the limit; unknown schema, node, port, key; type mismatch; cycle; duplicate id; **fan-in**; duplicate JSON keys; deep nesting; invalid UTF-8, NUL; userinfo in URL; the 4.5 example as golden vector | Named error each; nothing stored on error |
-| T2 | Fuzz | `flow_parse`, `flow_validate`, `flow_store_load`, and `src.poll` and `src.push` bodies through the flow glue, at least [10000] mutated inputs per run, [1] h before release (SW-003) | No crash, hang or sanitizer finding |
-| T3 | Unit | Each node: normal, edge, wrong input; `delay` replacing rule; `stale`; `latest` with produced-at times | Expected outputs; coverage as in section 5 |
-| T4 | Property | Random valid graphs at the limits and random event sequences against a **reference interpreter** (a second, simple implementation in the test) | Same outputs; each node once per event; no heap; time budget not exceeded |
-| T5 | Unit | Effects and lifetime rules 1 to 6; fade, blink timing, gradient, rotation wrap; level at 0, 25, 50, 51.6, 75, 100 % with start LED from several `start` values and the sensor-failed case | Exact frame values (integer arithmetic) |
-| T6 | Unit | Safety stage: 10 Hz blink; **event-driven toggling through the compositor**; rotation and gradient scroll; overlapping zones; red-to-green alternation; steady frames | Never more than [3] flashes per second in any region on the output; steady frames pass unchanged |
-| T7 | Unit | Compositor priorities, expiry, same-priority rule | Highest priority wins per LED |
-| T8 | Integration | Choke point: device off and patterns override; built-in error and stale override; fault shows fault indication; reference frame set and cleared on mux switch | New choke-point rule passes and its mutant fails; recorded frames match |
-| T9 | Golden | Each preset against golden frame tables from the requirement text, **no difference allowed**; if the text is wrong, amend the requirement | Identical frames |
-| T10 | Security | Slot host matching: other host, other port, scheme downgrade, userinfo, case, trailing dot, IDN, redirect (same host other scheme and other host), rebinding at connect, loopback and link-local targets, oversize answer, plain `http` with credential, no time for HTTPS | Credential never sent; request refused or cut; logged |
-| T11 | Unit | Export: canonical, byte-identical on repeat, round trip of a non-canonical foreign file, no credential, no device identity; log search finds no token | Byte comparison and search |
-| T12 | Unit | Store: power cut at each write step, corrupt checksum, full store, save rate limit | Old set valid or fault shown; no partial flow runs |
-| T13 | Target (bench) | Engine RAM, event cost, tick time, 36-LED send time, settings-area use, SW-002 and SYS-026 stress test with flows, TLS, update and LED running | Within section 4.4 figures; **not run** until the spike and board build exist |
-| T14 | Demonstration | A person builds the three example flows from the user documentation | Steps work as written; usability finding list |
-| T15 | Unit | Queue: overflow gives fault indication, not silent drop; per-source rate limit; storm of pushes | No stale green; bounded memory |
-| T16 | Integration | Real `led_out` at DEFAULT and HIGH budgets with a growing level arc plus a second effect; pulse peak | Scale constant as SW-011 criterion 10 requires; documented dimming of `fx.level` at DEFAULT |
-| T17 | Security | `flow_summary` against a model that lists the hosts, slots, zones and priorities of a random flow (the model is written in the test from the flow, not from the code under test); login and CSRF on every flow endpoint; import without session refused; XSS and log injection strings in name, description, `text`, `map` rows; summary completeness against a model; long names | Refused or encoded; summary lists every host, slot, zone and priority |
-| T18 | Unit | `now_ms` near 2^32 for `delay`, `debounce`, `stale`, `src.timer`, safety window | Same behaviour as without wrap |
-| T19 | Integration | Update with stored flows (old to new schema), rollback to older image, factory reset removes flows and slots | Flows migrated, disabled with fault on rollback, removed on reset |
-| T20 | Unit | Initial state: first frame `unknown` (SYS-011); `stale` and `latch` start values | As 4.2 |
-| T21 | Unit | Fault never shows stale success: time overrun, queue overflow, internal error | Fault indication at the first occurrence |
-| T22 | Unit | Boot-loop guard and fault recovery; "restore presets"; presets unchanged user copies | As 4.4 |
-| M1 | Mutation | `flow_validate.c` (skip cycle or fan-in check, off-by-one limits), `flow_safety.c` (raise rate, wrong window), `flow_hosts.c` (skip port check), new choke-point rule | Each mutant fails a suite |
+| Label | Step | Level | What | Pass criterion |
+|-------|------|-------|------|----------------|
+| T1 | 1 | Unit | Parser and validator: every limit one over and at the limit; each `FLOW_ERR_*` code by a corpus file (unknown schema, node, port, key; duplicate key and id; fan-in; unwired; cycle; type mismatch; number grammar; charset; UTF-8; depth); the Jenkins example as golden vector | Each reject file gives its named code; nothing is stored on error |
+| T2 | 1 | Fuzz | Seeded mutation loop over `flow_parse`, `flow_validate` and `flow_import_compact`, [10000] mutants per run, one hour before release (SW-003) | No crash, hang or sanitizer finding |
+| T3 | 2 | Unit | Each logic node: normal, edge, invalid inputs; `delay` replacing rule; `stale`; `latest` with produced-at times; `scale` rounding and inversion; `math` saturation; `hyst` initial output | Exact outputs; coverage as in `ci_sw.sh` |
+| T4 | 2 | Property | Random valid graphs at the limits and random event sequences against a **reference interpreter** written in the test; a wrapped `malloc` fails the test | Same outputs; each node once per event; no heap call after init; cost clock stays within budget |
+| T5 | 3 | Unit | Each effect by the arithmetic of annex section 9 (fade ease, blink phase and transparency, pulse, gradient and rotation, rotate tail, level at 0, 25, 50, 51.6, 75, 100 % and several `start` values), lifetime rules 1 to 6 | Exact frame values |
+| T6 | 3 | Unit | Flash stage: 10 Hz blink; **event-driven toggling through the compositor**; rotation and gradient scroll; overlapping zones; red alternation; steady frames; the four device indications; release from a hold | Never more than [3] flashes per second in any region on the output; steady frames and device indications pass unchanged |
+| T7 | 3 | Unit | Priorities, expiry, same-priority rule, transparency | Highest opaque priority wins per LED |
+| T8 | 4 | Integration | Device off and patterns override; error and stale override; fault shows the fault frame; reference frame set and cleared on a mux switch; static frame refresh | New choke-point rule passes and its mutant fails; frames match |
+| T9 | 5 | Golden | Each preset against golden frame tables written from the requirement text, **no difference allowed**; a wrong requirement text is amended instead | Identical frames |
+| T10 | 5 / 1b | Security | Pure cases (5): slot match on scheme, port, host case, trailing dot, userinfo, IDN given as punycode, refused addresses. Network cases (1b): redirects, rebinding at connect, oversize answer, `http` with a credential, no time for HTTPS | Credential never matched wrongly; network cases in plan 31 |
+| T11 | 1 | Unit | Export: canonical and byte-identical on repeat; round trip of a non-canonical foreign file; compact form round trip; no credential in the output | Byte comparison |
+| T12 | 1b | Unit | Store: power cut at each write step, corrupt checksum, full store, save rate limit | Old set valid or fault shown |
+| T13 | spike | Target (bench) | Engine RAM, event cost, tick time, 36-LED send time, settings-area use, stress test with flows, TLS, update and LED | Within 4.4 figures; **not run** until the spike and board build exist |
+| T14 | 1b / 2 | Demonstration | A person builds the three example flows from the user documentation | Steps work as written |
+| T15 | 2 | Unit | Queue: coalescing of a state source; event queue overflow gives the fault; rate limit counts and logs; a storm of pushes | No stale value, no stale green, bounded memory |
+| T16 | 4 | Integration | Real `led_out` at DEFAULT and HIGH budgets with a growing level arc plus a second effect; pulse peak; a recording frame sink (a new stub for `led_driver_send`, as `led_driver_stub.c`) | Scale constant as SW-011 criterion 10 requires; `fx.level` dims at DEFAULT as documented |
+| T17 | 1b | Security | Summary against a model written in the test; login and CSRF; XSS and log injection strings | Plan 31 |
+| T18 | 2 | Unit | `now_ms` near 2^32 for `delay`, `debounce`, `stale`, `src.timer` stub and the safety window | Same behaviour as without wrap |
+| T19 | 1b | Integration | Update with stored flows, rollback, factory reset removes flows and slots | Plan 31 |
+| T20 | 2 | Unit | Initial state: invalid outputs, first frame `unknown` (SYS-011), `stale`, `latch`, `hyst` start values | As annex section 6 |
+| T21 | 2 | Unit | Fault never shows stale success: time overrun, queue overflow, internal error | Fault frame at the first occurrence |
+| T22 | 1b | Unit | Boot-loop guard, recovery, "restore presets" | Plan 31 |
+| T23 | 1 | Script | `check_flow_schema.py` accepts the accept corpus and rejects `reject_schema`; the CLI and the schema agree on the accept corpus | Script exits 0; its own test and mutant pass |
+| T24 | 4 | Unit | `power_cap_zephyr` hook: called once per pass before the first poll; none registered gives the old behaviour | Existing suite plus new cases pass |
+| M1 | 1 to 5 | Mutation | `flow_validate.c` (skip cycle or fan-in check, off-by-one limits), `flow_parse.c` (accept duplicate keys), `flow_safety.c` (raise rate, wrong window), `flow_hosts.c` (skip port check), the choke-point rule | Each mutant fails a suite |
 
-**Requirement to test matrix** is part of the requirement drafts (each R lists its T); `check_traceability.py` enforces it once TC IDs exist.
+The requirement-to-test matrix is part of the requirement drafts (each R lists its T); `check_traceability.py` enforces it once TC IDs exist.
 
 **Hardware verification:** none; no hardware change. The photosensitivity assessment is an analysis (Q-D) and is **not run**.
-**Not shown by this plan:** usability of the graphical editor (increment 2); timing and memory on the target (spike, T13); behaviour with a real Jenkins server; Teams.
+**Not shown by this plan:** usability of the graphical editor (increment 2); anything about the network, web page, store and credential storage (increment 1b); timing and memory on the target (spike, T13); behaviour with a real Jenkins server; Teams.
 
 ## 7. Risks and open questions
 
@@ -357,9 +428,10 @@ Risks are to be added to `docs/risk/risk-register.md` when the requirements are 
 | Rk10 | Hostile or malformed stored data after corruption | `flow_store_load` fuzzed; checksum; disable on fail |
 | Rk11 | Flow thread starves or races the LED loop | One queue; only `frame_mux` writes frames; watchdog stays in the LED loop (4.4) |
 
-**Open questions for the owner (blocking ones first):**
-- **Q-D (blocking).** Photosensitivity: which standard applies to a light indicator, and are 3 flashes per second, 10 % luminance and the red threshold right? Needs `regulatory-check` and an analysis before any `fx.*` code and before R4 is final.
-- **Q-H (blocking).** Built-in error and stale indication that a flow cannot remove (recommended). The alternative is to amend the Draft SYS-010 and SYS-033 so that they hold only for shipped presets, with a hazard entry. Which one?
+**Open questions for the owner.** Until the owner answers a question, the text of this plan is the default and is what an implementation builds: Q-C default-deny hosts; Q-I plain `http` with a credential refused; Q-K `latest` node plus priority; Q-A [64] nodes and [4] enabled flows; Q-B priority only; Q-E no button node; Q-F `author`, `licence` and `version` optional, no signature; Q-G the name "flow"; Q-J factory reset is the only recovery path. An answer that differs changes the plan and the affected requirement drafts before approval.
+
+- **Q-D (decided in part, 2026-12-19).** Working basis adopted (3 flashes per second, 10 % luminance, 5 % red, on the final frame). **Still open:** which standard applies, and the analysis in the record `flow-flash-safety-basis.md` section 4. It gates `fx.*` code and the final R4, not the drafting of R1 to R20 and the ADR.
+- **Q-H (decided, 2026-12-19).** The engine enforces the built-in error and stale indication; no flow can remove it. Closed.
 - **Q-C (decided in this draft, confirm).** Default-deny host list for polls (recommended, built in). Confirm.
 - **Q-I.** Plain `http` with a credential: refuse (recommended, stricter than SYS-007) or allow with the warning of SYS-007?
 - **Q-K.** SYS-009 "latest produced wins" becomes the `latest` node plus priority. Presets use `latest` where two sources feed one state. Confirm that this keeps your intent, or amend SYS-009.
@@ -403,6 +475,8 @@ SYS-010 and SYS-033 (engine-enforced, or Q-H), SYS-011, SYS-014 and SYS-015 (web
 
 **Other items:** `CHANGELOG.md` (`[Unreleased]`, Added), `docs/user/glossary.md` (flow, node, wire, zone, effect, credential slot) **before** the user documents, `docs/regulatory/` (`regulatory-check` **at approval**, not after: flow import is a new input surface for CRA, photosensitivity, personal data in `author`), SBOM (own parser; any library is listed), diagrams in `docs/diagrams/` (`write-diagrams`), risk register entries, `python3 -I scripts/check_traceability.py` and `python3 -I scripts/check_docs_style.py`.
 
+**Increment 1b** (plan 31) is written when the plans for the extractor, the push endpoint, the web server and login, the settings store and the HTTP client exist; until then the flow engine runs only in tests and in the app build with test presets.
+
 **Rollback:** increment 0 is a spike branch only. Nothing is shipped that the flow engine replaces, because no status code exists yet; ADR-0005 stays Accepted until the new ADR is accepted. If the spike shows that the limits cannot meet SYS-026 or the time budgets, re-plan: reduce the node set and limits first; the fall-back is to implement ADR-0005 (path, table, scale) as written. Each step of section 5 is a separate reviewed change that can be reverted alone.
 
 ## 9. Goldfish review, round 1 (summary; full record in RV-039)
@@ -410,5 +484,5 @@ SYS-010 and SYS-033 (engine-enforced, or Q-H), SYS-011, SYS-014 and SYS-015 (web
 Four stateless goldfish: comprehension, and three antagonistic lenses (safety and security; testability and NFRs; integration and dependencies).
 The comprehension goldfish rebuilt the intent correctly and found factual errors that this revision fixes: greenfield (no mapper code), the choke-point script (new rule, not an edit), Draft status of the requirements, loose parents, node-semantics gaps.
 Findings accepted and changed in this revision: flash safety on the final frame (Critical x2); effect lifetime and port rules; silent drop of events and the unreachable activation budget; fault indication at the first fault and recovery; greenfield baseline and T9; choke-point rule; reference frame; credential host binding, default-deny hosts, authentication and CSRF, encoding, summary test; SYS-009, SYS-010, SYS-032, SYS-040, SYS-041, SYS-017 interactions; storage, resource and threading budgets; migration and rollback; test additions T15 to T22; ADR scope.
-Findings accepted as open questions (owner decision): Q-D, Q-H, Q-I, Q-K.
+Findings accepted as open questions (owner decision): Q-D and Q-H were decided on 2026-12-19 (Q-D in part, see section 7); Q-I and Q-K remain.
 Findings rejected or reduced: none rejected outright. "Closed node set versus Pd" is kept as a conscious scope decision with a gap list (4.3) rather than adding counters, random and schedule nodes now. "Editor hosted outside the device" stays rejected for version 1.
