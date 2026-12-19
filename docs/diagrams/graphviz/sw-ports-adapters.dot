@@ -1,41 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0
-// Firmware structure: ports and adapters (ADR-0040, proposed). Rendered by scripts/build_diagrams.sh.
+// Firmware ports and adapters (ADR-0040, proposed). Inputs (driving adapters) on the left, outputs
+// (driven adapters) on the right, as in Cockburn's hexagonal architecture. Dashed boxes are planned,
+// not yet in the code. Rendered by scripts/build_diagrams.sh.
 digraph sw_ports_adapters {
-  graph [rankdir=LR, bgcolor="#FFFFFF", pad=0.3, nodesep=0.55, ranksep=1.1,
+  graph [rankdir=LR, bgcolor="#FFFFFF", pad=0.3, nodesep=0.28, ranksep=0.7,
          fontname="Noto Sans", fontsize=18, fontcolor="#1B1E23",
          label="Lumnal firmware - ports and adapters (ADR-0040, proposed)", labelloc=t];
-  edge  [color="#55585E", penwidth=1.5, fontname="Noto Sans", fontsize=12, fontcolor="#55585E", arrowsize=0.8];
-  node  [fontname="Noto Sans", fontsize=13, fontcolor="#1B1E23", style="filled", color="#308C89", penwidth=1.5];
+  edge  [color="#55585E", penwidth=1.4, fontname="Noto Sans", fontsize=11, fontcolor="#55585E", arrowsize=0.75];
+  node  [fontname="Noto Sans", fontsize=12, fontcolor="#1B1E23", style="filled", color="#308C89", penwidth=1.4, shape=box];
 
-  core [shape=hexagon, width=4.6, height=3.2, fixedsize=true, fillcolor="#E8F3F2",
+  subgraph cluster_in {
+    label=<<B>Driving (input) adapters</B>>; fontname="Noto Sans"; fontsize=13; fontcolor="#1E4E5A";
+    style="rounded"; color="#B4B7BC"; penwidth=1.0;
+    gpio   [label=<<B>GPIO edge interrupts</B><BR/><FONT POINT-SIZE="10">supply, CC, fault (SW-009)</FONT>>, fillcolor="#F4F3EE", color="#B4B7BC", style="filled,rounded"];
+    button [label=<<B>Button</B><BR/><FONT POINT-SIZE="10">GPIO interrupt (ARCH-004), planned</FONT>>, fillcolor="#FFFFFF", color="#E6A01C", style="filled,rounded,dashed"];
+    poll   [label=<<B>Remote server poll</B><BR/><FONT POINT-SIZE="10">REST fetch from Jenkins (ARCH-012), planned</FONT>>, fillcolor="#FFFFFF", color="#E6A01C", style="filled,rounded,dashed"];
+    push   [label=<<B>Remote server push</B><BR/><FONT POINT-SIZE="10">HTTPS event from Jenkins (ARCH-012), planned</FONT>>, fillcolor="#FFFFFF", color="#E6A01C", style="filled,rounded,dashed"];
+  }
+
+  in_ports [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", label=<<B>Inbound ports</B><BR/><FONT POINT-SIZE="10">on_edge · on_press · on_source</FONT>>];
+
+  core [shape=hexagon, width=3.6, height=2.7, fixedsize=true, fillcolor="#E8F3F2", color="#308C89",
         label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
-          <TR><TD><B><FONT COLOR="#1E4E5A" POINT-SIZE="15">Core</FONT></B></TD></TR>
-          <TR><TD><FONT POINT-SIZE="12">pure C, no Zephyr</FONT></TD></TR>
-          <TR><TD HEIGHT="10"></TD></TR>
-          <TR><TD><B>power_cap</B></TD></TR>
-          <TR><TD><FONT POINT-SIZE="11">SW-005 to SW-010</FONT></TD></TR>
-          <TR><TD><B>led_out</B></TD></TR>
-          <TR><TD><FONT POINT-SIZE="11">SW-011 choke point</FONT></TD></TR>
-          <TR><TD><B>power_cap_app</B></TD></TR>
-          <TR><TD><FONT POINT-SIZE="11">boot sequence and loop pass</FONT></TD></TR>
+          <TR><TD><B><FONT COLOR="#1E4E5A" POINT-SIZE="14">Core</FONT></B></TD></TR>
+          <TR><TD><FONT POINT-SIZE="11">pure C, no Zephyr</FONT></TD></TR>
+          <TR><TD HEIGHT="8"></TD></TR>
+          <TR><TD><B>power_cap</B> <FONT POINT-SIZE="10">SW-005 to SW-010</FONT></TD></TR>
+          <TR><TD><B>led_out</B> <FONT POINT-SIZE="10">SW-011 choke point</FONT></TD></TR>
+          <TR><TD><B>power_cap_app</B> <FONT POINT-SIZE="10">sequence, loop</FONT></TD></TR>
         </TABLE>>];
 
-  platform [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", width=2.6,
-            label=<<B>platform_port</B><BR/><FONT POINT-SIZE="11">inputs, edges, store,<BR/>watchdog, clock, events</FONT>>];
-  ledport  [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", width=2.2,
-            label=<<B>led_driver.h</B><BR/><FONT POINT-SIZE="11">LED output</FONT>>];
+  out_ports [shape=ellipse, fillcolor="#FFF4DC", color="#E6A01C", label=<<B>Outbound ports</B><BR/><FONT POINT-SIZE="10">platform_port · led_driver.h</FONT>>];
 
-  zephyr [shape=box, style="rounded,filled", fillcolor="#F4F3EE", color="#B4B7BC", width=2.8,
-          label=<<B>Zephyr adapter</B><BR/><FONT POINT-SIZE="11">power_cap_zephyr: GPIO, interrupts, clock, log<BR/>power_cap_hw: retained store, reset cause, watchdog</FONT>>];
-  drv    [shape=box, style="rounded,filled", fillcolor="#F4F3EE", color="#B4B7BC", width=2.8,
-          label=<<B>led_driver_stub</B><BR/><FONT POINT-SIZE="11">LED driver (until the real driver exists)</FONT>>];
+  subgraph cluster_out {
+    label=<<B>Driven (output) adapters</B>>; fontname="Noto Sans"; fontsize=13; fontcolor="#1E4E5A";
+    style="rounded"; color="#B4B7BC"; penwidth=1.0;
+    led    [label=<<B>LED driver</B><BR/><FONT POINT-SIZE="10">led_driver_stub, real driver later</FONT>>, fillcolor="#F4F3EE", color="#B4B7BC", style="filled,rounded"];
+    store  [label=<<B>Retained store and reset cause</B><BR/><FONT POINT-SIZE="10">power_cap_hw (SW-007)</FONT>>, fillcolor="#F4F3EE", color="#B4B7BC", style="filled,rounded"];
+    wdt    [label=<<B>Watchdog</B><BR/><FONT POINT-SIZE="10">power_cap_hw (SW-010)</FONT>>, fillcolor="#F4F3EE", color="#B4B7BC", style="filled,rounded"];
+    clk    [label=<<B>Clock, GPIO, log</B><BR/><FONT POINT-SIZE="10">Zephyr, power_cap_zephyr</FONT>>, fillcolor="#F4F3EE", color="#B4B7BC", style="filled,rounded"];
+  }
 
-  core -> platform [label="calls"];
-  core -> ledport  [label="only call site (led_out.c)"];
-  zephyr -> platform [label="implements", style=dashed];
-  drv -> ledport     [label="implements", style=dashed];
-
-  { rank=same; core; }
-  { rank=same; platform; ledport; }
-  { rank=same; zephyr; drv; }
+  gpio -> in_ports;
+  button -> in_ports [style=dashed];
+  poll -> in_ports [style=dashed];
+  push -> in_ports [style=dashed];
+  in_ports -> core [label=" calls"];
+  core -> out_ports [label=" needs"];
+  out_ports -> led;
+  out_ports -> store;
+  out_ports -> wdt;
+  out_ports -> clk;
 }

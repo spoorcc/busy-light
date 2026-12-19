@@ -30,12 +30,13 @@ follows ports and adapters (ADR-0040): the domain and the application know nothi
 platform. Every external dependency is reached through a port, and an adapter implements the port
 on the target.
 
-![Pure C domain and application call a platform port table. The Zephyr adapter fills it. LED output goes through led_driver.h.](../../diagrams/generated/graphviz/sw-ports-adapters.svg)
+![Inputs (GPIO, button, Jenkins poll or push) enter through inbound ports into the hexagonal core. The core reaches the outputs through outbound ports.](../../diagrams/generated/graphviz/sw-ports-adapters.svg)
 
 *Figure: firmware layers. Source: [sw-ports-adapters.dot](repo:docs/diagrams/graphviz/sw-ports-adapters.dot).*
 
 The rules that follow from the figure:
 
+- Input adapters (the button, the Jenkins poll and push, and today the GPIO edges) call the core through inbound ports. Dashed boxes are planned.
 - The domain and the application include no Zephyr header.
 - The application reaches the GPIO inputs, the interrupts, the retained store, the watchdog, the
   clock and the log only through the port table.
