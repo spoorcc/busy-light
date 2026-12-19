@@ -702,3 +702,14 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. The records make the state visible; they do not add a second source.
 - **Verified by:** TC-332 (decision for NRND and EOL parts); TC-333 (dated sources). Not yet run (plan 26 S3).
 - **Status:** Accepted (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### RISK-062 Failed start leaves edges armed and the watchdog running
+
+- **Hazard / failure mode:** `power_cap_app_init` fails after the watchdog starts (`power_cap_app.c:88-99`): the edges stay armed (no disarm on the `led_out_init` failure path), and the watchdog is not fed, so the device resets about every 8 s
+- **Cause:** arm runs before `led_out_init` with no rollback; the watchdog starts before arm and LED init; the owner has not decided the fail-safe state (plan 30 section 7, RV-039 findings 2 and 3); pre-existing order (`git show e5306b8^`)
+- **Effect:** a deterministic init failure produces a reset loop; each reset is a watchdog reset, which SW-007 counts toward the cap lock; the lock holds the cap at DEFAULT until power-on
+- **Severity (1-5):** 2  **Likelihood (1-5):** 2  **Initial risk:** 4 (assistant estimate; the owner assesses)
+- **Mitigated by:** SW-007, SW-009, SW-010 (approved); ADR-0040 (draft failure contract, not yet written)
+- **Residual risk (after mitigation):** Not assessed. The fail-safe state is not decided.
+- **Verified by:** none yet. A host test that asserts the decided failed-start state is planned (plan 30 section 7); the existing test `test_led_out_refusal_fails_the_start` does not check `armed`.
+- **Status:** Open
