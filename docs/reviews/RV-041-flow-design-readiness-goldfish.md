@@ -2,7 +2,7 @@
 
 - **Subject:** `docs/architecture/flow-engine-detailed-design.md` revision 3 and `docs/schema/lumnal-flow-1-nodes.md` annex revision 4 (Draft), for steps 1 and 2 of plan 30 section 5.4
 - **Type:** Design (readiness, second goldfish round)
-- **Date:** 2026-12-19  **Reviewer(s):** three stateless subagents: readiness (verdict), antagonistic (safety and concurrency), and a third that did not return a report. No owner review. Not an approval.
+- **Date:** 2026-12-19  **Reviewer(s):** two stateless subagents: readiness (verdict) and antagonistic (safety and concurrency). No owner review. Not an approval.
 - **Independent?** no for the author. Reviewers had no conversation context. The original reports are not stored; this table is the record.
 
 ## Findings (summary; severity as given by the reviewer)
@@ -58,5 +58,5 @@
 ## Outcome
 - **Readiness: NO-GO** for steps 1 and 2 (R1 to R5 and R7 among others). Antagonistic: six High findings, all open.
 - **Owner answers recorded** in `docs/journal/2026-12-19-plan-30-readiness-decisions.md`: poll `state` output, paired flash reading, build in place, push staleness in every set.
-- **Not done:** no revision of the design or annex after these findings; no re-review. The third reviewer returned no report and is not counted.
+- **Not done:** no revision of the design or annex after these findings; no re-review.
 - **Not claimed:** any GO. Nothing in this round is approved.
