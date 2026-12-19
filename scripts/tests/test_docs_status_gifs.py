@@ -56,7 +56,7 @@ def test_a_steady_frame_shows_the_colour_on_the_ring() -> None:
 def test_every_look_has_a_unique_name_and_a_known_pattern() -> None:
     names = [look.name for look in gifs.LOOKS]
     assert len(names) == len(set(names))
-    assert all(look.pattern in ("steady", "pulse", "rotate") for look in gifs.LOOKS)
+    assert all(look.pattern in ("steady", "blink", "pulse", "rotate") for look in gifs.LOOKS)
 
 
 def test_generate_writes_one_animated_gif_per_look(tmp_path: Path) -> None:
@@ -67,3 +67,18 @@ def test_generate_writes_one_animated_gif_per_look(tmp_path: Path) -> None:
             expected = gifs.frame_count(look.pattern)
             assert getattr(image, "n_frames", 1) == expected
             assert image.size == (gifs.SIZE, gifs.SIZE)
+
+
+def test_a_blink_is_lit_for_half_a_second_and_dark_for_half_a_second() -> None:
+    assert gifs.frame_count("blink") == gifs.BLINK_FRAMES == 2
+    assert gifs.frame_ms("blink") * gifs.BLINK_FRAMES == 1000  # 1 Hz (SYS-061)
+    assert [gifs.brightness("blink", i) for i in range(gifs.BLINK_FRAMES)] == [1.0, 0.0]
+
+
+def test_the_jenkins_looks_use_the_default_appearance_of_sys_061() -> None:
+    looks = {look.name: (look.colour, look.pattern) for look in gifs.LOOKS}
+    assert looks["jenkins-success"] == ("#2E9E44", "steady")
+    assert looks["jenkins-failure"] == ("#D32F2F", "blink")
+    assert looks["jenkins-unstable"] == ("#F2C12E", "steady")
+    assert looks["jenkins-aborted"] == ("#7B3FB0", "steady")
+    assert looks["jenkins-building"] == ("#1F78D1", "rotate")

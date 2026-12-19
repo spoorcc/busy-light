@@ -1,182 +1,185 @@
 # Show a Jenkins build on Lumnal
 
-This guide shows how you will set up Lumnal as a build light for one Jenkins job.
-
 :::{important}
-**Not available yet.** You cannot do these steps today. No hardware exists, and the firmware cannot use Wi-Fi.
-The steps follow [draft requirements](repo:docs/requirements/system.md). Names and screens can change.
+**Not available yet.** No hardware exists. The steps follow [draft requirements](repo:docs/requirements/system.md).
+Try the [live web interface demo](../explanation/web-interface-flow.md).
 :::
 
-You need a Lumnal, a Wi-Fi network, a phone and a Jenkins job.
-
-## Connect Lumnal to your network
-
-Do the [setup tutorial](../tutorials/set-up-lumnal.md) first. Then come back to this page.
-
-## Choose how the status arrives
+## Choose a route
 
 ::::{container} panel-row
 
 :::{figure} ../_art/jenkins/00-ask.svg
 :alt: Lumnal sends a question to the Jenkins server. The server sends the build state back.
 
-**Lumnal asks Jenkins.** Use this when Lumnal can reach your Jenkins server. You change nothing in Jenkins jobs.
+**Ask.** Lumnal asks Jenkins. Jenkins does not change.
 :::
 
 :::{figure} ../_art/jenkins/00-tell.svg
 :alt: The Jenkins server sends the build state to Lumnal. Lumnal does not ask.
 
-**Jenkins tells Lumnal.** Use this for a faster change. You add a step to the job.
+**Tell.** Jenkins sends each state to Lumnal. You add steps to the job.
 :::
 
 ::::
 
-## Let Lumnal ask Jenkins
-
-:::{warning}
-With a plain `http` address, your user name and token cross the network in clear text. Use an `https` address.
-:::
+## Route 1: Lumnal asks Jenkins
 
 ::::{container} panel-row
-
-:::{figure} ../_art/jenkins/ax-https.svg
-:alt: An open lock with a cross marks the http address. A closed lock with a tick marks the https address.
-
-Use an `https` address. Do not use an `http` address.
-:::
 
 :::{figure} ../_art/jenkins/a1-token.svg
 :alt: A Jenkins server gives a key. The key stands for an API token.
 
-Create an API token for your user in Jenkins.
+Create an API token in Jenkins.
 :::
 
 :::{figure} ../_art/jenkins/a2-preset.svg
 :alt: The Lumnal web page shows a list of presets. A finger taps the Jenkins preset.
 
-On the Lumnal web page, select the Jenkins preset.
+Tap **Jenkins** under **Sources**.
 :::
 
 :::{figure} ../_art/jenkins/a3-fields.svg
 :alt: The Lumnal web page shows four fields: address, job, user name and API token.
 
-Enter the address of your Jenkins server. Enter the job, your user name and the API token.
+Enter the address, the job, the user and the token.
+:::
+
+:::{figure} ../_art/jenkins/ax-https.svg
+:alt: An open lock with a cross marks the http address. A closed lock with a tick marks the https address.
+
+Use `https`. Lumnal shows **Use https** for `http`.
 :::
 
 :::{figure} ../_art/jenkins/a4-interval.svg
 :alt: A clock shows 30 seconds, the default time between two questions.
 
-Set how often Lumnal asks. The default is 30 seconds.
+Set **Seconds**. The default is 30.
 :::
 
 ::::
 
-If your company signed the certificate of Jenkins, upload the company certificate to Lumnal first.
+Tap **Save**.
 
-## Let Jenkins tell Lumnal
+## Route 2: Jenkins tells Lumnal
+
+:::{warning}
+The token is a password. Store it as a secret in Jenkins, not in the job text.
+:::
 
 ::::{container} panel-row
 
 :::{figure} ../_art/jenkins/t1-token.svg
 :alt: The key from the Lumnal web page goes into a secret store on the Jenkins server.
 
-Copy the access token from the Lumnal web page. Store it as a secret in Jenkins.
+Tap **Push** under **Sources**. Copy the token into a Jenkins secret.
 :::
 
 :::{figure} ../_art/jenkins/t2-start.svg
 :alt: The first step of a Jenkins job sends the state building to Lumnal.
 
-Add a step at the start of the job. It sends this body to Lumnal in an HTTPS `POST`: `{"state": "building"}`.
+Add a step at the start. Send `{"state": "building"}` by HTTPS `POST`.
 :::
 
 :::{figure} ../_art/jenkins/t3-end.svg
 :alt: The last step of a Jenkins job sends the result of the build to Lumnal.
 
-Add a step at the end of the job. It sends `success`, `unstable`, `failure` or `aborted`.
+Add a step at the end. Send `success`, `unstable`, `failure` or `aborted`.
 :::
 
 :::{figure} ../_art/jenkins/t4-heartbeat.svg
-:alt: The Jenkins server sends a short message to Lumnal at least every 5 minutes.
+:alt: The Jenkins server sends a short message to Lumnal more often than every 5 minutes.
 
-Send `{"heartbeat": true}` at least every 5 minutes. Do this also when no build runs.
+Add a timer job. Send `{"heartbeat": true}` more often than every 5 minutes.
 :::
 
 ::::
 
-The address of the push page and the way to send the token are not decided.
-So this guide has no script yet.
+The address of the push endpoint is not decided. This route has no script yet.
 
-## See the states on the light
+## The states
 
-:::{important}
-**A proposal.** The colours and patterns below are not yet a requirement.
+The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them under **Colours**.
 
-They follow the Jenkins build states: blue is success, red is failure, yellow is unstable and grey is aborted.
-A running build turns, as the Jenkins running icon does: one turn every 1.7 seconds. The Jenkins design library gives no hex values, so the colours are a choice of this project.
-
-The pictures show the ring of 36 LEDs as a schematic, not the board.
-:::
+| State | Jenkins result | Default |
+|---|---|---|
+| `unknown` | none | white, dim |
+| `building` | running | blue, turning |
+| `success` | `SUCCESS` | green |
+| `unstable` | `UNSTABLE` | yellow |
+| `failure` | `FAILURE` | red, blinking |
+| `aborted` | `ABORTED` | purple |
 
 ::::{container} status-row
 
 :::{figure} ../_art/status/jenkins-building.gif
-:alt: Running: blue, turning
+:alt: Building: blue, turning
 
-**Running.** State `building`. Blue, turning.
+**Building**
 :::
 
 :::{figure} ../_art/status/jenkins-success.gif
-:alt: Success: blue, steady
+:alt: Success: green, steady
 
-**Success.** State `success`. Blue, steady.
+**Success**
 :::
 
 :::{figure} ../_art/status/jenkins-unstable.gif
 :alt: Unstable: yellow, steady
 
-**Unstable.** State `unstable`. Yellow, steady.
+**Unstable**
 :::
 
 :::{figure} ../_art/status/jenkins-failure.gif
-:alt: Failure: red, steady
+:alt: Failure: red, blinking
 
-**Failure.** State `failure`. Red, steady.
+**Failure**
 :::
 
 :::{figure} ../_art/status/jenkins-aborted.gif
-:alt: Aborted: grey, steady
+:alt: Aborted: purple, steady
 
-**Aborted.** State `aborted`. Grey, steady.
+**Aborted**
 :::
 
 ::::
 
-## Check the light
+## Check
 
 ::::{container} panel-row
 
 :::{figure} ../_art/jenkins/c1-start.svg
 :alt: A finger starts a build of the Jenkins job.
 
-Start a build. Choose a colour for each state on the Lumnal web page first.
+Start a build.
 :::
 
 :::{figure} ../_art/jenkins/c2-building.svg
 :alt: The ring of Lumnal shows the state building while the build runs.
 
-While the build runs, the ring shows the state `building`.
+The ring shows **building**.
 :::
 
 :::{figure} ../_art/jenkins/c3-result.svg
 :alt: The ring of Lumnal shows the result when the build ends, marked with a tick.
 
-When the build ends, the ring shows the result.
+The ring shows the result.
 :::
 
 :::{figure} ../_art/jenkins/cx-lost.svg
 :alt: The ring of Lumnal shows a connection error when no news arrives. A cross marks the failure.
 
-No news? Lumnal shows a connection error. It does not keep an old green ring.
+No news? The ring shows the connection error after three failed polls.
 :::
 
 ::::
+
+<!-- requirements:start -->
+
+## Requirements
+
+The requirements this page covers. Their text is on the [requirement pages](../reference/requirements/index.md).
+
+- [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows) Predefined flows
+
+<!-- requirements:end -->

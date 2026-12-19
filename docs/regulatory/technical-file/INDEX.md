@@ -13,7 +13,7 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 02 | Architecture, interface and software design descriptions; ADRs | `docs/architecture/`, `docs/decisions/` | Open |
 | 02 | Requirements and traceability (incl. regulatory requirements) | `docs/requirements/`, `../compliance-matrix.md` | Open |
 | 03 | Risk assessment: safety/hazards (LVD/GPSR), EMC, **cybersecurity risk assessment (CRA)** | `docs/risk/` | Open |
-| 03 | Photobiological (EN 62471), thermal, fire/flammability, mechanical safety analyses | `03-risk-and-safety/` | Open |
+| 03 | Photobiological (EN 62471), thermal, fire/flammability, mechanical safety analyses; flashing-light basis (guidance record only, plan 30) | `03-risk-and-safety/` (draft: `03-risk-and-safety/flow-flash-safety-basis.md`) | Open |
 | 04 | List of standards/specifications applied (with versions, full/partial application) | `04-standards-and-testing/standards-list.md` | Open |
 | 04 | Test reports: EMC, safety, radio, EMF, environmental; pre-compliance and accredited | `04-standards-and-testing/`, `docs/verification/reports/` | Open |
 | 05 | **SBOM** (machine-readable, e.g. SPDX/CycloneDX) per release | `05-cybersecurity/sbom/` | Open |
@@ -28,6 +28,7 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-19, plan 30 (flow-based programming; Draft, not approved).** Regulatory check: `../compliance-matrix.md`, section "Regulatory check of plan 30". One guidance record was written (`03-risk-and-safety/flow-flash-safety-basis.md`); it is not evidence of conformity. Every row stays `Open`.
 - **2026-11-18, P1 board changes (HW-017 link R22, HW-010 trim T1, one-sided JLCPCB Economic PCBA, HASL lead-free).**
   Regulatory check: `../compliance-matrix.md`, section "Regulatory check of the P1 board changes (2026-11-18)". No
   technical-file evidence was produced: nothing is built or measured, so every row above stays `Open`. Gaps for the product:

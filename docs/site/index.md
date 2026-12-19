@@ -117,6 +117,7 @@ reference/evidence-register
 :hidden:
 
 explanation/system
+explanation/web-interface-flow
 explanation/usb-input
 explanation/supply-detection
 explanation/power

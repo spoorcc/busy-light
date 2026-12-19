@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Design prototype of the Lumnal web interface (SYS-014, SYS-015, SYS-016). Same design system as the setup prototype (plan 29). Not the device firmware. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumnal web interface (design prototype)</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="web.css">
+</head>
+<body>
+<main class="phone" id="page">
+
+  <header class="topbar">
+    <img class="logo" src="logo.svg" alt="">
+    <span class="wordmark">Lumnal</span>
+    <a class="topbar-note" href="#flow">Flow</a>
+  </header>
+  <!-- Flow: every screen as a frame (overview). -->
+  <section class="screen" id="flow" aria-labelledby="t-flow">
+    <h1 id="t-flow">Screens</h1>
+    <div class="canvas" id="flow-canvas" role="region" aria-label="Flow of screens"></div>
+  </section>
+
+  <!-- Sign in (SYS-016). -->
+  <section class="screen" id="login" aria-labelledby="t-login">
+    <div class="stage" data-ring="setup"><div class="ring" aria-hidden="true"></div><img class="mark" src="logo.svg" alt=""></div>
+    <h1 id="t-login">Password</h1>
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="input-row">
+          <input type="password" aria-label="Web password" autocomplete="current-password">
+          <button type="button" class="reveal" aria-label="Show password">Show</button>
+        </span>
+      </label>
+      <button class="primary" type="button" data-go="status">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Status (SYS-015). -->
+  <section class="screen" id="status" aria-labelledby="t-status">
+    <div class="stage stage-status" data-ring="state"><div class="ring" id="status-ring" aria-hidden="true"></div><img class="mark" src="logo.svg" alt=""></div>
+    <h1 id="t-status"><span id="state-name">building</span></h1>
+
+    <dl class="facts">
+      <div><dt>Last</dt><dd>14:32</dd></div>
+      <div><dt>Source</dt><dd>Jenkins</dd></div>
+      <div><dt>Every</dt><dd>30 s</dd></div>
+    </dl>
+
+    <div class="alert-card" id="status-error" hidden role="alert">
+      <strong>Connection lost</strong>
+    </div>
+
+    <div class="info-card">
+      <label class="field">
+        <span class="label">Preview</span>
+        <select id="preview-state" aria-label="Preview a state">
+          <option value="unknown">unknown</option>
+          <option value="building" selected>building</option>
+          <option value="success">success</option>
+          <option value="unstable">unstable</option>
+          <option value="failure">failure</option>
+          <option value="aborted">aborted</option>
+          <option value="lost">connection lost</option>
+        </select>
+      </label>
+    </div>
+
+    <button class="primary" type="button" data-go="sources">Sources</button>
+    <nav class="links" aria-label="More">
+      <a href="#appearance">Colours</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </section>
+
+  <!-- Sources (SYS-007, SYS-040, SYS-055). -->
+  <section class="screen" id="sources" aria-labelledby="t-sources">
+    <a class="back" href="#status" aria-label="Back to status">&lsaquo;</a>
+    <h1 id="t-sources">Sources</h1>
+
+    <ul class="tiles">
+      <li><a class="tile" href="#jenkins" aria-label="Jenkins">
+        <img src="jenkins.svg" alt="" class="tile-icon">
+        <span class="tile-name">Jenkins</span>
+      </a></li>
+      <li><a class="tile" href="#push" aria-label="Server push">
+        <span class="tile-glyph" aria-hidden="true">&#8594;</span>
+        <span class="tile-name">Push</span>
+      </a></li>
+      <li><a class="tile disabled" href="#teams" aria-label="Teams, later">
+        <span class="tile-glyph" aria-hidden="true">T</span>
+        <span class="tile-name">Teams</span>
+        <span class="tile-tag">later</span>
+      </a></li>
+    </ul>
+  </section>
+
+  <!-- Jenkins (SYS-006, SYS-007). -->
+  <section class="screen" id="jenkins" aria-labelledby="t-jenkins">
+    <a class="back" href="#sources" aria-label="Back to sources">&lsaquo;</a>
+    <h1 id="t-jenkins"><img src="jenkins.svg" alt="" class="title-icon">Jenkins</h1>
+
+    <form class="form" id="jenkins-form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Address</span>
+        <input type="url" id="jenkins-address" value="https://jenkins.example.com" autocomplete="off">
+      </label>
+      <p class="warn-card" id="http-warning" hidden role="alert">Use https</p>
+      <label class="field">
+        <span class="label">Job</span>
+        <input type="text" value="nightly-build" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">User</span>
+        <input type="text" value="build-user" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">Token</span>
+        <span class="input-row">
+          <input type="password" placeholder="API token" autocomplete="off" aria-label="API token">
+          <button type="button" class="reveal" aria-label="Show API token">Show</button>
+        </span>
+      </label>
+      <label class="field">
+        <span class="label">Seconds</span>
+        <input type="number" id="poll" value="30" min="5" max="300" step="1" aria-describedby="poll-error">
+      </label>
+      <p class="warn-card" id="poll-error" hidden role="alert">5 to 300</p>
+      <button class="primary" type="button" id="jenkins-save" data-go="sources">Save</button>
+    </form>
+  </section>
+
+  <!-- Push from a server (SYS-003, SYS-004, SYS-040). -->
+  <section class="screen" id="push" aria-labelledby="t-push">
+    <a class="back" href="#sources" aria-label="Back to sources">&lsaquo;</a>
+    <h1 id="t-push">Push</h1>
+
+    <div class="token-card">
+      <span class="token" id="token-value">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+      <span class="token-actions">
+        <button type="button" class="reveal" id="token-show" aria-label="Show access token">Show</button>
+        <button type="button" class="reveal" id="token-copy" aria-label="Copy access token">Copy</button>
+      </span>
+    </div>
+
+    <button class="link" type="button" id="token-new">New token</button>
+    <button class="primary" type="button" data-go="sources">Done</button>
+  </section>
+
+  <!-- Teams: not available yet (SYS-055, Draft). -->
+  <section class="screen" id="teams" aria-labelledby="t-teams">
+    <a class="back" href="#sources" aria-label="Back to sources">&lsaquo;</a>
+    <h1 id="t-teams">Teams</h1>
+    <div class="code-card" aria-label="Sign-in code, not defined yet">
+      <span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <button class="primary" type="button" disabled>Sign in</button>
+  </section>
+
+  <!-- Colours: colour and pattern of each state (SYS-002, SYS-061). -->
+  <section class="screen" id="appearance" aria-labelledby="t-appearance">
+    <a class="back" href="#status" aria-label="Back to status">&lsaquo;</a>
+    <h1 id="t-appearance">Colours</h1>
+
+    <div class="stage stage-status" data-ring="state"><div class="ring" id="appearance-ring" aria-hidden="true"></div><img class="mark" src="logo.svg" alt=""></div>
+    <p class="preview-caption" id="preview-caption" aria-live="polite">building</p>
+
+    <table class="states" id="states" aria-describedby="preview-caption">
+      <tbody>
+        <tr data-state-row="unknown" data-colour="#ffffff" data-pattern="steady" data-brightness="20">
+          <th scope="row">unknown</th>
+          <td><input type="color" value="#ffffff" aria-label="Colour of unknown"></td>
+          <td><select aria-label="Pattern of unknown"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="building" data-colour="#1f78d1" data-pattern="rotate">
+          <th scope="row">building</th>
+          <td><input type="color" value="#1f78d1" aria-label="Colour of building"></td>
+          <td><select aria-label="Pattern of building"><option>steady</option><option>blink</option><option>pulse</option><option selected>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="success" data-colour="#2e9e44" data-pattern="steady">
+          <th scope="row">success</th>
+          <td><input type="color" value="#2e9e44" aria-label="Colour of success"></td>
+          <td><select aria-label="Pattern of success"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="unstable" data-colour="#f2c12e" data-pattern="steady">
+          <th scope="row">unstable</th>
+          <td><input type="color" value="#f2c12e" aria-label="Colour of unstable"></td>
+          <td><select aria-label="Pattern of unstable"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="failure" data-colour="#d32f2f" data-pattern="blink">
+          <th scope="row">failure</th>
+          <td><input type="color" value="#d32f2f" aria-label="Colour of failure"></td>
+          <td><select aria-label="Pattern of failure"><option>steady</option><option selected>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+        <tr data-state-row="aborted" data-colour="#7b3fb0" data-pattern="steady">
+          <th scope="row">aborted</th>
+          <td><input type="color" value="#7b3fb0" aria-label="Colour of aborted"></td>
+          <td><select aria-label="Pattern of aborted"><option selected>steady</option><option>blink</option><option>pulse</option><option>rotate</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button class="link" type="button" id="reset-defaults" aria-label="Reset to defaults">&#8634;</button>
+    <button class="primary" type="button" data-go="status">Done</button>
+  </section>
+
+  <!-- Settings (SYS-015, SYS-039). -->
+  <section class="screen" id="settings" aria-labelledby="t-settings">
+    <a class="back" href="#status" aria-label="Back to status">&lsaquo;</a>
+    <h1 id="t-settings">Settings</h1>
+
+    <form class="form" onsubmit="return false">
+      <label class="field">
+        <span class="label">Name</span>
+        <input type="text" value="Lumnal desk" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">Light</span>
+        <span class="range-row">
+          <input type="range" min="0" max="100" value="60" aria-label="Brightness">
+          <span class="range-value" id="brightness-value">60 %</span>
+        </span>
+      </label>
+    </form>
+
+    <details class="advanced">
+      <summary>Certificate</summary>
+      <div class="stack">
+        <input type="file" accept=".pem,.crt,.key" aria-label="Certificate and key">
+      </div>
+    </details>
+    <button class="primary" type="button" data-go="status">Save</button>
+  </section>
+
+  <p class="proto-tag">Design prototype, not the device</p>
+</main>
+<script src="web.js"></script>
+</body>
+</html>

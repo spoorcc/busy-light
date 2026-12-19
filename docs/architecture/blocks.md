@@ -93,3 +93,9 @@ The numbers 006 to 009 are skipped on purpose: they are reserved for hardware an
 - **Domain:** SW
 - **Related:** SYS-023, SYS-024, SYS-042, ADR-0007
 - **Description:** Log, shell, self-test, version and build identity, stable device name.
+
+### ARCH-020 Flow engine and light composition
+
+- **Domain:** SW
+- **Related:** SYS-056, SYS-057, SYS-058, SYS-061, SYS-062, SW-011, SW-012, SW-015, ADR-0040, plan 30
+- **Description:** Pure C in `sw/app/src/flow/`: parser, validator, canonical export and compact form, engine (event layer), effects and compositor (light layer), flash stage, host and credential slot rules. `frame_mux.c` is the only caller of `led_out_submit`. Replaces the mapper role of ARCH-013 and part of ARCH-012 and ARCH-014 once ADR-0040 is Accepted. Interfaces: plan 30 section 5.2 and the annex `docs/schema/lumnal-flow-1-nodes.md`. Detailed design (process step 6, Draft): [flow-engine-detailed-design.md](flow-engine-detailed-design.md).

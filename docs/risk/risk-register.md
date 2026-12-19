@@ -702,3 +702,53 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. The records make the state visible; they do not add a second source.
 - **Verified by:** TC-332 (decision for NRND and EOL parts); TC-333 (dated sources). Not yet run (plan 26 S3).
 - **Status:** Accepted (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### RISK-062 Flashing light from a user-built flow
+
+- **Hazard / failure mode:** A person with photosensitive epilepsy is exposed to a flashing ring and has a seizure
+- **Cause:** A flow, a shared flow or an event storm flips the ring fast; rotation, gradient scroll, zone overlap or event-driven toggling flashes without a blink node
+- **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, plan 30; the owner assesses)
+- **Mitigated by:** SYS-057 (flash stage on the composed final frame); SW-020 (event rate limits); SYS-063 (warning in the manual); the open analysis of `flow-flash-safety-basis.md`
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-354, TC-363. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-063 Imported flow exfiltrates a credential or probes the network
+
+- **Hazard / failure mode:** A shared flow sends a token to an attacker's host, or makes the device scan the local network
+- **Cause:** Credential bound to a host the flow can change; poll URL on any host; redirect or DNS rebinding; confusing user info in a URL
+- **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, plan 30; the owner assesses)
+- **Mitigated by:** SW-014 (slot bound to scheme, host and port; default-deny host list; refused addresses; no redirect with credential); SYS-060 (import disabled, summary); SW-018 (login and CSRF)
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-358, TC-357, TC-365. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-064 A flow hides a stale or failed source
+
+- **Hazard / failure mode:** The ring shows a calm or green state while the source is dead
+- **Cause:** A user flow omits error handling or covers the indication with a high-priority effect
+- **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, plan 30; the owner assesses)
+- **Mitigated by:** SYS-058 (engine-enforced error and stale indication above flows, owner decision Q-H); SYS-062 (fault indication at the first fault)
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-355, TC-360. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-065 Flow engine exhausts memory or time
+
+- **Hazard / failure mode:** The device resets, stops feeding the watchdog or drops the LED frame rate
+- **Cause:** Large or hostile flows, event storms, a slow poll, a bug in a node
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, plan 30; the owner assesses)
+- **Mitigated by:** SW-012 (limits); SW-015 (time and RAM budgets, no heap); SW-020 (queue); SW-013 (fuzz); SYS-062 (disable only the faulty flow)
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-352, TC-353, TC-361, TC-367. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-066 Flow format becomes a compatibility burden
+
+- **Hazard / failure mode:** Shared flows stop working after an update, or an older image mishandles newer flows
+- **Cause:** Format changes without migration; stored flows meet a rollback
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate, plan 30; the owner assesses)
+- **Mitigated by:** SW-017 (schema number, migration, newer schema disabled after rollback); the annex as the interface; ADR-0040
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-364. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
