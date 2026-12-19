@@ -1,6 +1,6 @@
 # ADR-0040: Firmware structure: ports and adapters in C
 
-- **Status:** Proposed. Revised 2026-12-19 (role-based ports, replacing the first draft's single platform table and device-named ports). Not Accepted until the owner accepts this record.
+- **Status:** Proposed. Revised 2026-12-19 (role-based ports, replacing the first draft's single platform table and device-named ports). Amended 2026-12-19: the supply-state port carries arm and disarm of the supply edges; the power-state port carries the reset-cause read (both owner decisions, plan 30 section 7). Not Accepted until the owner accepts this record.
 - **Date:** 2026-12-19
 - **Deciders / reviewers:** Ben Spoor (owner). Not reviewed by a goldfish subagent (the owner did not ask for one in this session; see plan 30).
 - **Related:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011, ADR-0001 (coding standard), ADR-0004 (LED limiter), ADR-0036, plan 13, plan 30
@@ -86,8 +86,8 @@ We choose B: role ports named by intent. The core owns the ports. The ports are:
 
 | Port | Role | Adapter today | Requirement |
 |------|------|---------------|-------------|
-| Supply state | read the current supply and advertised-current state (the code also arms and disarms the edges here; open deviation, see Consequences) | GPIO pins | SW-009 |
-| Power-state store | load and save the retained power state (one record) | `.rtc_noinit` via `power_cap_hw` | SW-007 |
+| Supply state | read the current supply and advertised-current state; configure the input pins; arm and disarm the supply-edge interrupts, which act on the same pins (`prepare`, `arm`, `disarm`) | GPIO pins | SW-009 |
+| Power-state store | load and save the retained power state (one record); read the reset cause once at boot (`reset_cause`), since it is read together with the store | `.rtc_noinit` via `power_cap_hw`; reset cause from the hardware info driver | SW-007 |
 | Device services | kick the watchdog; read the time in milliseconds | watchdog driver; Zephyr kernel clock | SW-010, SW-005 |
 | LED frames | send one frame through the choke point | `led_driver.h` (stub today) | SW-011 |
 
@@ -100,7 +100,7 @@ The first draft's diagram (device-named ports, one table) is withdrawn. The inbo
 - Positive: the core owns a few ports, each with one role; the port names match the requirements; the planned button and Jenkins adapters plug into existing roles without touching the core.
 - **Negative / trade-offs accepted:**
   - The role ports are in the code on the working branch (plan 30, steps 7 to 9): the single platform table is removed and the Zephyr adapter implements each role. The Zephyr build is not yet run, so the match to this ADR is verified on the host only.
-  - Two deviations from the port lists above are open for the owner, recorded in plan 30 section 7. (a) Arm and disarm of the supply edges sit in the supply state port, although this ADR names that port as read-only. Either this ADR is amended, or they move to a separate port. (b) The reset cause is read in the power-state port, which this ADR does not name.
+  - Amended (owner decisions, plan 30 section 7). (a) Arm and disarm of the supply edges are part of the supply state port, because they act on the same pins as the reads; the port is no longer read-only. A separate port was rejected to keep the port count down (criterion weight 4); split it when a second implementation exists. (b) The reset cause is read once at boot in the power-state port, with the store, so the port also names it.
   - The device services port bundles two roles (watchdog and time). That is a deliberate trade: two small functions do not justify two ports yet. If one of them needs a second implementation, split it.
   - Logging is not a port, so a Zephyr log call could appear in the core by mistake. Mitigation: the structural check `scripts/check_port_boundary.py` (16 pytest cases) fails when one of 11 listed core files includes a `zephyr/` header or a named adapter header. It is a denylist over a fixed file list: a new core file is not scanned until it is added, legacy names such as `<zephyr.h>` are not caught, and includes are not followed. It checks includes only, not symbols.
   - The boundary can still be wrong. The Operator commands and Status feed ports are drawn from draft requirements and may change when those are approved.

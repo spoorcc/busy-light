@@ -1,6 +1,6 @@
 # 30 -- Firmware ports and adapters (design and record)
 
-- **Status:** Draft. Steps 1 to 9 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes on the author's machine with a scratchpad ztest shim (not in the repo; twister not run), and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed; the owner decides it. Goldfish review RV-039: readiness NO-GO, not approved.
+- **Status:** Draft. Steps 1 to 9 are done on the branch: the application calls role ports, the Zephyr adapter implements them, the host suite passes on the author's machine with a scratchpad ztest shim (not in the repo; twister not run), and the structural check runs in `ci_sw.sh`. ADR-0040 is Proposed and amended for the arm/disarm and reset-cause decisions (section 7); the owner decides it. Goldfish review RV-039: readiness NO-GO, not approved; re-review pending the remaining decisions.
 - **Date:** 2026-12-19 (revised the same day to match ADR-0040 and the role ports)  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, `sw/app/tests`, `scripts/ci_sw.sh`)
 - **Requirements addressed:** SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (all approved). No new requirement (owner decision, 2026-12-19).
@@ -32,10 +32,10 @@ The former `struct platform_port` (one table with every platform call) and where
 | `read_input` (CC) | Supply state, `advertised_high` | outbound | intent-named: "supply state", not "pin" |
 | `read_input` (supply) | Supply state, `supply_good` | outbound | GATE_OK_RB (ADR-0036) |
 | `configure_inputs` | Supply state, `prepare` | outbound | pin setup (SW-009) |
-| `disarm_edges`, `arm_edges` | Supply state, `disarm`, `arm` | outbound | **deviation from ADR-0040, to confirm:** ADR-0040 names the supply state port as a read port only. Arm and disarm act on the same pins, and a separate port would hold one function. |
+| `disarm_edges`, `arm_edges` | Supply state, `disarm`, `arm` | outbound | Amended into ADR-0040 (owner decision 1): the supply state port includes arm and disarm, since they act on the same pins. |
 | edge callback passed to `arm_edges` | Supply events (`supply_event_sink`) | inbound | the core owns the sink; the adapter keeps the pointer until disarm |
 | `store_read`, `store_write` | Power-state, `load`, `save` | outbound | one record, as now |
-| `reset_cause` | Power-state, `reset_cause` | outbound | **open point:** ADR-0040 does not name it. It is read once at boot with the store, so it is placed there. Confirm with the owner. |
+| `reset_cause` | Power-state, `reset_cause` | outbound | Amended into ADR-0040 (owner decision 2): read once at boot with the store, so it stays in the power-state port. |
 | `wdt_start`, `wdt_feed` | Device services | outbound | ADR-0040 bundles watchdog and time on purpose |
 | `now_ms` | Device services, `now_ms` | outbound | as above |
 | `event` | Logging utility (`app_log_fn`) | — | ADR-0040: logging is a utility. The core calls a plain function; the adapter maps each event to `LOG_*` |
@@ -100,9 +100,9 @@ The figure (`sw-ports-adapters.dot`) is rendered with `neato -n2`; the render wa
 
 ## 7. Open points
 
-- **Owner decision needed (safety review, RV-039):** what the device does when init fails after `wdt_start`. Today `power_cap_app_init` returns on an `arm` or `led_out_init` error with the watchdog still running (`power_cap_app.c:88-101`), so the device resets about 8 s later. That reset is a WATCHDOG cause, which counts toward the SW-007 lock. The comment in `sw/app/src/main.c` says the watchdog "is not fed", which is only true if `wdt_start` itself failed. No test covers this path yet.
+- **Owner decision 3 (safety review, RV-039), open:** what the device does when init fails after `wdt_start`. Recorded direction: keep the watchdog running with no feed, so a failed start resets into a known state; fix the `main.c` comment; add the missing test. Not yet implemented. Today `power_cap_app_init` returns on an `arm` or `led_out_init` error with the watchdog still running (`power_cap_app.c:88-101`), so the device resets about 8 s later. That reset is a WATCHDOG cause, which counts toward the SW-007 lock. The comment in `sw/app/src/main.c` says the watchdog "is not fed", which is only true if `wdt_start` itself failed. No test covers this path yet.
 - **Edges armed after a failed start (review RV-039, high):** `power_cap_app_init` arms the edges (`power_cap_app.c:93`) before `led_out_init` (`:97`), and a `led_out_init` failure returns without disarming (`:99`). The inputs stay invalid, but the edge sink stays live. The same order exists before the split (`git show e5306b8^:sw/app/src/app/power_cap_app.c`), so this is pre-existing. Owner decision on the fail-safe state; the test `test_led_out_refusal_fails_the_start` does not check `armed`.
-- **Edge ISR writes the retained store (review RV-039, high):** `power_cap_on_edge` calls `store_save` (`power_cap.c:175-180`), so the interrupt context does a store write, not only a latch. The port header `ports/supply_events.h` and the plan's section 6 describe it as "latches only". Record the ISR duration against the SW-009 latency budget, or defer the write to the loop (owner decision).
+- **Owner decision 4, open: edge ISR writes the retained store (review RV-039, high):** `power_cap_on_edge` calls `store_save` (`power_cap.c:175-180`), so the interrupt context does a store write, not only a latch. Recorded direction: correct the "latches only" wording in `ports/supply_events.h` (not yet done), and measure ISR duration on target against the SW-009 latency budget. The store is `.rtc_noinit` (RAM), so the cost is likely small. Defer the write to the loop only if that breaks SW-007 persistence.
 - **Possible lost update of the supply flag (review RV-039, medium, unconfirmed by test):** the loop reads and clears `supply_flag` (`power_cap.c:296-297`) with no atomic guard against the ISR that sets it (`power_cap.c:175`). Not confirmed on target.
 - Arm rollback: if the second or third edge install fails, the edges already installed stay enabled (`power_cap_zephyr.c:163-171`). Not changed by this refactor; pre-existing.
 - Unreadable reset cause: `hwinfo_get_reset_cause` errors map to `POWER_RESET_OTHER`, which never counts as an event (`power_cap_hw.c:47-49`). Pre-existing; owner decision on the fallback.
@@ -110,8 +110,8 @@ The figure (`sw-ports-adapters.dot`) is rendered with `neato -n2`; the render wa
 
 - Native_sim twister, sanitizers, coverage gates and the native_sim application build now pass (section 5). The CI run with the Zephyr SDK toolchain and the target build `esp32c3_devkitm` are still to be seen before merge.
 - ADR-0040 needs the owner's acceptance. The goldfish review ran (record: `docs/reviews/RV-039-adr-0040-goldfish.md`); the implementation-readiness check returned NO-GO, so the design is not accepted and the branch code depends on an unaccepted ADR.
-- **Owner decision needed:** where `reset_cause` belongs. It is in the power-state port for now (section 3).
-- **Owner decision needed:** arm and disarm in the supply-state port. ADR-0040 has no such operation; the code has it. Either amend ADR-0040 or move arm and disarm to a separate port.
+- **Decided (2026-12-19):** `reset_cause` stays in the power-state port; arm and disarm stay in the supply-state port. Both are recorded as amendments in ADR-0040.
+- **Owner decision 5, open:** accept ADR-0040 after the amendments above and the decisions still open, then re-run `egm-review`. Merge only after the Zephyr SDK CI build passes.
 - Whether the device services port should be split into watchdog and time. ADR-0040 keeps them together; split only when a second implementation exists.
 - The timing tick (main loop) is still a direct call from the adapter. It becomes a port only when a second caller exists.
 - `docs/architecture/blocks.md` ARCH-011 names a `core/` directory for a PC runtime; reconcile the layer names with it when the first feature port is planned.
