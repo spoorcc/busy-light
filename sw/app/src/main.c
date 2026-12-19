@@ -18,7 +18,9 @@ int main(void)
 	app_led_out_config(&lcfg);
 	rc = power_cap_zephyr_init(&cfg, &lcfg);
 	if (rc != 0) {
-		/* The inputs stay invalid and the level stays DEFAULT; the watchdog is not fed. */
+		/* ADR-0040 failure contract: the inputs stay invalid and the level stays DEFAULT, and the
+		 * edges are disarmed. If the watchdog started, it runs unfed and resets the device
+		 * about 8 s later. If wdt_start itself failed, no watchdog runs (plan 30 section 7). */
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}

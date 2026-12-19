@@ -309,16 +309,23 @@ ZTEST(power_cap_app, test_watchdog_failure_is_reported_and_inputs_stay_invalid)
 	zassert_equal((int)f.events[0].a, -ENODEV, "error code");
 }
 
-/* An edge that cannot be armed fails the start with the inputs invalid and no STARTED event. */
+/* An edge that cannot be armed fails the start with the inputs invalid and no STARTED event.
+ * The start disarms after the failure (the adapter may have installed some edges), and nothing
+ * feeds the watchdog, so it resets into a known state (ADR-0040 failure contract, RV-039). */
 ZTEST(power_cap_app, test_arm_failure_fails_the_start)
 {
 	f.arm_rc = -EIO;
 	zassert_equal(power_cap_app_init(&app, &ports, &cfg, &lcfg), -EIO, "rc");
 	zassert_false(app.pc.inputs_valid, "inputs invalid");
 	zassert_equal(count_events(APP_EVENT_STARTED), 0U, "no started event");
+	zassert_false(f.armed, "edges disarmed after a failed arm");
+	zassert_equal(f.calls[f.n - 1U], C_DISARM, "disarm last");
+	zassert_equal(f.feeds, 0U, "watchdog not fed");
 }
 
-/* led_out refuses a model whose sums could pass 32 bits: the start fails (SW-011). */
+/* led_out refuses a model whose sums could pass 32 bits: the start fails (SW-011).
+ * ADR-0040 failure contract (owner decision 3, RV-039): the watchdog stays running and is not
+ * fed, so the device resets about 8 s later; the edges are disarmed before the start returns. */
 ZTEST(power_cap_app, test_led_out_refusal_fails_the_start)
 {
 	struct led_out_config big = lcfg;
@@ -326,6 +333,10 @@ ZTEST(power_cap_app, test_led_out_refusal_fails_the_start)
 	big.i_ch_ua[0] = 1000000U;
 	zassert_equal(power_cap_app_init(&app, &ports, &cfg, &big), -EINVAL, "rc");
 	zassert_false(app.pc.inputs_valid, "inputs invalid when led_out did not start");
+	zassert_false(f.armed, "edges disarmed when led_out did not start");
+	zassert_equal(f.calls[f.n - 1U], C_DISARM, "disarm is the last port call");
+	zassert_equal(f.feeds, 0U, "watchdog not fed on a failed start");
+	zassert_equal(count_events(APP_EVENT_STARTED), 0U, "no started event");
 }
 
 /* SW-010: the pass reads both inputs, takes the time and feeds the watchdog once. */

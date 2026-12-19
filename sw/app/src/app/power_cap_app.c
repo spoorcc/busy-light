@@ -90,13 +90,19 @@ int power_cap_app_init(struct power_cap_app *a, const struct power_cap_ports *po
 		log_event(a, APP_EVENT_WDT_START_FAILED, (uint32_t)rc, 0U);
 		return rc;
 	}
+	/* ADR-0040 failure contract (owner decision 3, RV-039): a failed start after the watchdog
+	 * has started leaves the watchdog running and unfed, so the device resets about 8 s later
+	 * into a known state (a watchdog reset, counted by SW-007). No edge stays live: the start
+	 * disarms before it returns. The inputs stay invalid, so the level stays DEFAULT (SW-009). */
 	rc = ports->supply.arm(ports->supply.user, &a->sink);
 	if (rc != 0) {
+		ports->supply.disarm(ports->supply.user);
 		return rc;
 	}
 	rc = led_out_init(&a->lo, lcfg, led_budget, a, a->held, a->reference, a->out);
 	if (rc != 0) {
-		return rc; /* the inputs stay invalid: DEFAULT (SW-009) */
+		ports->supply.disarm(ports->supply.user);
+		return rc;
 	}
 	power_cap_set_inputs_valid(&a->pc, true); /* last: pins, store, watchdog and edges are ready */
 	log_event(a, APP_EVENT_STARTED, (uint32_t)cause, power_cap_locked(&a->pc) ? 1U : 0U);
