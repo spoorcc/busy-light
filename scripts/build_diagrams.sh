@@ -3,7 +3,7 @@
 # Render diagram sources (docs/diagrams/{plantuml,mermaid,wavedrom}) to SVG in docs/diagrams/generated/.
 #   scripts/build_diagrams.sh          render all
 #   scripts/build_diagrams.sh --check  render to a temp dir and fail if committed outputs differ (CI)
-# Tools: plantuml (system), dot (Graphviz, system), mmdc + wavedrom-cli (npm ci --prefix scripts/diagrams).
+# Tools: plantuml (system), neato (Graphviz, system), mmdc + wavedrom-cli (npm ci --prefix scripts/diagrams).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/docs/diagrams"
@@ -33,11 +33,12 @@ if ((${#mmd[@]})); then
   done
 fi
 if ((${#dots[@]})); then
-  need dot "Install Graphviz (e.g. apt install graphviz)."
+  need neato "Install Graphviz (e.g. apt install graphviz)."
   mkdir -p "$OUT/graphviz"
-  # Graphviz draws true polygons (a hexagon), which PlantUML cannot (ADR-0040 figure).
+  # Graphviz draws true polygons (a hexagon), which PlantUML cannot (ADR-0040 figure). neato -n2 keeps
+  # the positions written in the source (pos="x,y!"), so ports can sit on the edges of a shape.
   for f in "${dots[@]}"; do
-    "$(bin dot)" -Tsvg "$f" -o "$OUT/graphviz/$(basename "${f%.dot}").svg"
+    "$(bin neato)" -n2 -Tsvg "$f" -o "$OUT/graphviz/$(basename "${f%.dot}").svg"
   done
 fi
 if ((${#wd[@]})); then
