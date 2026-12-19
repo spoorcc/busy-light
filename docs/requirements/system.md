@@ -711,7 +711,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-057 Flash limit of light effects
 
@@ -724,7 +724,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** GPSR (EU) 2023/988 risk assessment; flash guidance *(verify)*; compliance matrix section of plan 30 (F34)
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-058 Precedence of device indications over flows
 
@@ -737,7 +737,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-059 Export of a flow
 
@@ -750,7 +750,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(e), (f) *(verify)*; GDPR for `author` text *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-060 Import of a flow
 
@@ -763,7 +763,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-061 Predefined flows
 
@@ -776,7 +776,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-062 Flow fault indication and recovery
 
@@ -789,7 +789,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Reliability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SYS-063 User documentation of flows
 
@@ -802,4 +802,4 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Usability
 - **Regulatory:** CRA Annex II user information *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)

@@ -161,13 +161,13 @@ Lumnal is an indicator. It is not a safety-rated alarm (RISK-060, SYS-049).
 - **Statement:** The user builds the behaviour of the light from triggers, logic conditions and light effects (fades, blinks, gradients, level arcs), with predefined flows, and shares a flow as a file with others. The model is Homey Advanced Flow, with the flexibility of Pure Data.
 - **Source:** Product owner, 2026-12-19 (request and answers Q1 to Q4 of plan 30).
 - **Open points:** The graphical editor is a later increment (plan 30, increment 2).
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### NEED-025 Light effects that cannot harm the user
 - **Statement:** A user-built or shared light effect cannot make the device flash in a way that can trigger seizures, and cannot hide a stale or failed source.
 - **Source:** Derived by the assistant from NEED-024 and SYS-010 (hazard of user-programmable flashing light); the owner confirms by approving plan 30 on 2026-12-19, which adopts the design basis of its section 4.4. The owner has not worded this need.
 - **Open points:** Which standard applies to a light indicator (`docs/regulatory/technical-file/03-risk-and-safety/flow-flash-safety-basis.md`).
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ## Project constraints (not product needs)
 - Open-source project: Zephyr software, KiCad hardware, FreeCAD enclosure.

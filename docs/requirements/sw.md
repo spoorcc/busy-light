@@ -185,7 +185,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-013 Fuzz tests of flow input
 
@@ -198,7 +198,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-014 Credential slot binding
 
@@ -211,7 +211,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-015 Engine resource and time budgets
 
@@ -224,7 +224,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Performance
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-016 Flow audit log
 
@@ -237,7 +237,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Auditability
 - **Regulatory:** CRA Annex I Part I (2)(l) *(verify)*
 - **Priority:** Should
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-017 Flow storage durability
 
@@ -250,7 +250,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Reliability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-018 Authentication, CSRF and encoding of flow management
 
@@ -263,7 +263,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(d) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-019 Unknown until the first value
 
@@ -276,7 +276,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Functional
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-020 Event queue without silent loss
 
@@ -289,7 +289,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-021 Level arc of a flow
 
@@ -302,7 +302,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Functional
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 
 ### SW-022 HTTPS polls of a flow
 
@@ -315,4 +315,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant from plan 30, approved by the owner on 2026-12-19; this text waits for the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)

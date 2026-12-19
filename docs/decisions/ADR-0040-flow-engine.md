@@ -1,6 +1,6 @@
 # ADR-0040: Flow engine for the behaviour of the light
 
-- **Status:** Proposed (drafted by the assistant on 2026-12-19; the owner approved plan 30 but has not accepted this ADR)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
 - **Date:** 2026-12-19
 - **Deciders / reviewers:** Ben Spoor (owner). Reviewed through plan 30 and RV-039 (goldfish); no separate ADR review.
 - **Related:** NEED-024, NEED-025, SYS-056 to SYS-063, SW-012 to SW-022, ARCH-020, RISK-062 to RISK-066; supersedes in part ADR-0005; plan `docs/plans/30-flow-programming.md`; annex `docs/schema/lumnal-flow-1-nodes.md`
