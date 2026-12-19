@@ -20,7 +20,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 import docs_setup_panels as base
-import docs_status_gifs as gifs
 from docs_setup_panels import (
     ACCENT,
     INK,
@@ -377,8 +376,6 @@ def p_signin() -> str:
     )
     button = rect(190, 250, 100, 38, r=19, fill=ACCENT, colour=ACCENT, width=0)
     return badge(4) + body + avatar + fields + button + tap(240, 269) + lock(405, 150, 1.4, ACCENT)
-
-
 
 
 def p_state_sent() -> str:

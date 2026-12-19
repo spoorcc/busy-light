@@ -32,7 +32,9 @@ def test_every_screen_named_in_the_script_exists() -> None:
 
 
 def test_every_link_and_go_target_points_to_a_screen() -> None:
-    targets = set(re.findall(r'href="#([a-z]+)"', HTML)) | set(re.findall(r'data-go="([a-z]+)"', HTML))
+    targets = set(re.findall(r'href="#([a-z]+)"', HTML)) | set(
+        re.findall(r'data-go="([a-z]+)"', HTML)
+    )
     missing = targets - _screen_ids()
     assert missing == set(), missing
 
@@ -45,7 +47,7 @@ def test_every_flow_frame_opens_a_screen() -> None:
 def test_the_appearance_defaults_are_the_approved_table_of_sys_061() -> None:
     for state, (colour, pattern) in SYS_061.items():
         row = re.search(
-            r'<tr data-state-row="%s" data-colour="([^"]+)" data-pattern="([a-z]+)"' % state, HTML
+            rf'<tr data-state-row="{state}" data-colour="([^"]+)" data-pattern="([a-z]+)"', HTML
         )
         assert row is not None, state
         assert (row.group(1), row.group(2)) == (colour, pattern), state
@@ -58,7 +60,9 @@ def test_the_prototype_is_marked_as_a_design_and_not_the_device() -> None:
 
 def test_the_ring_uses_the_led_positions_of_the_setup_page() -> None:
     """The web ring and the setup ring draw the same two arches (SYS-001, ADR-0027)."""
-    setup_js = (ROOT / "docs" / "site" / "_prototype" / "setup" / "setup.js").read_text(encoding="utf-8")
+    setup_js = (ROOT / "docs" / "site" / "_prototype" / "setup" / "setup.js").read_text(
+        encoding="utf-8"
+    )
 
     def angles(text: str) -> list[str]:
         match = re.search(r"var ANGLES = \[([^\]]+)\]", text)

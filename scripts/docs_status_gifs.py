@@ -101,7 +101,9 @@ def led_level(pattern: str, index: int, led: int) -> float:
 
 
 def frame_count(pattern: str) -> int:
-    return {"steady": 1, "blink": BLINK_FRAMES, "pulse": PULSE_FRAMES, "rotate": ROTATE_FRAMES}[pattern]
+    return {"steady": 1, "blink": BLINK_FRAMES, "pulse": PULSE_FRAMES, "rotate": ROTATE_FRAMES}[
+        pattern
+    ]
 
 
 def frame_ms(pattern: str) -> int:
