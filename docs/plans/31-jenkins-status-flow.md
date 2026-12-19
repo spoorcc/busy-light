@@ -89,23 +89,23 @@ Not verified by any host test: the real TLS handshake, the certificate pinning o
 
 ## 7. Risks and open questions
 
-Open questions. Each has the assistant's recommended answer, recorded below. None is an owner decision until the owner says so; the requirement amendments in Q4 need the owner's approval (CLAUDE.md rule 1).
+Decided by the owner on 2026-12-19: "Accept the Q1 to Q7 recommendations". The answers below are the owner's decisions. The plan stays Draft, and no requirement changes status: the SYS-003 amendment (Q4) and the how-to wording (Q5) still need the owner's approval of the text (CLAUDE.md rule 1).
 
 - **Q1. How does the device trust the Jenkins controller's certificate for polling?**
   (a) HTTPS with the controller's fingerprint entered by the user, compared as in ADR-0008 item 3. **Recommended.** Works with self-signed and internal CA certificates. (b) HTTPS with the public CA store only: simple, but fails for most internal Jenkins servers. (c) Plain HTTP with the SYS-007 warning: the API token crosses the LAN in clear text, which is the case ADR-0008 C rejects for the device itself. Not recommended.
-  **Answer (assistant's recommendation): (a).** The user enters the controller's SHA-256 fingerprint once in the web interface; the device pins it and shows the fingerprint on the status page so the user can compare it. A changed fingerprint stops the poll and shows the error indication (R4).
+  **Answer (owner accepted, 2026-12-19): (a).** The user enters the controller's SHA-256 fingerprint once in the web interface; the device pins it and shows the fingerprint on the status page so the user can compare it. A changed fingerprint stops the poll and shows the error indication (R4).
 - **Q2. What happens before the device has a valid time?** (a) Poll does not run until SNTP succeeds; the error indication shows until then. **Recommended.** (b) Accept the controller certificate without a time check: contradicts SYS-031 as written.
-  **Answer (assistant's recommendation): (a).** No poll and no HTTPS connection until SNTP sets a valid time; the error indication shows meanwhile. Push still works without a clock, because the device's own certificate has fixed dates (ADR-0008 item 1).
+  **Answer (owner accepted, 2026-12-19): (a).** No poll and no HTTPS connection until SNTP sets a valid time; the error indication shows meanwhile. Push still works without a clock, because the device's own certificate has fixed dates (ADR-0008 item 1).
 - **Q3. Which mode is delivered first?** Push first (recommended, section 3). Or poll first, if no Jenkins job step is wanted for the first user.
-  **Answer (assistant's recommendation): push first**, then poll (section 8, steps 2 and 3).
+  **Answer (owner accepted, 2026-12-19): push first**, then poll (section 8, steps 2 and 3).
 - **Q4. SYS-003 says "HTTP POST".** ADR-0008 C requires TLS on the LAN. Proposed amendment: "HTTPS POST at the documented endpoint; plain HTTP only in the provisioning access point." The owner approves the amendment with the requirement (CLAUDE.md rule 1).
-  **Answer (assistant's recommendation): adopt the proposed wording,** and list SYS-003 as amended in the owner's approval text. Not applied to the requirement until the owner approves it.
+  **Answer (owner accepted, 2026-12-19): adopt the proposed wording,** and list SYS-003 as amended in the owner's approval text. Not applied to the requirement until the owner approves it.
 - **Q5. The Jenkins job step for push.** The how-to already describes a step added to the job. The owner accepts a small `curl` step that sends the neutral body of ADR-0005 item 7 with the token from the job's credentials, not written into the job in clear text. Confirm the wording before the how-to is changed.
-  **Answer (assistant's recommendation): accept the step,** with the token read from the Jenkins credential store (the job's credentials binding), never typed into the job script. The how-to changes only after the owner confirms the wording.
+  **Answer (owner accepted, 2026-12-19): accept the step,** with the token read from the Jenkins credential store (the job's credentials binding), never typed into the job script. The how-to changes only after the owner confirms the wording.
 - **Q6. Which SNTP server?** SYS-031 says "configurable". Default: the user's own router or a server the owner names. A public default is a choice of a third party; to be decided.
-  **Answer (assistant's recommendation): no built-in public server.** The setup page asks for a time server, defaulting to the router's address that the device gets by DHCP. If the router offers no time service, the user enters a server; the owner names the fallback before approval.
+  **Answer (owner accepted, 2026-12-19): no built-in public server.** The setup page asks for a time server, defaulting to the router's address that the device gets by DHCP. If the router offers no time service, the user enters a server; the owner names the fallback before approval.
 - **Q7. Ports and paths.** The push endpoint's TCP port and path, and whether the device answers on the access-point interface as well. Not decided here.
-  **Answer (assistant's recommendation): TCP 443 on the LAN interface only, at path `/lumnal/v1/status`** (the path is fixed, so the Jenkins step can be copied from the manual). The access-point interface serves only the setup pages on plain HTTP (ADR-0008 item 5), not the push endpoint. Port 80 on the LAN is closed or redirects without data.
+  **Answer (owner accepted, 2026-12-19): TCP 443 on the LAN interface only, at path `/lumnal/v1/status`** (the path is fixed, so the Jenkins step can be copied from the manual). The access-point interface serves only the setup pages on plain HTTP (ADR-0008 item 5), not the push endpoint. Port 80 on the LAN is closed or redirects without data.
 
 Risks:
 
