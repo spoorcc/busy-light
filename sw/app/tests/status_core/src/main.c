@@ -15,6 +15,9 @@
 #include "core/status_mapper.h"
 #include "core/status_poll.h"
 #include "core/status_state.h"
+#include "core/status_push.h"
+#include "app/status_app.h"
+#include "ports/status_fetch.h"
 
 static int extract(const char *json, const char *pointer, struct status_value *v)
 {
@@ -435,4 +438,290 @@ ZTEST(status_core, test_recovers_after_one_success_and_polling_goes_on)
 	zassert_true(status_poll_due(&p, 0U), "still due: polling continues during the error");
 	status_poll_finished(&p, true);
 	zassert_false(status_poll_in_error(&p), "one success recovers");
+}
+
+/* ---- push (SYS-003, SYS-004, SYS-005; ADR-0005 item 7 for the neutral body) ---- */
+
+#define PUSH_TOKEN "0123456789abcdef0123456789abcdef"
+
+static int push(struct status_push *p, uint32_t now, const char *token, const char *body)
+{
+	return status_push_handle(p, now, token, strlen(token), body, strlen(body));
+}
+
+static void push_default(struct status_push *p)
+{
+	zassert_equal(status_push_init(p, PUSH_TOKEN, 1000U, 60U), 0, "init");
+}
+
+ZTEST(status_core, test_push_state_is_accepted_and_shown)
+{
+	struct status_push p;
+
+	push_default(&p);
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"failed\"}"), STATUS_PUSH_OK, "accepted");
+	zassert_true(p.has_state, "a state is shown");
+	zassert_equal(p.state, STATUS_FAILED, "failed");
+}
+
+ZTEST(status_core, test_push_level_replaces_the_state)
+{
+	struct status_push p;
+
+	push_default(&p);
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"success\"}"), STATUS_PUSH_OK, "state");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"level\":500}"), STATUS_PUSH_OK, "level");
+	zassert_true(p.has_level, "level shown");
+	zassert_equal((unsigned int)p.level_permille, 500U, "500");
+	zassert_false(p.has_state, "the level replaces the state");
+}
+
+ZTEST(status_core, test_push_wrong_or_missing_token_is_refused_and_changes_nothing)
+{
+	struct status_push p;
+
+	push_default(&p);
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"success\"}"), STATUS_PUSH_OK, "first state");
+	zassert_equal(push(&p, 0U, "0123456789abcdef0123456789abcdee", "{\"state\":\"failed\"}"),
+		      STATUS_PUSH_UNAUTHORIZED, "one character off");
+	zassert_equal(push(&p, 0U, "0123456789abcdef", "{\"state\":\"failed\"}"), STATUS_PUSH_UNAUTHORIZED,
+		      "prefix of the token");
+	zassert_equal(push(&p, 0U, "", "{\"state\":\"failed\"}"), STATUS_PUSH_UNAUTHORIZED, "empty token");
+	zassert_equal(p.state, STATUS_SUCCESS, "state unchanged by refused pushes (SYS-004)");
+}
+
+ZTEST(status_core, test_push_body_limit_is_1_KiB)
+{
+	static char body[STATUS_PUSH_MAX_BODY + 1U];
+	struct status_push p;
+	size_t n = strlen("{\"state\":\"failed\"}");
+
+	push_default(&p);
+	memset(body, ' ', sizeof(body));
+	memcpy(body, "{\"state\":\"failed\"}", n);
+	body[STATUS_PUSH_MAX_BODY] = ' ';
+	zassert_equal(status_push_handle(&p, 0U, PUSH_TOKEN, strlen(PUSH_TOKEN), body, STATUS_PUSH_MAX_BODY),
+		      STATUS_PUSH_OK, "1024 bytes");
+	zassert_equal(status_push_handle(&p, 0U, PUSH_TOKEN, strlen(PUSH_TOKEN), body, STATUS_PUSH_MAX_BODY + 1U),
+		      STATUS_PUSH_TOO_LARGE, "1025 bytes");
+}
+
+ZTEST(status_core, test_push_malformed_or_ambiguous_body_is_400)
+{
+	struct status_push p;
+
+	push_default(&p);
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "not json"), STATUS_PUSH_BAD_REQUEST, "not json");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{}"), STATUS_PUSH_BAD_REQUEST, "neither field");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"failed\",\"level\":5}"), STATUS_PUSH_BAD_REQUEST,
+		      "both fields");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"unknown\"}"), STATUS_PUSH_BAD_REQUEST, "unknown state");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"level\":1001}"), STATUS_PUSH_BAD_REQUEST, "above 1000");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"level\":-1}"), STATUS_PUSH_BAD_REQUEST, "below 0");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"level\":\"5\"}"), STATUS_PUSH_BAD_REQUEST, "text level");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"level\":2.5}"), STATUS_PUSH_BAD_REQUEST, "fraction");
+	zassert_false(p.has_state, "nothing shown");
+	zassert_false(p.has_level, "nothing shown");
+}
+
+ZTEST(status_core, test_push_rate_limit_refuses_then_resets_with_the_window)
+{
+	struct status_push p;
+
+	zassert_equal(status_push_init(&p, PUSH_TOKEN, 3U, 10U), 0, "init");
+	zassert_equal(push(&p, 0U, PUSH_TOKEN, "{\"state\":\"success\"}"), STATUS_PUSH_OK, "1");
+	zassert_equal(push(&p, 1U, PUSH_TOKEN, "{\"state\":\"success\"}"), STATUS_PUSH_OK, "2");
+	zassert_equal(push(&p, 2U, PUSH_TOKEN, "{\"state\":\"success\"}"), STATUS_PUSH_OK, "3");
+	zassert_equal(push(&p, 5U, PUSH_TOKEN, "{\"state\":\"failed\"}"), STATUS_PUSH_RATE_LIMITED, "4th in window");
+	zassert_equal(p.state, STATUS_SUCCESS, "the refused push changed nothing");
+	zassert_equal(push(&p, 10U, PUSH_TOKEN, "{\"state\":\"failed\"}"), STATUS_PUSH_OK, "new window");
+	zassert_equal(p.state, STATUS_FAILED, "failed");
+}
+
+ZTEST(status_core, test_push_init_limits)
+{
+	struct status_push p;
+	char long_token[STATUS_PUSH_TOKEN_MAX + 2U];
+
+	zassert_equal(status_push_init(&p, "", 1U, 1U), -EINVAL, "empty token");
+	memset(long_token, 'x', sizeof(long_token));
+	long_token[STATUS_PUSH_TOKEN_MAX + 1U] = '\0';
+	zassert_equal(status_push_init(&p, long_token, 1U, 1U), -EINVAL, "65 characters");
+	zassert_equal(status_push_init(&p, PUSH_TOKEN, 0U, 1U), -EINVAL, "no requests allowed");
+	zassert_equal(status_push_init(&p, PUSH_TOKEN, 1U, 0U), -EINVAL, "zero window");
+}
+
+/* SYS-005 (TC-005): random requests, none with the token, never a state change and never a crash */
+ZTEST(status_core, test_push_random_requests_never_change_the_state)
+{
+	static const char alphabet[] = "{}[]\":,0123456789.-+eE truefalsnul\\abcdefSUCCESS";
+	static char body[STATUS_PUSH_MAX_BODY + 64U];
+	struct status_push p;
+	uint32_t seed = 12345U;
+	unsigned int ok_count = 0U;
+
+	zassert_equal(status_push_init(&p, PUSH_TOKEN, 1000000U, 1U), 0, "init");
+	status_push_handle(&p, 0U, PUSH_TOKEN, strlen(PUSH_TOKEN), "{\"state\":\"success\"}", 19U);
+	zassert_equal(p.state, STATUS_SUCCESS, "start state");
+	for (unsigned int i = 0U; i < 10000U; i++) {
+		size_t n;
+		int rc;
+
+		seed = (seed * 1103515245U) + 12345U;
+		n = (seed >> 16) % (STATUS_PUSH_MAX_BODY + 64U);
+		for (size_t k = 0U; k < n; k++) {
+			seed = (seed * 1103515245U) + 12345U;
+			body[k] = alphabet[(seed >> 16) % (sizeof(alphabet) - 1U)];
+		}
+		rc = status_push_handle(&p, 0U, "guess", 5U, body, n);
+		if (rc == STATUS_PUSH_OK) {
+			ok_count++;
+		}
+	}
+	zassert_equal(ok_count, 0U, "no request with a wrong token is accepted");
+	zassert_equal(p.state, STATUS_SUCCESS, "state unchanged after 10000 requests");
+}
+
+/* ---- poll application layer (SYS-006, SYS-007, SYS-010) ---- */
+
+struct fake_fetch {
+	int rc;
+	const char *body;
+	unsigned int calls;
+};
+
+static int fake_fetch_fn(void *user, char *buf, size_t cap, size_t *len)
+{
+	struct fake_fetch *f = user;
+	size_t n;
+
+	f->calls++;
+	if (f->rc != 0) {
+		return f->rc;
+	}
+	n = strlen(f->body);
+	if (n > cap) {
+		return -EMSGSIZE;
+	}
+	memcpy(buf, f->body, n);
+	*len = n;
+	return 0;
+}
+
+static void app_init_jenkins(struct status_app *a, struct fake_fetch *f)
+{
+	static struct status_source src;
+	static struct status_fetch_port port;
+
+	src.kind = SOURCE_JENKINS;
+	port.fetch = fake_fetch_fn;
+	port.user = f;
+	zassert_equal(status_app_init(a, &src, &port, STATUS_POLL_DEFAULT_S), 0, "init");
+}
+
+ZTEST(status_core, test_app_first_pass_fetches_and_shows_the_state)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = 0, .body = "{\"building\":false,\"result\":\"SUCCESS\"}", .calls = 0U};
+	enum status_state s;
+
+	app_init_jenkins(&a, &f);
+	status_app_pass(&a, 0U);
+	zassert_equal(f.calls, 1U, "fetched once");
+	zassert_true(status_app_state(&a, &s), "a state is shown");
+	zassert_equal(s, STATUS_SUCCESS, "success");
+	zassert_false(status_app_in_error(&a), "no error");
+}
+
+ZTEST(status_core, test_app_does_not_fetch_before_the_interval)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = 0, .body = "{\"building\":true,\"result\":null}", .calls = 0U};
+
+	app_init_jenkins(&a, &f);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 29U);
+	zassert_equal(f.calls, 1U, "only the first pass fetched");
+	status_app_pass(&a, 30U);
+	zassert_equal(f.calls, 2U, "fetched at the interval");
+}
+
+ZTEST(status_core, test_app_three_failures_show_the_error_and_recovery_clears_it)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = -ECONNREFUSED, .body = "", .calls = 0U};
+	enum status_state s;
+
+	app_init_jenkins(&a, &f);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 30U);
+	zassert_false(status_app_in_error(&a), "two failures");
+	status_app_pass(&a, 60U);
+	zassert_true(status_app_in_error(&a), "three failures show the error (SYS-010)");
+
+	f.rc = 0;
+	f.body = "{\"building\":false,\"result\":\"FAILURE\"}";
+	status_app_pass(&a, 90U);
+	zassert_false(status_app_in_error(&a), "one success clears the error");
+	zassert_true(status_app_state(&a, &s), "state shown again");
+	zassert_equal(s, STATUS_FAILED, "failed");
+}
+
+ZTEST(status_core, test_app_unmappable_answer_is_a_failed_poll)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = 0, .body = "{\"building\":false,\"result\":\"NOT_BUILT\"}", .calls = 0U};
+
+	app_init_jenkins(&a, &f);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 30U);
+	status_app_pass(&a, 60U);
+	zassert_true(status_app_in_error(&a), "three unmappable answers");
+}
+
+ZTEST(status_core, test_app_answer_larger_than_the_buffer_is_a_failed_poll)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = -EMSGSIZE, .body = "", .calls = 0U};
+
+	app_init_jenkins(&a, &f);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 30U);
+	status_app_pass(&a, 60U);
+	zassert_true(status_app_in_error(&a), "too large counts as failed");
+}
+
+ZTEST(status_core, test_app_table_and_level_sources)
+{
+	struct status_app a;
+	struct fake_fetch f = {.rc = 0, .body = "{\"v\":50}", .calls = 0U};
+	static struct status_source src;
+	static struct status_fetch_port port;
+	static struct status_level lv;
+	uint16_t lvl;
+
+	memset(&lv, 0, sizeof(lv));
+	strcpy(lv.pointer, "/v");
+	lv.min_micro = 0;
+	lv.max_micro = 100000000;
+	src.kind = SOURCE_LEVEL;
+	src.level = &lv;
+	port.fetch = fake_fetch_fn;
+	port.user = &f;
+	zassert_equal(status_app_init(&a, &src, &port, 30U), 0, "init");
+	status_app_pass(&a, 0U);
+	zassert_true(status_app_level(&a, &lvl), "level shown");
+	zassert_equal((unsigned int)lvl, 500U, "50 percent");
+	zassert_false(status_app_in_error(&a), "no error");
+}
+
+ZTEST(status_core, test_app_init_refuses_bad_arguments)
+{
+	struct status_app a;
+	struct status_source src = {.kind = SOURCE_JENKINS};
+	struct status_fetch_port port = {.fetch = fake_fetch_fn, .user = NULL};
+
+	zassert_equal(status_app_init(&a, NULL, &port, 30U), -EINVAL, "no source");
+	zassert_equal(status_app_init(&a, &src, NULL, 30U), -EINVAL, "no port");
+	zassert_equal(status_app_init(&a, &src, &port, 4U), -EINVAL, "interval below 5 s");
 }

@@ -9,5 +9,7 @@ target_sources(app PRIVATE
   src/main.c
   ../../src/core/status_json.c
   ../../src/core/status_mapper.c
-  ../../src/core/status_poll.c)
+  ../../src/core/status_poll.c
+  ../../src/core/status_push.c
+  ../../src/app/status_app.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

@@ -121,8 +121,8 @@ Order of delivery, each step gated by an approved requirement and a passing test
 
 0. **Spike (no product code):** RAM and flash of the TLS server and client on the ESP32-C3 with Wi-Fi on, written up in plan 32 (`docs/plans/32-spike-jenkins-tls-ram.md`). Result in `docs/verification/reports/spike-32-tls-ram.md`. Gate for steps 2 and 3.
 1. **Status core (host only):** the state model, mapper, JSON extractor and poll interval, with the tests of section 6. Gates: SYS-006 and SYS-007 (Approved 2026-12-19) and ADR-0005 (Accepted). The failed-poll counter (SYS-010) and the unknown state (SYS-008) are not in this step: both are Draft, and CLAUDE.md rule 1 blocks coding them until they are approved. The first version of this plan named only SYS-007 and ADR-0005; that was incomplete.
-2. **Push adapter:** HTTPS server, token check, limits, fuzz test. Needs SYS-003 (amended, Q4), SYS-004, SYS-005 approved; ADR-0008 already Accepted.
-3. **Poll adapter:** SNTP, HTTPS client, Jenkins preset. Needs SYS-006, SYS-007, SYS-031 approved and Q1 and Q2 decided.
+2. **Push adapter (host part done 2026-12-19: `core/status_push`, handler and 10 000-request run; Zephyr side blocked by spike 32):** HTTPS server, token check, limits, fuzz test. Needs SYS-003 (amended, Q4), SYS-004, SYS-005 approved; ADR-0008 already Accepted.
+3. **Poll adapter (host part done 2026-12-19: `app/status_app` over `ports/status_fetch.h`; Zephyr side blocked by SYS-031 and the spike):** SNTP, HTTPS client, Jenkins preset. Needs SYS-006, SYS-007, SYS-031 approved and Q1 and Q2 decided.
 4. **Documentation:** the how-to loses its "Not available yet" note only after the bench end-to-end test (TC-007) has run and recorded a result.
 
 Rollback: each adapter is a separate build option (`CONFIG_LUMNAL_STATUS_PUSH`, `CONFIG_LUMNAL_STATUS_POLL`). Turning one off leaves the core and the other adapter unchanged.
