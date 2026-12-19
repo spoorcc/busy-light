@@ -1,6 +1,6 @@
 # 32 -- Spike: TLS server and client on the ESP32-C3 for the Jenkins flow (design doc)
 
-- **Status:** Draft. The owner has not approved it. Needs an ESP32-C3 dev kit; the kit status is not known from the repository (section 5).
+- **Status:** Draft. The owner has not approved it. Owner decision (2026-12-19): no kit; the spike runs in simulation where it can. Section 2a says which measurements it can and cannot answer.
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (exploratory; no product code; the spike firmware is not committed to `sw/app`)
 - **Requirements addressed:** SYS-003 to SYS-007 (Approved 2026-12-19), SYS-026 (Draft), SYS-031 (Draft), SYS-034 (Draft)
@@ -21,6 +21,37 @@ Out of scope: the full spike 7.1 (E0, E1, E3, E4, E9 to E14), the provisioning a
 - Keys are spike-only, labelled "SPIKE-ONLY", never used for a release, and kept out of Git (as spike 7.1 section 8).
 - Requirements used as pass rules are the bracketed values as written in SYS-026, SYS-031, SYS-034 and plan 31 section 6. Where a value is still in brackets, the report states the value used.
 - Assumption: a LAN time server and a Jenkins-like HTTPS test server run on a PC on the same network (a Python script, as in spike 7.1 E5).
+
+## 2a. Simulation (owner decision, no kit)
+
+The owner has no ESP32-C3 kit and chose simulation. The simulator is `native_sim/native/64` (the project's software test
+target, CI step 3 and 4, and the one the suites use). It runs the application on the host, not on the chip. What it can
+answer for this spike:
+
+| Id | Simulation result | Why |
+|----|-------------------|-----|
+| M1 | Cannot answer | Flash and RAM of the ESP32-C3 need the RISC-V build. `native_sim` gives host sizes only. A build for `esp32c3_devkitm` would give the flash image size and static RAM (not the heap under load); it needs the RISC-V toolchain, which is not installed (section 2a.2) |
+| M2 | Logic only | The handshake depends on the device TLS stack. A host run tests the request handling and the token check, not the handshake time on the chip |
+| M3 | Logic only | Same: the pinned-fingerprint check can be tested on the host; the handshake time cannot |
+| M4 | Cannot answer | The heap of `native_sim` is the host heap. The ESP32-C3 lowest-free-heap figure needs the chip |
+| M5 | Cannot answer | The entropy driver's seeded state with Wi-Fi on is a chip property |
+| M6 | Answerable | The clock gate is logic: no outgoing HTTPS before a valid time. A fake-clock test on `native_sim` covers it |
+
+Result of the simulation run: section 2a.1. Plan 31 step 0 stays open until M1, M4 and M5 are measured on a chip. The
+simulation can close M6 and the logic part of M2 and M3.
+
+### 2a.1 What was run
+
+- `west twister -T sw/sw/app/tests -p native_sim/native/64` with the workspace at the session branch (Zephyr v4.5.0, the
+  pin of `sw/west.yml`): 4 configurations, 109 of 109 test cases passed (the suites `power_cap`, `led_out`,
+  `power_cap_app` and `power_cap_zephyr`).
+- `west build -b native_sim/native/64 sw/sw/app --pristine`: built and linked.
+- The report of this run is `docs/verification/reports/spike-32-sim-baseline.md`.
+
+### 2a.2 Not run
+
+- The RISC-V build for `esp32c3_devkitm` (no toolchain; a download of the Zephyr SDK would be needed; not done).
+- Any measurement on a chip, the TLS handshake over Wi-Fi, the entropy state, and the heap under load.
 
 ## 3. Measurements and pass rules
 
