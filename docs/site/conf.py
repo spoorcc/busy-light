@@ -7,6 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+import docs_architecture  # noqa: E402
 import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
 import docs_howto_panels  # noqa: E402
@@ -118,6 +119,7 @@ docs_setup_panels.generate()
 docs_howto_panels.generate()
 docs_requirements.generate()
 docs_trace.generate()
+docs_architecture.generate()
 docs_registers.generate()
 
 

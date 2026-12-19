@@ -113,6 +113,13 @@ reference/evidence-register
 ```
 
 ```{toctree}
+:caption: Architecture
+:hidden:
+
+architecture/index
+```
+
+```{toctree}
 :caption: Explanation
 :hidden:
 
