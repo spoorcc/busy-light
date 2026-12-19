@@ -1,14 +1,11 @@
 @startuml sw-ports-adapters
-!pragma layout smetana
-left to right direction
 skinparam defaultFontName "Noto Sans"
 skinparam defaultFontSize 14
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam roundCorner 14
-skinparam componentStyle rectangle
-skinparam nodesep 28
-skinparam ranksep 70
+skinparam roundCorner 60
+skinparam nodesep 40
+skinparam ranksep 60
 skinparam titleFontSize 18
 skinparam titleFontColor #1B1E23
 skinparam ArrowColor #55585E
@@ -18,27 +15,33 @@ skinparam ArrowFontSize 12
 skinparam NodeBackgroundColor #F4F3EE
 skinparam NodeBorderColor #B4B7BC
 skinparam NodeFontColor #1B1E23
-skinparam ActorBorderColor #1B1E23
-skinparam ActorFontColor #1B1E23
 skinparam RectangleBorderColor #308C89
 skinparam RectangleFontColor #1E4E5A
 skinparam RectangleFontStyle bold
 skinparam ComponentBorderColor #308C89
-title Lumnal firmware - ports and adapters (ADR-0040, draft)
+skinparam ComponentFontColor #1B1E23
+skinparam InterfaceBorderColor #E6A01C
+skinparam InterfaceBackgroundColor #FFF4DC
+skinparam InterfaceFontColor #1B1E23
+skinparam LegendBackgroundColor #F4F3EE
+skinparam LegendBorderColor #DAD8D0
+skinparam LegendFontColor #55585E
+skinparam LegendFontSize 12
+title Lumnal firmware - ports and adapters (ADR-0040, proposed)
 
-rectangle "Domain (pure C, no Zephyr)" #FBFBF8 {
+rectangle "Core (pure C, no Zephyr)" #FBFBF8 {
   component "power_cap\nSW-005 to SW-010" as cap #E8F3F2
   component "led_out\nSW-011 choke point" as led #E8F3F2
-}
-
-rectangle "Application (pure C, no Zephyr)" #FBFBF8 {
   component "power_cap_app\nboot sequence and loop pass" as app #E8F3F2
 }
 
-rectangle "Port (pure C)" #FBFBF8 {
-  component "struct platform_port\ninputs, edges, store,\nwatchdog, clock, events" as port #FFF4DC
-  component "led_driver.h\nLED output" as ledport #FFF4DC
-}
+interface "platform_port\ninputs, edges, store,\nwatchdog, clock, events" as port
+interface "led_driver.h\nLED output" as ledport
+
+app --> cap : decides the cap
+app --> led : sends frames
+app -down-> port : calls
+led -down-> ledport : only call site
 
 rectangle "Zephyr adapter" #FBFBF8 {
   component "power_cap_zephyr\nGPIO, interrupts, clock, log" as zad #F4F3EE
@@ -46,11 +49,7 @@ rectangle "Zephyr adapter" #FBFBF8 {
   component "led_driver_stub\nLED driver" as drv #F4F3EE
 }
 
-app --> cap : decides the cap
-app --> led : sends frames
-app --> port : calls
-zad ..> port : fills the table
+zad -up-> port : implements
 zad --> hw : hardware seam
-led --> ledport : only call site
-drv ..> ledport : implements
+drv -up-> ledport : implements
 @enduml
