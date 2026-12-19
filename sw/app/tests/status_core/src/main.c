@@ -392,3 +392,47 @@ ZTEST(status_core, test_poll_due_at_the_interval)
 	zassert_false(status_poll_due(&p, 129U), "not due before the interval");
 	zassert_true(status_poll_due(&p, 130U), "due at the interval");
 }
+
+/* ---- failed polls (SYS-010): three successive failures show the error indication ---- */
+
+ZTEST(status_core, test_three_successive_failures_show_the_error)
+{
+	struct status_poll p;
+
+	zassert_equal(status_poll_init(&p, 30U), 0, "init");
+	zassert_false(status_poll_in_error(&p), "no error before any poll");
+	status_poll_finished(&p, false);
+	status_poll_finished(&p, false);
+	zassert_false(status_poll_in_error(&p), "two failures are not enough");
+	status_poll_finished(&p, false);
+	zassert_true(status_poll_in_error(&p), "third failure shows the error");
+}
+
+ZTEST(status_core, test_a_success_clears_the_error_and_the_count)
+{
+	struct status_poll p;
+
+	zassert_equal(status_poll_init(&p, 30U), 0, "init");
+	status_poll_finished(&p, false);
+	status_poll_finished(&p, false);
+	status_poll_finished(&p, true);
+	status_poll_finished(&p, false);
+	status_poll_finished(&p, false);
+	zassert_false(status_poll_in_error(&p), "the success reset the count");
+	status_poll_finished(&p, false);
+	zassert_true(status_poll_in_error(&p), "three failures again after the success");
+}
+
+ZTEST(status_core, test_recovers_after_one_success_and_polling_goes_on)
+{
+	struct status_poll p;
+
+	zassert_equal(status_poll_init(&p, 30U), 0, "init");
+	for (unsigned int i = 0U; i < 10U; i++) {
+		status_poll_finished(&p, false);
+	}
+	zassert_true(status_poll_in_error(&p), "error after many failures");
+	zassert_true(status_poll_due(&p, 0U), "still due: polling continues during the error");
+	status_poll_finished(&p, true);
+	zassert_false(status_poll_in_error(&p), "one success recovers");
+}

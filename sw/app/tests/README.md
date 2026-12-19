@@ -9,7 +9,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
 | `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 18 | `sw/app/src/power_cap_zephyr.c` (the Zephyr adapter), `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
 | `power_cap_app/` (`lumnal.power_cap_app`) | `native_sim/native/64` | 12 | `sw/app/src/app/power_cap_app.c` (ADR-0040): the application layer through fake role ports (`struct power_cap_ports`); boot order, failure paths, pass, edges, cap change, lock, optional log. No GPIO |
-| `status_core/` (`lumnal.status_core`) | `native_sim/native/64` | 22 | `sw/app/src/core/` (plan 31 step 1): restricted JSON extraction (ADR-0005 items 2 and 3), table, level and Jenkins mappers (items 4 to 6), poll interval (SYS-006, SYS-007, SYS-032); pure C |
+| `status_core/` (`lumnal.status_core`) | `native_sim/native/64` | 25 | `sw/app/src/core/` (plan 31 step 1): restricted JSON extraction (ADR-0005 items 2 and 3), table, level and Jenkins mappers (items 4 to 6), poll interval and failed-poll counter (SYS-006, SYS-007, SYS-010, SYS-032); pure C |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
 The case counts are the `ZTEST` lines in each suite (`python3 scripts/readme_facts.py` counts them).

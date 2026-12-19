@@ -24,3 +24,14 @@
 - Push and poll adapters (plan 31 steps 2 and 3); the core is not yet in the application build (`sw/app/CMakeLists.txt`).
 - Coverage and sanitizers for the new files (CI step 3 covers `sw/app/tests` with gcov thresholds that apply to
   `led_out.c` and `power_cap.c` only for now).
+
+## Failed-poll counter (SYS-010), added on 2026-12-19
+
+- Three successive failed polls show the connection-error indication; a success clears the count; polling goes on
+  while the error shows. Code: `status_poll_finished` and `status_poll_in_error` in `sw/app/src/core/status_poll.c`.
+  The limit of three is the bracketed value of SYS-010, approved as written.
+- Tests: `test_three_successive_failures_show_the_error`, `test_a_success_clears_the_error_and_the_count`,
+  `test_recovers_after_one_success_and_polling_goes_on`. Mutation check: a limit of four fails four tests.
+- Result under twister (native_sim): status_core 25 of 25; all software suites 134 of 134 (109 + 25).
+- Not done: the on-ring indication (the app layer and the LED output) and the timing of "within one poll interval and
+  at most 15 min" (the caller's poll loop). Only the counter is in the core.
