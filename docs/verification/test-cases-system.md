@@ -577,3 +577,84 @@
 - **Expected result / pass criteria:** the documented state for each value; the indication of SYS-010 when the sign-in ends; no token after the reset; the ring changes within the time of SYS-055.
 - **Automated:** no (the function does not exist)
 - **Evidence:** not run
+
+### TC-351 Flow engine nodes, effects and composition
+
+- **Verifies:** SYS-056
+- **Level:** Unit and property on the host (`native_sim`)
+- **Procedure:** Suites `flow_engine`, `flow_fx` (plan 30 T3, T4, T5, T7): each node for normal, edge and invalid inputs; effect arithmetic of annex section 9; lifetime rules 1 to 6; priority and transparency; random valid graphs against a reference interpreter.
+- **Expected result / pass criteria:** exact outputs and frames; each node once per event; no heap call after init.
+- **Automated:** yes (`sw/app/tests/flow_engine`, `flow_fx`; step 2 and 3 of plan 30)
+- **Evidence:** not run (no code yet)
+
+### TC-354 Flash limit on the composed output
+
+- **Verifies:** SYS-057
+- **Level:** Unit on the host, and Analysis
+- **Procedure:** Suite `flow_safety` (plan 30 T6): 10 Hz blink, event-driven toggling, rotation, gradient scroll, overlapping zones, red alternation, steady frames, device indications, release from a hold. Analysis: the open work of `flow-flash-safety-basis.md` section 4.
+- **Expected result / pass criteria:** never more than [3] flashes per second in any region on the output; steady frames and device indications pass unchanged; the analysis confirms or changes the numbers.
+- **Automated:** yes for the test (step 3, after the analysis gate); no for the analysis
+- **Evidence:** not run
+
+### TC-355 Precedence of device indications and the single output point
+
+- **Verifies:** SYS-058
+- **Level:** Integration on the host
+- **Procedure:** Suites `flow_mux` and `led_out` with the real limiter (plan 30 T8, T16, T24): precedence list; reference frame set and cleared; one safety call per tick; `check_led_choke_point.py` and its negative tests.
+- **Expected result / pass criteria:** the order of SYS-058 in every combination; a flow without error handling still shows the error and stale indications; the choke rules fail on their fixtures.
+- **Automated:** yes (step 4)
+- **Evidence:** not run
+
+### TC-356 Export of a flow
+
+- **Verifies:** SYS-059
+- **Level:** Unit
+- **Procedure:** Plan 30 T11: repeat export, foreign file round trip, compact form round trip and byte golden vector, search of the output for secrets.
+- **Expected result / pass criteria:** byte-identical; no secret.
+- **Automated:** yes (step 1)
+- **Evidence:** not run
+
+### TC-357 Import is disabled and summarised
+
+- **Verifies:** SYS-060
+- **Level:** Integration (increment 1b)
+- **Procedure:** Plan 30 T17 (summary against a model; import never enables; long names).
+- **Expected result / pass criteria:** as SYS-060.
+- **Automated:** yes (plan 31)
+- **Evidence:** not run
+
+### TC-359 Predefined flows give the required behaviour
+
+- **Verifies:** SYS-061
+- **Level:** Golden frame tables on the host
+- **Procedure:** Plan 30 T9: each preset against its table (annex 11a for the default appearance).
+- **Expected result / pass criteria:** identical frames; first frame `unknown`.
+- **Automated:** yes (step 5)
+- **Evidence:** not run
+
+### TC-360 Flow fault indication and recovery
+
+- **Verifies:** SYS-062
+- **Level:** Unit, then integration (1b for the boot-loop guard)
+- **Procedure:** Plan 30 T21, T22: time overrun, queue overflow, internal error; boot-loop guard; restore presets.
+- **Expected result / pass criteria:** fault indication at the first fault; no stale success; other flows keep running.
+- **Automated:** yes
+- **Evidence:** not run
+
+### TC-363 Flow documentation
+
+- **Verifies:** SYS-063
+- **Level:** Inspection and Demonstration
+- **Procedure:** `python3 -I scripts/check_docs_style.py`; a person builds the three example flows from the manual (plan 30 T14).
+- **Expected result / pass criteria:** no style finding; no failing step; findings recorded.
+- **Automated:** the style check yes; the demonstration no
+- **Evidence:** not run
+
+### TC-370 Factory reset removes flows and slots
+
+- **Verifies:** SYS-041 (proposed amendment of plan 30)
+- **Level:** Integration (increment 1b)
+- **Procedure:** Plan 30 T19: create user flows and slots, factory reset.
+- **Expected result / pass criteria:** user flows, slots and the host list are gone; presets stay.
+- **Automated:** yes (plan 31)
+- **Evidence:** not run

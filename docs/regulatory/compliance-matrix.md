@@ -197,13 +197,13 @@ Check by the assistant (`regulatory-check`) of `docs/plans/30-flow-programming.m
 
 | Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
 |----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
-| GPSR (EU) 2023/988 *(verify)* | Risk assessment of foreseeable hazards, including flashing light that can trigger photosensitive seizures | R4 (plan 30 draft, not yet a requirement) | T6 (plan 30) | `technical-file/03-risk-and-safety/flow-flash-safety-basis.md` | Open: no standard text read; thresholds are working figures |
-| Flash and flicker guidance (WCAG 2.3.1 style, ITU-R BT.1702, lighting flicker reports) *(verify)* | Limit flashes per second, luminance change and red flash | R4 | T6 | same file | Open: applicability to a status light not established |
-| CRA Annex I Part I (2)(h)-(j) *(verify)* | Minimise attack surface; resilience. A flow file is a new untrusted input; a flow makes the device an HTTP client | R2, R3, R7, R8, R15, R18 (drafts) | T1, T2, T10, T17 | -- | Open |
-| CRA Annex I Part I (2)(d) *(verify)* | Access control: flow import, enable and delete need login and CSRF protection | R15 | T17 | -- | Open |
-| CRA Annex I Part I (2)(e), (f) *(verify)* | Confidentiality of stored credentials; credentials never leave to another host and are not exported | R6, R8, R17 | T10, T11, T19 | -- | Open |
-| RED Art. 3(3)(d), (e) / EN 18031-1 *(verify)* | Network protection and privacy: the device contacts hosts named in a flow; flows may carry author text | R8, R20 | T10 | gap analysis to write | Open |
-| GDPR *(verify)* | Personal data: `author` and `licence` in shared flows; flow names in logs | R6, R12 | T11 | -- | Open: owner decision Q-F |
+| GPSR (EU) 2023/988 *(verify)* | Risk assessment of foreseeable hazards, including flashing light that can trigger photosensitive seizures | SYS-057 | T6 (plan 30) | `technical-file/03-risk-and-safety/flow-flash-safety-basis.md` | Open: no standard text read; thresholds are working figures |
+| Flash and flicker guidance (WCAG 2.3.1 style, ITU-R BT.1702, lighting flicker reports) *(verify)* | Limit flashes per second, luminance change and red flash | SYS-057 | T6 | same file | Open: applicability to a status light not established |
+| CRA Annex I Part I (2)(h)-(j) *(verify)* | Minimise attack surface; resilience. A flow file is a new untrusted input; a flow makes the device an HTTP client | SW-012, SW-013, SYS-060, SW-014, SW-018, SW-020 (drafts) | T1, T2, T10, T17 | -- | Open |
+| CRA Annex I Part I (2)(d) *(verify)* | Access control: flow import, enable and delete need login and CSRF protection | SW-018 | T17 | -- | Open |
+| CRA Annex I Part I (2)(e), (f) *(verify)* | Confidentiality of stored credentials; credentials never leave to another host and are not exported | SYS-059, SW-014, SYS-041 (amendment) | T10, T11, T19 | -- | Open |
+| RED Art. 3(3)(d), (e) / EN 18031-1 *(verify)* | Network protection and privacy: the device contacts hosts named in a flow; flows may carry author text | SW-014, SW-022 | T10 | gap analysis to write | Open |
+| GDPR *(verify)* | Personal data: `author` and `licence` in shared flows; flow names in logs | SYS-059, SW-016 | T11 | -- | Open: owner decision Q-F |
 | CRA Annex I Part II (1) *(verify)* | SBOM: the flow parser is own code; any JSON library chosen in the spike is added | SYS-044 | TC-044 | `technical-file/05-cybersecurity/sbom/` | Open |
 | CRA Annex I Part II (2)-(8) *(verify)* | Vulnerability handling now covers a new input parser and shared flows | SYS-045 | TC-045 | `technical-file/05-cybersecurity/vulnerability-handling.md` | Open |
 

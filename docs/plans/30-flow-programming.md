@@ -1,6 +1,6 @@
 # 30 -- Flow-based programming of the light (design doc)
 
-- **Status:** Draft, revision 4 (after goldfish round 1 and four readiness passes, all NO-GO, see section 9). Not approved. Only the owner approves.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "I approve all"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-owner-approval.md`). Revision 4, after goldfish round 1 and four readiness passes, **all NO-GO; no GO was obtained**. The approval covers this plan, the defaults of its open questions and annex 11a; it does not cover the requirement drafts, the ADR or the risk entries, which are drafted after it. Implementation still needs Approved requirements (CLAUDE.md rule 1).
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (engine, flow format, presets), later web (editor); docs
 - **Requirements addressed (status read from the repo on 2026-12-19):** Approved: SYS-032, SW-011. **Draft:** NEED-004, NEED-007, SYS-002, SYS-006, SYS-007, SYS-008, SYS-009, SYS-010, SYS-011, SYS-017, SYS-018, SYS-033, SYS-040, SYS-041, SYS-047. New requirements are drafted in section 8 (R1 to R20); they do not exist yet.
@@ -460,7 +460,7 @@ Risks are to be added to `docs/risk/risk-register.md` when the requirements are 
 | Rk10 | Hostile or malformed stored data after corruption | `flow_store_load` fuzzed; checksum; disable on fail |
 | Rk11 | Flow thread starves or races the LED loop | One queue; only `frame_mux` writes frames; watchdog stays in the LED loop (4.4) |
 
-**Open questions for the owner.** Until the owner answers a question, the text of this plan is the default and is what an implementation builds: Q-C default-deny hosts; Q-I plain `http` with a credential refused; Q-K `latest` node plus priority; Q-A [64] nodes and [4] enabled flows; Q-B priority only; Q-E no button node; Q-F `author`, `licence` and `version` optional, no signature; Q-G the name "flow"; Q-J factory reset is the only recovery path. An answer that differs changes the plan and the affected requirement drafts before approval.
+**Questions for the owner: answered on 2026-12-19 ("I approve all"): the defaults below stand, Q-L and Q-M as stated, Q-D in part (analysis open), Q-H closed.** The text of this plan is therefore the default and is what an implementation builds: Q-C default-deny hosts; Q-I plain `http` with a credential refused; Q-K `latest` node plus priority; Q-A [64] nodes and [4] enabled flows; Q-B priority only; Q-E no button node; Q-F `author`, `licence` and `version` optional, no signature; Q-G the name "flow"; Q-J factory reset is the only recovery path. An answer that differs changes the plan and the affected requirement drafts before approval.
 
 - **Q-D (decided in part, 2026-12-19).** Working basis adopted (3 flashes per second, 10 % luminance, 5 % red, on the final frame). **Still open:** which standard applies, and the analysis in the record `flow-flash-safety-basis.md` section 4. It gates `fx.*` code and the final R4, not the drafting of R1 to R20 and the ADR.
 - **Q-H (decided, 2026-12-19).** The engine enforces the built-in error and stale indication; no flow can remove it. Closed.
@@ -502,6 +502,8 @@ Risks are to be added to `docs/risk/risk-register.md` when the requirements are 
 | R18 | The input queue shall not drop events silently; overflow shall give the fault indication | SYS-005, SYS-010 |
 | R19 | `fx.level` shall follow SYS-032 and SYS-047 including the start LED input | SYS-032, SYS-047 |
 | R20 | HTTPS polls shall verify certificates and wait for time | SYS-030, SYS-031 |
+
+**IDs assigned on 2026-12-19 (drafts, waiting for the owner):** R1 = SYS-056, R2 = SW-012, R3 = SW-013, R4 = SYS-057, R5 = SYS-058, R6 = SYS-059, R7 = SYS-060, R8 = SW-014, R9 = SYS-061, R10 = SYS-062, R11 = SW-015, R12 = SW-016, R13 = SYS-063, R14 = SW-017, R15 = SW-018, R16 = SW-019, R17 = SYS-041 (amendment), R18 = SW-020, R19 = SW-021, R20 = SW-022. New needs: NEED-024 (flows), NEED-025 (light effects that cannot harm). Risks: RISK-062 to RISK-066. Architecture: ARCH-020. Test cases: TC-351 to TC-370 (T-label to TC mapping in each TC). ADR-0040 is Proposed.
 
 **Existing records that change when the owner approves (all Draft except SYS-032 and SW-011):** SYS-002 and SYS-008 (behaviour comes from flows), SYS-009 (`latest` node),
 SYS-010 and SYS-033 (engine-enforced, or Q-H), SYS-011, SYS-014 and SYS-015 (web interface), SYS-016 (flow endpoints), SYS-018 (fault and idle patterns), SYS-027, SYS-041, SYS-047, SW-001 (limits per node), SW-011 (compositor reference frame; no change of its Approved text is planned, the plan only uses it), ARCH-012, ARCH-013, ARCH-014 and a new ARCH item for the flow engine.

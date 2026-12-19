@@ -122,3 +122,102 @@
 - **Expected result / pass criteria:** clean build; the same pass counts as the baseline of `docs/verification/reports/plan-25-baseline.md`; `CONFIG_LUMNAL_*` present and `CONFIG_BUSY_LIGHT_*` absent; no log parser depends on the old start message.
 - **Automated:** yes (S2; the baseline could not be observed here)
 - **Evidence:** see `docs/verification/reports/plan-25-rename.md` (2026-12-16)
+
+### TC-352 Flow validation, limits and error codes
+
+- **Verifies:** SW-012
+- **Level:** Unit on the host
+- **Procedure:** Plan 30 T1, T23, T25: every limit one over and at the limit; one corpus file per `FLOW_ERR_*` code; parameter ranges; the annex example as golden vector; schema script and corpus script.
+- **Expected result / pass criteria:** each reject file gives its code; nothing stored on error; scripts exit 0.
+- **Automated:** yes (`sw/app/tests/flow_parse`, `flow_validate`, `scripts/check_flow_corpus.py`; step 1)
+- **Evidence:** not run
+
+### TC-353 Fuzz of flow input
+
+- **Verifies:** SW-013
+- **Level:** Fuzz (seeded mutation loop in a ztest suite)
+- **Procedure:** Plan 30 T2 over `flow_parse`, `flow_validate`, `flow_import_compact`.
+- **Expected result / pass criteria:** as SW-013.
+- **Automated:** yes (step 1)
+- **Evidence:** not run
+
+### TC-358 Credential slot and host rules
+
+- **Verifies:** SW-014
+- **Level:** Unit (pure cases), Integration (network cases, 1b)
+- **Procedure:** Plan 30 T10.
+- **Expected result / pass criteria:** the credential is never matched wrongly; network cases in plan 31.
+- **Automated:** yes
+- **Evidence:** not run
+
+### TC-361 Engine resource and time budgets
+
+- **Verifies:** SW-015
+- **Level:** Unit (property) and Bench
+- **Procedure:** Plan 30 T4 and T13 (spike): heap wrap check, cost clock, RAM, tick time, 36-LED send time.
+- **Expected result / pass criteria:** within the budgets; the bench part is not run until the spike.
+- **Automated:** the property test yes; the bench no
+- **Evidence:** not run
+
+### TC-362 Flow audit log
+
+- **Verifies:** SW-016
+- **Level:** Unit
+- **Procedure:** Each logged event; a storm of faults; search for secrets.
+- **Expected result / pass criteria:** as SW-016.
+- **Automated:** yes (1b)
+- **Evidence:** not run
+
+### TC-364 Flow storage
+
+- **Verifies:** SW-017
+- **Level:** Unit and integration
+- **Procedure:** Plan 30 T12, T19 and the byte golden vector of T11.
+- **Expected result / pass criteria:** as SW-017.
+- **Automated:** yes (compact form in step 1; store in 1b)
+- **Evidence:** not run
+
+### TC-365 Authentication, CSRF and encoding
+
+- **Verifies:** SW-018
+- **Level:** Integration (1b)
+- **Procedure:** Plan 30 T17.
+- **Expected result / pass criteria:** as SW-018.
+- **Automated:** yes
+- **Evidence:** not run
+
+### TC-366 Unknown until the first value
+
+- **Verifies:** SW-019
+- **Level:** Unit
+- **Procedure:** Plan 30 T20.
+- **Expected result / pass criteria:** as SW-019.
+- **Automated:** yes (step 2)
+- **Evidence:** not run
+
+### TC-367 Event queue
+
+- **Verifies:** SW-020
+- **Level:** Unit
+- **Procedure:** Plan 30 T15, T18.
+- **Expected result / pass criteria:** as SW-020; the clock near 2^32 behaves as without wrap.
+- **Automated:** yes (step 2)
+- **Evidence:** not run
+
+### TC-368 Level arc of a flow
+
+- **Verifies:** SW-021
+- **Level:** Unit
+- **Procedure:** Plan 30 T5 level cases, with several start values.
+- **Expected result / pass criteria:** as SW-021.
+- **Automated:** yes (step 3)
+- **Evidence:** not run
+
+### TC-369 HTTPS polls of a flow
+
+- **Verifies:** SW-022
+- **Level:** Integration (1b)
+- **Procedure:** Poll an untrusted server, poll before time, never get time.
+- **Expected result / pass criteria:** as SW-022.
+- **Automated:** yes (plan 31)
+- **Evidence:** not run
