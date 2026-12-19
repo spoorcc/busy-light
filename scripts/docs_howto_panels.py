@@ -69,13 +69,25 @@ def server(cx: float, cy: float, w: float = 110, h: float = 126) -> str:
 
 
 def key(cx: float, cy: float, s: float = 1.0) -> str:
-    """A key, for a token."""
+    """A key, for a token: a solid silhouette with a round bow, a hole, a shaft and zigzag teeth.
+
+    The shape follows a plain key silhouette (the reference picture for plan 28). Local units
+    put the centre of the bow at (0, 0) with a radius of 170; `k` turns them into pixels.
+    """
+    k = 0.11 * s
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        return cx + (x - 200) * k, cy + y * k
+
+    shaft = [
+        (0, -72), (505, -72), (570, 0), (505, 68), (455, 28), (405, 68),
+        (360, 28), (310, 68), (265, 28), (220, 68), (0, 68),
+    ]  # fmt: skip
+    points = " ".join(f"{x:.1f},{y:.1f}" for x, y in map(lambda q: at(*q), shaft))
     return (
-        circle(cx - 22 * s, cy, 17 * s, fill=PAPER)
-        + circle(cx - 22 * s, cy, 5 * s, fill=INK, width=0)
-        + line(cx - 5 * s, cy, cx + 42 * s, cy, INK, 6)
-        + line(cx + 28 * s, cy, cx + 28 * s, cy + 15 * s, INK, 6)
-        + line(cx + 42 * s, cy, cx + 42 * s, cy + 11 * s, INK, 6)
+        circle(*at(0, 0), 170 * k, fill=INK, width=0)
+        + f'<polygon points="{points}" fill="{INK}" stroke="none"/>'
+        + circle(*at(-65, 0), 53 * k, fill=PAPER, width=0)
     )
 
 

@@ -143,6 +143,15 @@ def test_an_arrow_marks_only_a_net_with_one_output_and_an_input() -> None:
         assert page.count('class="flow"') <= len(eligible), key
 
 
+def test_the_ring_numbers_follow_the_designators_arc_by_arc() -> None:
+    # Each arc (D1 to D16, D17 to D32) and the four centre LEDs (D33 to D36) count on unbroken.
+    page = art.spotlight("led-ring", BLOCKS["led-ring"], FOUND, "", PICTURE)
+    keys = re.findall(r'<li value="(\d+)"><strong>D(\d+)</strong>', page)
+    assert [int(n) for n, _ in keys] == list(range(1, len(keys) + 1))
+    assert [int(d) for _, d in keys] == sorted(int(d) for _, d in keys)
+    assert len(keys) == 36
+
+
 def test_a_numbered_block_with_arrows_says_so_in_its_caption() -> None:
     page = art.spotlight("led-ring", BLOCKS["led-ring"], FOUND, "", PICTURE)
     assert 'class="flow"' in page

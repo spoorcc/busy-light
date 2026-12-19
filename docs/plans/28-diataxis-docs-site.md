@@ -67,7 +67,7 @@ build/site/ ──> browser tests ──> deploy job (main only, after every CI 
 
 | Quadrant | Pages in version 1 |
 |----------|--------------------|
-| Tutorials | `tutorials/first-circuit.md` (predict, then run the two simulations); `tutorials/first-checks.md` (clone, run the document checks and the Python tests; lists the tools and the expected skips) |
+| Tutorials | `tutorials/first-checks.md` (clone, run the document checks and the Python tests; lists the tools and the expected skips) |
 | How-to | `how-to/run-hardware-checks.md`; `how-to/build-the-site.md`; `how-to/add-a-circuit.md` |
 | Reference | `reference/test-points.md`, `reference/processor-pins.md` (generated from the netlist); `reference/documents.md` |
 | Explanation | `explanation/system.md`; `explanation/usb-input.md`; `explanation/led-data.md` |
@@ -262,7 +262,7 @@ Approval of the plan, SYS-054 and ADR-0038 (O1) comes before every step. The tut
 | TC-345 | Built site: four parts present, banner on every page, "not evidence" on circuit pages, licences, source and patch present, commit in the footer, CSP present, no external resource URL | pytest on `build/site` | all pass |
 | TC-346 | No request leaves the site's origin while the experiments run, served under a sub-path | Playwright request log | 0 foreign requests |
 | TC-347 | Netlist export of the stored schematic equals `board.net` (today no test shows this) | blocking step in the hardware job | no difference; a failed export fails the job |
-| TC-348 | Both tutorials followed verbatim on a clean clone; repeat when a tutorial step changes | demonstration by the owner or another person (not the writer) | pass, findings recorded |
+| TC-348 | Each tutorial followed verbatim on a clean clone; repeat when a tutorial step changes | demonstration by the owner or another person (not the writer) | pass, findings recorded |
 
 The browser tests run by name in the `site` job and fail on any skip. Also: `check_docs_style.py`,
 `check_traceability.py`, `check_product_name.py`, `check_license_map.py`, `reuse lint`, `ruff`, `mypy`.
