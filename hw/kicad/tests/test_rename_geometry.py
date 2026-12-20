@@ -22,6 +22,21 @@ MAP = [(f'"{OLD_KEBAB} ${{HW_REV}}"', '"lumnal ${HW_REV}"'), (f'"{OLD_KEBAB}"', 
        ("ESP32-C3-MINI-1-N4X", "ESP32-C3-MINI-1-H4X"), ("C50390200", "C41349510")]
 
 
+# 2026-12-20 order-cost swaps (HW-026, HW-028, journal 2026-12-20-extended-part-swaps.md): three parts changed their MPN,
+# maker and LCSC number after the rename. The new strings occur nowhere else in the board files, so they are mapped back
+# on the stored side and the comparison stays exact for everything else.
+SWAPPED_BACK = [("CC0603KRX7R9BB104", "CL10B104KB8NNNC"), ("C14663", "C1591"), ("YAGEO", "Samsung Electro-Mechanics"),
+                ("0402B102K500NT", "CL05B102KB5NNNC"), ("C1523", "C14442"),
+                ("FH (Guangdong Fenghua Advanced Tech)", "Samsung Electro-Mechanics"),
+                ("C19077440", "C545356"), ("hongjiacheng", "LGE")]
+
+
+def swapped_back(text: str) -> str:
+    for new, old in SWAPPED_BACK:
+        text = text.replace(new, old)
+    return text
+
+
 def before(path: str) -> str | None:
     res = subprocess.run(["git", "show", f"{BEFORE}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
     return res.stdout if res.returncode == 0 else None
@@ -44,7 +59,7 @@ class NamesOnly(unittest.TestCase):
                 continue
             new = ROOT / path.replace(f"{OLD_SNAKE}.", "lumnal.")
             with self.subTest(path=path):
-                self.assertEqual(new.read_text(encoding="utf-8"), renamed(before(path)))
+                self.assertEqual(swapped_back(new.read_text(encoding="utf-8")), renamed(before(path)))
             compared += 1
         self.assertGreaterEqual(compared, 10)
 

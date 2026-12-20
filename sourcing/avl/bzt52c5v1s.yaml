@@ -2,14 +2,14 @@ schema_version: "1"
 key: "BZT52C5V1S"
 footprint: null
 part:
-  manufacturer: "LGE"
+  manufacturer: "hongjiacheng"
   mpn: "BZT52C5V1S"
 order_numbers:
-  lcsc: "C545356"
+  lcsc: "C19077440"
 no_order_number_reason: null
 lifecycle:
   state: "active"
   checked_on: "2026-12-18"
   source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
-  decision: null
-provenance: "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SOD-323 5.1 V 200 mW zener (4.8 to 5.4 V at 5 mA in one JLCPCB listing of the same type); several makers; JLCPCB lists other makers as Extended; ADR-0023"
+  decision: "docs/journal/2026-12-20-extended-part-swaps.md#D3"
+provenance: "owner decision 2026-12-20 (order cost), replaces LGE C545356 (stock 1650) with C19077440 (JLCPCB preferred extended in the parts search, stock 386916; page lists SOD-323, 200 mW, 4.8 to 5.4 V, 480 ohm, 60 ohm, 2 uA, the same figures as the LGE page; datasheet of this maker not read); earlier record: LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SOD-323 5.1 V 200 mW zener (4.8 to 5.4 V at 5 mA in one JLCPCB listing of the same type); several makers; JLCPCB lists other makers as Extended; ADR-0023"

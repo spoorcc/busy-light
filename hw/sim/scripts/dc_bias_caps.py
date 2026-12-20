@@ -49,7 +49,7 @@ CAPS = {
     "C5": ("+5V", 2.2e-6, "CL10A225KO8NNNC", 5.5),
     "C6": ("+3V3", 10e-6, "CL10A106KP8NNNC", 3.3),
 }
-C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
+C_100N = 0.1e-6  # X7R, 50 V; the curve is the CL10B104KB8NNN one, the stored part is CC0603KRX7R9BB104 (2026-12-20, curve not read)
 RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
 
 

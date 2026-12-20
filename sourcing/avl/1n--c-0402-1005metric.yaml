@@ -2,14 +2,14 @@ schema_version: "1"
 key: "1n"
 footprint: "C_0402_1005Metric"
 part:
-  manufacturer: "Samsung Electro-Mechanics"
-  mpn: "CL05B102KB5NNNC"
+  manufacturer: "FH (Guangdong Fenghua Advanced Tech)"
+  mpn: "0402B102K500NT"
 order_numbers:
-  lcsc: "C14442"
+  lcsc: "C1523"
 no_order_number_reason: null
 lifecycle:
   state: "active"
   checked_on: "2026-12-18"
   source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
-  decision: null
-provenance: "LCSC and JLCPCB part pages 2026-11-24: 0402 1 nF 50 V X7R 10 %, extended; ADR-0025 owner decision 2026-11-24"
+  decision: "docs/journal/2026-12-20-extended-part-swaps.md#D2"
+provenance: "owner decision 2026-12-20 (order cost), replaces CL05B102KB5NNNC C14442 (Samsung, extended); LCSC and JLCPCB part pages 2026-12-20: 0402B102K500NT, 1 nF 50 V X7R 10 % 0402, JLCPCB basic, stock 3332649; supervisor SENSE filter of ADR-0025"

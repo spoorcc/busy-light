@@ -1,6 +1,6 @@
 # Order cost levers and the coupon gate, 2026-12-20
 
-- **Date:** 2026-12-20. **Author:** assistant. **Status:** Draft result for the owner. No part, record, board file, requirement or ADR is changed by this report.
+- **Date:** 2026-12-20. **Author:** assistant. **Status:** Draft result for the owner. Sections 1 to 4 changed nothing. The owner then approved the swaps ("swap as much as possible", 2026-12-20); section 5 and `docs/journal/2026-12-20-extended-part-swaps.md` record what was done.
 - **Asked by:** owner request of 2026-12-20: "give me the coupon gate question and try to guestimate the price at JLCPCB", then "do both: continue with coupon and swap extended parts for standard".
 - **Rule used:** a part replaced for sourcing reasons needs an owner decision (CLAUDE.md rule 15, HW-026, HW-028). Every swap below is a proposal.
 
@@ -12,9 +12,9 @@ Method: one live read of the LCSC and JLCPCB part pages on 2026-12-20 with the p
 |---|---|---|---|---|---|---|---|
 | 100n, 72 pieces (C8 to C23, C35 to C54, ...) | CL10B104KB8NNNC, C1591, Samsung | extended | CC0603KRX7R9BB104, C14663, Yageo | basic | 29,657,639 | yes (0603) | Same value, 50 V, X7R, 10 %. `hw/sim/scripts/dc_bias_caps.py` uses the DC-bias curve of the Samsung part; the Yageo curve is not read. At 5 V the Samsung loss is 0.2 %, so a change of the curve is unlikely to matter, but it is not shown. |
 | C34, 1 nF on SENSE | CL05B102KB5NNNC, C14442, Samsung | extended | 0402B102K500NT, C1523, Walsin | basic | 3,332,649 | yes (0402) | Same value, 50 V, X7R, 10 %. Filter on the supervisor SENSE node. |
-| R29, 180 k, HOLD_OK lower leg | 0402WGF1803TCE, C25760 | extended | 0402WGF2003TCE, C25764 (200 k) | basic | 2,497,042 | yes (0402) | **Changes a value, not only a maker.** The divider R6 (100 k) over R29 gives 0.643 of VDD_U1 today (ADR-0036) and 0.667 with 200 k. At the DZ1 clamp of 5.1 V the GPIO6 level goes from about 3.28 V to about 3.40 V, against 3.6 V for the module. The low-side margin improves. Needs an analysis against the module VIH/VIL and the abs max, then an ADR-0036 note. |
+| R29, 180 k, HOLD_OK lower leg | 0402WGF1803TCE, C25760 | extended | 0402WGF2003TCE, C25764 (200 k) | basic | 2,497,042 | yes (0402) | **Correction of the first version of this report: not usable.** With R6 = 100 k, DZ1 at its 5.4 V maximum and 1 % resistors, GPIO6 reaches 3.62 V, above the 3.6 V limit of ADR-0036. A 150 k part (C25755) is a preferred-extended part and leaves 84 mV above VIH at the U5 release (2.56 V against 2.48 V, before leakage). Not swapped; see the journal. |
 
-Effect on the extended-part count: 22 types become 19 (the table of `sourcing-check-2026-12-18-n4x.md` has 22 extended and 12 basic types). At a fee of about USD 3 per extended type (**from memory, not read**) the saving is about USD 9 of an order that is estimated at USD 125 to 240.
+Effect on the extended-part count (first version: three swaps): 22 types become 19 (the table of `sourcing-check-2026-12-18-n4x.md` has 22 extended and 12 basic types). At a fee of about USD 3 per extended type (**from memory, not read**) the saving is about USD 9 of an order that is estimated at USD 125 to 240.
 
 What a swap touches, so the owner can judge the cost: the part record in `sourcing/avl/` (`100n.yaml`, `1n--c-0402-1005metric.yaml`, `180k--r-0402-1005metric.yaml`), the MPN and LCSC fields in the schematic and board (`hw/kicad/gen/layout_full.py` then `hw/kicad/gen/pcb_sourcing.py`; no copper change), the evidence file of the part, `hw/sim/scripts/dc_bias_caps.py`, the tests that name the old MPNs (`scripts/tests/test_check_sourcing.py`, `hw/kicad/tests/test_sourcing.py`) and a changelog line.
 
@@ -41,3 +41,7 @@ What the owner does to close the gate (not possible here):
 ## 4. Not run
 
 JLCPCB fees (PCB, assembly, extended, shipping, tax), the JLCPCB DFM viewer, any datasheet of a candidate part, the analysis of the R29 change, the DC-bias curve of the Yageo capacitor, any coupon print or force measurement, `fab-release` CI.
+
+## 5. Update after the owner decision (2026-12-20)
+
+Done: the 100 nF 0603 (C14663, basic), the 1 nF 0402 (C1523, basic) and DZ1 (C19077440, preferred extended, same BZT52C5V1S type). R29 is not swapped (section 1). Extended types: 22 become 20 plus one preferred-extended (DZ1), so the number of types that carry the normal extended fee is at most 19 if the preferred class is fee-free (**not read on the fee page**). Preferred-extended parts were found with the `preferredComponentFlag` filter of the JLCPCB parts search on 2026-12-20; the part pages themselves still print "expand".

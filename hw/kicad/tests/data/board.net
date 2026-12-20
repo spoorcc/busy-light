@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/s/563408103200/scratchpad/gen2/full.kicad_sch")
-		(date "2026-12-16T23:11:06")
+		(source "/tmp/claude-0/s/707040804000/scratchpad/gen/full.kicad_sch")
+		(date "2026-12-20T21:21:06")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -617,11 +617,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D1")
 				(field
@@ -640,15 +640,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -695,11 +695,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D2")
 				(field
@@ -718,15 +718,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -773,11 +773,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D3")
 				(field
@@ -796,15 +796,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -851,11 +851,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D4")
 				(field
@@ -874,15 +874,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -929,11 +929,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D5")
 				(field
@@ -952,15 +952,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1007,11 +1007,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D6")
 				(field
@@ -1030,15 +1030,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1085,11 +1085,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D7")
 				(field
@@ -1108,15 +1108,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1163,11 +1163,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D8")
 				(field
@@ -1186,15 +1186,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1241,11 +1241,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D9")
 				(field
@@ -1264,15 +1264,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1319,11 +1319,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D10")
 				(field
@@ -1342,15 +1342,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1397,11 +1397,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D11")
 				(field
@@ -1420,15 +1420,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1475,11 +1475,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D12")
 				(field
@@ -1498,15 +1498,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1553,11 +1553,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D13")
 				(field
@@ -1576,15 +1576,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1631,11 +1631,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D14")
 				(field
@@ -1654,15 +1654,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1709,11 +1709,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D15")
 				(field
@@ -1732,15 +1732,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -1787,11 +1787,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D16")
 				(field
@@ -1810,15 +1810,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2108,11 +2108,11 @@
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "MPN") "CL05B102KB5NNNC")
+					(name "MPN") "0402B102K500NT")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "FH (Guangdong Fenghua Advanced Tech)")
 				(field
-					(name "LCSC") "C14442")
+					(name "LCSC") "C1523")
 				(field
 					(name "Function") "1 nF bypass on the SENSE node of U5")
 				(field
@@ -2131,15 +2131,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL05B102KB5NNNC")
+				(value "0402B102K500NT")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "FH (Guangdong Fenghua Advanced Tech)")
 			)
 			(property
 				(name "LCSC")
-				(value "C14442")
+				(value "C1523")
 			)
 			(property
 				(name "Function")
@@ -2186,11 +2186,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D17")
 				(field
@@ -2209,15 +2209,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2264,11 +2264,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D18")
 				(field
@@ -2287,15 +2287,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2342,11 +2342,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D19")
 				(field
@@ -2365,15 +2365,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2420,11 +2420,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D20")
 				(field
@@ -2443,15 +2443,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2498,11 +2498,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D21")
 				(field
@@ -2521,15 +2521,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2576,11 +2576,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D22")
 				(field
@@ -2599,15 +2599,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2654,11 +2654,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D23")
 				(field
@@ -2677,15 +2677,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2732,11 +2732,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D24")
 				(field
@@ -2755,15 +2755,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2810,11 +2810,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D25")
 				(field
@@ -2833,15 +2833,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2888,11 +2888,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D26")
 				(field
@@ -2911,15 +2911,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -2966,11 +2966,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D27")
 				(field
@@ -2989,15 +2989,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3044,11 +3044,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D28")
 				(field
@@ -3067,15 +3067,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3122,11 +3122,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D29")
 				(field
@@ -3145,15 +3145,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3200,11 +3200,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D30")
 				(field
@@ -3223,15 +3223,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3278,11 +3278,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D31")
 				(field
@@ -3301,15 +3301,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3356,11 +3356,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D32")
 				(field
@@ -3379,15 +3379,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3434,11 +3434,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D33")
 				(field
@@ -3457,15 +3457,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3512,11 +3512,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D34")
 				(field
@@ -3535,15 +3535,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3590,11 +3590,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D35")
 				(field
@@ -3613,15 +3613,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -3668,11 +3668,11 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "MPN") "CL10B104KB8NNNC")
+					(name "MPN") "CC0603KRX7R9BB104")
 				(field
-					(name "Manufacturer") "Samsung Electro-Mechanics")
+					(name "Manufacturer") "YAGEO")
 				(field
-					(name "LCSC") "C1591")
+					(name "LCSC") "C14663")
 				(field
 					(name "Function") "100 nF bypass capacitor of the ring LED D36")
 				(field
@@ -3691,15 +3691,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B104KB8NNNC")
+				(value "CC0603KRX7R9BB104")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Samsung Electro-Mechanics")
+				(value "YAGEO")
 			)
 			(property
 				(name "LCSC")
-				(value "C1591")
+				(value "C14663")
 			)
 			(property
 				(name "Function")
@@ -7006,9 +7006,9 @@
 				(field
 					(name "MPN") "BZT52C5V1S")
 				(field
-					(name "Manufacturer") "LGE")
+					(name "Manufacturer") "hongjiacheng")
 				(field
-					(name "LCSC") "C545356")
+					(name "LCSC") "C19077440")
 				(field
 					(name "Function") "VDD_U1 5.1 V clamp (ADR-0021)")
 				(field
@@ -7031,11 +7031,11 @@
 			)
 			(property
 				(name "Manufacturer")
-				(value "LGE")
+				(value "hongjiacheng")
 			)
 			(property
 				(name "LCSC")
-				(value "C545356")
+				(value "C19077440")
 			)
 			(property
 				(name "Function")
