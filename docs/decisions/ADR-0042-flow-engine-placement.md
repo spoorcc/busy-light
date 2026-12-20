@@ -84,7 +84,7 @@ The Zephyr adapters are `flow_thread.c`, `main.c` and the LED driver adapter. Th
 - Positive: the core is tested on the host with no format at all; a new text or schema version changes only an adapter; the builder is one entry point for every flow source.
 - **Negative / trade-offs accepted:** one more port and a command set to agree before code; the adapter maps domain errors to text positions; the first increment has a little more code than B.
 - New risks (add to risk register): none from this decision. A flow that the builder accepts but the engine cannot run would be a defect of the domain rules, covered by the test plan of ARCH-020 section 12.
-- Requirements created or changed: none. The approved requirements (SW-012 to SW-022, SYS-056 to SYS-063) are met by the same modules, with the wire checks in the adapters.
+- Requirements created or changed: SW-012 statement amended on the owner's choice of option b (2026-12-20): the validator reports the node id; the text adapter gives the byte offset. The wording awaits the owner's approval. A requirement for the adapter's offset is still to be written. The other approved requirements (SW-013 to SW-022, SYS-056 to SYS-063) are met by the same modules, with the wire checks in the adapters.
 - Code affected when accepted: the flow files of increment 1a are created in the core and the adapters (no flow code exists today). The status core already follows this placement after the move of 2026-12-20 (`adapters/status_json`, `adapters/status_mapper`, `adapters/status_push`, `adapters/status_source`).
 
 ## Verification and revisit
@@ -93,10 +93,10 @@ The Zephyr adapters are `flow_thread.c`, `main.c` and the LED driver adapter. Th
 
 ## Open points for the owner (found in the comprehension check, 2026-12-20)
 
-These conflict with approved documents. This ADR does not resolve them; the owner must decide each before increment 1a.
+These conflict with approved documents. The owner decided point 2 (option b); point 1 is still open.
 
 1. **Plan 30 (Approved), sections 5.1 and 5.2,** place `flow_parse`, `flow_export` and `flow_import_compact` in `sw/app/src/flow/` as core files with text signatures. This ADR moves them to adapters. Plan 30 needs an amendment, and only the owner approves it. The ADR's "Requirements created or changed: none" is true for requirement text, but plan 30 changes.
-2. **SW-012 (Approved)** says the validator reports "the node and the offset". This ADR says the core holds no text and the adapter finds the text position from the node id. The design's F6 proposal stores a byte offset (`src_off`) in each node and wire inside the core. Either the core keeps offsets (then it holds text positions, and the "no text in the core" rule is broken) or SW-012's wording changes to a node id. The owner decides, and SW-012 is changed only by the owner.
+2. **Resolved by the owner, 2026-12-20: option b.**  the validator reports "the node and the offset". This ADR says the core holds no text and the adapter finds the text position from the node id. The design's F6 proposal stores a byte offset (`src_off`) in each node and wire inside the core. Either the core keeps offsets (then it holds text positions, and the "no text in the core" rule is broken) or SW-012's wording changes to a node id. The owner decides, and SW-012 is changed only by the owner. The validator reports the node id; the text adapter maps it to the byte offset recorded while parsing. No offset is stored in the core (F6 option b). The SW-012 wording change awaits the owner's approval.
 
 ## Critical review notes
 Strongest objection: the builder port adds a layer that the first increment does not need, and a wrong command set is expensive to move. Answer: the command set is taken from the same hand-written descriptor table that the text and compact forms already use (ARCH-020 section 3.2), and `check_flow_annex.py` keeps it in step with the annex; the cost is one port and one set of tests, which the first increment needs anyway to test the domain rules without a format. This objection was not reviewed by a goldfish subagent; the owner accepted the decision on 2026-12-20 without that review.
