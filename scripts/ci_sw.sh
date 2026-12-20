@@ -31,6 +31,11 @@ for m in "${PURE_C[@]}"; do
 done
 # ADR-0041: the application layer is pure C too; it must compile without Zephyr (ports only).
 "$CC" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only -I "$SRC" "$SRC/app/power_cap_app.c"
+# Plan 30 (increment 1a): the pure flow modules, no Zephyr include (ADR-0042, plan 30 section 5.1).
+FLOW_C=(flow/flow_hosts flow/flow_credentials)
+for m in "${FLOW_C[@]}"; do
+  "$CC" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only -I "$SRC" -I "$SRC/flow" "$SRC/$m.c"
+done
 
 echo "== sw: clang-tidy of the pure C modules"
 if command -v clang-tidy >/dev/null; then
@@ -38,6 +43,9 @@ if command -v clang-tidy >/dev/null; then
     clang-tidy --config-file=sw/.clang-tidy "$SRC/$m.c" -- -std=c11 -I "$SRC"
   done
   clang-tidy --config-file=sw/.clang-tidy "$SRC/app/power_cap_app.c" -- -std=c11 -I "$SRC"
+  for m in "${FLOW_C[@]}"; do
+    clang-tidy --config-file=sw/.clang-tidy "$SRC/$m.c" -- -std=c11 -I "$SRC" -I "$SRC/flow"
+  done
 else
   echo "sw: clang-tidy NOT RUN - clang-tidy is not installed" >&2
   exit 1
@@ -75,6 +83,9 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --txt --fail-under-line 90 \
     --fail-under-branch 80
+  # Plan 30 section 5.1: 100 % statement and branch for the flow host and slot functions (SW-014).
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/flow/flow_hosts\.c" --filter "$ROOT/$SRC/flow/flow_credentials\.c" \
+    --txt --fail-under-line 100 --fail-under-branch 100
   echo "== sw: twister with sanitizers (ASan, LSan, UBSan)"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-asan --enable-lsan \
     --enable-ubsan --timeout-multiplier 4 -O "$TWISTER_OUT-san"

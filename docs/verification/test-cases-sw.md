@@ -148,7 +148,7 @@
 - **Procedure:** Plan 30 T10.
 - **Expected result / pass criteria:** the credential is never matched wrongly; network cases in plan 31.
 - **Automated:** yes
-- **Evidence:** not run
+- **Evidence:** pure cases (host run, not the Zephyr twister build): suite `sw/app/tests/flow_hosts` (32 cases) compiled with gcc against a ztest shim, all pass; `sw/app/src/flow/flow_hosts.c` and `flow_credentials.c` at 100 % line and branch (gcov); ASan and UBSan clean; clang-tidy clean. The twister run on native_sim is not run in this record. Network cases: not run (1b).
 
 ### TC-361 Engine resource and time budgets
 
