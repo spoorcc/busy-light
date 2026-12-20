@@ -24,7 +24,7 @@ Found while detailing the design. Severity as in the process (Critical, High, Me
 | F3 | High (safety) | **Device indications bypass the detectors.** SYS-057 says the *device* shall not output more than [3] flashes, "whatever the flows are". Plan 5.3 filters only the flow frame, then lets `frame_mux` choose a device frame. A switch between a flow frame and a device frame (Wi-Fi flapping between `DP_CONNECTING` and the flow output; the user pressing the button) is a change that no detector sees, so flow plus device frames can exceed the limit although each stream is compliant. Pattern changes are not bounded by this design. | Plan 4.4 and 5.3; SYS-057 statement; SYS-018 patterns are Draft and change with connection state. | **[P]** `frame_mux` chooses the candidate first, then passes **every** candidate through `flow_safety_filter` with a flag `holdable` (true for the flow frame and the idle frame, false for device off and device patterns, fault, error and stale). A non-holdable frame always passes but is observed, so the next flow frame is held if the combined sequence would exceed the limit. A real device pattern that flashes by itself is a defect of the pattern and is caught by the T6 test of the real patterns. Changes plan 5.3 order and annex 10 last paragraph. | Owner |
 | F4 | Medium | **The compact pool cannot be decoded before types are known.** Annex 13 encodes each element "as its type", but the type of the keys of `map_state` rows and of the `cmp` constant comes from the wire into `in` or `a`, which exists only after type inference, which needs the decoded graph. | Annex 3 and 8: `map_state` input is number, text or bool; `cmp.value` takes the type of `a`. | **[P]** One tag byte per `map_state` row key and per `cmp.value`: 0 number (4 bytes), 1 text (length byte and text), 2 bool (1 byte). A text tag that meets a state-typed input is resolved to a state id by name at validation (`_STATE_NAME` when unknown). All other elements keep their implied type. | Owner (annex rev 4) |
 | F5 | Medium | **Text to compact to text is not byte-identical for colours.** The annex writes a parameter "exactly as present", but the compact form stores a colour as kind and r, g, b, so `"green"` and `"#00ff00"` are the same stored value. A flow loaded from the store then exports differently from the same flow parsed from text. | Annex 2 and 13; T11 requires byte-identical repeat export. | **[P]** Canonical colour spelling: the table name of the first table entry (order of annex 4) with equal rgb, else `#rrggbb`; `none` stays `none`. "Exactly as present" is limited to which parameters are present (no default is added or removed). | Owner (annex rev 4) |
-| F6 | Medium | **SW-012 asks for an offset that the validator cannot know.** `flow_validate` takes only the document, which holds no pointer into the text, so a semantic error (fan-in, cycle, type) has no text offset. | Plan 5.2 `struct flow_error`, SW-012 statement. | Each node and wire records `uint16_t src_off`, the byte offset of its object in the text (text is at most 16 KiB, so 16 bits suffice). Semantic errors report the offset of the node or wire at fault. For a compact import the offset is the byte offset in the compact form. Costs 384 bytes in the transient document. | Design |
+| F6 | Medium | **SW-012 asks for an offset that the validator cannot know.** `flow_validate` takes only the document, which holds no pointer into the text, so a semantic error (fan-in, cycle, type) has no text offset. | Plan 5.2 `struct flow_error`, SW-012 statement. | Owner decision 2026-12-20, option b: the validator reports the id of the node at fault. The text adapter records the byte offset of each node and wire while it parses (it already knows them) and maps the id to the offset for the user. Nothing is stored in the core, so no `src_off` and no 384 bytes in the core. | Design, SW-012 (amended) |
 | F7 | Medium | **No error codes for a bad compact form.** `flow_import_compact` checks magic, reserved bytes, length, CRC and schema number, but annex 12 lists only text errors. SW-017 needs a *newer schema* to be told apart (disable, do not rewrite). | Plan 5.2 `flow_import_compact`, SW-017. | **[P]** Add `FLOW_ERR_COMPACT` (magic, reserved, length), `FLOW_ERR_CRC` and `FLOW_ERR_NEWER` (schema number above the one this image knows). Compact errors are tested by constructed byte vectors, not by corpus text files. | Owner (annex rev 4) |
 | F8 | Medium | **Source ids for the push endpoint are undefined.** Plan 5.2: "source ids in node order"; plan 5.2 last paragraph: one push endpoint delivers each value to every `src.push` node. With one id per node the glue (1b) would have to call `post` once per push node. | Plan 5.2. | **Design:** all `src.push` nodes share **source id 0** (the endpoint). Then one `flow_engine_post(0, port, value)` reaches every `src.push` node. Poll, Jenkins and manual nodes get one id each, in global node order. | Design |
 | F9 | Low | **The propagation rule for unchanged outputs is implicit.** `stale` restarts on every input and `delay` re-arms on an equal value, so a computed node must trigger its consumers even when its output equals the old one. Annex 6.1 says "runs every node downstream ... once" but does not say this for ordinary nodes. | Annex 6.1 and 8. | **Design rule R-P (section 6.3):** a node that computes triggers its consumers; a node that does not compute (an input invalid) does not. Equal values are absorbed by the effect rule 2 and by `debounce`/`edge`, not by the engine. | Design (annex gets one clarifying sentence) |
@@ -58,10 +58,11 @@ Findings F2, F3, F13 and F14 are safety findings and block step 3 together with 
 ```mermaid
 flowchart BT
   cfg[flow_config.h<br/>flow_types.h<br/>flow_desc.c]
-  parse[flow_parse] --> cfg
-  val[flow_validate] --> cfg
-  exp[flow_export] --> cfg
-  eng[flow_engine<br/>flow_nodes_logic] --> cfg
+  dom[flow model and domain rules<br/>flow_validate] --> cfg
+  eng[flow_engine<br/>flow_nodes_logic] --> dom
+  bld[flow_builder<br/>read view] --> dom
+  json[adapter: flow_json<br/>text in and out] --> bld
+  cmp[adapter: flow_compact<br/>binary, CRC] --> bld
   fx[flow_fx] --> rgb[led_rgb.h]
   saf[flow_safety] --> rgb
   host[flow_hosts<br/>flow_credentials]
@@ -73,14 +74,14 @@ flowchart BT
   thr --> mux
 ```
 
-*Figure: include direction (an arrow means "includes"). Pure modules have no Zephyr include. `flow_thread.c` and `main.c` are the only Zephyr files of the feature. Only `frame_mux` reaches `led_out`.*
+*Figure: include direction (an arrow means "includes"). The domain core (`flow_validate`, `flow_engine`, `flow_fx`, `flow_safety`, `frame_mux`) has no wire format and no Zephyr include. The adapters `flow_json` and `flow_compact` sit outside the hexagon and translate to the builder port (section 3.3). `flow_thread.c` and `main.c` are the only Zephyr files of the feature. Only `frame_mux` reaches `led_out`.*
 
 ### 3.1 Dependency rules (checked, not only written)
 
 | Rule | Check |
 |------|-------|
 | Files under `sw/app/src/flow/` include no Zephyr header, no `led_out.h`, no `led_driver.h` | `check_led_choke_point.py` new rule (plan 5.1) and the host compile of `ci_sw.sh` (`-fsyntax-only` without Zephyr include paths) |
-| `flow_parse`, `flow_validate`, `flow_export` do not include `flow_engine.h`, `flow_fx.h` or `flow_safety.h` | CMake: the CLI links only these three plus `flow_desc.c`; a link error is the check |
+| The domain core (`flow_validate`, `flow_engine`, `flow_fx`, `flow_safety`, `frame_mux`) does not include `flow_json.h` or `flow_compact.h`; the adapters include only `flow_builder.h`, the read view and `flow_desc.h` | `check_port_boundary.py` lists both directions (section 3.3); a link error in the JSON CLI is the check |
 | `flow_engine` does not include `flow_fx.h` beyond `struct flow_fx_cmd` and the three calls `apply`, `stop_node`, `stop_all` (a port, plan 5.2) | Tests build the engine with a fake effect sink |
 | Only `frame_mux.c` names `led_out_submit` and `led_out_set_reference` | Plan 5.1 rule with negative tests |
 | No `malloc`, `calloc`, `realloc`, `free`, no recursion, no `float` in `flow/` | clang-tidy (`bugprone-*`, `misc-no-recursion`) and the `--wrap` test of T4; a grep check for `float|double` is added to the MISRA subset script list |
@@ -97,6 +98,36 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 
 `--dump-desc` is an addition to the CLI contract of plan 5.1 (a fourth mode, exit 0, one line per node and parameter). It is read-only and is covered by the CLI test.
 
+### 3.3 Placement: domain core inside the hexagon, wire formats outside (DDD; decided 2026-12-20, ADR-0042 option A)
+
+**Principle.** The flow is the aggregate of the light's domain. Its nodes, wires and typed parameters are the model, and the rules that make a flow runnable (unique ids, required parameters, port types, fan-in, cycles, ranges, state names) are domain invariants. They stay in the core. JSON text and the compact binary are wire and storage formats. Their syntax, size limits, key spellings, colour names, CRC and error codes are not domain rules. They sit outside the hexagon in adapters that translate wire input into domain commands (an anti-corruption layer) and read the committed flow back out for writing.
+
+| Layer | Contents | Rule |
+|-------|----------|------|
+| Domain core (pure C, host-tested) | flow model (`flow_types.h`, `flow_desc.c` node types, the runtime image of 4.3); domain rules (`flow_validate`); engine; effects; safety stage; frame mux | No Zephyr header, no wire-format header. |
+| Inbound port: builder (driven by adapters) | `flow_builder`: begin a flow, add a node with typed parameter values, add a wire, commit. Commit runs the domain rules and returns a domain error with a node id. | The only way to create a flow in the core. |
+| Inbound port: events | `flow_engine_post` (events from sources and the button) | Named by role, not transport. |
+| Read port (driven by adapters for writing) | read-only view of the committed flow: nodes, wires, typed values | The writers never see the runtime image. |
+| Outbound port: flow repository (increment 1b, not 1a) | load and save the stored flow as bytes | The core never sees bytes; the compact adapter does the translation. |
+| Adapter: `flow_json` (outside the hexagon) | text parse (lexer, key names, JSON types, size limits, colour names) and text writer; calls the builder; maps domain errors to text positions (F6) | Owns all text errors (`_SYNTAX`, `_TYPE`, `_UNKNOWN_KEY`, `_SCHEMA`, input size). |
+| Adapter: `flow_compact` (outside the hexagon) | compact reader and writer, CRC-32, magic, schema number; calls the builder; implements the repository port in 1b | Owns `FLOW_ERR_COMPACT`, `FLOW_ERR_CRC`, `FLOW_ERR_NEWER`. |
+| Zephyr adapters | `flow_thread.c` (run loop, queue, timers), `main.c` (wiring), the LED driver adapter | The only files that include Zephyr. |
+
+**Error split.** Domain errors (`_DUP_ID`, `_PARAM_MISSING`, `_STATE_NAME`, fan-in, cycle, port type, range) are returned by the core at commit. Wire errors are returned by the adapter before any command reaches the core. The text position of a domain error (F6) is found by the adapter from the node id, so the core never holds a pointer into text.
+
+**Checks to add with increment 1a.** `scripts/check_port_boundary.py` `CORE_FILES` lists the domain core files, so a Zephyr include fails CI. A second rule fails if a core file includes `flow_json.h` or `flow_compact.h`. `check_led_choke_point.py` keeps its rule that only `frame_mux.c` names `led_out_submit`.
+
+**Alternatives (at least two real ones, for the ADR):**
+- **A. Domain core, wire adapters outside, builder port (proposed).** Pro: the aggregate's invariants are tested without any format; a new schema or text change touches only an adapter; matches DDD (aggregate, invariants in the domain, anti-corruption layer). Con: one more port to agree before code; the builder's command set must cover every node type.
+- **B. Parser inside the core (the earlier draft of this section).** Pro: fewer files and no builder. Con: the core knows JSON keys, text limits and the compact CRC; every format change reopens the engine's tests; the hexagon is not a hexagon.
+- **C. Wire format as a core domain language (its own module).** Pro: the format is a first-class concept. Con: the same coupling as B with a different name; the format is a delivery detail, not a domain concept.
+
+**Decision record:** ADR-0042 (Accepted by the owner, 2026-12-20; `docs/decisions/ADR-0042-flow-engine-placement.md`), with alternatives A to D and weighted scores.
+
+**Decision:** A, accepted by the owner on 2026-12-20. The builder command set (the list in the table above) is the starting point for increment 1a and is confirmed when that increment is designed.
+
+**Status core (done 2026-12-20).** The Jenkins JSON extractor, the mappers and the push handler moved out of `core/` to `sw/app/src/adapters/`. The application (`app/status_app`) now takes a domain answer (`struct status_answer`) through its fetch port; the new adapter `adapters/status_source` holds the source configuration and does the decoding. The core keeps the state enum (`status_state.h`), the poll timing and the application.
+
 ## 4. Memory design
 
 ### 4.1 Rules
@@ -105,7 +136,7 @@ All storage is static and sized by `flow_config.h` (Kconfig values with `#ifndef
 
 ### 4.2 Transient forms (loader and exporter only)
 
-`struct flow_doc` is as in plan 5.2, with two additions: `uint16_t src_off` in `struct flow_node` and `struct flow_wire` (F6) and the pool record order of 5.3. Size about 4.6 KB plus 384 bytes. **One** instance exists at a time per loading thread (a caller-owned workspace). Documents are added to the engine one at a time (F16), so the set never needs two. After `flow_engine_load_commit` the document is discarded: the stored compact form is the master. **What counts against SW-015:** the resident engine, effects, safety and frame buffers of 4.3. The caller's text buffer (up to 16 KiB for an import), the document, and the export and compact buffers are **transient and belong to the loading path (plan 31)**; their sum is a system RAM peak that plan 31 and the spike must budget. They are not hidden: with the document alone the peak is 20.2 + 4.9 = 25.1 KiB, **above the 24 KiB** that SW-015 states for the resident engine. The loading path (plan 31) therefore has to run when the stored form is read in pieces, or the budget has to be restated by the owner after the spike. This is an open item, not a closed one.
+`struct flow_doc` is as in plan 5.2, with one addition: the record order of 5.3 (no text offsets in the core, F6 option b). Size about 4.6 KB. **One** instance exists at a time per loading thread (a caller-owned workspace). Documents are added to the engine one at a time (F16), so the set never needs two. After `flow_engine_load_commit` the document is discarded: the stored compact form is the master. **What counts against SW-015:** the resident engine, effects, safety and frame buffers of 4.3. The caller's text buffer (up to 16 KiB for an import), the document, and the export and compact buffers are **transient and belong to the loading path (plan 31)**; their sum is a system RAM peak that plan 31 and the spike must budget. They are not hidden: with the document alone the peak is 20.2 + 4.9 = 25.1 KiB, **above the 24 KiB** that SW-015 states for the resident engine. The loading path (plan 31) therefore has to run when the stored form is read in pieces, or the budget has to be restated by the owner after the spike. This is an open item, not a closed one.
 
 ### 4.3 Runtime image (steady state)
 
@@ -148,6 +179,8 @@ The decoded parameter form (arena) is little-endian, aligned to 4 bytes per reco
 
 ## 5. Parser, validator and export
 
+*Placement (section 3.3): 5.1 and 5.3 describe the wire adapters `flow_json` and `flow_compact`, which are outside the hexagon. 5.2 is split: the domain rules stay in the core, the wire checks (syntax, JSON types, key names, input size) move to the adapter. The error codes keep their names.*
+
 ### 5.1 Parser (`flow_parse`)
 
 One forward pass over the bytes, no recursion, no allocation, O(n) for n <= 16 KiB.
@@ -159,7 +192,7 @@ One forward pass over the bytes, no recursion, no allocation, O(n) for n <= 16 K
 - **Parameter emission (phase 2).** Decoded parameters are appended to `doc->pool` as records in **parameter-id order** (annex 13), whatever their order in the text. The parameter table of annex 8 (range, required, enum) is applied here for single-value facts; relations between nodes are the validator's.
 - **Wires.** `"node.port"` is split at the first `.`; node ids contain no dot. The top-level keys may come in any order, so a wire is first recorded as the offset of its pair in the text (a parse-local `uint16_t[128]`, 256 bytes on the stack) and resolved in phase 2, when all nodes are known: the pair is re-lexed, split at the dot and looked up. An id that is not in `nodes` gives `_UNKNOWN_ID`; a malformed pair (not two strings, no dot) gives `_SYNTAX` (F18 c).
 - **Limits** are checked as the counts grow, so an over-limit file stops early with `_LIMIT_*` and a byte offset.
-- **Error offset.** The offset of the byte (or, for a semantic error found later, the `src_off` of F6) where the rule broke.
+- **Error offset.** The text adapter gives the byte offset of the rule that broke. For a semantic error the core returns the id of the node at fault (for a wire, its source and destination nodes), and the adapter maps it to the offset it recorded while parsing (F6, option b).
 
 ### 5.2 Validator (`flow_validate`) in fixed order
 

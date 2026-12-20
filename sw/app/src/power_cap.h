@@ -38,7 +38,7 @@ enum power_reset_cause {
 };
 
 enum power_edge {
-	POWER_EDGE_SUPPLY_OK_FALL = 0, /* falling edge of GATE_OK_RB (GPIO6) */
+	POWER_EDGE_SUPPLY_OK_FALL = 0, /* falling edge of GATE_OK_RB (GPIO6 AND GPIO10, ADR-0036) */
 	POWER_EDGE_CC_LEAVES_HIGH      /* CC_OK_1A5 (GPIO0) leaves "1.5 A or more" */
 };
 
@@ -71,7 +71,7 @@ struct power_cap_store {
 };
 
 struct power_cap_inputs {
-	bool supply_ok; /* GATE_OK_RB (GPIO6): supply valid and no limiter fault */
+	bool supply_ok; /* GATE_OK_RB (GPIO6 AND GPIO10): supply valid and no limiter fault */
 	bool cc_high;   /* CC_OK_1A5 (GPIO0): advertised current is 1.5 A or more */
 };
 

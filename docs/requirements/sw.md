@@ -176,7 +176,7 @@ Process rules: `docs/process/README.md`.
 
 ### SW-012 Flow validation and limits
 
-- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the node and the offset, and shall store nothing.
+- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the index of the node at fault (for a wire, the indices of its source and destination nodes), and shall store nothing. The byte offset in the flow text is given by the text adapter, not by the validator (ADR-0042, option b, amended 2026-12-20).
 - **Rationale:** Imported flows are untrusted (SYS-005); bounded validation gives bounded run time.
 - **Parent:** SYS-056, SYS-005
 - **Acceptance criteria:** Each limit is rejected one over and accepted at the limit; every `FLOW_ERR_*` code of the annex has a corpus file that gives exactly that code; the parameter table of the annex is checked at both ends of every range; the flow of the annex example is accepted.
@@ -185,7 +185,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Statement amended and the amendment approved (owner, Ben Spoor, 2026-12-20, chat answer "accept SW-012"; `docs/journal/2026-12-20-sw-012-offset-option-b.md`). Second amendment, "id" changed to "index" to match plan 30 section 5.2, approved (owner, Ben Spoor, 2026-12-20, chat answer "Yes I approve all of your recommendations"; `docs/journal/2026-12-20-sw-023-and-sw-012-approval.md`).
 
 ### SW-013 Fuzz tests of flow input
 
@@ -205,17 +205,17 @@ Process rules: `docs/process/README.md`.
 - **Statement:** The device shall send the credential of a slot only to the exact scheme `https`, host and port stored in the slot, shall refuse loopback, link-local, multicast and own addresses and hosts not on the approved list, and shall follow no redirect when a credential is attached.
 - **Rationale:** An imported flow must not move a token to another host (plan 30 section 4.4; main attack of the feature).
 - **Parent:** SYS-041, SYS-007, SYS-016
-- **Acceptance criteria:** Host normalisation and match cases: other host, other port, scheme `http`, userinfo, upper case, trailing dot, IPv6 literal, non-canonical IPv4, refused addresses each give no match. Network cases (redirect, rebinding at connect, `http` with credential, no time) are tested in increment 1b.
+- **Acceptance criteria:** Host normalisation and match cases: upper case and one trailing dot name the same host and match (amended 2026-12-20, owner answer "Approve A and A"); other host, other port, scheme `http`, userinfo, IPv6 literal, non-canonical IPv4 and refused addresses each give no match. Network cases (redirect, rebinding at connect, `http` with credential, no time) are tested in increment 1b.
 - **Verification method:** Test
 - **Verified by:** TC-358
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Acceptance criteria amended (case and trailing dot) and approved (owner, Ben Spoor, 2026-12-20, chat answer "Approve A and A"; `docs/journal/2026-12-20-annex-r4-and-sw-014-approval.md`).
 
 ### SW-015 Engine resource and time budgets
 
-- **Statement:** The flow engine shall run one event in at most [2] ms and one tick in at most [5] ms, shall use no heap after initialisation, shall stay within [24] KiB RAM for [4] enabled flows, and shall not block the watchdog.
+- **Statement:** The flow engine shall measure the wall-clock time of one event and of one tick on the target, shall fault the flow when one event exceeds [2] ms or one tick exceeds [5] ms, shall check at load the worst-case cost of each flow, shall use no heap after initialisation, shall stay within [24] KiB RAM for [4] enabled flows counted as the peak including the loading path, the stacks and the import buffer, and shall not block the watchdog.
 - **Rationale:** SYS-026 margins and SW-011 criterion 11 (loop period). Figures are placeholders until the spike of plan 30.
 - **Parent:** SYS-026, SW-011
 - **Acceptance criteria:** A property test with random valid graphs at the limits shows no heap call after init and no budget overrun on the PC; the bench figures (RAM, event cost, tick time, 36-LED send time, settings area) are within the budgets on the target. Not run on the target.
@@ -225,6 +225,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Amendment (2026-12-20):** the timing and RAM wording above replace the earlier statement; approved (owner, Ben Spoor, 2026-12-20, chat answer "All"; recorded by the assistant, `docs/journal/2026-12-20-flow-design-owner-decisions.md`).
 
 ### SW-016 Flow audit log
 
@@ -316,3 +317,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-023 Byte offset of a flow error from the text adapter
+
+- **Statement:** The flow text adapter shall record, while it parses a flow text, the byte offset in that text of the start of each node and of each wire, shall map a node id returned by the validator (for a wire error, the source and destination node ids) to that offset, and shall report that offset with the named error code to the user. The domain core shall store no byte offset and no pointer into the text.
+- **Rationale:** SW-012 gives the validator's error as a node id, because the validator receives no text (ADR-0042, option b, owner decision of 2026-12-20). The offset is needed so that a user can find the error in a flow they wrote; the adapter already sees the text, so the core does not carry it (ARCH-020 F6, no `src_off` in the core).
+- **Parent:** SW-012, SYS-056, ADR-0042
+- **Acceptance criteria:** (1) For every `FLOW_ERR_*` code that the validator returns with a node id, the adapter reports the byte offset of that node's start in the text, and the test checks the offset against a value counted by hand in the corpus file. (2) For a wire error, the adapter reports the byte offset of the wire's text, and both node ids of the wire map to a known node. (3) Offsets are counted in bytes, including for a text that has multi-byte UTF-8 characters before the error. (4) An id that the adapter cannot map gives a reported offset marked as unknown, and never a wrong offset (test with a forged id). (5) No file of the domain core includes the text adapter headers and no core struct has an offset or text-pointer field (check by `scripts/check_port_boundary.py`, extended for this rule).
+- **Verification method:** Test
+- **Verified by:** none yet (test case to be assigned with the adapter tests of increment 1a)
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-20, chat answer "Yes I approve all of your recommendations"; recorded by the assistant, `docs/journal/2026-12-20-sw-023-and-sw-012-approval.md`). Verification: no test case assigned yet; to be assigned with the adapter tests of increment 1a.

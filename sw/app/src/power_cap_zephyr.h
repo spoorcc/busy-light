@@ -1,17 +1,20 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Zephyr glue of power_cap and led_out (plan 13 S2; SW-005 to SW-011): the inputs GPIO0
- * (CC_OK_1A5) and GPIO6 (GATE_OK_RB), their edge interrupts, the retained store, the reset
- * cause, the watchdog, the main loop and the hookup of led_out to the driver. The logic is in
- * power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in power_cap_hw.h.
+ * Zephyr adapter of the power cap application (plan 13 S2, ADR-0041, plan 30). It implements
+ * the role ports of app/power_cap_app.h for the inputs GPIO0 (CC_OK_1A5), GPIO6 (GATE_OK_RB) and
+ * GPIO10 (FAULT_N),
+ * their edge interrupts, the main loop and the log. The application is in app/power_cap_app.c, the
+ * logic in power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in
+ * power_cap_hw.h (the retained store, the reset cause and the watchdog).
  */
 #ifndef LUMNAL_POWER_CAP_ZEPHYR_H
 #define LUMNAL_POWER_CAP_ZEPHYR_H
 
+#include "app/power_cap_app.h"
 #include "led_out.h"
 #include "power_cap.h"
 
-#define POWER_CAP_ZEPHYR_MAX_LED 64U
+#define POWER_CAP_ZEPHYR_MAX_LED POWER_CAP_APP_MAX_LED
 
 /*
  * Configures GPIO0, GPIO6 and GPIO10 as inputs (GPIO0 without a pull), GPIO3, GPIO20 and GPIO21 as
