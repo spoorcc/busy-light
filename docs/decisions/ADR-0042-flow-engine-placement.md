@@ -88,8 +88,15 @@ The Zephyr adapters are `flow_thread.c`, `main.c` and the LED driver adapter. Th
 - Code affected when accepted: the flow files of increment 1a are created in the core and the adapters (no flow code exists today). The status core already follows this placement after the move of 2026-12-20 (`adapters/status_json`, `adapters/status_mapper`, `adapters/status_push`, `adapters/status_source`).
 
 ## Verification and revisit
-- Host tests: the domain rules are tested through the builder with no wire format; the text and compact adapters are tested against the same corpus; `scripts/check_port_boundary.py` lists the increment 1a core files and fails if a core file includes `flow_json.h` or `flow_compact.h`.
+- Host tests (planned for increment 1a, not yet written): the domain rules are tested through the builder with no wire format; the text and compact adapters are tested against the same corpus. Planned: `scripts/check_port_boundary.py` lists the increment 1a core files and fails if a core file includes `flow_json.h` or `flow_compact.h`. Neither check exists today.
 - Revisit this decision if: the builder's command set grows beyond the node descriptor table (ARCH-020 section 3.2); a second wire format is needed that the adapters cannot express; or the retained store (increment 1b) needs the core to see bytes.
 
+## Open points for the owner (found in the comprehension check, 2026-12-20)
+
+These conflict with approved documents. This ADR does not resolve them; the owner must decide each before increment 1a.
+
+1. **Plan 30 (Approved), sections 5.1 and 5.2,** place `flow_parse`, `flow_export` and `flow_import_compact` in `sw/app/src/flow/` as core files with text signatures. This ADR moves them to adapters. Plan 30 needs an amendment, and only the owner approves it. The ADR's "Requirements created or changed: none" is true for requirement text, but plan 30 changes.
+2. **SW-012 (Approved)** says the validator reports "the node and the offset". This ADR says the core holds no text and the adapter finds the text position from the node id. The design's F6 proposal stores a byte offset (`src_off`) in each node and wire inside the core. Either the core keeps offsets (then it holds text positions, and the "no text in the core" rule is broken) or SW-012's wording changes to a node id. The owner decides, and SW-012 is changed only by the owner.
+
 ## Critical review notes
-Strongest objection: the builder port adds a layer that the first increment does not need, and a wrong command set is expensive to move. Answer: the command set is generated from the same descriptor table that the text and compact forms already use (ARCH-020 section 3.2), so it cannot drift from the node types; the cost is one port and one set of tests, which the first increment needs anyway to test the domain rules without a format. This objection was not reviewed by a goldfish subagent; the owner accepted the decision on 2026-12-20 without that review.
+Strongest objection: the builder port adds a layer that the first increment does not need, and a wrong command set is expensive to move. Answer: the command set is taken from the same hand-written descriptor table that the text and compact forms already use (ARCH-020 section 3.2), and `check_flow_annex.py` keeps it in step with the annex; the cost is one port and one set of tests, which the first increment needs anyway to test the domain rules without a format. This objection was not reviewed by a goldfish subagent; the owner accepted the decision on 2026-12-20 without that review.
