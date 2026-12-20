@@ -176,7 +176,7 @@ Process rules: `docs/process/README.md`.
 
 ### SW-012 Flow validation and limits
 
-- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the node and the offset, and shall store nothing.
+- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the id of the node at fault (for a wire, its destination node), and shall store nothing. The byte offset in the flow text is given by the text adapter, not by the validator (ADR-0042, option b, amended 2026-12-20).
 - **Rationale:** Imported flows are untrusted (SYS-005); bounded validation gives bounded run time.
 - **Parent:** SYS-056, SYS-005
 - **Acceptance criteria:** Each limit is rejected one over and accepted at the limit; every `FLOW_ERR_*` code of the annex has a corpus file that gives exactly that code; the parameter table of the annex is checked at both ends of every range; the flow of the annex example is accepted.
