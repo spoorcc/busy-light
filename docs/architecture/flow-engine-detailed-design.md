@@ -58,10 +58,11 @@ Findings F2, F3, F13 and F14 are safety findings and block step 3 together with 
 ```mermaid
 flowchart BT
   cfg[flow_config.h<br/>flow_types.h<br/>flow_desc.c]
-  parse[flow_parse] --> cfg
-  val[flow_validate] --> cfg
-  exp[flow_export] --> cfg
-  eng[flow_engine<br/>flow_nodes_logic] --> cfg
+  dom[flow model and domain rules<br/>flow_validate] --> cfg
+  eng[flow_engine<br/>flow_nodes_logic] --> dom
+  bld[flow_builder<br/>read view] --> dom
+  json[adapter: flow_json<br/>text in and out] --> bld
+  cmp[adapter: flow_compact<br/>binary, CRC] --> bld
   fx[flow_fx] --> rgb[led_rgb.h]
   saf[flow_safety] --> rgb
   host[flow_hosts<br/>flow_credentials]
@@ -73,14 +74,14 @@ flowchart BT
   thr --> mux
 ```
 
-*Figure: include direction (an arrow means "includes"). Pure modules have no Zephyr include. `flow_thread.c` and `main.c` are the only Zephyr files of the feature. Only `frame_mux` reaches `led_out`.*
+*Figure: include direction (an arrow means "includes"). The domain core (`flow_validate`, `flow_engine`, `flow_fx`, `flow_safety`, `frame_mux`) has no wire format and no Zephyr include. The adapters `flow_json` and `flow_compact` sit outside the hexagon and translate to the builder port (section 3.3). `flow_thread.c` and `main.c` are the only Zephyr files of the feature. Only `frame_mux` reaches `led_out`.*
 
 ### 3.1 Dependency rules (checked, not only written)
 
 | Rule | Check |
 |------|-------|
 | Files under `sw/app/src/flow/` include no Zephyr header, no `led_out.h`, no `led_driver.h` | `check_led_choke_point.py` new rule (plan 5.1) and the host compile of `ci_sw.sh` (`-fsyntax-only` without Zephyr include paths) |
-| `flow_parse`, `flow_validate`, `flow_export` do not include `flow_engine.h`, `flow_fx.h` or `flow_safety.h` | CMake: the CLI links only these three plus `flow_desc.c`; a link error is the check |
+| The domain core (`flow_validate`, `flow_engine`, `flow_fx`, `flow_safety`, `frame_mux`) does not include `flow_json.h` or `flow_compact.h`; the adapters include only `flow_builder.h`, the read view and `flow_desc.h` | `check_port_boundary.py` lists both directions (section 3.3); a link error in the JSON CLI is the check |
 | `flow_engine` does not include `flow_fx.h` beyond `struct flow_fx_cmd` and the three calls `apply`, `stop_node`, `stop_all` (a port, plan 5.2) | Tests build the engine with a fake effect sink |
 | Only `frame_mux.c` names `led_out_submit` and `led_out_set_reference` | Plan 5.1 rule with negative tests |
 | No `malloc`, `calloc`, `realloc`, `free`, no recursion, no `float` in `flow/` | clang-tidy (`bugprone-*`, `misc-no-recursion`) and the `--wrap` test of T4; a grep check for `float|double` is added to the MISRA subset script list |
@@ -97,27 +98,33 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 
 `--dump-desc` is an addition to the CLI contract of plan 5.1 (a fourth mode, exit 0, one line per node and parameter). It is read-only and is covered by the CLI test.
 
-### 3.3 Placement in the ports-and-adapters structure (ADR-0041; proposal, not decided)
+### 3.3 Placement: domain core inside the hexagon, wire formats outside (DDD; proposal, not decided)
 
-The flow engine is the application core for the light. It follows the same rule as the power cap (ADR-0041, role ports): the core is pure C, names no device, and reaches the platform only through ports. The mapping below is a proposal. It needs the owner's decision and a decision record (see the last paragraph) before any file moves.
+**Principle.** The flow is the aggregate of the light's domain. Its nodes, wires and typed parameters are the model, and the rules that make a flow runnable (unique ids, required parameters, port types, fan-in, cycles, ranges, state names) are domain invariants. They stay in the core. JSON text and the compact binary are wire and storage formats. Their syntax, size limits, key spellings, colour names, CRC and error codes are not domain rules. They sit outside the hexagon in adapters that translate wire input into domain commands (an anti-corruption layer) and read the committed flow back out for writing.
 
-| Layer | Files (increment 1a) | Rule |
-|-------|----------------------|------|
-| Core (pure C, host-tested) | `flow_parse`, `flow_validate`, `flow_export`, `flow_desc`, `flow_engine`, `flow_nodes_logic`, `flow_fx`, `flow_safety`, `frame_mux` | No Zephyr header. Calls only ports and other core files. |
-| Inbound port (adapters call the core) | `flow_engine_post` (event in, from sources and the button), `flow_import` (compact image in) | Named by role (an event arrives), not by transport. Declared in `sw/app/src/ports/` with the other role ports. |
-| Outbound port (the core needs a service) | time (`ports/device_services.h`, existing); LED output (`led_out` submits a frame, the driver is behind `led_driver.h`, existing) | Each has one reason to change. Tests use a fake. |
-| Core-internal seam | `flow_fx` apply and stop calls (the effect sink) | Not a platform port: a function table owned by the engine, faked in tests (section 12.1). Stays out of `ports/`. |
-| Outbound port, increment 1b (not in 1a) | retained flow store (read and write the compact image) | Declared when 1b is designed. |
-| Adapter (Zephyr glue) | `flow_thread.c` (run loop, queue, timers), `main.c` (wiring), the LED driver adapter | The only files that include Zephyr. They call the inbound ports and implement the outbound ports. |
+| Layer | Contents | Rule |
+|-------|----------|------|
+| Domain core (pure C, host-tested) | flow model (`flow_types.h`, `flow_desc.c` node types, the runtime image of 4.3); domain rules (`flow_validate`); engine; effects; safety stage; frame mux | No Zephyr header, no wire-format header. |
+| Inbound port: builder (driven by adapters) | `flow_builder`: begin a flow, add a node with typed parameter values, add a wire, commit. Commit runs the domain rules and returns a domain error with a node id. | The only way to create a flow in the core. |
+| Inbound port: events | `flow_engine_post` (events from sources and the button) | Named by role, not transport. |
+| Read port (driven by adapters for writing) | read-only view of the committed flow: nodes, wires, typed values | The writers never see the runtime image. |
+| Outbound port: flow repository (increment 1b, not 1a) | load and save the stored flow as bytes | The core never sees bytes; the compact adapter does the translation. |
+| Adapter: `flow_json` (outside the hexagon) | text parse (lexer, key names, JSON types, size limits, colour names) and text writer; calls the builder; maps domain errors to text positions (F6) | Owns all text errors (`_SYNTAX`, `_TYPE`, `_UNKNOWN_KEY`, `_SCHEMA`, input size). |
+| Adapter: `flow_compact` (outside the hexagon) | compact reader and writer, CRC-32, magic, schema number; calls the builder; implements the repository port in 1b | Owns `FLOW_ERR_COMPACT`, `FLOW_ERR_CRC`, `FLOW_ERR_NEWER`. |
+| Zephyr adapters | `flow_thread.c` (run loop, queue, timers), `main.c` (wiring), the LED driver adapter | The only files that include Zephyr. |
 
-**Checks to add with increment 1a:** `scripts/check_port_boundary.py` `CORE_FILES` lists the increment 1a core files (today it lists only the power cap and the status core, 23 files), so a Zephyr include in the flow core fails CI. `check_led_choke_point.py` keeps its rule that only `frame_mux.c` names `led_out_submit`.
+**Error split.** Domain errors (`_DUP_ID`, `_PARAM_MISSING`, `_STATE_NAME`, fan-in, cycle, port type, range) are returned by the core at commit. Wire errors are returned by the adapter before any command reaches the core. The text position of a domain error (F6) is found by the adapter from the node id, so the core never holds a pointer into text.
 
-**Alternatives for the placement (to be recorded in an ADR, at least two real ones):**
-- **A. Core with role ports (proposed).** The engine is core; sources and the button reach it through `flow_engine_post`; the Zephyr thread is the only adapter. Pro: host-tested like the power cap; the same ports serve the later sources. Con: the port set must be agreed before the code; a wrong boundary costs a refactor.
-- **B. Engine inside the Zephyr thread.** The engine calls Zephyr directly. Pro: fewer files. Con: no host tests of the engine; the approved test plan (sections 12.1 and 12.3) cannot run.
-- **C. Engine as a separate component with its own build.** Pro: a hard boundary. Con: a second build and manifest for one feature; more to maintain than the gain.
+**Checks to add with increment 1a.** `scripts/check_port_boundary.py` `CORE_FILES` lists the domain core files, so a Zephyr include fails CI. A second rule fails if a core file includes `flow_json.h` or `flow_compact.h`. `check_led_choke_point.py` keeps its rule that only `frame_mux.c` names `led_out_submit`.
 
-**Recommendation:** A. It matches ADR-0041 and the test design already in this document. The placement is a significant design choice, so it needs a decision record (ADR-0042, draft) with the three alternatives above. Owner decisions needed: (1) accept A; (2) confirm that `flow_engine_post` and `flow_import` are the only inbound ports for increment 1a.
+**Alternatives (at least two real ones, for the ADR):**
+- **A. Domain core, wire adapters outside, builder port (proposed).** Pro: the aggregate's invariants are tested without any format; a new schema or text change touches only an adapter; matches DDD (aggregate, invariants in the domain, anti-corruption layer). Con: one more port to agree before code; the builder's command set must cover every node type.
+- **B. Parser inside the core (the earlier draft of this section).** Pro: fewer files and no builder. Con: the core knows JSON keys, text limits and the compact CRC; every format change reopens the engine's tests; the hexagon is not a hexagon.
+- **C. Wire format as a core domain language (its own module).** Pro: the format is a first-class concept. Con: the same coupling as B with a different name; the format is a delivery detail, not a domain concept.
+
+**Recommendation:** A. Owner decisions needed: (1) accept A; (2) accept the builder command set as the only way to create a flow in the core (the list in the table above is a starting point).
+
+**Not in this section (noticed while reviewing).** `sw/app/src/core/status_json.c` (the Jenkins JSON pointer extractor, ADR-0005) and `status_mapper.c` (Jenkins result strings to the state enum) are JSON and wire translation placed in `core/`. By the principle above they belong in an adapter outside the hexagon, with the domain state enum (`status_state.h`) staying in the core. Moving them is a code change to approved, tested code and is not part of this draft; it needs the owner's go.
 
 ## 4. Memory design
 
@@ -169,6 +176,8 @@ struct flow_rt_node {         /* 48 bytes */
 The decoded parameter form (arena) is little-endian, aligned to 4 bytes per record and fixed per node type by `flow_desc.c`, so the node evaluators read typed fields by offset and never parse the pool at run time. **The arena limit is checked on the decoded size** (computed per node from the descriptor: aligned fields, rows expanded, text with its length), not on pool bytes. `union flow_nstate` (32 bytes) holds, by node type: `delay` (due, held cell), `debounce` (candidate, since, last output), `stale` and `src.timer` (due, flags), `edge`, `latch` and `hyst` (two bits) and `fx` (effect slot index only; the last command is held by `flow_fx`).
 
 ## 5. Parser, validator and export
+
+*Placement (section 3.3): 5.1 and 5.3 describe the wire adapters `flow_json` and `flow_compact`, which are outside the hexagon. 5.2 is split: the domain rules stay in the core, the wire checks (syntax, JSON types, key names, input size) move to the adapter. The error codes keep their names.*
 
 ### 5.1 Parser (`flow_parse`)
 
