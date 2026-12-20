@@ -45,3 +45,13 @@ JLCPCB fees (PCB, assembly, extended, shipping, tax), the JLCPCB DFM viewer, any
 ## 5. Update after the owner decision (2026-12-20)
 
 Done: the 100 nF 0603 (C14663, basic), the 1 nF 0402 (C1523, basic) and DZ1 (C19077440, preferred extended, same BZT52C5V1S type). R29 is not swapped (section 1). Extended types: 22 become 20 plus one preferred-extended (DZ1), so the number of types that carry the normal extended fee is at most 19 if the preferred class is fee-free (**not read on the fee page**). Preferred-extended parts were found with the `preferredComponentFlag` filter of the JLCPCB parts search on 2026-12-20; the part pages themselves still print "expand".
+
+## 6. Fee page read (2026-12-20)
+
+The owner asked to read the fee page and record the policy. Record: `sourcing/snapshots/jlcpcb-fees-2026-12-20.md`; shop record `sourcing/suppliers/jlcpcb.yaml`.
+
+- The Economic PCBA feeder-loading fee is **USD 3.07 per Extended component**; Basic and Promotional Extended parts are free. The "about USD 3" of sections 1 and 2 (from memory) was close.
+- The preferred-extended flag of the search is the Promotional Extended class of the site. That settles the question left open in section 5: DZ1 (C19077440) is fee-free, inferred from the flag (the part page does not say it).
+- The stored BOM has 14 Basic, 1 Promotional Extended and 19 Extended lines: 19 x 3.07 = USD 58.33. Assembly fees of the page for 2 boards: about USD 73 to 74 (setup 8.18, stencil 1.53, feeder loading 58.33, hand-soldering labour 3.58, SMT joints about 1.6, confirm placement 0.45).
+- The three swaps of the journal saved 3 x 3.07 = USD 9.21 (two basic, one Promotional Extended).
+- **Still not read:** PCB fabrication price, shipping, tax, the X-ray fee for leadless parts (U1, U16) on the order page. The EUR 100 limit is still not checked. Parts (about USD 25) plus assembly fees (about USD 74) are already about USD 99 before the bare board, shipping and tax, so the limit is very likely exceeded.

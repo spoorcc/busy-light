@@ -11,4 +11,16 @@ facts:
     source: "scripts/fab_check.py"
     read_on: "2026-12-18"
     verified: "true"
-not_read: ["PCB price", "assembly fee", "extended-part fee", "shipping", "tax"]
+  - text: "Economic PCBA fees (2026-12-20 page, USD): setup 8.18, stencil 1.53, SMT 0.0016 per joint, manual assembly 0.0164 per joint, hand-soldering labour 3.58 per order, feeder loading 3.07 per Extended component. Order volume 2 to 50, 2/4/6 layers, 0402 minimum, reflow 255 +-5 degC."
+    source: "sourcing/snapshots/jlcpcb-fees-2026-12-20.md"
+    read_on: "2026-12-20"
+    verified: "true"
+  - text: "Part class policy: Basic and Promotional Extended parts carry no feeder-loading fee in Economic PCBA; Extended parts do. A Promotional Extended part still prints the class Extended on its part page; the parts search marks it with preferredComponentFlag true. The class of a part can change, so it is read again on the order day."
+    source: "sourcing/snapshots/jlcpcb-fees-2026-12-20.md"
+    read_on: "2026-12-20"
+    verified: "true"
+  - text: "Stored BOM on 2026-12-20: 14 Basic, 1 Promotional Extended (DZ1) and 19 Extended lines, so 19 x 3.07 = 58.33 USD of feeder loading. That DZ1 is Promotional is inferred from the search flag, not stated on its own part page."
+    source: "sourcing/snapshots/jlcpcb-fees-2026-12-20.md"
+    read_on: "2026-12-20"
+    verified: "false"
+not_read: ["PCB price", "shipping", "tax", "X-ray fee for leadless parts on the order page", "order page of an account"]

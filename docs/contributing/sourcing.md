@@ -15,6 +15,7 @@ The project keeps these facts with a date and a source. Stock and price change, 
 | Waivers for must-place parts with no LCSC number | `sourcing/waivers/fab_owner_waivers.txt` | None (note of 2026-11-22) |
 | Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |
 | Snapshots of the stock and price checks | `sourcing/snapshots/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
+| JLCPCB assembly fees and part-class policy | `sourcing/snapshots/jlcpcb-fees-2026-12-20.md` | Read 2026-12-20; PCB price, shipping and tax not read |
 | Second sources of the BOM | `docs/verification/reports/second-sources-2026-12-16.md` | Draft result, 2026-12-16 |
 | Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](../decisions/ADR-0017-datasheet-evidence-format.md) |
 | Supplier declarations | `docs/regulatory/technical-file/07-supplier-declarations/` | Kept in the technical file |
