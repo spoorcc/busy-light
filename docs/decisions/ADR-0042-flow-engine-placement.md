@@ -1,7 +1,7 @@
 # ADR-0042: Flow engine placement: domain core inside the hexagon, wire formats outside
 
-- **Status:** Proposed. Draft by the assistant on 2026-12-20; the owner has not accepted it. Not reviewed by a goldfish subagent yet (`egm-review` is to be run before acceptance).
-- **Date:** 2026-12-20
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-20, chat answer "Accept option a"; recorded by the assistant, `docs/journal/2026-12-20-adr-0042-owner-acceptance.md`). The goldfish review was not run; the owner accepted the draft as written.
+- **Date:** 2026-12-20 (drafted; accepted the same day)
 - **Deciders / reviewers:** Ben Spoor (owner)
 - **Related:** SW-012, SW-013, SW-014, SW-015, SW-017, SW-022, SYS-056, SYS-057, SYS-058, SYS-059, SYS-060, SYS-061, SYS-062, SYS-063, ADR-0040 (flow engine), ADR-0041 (ports and adapters), ARCH-020 (flow engine detailed design), plan 30 (flow programming)
 
@@ -92,4 +92,4 @@ The Zephyr adapters are `flow_thread.c`, `main.c` and the LED driver adapter. Th
 - Revisit this decision if: the builder's command set grows beyond the node descriptor table (ARCH-020 section 3.2); a second wire format is needed that the adapters cannot express; or the retained store (increment 1b) needs the core to see bytes.
 
 ## Critical review notes
-Strongest objection: the builder port adds a layer that the first increment does not need, and a wrong command set is expensive to move. Answer: the command set is generated from the same descriptor table that the text and compact forms already use (ARCH-020 section 3.2), so it cannot drift from the node types; the cost is one port and one set of tests, which the first increment needs anyway to test the domain rules without a format. This objection is not yet reviewed by a goldfish subagent; the review is to be recorded before acceptance.
+Strongest objection: the builder port adds a layer that the first increment does not need, and a wrong command set is expensive to move. Answer: the command set is generated from the same descriptor table that the text and compact forms already use (ARCH-020 section 3.2), so it cannot drift from the node types; the cost is one port and one set of tests, which the first increment needs anyway to test the domain rules without a format. This objection was not reviewed by a goldfish subagent; the owner accepted the decision on 2026-12-20 without that review.
