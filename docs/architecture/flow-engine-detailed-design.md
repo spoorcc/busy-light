@@ -122,6 +122,8 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 - **B. Parser inside the core (the earlier draft of this section).** Pro: fewer files and no builder. Con: the core knows JSON keys, text limits and the compact CRC; every format change reopens the engine's tests; the hexagon is not a hexagon.
 - **C. Wire format as a core domain language (its own module).** Pro: the format is a first-class concept. Con: the same coupling as B with a different name; the format is a delivery detail, not a domain concept.
 
+**Decision record:** the placement is drafted as ADR-0042 (Proposed, 2026-12-20; `docs/decisions/ADR-0042-flow-engine-placement.md`), with alternatives A to D and weighted scores.
+
 **Recommendation:** A. Owner decisions needed: (1) accept A; (2) accept the builder command set as the only way to create a flow in the core (the list in the table above is a starting point).
 
 **Status core (done 2026-12-20).** The Jenkins JSON extractor, the mappers and the push handler moved out of `core/` to `sw/app/src/adapters/`. The application (`app/status_app`) now takes a domain answer (`struct status_answer`) through its fetch port; the new adapter `adapters/status_source` holds the source configuration and does the decoding. The core keeps the state enum (`status_state.h`), the poll timing and the application.
