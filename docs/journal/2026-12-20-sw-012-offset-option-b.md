@@ -13,3 +13,8 @@
   - Owner approves the SW-012 wording.
   - A requirement for the text adapter's offset is to be written (not yet drafted).
   - Plan 30 section 5.2 (`struct flow_error` with `uint16_t offset`) must change to a node id, with a second node field for a wire. Plan 30 is Approved and is covered by open point 1, which the owner has not decided.
+
+## Approval of the amended SW-012 wording
+- **Owner words:** "accept SW-012" (chat, 2026-12-20). The amended statement (node id at fault; for a wire, its source and destination nodes; the text adapter gives the byte offset) is approved.
+- **Recorded by:** the assistant, from the owner's words. The SW-012 status line now records the amendment and its approval.
+- **Still open:** a requirement for the text adapter's offset (not yet drafted); plan 30 section 5.2 `struct flow_error` needs a node field for wires (plan 30 is open point 1).

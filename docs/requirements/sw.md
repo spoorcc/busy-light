@@ -185,7 +185,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Statement amended and the amendment approved (owner, Ben Spoor, 2026-12-20, chat answer "accept SW-012"; `docs/journal/2026-12-20-sw-012-offset-option-b.md`).
 
 ### SW-013 Fuzz tests of flow input
 
