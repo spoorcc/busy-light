@@ -205,13 +205,13 @@ Process rules: `docs/process/README.md`.
 - **Statement:** The device shall send the credential of a slot only to the exact scheme `https`, host and port stored in the slot, shall refuse loopback, link-local, multicast and own addresses and hosts not on the approved list, and shall follow no redirect when a credential is attached.
 - **Rationale:** An imported flow must not move a token to another host (plan 30 section 4.4; main attack of the feature).
 - **Parent:** SYS-041, SYS-007, SYS-016
-- **Acceptance criteria:** Host normalisation and match cases: other host, other port, scheme `http`, userinfo, upper case, trailing dot, IPv6 literal, non-canonical IPv4, refused addresses each give no match. Network cases (redirect, rebinding at connect, `http` with credential, no time) are tested in increment 1b.
+- **Acceptance criteria:** Host normalisation and match cases: upper case and one trailing dot name the same host and match (amended 2026-12-20, owner answer "Approve A and A"); other host, other port, scheme `http`, userinfo, IPv6 literal, non-canonical IPv4 and refused addresses each give no match. Network cases (redirect, rebinding at connect, `http` with credential, no time) are tested in increment 1b.
 - **Verification method:** Test
 - **Verified by:** TC-358
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Acceptance criteria amended (case and trailing dot) and approved (owner, Ben Spoor, 2026-12-20, chat answer "Approve A and A"; `docs/journal/2026-12-20-annex-r4-and-sw-014-approval.md`).
 
 ### SW-015 Engine resource and time budgets
 
