@@ -176,7 +176,7 @@ Process rules: `docs/process/README.md`.
 
 ### SW-012 Flow validation and limits
 
-- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the id of the node at fault (for a wire, the ids of its source and destination nodes), and shall store nothing. The byte offset in the flow text is given by the text adapter, not by the validator (ADR-0042, option b, amended 2026-12-20).
+- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the index of the node at fault (for a wire, the indices of its source and destination nodes), and shall store nothing. The byte offset in the flow text is given by the text adapter, not by the validator (ADR-0042, option b, amended 2026-12-20).
 - **Rationale:** Imported flows are untrusted (SYS-005); bounded validation gives bounded run time.
 - **Parent:** SYS-056, SYS-005
 - **Acceptance criteria:** Each limit is rejected one over and accepted at the limit; every `FLOW_ERR_*` code of the annex has a corpus file that gives exactly that code; the parameter table of the annex is checked at both ends of every range; the flow of the annex example is accepted.
@@ -185,7 +185,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Statement amended and the amendment approved (owner, Ben Spoor, 2026-12-20, chat answer "accept SW-012"; `docs/journal/2026-12-20-sw-012-offset-option-b.md`).
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Statement amended and the amendment approved (owner, Ben Spoor, 2026-12-20, chat answer "accept SW-012"; `docs/journal/2026-12-20-sw-012-offset-option-b.md`). Second amendment, "id" changed to "index" to match plan 30 section 5.2, approved (owner, Ben Spoor, 2026-12-20, chat answer "Yes I approve all of your recommendations"; `docs/journal/2026-12-20-sw-023-and-sw-012-approval.md`).
 
 ### SW-013 Fuzz tests of flow input
 
@@ -328,4 +328,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (drafted by the assistant 2026-12-20 from the owner's option b decision; not yet approved by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-20, chat answer "Yes I approve all of your recommendations"; recorded by the assistant, `docs/journal/2026-12-20-sw-023-and-sw-012-approval.md`). Verification: no test case assigned yet; to be assigned with the adapter tests of increment 1a.

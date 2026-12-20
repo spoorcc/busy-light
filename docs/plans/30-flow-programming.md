@@ -318,6 +318,8 @@ struct flow_value {
  * the index to a byte offset (SW-023). */
 #define FLOW_NODE_NONE 0xFFFFu
 struct flow_error { enum flow_err code; uint16_t node_a; uint16_t node_b; };
+/* Adapter error (text or compact input, outside the core, ADR-0042): the core error plus the byte offset in the input (SW-023). */
+struct flow_input_error { struct flow_error core; uint32_t offset; };
 
 struct flow_node { uint8_t type; char id[17]; uint8_t n_in; uint8_t in_wire[LUMNAL_FLOW_MAX_IN]; /* wire index or 0xFF */ uint16_t params_off, params_len; };
 struct flow_wire { uint8_t from_node, from_port, to_node, to_port; };
@@ -332,14 +334,14 @@ struct flow_doc {
 	uint16_t pool_len; uint8_t pool[LUMNAL_FLOW_POOL_MAX];
 };
 
-int  flow_parse(const char *text, size_t len, struct flow_doc *out, struct flow_error *err);   /* 0 or -EINVAL; syntax, charset, numbers, keys, limits of size and strings; resolves type and port names */
+int  flow_parse(const char *text, size_t len, struct flow_doc *out, struct flow_input_error *err);   /* 0 or -EINVAL; syntax, charset, numbers, keys, limits of size and strings; resolves type and port names */
 int  flow_validate(struct flow_doc *doc, struct flow_error *err);                               /* semantics; rewrites doc in canonical order */
 /* Cross-flow limits, checked one document at a time (update 2026-12-19: no two documents are resident together). */
 int  flow_set_add(struct flow_set_acc *acc, const struct flow_doc *doc, struct flow_error *err);   /* first call after memset of acc */
 int  flow_set_end(const struct flow_set_acc *acc, struct flow_error *err);
 int  flow_export_text(const struct flow_doc *doc, char *buf, size_t cap, size_t *len);          /* canonical; -ENOSPC if cap too small */
 int  flow_export_compact(const struct flow_doc *doc, uint8_t *buf, size_t cap, size_t *len);
-int  flow_import_compact(const uint8_t *buf, size_t len, struct flow_doc *out, struct flow_error *err); /* checks length and CRC, then flow_validate */
+int  flow_import_compact(const uint8_t *buf, size_t len, struct flow_doc *out, struct flow_input_error *err); /* checks length and CRC, then flow_validate */
 
 /* Engine (opaque struct flow_engine is defined in flow_engine.h with fixed arrays; struct flow_fx_ctx in flow_fx.h) */
 struct flow_engine_config {
