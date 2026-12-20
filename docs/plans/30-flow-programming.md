@@ -312,7 +312,12 @@ struct flow_value {
 	char text[LUMNAL_FLOW_TEXT_MAX + 1]; /* 32 + NUL */
 };
 
-struct flow_error { enum flow_err code; uint16_t node; uint16_t offset; };
+/* Amended 2026-12-20 (owner approval, journal 2026-12-20-plan-30-5-2-flow-error-amendment.md): the core holds no
+ * text, so no offset. node_a is the canonical index of the node at fault, or the source node of a wire; node_b is
+ * the destination node of a wire, FLOW_NODE_NONE (0xFFFF) when the error is not on a wire. The text adapter maps
+ * the index to a byte offset (SW-023). */
+#define FLOW_NODE_NONE 0xFFFFu
+struct flow_error { enum flow_err code; uint16_t node_a; uint16_t node_b; };
 
 struct flow_node { uint8_t type; char id[17]; uint8_t n_in; uint8_t in_wire[LUMNAL_FLOW_MAX_IN]; /* wire index or 0xFF */ uint16_t params_off, params_len; };
 struct flow_wire { uint8_t from_node, from_port, to_node, to_port; };

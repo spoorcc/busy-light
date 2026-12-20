@@ -316,3 +316,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-023 Byte offset of a flow error from the text adapter
+
+- **Statement:** The flow text adapter shall record, while it parses a flow text, the byte offset in that text of the start of each node and of each wire, shall map a node id returned by the validator (for a wire error, the source and destination node ids) to that offset, and shall report that offset with the named error code to the user. The domain core shall store no byte offset and no pointer into the text.
+- **Rationale:** SW-012 gives the validator's error as a node id, because the validator receives no text (ADR-0042, option b, owner decision of 2026-12-20). The offset is needed so that a user can find the error in a flow they wrote; the adapter already sees the text, so the core does not carry it (ARCH-020 F6, no `src_off` in the core).
+- **Parent:** SW-012, SYS-056, ADR-0042
+- **Acceptance criteria:** (1) For every `FLOW_ERR_*` code that the validator returns with a node id, the adapter reports the byte offset of that node's start in the text, and the test checks the offset against a value counted by hand in the corpus file. (2) For a wire error, the adapter reports the byte offset of the wire's text, and both node ids of the wire map to a known node. (3) Offsets are counted in bytes, including for a text that has multi-byte UTF-8 characters before the error. (4) An id that the adapter cannot map gives a reported offset marked as unknown, and never a wrong offset (test with a forged id). (5) No file of the domain core includes the text adapter headers and no core struct has an offset or text-pointer field (check by `scripts/check_port_boundary.py`, extended for this rule).
+- **Verification method:** Test
+- **Verified by:** none yet (test case to be assigned with the adapter tests of increment 1a)
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft (drafted by the assistant 2026-12-20 from the owner's option b decision; not yet approved by the owner)
