@@ -251,7 +251,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-018 Device status patterns
 
-- **Statement:** The ring shall show distinct, documented patterns for: starting, access-point mode, connecting, connection lost, update in progress and reset confirmation, and these shall differ from all job states.
+- **Statement:** The ring shall show distinct, documented patterns for: starting, access-point mode, connecting, connection lost, update in progress and reset confirmation, and these shall differ from all job states. Each device pattern shall blink no faster than once per second and shall not produce a flash sequence that SYS-057 forbids.
 - **Rationale:** The ring is the only display and must be understood without colour alone.
 - **Parent:** NEED-004
 - **Acceptance criteria:** Each pattern is documented, visually distinct in a blind comparison by 3 observers, and distinguishable by pattern when colour is ignored.
@@ -450,7 +450,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-033 Push liveness
 
-- **Statement:** When push is the only configured source, the device shall show the stale indication of SYS-010 if it has received no valid push event or heartbeat for [5] min.
+- **Statement:** When a push source is configured, the device shall show the stale indication of SYS-010 if it has received no valid push event or heartbeat for [5] min.
 - **Rationale:** Without it, a stopped Jenkins leaves the last state on the ring (gap G2, owner answer 2026-11-03: 5 min). Jenkins sends events only when a build starts or ends, so the sender must also send a heartbeat. The owner first deferred this; after the goldfish review (RV-001, finding 1) the owner's working default of 2026-11-03 is to follow the recommendation and make it a Must for push-only use. A factory reset changes the device key, which breaks the sender's pin and is made visible by this rule.
 - **Parent:** NEED-005
 - **Acceptance criteria:** After 5 min (tolerance 10 s) without a valid request the ring shows the stale indication; the next valid request restores the state. A documented heartbeat request keeps the state without changing it.
@@ -716,7 +716,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-057 Flash limit of light effects
 
-- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) has more than [3] flashes in any one second, where a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] percentage points of saturated-red level, whatever the flows are.
+- **Statement:** The device shall not send to the LEDs a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) has more than [2] flashes in any one second, where a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] percentage points of saturated-red level, whatever the flows are.
 - **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: guidance "no more than three flashes in any one second" from memory *(verify)*; the owner adopted it as working design basis on 2026-12-19; the analysis is open (`flow-flash-safety-basis.md`).
 - **Parent:** NEED-025, SYS-001, SYS-018
 - **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most [3] flashes per second in every region. A steady frame and the device indications pass unchanged. The numbers [3], [10] and [5] are confirmed or changed by the analysis before the requirement is Approved.
@@ -726,6 +726,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** GPSR (EU) 2023/988 risk assessment; flash guidance *(verify)*; compliance matrix section of plan 30 (F34)
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Amendment (2026-12-20):** limit 2 flashes per second, measured on the frame sent to the LEDs after the limiter, approved (owner, Ben Spoor, 2026-12-20, chat answer "All"; recorded by the assistant, `docs/journal/2026-12-20-flow-design-owner-decisions.md`).
 
 ### SYS-058 Precedence of device indications over flows
 
@@ -781,7 +782,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-062 Flow fault indication and recovery
 
-- **Statement:** The device shall show the flow fault indication at the first fault of a flow, shall disable only the faulty flow, shall keep the web interface and the watchdog running, and shall not enable a flow again at start if it faulted within [10] s of the previous start.
+- **Statement:** The device shall show the flow fault indication at the first fault of a flow, in the zone of the faulty flow; shall load each stored flow separately so that a faulty flow does not stop the others; shall disable only the faulty flow, shall keep the web interface and the watchdog running, and shall not enable a flow again at start if it faulted within [10] s of the previous start.
 - **Rationale:** A bad flow must not turn the device into a stale green or a brick (SYS-027, SYS-010).
 - **Parent:** NEED-025, SYS-027, SYS-018
 - **Acceptance criteria:** A flow that exceeds the time budget, overflows the event queue or has an internal error shows the fault indication at once and never a stale success state. The other flows keep working. After [3] consecutive faulty starts the flow stays disabled until the user enables it or restores the presets.
@@ -791,6 +792,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Amendment (2026-12-20):** fault indication per zone; separate loading of each flow, approved (owner, Ben Spoor, 2026-12-20, chat answer "All"; recorded by the assistant, `docs/journal/2026-12-20-flow-design-owner-decisions.md`).
 
 ### SYS-063 User documentation of flows
 

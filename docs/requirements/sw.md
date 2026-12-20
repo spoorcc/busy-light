@@ -215,7 +215,7 @@ Process rules: `docs/process/README.md`.
 
 ### SW-015 Engine resource and time budgets
 
-- **Statement:** The flow engine shall run one event in at most [2] ms and one tick in at most [5] ms, shall use no heap after initialisation, shall stay within [24] KiB RAM for [4] enabled flows, and shall not block the watchdog.
+- **Statement:** The flow engine shall measure the wall-clock time of one event and of one tick on the target, shall fault the flow when one event exceeds [2] ms or one tick exceeds [5] ms, shall check at load the worst-case cost of each flow, shall use no heap after initialisation, shall stay within [24] KiB RAM for [4] enabled flows counted as the peak including the loading path, the stacks and the import buffer, and shall not block the watchdog.
 - **Rationale:** SYS-026 margins and SW-011 criterion 11 (loop period). Figures are placeholders until the spike of plan 30.
 - **Parent:** SYS-026, SW-011
 - **Acceptance criteria:** A property test with random valid graphs at the limits shows no heap call after init and no budget overrun on the PC; the bench figures (RAM, event cost, tick time, 36-LED send time, settings area) are within the budgets on the target. Not run on the target.
@@ -225,6 +225,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Amendment (2026-12-20):** the timing and RAM wording above replace the earlier statement; approved (owner, Ben Spoor, 2026-12-20, chat answer "All"; recorded by the assistant, `docs/journal/2026-12-20-flow-design-owner-decisions.md`).
 
 ### SW-016 Flow audit log
 
