@@ -192,7 +192,7 @@ One forward pass over the bytes, no recursion, no allocation, O(n) for n <= 16 K
 - **Parameter emission (phase 2).** Decoded parameters are appended to `doc->pool` as records in **parameter-id order** (annex 13), whatever their order in the text. The parameter table of annex 8 (range, required, enum) is applied here for single-value facts; relations between nodes are the validator's.
 - **Wires.** `"node.port"` is split at the first `.`; node ids contain no dot. The top-level keys may come in any order, so a wire is first recorded as the offset of its pair in the text (a parse-local `uint16_t[128]`, 256 bytes on the stack) and resolved in phase 2, when all nodes are known: the pair is re-lexed, split at the dot and looked up. An id that is not in `nodes` gives `_UNKNOWN_ID`; a malformed pair (not two strings, no dot) gives `_SYNTAX` (F18 c).
 - **Limits** are checked as the counts grow, so an over-limit file stops early with `_LIMIT_*` and a byte offset.
-- **Error offset.** The text adapter gives the byte offset of the rule that broke. For a semantic error the core returns the node id, and the adapter maps it to the offset it recorded while parsing (F6, option b).
+- **Error offset.** The text adapter gives the byte offset of the rule that broke. For a semantic error the core returns the id of the node at fault (for a wire, its source and destination nodes), and the adapter maps it to the offset it recorded while parsing (F6, option b).
 
 ### 5.2 Validator (`flow_validate`) in fixed order
 
