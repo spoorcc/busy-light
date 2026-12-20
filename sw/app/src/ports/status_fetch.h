@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Port of the poll application (ADR-0040): the core asks for one answer of a status source. The adapter (plan 31
+ * Port of the poll application (ADR-0041): the core asks for one answer of a status source. The adapter (plan 31
  * step 3) implements it with HTTPS; the tests use a fake. The core owns the port; no Zephyr header here.
  */
 #ifndef LUMNAL_PORTS_STATUS_FETCH_H

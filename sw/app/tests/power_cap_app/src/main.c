@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Tests of the power cap application layer (ADR-0040, plan 30) through fake role ports. Each fake
+ * Tests of the power cap application layer (ADR-0041, plan 30) through fake role ports. Each fake
  * records its calls into one shared record, so the boot order, the failure paths and the pass are
  * tested without GPIO, interrupts or the Zephyr drivers. The domain logic is tested in the power_cap
  * and led_out suites; the target wiring is tested in the power_cap_zephyr suite. Requirements SW-007,
@@ -311,7 +311,7 @@ ZTEST(power_cap_app, test_watchdog_failure_is_reported_and_inputs_stay_invalid)
 
 /* An edge that cannot be armed fails the start with the inputs invalid and no STARTED event.
  * The start disarms after the failure (the adapter may have installed some edges), and nothing
- * feeds the watchdog, so it resets into a known state (ADR-0040 failure contract, RV-039). */
+ * feeds the watchdog, so it resets into a known state (ADR-0041 failure contract, RV-039). */
 ZTEST(power_cap_app, test_arm_failure_fails_the_start)
 {
 	f.arm_rc = -EIO;
@@ -324,7 +324,7 @@ ZTEST(power_cap_app, test_arm_failure_fails_the_start)
 }
 
 /* led_out refuses a model whose sums could pass 32 bits: the start fails (SW-011).
- * ADR-0040 failure contract (owner decision 3, RV-039): the watchdog stays running and is not
+ * ADR-0041 failure contract (owner decision 3, RV-039): the watchdog stays running and is not
  * fed, so the device resets about 8 s later; the edges are disarmed before the start returns. */
 ZTEST(power_cap_app, test_led_out_refusal_fails_the_start)
 {

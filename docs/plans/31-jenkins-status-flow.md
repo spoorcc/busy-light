@@ -4,7 +4,7 @@
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (`sw/app/src`, new status core and adapters), docs (how-to `connect-jenkins.md` stays "not available yet" until approval)
 - **Requirements addressed:** NEED-005, NEED-006, SYS-003, SYS-004, SYS-005, SYS-006, SYS-007, SYS-010, SYS-031, SYS-034 (SYS-003 to SYS-007 Approved 2026-12-19; SYS-010, SYS-031, SYS-034 Draft)
-- **Decision records:** ADR-0002 (platform, Accepted), ADR-0005 (mapping model, Accepted, option A), ADR-0008 (transport, Accepted, option C), ADR-0040 (ports and adapters, Proposed). This plan works inside them; section 7 lists the points that would change one.
+- **Decision records:** ADR-0002 (platform, Accepted), ADR-0005 (mapping model, Accepted, option A), ADR-0008 (transport, Accepted, option C), ADR-0041 (ports and adapters, Proposed). This plan works inside them; section 7 lists the points that would change one.
 - **EGM review record:** not run. The owner did not ask for goldfish subagents in this session.
 - **Deliverables on approval:** the status core and its host tests, the two adapters, the Jenkins preset, and the bench steps in section 6.
 
@@ -25,7 +25,7 @@ Out of scope: the setup and Wi-Fi provisioning (plan 29, ADR-0006), the web inte
 - **Clock (SYS-031):** the device gets the time from a network time server and does not accept an HTTPS server certificate while it has no valid time. This is stated for outgoing connections. The device has no clock at boot.
 - **Mapping (ADR-0005, A):** one pure mapper turns the received text into `{kind, state, level}`. Limits: 8 KiB per answer, nesting 32, path 64 characters, at most 16 table rows. Jenkins `building` is a boolean and `result` is null while a build runs, so the Jenkins preset uses a two-step rule (ADR-0005 item 6).
 - **Platform (ADR-0002):** ESP32-C3 with Zephyr; TLS through PSA crypto (Mbed TLS 4.1.1). RAM for a TLS server and client is not measured (spike 7.1 open).
-- **Ports (ADR-0040):** the core owns its ports, named by role. Adapters implement them. The core has no Zephyr header.
+- **Ports (ADR-0041):** the core owns its ports, named by role. Adapters implement them. The core has no Zephyr header.
 - **Rule 1 (CLAUDE.md):** no `sw/` change until the requirements are Approved. This plan is the design the owner reviews before that.
 - **Assumption:** the Jenkins controller has the JSON API enabled and the user can create an API token. Whether the controller serves HTTPS, and with which certificate, is not known (section 7, Q1).
 
@@ -42,7 +42,7 @@ Recommendation: **C**, delivered in the order of section 8. The push adapter com
 
 ## 4. Technical plan
 
-Components, in the layers of ADR-0040.
+Components, in the layers of ADR-0041.
 
 - **Status core (pure C, no OS calls):** the state model, the mapper of ADR-0005, the restricted JSON-pointer extractor, the poll scheduler and the failure counter. It runs on the PC.
 - **Status ports (owned by the core):**
@@ -52,7 +52,7 @@ Components, in the layers of ADR-0040.
   - `status_store`: persisted source configuration (SYS-015, SYS-019), through the store that power cap already uses.
 - **Adapters (Zephyr):** the HTTPS server for push (token check, size and rate limits before the body is parsed); the HTTPS client for poll; the SNTP client for the clock. Each is thin: it translates device calls into port calls and does no mapping.
 - **Output:** the state goes to the LED output through `led_out` only, the single choke point of the light path (`scripts/check_led_choke_point.py`). The error indication (SYS-010) is a state of the same output.
-- **Failure contract (as in ADR-0040 for the power cap):** a rejected or malformed push changes nothing (SYS-004, SYS-005). Three failed polls show the error indication (SYS-010). Without a valid clock, no HTTPS poll runs and the error indication shows.
+- **Failure contract (as in ADR-0041 for the power cap):** a rejected or malformed push changes nothing (SYS-004, SYS-005). Three failed polls show the error indication (SYS-010). Without a valid clock, no HTTPS poll runs and the error indication shows.
 
 ## 5. Detailed implementation plan
 
@@ -127,6 +127,6 @@ Order of delivery, each step gated by an approved requirement and a passing test
 
 Rollback: each adapter is a separate build option (`CONFIG_LUMNAL_STATUS_PUSH`, `CONFIG_LUMNAL_STATUS_POLL`). Turning one off leaves the core and the other adapter unchanged.
 
-Traceability: requirements SYS-003 to SYS-007, SYS-010, SYS-031, SYS-034 (Draft); needs NEED-005, NEED-006; decisions ADR-0002, ADR-0005, ADR-0008, ADR-0040; tests TC-003 to TC-007. Run `python3 -I scripts/check_traceability.py` after this document changes.
+Traceability: requirements SYS-003 to SYS-007, SYS-010, SYS-031, SYS-034 (Draft); needs NEED-005, NEED-006; decisions ADR-0002, ADR-0005, ADR-0008, ADR-0041; tests TC-003 to TC-007. Run `python3 -I scripts/check_traceability.py` after this document changes.
 
 Approval: the owner approves this plan, the requirement amendments and each step. This plan changes no requirement and no ADR status.

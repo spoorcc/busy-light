@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Supply events port (ADR-0040, plan 30): inbound. The core owns this interface; a driving adapter
+ * Supply events port (ADR-0041, plan 30): inbound. The core owns this interface; a driving adapter
  * (the GPIO edge interrupts on the target) calls it when a supply edge happens. Pure C.
  *
  * Interrupt context: on_edge is called from an interrupt and only latches (SW-009, power_cap.h).

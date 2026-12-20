@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Fail when the firmware core includes a Zephyr header or an adapter header (ADR-0040, plan 30 step 9).
+"""Fail when the firmware core includes a Zephyr header or an adapter header (ADR-0041, plan 30 step 9).
 
 The core is the domain (power_cap.c/.h, led_out.c/.h), the application (app/) and the port headers
 (ports/). It must stay pure C: no header under zephyr/, and none of the adapter headers below. The

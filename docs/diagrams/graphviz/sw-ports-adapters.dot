@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Firmware ports and adapters (ADR-0040, proposed, revised 2026-12-19). The core is a hexagon that owns
+// Firmware ports and adapters (ADR-0041, proposed, revised 2026-12-19). The core is a hexagon that owns
 // its ports. Inbound ports (left) are what the outside asks of the core; outbound ports (right, bottom)
 // are what the core needs from the platform. Logging is a utility, not a port. Dashed boxes and ports are
 // planned: their requirements are draft. Positions are fixed (neato -n2), in points, centre 0,0,
 // hexagon 288 x 216 pt. Rendered by scripts/build_diagrams.sh.
 digraph sw_ports_adapters {
   graph [bgcolor="#FFFFFF", pad=0.3, fontname="Noto Sans", fontsize=18, fontcolor="#1B1E23",
-         label="Lumnal firmware - ports and adapters (ADR-0040, proposed)", labelloc=t, splines=line];
+         label="Lumnal firmware - ports and adapters (ADR-0041, proposed)", labelloc=t, splines=line];
   edge  [color="#55585E", penwidth=1.4, arrowsize=0.75, fontname="Noto Sans", fontsize=11, fontcolor="#55585E"];
   node  [fontname="Noto Sans", fontsize=12, fontcolor="#1B1E23", style="filled", color="#308C89", penwidth=1.4];
 

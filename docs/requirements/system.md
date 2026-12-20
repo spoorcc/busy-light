@@ -50,6 +50,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** The statement is met by the preset flows of SYS-061. The states and the default appearance (annex 11a) stay; the animations are the effect nodes of SYS-056 (steady = `fx.solid`, blink = `fx.blink`, pulse = `fx.pulse`, rotate = `fx.rotate`). Whether the user edits a preset copy or the flow decides the appearance.
 
 ### SYS-003 Push input
 
@@ -128,6 +129,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** The table is the `map_state` and `map_colour` nodes of SYS-056; rows at most [16] per node; an unmapped value gives `unknown` (state) or the transparent colour (colour).
 
 ### SYS-009 Source precedence
 
@@ -141,6 +143,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Should
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Replace "the most recent valid update from either source" by the `latest` node of SYS-056, which takes the input with the later produced-at time (event time, or request start time of a poll); presets that have two sources feeding one state use it (owner default Q-K).
 
 ### SYS-010 Stale and failed data
 
@@ -154,6 +157,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, in the working session; recorded by the assistant, `docs/journal/2026-12-19-owner-approval-jenkins-requirements.md`; approved as written)
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058), not by the flow; a flow cannot remove it (owner decision Q-H, 2026-12-19).
 
 ### SYS-011 Safe start state
 
@@ -257,6 +261,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add the patterns flow fault, source error, stale and idle (annex 11 of plan 30, working frames) to the list, with the same blind test. The six device patterns have no final frames yet (Q-M); step 4 of plan 30 uses test placeholders.
 
 ### SYS-019 Configuration persistence
 
@@ -455,6 +460,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058). "Push is the only configured source" means that the enabled flows contain no `src.poll` and no `src.jenkins`; the clock starts at load.
+- **Proposed amendment (detailed design of plan 30, owner answer 2026-12-19 "all sources"; this text is Draft and not approved):** Every `src.poll` and `src.jenkins` node also goes stale: when it has had neither a valid post nor a failed-poll report for the larger of 3 x its interval and [5] min (counted from load or its last post), the ring shows the stale indication until the next valid post. Rationale: a poller whose glue hangs without reporting an error would otherwise leave the last state on the ring (finding F15 of RV-040). Acceptance criterion to add: a fake source that posts nothing and reports no error produces the stale indication after that time (tolerance 10 s), and a valid post restores the state. Annex 6.7.
 
 ### SYS-034 LAN transport protection
 
@@ -546,6 +553,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
 
 ### SYS-041 Factory reset scope
 
@@ -559,6 +567,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add to the list of what a factory reset removes: user flows, credential slots and the approved host list (R17 of plan 30; verified by TC-370). The preset flows come from the image and stay.
 
 ### SYS-042 Stable device name
 
@@ -691,3 +700,107 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Should
 - **Status:** Draft
 - **Open points:** Microsoft's own change notifications need a public address, so a push needs a sender that can reach the device; the project does not provide one. Fetching needs Internet access, so it conflicts with assumption A3 (LAN only, no cloud service). It needs certificate time (SYS-031) and public CA certificates (SYS-030). Who registers the application is open. An organisation can block the sign-in method. RAM for a second TLS client is not measured. An ADR is needed before any code.
+
+### SYS-056 Flow engine
+
+- **Statement:** The device shall run flows built from a closed set of node types (sources, logic, light effects), shall start, replace, hold and end each light effect by the six lifetime rules of plan 30 section 4.3, and shall show at each LED the opaque effect with the highest priority.
+- **Rationale:** NEED-024: one mechanism replaces fixed per-source tables and lets a user combine sources and effects. A closed set keeps time and memory bounded (SYS-005).
+- **Parent:** NEED-024, NEED-004, NEED-007
+- **Acceptance criteria:** Each node type of the annex `docs/schema/lumnal-flow-1-nodes.md` gives the documented output for normal, edge and invalid inputs. An effect that receives an equal value does not restart. An effect with the colour `none` shows nothing. When the highest-priority effect ends, the next lower one shows. Two enabled flows write to one composed frame; priority and start time decide. Every node runs at most once per event.
+- **Verification method:** Test
+- **Verified by:** TC-351
+- **Category:** Functional
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-057 Flash limit of light effects
+
+- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) has more than [3] flashes in any one second, where a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] percentage points of saturated-red level, whatever the flows are.
+- **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: guidance "no more than three flashes in any one second" from memory *(verify)*; the owner adopted it as working design basis on 2026-12-19; the analysis is open (`flow-flash-safety-basis.md`).
+- **Parent:** NEED-025, SYS-001, SYS-018
+- **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most [3] flashes per second in every region. A steady frame and the device indications pass unchanged. The numbers [3], [10] and [5] are confirmed or changed by the analysis before the requirement is Approved.
+- **Verification method:** Test, Analysis
+- **Verified by:** TC-354
+- **Category:** Safety
+- **Regulatory:** GPSR (EU) 2023/988 risk assessment; flash guidance *(verify)*; compliance matrix section of plan 30 (F34)
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-058 Precedence of device indications over flows
+
+- **Statement:** The device shall show, in this order of precedence, device off, a device pattern of SYS-018, the flow fault indication, the source error indication, the stale indication, the flow output and the idle pattern, and shall pass every frame through the current limiter of SW-011.
+- **Rationale:** No flow may hide a device state or a failed or stale source (SYS-010 and SYS-033 are Safety requirements, owner decision Q-H of 2026-12-19). Only `frame_mux` reaches the limiter.
+- **Parent:** NEED-025, SYS-010, SYS-017, SYS-018, SW-011
+- **Acceptance criteria:** With a flow that fills the ring at priority 7, each higher indication still shows when active. A flow without error handling still shows the source error indication after [3] successive failed polls and the stale indication after [5] min without a valid push on a push-only configuration. The reference frame is set for flow frames and cleared for device indications. `scripts/check_led_choke_point.py` fails when a file other than `frame_mux.c` (and the files of `led_out`) names `led_out_submit`.
+- **Verification method:** Test
+- **Verified by:** TC-355
+- **Category:** Safety
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-059 Export of a flow
+
+- **Statement:** The device shall export a flow as one text file in the canonical form of `lumnal.flow/1`, without credentials, device identity or Wi-Fi data, so that two exports of one flow are byte-identical.
+- **Rationale:** NEED-024: sharing. Secrets must not leave the device (SYS-041). A canonical form makes flows comparable and diffable.
+- **Parent:** NEED-024, SYS-041
+- **Acceptance criteria:** Export, import and export again give identical bytes. An imported non-canonical foreign file exports in canonical order. The output contains no credential slot secret, no device name, no Wi-Fi name. The page warns that URLs and host names are included.
+- **Verification method:** Test
+- **Verified by:** TC-356
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2)(e), (f) *(verify)*; GDPR for `author` text *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-060 Import of a flow
+
+- **Statement:** The device shall store an imported flow disabled, shall show before enabling a summary generated from the stored flow that lists every host, credential slot, zone and priority it uses, and shall enable it only after the user confirms.
+- **Rationale:** A shared flow is untrusted input that makes the device contact hosts and drive the light. No silent enable.
+- **Parent:** NEED-024, SYS-005, SYS-016
+- **Acceptance criteria:** An import never enables a flow. The summary is complete against a model written from the flow in the test and cannot be hidden by a long name (names are at most [32] characters). The hosts of an enabled flow are added to the host list.
+- **Verification method:** Test
+- **Verified by:** TC-357
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-061 Predefined flows
+
+- **Statement:** The device shall ship predefined flows that give the behaviour of SYS-002, SYS-007, SYS-008, SYS-011 and SYS-032 with the default appearance of annex section 11a of plan 30.
+- **Rationale:** NEED-024 asks for predefined flows; this makes them the first implementation of the status behaviour (no fixed mapper exists).
+- **Parent:** NEED-024, NEED-004, NEED-006
+- **Acceptance criteria:** For each preset the frame sequence for the trigger sequences of its golden table equals the table; no difference is allowed; the first frame after start shows the state `unknown`. The default appearance (owner-approved proposal, Q-L) is: unknown white 20 %, building blue rotate, success green, unstable yellow, failure red blink at 1 Hz, aborted purple.
+- **Verification method:** Test
+- **Verified by:** TC-359
+- **Category:** Functional
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-062 Flow fault indication and recovery
+
+- **Statement:** The device shall show the flow fault indication at the first fault of a flow, shall disable only the faulty flow, shall keep the web interface and the watchdog running, and shall not enable a flow again at start if it faulted within [10] s of the previous start.
+- **Rationale:** A bad flow must not turn the device into a stale green or a brick (SYS-027, SYS-010).
+- **Parent:** NEED-025, SYS-027, SYS-018
+- **Acceptance criteria:** A flow that exceeds the time budget, overflows the event queue or has an internal error shows the fault indication at once and never a stale success state. The other flows keep working. After [3] consecutive faulty starts the flow stays disabled until the user enables it or restores the presets.
+- **Verification method:** Test
+- **Verified by:** TC-360
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-063 User documentation of flows
+
+- **Statement:** The user documentation shall describe every node, the three example flows, the import warning and the flashing-light warning, in the style of `docs/standards/writing.md`.
+- **Rationale:** CLAUDE.md rule 8: user documentation is part of the product.
+- **Parent:** NEED-024, NEED-016
+- **Acceptance criteria:** `python3 -I scripts/check_docs_style.py` reports no finding; a person builds the three example flows from the text alone without a step that fails (usability finding list kept); the glossary has an entry for flow, node, wire, zone, effect and credential slot.
+- **Verification method:** Inspection, Demonstration
+- **Verified by:** TC-363
+- **Category:** Usability
+- **Regulatory:** CRA Annex II user information *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)

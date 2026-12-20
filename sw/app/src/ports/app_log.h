@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Logging of the application (ADR-0040, plan 30): a utility, not a port. The application calls one
+ * Logging of the application (ADR-0041, plan 30): a utility, not a port. The application calls one
  * plain function that the composition root supplies; the core names no logging API. Pure C.
  */
 #ifndef LUMNAL_PORTS_APP_LOG_H

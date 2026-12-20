@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Zephyr adapter of the power cap application (ADR-0040, plan 30). It implements the role ports of
+ * Zephyr adapter of the power cap application (ADR-0041, plan 30). It implements the role ports of
  * app/power_cap_app.h with the GPIO pins and their interrupts, the hardware seam (power_cap_hw.h),
  * the kernel clock and the log. The logic is in app/power_cap_app.c, power_cap.c and led_out.c.
  * Requirements SW-005 to SW-011 (plan 13 S2).

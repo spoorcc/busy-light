@@ -29,7 +29,7 @@ CC="${CC:-gcc}"
 for m in "${PURE_C[@]}"; do
   "$CC" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only -I "$SRC" "$SRC/$m.c"
 done
-# ADR-0040: the application layer is pure C too; it must compile without Zephyr (ports only).
+# ADR-0041: the application layer is pure C too; it must compile without Zephyr (ports only).
 "$CC" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only -I "$SRC" "$SRC/app/power_cap_app.c"
 
 echo "== sw: clang-tidy of the pure C modules"

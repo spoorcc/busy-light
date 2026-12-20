@@ -22,7 +22,7 @@ BLOCKS = """# Architecture blocks
 ### ARCH-011 Core runtime
 
 - **Domain:** SW
-- **Related:** ADR-0040, ADR-9999
+- **Related:** ADR-0041, ADR-9999
 - **Description:** Pure logic.
 """
 
@@ -35,10 +35,10 @@ def test_blocks_are_parsed_with_their_fields():
 
 
 def test_related_adrs_link_only_when_the_record_exists():
-    files = {"0004": "ADR-0004-led-type-and-drive.md", "0040": "ADR-0040-firmware-ports-and-adapters.md"}
-    text = mod.link_adrs("SYS-020, ADR-0004, ADR-0040, ADR-9999", files)
+    files = {"0004": "ADR-0004-led-type-and-drive.md", "0041": "ADR-0041-firmware-ports-and-adapters.md"}
+    text = mod.link_adrs("SYS-020, ADR-0004, ADR-0041, ADR-9999", files)
     assert "[ADR-0004](repo:docs/decisions/ADR-0004-led-type-and-drive.md)" in text
-    assert "[ADR-0040](repo:docs/decisions/ADR-0040-firmware-ports-and-adapters.md)" in text
+    assert "[ADR-0041](repo:docs/decisions/ADR-0041-firmware-ports-and-adapters.md)" in text
     assert "[ADR-9999]" not in text
     assert "ADR-9999" in text
 

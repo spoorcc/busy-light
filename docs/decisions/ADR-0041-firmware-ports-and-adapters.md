@@ -1,4 +1,4 @@
-# ADR-0040: Firmware structure: ports and adapters in C
+# ADR-0041: Firmware structure: ports and adapters in C
 
 - **Status:** Proposed. Revised 2026-12-19 (role-based ports, replacing the first draft's single platform table and device-named ports). Amended 2026-12-19: the supply-state port carries arm and disarm of the supply edges; the power-state port carries the reset-cause read (both owner decisions, plan 30 section 7). Amended 2026-12-19 (owner decision 3, RV-039): failure contract for a start after the watchdog has started: the watchdog is not fed, so the device resets into a known state (a watchdog reset, counted by SW-007), and the edges are disarmed before the start returns. A failure of `wdt_start` itself is not covered and stays open. Not Accepted until the owner accepts this record.
 - **Date:** 2026-12-19

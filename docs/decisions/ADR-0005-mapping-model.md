@@ -1,6 +1,6 @@
 # ADR-0005: Mapping model from source data to ring state and level
 
-- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, option A, with the open point on push settled as the neutral body; recorded by the assistant). Target RAM and time of the extractor are still to be measured (spike 7.1).
+- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, option A, with the open point on push settled as the neutral body; recorded by the assistant). Target RAM and time of the extractor are still to be measured (spike 7.1). **Superseded in part by ADR-0040 (accepted 2026-12-19): items 1, 6 and 8 are replaced; items 2, 3, 4, 5 and 7 stay in force by reference. The text below is unchanged.**
 - **Date:** 2026-11-03
 - **Deciders / reviewers:** Ben Spoor (owner); Reviewed in RV-001 (as referenced by plan 02); no separate ADR review
 - **Related:** NEED-004, NEED-006, NEED-007, SYS-004, SYS-005, SYS-006, SYS-007, SYS-008, SYS-009, SYS-025, SYS-026, SYS-032; design doc `docs/plans/02-system-design.md` (section 4.9)

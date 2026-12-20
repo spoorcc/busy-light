@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Device services port (ADR-0040, plan 30): outbound. The watchdog (SW-010) and the time (SW-005).
+ * Device services port (ADR-0041, plan 30): outbound. The watchdog (SW-010) and the time (SW-005).
  * The watchdog and the time are one port on purpose: two small functions do not justify two ports
- * yet (ADR-0040, consequences). The Zephyr adapter implements it with power_cap_hw.c and the kernel
+ * yet (ADR-0041, consequences). The Zephyr adapter implements it with power_cap_hw.c and the kernel
  * clock. Pure C.
  */
 #ifndef LUMNAL_PORTS_DEVICE_SERVICES_H

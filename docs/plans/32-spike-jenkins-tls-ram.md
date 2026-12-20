@@ -4,7 +4,7 @@
 - **Date:** 2026-12-19  **Owner:** Ben Spoor
 - **Area:** sw (exploratory; no product code; the spike firmware is not committed to `sw/app`)
 - **Requirements addressed:** SYS-003 to SYS-007 (Approved 2026-12-19), SYS-026 (Draft), SYS-031 (Draft), SYS-034 (Draft)
-- **Decision records:** ADR-0002 (platform), ADR-0008 (transport, the open RAM and key-creation measurements), ADR-0040 (ports)
+- **Decision records:** ADR-0002 (platform), ADR-0008 (transport, the open RAM and key-creation measurements), ADR-0041 (ports)
 - **Relation to spike 7.1 (plan 03):** this plan does not repeat spike 7.1. It runs the subset of its measurements that plan 31 needs (E2, E5, E6, E7, E8), with pass rules for the Jenkins push and poll adapters. Procedures are those of plan 03; where they differ, this plan says so.
 - **EGM review record:** not run.
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Application layer of the power cap (ADR-0040, plan 30): the boot sequence, the wiring of the edge
+ * Application layer of the power cap (ADR-0041, plan 30): the boot sequence, the wiring of the edge
  * events and the main-loop pass of power_cap and led_out. Requirements SW-005 to SW-011.
  *
  * Pure C, no Zephyr include. The application reaches the outside only through the role ports in
@@ -25,7 +25,7 @@
 
 #define POWER_CAP_APP_MAX_LED 64U
 
-/* The outbound ports of the application (ADR-0040). The adapter fills it; the core owns the types. */
+/* The outbound ports of the application (ADR-0041). The adapter fills it; the core owns the types. */
 struct power_cap_ports {
 	struct supply_state_port supply;
 	struct power_state_port state;

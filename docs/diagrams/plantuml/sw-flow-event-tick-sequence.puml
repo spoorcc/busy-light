@@ -1,0 +1,50 @@
+@startuml sw-flow-event-tick-sequence
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 14
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam titleFontSize 18
+skinparam titleFontColor #1B1E23
+skinparam ArrowColor #308C89
+skinparam ArrowFontColor #55585E
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 2
+skinparam ParticipantBackgroundColor #F7F6F2
+skinparam ParticipantBorderColor #1E4E5A
+skinparam ParticipantFontColor #1B1E23
+skinparam NoteBackgroundColor #FBF3E0
+skinparam NoteBorderColor #E6A01C
+skinparam NoteFontColor #1B1E23
+skinparam LifeLineBorderColor #B4B7BC
+skinparam SequenceGroupBorderColor #308C89
+skinparam SequenceGroupBodyBackgroundColor #FFFFFF
+skinparam SequenceGroupFontColor #1E4E5A
+title ARCH-020: one pushed value, from the network thread to the LED driver
+participant "Network thread\n(glue, 1b)" as N
+participant "Flow engine and\nflow_fx (flow thread)" as E
+participant "frame_mux\n(main LED loop)" as M
+participant "flow_safety" as S
+participant "led_out\n(limiter)" as L
+
+== Post: short lock, no evaluation ==
+N -> E : flow_engine_post(source, port, value)
+note right of E : latest-value slot or event queue\n(rate limit, coalesce, count)
+
+== Flow thread, every 20 ms ==
+E -> E : drain inbox (short lock)
+E -> E : one pass per run-list entry:\nnodes in topological order, each at most once
+E -> E : apply effect commands, render\n(no lock: flow_fx is private)
+E -> M : publish frame, reference, status\n(one short lock section, heartbeat atomics)
+
+== Main LED loop, every pass ==
+M -> M : at least 20 ms since last tick?
+M -> E : copy published block (bounded lock wait)
+note right of M : lock miss or frozen heartbeat\nfor 3 ticks: rank 3 (fail closed)
+M -> M : choose candidate by precedence\n(off, pattern, fault, error, stale, flow, idle)
+M -> S : flow_safety_filter(candidate, holdable)
+S --> M : PASS, or HELD (previous frame and reference)
+M -> L : led_out_set_reference(reference or none)
+M -> L : led_out_submit(frame)
+L -> L : limit to the budget of the cap in force
+@enduml

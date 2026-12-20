@@ -35,7 +35,7 @@ fi
 if ((${#dots[@]})); then
   need neato "Install Graphviz (e.g. apt install graphviz)."
   mkdir -p "$OUT/graphviz"
-  # Graphviz draws true polygons (a hexagon), which PlantUML cannot (ADR-0040 figure). neato -n2 keeps
+  # Graphviz draws true polygons (a hexagon), which PlantUML cannot (ADR-0041 figure). neato -n2 keeps
   # the positions written in the source (pos="x,y!"), so ports can sit on the edges of a shape.
   for f in "${dots[@]}"; do
     "$(bin neato)" -n2 -Tsvg "$f" -o "$OUT/graphviz/$(basename "${f%.dot}").svg"

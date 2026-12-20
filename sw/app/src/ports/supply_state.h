@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Supply state port (ADR-0040, plan 30): outbound. The core reads the supply state and asks the
+ * Supply state port (ADR-0041, plan 30): outbound. The core reads the supply state and asks the
  * platform to arm and disarm the supply edge events. The Zephyr adapter implements it with the GPIO
  * pins CC_OK_1A5, GATE_OK_RB and FAULT_N (SW-009). Pure C.
  *
- * Deviation from ADR-0040, to confirm: arm and disarm are part of this port, not a separate port. They
+ * Deviation from ADR-0041, to confirm: arm and disarm are part of this port, not a separate port. They
  * belong to the same pins, and a separate port would hold one function. See plan 30, section 7.
  */
 #ifndef LUMNAL_PORTS_SUPPLY_STATE_H

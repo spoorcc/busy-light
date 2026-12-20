@@ -173,3 +173,146 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, 2026-12-05: plan 13 and its annex approved, `docs/journal/2026-12-05-owner-approval-plan-13.md`; values in square brackets stay open until S1 and the bench; integration with the real LED driver is not verified until the driver exists (criterion 8))
 - **Dated note (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-s1.md`; table `docs/verification/power-budgets.json`, report `docs/verification/reports/power-budget-no-gate.md`):** the bracketed budgets of criterion (1) are fixed as follows. LED budget DEFAULT 46 400 uA, HIGH_LOCKED 396 400 uA, HIGH 896 400 uA (total limit 500, 850 and 1350 mA minus the non-LED load of 453.6 mA); channel current 14 400 uA (12 mA typical with a 20 % margin, an assumed margin), dark current 1200 uA per LED (1 mA from ADR-0004 with the same margin, not measured), scale step 1/256, hue limit 5 degrees. HIGH_LOCKED stays assumed until TC-213; the dark current and the channel maximum stay open until TC-219. The CI check of criterion (9) compares the build values with this table (S2).
+
+### SW-012 Flow validation and limits
+
+- **Statement:** The flow validator shall reject a flow that breaks a limit, a type rule, the one-wire-per-input rule, an unwired input without default, a parameter range or the acyclic rule, and shall return a named error code (annex section 12) with the node and the offset, and shall store nothing.
+- **Rationale:** Imported flows are untrusted (SYS-005); bounded validation gives bounded run time.
+- **Parent:** SYS-056, SYS-005
+- **Acceptance criteria:** Each limit is rejected one over and accepted at the limit; every `FLOW_ERR_*` code of the annex has a corpus file that gives exactly that code; the parameter table of the annex is checked at both ends of every range; the flow of the annex example is accepted.
+- **Verification method:** Test
+- **Verified by:** TC-352
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-013 Fuzz tests of flow input
+
+- **Statement:** The flow parser, validator and compact-form loader shall each have a fuzz test that runs on the PC.
+- **Rationale:** SW-003 extended to the new parsers.
+- **Parent:** SW-003, SYS-005
+- **Acceptance criteria:** [10000] mutated inputs per run and a run of at least [1] hour before each release, with no crash, hang or sanitizer finding; found inputs become regression files in the corpus.
+- **Verification method:** Test
+- **Verified by:** TC-353
+- **Category:** Robustness
+- **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-014 Credential slot binding
+
+- **Statement:** The device shall send the credential of a slot only to the exact scheme `https`, host and port stored in the slot, shall refuse loopback, link-local, multicast and own addresses and hosts not on the approved list, and shall follow no redirect when a credential is attached.
+- **Rationale:** An imported flow must not move a token to another host (plan 30 section 4.4; main attack of the feature).
+- **Parent:** SYS-041, SYS-007, SYS-016
+- **Acceptance criteria:** Host normalisation and match cases: other host, other port, scheme `http`, userinfo, upper case, trailing dot, IPv6 literal, non-canonical IPv4, refused addresses each give no match. Network cases (redirect, rebinding at connect, `http` with credential, no time) are tested in increment 1b.
+- **Verification method:** Test
+- **Verified by:** TC-358
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-015 Engine resource and time budgets
+
+- **Statement:** The flow engine shall run one event in at most [2] ms and one tick in at most [5] ms, shall use no heap after initialisation, shall stay within [24] KiB RAM for [4] enabled flows, and shall not block the watchdog.
+- **Rationale:** SYS-026 margins and SW-011 criterion 11 (loop period). Figures are placeholders until the spike of plan 30.
+- **Parent:** SYS-026, SW-011
+- **Acceptance criteria:** A property test with random valid graphs at the limits shows no heap call after init and no budget overrun on the PC; the bench figures (RAM, event cost, tick time, 36-LED send time, settings area) are within the budgets on the target. Not run on the target.
+- **Verification method:** Test, Analysis
+- **Verified by:** TC-361
+- **Category:** Performance
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-016 Flow audit log
+
+- **Statement:** The device shall log flow enable, disable, import, delete, fault, rate clamp and safety hold with the flow id, a name limited to `[A-Za-z0-9 _.-]` and the first [8] hex digits of the SHA-256 of the canonical text, at most [1] fault or hold line per [10] s per flow, with no values, credentials or URL query strings.
+- **Rationale:** Auditability (process section 5); no secret in logs; bounded log volume.
+- **Parent:** SYS-042, NEED-025
+- **Acceptance criteria:** Each event writes one line with the stated fields; a storm of faults writes at most one line per window; a search of the log for the slot secret finds nothing.
+- **Verification method:** Test
+- **Verified by:** TC-362
+- **Category:** Auditability
+- **Regulatory:** CRA Annex I Part I (2)(l) *(verify)*
+- **Priority:** Should
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-017 Flow storage durability
+
+- **Statement:** The device shall store flows in the compact form with a CRC-32 and schema number, shall survive a power cut at any write step without running a partial flow, shall disable flows of a newer schema after a rollback without rewriting them, and shall limit saves to [6] per hour.
+- **Rationale:** SYS-019 and SYS-029; flash wear.
+- **Parent:** SYS-019, SYS-029
+- **Acceptance criteria:** Fake-store power cut at each step: the old set stays valid or the fault indication shows; a corrupt checksum disables the flow; the byte golden vector of the annex example matches; migration old to new and rollback new to old behave as stated. (Increment 1b for the store; the compact form in 1a.)
+- **Verification method:** Test
+- **Verified by:** TC-364
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-018 Authentication, CSRF and encoding of flow management
+
+- **Statement:** The device shall allow import, enable, disable, delete, restore of presets and credential slot changes only in a logged-in session with a valid CSRF token, shall encode every imported string on the page and shall escape it in logs.
+- **Rationale:** A flow changes what the device contacts and shows (SYS-016, ADR-0006, ADR-0039). Stored XSS and log injection come from imported text.
+- **Parent:** SYS-016, SYS-039, SYS-060
+- **Acceptance criteria:** Requests without a session or token are refused; strings with markup and control characters are shown encoded and logged escaped; a long name does not hide a summary line. (Increment 1b.)
+- **Verification method:** Test
+- **Verified by:** TC-365
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2)(d) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-019 Unknown until the first value
+
+- **Statement:** At load every source node shall output the state `unknown`, the engine shall run an initial pass, and a node shall compute only when all its wired non-event inputs are valid.
+- **Rationale:** SYS-011: unknown until the first valid update. The initial pass lets the preset show it.
+- **Parent:** SYS-011, SYS-056
+- **Acceptance criteria:** After load the first frame of each preset is the `unknown` appearance; `latch`, `hyst` and `stale` have the stated initial outputs; an event input never blocks a node.
+- **Verification method:** Test
+- **Verified by:** TC-366
+- **Category:** Functional
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-020 Event queue without silent loss
+
+- **Statement:** Each source output port shall keep the latest pending value, event outputs shall share an ordered queue of [16] entries, an overflow of that queue shall raise the flow fault, and posts above the rate limit shall be coalesced, counted and logged.
+- **Rationale:** A silent drop could leave an old state (stale green).
+- **Parent:** SYS-005, SYS-010, SYS-056
+- **Acceptance criteria:** A storm of pushes leaves the latest value shown; a full event queue raises the flow fault; a post on another port does not overwrite a pending value; memory stays bounded.
+- **Verification method:** Test
+- **Verified by:** TC-367
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-021 Level arc of a flow
+
+- **Statement:** The `fx.level` node shall light `floor(level x 32 / 1000)` ring LEDs in the fill order of SYS-047 from its start input, shall light a partial LED in proportion to the remainder only when the remainder is above 0 and fewer than 32 LEDs are lit, and shall not use the centre LEDs.
+- **Rationale:** SYS-032 and SYS-047 as a node; the 100 % case must not overwrite the start LED.
+- **Parent:** SYS-032, SYS-047
+- **Acceptance criteria:** Levels 0, 250, 500, 516, 750 and 1000 permille give 0, 8, 16 (+ the 17th at 512/1000), 24 and 32 lit LEDs; several start values and a failed sensor (start 0) are tested; the limiter may dim lit LEDs as SYS-032 states.
+- **Verification method:** Test
+- **Verified by:** TC-368
+- **Category:** Functional
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-022 HTTPS polls of a flow
+
+- **Statement:** A poll node on `https` shall verify the server certificate against the trust store of SYS-030, shall wait for valid time (SYS-031) and shall show the connection-error indication if time is not available.
+- **Rationale:** Polls name any host; plain trust of unknown servers would defeat the credential rules.
+- **Parent:** SYS-030, SYS-031, SYS-007
+- **Acceptance criteria:** A poll to a server with an untrusted certificate fails; a poll before time is valid waits; the connection-error indication shows when time never arrives. (Increment 1b.)
+- **Verification method:** Test
+- **Verified by:** TC-369
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)

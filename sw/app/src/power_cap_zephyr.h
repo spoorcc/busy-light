@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Zephyr adapter of the power cap application (plan 13 S2, ADR-0040, plan 30). It implements
+ * Zephyr adapter of the power cap application (plan 13 S2, ADR-0041, plan 30). It implements
  * the role ports of app/power_cap_app.h for the inputs GPIO0 (CC_OK_1A5), GPIO6 (GATE_OK_RB) and
  * GPIO10 (FAULT_N),
  * their edge interrupts, the main loop and the log. The application is in app/power_cap_app.c, the

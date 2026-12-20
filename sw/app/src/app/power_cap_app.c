@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Application layer of the power cap, see power_cap_app.h (ADR-0040). Requirements SW-005 to SW-011. */
+/* Application layer of the power cap, see power_cap_app.h (ADR-0041). Requirements SW-005 to SW-011. */
 #include "power_cap_app.h"
 
 #include <errno.h>
@@ -90,7 +90,7 @@ int power_cap_app_init(struct power_cap_app *a, const struct power_cap_ports *po
 		log_event(a, APP_EVENT_WDT_START_FAILED, (uint32_t)rc, 0U);
 		return rc;
 	}
-	/* ADR-0040 failure contract (owner decision 3, RV-039): a failed start after the watchdog
+	/* ADR-0041 failure contract (owner decision 3, RV-039): a failed start after the watchdog
 	 * has started leaves the watchdog running and unfed, so the device resets about 8 s later
 	 * into a known state (a watchdog reset, counted by SW-007). No edge stays live: the start
 	 * disarms before it returns. The inputs stay invalid, so the level stays DEFAULT (SW-009). */

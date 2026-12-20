@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of scripts/check_port_boundary.py (ADR-0040, plan 30 step 9)."""
+"""Tests of scripts/check_port_boundary.py (ADR-0041, plan 30 step 9)."""
 
 from __future__ import annotations
 
