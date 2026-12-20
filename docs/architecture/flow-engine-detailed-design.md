@@ -97,6 +97,28 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 
 `--dump-desc` is an addition to the CLI contract of plan 5.1 (a fourth mode, exit 0, one line per node and parameter). It is read-only and is covered by the CLI test.
 
+### 3.3 Placement in the ports-and-adapters structure (ADR-0041; proposal, not decided)
+
+The flow engine is the application core for the light. It follows the same rule as the power cap (ADR-0041, role ports): the core is pure C, names no device, and reaches the platform only through ports. The mapping below is a proposal. It needs the owner's decision and a decision record (see the last paragraph) before any file moves.
+
+| Layer | Files (increment 1a) | Rule |
+|-------|----------------------|------|
+| Core (pure C, host-tested) | `flow_parse`, `flow_validate`, `flow_export`, `flow_desc`, `flow_engine`, `flow_nodes_logic`, `flow_fx`, `flow_safety`, `frame_mux` | No Zephyr header. Calls only ports and other core files. |
+| Inbound port (adapters call the core) | `flow_engine_post` (event in, from sources and the button), `flow_import` (compact image in) | Named by role (an event arrives), not by transport. Declared in `sw/app/src/ports/` with the other role ports. |
+| Outbound port (the core needs a service) | time (`ports/device_services.h`, existing); LED output (`led_out` submits a frame, the driver is behind `led_driver.h`, existing) | Each has one reason to change. Tests use a fake. |
+| Core-internal seam | `flow_fx` apply and stop calls (the effect sink) | Not a platform port: a function table owned by the engine, faked in tests (section 12.1). Stays out of `ports/`. |
+| Outbound port, increment 1b (not in 1a) | retained flow store (read and write the compact image) | Declared when 1b is designed. |
+| Adapter (Zephyr glue) | `flow_thread.c` (run loop, queue, timers), `main.c` (wiring), the LED driver adapter | The only files that include Zephyr. They call the inbound ports and implement the outbound ports. |
+
+**Checks to add with increment 1a:** `scripts/check_port_boundary.py` `CORE_FILES` lists the increment 1a core files (today it lists only the power cap and the status core, 23 files), so a Zephyr include in the flow core fails CI. `check_led_choke_point.py` keeps its rule that only `frame_mux.c` names `led_out_submit`.
+
+**Alternatives for the placement (to be recorded in an ADR, at least two real ones):**
+- **A. Core with role ports (proposed).** The engine is core; sources and the button reach it through `flow_engine_post`; the Zephyr thread is the only adapter. Pro: host-tested like the power cap; the same ports serve the later sources. Con: the port set must be agreed before the code; a wrong boundary costs a refactor.
+- **B. Engine inside the Zephyr thread.** The engine calls Zephyr directly. Pro: fewer files. Con: no host tests of the engine; the approved test plan (sections 12.1 and 12.3) cannot run.
+- **C. Engine as a separate component with its own build.** Pro: a hard boundary. Con: a second build and manifest for one feature; more to maintain than the gain.
+
+**Recommendation:** A. It matches ADR-0041 and the test design already in this document. The placement is a significant design choice, so it needs a decision record (ADR-0042, draft) with the three alternatives above. Owner decisions needed: (1) accept A; (2) confirm that `flow_engine_post` and `flow_import` are the only inbound ports for increment 1a.
+
 ## 4. Memory design
 
 ### 4.1 Rules
