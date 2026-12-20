@@ -11,11 +11,12 @@
 
 #include <zephyr/ztest.h>
 
-#include "core/status_json.h"
-#include "core/status_mapper.h"
+#include "adapters/status_json.h"
+#include "adapters/status_mapper.h"
 #include "core/status_poll.h"
 #include "core/status_state.h"
-#include "core/status_push.h"
+#include "adapters/status_push.h"
+#include "adapters/status_source.h"
 #include "app/status_app.h"
 #include "ports/status_fetch.h"
 
@@ -582,7 +583,129 @@ ZTEST(status_core, test_push_random_requests_never_change_the_state)
 	zassert_equal(p.state, STATUS_SUCCESS, "state unchanged after 10000 requests");
 }
 
-/* ---- poll application layer (SYS-006, SYS-007, SYS-010) ---- */
+/* ---- poll application over a fake answer port (SYS-006, SYS-010) ---- */
+
+struct fake_answer {
+	int rc;
+	struct status_answer ans;
+	unsigned int calls;
+};
+
+static int fake_answer_fn(void *user, struct status_answer *out)
+{
+	struct fake_answer *f = user;
+
+	f->calls++;
+	if (f->rc == 0) {
+		*out = f->ans;
+	}
+	return f->rc;
+}
+
+static void app_init_fake(struct status_app *a, struct fake_answer *f, uint32_t interval_s)
+{
+	struct status_fetch_port port = {.fetch = fake_answer_fn, .user = f};
+
+	zassert_equal(status_app_init(a, &port, interval_s), 0, "app init");
+}
+
+static struct status_answer state_answer(enum status_state st)
+{
+	struct status_answer ans = {.is_level = false, .state = st, .level_permille = 0U};
+
+	return ans;
+}
+
+ZTEST(status_core, test_app_first_pass_shows_the_state)
+{
+	struct status_app a;
+	struct fake_answer f = {.rc = 0, .ans = state_answer(STATUS_SUCCESS), .calls = 0U};
+	enum status_state s;
+
+	app_init_fake(&a, &f, STATUS_POLL_DEFAULT_S);
+	status_app_pass(&a, 0U);
+	zassert_equal(f.calls, 1U, "fetched once");
+	zassert_true(status_app_state(&a, &s), "a state is shown");
+	zassert_equal(s, STATUS_SUCCESS, "success");
+	zassert_false(status_app_in_error(&a), "no error");
+}
+
+ZTEST(status_core, test_app_does_not_fetch_before_the_interval)
+{
+	struct status_app a;
+	struct fake_answer f = {.rc = 0, .ans = state_answer(STATUS_RUNNING), .calls = 0U};
+
+	app_init_fake(&a, &f, STATUS_POLL_DEFAULT_S);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 29U);
+	zassert_equal(f.calls, 1U, "only the first pass fetched");
+	status_app_pass(&a, 30U);
+	zassert_equal(f.calls, 2U, "fetched at the interval");
+}
+
+ZTEST(status_core, test_app_three_failures_show_the_error_and_recovery_clears_it)
+{
+	struct status_app a;
+	struct fake_answer f = {.rc = -ECONNREFUSED, .ans = state_answer(STATUS_RUNNING), .calls = 0U};
+	enum status_state s;
+
+	app_init_fake(&a, &f, STATUS_POLL_DEFAULT_S);
+	status_app_pass(&a, 0U);
+	status_app_pass(&a, 30U);
+	zassert_false(status_app_in_error(&a), "two failures");
+	status_app_pass(&a, 60U);
+	zassert_true(status_app_in_error(&a), "three failures show the error (SYS-010)");
+
+	f.rc = 0;
+	f.ans = state_answer(STATUS_FAILED);
+	status_app_pass(&a, 90U);
+	zassert_false(status_app_in_error(&a), "one success clears the error");
+	zassert_true(status_app_state(&a, &s), "state shown again");
+	zassert_equal(s, STATUS_FAILED, "failed");
+}
+
+ZTEST(status_core, test_app_failed_poll_keeps_the_last_good_answer)
+{
+	struct status_app a;
+	struct fake_answer f = {.rc = 0, .ans = state_answer(STATUS_UNSTABLE), .calls = 0U};
+	enum status_state s;
+
+	app_init_fake(&a, &f, STATUS_POLL_DEFAULT_S);
+	status_app_pass(&a, 0U);
+	f.rc = -ETIMEDOUT;
+	status_app_pass(&a, 30U);
+	zassert_true(status_app_state(&a, &s), "still shown");
+	zassert_equal(s, STATUS_UNSTABLE, "last good answer kept");
+}
+
+ZTEST(status_core, test_app_level_answer_is_shown)
+{
+	struct status_app a;
+	struct status_answer ans = {.is_level = true, .state = STATUS_RUNNING, .level_permille = 500U};
+	struct fake_answer f = {.rc = 0, .ans = ans, .calls = 0U};
+	uint16_t lvl;
+	enum status_state s;
+
+	app_init_fake(&a, &f, STATUS_POLL_DEFAULT_S);
+	status_app_pass(&a, 0U);
+	zassert_true(status_app_level(&a, &lvl), "level shown");
+	zassert_equal((unsigned int)lvl, 500U, "500 permille");
+	zassert_false(status_app_state(&a, &s), "no state when a level is shown");
+}
+
+ZTEST(status_core, test_app_init_refuses_bad_arguments)
+{
+	struct status_app a;
+	struct status_fetch_port port = {.fetch = NULL, .user = NULL};
+	struct fake_answer f = {.rc = 0, .ans = state_answer(STATUS_RUNNING), .calls = 0U};
+	struct status_fetch_port good = {.fetch = fake_answer_fn, .user = &f};
+
+	zassert_equal(status_app_init(&a, NULL, 30U), -EINVAL, "no port");
+	zassert_equal(status_app_init(&a, &port, 30U), -EINVAL, "port without fetch");
+	zassert_equal(status_app_init(&a, &good, 4U), -EINVAL, "interval below 5 s");
+}
+
+/* ---- source adapter: bytes, decoding and failed polls (ADR-0005, SYS-006, SYS-007, SYS-010) ---- */
 
 struct fake_fetch {
 	int rc;
@@ -608,51 +731,40 @@ static int fake_fetch_fn(void *user, char *buf, size_t cap, size_t *len)
 	return 0;
 }
 
-static void app_init_jenkins(struct status_app *a, struct fake_fetch *f)
+static void wire(struct status_app *a, struct status_source_adapter *s, const struct status_source *src,
+		 struct fake_fetch *f, uint32_t interval_s)
 {
-	static struct status_source src;
-	static struct status_fetch_port port;
+	struct status_raw_port raw = {.fetch = fake_fetch_fn, .user = f};
 
-	src.kind = SOURCE_JENKINS;
-	port.fetch = fake_fetch_fn;
-	port.user = f;
-	zassert_equal(status_app_init(a, &src, &port, STATUS_POLL_DEFAULT_S), 0, "init");
+	zassert_equal(status_source_init(s, src, &raw), 0, "source init");
+	zassert_equal(status_app_init(a, &s->port, interval_s), 0, "app init");
 }
 
-ZTEST(status_core, test_app_first_pass_fetches_and_shows_the_state)
+ZTEST(status_core, test_source_jenkins_answer_is_shown)
 {
 	struct status_app a;
+	struct status_source_adapter s;
+	struct status_source src = {.kind = SOURCE_JENKINS, .table = NULL, .level = NULL};
 	struct fake_fetch f = {.rc = 0, .body = "{\"building\":false,\"result\":\"SUCCESS\"}", .calls = 0U};
-	enum status_state s;
+	enum status_state st;
 
-	app_init_jenkins(&a, &f);
+	wire(&a, &s, &src, &f, STATUS_POLL_DEFAULT_S);
 	status_app_pass(&a, 0U);
 	zassert_equal(f.calls, 1U, "fetched once");
-	zassert_true(status_app_state(&a, &s), "a state is shown");
-	zassert_equal(s, STATUS_SUCCESS, "success");
+	zassert_true(status_app_state(&a, &st), "a state is shown");
+	zassert_equal(st, STATUS_SUCCESS, "success");
 	zassert_false(status_app_in_error(&a), "no error");
 }
 
-ZTEST(status_core, test_app_does_not_fetch_before_the_interval)
+ZTEST(status_core, test_source_connection_failures_show_the_error_and_recovery_clears_it)
 {
 	struct status_app a;
-	struct fake_fetch f = {.rc = 0, .body = "{\"building\":true,\"result\":null}", .calls = 0U};
-
-	app_init_jenkins(&a, &f);
-	status_app_pass(&a, 0U);
-	status_app_pass(&a, 29U);
-	zassert_equal(f.calls, 1U, "only the first pass fetched");
-	status_app_pass(&a, 30U);
-	zassert_equal(f.calls, 2U, "fetched at the interval");
-}
-
-ZTEST(status_core, test_app_three_failures_show_the_error_and_recovery_clears_it)
-{
-	struct status_app a;
+	struct status_source_adapter s;
+	struct status_source src = {.kind = SOURCE_JENKINS, .table = NULL, .level = NULL};
 	struct fake_fetch f = {.rc = -ECONNREFUSED, .body = "", .calls = 0U};
-	enum status_state s;
+	enum status_state st;
 
-	app_init_jenkins(&a, &f);
+	wire(&a, &s, &src, &f, STATUS_POLL_DEFAULT_S);
 	status_app_pass(&a, 0U);
 	status_app_pass(&a, 30U);
 	zassert_false(status_app_in_error(&a), "two failures");
@@ -663,41 +775,45 @@ ZTEST(status_core, test_app_three_failures_show_the_error_and_recovery_clears_it
 	f.body = "{\"building\":false,\"result\":\"FAILURE\"}";
 	status_app_pass(&a, 90U);
 	zassert_false(status_app_in_error(&a), "one success clears the error");
-	zassert_true(status_app_state(&a, &s), "state shown again");
-	zassert_equal(s, STATUS_FAILED, "failed");
+	zassert_true(status_app_state(&a, &st), "state shown again");
+	zassert_equal(st, STATUS_FAILED, "failed");
 }
 
-ZTEST(status_core, test_app_unmappable_answer_is_a_failed_poll)
+ZTEST(status_core, test_source_unmappable_answer_is_a_failed_poll)
 {
 	struct status_app a;
+	struct status_source_adapter s;
+	struct status_source src = {.kind = SOURCE_JENKINS, .table = NULL, .level = NULL};
 	struct fake_fetch f = {.rc = 0, .body = "{\"building\":false,\"result\":\"NOT_BUILT\"}", .calls = 0U};
 
-	app_init_jenkins(&a, &f);
+	wire(&a, &s, &src, &f, STATUS_POLL_DEFAULT_S);
 	status_app_pass(&a, 0U);
 	status_app_pass(&a, 30U);
 	status_app_pass(&a, 60U);
 	zassert_true(status_app_in_error(&a), "three unmappable answers");
 }
 
-ZTEST(status_core, test_app_answer_larger_than_the_buffer_is_a_failed_poll)
+ZTEST(status_core, test_source_answer_larger_than_the_buffer_is_a_failed_poll)
 {
 	struct status_app a;
+	struct status_source_adapter s;
+	struct status_source src = {.kind = SOURCE_JENKINS, .table = NULL, .level = NULL};
 	struct fake_fetch f = {.rc = -EMSGSIZE, .body = "", .calls = 0U};
 
-	app_init_jenkins(&a, &f);
+	wire(&a, &s, &src, &f, STATUS_POLL_DEFAULT_S);
 	status_app_pass(&a, 0U);
 	status_app_pass(&a, 30U);
 	status_app_pass(&a, 60U);
 	zassert_true(status_app_in_error(&a), "too large counts as failed");
 }
 
-ZTEST(status_core, test_app_table_and_level_sources)
+ZTEST(status_core, test_source_level_answer_is_scaled_and_shown)
 {
 	struct status_app a;
-	struct fake_fetch f = {.rc = 0, .body = "{\"v\":50}", .calls = 0U};
-	static struct status_source src;
-	static struct status_fetch_port port;
+	struct status_source_adapter s;
+	struct status_source src;
 	static struct status_level lv;
+	struct fake_fetch f = {.rc = 0, .body = "{\"v\":50}", .calls = 0U};
 	uint16_t lvl;
 
 	memset(&lv, 0, sizeof(lv));
@@ -705,23 +821,29 @@ ZTEST(status_core, test_app_table_and_level_sources)
 	lv.min_micro = 0;
 	lv.max_micro = 100000000;
 	src.kind = SOURCE_LEVEL;
+	src.table = NULL;
 	src.level = &lv;
-	port.fetch = fake_fetch_fn;
-	port.user = &f;
-	zassert_equal(status_app_init(&a, &src, &port, 30U), 0, "init");
+	wire(&a, &s, &src, &f, STATUS_POLL_DEFAULT_S);
 	status_app_pass(&a, 0U);
 	zassert_true(status_app_level(&a, &lvl), "level shown");
 	zassert_equal((unsigned int)lvl, 500U, "50 percent");
 	zassert_false(status_app_in_error(&a), "no error");
 }
 
-ZTEST(status_core, test_app_init_refuses_bad_arguments)
+ZTEST(status_core, test_source_init_refuses_bad_arguments)
 {
-	struct status_app a;
-	struct status_source src = {.kind = SOURCE_JENKINS};
-	struct status_fetch_port port = {.fetch = fake_fetch_fn, .user = NULL};
+	struct status_source_adapter s;
+	struct status_source src = {.kind = SOURCE_JENKINS, .table = NULL, .level = NULL};
+	struct status_source no_table = {.kind = SOURCE_TABLE, .table = NULL, .level = NULL};
+	struct status_source no_level = {.kind = SOURCE_LEVEL, .table = NULL, .level = NULL};
+	struct status_source bad_kind = {.kind = (enum status_source_kind)99, .table = NULL, .level = NULL};
+	struct status_raw_port raw = {.fetch = fake_fetch_fn, .user = NULL};
+	struct status_raw_port no_fetch = {.fetch = NULL, .user = NULL};
 
-	zassert_equal(status_app_init(&a, NULL, &port, 30U), -EINVAL, "no source");
-	zassert_equal(status_app_init(&a, &src, NULL, 30U), -EINVAL, "no port");
-	zassert_equal(status_app_init(&a, &src, &port, 4U), -EINVAL, "interval below 5 s");
+	zassert_equal(status_source_init(&s, NULL, &raw), -EINVAL, "no source");
+	zassert_equal(status_source_init(&s, &src, NULL), -EINVAL, "no raw port");
+	zassert_equal(status_source_init(&s, &src, &no_fetch), -EINVAL, "raw port without fetch");
+	zassert_equal(status_source_init(&s, &no_table, &raw), -EINVAL, "table source without table");
+	zassert_equal(status_source_init(&s, &no_level, &raw), -EINVAL, "level source without level");
+	zassert_equal(status_source_init(&s, &bad_kind, &raw), -EINVAL, "unknown kind");
 }

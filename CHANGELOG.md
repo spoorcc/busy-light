@@ -54,6 +54,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- Firmware: the JSON extractor, the Jenkins and table mappers and the push handler moved from `core/` to `adapters/` (outside the hexagon core, plan 31 and the flow design section 3.3). The poll application now takes a domain answer through its fetch port, and the new `adapters/status_source` holds the source configuration and decodes the bytes. No behaviour change; the status core tests cover the same cases.
 - Firmware: the power cap glue is split into a pure-C application layer and a Zephyr adapter behind role ports owned by the core (ADR-0041, plan 30). No behaviour change; SW-005 to SW-011 unchanged.
 - **Jenkins and Teams guides follow the screen flow of the explanation** (SYS-014, SYS-054): each route now has a screen path (Sign in, Status, Sources, then the screen of the route) that matches [the flow of the screens](docs/site/explanation/web-interface-flow.md). The steps use the screen names of that page (Jenkins job, Push from a server, Microsoft Teams, Appearance) and say which screen Save, Done and Copy return to. The pictures are unchanged, so their labels may still show the older names until the panels are regenerated.
 - **Key picture in the Jenkins guide redrawn** (SYS-054): the key in the Jenkins token panels is now a solid key silhouette with a round bow and hole, a flat shaft, a pointed tip and zigzag teeth. `scripts/docs_howto_panels.py` draws it.

@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "core/status_json.h"
+#include "adapters/status_json.h"
 #include "core/status_state.h"
 
 #define STATUS_TABLE_MAX_ROWS 16U

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Push handler, see status_push.h. Pure C. */
-#include "core/status_push.h"
+#include "adapters/status_push.h"
 
 #include <errno.h>
 #include <string.h>
 
-#include "core/status_json.h"
+#include "adapters/status_json.h"
 
 #define MICRO_PER_UNIT 1000000LL
 #define LEVEL_MAX 1000LL

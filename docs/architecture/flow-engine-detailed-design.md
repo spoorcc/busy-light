@@ -124,7 +124,7 @@ Parser, validator, canonical writer, compact writer and reader, the engine's dec
 
 **Recommendation:** A. Owner decisions needed: (1) accept A; (2) accept the builder command set as the only way to create a flow in the core (the list in the table above is a starting point).
 
-**Not in this section (noticed while reviewing).** `sw/app/src/core/status_json.c` (the Jenkins JSON pointer extractor, ADR-0005) and `status_mapper.c` (Jenkins result strings to the state enum) are JSON and wire translation placed in `core/`. By the principle above they belong in an adapter outside the hexagon, with the domain state enum (`status_state.h`) staying in the core. Moving them is a code change to approved, tested code and is not part of this draft; it needs the owner's go.
+**Status core (done 2026-12-20).** The Jenkins JSON extractor, the mappers and the push handler moved out of `core/` to `sw/app/src/adapters/`. The application (`app/status_app`) now takes a domain answer (`struct status_answer`) through its fetch port; the new adapter `adapters/status_source` holds the source configuration and does the decoding. The core keeps the state enum (`status_state.h`), the poll timing and the application.
 
 ## 4. Memory design
 

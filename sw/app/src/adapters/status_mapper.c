@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Mappers of the status core, see status_mapper.h (ADR-0005 items 4 to 6). Pure C. */
-#include "core/status_mapper.h"
+#include "adapters/status_mapper.h"
 
 #include <errno.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Restricted JSON extraction, see status_json.h (ADR-0005 items 2 and 3). Pure C, no allocation. */
-#include "core/status_json.h"
+#include "adapters/status_json.h"
 
 #include <errno.h>
 #include <string.h>

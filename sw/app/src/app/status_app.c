@@ -1,96 +1,46 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Poll application, see status_app.h. Pure C. */
 #include "app/status_app.h"
 
 #include <errno.h>
 #include <stddef.h>
 
-int status_app_init(struct status_app *a, const struct status_source *src, const struct status_fetch_port *port,
-		    uint32_t interval_s)
+int status_app_init(struct status_app *a, const struct status_fetch_port *port, uint32_t interval_s)
 {
 	int rc;
 
-	if ((a == NULL) || (src == NULL) || (port == NULL) || (port->fetch == NULL)) {
-		return -EINVAL;
-	}
-	switch (src->kind) {
-	case SOURCE_JENKINS:
-		break;
-	case SOURCE_TABLE:
-		if ((src->table == NULL) || (status_table_check(src->table) != 0)) {
-			return -EINVAL;
-		}
-		break;
-	case SOURCE_LEVEL:
-		if ((src->level == NULL) || (status_level_check(src->level) != 0)) {
-			return -EINVAL;
-		}
-		break;
-	default:
+	if ((a == NULL) || (port == NULL) || (port->fetch == NULL)) {
 		return -EINVAL;
 	}
 	rc = status_poll_init(&a->poll, interval_s);
 	if (rc != 0) {
 		return rc;
 	}
-	a->src = *src;
 	a->fetch = *port;
 	a->has_state = false;
 	a->has_level = false;
 	return 0;
 }
 
-static int map_answer(struct status_app *a, size_t len)
-{
-	enum status_state st;
-	uint16_t lvl;
-	int rc;
-
-	switch (a->src.kind) {
-	case SOURCE_JENKINS:
-		rc = status_map_jenkins(a->buf, len, &st);
-		if (rc == 0) {
-			a->has_state = true;
-			a->state = st;
-			a->has_level = false;
-		}
-		return rc;
-	case SOURCE_TABLE:
-		rc = status_map_table(a->src.table, a->buf, len, &st);
-		if (rc == 0) {
-			a->has_state = true;
-			a->state = st;
-			a->has_level = false;
-		}
-		return rc;
-	case SOURCE_LEVEL:
-		rc = status_map_level(a->src.level, a->buf, len, &lvl);
-		if (rc == 0) {
-			a->has_level = true;
-			a->level_permille = lvl;
-			a->has_state = false;
-		}
-		return rc;
-	default:
-		return -EINVAL;
-	}
-}
-
 void status_app_pass(struct status_app *a, uint32_t now_s)
 {
-	size_t len = 0U;
+	struct status_answer ans;
 	int rc;
 
 	if (!status_poll_due(&a->poll, now_s)) {
 		return;
 	}
 	status_poll_started(&a->poll, now_s);
-	rc = a->fetch.fetch(a->fetch.user, a->buf, sizeof(a->buf), &len);
-	if ((rc == 0) && (len > sizeof(a->buf))) {
-		rc = -EMSGSIZE;
-	}
+	rc = a->fetch.fetch(a->fetch.user, &ans);
 	if (rc == 0) {
-		rc = map_answer(a, len);
+		if (ans.is_level) {
+			a->has_level = true;
+			a->level_permille = ans.level_permille;
+			a->has_state = false;
+		} else {
+			a->has_state = true;
+			a->state = ans.state;
+			a->has_level = false;
+		}
 	}
 	status_poll_finished(&a->poll, rc == 0);
 }

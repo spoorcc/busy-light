@@ -40,20 +40,23 @@ CORE_FILES = (
     "ports/device_services.h",
     "ports/app_log.h",
     "core/status_state.h",
-    "core/status_json.h",
-    "core/status_json.c",
-    "core/status_mapper.h",
-    "core/status_mapper.c",
     "core/status_poll.h",
     "core/status_poll.c",
-    "core/status_push.h",
-    "core/status_push.c",
     "app/status_app.h",
     "app/status_app.c",
     "ports/status_fetch.h",
 )
 ZEPHYR_PREFIX = "zephyr/"
-ADAPTER_HEADERS = ("power_cap_hw.h", "power_cap_zephyr.h", "led_driver_stub.h", "app_config.h")
+ADAPTER_HEADERS = (
+    "power_cap_hw.h",
+    "power_cap_zephyr.h",
+    "led_driver_stub.h",
+    "app_config.h",
+    "status_json.h",
+    "status_mapper.h",
+    "status_push.h",
+    "status_source.h",
+)
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]*)[>"]', re.MULTILINE)
 # One pass: "//" inside a string is not a comment, and a quote inside a comment is not a string.
 TOKEN_RE = re.compile(r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'""", re.DOTALL)
