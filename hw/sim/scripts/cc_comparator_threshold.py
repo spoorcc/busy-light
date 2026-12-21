@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Worst-case threshold of a discrete CC comparator, replacing TUSB321 (proposal, analysis not a measurement).
+"""Worst-case threshold of a discrete CC comparator (REJECTED in favour of the ADC, see cc_adc_threshold.py; kept as the record).
 
 Idea (docs/verification/reports/first-principles-fee-free-redesign-2026-12-21.md section 3): Rd 5.1 kohm on each CC
 line; one open-drain comparator per line against a reference from 3V3 (R_TOP 33 k, R_BOT 8.2 k); both outputs on one net.

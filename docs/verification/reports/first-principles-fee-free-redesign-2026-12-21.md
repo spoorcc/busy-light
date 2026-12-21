@@ -3,15 +3,16 @@
 - **Status:** Draft analysis for the owner. **Nothing is changed** on the board, in a requirement or in an ADR. Every row that changes behaviour, an Approved requirement or copper needs an owner decision (CLAUDE.md rules 1 to 3, 15).
 - **Asked by:** owner request of 2026-12-21: "for each functional part see if you can solve it with different schematic to achieve same high level goal but using only non extended parts".
 - **Class source:** JLCPCB parts search API, queried 2026-12-21 (Basic = `componentLibraryType` base; Promotional = `preferredComponentFlag`). Fee: USD 3.07 per Extended part type (`sourcing/snapshots/jlcpcb-fees-2026-12-20.md`). Stock figures are from the same search.
-- **Script:** `hw/sim/scripts/cc_comparator_threshold.py` with `test_cc_comparator_threshold.py` (4 tests). Datasheets of the new parts were **not** read (LM393, SRV05-4, 2N7002K, AMS1117): their figures below come from the shop listing or from memory and are marked.
+- **Scripts:** `hw/sim/scripts/cc_adc_threshold.py` with `test_cc_adc_threshold.py` (5 tests; option A as revised) and `cc_comparator_threshold.py` with its test (4 tests; the rejected comparator version, kept as the record). Datasheets of SRV05-4, 2N7002K and AMS1117 were **not** read: their figures come from the shop listing and are marked. The ESP32-C3 ADC figures were read on 2026-12-21 (section 3).
+- **Revision 2026-12-21 (owner question "could the processor do more, so leave out the comparator?"):** option A now uses the ADC of the processor; the LM393 is gone.
 
 Today after the swaps of 2026-12-21: 17 Extended lines = USD 52.19. Remaining Extended lines: R_ILIM1, R22, C1, U11, U2, R21, R26, SW1, TVS2, U9, U8, U16, U7, U5, U1, J1, LED.
 
-## 1. Result in one table
+## 1. Result in one table (option A revised to the ADC)
 
 | # | Function (goal) | Today | First-principles replacement | Extended lines gone | Copper | Needs |
 |---|---|---|---|---|---|---|
-| A | Read the advertised current of the source and know the reading is valid (HW-021) | U1 TUSB321, U2, R21, U5, R26, C1 + R6, R27, R29, C33, C34, DZ1, R_SU1 | Rd 5.1 k on CC1 and CC2, one LM393 (Basic), reference divider; hold-off in firmware | **6** (USD 18.42) | yes | owner: amend HW-021, new ADR (supersedes ADR-0025, ADR-0036 in part), TC-219 rewrite |
+| A | Read the advertised current of the source and know the reading is valid (HW-021) | U1 TUSB321, U2, R21, U5, R26, C1 + R6, R27, R29, C33, C34, DZ1, R_SU1 | Rd 5.1 k on CC1 and CC2, each line to an ADC pin of the processor (GPIO0, GPIO1) through 2.2 k and 100 nF; threshold and hold-off in firmware; **no active part** | **6** (USD 18.42) | yes | owner: amend HW-021, new ADR (supersedes ADR-0025, ADR-0036 in part), TC-219 rewrite; bench check of the ADC |
 | B | Drive 36 WS2812B-2020-V6 from a 3.3 V pin (HW-002) | U11 74AHCT1G125 | N-MOSFET inverter (2N7002, Basic) with 5 V pull-up, RMT output inverted | **1** | yes | owner: HW-002, SW change; V6 level check |
 | C | ESD protection of D+, D-, CC1, CC2 (ADR-0035) | U16 TPD4E05U06 (USON-10) | SRV05-4 (SOT-23-6, Promotional, 4 lines) | **1** | yes | owner: ADR-0035 amendment, IEC 61000-4-2 evidence |
 | D | ESD at the button pin | TVS2 PESD3V3L1BA | the part type of TVS1 (H5VHD3BC, already on the board) | **1** | no | owner: clamp analysis (section 5) |
@@ -24,24 +25,43 @@ If A to E are all accepted: Extended lines 17 become 7 (R_ILIM1, U7, U8, U9, J1,
 
 ## 2. Why the old design looks the way it does
 
-The TUSB321 does three things: Rd on both CC lines, a comparator for the Rp level, and attach/VBUS detection. A sink needs only the first two, and they are analog. U5, C1, R26, R27, R6, R29, DZ1 and R_SU1 exist because the TUSB321 is a powered IC that reads "1.5 A or more" when unpowered (RISK-042, RISK-044) and needs time after power-up (HW-021: hold-off 200 to 600 ms). A comparator **supplied by 3V3** has the same supply as the processor that reads it: it cannot be valid while the processor is running and invalid otherwise, and the CC level is driven by the source, not by our supply. The debounce of the attach (tCCDebounce, 100 to 200 ms of USB Type-C) is then a firmware timer. The hold-off hardware has no job left.
+The TUSB321 does three things: Rd on both CC lines, a level detector for the Rp level, and attach/VBUS detection. A sink needs only the first two, and they are analog. U5, C1, R26, R27, R6, R29, DZ1 and R_SU1 exist because the TUSB321 is a powered IC that reads "1.5 A or more" when unpowered (RISK-042, RISK-044) and needs time after power-up (HW-021: hold-off 200 to 600 ms). A comparator **supplied by 3V3** has the same supply as the processor that reads it: it cannot be valid while the processor is running and invalid otherwise, and the CC level is driven by the source, not by our supply. The debounce of the attach (tCCDebounce, 100 to 200 ms of USB Type-C) is then a firmware timer. The hold-off hardware has no job left.
 
-## 3. A: discrete CC sink (the large saving)
+## 3. A: CC sink read by the processor (the large saving)
 
-Circuit: R_Rd1, R_Rd2 = 5.1 k (C25905, Basic) from CC1 and CC2 to GND. Two comparators of one LM393DR2G (C7955, Basic, 121,815 in stock): inverting inputs on CC1 and CC2, non-inverting inputs on the reference node (33 k from 3V3, 8.2 k to GND: C25779 Basic, C25924 Promotional). The two open-drain outputs join on the net CC_OK_1A5 with a pull-up to 3V3: the net is low when either CC line is above the reference, the same active-low reading that plan 27 D1 already decided for the firmware. An LM393 input may exceed its common-mode range (CC up to 2 V at 3 A) while the other input is inside it; datasheet not read, to verify.
+**Circuit.** R_Rd1, R_Rd2 = 5.1 k (C25905, Basic) from CC1 and CC2 to GND. Each CC line also goes through 2.2 k (Basic; the 5 V fault current into the pin clamp is then about 0.6 mA) to one ADC1 pin, with 100 nF (C14663, already on the board) to GND at the pin: CC1 to GPIO0 (ADC1_CH0, today CC_OK_1A5 with R23), CC2 to GPIO1 (ADC1_CH1, free). GPIO4 (ADC1_CH4) stays free for HW-011. The firmware takes many samples, averages them, compares with one threshold of 0.655 V and keeps the attach debounce (tCCDebounce, 100 to 200 ms of USB Type-C) as a timer. Both CC lines are read, so the live line (orientation) is known too.
 
-Threshold (script, worst case over 3V3 +-3 % (assumed), resistors 1 %, offset 9 mV, bias 250 nA, both from memory):
+**Why it works without a hold-off chip.** The CC level is driven by the source (Rp to its VBUS), not by our supply. The ADC is valid whenever the processor runs, so "valid" has no meaning apart from the processor itself. The causes of RISK-042, 044 and 049 (a powered IC that reads "1.5 A or more" when unpowered or too early) go with the IC.
+
+**ADC figures** (ESP32-C3 Series Datasheet **v1.5**, LCSC copy `datasheet.lcsc.com/datasheet/pdf/a3fec06e5509ae9c39e1e993ca10d5ab.pdf`, sha256 `0515a1b867e69abab2e43f5d2137a3e2cdb0b94471728b59a4cf661191a6f34b`, Tables 4-5 and 4-6, read 2026-12-21; the v1.9 copy (C2858491, sha256 `85ca330ab81d69674f941ee22d8e0ac785cd293b4d5f9698109f441661d8bb30`) shows the same figures):
+- ADC1 (5 channels, GPIO0 to GPIO4) is **factory-calibrated**; ADC2 is not.
+- Total error after calibration: **10 mV** at ATTEN0 (0 to 750 mV), ATTEN1 (0 to 1050 mV) and ATTEN2 (0 to 1300 mV); **35 mV** at ATTEN3 (0 to 2500 mV). The extracted text has lost the sign: read as plus and minus.
+- DNL 7 LSB and INL 12 LSB (12 LSB = 3 mV at ATTEN1); 100 kSPS maximum. The datasheet says to average several samples for a better DNL.
+- Conditions of those figures: external 100 nF capacitor, DC input, **25 degC, Wi-Fi off**.
+
+**Budget** (`cc_adc_threshold.py`): ATTEN1 (a CC level above 1.05 V reads full scale, which is still "1.5 A or more", so a 3 A source does not matter), 2.2 k in series.
 
 | Item | Value |
 |---|---|
-| Nominal | 0.657 V |
-| Band over all corners | 0.616 to 0.698 V |
 | Free band of HW-021 criterion 1 | 0.61 to 0.70 V |
-| Margins | **+6.3 mV low side, +2.0 mV high side** |
+| Firmware threshold | 0.655 V (the middle) |
+| ADC total error, ATTEN1 | 10 mV |
+| Leakage into 2.2 k (1 uA **assumed**, not in the register) | 2.2 mV |
+| Total | 12.2 mV |
+| **Margin to each edge** | **+32.8 mV** |
+| For comparison, ATTEN3 (35 mV error) | +7.8 mV: use ATTEN1 |
+| The rejected LM393 version (3V3 reference +-3 % assumed) | +6.3 mV and +2.0 mV |
 
-Reading: it passes on paper and is **too thin to accept**. It improves with a better reference (a Basic shunt reference or the TLV75733P accuracy if the datasheet gives +-1 %), a comparator with a smaller offset, or a window read by the ADC. The LM393DR2G listing says **0 to 70 degC**; HW-010 tests the limits at 70 degC, so a part rated -40 to 85 degC is needed (not Basic: LM2903 had no Basic or Promotional hit). That alone may stop this option. The ADC alternative (CC1 and CC2 through two resistors onto GPIO0, which is ADC capable, no active part) has the same band problem and plan 27 D1 does not recommend it (calibration, ADR-0009); no ESP32-C3 ADC error figure is in the evidence register.
+The ADC reference is internal, so the 3V3 tolerance that sank the comparator does not enter. The module range (-40 to 105 degC for the -H4X) is no longer a problem, which the LM393 listing (0 to 70 degC) was.
 
-What goes with it (all basic parts or promotional): U1, U2, R21, U5, R26, C1 (6 Extended lines), and R6, R27, R29, C33, C34, DZ1, R_SU1, R1, R23. HOLD_OK (GPIO6) is free. Open: HW-021 criteria (2) to (4) (PORT open, hold-off, fault injection) are about the parts that go; they need a rewrite. Risk register: RISK-042, 044, 049 change meaning.
+**What this does not cover (open before an owner decision):**
+1. The datasheet figures are for 25 degC and Wi-Fi off. Drift over -40 to 105 degC and the noise with Wi-Fi on are not given. The remaining 33 mV is the allowance for them; averaging helps with noise, not with drift. Bench check: read 0.55 V and 0.75 V at the pin on several modules, at 25 and 70 degC, with Wi-Fi sending.
+2. The evidence register points to v2.4 of the chip datasheet (`esp32-c3-datasheet.pdf`, sha256 `833fc000...`), which is not available here (the Espressif hosts are not in the network allow-list). This report cites v1.5 and v1.9 only. Re-check against v2.4 and enter the figures as evidence claims.
+3. Plan 27 D1 says "ADC on CC is not recommended (band edges, calibration, ADR-0009)". The calibration reason is answered (factory, 10 mV) and so is the band-edge reason (32.8 mV left). ADR-0009 was not re-read. The owner decides.
+4. Firmware: ADC driver with calibration, average, threshold and debounce are a new SW requirement (SW-009 changes). Per rule 6 no code without a test: none written.
+5. The 5 V fault on a CC line (3.6 V pin limit with 2.2 k) is arithmetic only; the module datasheet gives no GPIO absolute maximum (`abs_max_gpio_voltage` is source-missing).
+
+**What goes:** Extended lines U1, U2, R21, U5, R26, C1. Also, without fee: R6, R27, R29, C33, C34, DZ1, R_SU1, R1. Added: two 2.2 k and two 100 nF at the pins. HOLD_OK (GPIO6) becomes free. HW-021 criteria (2) to (4) (PORT open, hold-off, fault injection) concern the parts that go and need a rewrite.
 
 ## 4. B: LED data stage without the 74AHCT1G125
 
@@ -63,8 +83,8 @@ Goal (HW-002): a valid logic high at the first LED input at the minimum supply a
 
 1. **Do D and E first** (no copper; fee 2 x 3.07 = USD 6.14; both need only a short analysis and the owner's yes).
 2. **Decide the coupon gate before any copper change.** B and C are small hand-flow edits; A is a redesign of the supply-valid and CC functions with a requirement change.
-3. **Do not do A with the LM393 as it stands:** 0 to 70 degC and +2 mV of margin. First look for a Basic or Promotional comparator or op-amp with -40 to 85 degC and a smaller offset, or accept the ADC route with a bench measurement. If A cannot be made safe, keep U1 and the hold-off chain (6 lines, USD 18.42).
+3. **Option A, with the ADC, is the best of the large changes** (margin +32.8 mV against +2 mV for the comparator, no active part, no temperature-range problem). It needs the open items of section 3 (v2.4 re-check, bench at temperature with Wi-Fi on, owner decision on plan 27 D1) before any change. If the bench shows a drift above 30 mV, keep U1 and the hold-off chain (6 lines, USD 18.42).
 
 ## 8. Not done and not checked
 
-No datasheet of an LM393, SRV05-4, 2N7002K, AMS1117 or C17888 was read; no simulation (ngspice is not installed); no change of the schematic, board, records or requirements; no Approved text amended; supplier RoHS declarations; the thermal and surge effects of any option; the order package.
+No datasheet of an SRV05-4, 2N7002K, AMS1117 or C17888 was read; no simulation (ngspice is not installed); no change of the schematic, board, records or requirements; no Approved text amended; supplier RoHS declarations; the thermal and surge effects of any option; the order package.
