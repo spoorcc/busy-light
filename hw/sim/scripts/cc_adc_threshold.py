@@ -8,9 +8,9 @@ compares with one threshold. Level wanted (HW-021 criterion 1): 0.55 V reads def
 
 Inputs and sources:
   ADC total error after factory calibration: 10 mV in ATTEN0 (0 to 750 mV), ATTEN1 (0 to 1050 mV), ATTEN2 (0 to 1300 mV)
-    and 35 mV in ATTEN3 (0 to 2500 mV). Source: ESP32-C3 Series Datasheet v1.5 Table 4-6 (and v1.9 Table 5-6), LCSC copies,
-    read 2026-12-21. Conditions of Table 4-5: external 100 nF, DC input, 25 degC, Wi-Fi off. The sign is lost in the
-    extracted text; the error is taken as plus and minus. The repository's v2.4 copy was not available: NOT checked.
+    and 35 mV in ATTEN3 (0 to 2500 mV). Source: ESP32-C3 Series Datasheet v2.5 Table 5-6 (Espressif, 2026-11-11), also v1.5 Table 4-6
+    and v1.9, read 2026-12-21. Conditions of Table 4-5: external 100 nF, DC input, 25 degC, Wi-Fi off. The table prints the same number in
+    Min and Max; the error is taken as plus and minus. The register's v2.4 file was not available; v2.5 has the same figures.
   GPIO input leakage: not in the evidence register. ASSUMED 1 uA, so R_SER x 1 uA is added.
   Not modelled (no datasheet figure): ADC drift over -40 to 105 degC, noise with Wi-Fi on. Reported as the remaining margin.
 Run: python3 -I cc_adc_threshold.py

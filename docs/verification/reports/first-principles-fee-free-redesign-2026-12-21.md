@@ -34,8 +34,9 @@ The TUSB321 does three things: Rd on both CC lines, a level detector for the Rp 
 **Why it works without a hold-off chip.** The CC level is driven by the source (Rp to its VBUS), not by our supply. The ADC is valid whenever the processor runs, so "valid" has no meaning apart from the processor itself. The causes of RISK-042, 044 and 049 (a powered IC that reads "1.5 A or more" when unpowered or too early) go with the IC.
 
 **ADC figures** (ESP32-C3 Series Datasheet **v1.5**, LCSC copy `datasheet.lcsc.com/datasheet/pdf/a3fec06e5509ae9c39e1e993ca10d5ab.pdf`, sha256 `0515a1b867e69abab2e43f5d2137a3e2cdb0b94471728b59a4cf661191a6f34b`, Tables 4-5 and 4-6, read 2026-12-21; the v1.9 copy (C2858491, sha256 `85ca330ab81d69674f941ee22d8e0ac785cd293b4d5f9698109f441661d8bb30`) shows the same figures):
+- **Revision check 2026-12-21:** the Espressif current version is **v2.5** (2026-11-11; `documentation.espressif.com/esp32-c3_datasheet_en.pdf`, sha256 `fede706c39ce663c861136724ffe32dff3f1407fa7f2dac18bbd0d21f0634205`, 78 pages, Tables 5-5 and 5-6, page 57). It shows the **same figures** as v1.5 and v1.9. The register's v2.4 file was not available; the revision history of v2.5 lists the ADC table as added in v1.3 and its section last improved in v1.5 (2023-08-11); no later ADC entry, and v1.5 and v2.5 show identical figures. The table prints "Min 10, Max 10" (checked on the rendered page), which is read as plus and minus 10 mV.
 - ADC1 (5 channels, GPIO0 to GPIO4) is **factory-calibrated**; ADC2 is not.
-- Total error after calibration: **10 mV** at ATTEN0 (0 to 750 mV), ATTEN1 (0 to 1050 mV) and ATTEN2 (0 to 1300 mV); **35 mV** at ATTEN3 (0 to 2500 mV). The extracted text has lost the sign: read as plus and minus.
+- Total error after calibration: **10 mV** at ATTEN0 (0 to 750 mV), ATTEN1 (0 to 1050 mV) and ATTEN2 (0 to 1300 mV); **35 mV** at ATTEN3 (0 to 2500 mV). The datasheet prints the same number in the Min and Max columns, read as plus and minus.
 - DNL 7 LSB and INL 12 LSB (12 LSB = 3 mV at ATTEN1); 100 kSPS maximum. The datasheet says to average several samples for a better DNL.
 - Conditions of those figures: external 100 nF capacitor, DC input, **25 degC, Wi-Fi off**.
 
@@ -56,10 +57,10 @@ The ADC reference is internal, so the 3V3 tolerance that sank the comparator doe
 
 **What this does not cover (open before an owner decision):**
 1. The datasheet figures are for 25 degC and Wi-Fi off. Drift over -40 to 105 degC and the noise with Wi-Fi on are not given. The remaining 33 mV is the allowance for them; averaging helps with noise, not with drift. Bench check: read 0.55 V and 0.75 V at the pin on several modules, at 25 and 70 degC, with Wi-Fi sending.
-2. The evidence register points to v2.4 of the chip datasheet (`esp32-c3-datasheet.pdf`, sha256 `833fc000...`), which is not available here (the Espressif hosts are not in the network allow-list). This report cites v1.5 and v1.9 only. Re-check against v2.4 and enter the figures as evidence claims.
+2. The evidence register points to v2.4 of the chip datasheet (`esp32-c3-datasheet.pdf`, sha256 `833fc000...`); that file is not in this checkout. v2.5 was read instead (see above) and is the version to enter as the new evidence document. The ADC figures are not yet entered as evidence claims (they need a second reader).
 3. Plan 27 D1 says "ADC on CC is not recommended (band edges, calibration, ADR-0009)". The calibration reason is answered (factory, 10 mV) and so is the band-edge reason (32.8 mV left). ADR-0009 was not re-read. The owner decides.
 4. Firmware: ADC driver with calibration, average, threshold and debounce are a new SW requirement (SW-009 changes). Per rule 6 no code without a test: none written.
-5. The 5 V fault on a CC line (3.6 V pin limit with 2.2 k) is arithmetic only; the module datasheet gives no GPIO absolute maximum (`abs_max_gpio_voltage` is source-missing).
+5. The 5 V fault on a CC line (3.6 V pin limit with 2.2 k) is arithmetic only: Table 5-1 of the chip datasheet v2.5 gives an absolute maximum for input power pins (0.3 to 3.6 V) and none for GPIO pins, as in the module datasheet (`abs_max_gpio_voltage` stays source-missing).
 
 **What goes:** Extended lines U1, U2, R21, U5, R26, C1. Also, without fee: R6, R27, R29, C33, C34, DZ1, R_SU1, R1. Added: two 2.2 k and two 100 nF at the pins. HOLD_OK (GPIO6) becomes free. HW-021 criteria (2) to (4) (PORT open, hold-off, fault injection) concern the parts that go and need a rewrite.
 
