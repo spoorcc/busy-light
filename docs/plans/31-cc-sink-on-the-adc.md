@@ -1,0 +1,181 @@
+# 31 -- CC sink read by the processor ADC (option A of the fee-free redesign) (design doc)
+
+- **Status:** Draft (2026-12-21). Not approved. No implementation starts before the owner sets `Approved`.
+- **Date:** 2026-12-21  **Owner:** Ben Spoor
+- **Area:** hw + sw (one revision with plans 32 and 33 and any change of the coupon gate, plan 09)
+- **Requirements addressed:** HW-021, HW-003, SW-005, SW-007, SW-009 (all Approved with amendments; amendments are written in the established form "Approved amendment ... the text above stays and the amendment governs", annex A and C), SYS-020 (text unchanged; its hold-off figures in criterion 5 are re-derived); amends or supersedes in part ADR-0025, ADR-0036, ADR-0024 items 2 and 3. Risks touched: RISK-042, RISK-044, RISK-049 (close by removal), RISK-029 (stays closed), new risk R-ADC (section 7).
+- **EGM review record:** RV-042 (round 1 written; covers plans 31, 32 and 33; readiness pass pending), `docs/reviews/RV-042-plans-31-33-goldfish.md`
+- **Round 1 (2026-12-21):** the draft changed after five antagonistic findings; the resolution of every finding is in annex C. The plan is **not** ready for approval until the gates in section 9 are closed.
+- **Source analysis:** `docs/verification/reports/first-principles-fee-free-redesign-2026-12-21.md` (section 3), `hw/sim/scripts/cc_adc_threshold.py`.
+
+## 1. Problem definition
+
+**Who and why.** The owner orders 4 private boards from JLCPCB (B2C, to the Netherlands). The economic assembly charges USD 3.07 per Extended part type. The CC detection path (U1 TUSB321, U2 comparator-class part, U5 supervisor, R21, R26, C1) is 6 Extended lines = USD 18.42, plus its passive parts (R6, R27, R29, C33, C34, DZ1, R_SU1, R1), and the hold-off hardware exists only because a powered IC reads "1.5 A or more" when unpowered. The owner asked (2026-12-21): "could the processor do more, so leave out the comparator?" and selected option A.
+
+**Goal.** Keep the function of HW-021 (the firmware knows if the source advertises 1.5 A or more, and does not trust the reading when it should not) with no CC detection IC: two 5.1 kohm Rd resistors and the ADC1 of the ESP32-C3 read the CC voltage.
+
+**Out of scope.** The current limit (U7, R_ILIM1, HW-020) stays and is the only hardware protection. Power Delivery negotiation, 3 A step (HIGH_LOCKED stays locked until TC-213). The ESD part (plan 33). The LED data stage (plan 32).
+
+## 2. Constraints and assumptions
+
+| # | Statement | Kind | How it is closed |
+|---|---|---|---|
+| A1 | The CC level is driven by the source (Rp to its VBUS), so it does not depend on any supply of the board. | Fact (USB Type-C spec) | none |
+| A2 | The hardware limit (HW-020) holds the input at 1.45 to 1.72 A. That is **3.4 times** a default 500 mA source: a misread "1.5 A or more" on a default source can overload it (source overcurrent, cable heating, brown-out), and HW-020 says it is not a safeguard against a firmware fault on a default source. The ADC becomes the **only** sensor. ADR-0016 wanted independence from firmware faults for the hardware gate; ADR-0030 removed that gate, and the IC output was read only by the firmware since then. | Assumption, **owner accepts or rejects** | gate G1 (section 9): the owner re-scores RISK-003 and RISK-025 before approval |
+| A3 | ADC1 total error is 10 mV at ATTEN1 (ESP32-C3 datasheet v2.5, page 57, error figures in Table 5-6; the conditions 25 degC and Wi-Fi off are in the table notes and the section text; read 2026-12-21; the 7 evidence claims are `ESP32-C3-MINI-1.adc_total_error_atten0` to `_atten3`, `adc_dnl`, `adc_inl`, `adc1_factory_calibrated`, **unverified**: one reader). | Datasheet | second reader of the claims (step P1) |
+| A4 | The figures hold at 25 degC with Wi-Fi off. Drift over temperature and noise with Wi-Fi on are **not in the datasheet**. | **Unknown** | bench TC (section 6, row 6): 25 and 70 degC, Wi-Fi sending |
+| A5 | Pin leakage into 2.2 kohm is at most 1 uA. | **Assumption**, not in the register | bench; the margin without it is +35 mV (section 4.2) |
+| A6 | Margin of the chosen threshold is +32.8 mV to each edge of the 0.61 to 0.70 V free band (`cc_adc_threshold.py`). | Analysis | recomputed when A4 and A5 are measured |
+| A7 | **GPIO0 (ADC1_CH0) and GPIO3 (ADC1_CH3)** carry CC1 and CC2. GPIO1 and GPIO4 stay reserved for the orientation sensor HW-011 (ADR-0024 item 3; `test_sensor_pins_are_unused` stays as it is). GPIO2 is a strapping pin and is not used. GPIO3 is free today (`unused-io`, pull-down, SW-009). The first draft used GPIO1: the review found it reserved. | Datasheet Table 3-1 (`IO3 ... GPIO3, ADC1_CH3`) | pin tests |
+| A8 | The Rd resistors must be 5.1 kohm +-1 % (USB Type-C Rd range 4.59 to 5.61 k). Rd tolerance (about 7 mV at 0.70 V) and the ground shift of the cable return (0.1 to 0.3 ohm x load, which lowers the reading when the cap is raised) are **not in the A6 margin yet**; S1 adds them to `cc_adc_threshold.py` and the firmware takes a hysteresis of [20] mV. | Spec | S1, bench row 7 |
+
+**Challenge to the owner's choice (CLAUDE.md rule 3).** (a) This plan reverses two earlier decisions and answers each reason. Plan 27 D1 says "ADC on CC is not recommended (band edges, calibration, ADR-0009)". ADR-0009 option A was replaced by the IC (ADR-0016) because of a thin ADC margin (S7: about +-35 mV ADC error against a 90 mV gap, the ATTEN3 range) and because the IC gave an independent hardware gate. *Band edges:* with ATTEN1 and 10 mV error the margin is +32.8 mV on paper (not yet with Rd tolerance and ground shift). *Calibration:* the factory calibration claim is unverified (A3) and has a bench check. *ADR-0009 / the gate:* the gate is gone (ADR-0030), so the independence argument no longer applies; the loss is stated in A2. (b) The saving is USD 18.42 on a 4-board order whose parts cost about USD 49 (`order-cost-and-coupon-gate-2026-12-20.md` section 9 holds the full order cost); it is paid with a firmware dependency on an unmeasured analogue path. (c) The hold-off (200 to 600 ms) is a requirement of HW-021 that the IC needed; it becomes a firmware debounce of tCCDebounce (100 to 200 ms), and the hardware proof of the hold-off and the IC rows of TC-219 is replaced by firmware tests plus the bench check.
+
+## 3. Alternatives considered
+
+| Option | Description | Verdict |
+|---|---|---|
+| 0 | Do nothing (keep U1, U2, U5 and the hold-off) | Keeps USD 18.42 of fees and 14 parts. The robust, already-reviewed path. |
+| 1 | LM393-class comparator on 3V3 with a divider | **Rejected** (`cc_comparator_threshold.py`): margin +6.3 and +2.0 mV with 3 % reference tolerance; listed 0 to 70 degC. |
+| 2 | **ADC1 reads both CC lines** (this plan) | Recommended. +32.8 mV margin on paper; no active part; both orientations read. |
+| 3 | Basic or Promotional CC controller | None found (search 2026-12-21). |
+| 4 | Take the ADC but keep U1 as a second opinion | Keeps the fee; no gain. Not chosen. |
+| 5 | **A with U5 kept** as the VBUS-sag detector (remove U1, U2, R21 and their parts; keep U5, R26, R27, C1 on GPIO6) | Keeps the only hardware signal that VBUS is collapsing (see section 4.2, gap G2) and keeps 3 Extended lines (U5, R26, C1): saves 3 x USD 3.07 = USD 9.21 instead of USD 18.42. The owner chooses 2 or 5 at gate G2. |
+
+ADR needed: **ADR-0041** "CC sink read by the processor ADC" (write-adr skill; alternatives 0, 1, 2; supersedes ADR-0025 and ADR-0036 in part; the immutable ADRs stay Accepted and get a pointer note only).
+
+## 4. Technical plan
+
+### 4.1 Circuit (per CC line, x2)
+
+```
+CC1 (J1 A5, after the ESD array) --+-- Rd1 5.1 k --- GND
+                                   +-- Rs1 2.2 k --+-- GPIO0 (ADC1_CH0)
+                                                   +-- Cf1 100 nF --- GND
+CC2 (J1 B5, after the ESD array) --+-- Rd2 5.1 k --- GND
+                                   +-- Rs2 2.2 k --+-- GPIO3 (ADC1_CH3)
+                                                   +-- Cf2 100 nF --- GND
+```
+Rs 2.2 kohm limits the fault current into the pin clamp to about 0.6 mA at 5.5 V on CC **with 3V3 present**. With 3V3 **absent** and CC live (a source plugged in, the regulator not yet on) the clamp current flows into the 3V3 rail: the ESP32-C3 datasheet has no GPIO absolute maximum (Table 5-1), so the limit is unknown; S1 computes the current for 5.5 V and 2 V on CC and the rise of 3V3 from it, and bench row 8 measures the 3V3 rail with CC at 5.5 V and 3V3 off (pass value [0.3] V, owner confirms). R24, R25 and R28 are deleted (section 5, H1). Filter corner 1 / (2 pi 2.2 k 100 nF) = 723 Hz, so a CC edge settles in about 1 ms, far below the debounce.
+
+### 4.2 Firmware (new module, pure C, host-testable)
+
+- `sw/app/src/cc_sense.h` and `cc_sense.c`, no Zephyr include. Input: raw samples in mV per line. Output: `struct cc_sense_state { enum cc_level level; enum cc_line live; bool valid; }` with `enum cc_level { CC_NONE, CC_DEFAULT, CC_1A5_OR_MORE }`.
+- Algorithm: per line an average of `samples_per_read` samples (configurable, default 16); `threshold_mv` (655) splits DEFAULT from 1.5 A; `attach_mv` (200, open or Ra only reads below it = no attach); the level changes only after `debounce_ms` (default 150 ms, inside tCCDebounce 100 to 200 ms) of equal readings; the live line is the higher of the two (the other is Ra or open); a reading in the band 610 to 700 mV is "no decision": the cap goes to DEFAULT at once and the six-read count restarts (the same as any change, SW-005 (2)); there is no `undecided_ms`. A hysteresis of [20] mV applies on the way up. The orientation rule is a decision table with one unit test per row: both lines at Rd level (accessory) gives CC_NONE; one line above `attach_mv` and the other below gives that line live; both above gives the higher; a line in the undecided band gives DEFAULT; Rs open on the live line gives CC_NONE (safe side). The ADC taps sit after Rd, on the CC net after the ESD array (plan 33), and the filter (Rs, Cf) is after the tap, so the array clamps before the series resistor.
+- `struct cc_sense_config` carries every bracketed value (never constants), like `struct power_cap_config`.
+- `sw/app/src/cc_sense_zephyr.c` and `.h`: ADC1 channels 0 and 1 at ATTEN1 (`ADC_GAIN_1` with the ESP32-C3 channel attenuation in the devicetree `zephyr,input-positive`), uses `adc_read` and the factory calibration of the driver; one read thread tick every 10 ms.
+- `power_cap.c`: `power_cap_inputs.cc_high` is fed by `cc_sense`. `POWER_EDGE_CC_LEAVES_HIGH` is raised from the sampler (a polled edge, not an interrupt). `POWER_EDGE_SUPPLY_OK_FALL` is raised by the **FAULT_N** falling edge (GPIO10, `fault-n` in the overlay). The HOLD_OK readback on GPIO6 (named GATE_OK_RB in the firmware) is **removed** with U5 (option 2); GPIO6 is free. **Gap G2 (found by the review):** U5 with R26 and R27 is also the only hardware signal that VBUS falls below about 3.9 to 4.3 V; FAULT_N (U7) reports over-current and over-temperature, not a sag of the source. SW-007 counts falls of that signal above DEFAULT. Option 2 drops the detection of a VBUS dip that does not reset the processor; the remaining paths are CC leaving the level, FAULT_N and the brown-out reset of the processor (counted by SW-007). RISK-049 is therefore **not closed by removal**: it becomes an accepted residual risk if the owner chooses option 2, or stays closed with option 5. No ADC pin is free for a VBUS divider (GPIO1 and GPIO4 reserved, GPIO2 strapping). SW-005 keeps its six equal reads (about 500 ms): the `cc_sense` debounce (150 ms) is the first stage and feeds the six reads. SW-005's raise-time bound, today measured from the rise of HOLD_OK_RB, is measured from the first valid `cc_sense` reading. Total from a plug-in: about 150 ms + 6 reads x 100 ms (+ the loop bound) is below 1 s, inside the [2] s of SYS-020 (assistant arithmetic, to be tested with the fake clock).
+- Behaviour when the ADC read fails, when the calibration data is absent, or when the module is not yet running: level DEFAULT and `valid = false`. A reading counts as valid only when the sampler has run for at least one debounce period since boot and the ADC reported no error. A test uses an ADC emulator without calibration data.
+- Attenuation: the Zephyr gain symbol that selects the ESP32-C3 ATTEN1 range (0 to 1.05 V) is looked up in the driver of the pinned Zephyr (`sw/west.yml`, v4.5.0) at S2 and cited in the code; `ADC_GAIN_1` is **not** assumed to be ATTEN1. A build-time check or ztest asserts the configured attenuation. Readings above range (a 3 A source at 1.3 to 2.0 V, a 1.5 A source up to 1.16 V) saturate and read "1.5 A or more"; a unit test covers a saturated sample.
+
+### 4.3 NFRs
+
+Testability: pure module, fake-clock tests, plus bench. Auditability: every threshold is a config field and a record of `hw/sim/` output. Safety: A2; all failures go to DEFAULT. Security: no new interface. Resource: two ADC channels, ~1 % CPU. Power: the part removal saves the quiescent current of U1/U2/U5 (value read from the datasheets at P3; not stated here). Manufacturability: 18 parts removed (U1, U2, U5, R1, R6, R21, R23, R24, R25, R26, R27, R28, R29, C1, C33, C34, DZ1, R_SU1; C26 or any other capacitor on VBUS_IC and VDD_U1 is closed by the netlist diff at H1) and 6 Basic or already-used parts added (R_RD1, R_RD2, R_CS1, R_CS2, C_CF1, C_CF2), 6 fewer Extended lines (USD 18.42 per order), Rd 1 % Basic parts.
+
+## 5. Detailed implementation plan
+
+**Order of work (increments):** P0 to P3 are no-copper; S1 to S3 firmware; H1 to H3 hardware (hand-flow, owner approval of the copper).
+
+- **P0 (done in this draft, 2026-12-21):** the stored board (`hw/kicad/gen/layout_full.py`, netlist `hw/kicad/tests/data/board.net`) has U1, U2, U5, U7, U8, U9, U11, U16 and **no U10**: ADR-0036 option C is built. GPIO6 reads HOLD_OK (U5 open drain, R6 pull-up to VDD_U1, R29 lower leg); FAULT_N (U7, pull-up R8 to 3V3) is on GPIO10; GPIO0 reads CC_OK_1A5 through R23. The firmware names (`GATE_OK_RB`, `supply_ok`) are older than ADR-0036: S3 renames them (`hold_ok_rb`, `fault_n`). Still open: the plan 27 D1 text is read by the first goldfish round (it is quoted from the analysis, not re-read).
+- **P1b** Read the shop class, stock and order numbers of the 5.1 k 1 % and 2.2 k 0402 resistors and C1525 into a dated snapshot (rule 15; the new `sourcing/avl/` records are written at H2).
+- **P1** Second reader of the 7 ADC evidence claims in `hw/evidence/parts/esp32-c3-mini-1.yaml` (document `esp32-c3-ds-v25`), then mark verified.
+- **P2** Drafts for the owner (this plan's annex A): HW-021 rewrite, HW-003 amendment, SW-005, SW-009 amendments, ADR-0041, RISK changes, TC rewrite. The owner approves them with this plan.
+- **P3** One combined power-budget step for plans 31 to 33: the removed quiescent currents of U1, U2, U5 and the R26/R27 divider, against the 5 mA that plan 32 adds (`docs/verification/power-budgets.json` and its test).
+- **S1** (test first) `sw/app/tests/cc_sense/` (ztest, host `native_sim`), then `cc_sense.[ch]`. 
+- **S2** `cc_sense_zephyr.[ch]`, overlay `sw/app/boards/esp32c3_devkitm.overlay` (adc node, channels 0 and 1, `cc-sense` chosen node), Kconfig `CONFIG_ADC=y`, `app_config` fields; `power_cap` wiring and its tests in `sw/app/tests/power_cap/`.
+- **S3** Remove GATE_OK_RB: overlay, `power_cap_zephyr.c`, tests of the removed input; keep FAULT_N.
+- **H1** Schematic generator `hw/kicad/gen/layout_full.py`: delete U1, U2, U5, R1, R6, R21, R23, R24, R25, R26, R27, R28, R29, C1, C33, C34, DZ1, R_SU1 and the nets that only they use (`CC_OK_1A5`, `CC_OUT1_N`, `HOLD_OK`, `SENSE`, `VDD_U1`, `CC1_IC`, `CC2_IC`). **`VBUS_IC` stays**: it is the node after the 5 mohm link R22 and feeds U7 (IN, EN), C2 and the Kelvin point; only the U1/U5 branches leave it. Test point TP9 (`TP_CC_OK_1A5`) moves to the CC1 net at the Rd resistor, TP8 stays on `VBUS_IC`; add R_RD1, R_RD2 (5.1 k 1 %, 0402; order number to be read from the shop at P1b, "C25905" is not yet checked), R_CS1, R_CS2 (2.2 k, 0402; order number open), C_CF1, C_CF2 (100 nF 0402: the existing record `sourcing/avl/100n--c-0402-1005metric.yaml`, C1525, not the 0603 C14663); rename nets `CC1`, `CC2`, `CC1_ADC`, `CC2_ADC`. Names of the new refs to be fixed by the generator; the exact list is closed at H1 by the diff of the netlist.
+- **H2** Part records `sourcing/avl/` for each new line; remove records of removed parts (HW-028 rule 15; removing needs no sourcing decision, adding Basic parts is a design change under this plan).
+- **H3** Hand-routing flow `hw/kicad/hand/` (skill `pcb-route-and-gate`): the CC lines from the array to the new resistors, keep the pair rules; ERC/DRC strict gate; regenerate fab package `scripts/fab.sh`.
+
+## 6. Test and verification plan
+
+| # | What | Level | Tool | Pass criterion | Run? |
+|---|---|---|---|---|---|
+| 1 | Threshold and margin | Analysis | `cc_adc_threshold.py` (exists, 5 tests) | margin at least +30 mV both edges | yes |
+| 2 | `cc_sense` algorithm: levels, debounce, undecided band, orientation, fail-safe | Unit | ztest `sw/app/tests/cc_sense` | TC-new-1; all cases listed in S1 | after approval |
+| 3 | Power cap on CC change and on FAULT_N | Unit | `sw/app/tests/power_cap` | SW-005 (2) to (4), SW-006, SW-009 with the new inputs | after approval |
+| 4 | Pin map: GPIO0 and GPIO3 ADC; GPIO1 and GPIO4 reserved and unconnected; GPIO6 free with option 2, HOLD_OK with option 5 | Unit | `test_sensor_pins_are_unused`, overlay test | pass | after approval |
+| 5 | Netlist: no removed net remains, CC1/CC2 reach R_RD and R_CS | Test | `hw/kicad/tests` | pass | after approval |
+| 6 | **ADC bench check**, **before any copper (gate G3)**, on an existing P1 board or a module with the same Rs and Cf: set 0.55, 0.61, 0.655, 0.70 and 0.75 V at the CC node, LED ring at full white, radio transmitting at maximum power (the product uses Wi-Fi; `prj.conf` has no radio yet, so the test firmware enables it), 3 modules at 25 degC and 1 at 70 degC, a calibrated DMM (class stated in the record) | Bench | lab supply, DMM | error of the averaged reading at most 12.2 mV plus the DMM uncertainty (the A6 budget), standard deviation of the 16-sample average stated; three modules cannot bound the module spread, so the datasheet figure plus the margin carry that part and the record says so | **not run** |
+| 7 | Source advertisement test: default, 1.5 A and 3 A sources, both cable orientations, 10 plug-ins each, cable wobble as in SW-005 (7), with the load at the raised level and with a long cable | Bench | three chargers, scope on CC | start event = CC edge on the scope; level correct by the bound found at S1 (bracket); 0 of 10 plug-ins with a default source reads 1.5 A; no limit cycle at the raised load (else the hysteresis grows) | not run |
+| 8 | Fault injection: Rd open, Rs open, CC at 5.5 V with 3V3 present, CC at 5.5 V and at 2 V with 3V3 absent, slow VBUS ramp from 3.5 to 5 V and a sag to 4.2 and 4.4 V (replaces HW-021 (6)) | Bench | source meter, scope | level DEFAULT or NONE, `valid = false` during the ramp until CC has settled; 3V3 rail at most [0.3] V with 3V3 off; "not damaged" means row 6 repeated and the pin leakage unchanged | not run |
+| 8b | `cc_sense_zephyr` with an ADC emulator: error to DEFAULT, absent calibration, 1.3 V and 2 V saturated, 0 V = NONE, attenuation assertion | Unit | ztest (like `power_cap_zephyr`) | pass | after approval |
+| 9 | ESD: covered by plan 33 | | | | |
+
+Hardware simulation: ngspice is not installed here; the filter and fault current are computed in Python (section 4.1) and recorded in `hw/sim/`; **say plainly when not run.**
+
+## 7. Risks and open questions
+
+| Risk | Note |
+|---|---|
+| R-ADC temperature drift / Wi-Fi noise unknown | Bench row 6; if it fails, fall back to option 0 (keep the IC) at the cost of USD 18.42 and a new revision. This is the decisive risk. |
+| A weak source misread as 1.5 A | A2: the hardware limit holds; the firmware cap is a second line. SW-005's rationale names RISK-003 and RISK-025 (a higher step overloads the source): the owner re-scores them with this plan, because the second opinion changes from a powered IC to the processor ADC (Q1). |
+| Loss of the "unpowered IC" class of faults | Closes RISK-042, 044, 049 by removal: the owner confirms the text of the closing. |
+| Firmware crash leaves the cap at the last level | Cap boot value is DEFAULT; watchdog resets; same as today. |
+| GPIO0 was reserved "input only, no pull" (ADR-0024) | Still true for the ADC pin; ADR-0024 items 2, 3 amended. |
+| One revision for three plans | Copper changes in H1 to H3 and plans 32 and 33 touch the same area; the hand flow is done once. |
+
+**Open questions for the owner (gates G1 to G3 are in section 9):** Q1 is it acceptable that a wrong CC reading is bounded only by the 1.45 to 1.72 A hardware limit (A2)? Q2 **recommended:** the hold-off of 200 to 600 ms of HW-021 (3) goes; the `cc_sense` debounce of 150 ms (inside tCCDebounce 100 to 200 ms) and the six equal reads of SW-005 stay as two stages (the first rejects ADC outliers and attach glitches, the second is the approved rule); the bound of SW-005 (4) is re-derived by the exhaustive fake-clock search at S1 and the total from the edge is expected near 945 ms, inside the [2] s of SYS-020 only if that search confirms it. Q3 the order waits for the coupon result and for bench row 6; there is no date, the gate is those two results. Should the two board changes share one revision? Q4 is the second reader of the ADC claims done by the owner or by a goldfish?
+
+## 8. Rollout / rollback and traceability
+
+IDs: **amended** HW-021, HW-003, SW-005, SW-007, SW-009 (SYS-020 text unchanged); **new** ADR-0041, RV-042, RISK-067 (CC reading error of the ADC), and the reserved test cases of the three plans: software TC-112 (`cc_sense`), TC-113 (`cc_sense_zephyr` and `power_cap` changes), TC-114 (plan 32 inversion); hardware TC-335 (ADC bench, row 6), TC-336 (advertisement and faults, rows 7 and 8), TC-337 (plan 32 edges and power-up), TC-338 (plan 33 array). RISK-042 and 044 close by removal; RISK-049 depends on gate G2; RISK-003 and RISK-025 are re-scored by the owner. Rollback: before the copper step, drop the plan (nothing in `hw/` or `sw/` changed); after, the previous revision files are in git and option 0 stays a clean revert of the H1 commit. CHANGELOG entry at S1 and at H3.
+
+## Annex A -- text for the owner to approve (drafts; not yet applied to the requirements)
+
+- **HW-021 statement (new):** "The board shall give the processor, on two ADC inputs, the voltage of each CC line of the USB-C input, through a series resistor of at least 2 kohm and a filter capacitor of at least 100 nF, with a 5.1 kohm +-1 % pull-down on each CC line, so that the firmware can decide whether the source advertises 1.5 A or more (CC above [0.655] V). A third logic level, low while the load switch reports a fault, stays as in ADR-0036."
+- **HW-021 criteria (new):** (1) kept (0.55 V default, 0.75 V 1.5 A or more, band 0.61 to 0.70 V free), now measured at the processor pin as ADC reading within 30 mV. (2) and (3) removed with the IC and the hold-off (the firmware debounce is SW-005). (4) rows with U5, U10, U1, U2, R26, R27 removed; rows kept: FAULT_N low, 3V3 absent with VBUS present, Rd open, Rs open, CC to 5.5 V. (6) removed. (8) kept: cable unplugged, all levels DEFAULT or NONE.
+- **SW-009:** "read GATE_OK_RB" becomes "read FAULT_N"; "treat CC_OK_1A5 valid only while GATE_OK_RB high" becomes "treat the CC level as valid only after `cc_sense` has a valid reading".
+
+## Annex B -- the rest of the text to approve and the test mapping (drafts)
+
+- **HW-003:** "A CC detection IC (TUSB321 ...)" and "the same outputs go to the gate" are replaced by: "two 5.1 kohm +-1 % pull-down resistors on CC1 and CC2; the CC voltages are read by the processor (HW-021)".
+- **SW-005:** the count of six equal reads stays; the input is the `cc_sense` level; the raise bound is measured from the first valid reading (section 4.2).
+- **TC mapping.** TC-219 rows that stay: R_ILIM1 measurement, FAULT_N, 3V3 absent with VBUS present, cable unplugged. Rows that go are those that check the hold-off, U1, U2, U5, R26 and R27; they are mapped by content against the current TC-219 table at S1, not by number (the first draft named rows 1, 5 and 7, which are limit and reverse-current rows that stay). New rows: ADC bench check (section 6 row 6), source advertisement test (row 7), CC fault injection (row 8). Final row numbers are written at S1.
+- **Risks:** RISK-042, 044, 049 closed by removal; RISK-003 and RISK-025 re-scored by the owner; new risk "CC reading error of the ADC (drift, noise)" opened with row 6 as its test.
+
+## 9. Gates before approval and before copper (added after round 1)
+
+| Gate | Condition | Who |
+|---|---|---|
+| G1 | The owner re-scores RISK-003 and RISK-025 on the basis that the ADC is the only sensor and a misread can overload a default source (A2). | owner |
+| G2 | The owner chooses option 2 (U5 removed, VBUS-dip detection dropped, RISK-049 accepted as residual) or option 5 (U5, R26, R27, C1 kept; USD 9.21 saving). | owner |
+| G3 | Bench row 6 passes on an existing board or a module with the same Rs and Cf **before** any copper change (H1 to H3). A fail means option 0. | assistant runs the analysis, the owner or a bench does the measurement; not run |
+| G4 | The two cross-plan facts are closed: plan 33 is independent (this plan works with the existing U16 and stands alone), and the combined Extended-line count is produced by a BOM diff (`sourcing/`), not by this text. | assistant |
+| G5 | The clause-fate table of annex C is completed from the exact clause text of HW-021, SW-005, SW-007 and SW-009 (method of the plan 13 annex). | assistant, owner approves |
+
+**Increments.** Plan 31 works with the existing U16 and the existing U11; plans 32 and 33 do not depend on it, except that plan 33 is independent in what it changes (the part), while its pin-protection statement is meaningful only with plan 31's chain (J1, U16, Rd tap, Rs, Cf, pin); both statements are true. H1 is split per plan so that a stop in plan 32 or 33 does not block this plan. **If bench row 6 fails after copper is ordered, the cost is a new revision of every plan that shared the hand-routing pass**; that is why G3 comes before copper.
+
+## Annex C -- round 1 findings and resolutions (2026-12-21)
+
+Five reviewers read this plan (safety, testability, integration; plus the comprehension pass). Claims were checked against the repo before the plan changed. "Fixed" means the plan text above changed.
+
+| Finding | Resolution |
+|---|---|
+| Safety 1 A2 overstates the backstop | Fixed (A2 rewritten; gate G1). |
+| Safety 2 and 3, integration 1: loss of the supply-valid qualifier and of VBUS-dip detection | Fixed as gap G2 (section 4.2); option 5 added; RISK-049 no longer "closed by removal"; owner gate G2. |
+| Safety 4, integration, testability 8: `ADC_GAIN_1` is not necessarily ATTEN1 | Fixed (section 4.2: look up the mapping in the pinned Zephyr, assert it in a test). Not yet looked up: **unverified** until S2. |
+| Safety 5, testability 11: source windows, Rd tolerance, ground shift | Partly fixed: A8 and S1 add Rd tolerance, ground shift and hysteresis to the script; the Rp windows for 56k/22k/10k to 5 V and 36k/12k/4.7k to 3.3 V are computed at S1. The margin is **not** restated until then. |
+| Safety 6, testability 7, integration: pin current with 3V3 absent | Fixed as a computation at S1 and bench row 8; the ESP32-C3 datasheet has no GPIO absolute maximum (Table 5-1), so the pass value [0.3] V on 3V3 is a proposal for the owner. |
+| Safety 7, testability 10: timing claim | Fixed: Q2 now states the expectation near 945 ms and requires the exhaustive search at S1; not a "below 1 s" claim. |
+| Safety 8: undecided band | Fixed: no `undecided_ms`; DEFAULT at once, count restarts. |
+| Safety 9, testability 12: orientation and row 7/8 criteria | Fixed: decision table, start event, trial count, "not damaged" defined. |
+| Safety 11, testability 17: plan 27 D1 and ADR-0009 reasons | Fixed in section 2 challenge (a): ADR-0009 option A and its replacement by ADR-0016 are now quoted and answered; the calibration answer depends on the unverified A3. |
+| Safety 12: GPIO10 pull rule conflict | Open: S3 resolves the conflict between SW-009 (pull-down) and the overlay (no pull) and writes the pin rule for GPIO3 (ADC, no pull), GPIO6 (input, pull-down) and GPIO1 and GPIO4 (reserved, input). |
+| Safety 13: hold-off dropped | Fixed: Q2 gives a recommendation; HW-021 (3) fate in annex C table below. |
+| Safety 15: regulatory check | Fixed: step P2b below. |
+| Testability 1 (**confirmed in the repo**): GPIO1 is reserved for HW-011 | Fixed: CC2 moves to GPIO3 (ADC1_CH3); A7 rewritten. |
+| Testability 2: TC-219 row numbers wrong | Fixed: rows are mapped by content at S1. |
+| Testability 3 and 4: bench criterion looser than the analysis; wrong test points | Fixed: row 6 criterion is the budget (12.2 mV plus DMM uncertainty); points 0.61, 0.655, 0.70 V; LED ring and radio on; sample size limit stated. |
+| Testability 5, integration: R24, R25, R28, TP9, VBUS_IC | Fixed (**confirmed in the repo**: R24 and R25 are the 100 ohm CC series resistors, R28 sits beside R1, `VBUS_IC` feeds U7); H1 list corrected; `VBUS_IC` stays. |
+| Testability 6: requirement text consistency | Open: clause-fate table (gate G5). Rows already known: HW-021 (1) kept; (2) PORT pin dropped; (3) hold-off dropped; (4) rows with U1, U2, U5, R26, R27 dropped, others kept; (5) input rating at every power-on order kept, with the 3V3-absent row; (6) slow ramp changed to bench row 8; (7) six equal reads kept; (8) unplug kept; D72 rows (U16 short, open) kept. The same method is applied to SW-005, SW-007 and SW-009 at S1. The rationale "An unpowered IC reads as 1.5 A or more" is replaced. |
+| Testability 9: sampler not tested | Fixed: row 8b. |
+| Testability 13, integration: counts and Extended claims | Fixed: counts now 18 removed (U1, U2, U5, R1, R6, R21, R23, R24, R25, R26, R27, R28, R29, C1, C33, C34, DZ1, R_SU1) and 6 added; the Extended-line count comes from a BOM diff (G4). |
+| Testability 14: IDs | Fixed: RISK-067, TC-112 to TC-114 and TC-335 to TC-338 reserved here and used by plans 32 and 33 (section 8). SYS-020 (5) and SW-005 (4) figures change with the hold-off; the figures are re-derived at S1. |
+| Integration: C14663 vs C1525, no AVL records | Fixed: 0402 C1525; AVL records for the two new resistor values at H2, order numbers at P1b. |
+| Integration: radio not in `prj.conf` | Fixed in row 6: test firmware enables the radio. |
+| Integration: combined power budget | Fixed: P3 combined. |
+| Testability 18: NFR figures and spoofing | Open: the CPU duty is computed at S1; a note in the threat model says a hostile source can choose any CC level, bounded by HW-020 and the cap. |
+
+**P2b (added):** run the `regulatory-check` skill on the removal of a Safety-category requirement text (HW-021), update the compliance matrix row for USB-C sink behaviour, and add the technical-file entry; not run.
