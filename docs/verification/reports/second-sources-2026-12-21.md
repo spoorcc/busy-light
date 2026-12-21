@@ -9,8 +9,8 @@
 
 ## 1. Result
 
-- **Lines with at least one lead:** 26 of 36.
-- **Lines with no credible alternate found:** 10. These are listed in section 3 and need an owner decision (a datasheet search, a waiver, or a design change).
+- **Lines with at least one lead:** 28 of 36 (26 in section 2, and C5 and C2 in section 2a).
+- **Lines with no credible alternate found:** 8. These are listed in section 3 and need an owner decision (a datasheet search, a waiver, or a design change).
 
 ## 2. Lines with a lead
 
@@ -43,12 +43,26 @@
 | SW1 B3U-1000P, C231329 | B3U-1000P | GT-TC032A-H015-L1 (G-Switch), HX TS253015A2P | 12-18 report | 3 x 2.5 mm class; forces differ | B: mechanical and coupon check (ADR-0026) |
 | DZ1 BZT52C5V1S, C19077440 | BZT52C5V1S | Taiwan Semiconductor BZT52C5V1S RRG | 12-16 report | Same part number, other maker | B |
 
+## 2a. Capacitors C5 (2.2 uF) and C2 (4.7 uF), search of 2026-12-21
+
+Both records are 0603, X5R, 16 V, +-10 %, and both are DC-bias analysed (`hw/sim/scripts/dc_bias_caps.py`, Samsung curve). Any lead below needs that analysis again before it replaces the part.
+
+| Line | BOM MPN, LCSC | Lead | Source | Finding | Status |
+|---|---|---|---|---|---|
+| C5 2.2 uF 16 V X5R 0603 | CL10A225KO8NNNC, C23630 | [Kyocera AVX 0603YD225KAT2A](https://www.lcsc.com/product-detail/C23630.html) | LCSC "Direct" alternative; Octopart same-spec pairing (2026-12-21 search) | 2.2 uF, X5R, 16 V, +-10 %, 0603 per Octopart. Price about 0.0235 USD on LCSC (snapshot). | B: DC-bias analysis and datasheet |
+| C5 | same | [Murata GRM188R6YA225KA12D](https://www.lcsc.com/product-detail/C23630.html) | LCSC "Upgrade" | Not verified; named as upgrade only. | B: check datasheet and ratings |
+| C5 | same | Murata GRM188R61C225KE15D | 2026-12-21 search | **Rejected:** Arrow LTB, LionCircuits EOL. | Not valid |
+| C2 4.7 uF 16 V X5R 0603 | CL10A475KO8NNNC, C19666 | [Taiyo Yuden EMK107ABJ475KA-T](https://www.lcsc.com/product-detail/C19666.html) | LCSC "Direct" alternative | Listed as a direct alternative; ratings not read from its datasheet. | B: check datasheet and DC bias |
+| C2 | same | [Murata GRM188R61C475KE11D](https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61C475KE11D/4905341) | DigiKey parametric equivalent; Murata datasheet copy (Octopart) | 4.7 uF, +-10 %, 16 V, X5R, 0603, -55 to 85 C. DigiKey active, lead time 12 to 17 weeks depending on listing. | B: datasheet on murata.com and DC bias |
+| C2 | same | [Kyocera AVX 0603YD475KAT2A](https://www.lcsc.com/product-detail/C19666.html) | LCSC "Similar"; Octopart same-spec pairing | Same specification as the Samsung part per Octopart. | B: check datasheet and DC bias |
+| C2 | same | Murata GRM188R6YA475KE15D, GRM188R61E475KE11D | LCSC "Upgrade" | Named as upgrades; not verified. | B: check ratings |
+
+Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCPCB for class. Both need the Basic check before use (plan 31 policy).
+
 ## 3. Lines with no credible alternate
 
 | Line | BOM MPN, LCSC | What was found | What is needed |
 |---|---|---|---|
-| C 2.2 uF 0603 (C5) | CL10A225KO8NNNC, C23630 | Murata GRM188R61A225KE34D is **obsolete** (DigiKey) and LTB (Arrow). Not a valid alternate. | Owner: a new candidate search (Murata GRM188R6YA225KA12D is named by DigiKey as the upgrade, not checked) |
-| C 4.7 uF 0603 (C2) | CL10A475KO8NNNC, C19666 | Murata GRM188R61A475KE15D is **LTB / end-of-life** (Arrow, LionCircuits). Not a valid alternate. | Owner: a new candidate search |
 | R22 5 mohm Kelvin shunt | RLM12FTCMR005, C316225 | No four-terminal (Kelvin) alternate found (12-18 report). | Owner: keep the Kelvin function (find a part) or change the design |
 | H3V3SD3B ESD diode (TVS2) | H3V3SD3B, C20615802 | No datasheet found for H3V3SD3B. Generic 3.3 V SOD-323 parts exist (Bourns CDSOD323-T03C, Nexperia PESD3V3L1BA, onsemi ESD7351HT1G), not compared. | Owner: the H3V3SD3B datasheet, then a comparison of clamp, capacitance and polarity |
 | H5VHD3BC TVS (TVS1) | H5VHD3BC, C20615804 | No datasheet found for H5VHD3BC. Lead: [Zhuhai Hongjiacheng H5VSD3B (LCSC C20615806)](../../../sourcing/snapshots/evidence/h5vsd3b-2026-12-21/README.md), same maker, bidirectional 5 V, SOD-323, 1.5 pF max, VBR 6.2 V min, VC 10.5 V at 1 A, 20 V at 25 A, 0.2 uA leakage at 5 V. Different MPN: not evidence for H5VHD3BC. Generic 5 V TVS families (SD05C 200 pF) are not comparable on capacitance. | B (lead only): owner to confirm H5VHD3BC datasheet matches H5VSD3B, then compare |
@@ -67,9 +81,9 @@
 
 ## 5. For the owner
 
-1. Approve datasheet checks for the leads marked B. The ten lines in section 3 each need a decision or a new search.
+1. Approve datasheet checks for the leads marked B. The eight lines in section 3 each need a decision or a new search.
 2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
-3. C5 and C2: approve a new search. The Murata candidates are obsolete or end-of-life.
+3. C5 and C2: approve the DC-bias analysis of the leads in section 2a (Kyocera AVX for C5 and C2, Taiyo Yuden or Murata for C2). The Murata 2.2 uF candidate from the first list is end-of-life and rejected.
 4. H3V3SD3B and H5VHD3BC: send the manufacturer datasheets (Zhuhai Hongjiacheng) so the TVS lines can be compared. H5VSD3B (saved as evidence) is a same-maker lead for H5VHD3BC; it is not a substitute until H5VHD3BC's own datasheet is read.
 5. U9 and J1: accept the single-source risk, or choose another part.
 6. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
