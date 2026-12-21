@@ -23,4 +23,8 @@ facts:
     source: "sourcing/snapshots/jlcpcb-fees-2026-12-20.md"
     read_on: "2026-12-20"
     verified: "false"
-not_read: ["PCB price", "shipping", "tax", "X-ray fee for leadless parts on the order page", "order page of an account"]
+  - text: "EU import to the Netherlands (2026-12-21 pages): B2C VAT collected at checkout under IOSS up to USD 170; from 2026-07-01 a flat EUR 3.00 temporary customs duty per HS code for B2C parcels up to EUR 150; from 2026-11-01 a handling fee of EUR 2 per customs declaration line item; DHL disbursement fee in the Netherlands 2 % of the advanced amount, minimum EUR 16.50, per shipment when VAT and duty are not prepaid."
+    source: "sourcing/snapshots/jlcpcb-eu-import-2026-12-21.md"
+    read_on: "2026-12-21"
+    verified: "false"
+not_read: ["PCB price", "shipping rate", "VAT rate at checkout", "X-ray fee for leadless parts on the order page", "order page of an account"]

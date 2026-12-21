@@ -73,3 +73,27 @@ Proposals that need the owner and change function or copper (not done):
 
 Not run: the KiCad container suite result of this change is in the commit message; the order package (`scripts/fab.sh`); any bench measurement.
 
+## 8. All-in cost to the Netherlands (2026-12-21): what is read and what is a guess
+
+Read: `sourcing/snapshots/jlcpcb-fees-2026-12-20.md` (assembly) and `sourcing/snapshots/jlcpcb-eu-import-2026-12-21.md` (VAT, duty, handling). **Not readable without an account and the Gerber files:** the PCB price and the DHL shipping rate (script-rendered quote; the price endpoint answered 404). The two ranges below are the assistant's **assumptions**, not figures from JLCPCB. Everything is USD unless marked EUR.
+
+| Line | Today (17 Extended) | With options A to E of the first-principles report (7 Extended) | Basis |
+|---|---|---|---|
+| Assembly fees, 2 boards | about 67 | about 37 | read: setup 8.18, stencil 1.53, labour 3.58, feeder 3.07 per Extended type, joints; 17 x 3.07 = 52.19 or 7 x 3.07 = 21.49 |
+| Parts | about 25 | about 25 | estimate of 2020-12-20 (shop prices not re-read; the removed parts are cents to dollars) |
+| PCB, 2 boards | **10 to 40, unknown** | same, minus the layer saving if two layers work | assumption; the layer and finish price steps are **not read** |
+| Shipping, DHL Express | **20 to 40, unknown** | same | assumption |
+| Subtotal before import | about 122 to 172 | about 92 to 142 | sum |
+| VAT, 21 % (rate not on the page; standard Dutch rate) | 26 to 36 | 19 to 30 | arithmetic on the subtotal; collected at checkout under IOSS up to USD 170 |
+| Customs duty, EUR 3 per HS code, and handling fee, EUR 2 per line item | EUR 5 to 10 (1 to 2 lines) | EUR 5 to 10 | read; number of lines unknown |
+| **Total, estimated** | **about 150 to 220** | **about 115 to 180** | |
+
+Reading:
+- **The EUR 100 limit is not met in either case**, on these assumptions. The assembly fees alone are above it today (67 plus 25 parts is already about 92 before PCB, shipping and tax).
+- **The USD 170 IOSS threshold is a cliff.** Above it the VAT is not collected at checkout: the importer pays VAT and duty to DHL, plus the disbursement fee of 2 %, minimum EUR 16.50, per shipment. A larger order can cost more per board than a smaller one for that reason; check the checkout.
+- **B2B or B2C is not decided.** A B2B order with a VAT number goes through formal customs clearance at the standard tariff (not analysed).
+- **Layer count:** a 2-layer board saves only the layer step of the PCB price (not read; on the entry prices of JLCPCB it is in the order of a few USD per board). The saving is small against the other lines; it does not justify a new routing trial or the EMC risk by itself.
+- **Largest levers, in USD:** the remaining Extended fees (17 to 7 lines: 31), the EUR 100 target itself (set by the fixed fees and shipping), quantity (setup, stencil, labour and shipping are per order), and the cliff above.
+
+To close the gaps: open the quote page of a JLCPCB account with the Gerber files and read the PCB price for 2 and 4 layers with HASL, OSP and ENIG, and the shipping rate for DHL Express and DHL Express (DDP) to the Netherlands; the final price is shown at checkout.
+
