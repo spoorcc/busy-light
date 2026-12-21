@@ -292,7 +292,7 @@ Key: **Kept** = the same requirement under option 2; **Changed** = the text chan
 
 ### D.4 Open points for the owner (found in G5)
 
-**Owner, 2026-12-21: "accept all consequences" of option 2.** This accepts point 1 below (GATE_OK_RB = FAULT_N alone) and the residual RISK-049 (gap G2). Point 2 is a choice, not a consequence, so it stays open. Points 3 to 5 are assistant work, not decisions.
+**Owner, 2026-12-21: "accept all consequences" of option 2.** This accepts point 1 below (GATE_OK_RB = FAULT_N alone) and the residual RISK-049 (gap G2). Point 2 is a choice, not a consequence. **Owner choice 2026-12-21, option C:** a fall of the cable message counts toward the SW-007 lock only when the board had raised its power cap above DEFAULT before the fall. The wording of SW-007 (criterion 4 and the statement) must be drafted as an amendment and approved by the owner. Points 3 to 5 are assistant work, not decisions.
 
 
 1. **GATE_OK_RB under option 2.** U5 is removed, so the gate readback is FAULT_N alone. ADR-0036 defined it as HOLD_OK AND FAULT_N. The owner must accept the new definition in ADR-0041.
