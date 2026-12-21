@@ -57,7 +57,12 @@ The weighted sum favours B (the assistant recommended B). The owner chose C.
 
 C.
 
-The divider gives 0.643 x VDD_U1 at GPIO6: 2.57 V at 4.0 V and 3.47 V at 5.4 V, with nominal resistors. The input-high
+The divider gives 0.643 x VDD_U1 at GPIO6: 2.57 V at 4.0 V and 3.47 V at 5.4 V, with nominal resistors.
+**Amendment 2026-12-21 (owner decision D4, `docs/journal/2026-12-20-extended-part-swaps.md`; text by the assistant):** R29
+is 150 kohm (C25755) from this date, for the order cost. The divider gives 0.600 x VDD_U1: 3.24 V at 5.4 V; the node reads
+high from VBUS_IC about 4.5 V (worst case +15 mV at 4.5 V, +163 mV at 4.75 V; high side +235 mV).
+The worst case is `docs/verification/reports/analysis-order-cost-swaps-2026-12-20.md`; it is an analysis with assumed
+GPIO leakage and VDD33 spread, not a measurement. The sentence below about 4.0 V is the original text. The input-high
 threshold of the processor is taken as 0.75 x 3.3 V = 2.48 V and the limit as 3.6 V; both are to be confirmed against the
 datasheet in a worst-case analysis (resistor tolerance, leakage, the voltage drop of R_SU1). **Not done yet.**
 

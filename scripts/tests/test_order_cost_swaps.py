@@ -25,6 +25,9 @@ SWAPS = {
         "CL05B102KB5NNNC",
     ),
     "BZT52C5V1S": ("BZT52C5V1S", "hongjiacheng", "C19077440", "C545356", "BZT52C5V1S"),
+    # owner decision of 2026-12-21 (journal D4, D5): value change of R29, part change of TVS1
+    "150k": ("0402WGF1503TCE", "UNI-ROYAL", "C25755", "C25760", "0402WGF1803TCE"),
+    "TVS": ("H5VHD3BC", "Zhuhai Hongjiacheng", "C20615804", "C19224", "PESD5V0S1BA,115"),
 }
 
 
@@ -55,3 +58,15 @@ def test_the_stored_board_files_carry_the_new_number_only(key: str) -> None:
 
 def test_the_decision_is_recorded() -> None:
     assert (ROOT / "docs" / "journal" / "2026-12-20-extended-part-swaps.md").is_file()
+
+
+def test_the_later_decisions_are_recorded() -> None:
+    text = (ROOT / "docs" / "journal" / "2026-12-20-extended-part-swaps.md").read_text(encoding="utf-8")
+    assert "| D4 |" in text
+    assert "| D5 |" in text
+
+
+def test_r29_is_150k_in_the_generator_and_no_180k_record_remains() -> None:
+    gen = (ROOT / "hw" / "kicad" / "gen" / "layout_full.py").read_text(encoding="utf-8")
+    assert 'parts["R29"] = (*R0402, "150k")' in gen
+    assert "180k" not in {k for (k, _fp) in avl.load_records()}

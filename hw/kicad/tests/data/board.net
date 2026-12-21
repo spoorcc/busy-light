@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/tmp/claude-0/s/707040804000/scratchpad/gen/full.kicad_sch")
-		(date "2026-12-20T21:21:06")
+		(date "2026-12-21T13:46:28")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -8525,15 +8525,15 @@
 		)
 		(comp
 			(ref "R29")
-			(value "180k")
+			(value "150k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
-					(name "MPN") "0402WGF1803TCE")
+					(name "MPN") "0402WGF1503TCE")
 				(field
 					(name "Manufacturer") "UNI-ROYAL")
 				(field
-					(name "LCSC") "C25760")
+					(name "LCSC") "C25755")
 				(field
 					(name "Function") "HOLD_OK divider, lower (HW-021)")
 				(field
@@ -8552,7 +8552,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1803TCE")
+				(value "0402WGF1503TCE")
 			)
 			(property
 				(name "Manufacturer")
@@ -8560,7 +8560,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25760")
+				(value "C25755")
 			)
 			(property
 				(name "Function")
@@ -9971,11 +9971,11 @@
 			(footprint "Diode_SMD:D_SOD-323")
 			(fields
 				(field
-					(name "MPN") "PESD5V0S1BA,115")
+					(name "MPN") "H5VHD3BC")
 				(field
-					(name "Manufacturer") "Nexperia")
+					(name "Manufacturer") "Zhuhai Hongjiacheng")
 				(field
-					(name "LCSC") "C19224")
+					(name "LCSC") "C20615804")
 				(field
 					(name "Function") "ESD clamp on VBUS (HW-003)")
 				(field
@@ -9994,15 +9994,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "PESD5V0S1BA,115")
+				(value "H5VHD3BC")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Nexperia")
+				(value "Zhuhai Hongjiacheng")
 			)
 			(property
 				(name "LCSC")
-				(value "C19224")
+				(value "C20615804")
 			)
 			(property
 				(name "Function")

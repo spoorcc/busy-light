@@ -563,6 +563,9 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **ADR-0036 note (2026-12-16, text by the assistant, not reviewed; scores not re-assessed):** HOLD_OK is pulled up to VDD_U1
   through R6 (100 kohm) with R29 (180 kohm) to ground, and reaches GPIO6 without a gate. It stays low when VDD_U1 is absent.
   The divider levels have no worst-case analysis yet.
+- **Update 2026-12-21 (owner decision D4, text by the assistant):** R29 is 150 kohm. A worst-case analysis of the divider exists
+  (`docs/verification/reports/analysis-order-cost-swaps-2026-12-20.md`, assumed GPIO leakage and VDD33 spread; not measured).
+  HOLD_OK reads high from VBUS_IC about 4.5 V; below that SW-009 sees "not valid", the safe side.
 
 ### RISK-050 Reset loop under a persistent overload after ADR-0023
 

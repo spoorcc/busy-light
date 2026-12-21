@@ -22,13 +22,16 @@ MAP = [(f'"{OLD_KEBAB} ${{HW_REV}}"', '"lumnal ${HW_REV}"'), (f'"{OLD_KEBAB}"', 
        ("ESP32-C3-MINI-1-N4X", "ESP32-C3-MINI-1-H4X"), ("C50390200", "C41349510")]
 
 
-# 2026-12-20 order-cost swaps (HW-026, HW-028, journal 2026-12-20-extended-part-swaps.md): three parts changed their MPN,
+# 2026-12-20 order-cost swaps (HW-026, HW-028, journal 2026-12-20-extended-part-swaps.md): five parts changed their MPN,
 # maker and LCSC number after the rename. The new strings occur nowhere else in the board files, so they are mapped back
 # on the stored side and the comparison stays exact for everything else.
 SWAPPED_BACK = [("CC0603KRX7R9BB104", "CL10B104KB8NNNC"), ("C14663", "C1591"), ("YAGEO", "Samsung Electro-Mechanics"),
                 ("0402B102K500NT", "CL05B102KB5NNNC"), ("C1523", "C14442"),
                 ("FH (Guangdong Fenghua Advanced Tech)", "Samsung Electro-Mechanics"),
-                ("C19077440", "C545356"), ("hongjiacheng", "LGE")]
+                ("C19077440", "C545356"), ("hongjiacheng", "LGE"),
+                # 2026-12-21 (journal D4, D5): R29 180k -> 150k, TVS1 -> H5VHD3BC
+                ("0402WGF1503TCE", "0402WGF1803TCE"), ("C25755", "C25760"), ('"150k"', '"180k"'),
+                ("H5VHD3BC", "PESD5V0S1BA,115"), ("C20615804", "C19224"), ("Zhuhai Hongjiacheng", "Nexperia")]
 
 
 def swapped_back(text: str) -> str:

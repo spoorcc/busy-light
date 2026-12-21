@@ -55,3 +55,21 @@ The owner asked to read the fee page and record the policy. Record: `sourcing/sn
 - The stored BOM has 14 Basic, 1 Promotional Extended and 19 Extended lines: 19 x 3.07 = USD 58.33. Assembly fees of the page for 2 boards: about USD 73 to 74 (setup 8.18, stencil 1.53, feeder loading 58.33, hand-soldering labour 3.58, SMT joints about 1.6, confirm placement 0.45).
 - The three swaps of the journal saved 3 x 3.07 = USD 9.21 (two basic, one Promotional Extended).
 - **Still not read:** PCB fabrication price, shipping, tax, the X-ray fee for leadless parts (U1, U16) on the order page. The EUR 100 limit is still not checked. Parts (about USD 25) plus assembly fees (about USD 74) are already about USD 99 before the bare board, shipping and tax, so the limit is very likely exceeded.
+
+## 7. Second round of swaps (owner approval 2026-12-21)
+
+Done (journal D4, D5): R29 to 150 k (C25755) and TVS1 to H5VHD3BC (C20615804), both Promotional Extended. Extended lines: 19 become 17, so 17 x 3.07 = USD 52.19 of feeder loading (USD 6.14 less).
+
+Looked for and **not** swappable without a change of function or of copper (live JLCPCB class search 2026-12-21):
+- **R26 910 k, R21 887 k:** no 910 k part is Basic or Promotional in any maker (all "expand", flag false). A basic top resistor of 1 M with the stored 100 k raises the release threshold to up to about 4.8 V (ADR-0025 needs it below 4.5 V); 1 M with 120 k lowers the falling minimum to about 3.6 V. 110 k is not Basic. Left.
+- **R_ILIM1 16.2 k 0.1 %:** sets the 623 mA step-1 maximum (HW-020, `analysis-ilim-steps.md`); a 1 % part cannot meet it. Left.
+- **C1 68 nF C0G 1206:** the only 1206 X7R basic capacitor is 100 nF; X7R tolerance, temperature and bias do not hold the 221.8 to 572.7 ms window. Left.
+- **U11 (AHCT125), U2 (LVC04), U1, U5, U7, U8, U9, U16, J1, SW1, LED:** no Basic or Promotional equivalent found by search (SN74AHCT1G125, 74HCT1G125, 74LVC1G04, TUSB321, WS2812B-2020).
+
+Proposals that need the owner and change function or copper (not done):
+- **Remove U2** (CC_OK inverter; plan 27 D1 already decided; saves USD 3.07 and a part; changes copper and HW-021/SW-009 text).
+- **R22 5 mohm to 0 ohm** (Basic; loses the Kelvin current measurement of HW-017; changes the footprint and copper).
+- **TVS2 to H3V3SD3B** (promotional; clamps 9.5 V at 1 A against 8 V today; surge analysis open).
+
+Not run: the KiCad container suite result of this change is in the commit message; the order package (`scripts/fab.sh`); any bench measurement.
+

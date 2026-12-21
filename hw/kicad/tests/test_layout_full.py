@@ -257,12 +257,14 @@ class SupplyReadback(unittest.TestCase):
     def test_hold_ok_reaches_gpio6_through_the_divider(self):
         self.assertEqual(self.members("HOLD_OK"), {("U5", "1"), ("R6", "2"), ("R29", "1"), ("U9", layout_full.pads("U9", "GPIO6")[0])})
         self.assertEqual(self.pin_net[("R29", "2")], "GND")
-        self.assertEqual((layout_full.PARTS["R6"][3], layout_full.PARTS["R29"][3]), ("100k", "180k"))
+        self.assertEqual((layout_full.PARTS["R6"][3], layout_full.PARTS["R29"][3]), ("100k", "150k"))
 
     def test_the_divided_level_is_a_high_that_the_pin_takes(self):
-        """VDD_U1 from 4.0 V to 5.4 V, nominal resistors: above 0.75 x 3.3 V and below 3.6 V (ADR-0036)."""
-        ratio = 180 / (100 + 180)
-        self.assertGreater(4.0 * ratio, 0.75 * 3.3)
+        """R29 150 k since 2026-12-21 (journal D4): VDD_U1 from 4.75 V to 5.4 V, nominal resistors, is above
+        0.75 x 3.3 V and below 3.6 V. At 4.0 V the node (2.40 V) is no longer a high: the worst case is in
+        hw/sim/scripts/hold_ok_divider.py (reads high from VBUS_IC about 4.5 V)."""
+        ratio = 150 / (100 + 150)
+        self.assertGreater(4.75 * ratio, 0.75 * 3.3)
         self.assertLess(5.4 * ratio, 3.6)
 
     def test_gpio0_has_the_series_resistor(self):

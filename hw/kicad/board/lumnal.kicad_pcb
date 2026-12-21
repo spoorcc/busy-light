@@ -5350,7 +5350,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1803TCE"
+		(property "MPN" "0402WGF1503TCE"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -5374,7 +5374,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25760"
+		(property "LCSC" "C25755"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -6348,7 +6348,7 @@
 				)
 			)
 		)
-		(property "MPN" "PESD5V0S1BA,115"
+		(property "MPN" "H5VHD3BC"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6360,7 +6360,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Nexperia"
+		(property "Manufacturer" "Zhuhai Hongjiacheng"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6372,7 +6372,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19224"
+		(property "LCSC" "C20615804"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

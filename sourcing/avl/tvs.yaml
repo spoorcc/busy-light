@@ -2,14 +2,14 @@ schema_version: "1"
 key: "TVS"
 footprint: null
 part:
-  manufacturer: "Nexperia"
-  mpn: "PESD5V0S1BA,115"
+  manufacturer: "Zhuhai Hongjiacheng"
+  mpn: "H5VHD3BC"
 order_numbers:
-  lcsc: "C19224"
+  lcsc: "C20615804"
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
-  decision: null
-provenance: "owner choice 2026-11-09 (surge option S1); LCSC/JLCPCB listing and datasheet text via web search 2026-11-09: bidirectional 5 V stand-off, SOD-323, Cd 35 pF typ at 0 V, clamp 14 V max at 12 A; datasheet read 2026-11-09 (hw/evidence/parts/pesd5v0s1ba.yaml, unverified claims); does NOT keep the 6 V pins below 6 V on its own"
+  checked_on: "2026-12-21"
+  source: "sourcing/snapshots/jlcpcb-fees-2026-12-20.md"
+  decision: "docs/journal/2026-12-20-extended-part-swaps.md#D5"
+provenance: "owner decision D5 2026-12-21 (replaces Nexperia PESD5V0S1BA,115 C19224, owner choice 2026-11-09, surge option S1); JLCPCB search API 2026-12-20: promotional extended; maker datasheet (LCSC copy, read 2026-12-20): bidirectional 5 V stand-off, SOD-323, VBR 6 to 9 V, 25 A 8/20 us, clamp 14 V at 20 A, Cd 100 pF max; worst case of S1 in docs/verification/reports/analysis-order-cost-swaps-2026-12-20.md; does NOT keep the 6 V pins below 6 V on its own (ADR-0021)"

@@ -126,7 +126,7 @@ def build_parts():
     parts["R16"] = (*R0402, "10k")
     parts["R17"] = (*R0402, "10k")
     parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)
-    parts["R29"] = (*R0402, "180k")          # lower leg under R6: HOLD_OK goes straight to GPIO6 (ADR-0036), 0.64 x VDD_U1
+    parts["R29"] = (*R0402, "150k")          # lower leg under R6: HOLD_OK goes straight to GPIO6 (ADR-0036), 0.64 x VDD_U1
     for ref in ("C55", "C56", "C60"):
         parts[ref] = (*C0402, "100n")                            # as C33 (plan 11 C3)
     for ref, name in TEST_POINTS_PLAN11:
