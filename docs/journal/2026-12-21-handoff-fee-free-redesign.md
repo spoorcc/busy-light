@@ -16,9 +16,9 @@ Reports: `docs/verification/reports/first-principles-fee-free-redesign-2026-12-2
 
 ## Open questions for the owner (ask again, in this order)
 
-1. Confirm D6: H3V3SD3B for TVS2 instead of H5VHD3BC?
-2. E: amend HW-017 (rating 2 A, budget at a typical 20 mohm) or keep the RLM12?
-3. Is the EUR 100 limit for the whole order or per board? (asked, never answered)
+1. ~~Confirm D6~~ **Answered by owner 2026-12-21: keep H3V3SD3B (C20615802) for TVS2.**
+2. ~~E: amend HW-017 or keep the RLM12~~ **Answered by owner 2026-12-21: keep RLM12 (R22 unchanged; D7 not done).** HW-017 is not amended. Open for the owner: the HW-017 acceptance text still says "at most [10] mohm at 1.5 A" next to the amended 100 mV budget at 1.72 A; RLM12 meets both. The consequences that led to this answer are in `analysis-tvs2-and-link-2026-12-21.md` section 2. Keep RLM12: R22 unchanged, +75.3 mV margin, USD 3.07 more fees for 4 boards. Basic C17888 as written fails HW-017 (2 A rating, -1.9 mV at maximum resistance). Amend HW-017: saves about USD 3.7 for 4 boards, but the 20 mohm budget is an assumed typical value, not measured.
+3. **Answered by owner 2026-12-21: the EUR 100 limit is for the whole order, excluding shipping.**
 4. Plan 31 G1: accept that the ADC is the only CC sensor, a misread bounded only by the 1.45 to 1.72 A limit (3.4 times a 500 mA source)? Re-score RISK-003 and RISK-025.
 5. Plan 31 G2: option 2 (remove U5, lose the VBUS-dip detection, saves USD 18.42) or option 5 (keep U5, R26, R27, C1, saves USD 9.21)?
 6. Plan 31 G3: where does the ADC bench check (0.55 to 0.75 V at the pin, 25 and 70 degC, LED ring on, radio on) run, before any copper?
