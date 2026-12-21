@@ -80,7 +80,7 @@ Read: `sourcing/snapshots/jlcpcb-fees-2026-12-20.md` (assembly) and `sourcing/sn
 | Line | Today (17 Extended) | With options A to E of the first-principles report (7 Extended) | Basis |
 |---|---|---|---|
 | Assembly fees, 2 boards | about 67 | about 37 | read: setup 8.18, stencil 1.53, labour 3.58, feeder 3.07 per Extended type, joints; 17 x 3.07 = 52.19 or 7 x 3.07 = 21.49 |
-| Parts | about 25 | about 25 | estimate of 2020-12-20 (shop prices not re-read; the removed parts are cents to dollars) |
+| Parts | about 25 | about 25 | estimate of 2026-12-20 (shop prices not re-read; the removed parts are cents to dollars) |
 | PCB, 2 boards | **10 to 40, unknown** | same, minus the layer saving if two layers work | assumption; the layer and finish price steps are **not read** |
 | Shipping, DHL Express | **20 to 40, unknown** | same | assumption |
 | Subtotal before import | about 122 to 172 | about 92 to 142 | sum |
