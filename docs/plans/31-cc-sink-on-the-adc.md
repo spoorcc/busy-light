@@ -145,6 +145,8 @@ IDs: **amended** HW-021, HW-003, SW-005, SW-007, SW-009 (SYS-020 text unchanged)
 | G4 | The two cross-plan facts are closed: plan 33 is independent (this plan works with the existing U16 and stands alone), and the combined Extended-line count is produced by a BOM diff (`sourcing/`), not by this text. | assistant |
 | G5 | The clause-fate table of annex C is completed from the exact clause text of HW-021, SW-005, SW-007 and SW-009 (method of the plan 13 annex). | assistant, owner approves |
 
+**Status of the gates (2026-12-21):** G1 accepted by the owner as written. G2: option 2 chosen by the owner (U5 removed). G3 waived by the owner (no bench check before copper; the prototype is the test). G4 and G5 done by the assistant in annex D; the Extended-line count is derived, not generated, and needs the shop read at P1b. The plan stays Draft until the owner approves it.
+
 **Increments.** Plan 31 works with the existing U16 and the existing U11; plans 32 and 33 do not depend on it, except that plan 33 is independent in what it changes (the part), while its pin-protection statement is meaningful only with plan 31's chain (J1, U16, Rd tap, Rs, Cf, pin); both statements are true. H1 is split per plan so that a stop in plan 32 or 33 does not block this plan. **If bench row 6 fails after copper is ordered, the cost is a new revision of every plan that shared the hand-routing pass**; that is why G3 comes before copper.
 
 ## Annex C -- round 1 findings and resolutions (2026-12-21)
@@ -169,7 +171,7 @@ Five reviewers read this plan (safety, testability, integration; plus the compre
 | Testability 2: TC-219 row numbers wrong | Fixed: rows are mapped by content at S1. |
 | Testability 3 and 4: bench criterion looser than the analysis; wrong test points | Fixed: row 6 criterion is the budget (12.2 mV plus DMM uncertainty); points 0.61, 0.655, 0.70 V; LED ring and radio on; sample size limit stated. |
 | Testability 5, integration: R24, R25, R28, TP9, VBUS_IC | Fixed (**confirmed in the repo**: R24 and R25 are the 100 ohm CC series resistors, R28 sits beside R1, `VBUS_IC` feeds U7); H1 list corrected; `VBUS_IC` stays. |
-| Testability 6: requirement text consistency | Open: clause-fate table (gate G5). Rows already known: HW-021 (1) kept; (2) PORT pin dropped; (3) hold-off dropped; (4) rows with U1, U2, U5, R26, R27 dropped, others kept; (5) input rating at every power-on order kept, with the 3V3-absent row; (6) slow ramp changed to bench row 8; (7) six equal reads kept; (8) unplug kept; D72 rows (U16 short, open) kept. The same method is applied to SW-005, SW-007 and SW-009 at S1. The rationale "An unpowered IC reads as 1.5 A or more" is replaced. |
+| Testability 6: requirement text consistency | Closed 2026-12-21 in annex D (gate G5): the clause-fate table is there, with four owner points. Rows already known: HW-021 (1) kept; (2) PORT pin dropped; (3) hold-off dropped; (4) rows with U1, U2, U5, R26, R27 dropped, others kept; (5) input rating at every power-on order kept, with the 3V3-absent row; (6) slow ramp changed to bench row 8; (7) six equal reads kept; (8) unplug kept; D72 rows (U16 short, open) kept. The same method is applied to SW-005, SW-007 and SW-009 at S1. The rationale "An unpowered IC reads as 1.5 A or more" is replaced. |
 | Testability 9: sampler not tested | Fixed: row 8b. |
 | Testability 13, integration: counts and Extended claims | Fixed: counts now 18 removed (U1, U2, U5, R1, R6, R21, R23, R24, R25, R26, R27, R28, R29, C1, C33, C34, DZ1, R_SU1) and 6 added; the Extended-line count comes from a BOM diff (G4). |
 | Testability 14: IDs | Fixed: RISK-067, TC-112 to TC-114 and TC-335 to TC-338 reserved here and used by plans 32 and 33 (section 8). SYS-020 (5) and SW-005 (4) figures change with the hold-off; the figures are re-derived at S1. |
@@ -179,3 +181,122 @@ Five reviewers read this plan (safety, testability, integration; plus the compre
 | Testability 18: NFR figures and spoofing | Open: the CPU duty is computed at S1; a note in the threat model says a hostile source can choose any CC level, bounded by HW-020 and the cap. |
 
 **P2b (added):** run the `regulatory-check` skill on the removal of a Safety-category requirement text (HW-021), update the compliance matrix row for USB-C sink behaviour, and add the technical-file entry; not run.
+
+
+## Annex D -- gates G4 and G5 (assistant, 2026-12-21)
+
+Method: G4 counts the Extended lines from the dated fee snapshot and the H1 list of section 5, not from this text alone; a generated BOM diff (`fab.sh`, `sourcing_check.py`) is still to be run before approval. G5 goes through the exact clause text of HW-021, SW-005, SW-007 and SW-009, with the approved amendments folded in, under option 2.
+
+### D.1 G4a: Extended-line count
+
+Base: 16 Extended lines after swap D6 (`docs/journal/2026-12-21-handoff-fee-free-redesign.md`; list in `sourcing/snapshots/jlcpcb-fees-2026-12-20.md`): R_ILIM1, R22, C1, U11, U2, R21, R26, SW1, U9, U8, U16, U7, U5, U1, J1, LED.
+
+| Step | Extended lines | Fee (USD, 3.07 each) |
+|---|---|---|
+| Now (after D6) | 16 | 49.12 |
+| Plan 31 H1 removes U1, U2, U5, R21, R26, C1 (the only Extended lines in its removal list; R29 and TVS1 were already swapped in D5) | minus 6 | |
+| Plan 31 H1 adds R_RD1 and R_RD2 (5.1 k, one line), R_CS1 and R_CS2 (2.2 k, one line), C_CF1 and C_CF2 (100 nF 0402, C1525, a Basic line already in the BOM) | 0 to plus 2 (the two resistor lines; shop class not read, P1b) | |
+| **Plan 31 result** | **10 to 12** | **30.70 to 36.84** |
+
+Plans 32 and 33 are not decided. If plan 32 option B is chosen, U11 goes (minus 1). If plan 33 option C is chosen, U16 goes to SRV05-4, which the plan records as Promotional (minus 1, no fee). Combined: **8 to 10** Extended lines.
+
+The plan's claim that the six added parts are Basic (section 4.3) is not yet read from the shop. It stays open until P1b.
+
+### D.2 G4b: independence of plan 33
+
+- Plan 31 does not depend on plan 33: U16 stays, and plan 31 stands alone (plan 33, C6 and item 10).
+- Plan 33 depends on plan 31 only for its pin-protection statement. Its P2 must analyse both cases (with plan 31, and with the existing TUSB321). That analysis is not run.
+- Both plans change the nets CC1 and CC2 (plan 31 places Rd and Rs; plan 33 places the array ahead of them). They are one revision and one hand-routing pass (section 7, row "One revision for three plans").
+
+### D.3 G5: clause-fate table
+
+Key: **Kept** = the same requirement under option 2; **Changed** = the text changes (the reason is given); **Dropped** = the clause is removed with its part or signal; **New** = a clause added.
+
+**HW-021 (Safety; Statement, rationale, criteria 1 to 8)**
+
+| Clause | Fate | Reason |
+|---|---|---|
+| Statement: level from the CC IC, and a supply-valid readback | Changed | Level from the ADC on GPIO0 and GPIO3; the supply-valid readback is dropped with U5. |
+| Rationale: IC as the only sensor; unpowered IC reads 1.5 A | Changed | The unpowered-IC fault class goes with U1; the rationale is rewritten (A2). |
+| (1) 0.55 V default, 0.75 V 1.5 A; no value between 0.61 and 0.70 V | Changed | Thresholds are ADC values: 655 mV split, undecided band 610 to 700 mV (section 4.2). |
+| (2) PORT pin not connected | Dropped | U1 is removed. |
+| (3) hold-off of 200 to 600 ms on the supply-valid level | Dropped | Replaced by the cc_sense debounce of 150 ms, which needs the owner's decision (section 7, Q2). |
+| (4) IC unpowered; OUT1 stuck low or high; R1 and R28 open; U5 stuck; C1 open or short; IC supply 4.0 to 4.5 V; R26 or R27 open; U10 stuck high; R6 or R8 open with U5 missing | Dropped | Each row names a part that is removed. |
+| (4) FAULT_N low (supply-valid falls) | Changed | FAULT_N stays on GPIO10; the cap goes to DEFAULT (SW-009 (3)). |
+| (4) VBUS dip with 3V3 up (supply-valid falls) | Dropped | Gap G2: no sag detection under option 2; RISK-049 becomes an accepted residual. |
+| (4) 3V3 absent with VBUS present | Changed | Replaced by the clamp-current check of section 4.1 and row 8 of section 6. |
+| (4) R8 open | Kept | R8 stays as the FAULT_N pull-up. |
+| (5) both levels at or below the processor input rating at every power-on order | Changed | The rating is not in the datasheet (Table 5-1); row 8 with the owner's proposed [0.3] V. |
+| (6) slow ramp 3.5 to 5 V; sag to 4.2 and 4.4 V; supply-valid stays low | Changed | Replaced by row 8: DEFAULT or NONE, `valid = false` until settled. |
+| (7) change of advertisement and cable wobble; no raise before six equal reads | Kept | Six reads (SW-005) count the cc_sense output. |
+| (8) unplug: decay of VBUS_IC, +5V, 3V3 and FAULT_N recorded | Changed | Record only; VBUS_IC stays. |
+
+**SW-005 (Safety; statement, criteria 1 to 4, rationale, amendments)**
+
+| Clause | Fate | Reason |
+|---|---|---|
+| Statement: start at DEFAULT | Kept | |
+| Statement: read every [100] ms | Changed | Source is cc_sense, not the CC input. |
+| Statement: count only while GATE_OK_RB is high; restart when it goes low | Changed | The readback changes (open point 1). |
+| Statement: [6] consecutive equal counted reads; no higher than the table | Kept | |
+| (1) step within [700] ms of the rising edge of HOLD_OK_RB | Changed | The reference edge is the first valid cc_sense reading; the bound is re-derived at S1. |
+| (2) falling edge of HOLD_OK_RB: select outputs low, new count | Changed | No select outputs; a fall of GATE_OK_RB sets DEFAULT (2026-12-05 amendment). |
+| (3) table: default or HOLD_OK low gives step 1; 1.5 A and 3 A give step 2 until TC-213 | Changed | The CC_OK_1A5 input is replaced by the cc_sense level; 3 A is not distinguished from 1.5 A (the ADC saturates above it). |
+| (4) unknown state: HOLD_OK low; EN2 or EN3 readbacks | Changed | The HOLD_OK term goes. The EN readbacks were already removed by the 2026-12-05 amendment. Under plan 31 an invalid cc_sense or an ADC error gives DEFAULT. |
+| (4) read period change: count stays, [700] ms recomputed | Kept | `read_period_ms` stays a configuration field. |
+| Rationale: hardware gate (ADR-0016) independent of firmware faults | Changed | The gate was removed by ADR-0030; under option 2 the only hardware input is FAULT_N (A2). |
+| 2026-11-05 to 2026-12-16 amendments (folded text) | Kept | Where they do not name HOLD_OK, GATE_OK, CC_OK_1A5, EN2, EN3 or GPIO6; otherwise changed as above. |
+| Verified by TC-105 | Changed | Re-scoped to the cc_sense path. |
+
+**SW-007 (Reliability; statement, criteria 1 to 7, amendments)**
+
+| Clause | Fate | Reason |
+|---|---|---|
+| Statement: events are brown-out, watchdog, store not valid, fall of GATE_OK_RB above DEFAULT | Changed | The fall is that of FAULT_N, or the CC leaving the level (open point 2). |
+| Statement: DEFAULT for [60] s; lock after [3] events in [10] min | Kept | |
+| Statement: not counted: GATE_OK_RB low at first read; retained flag | Changed | The readback changes (open point 1). |
+| Statement: retained flag cleared when GATE_OK_RB reads high | Changed | As above. |
+| Statement: elapsed time survives a reset; `power_cap_locked` and a log line | Kept | |
+| (1) forced brown-out: DEFAULT for [60] s | Kept | |
+| (2) after [3] events, DEFAULT until a power-on reset | Kept | |
+| (3) counted: brown-out, watchdog, fall of GATE_OK_RB above DEFAULT (three edges), store not valid | Changed | The sag event is dropped with U5 (gap G2). |
+| (4) not counted: GATE_OK_RB low at first read; retained flag; fall at DEFAULT; CC edge; power-on reset | Changed | Conflicts with section 4.2 (open point 2). |
+| (5) elapsed time on a fake clock restart (TC-107 h) | Kept | |
+| (6) lock indication visible at DEFAULT; log | Kept | Not verified by this requirement, as before. |
+| (7) prototype: retained store survives a forced brown-out | Kept | Not measured before the prototype exists (G3 waived). |
+| 2026-12-05 items (2) and (3) | Changed | Fall of GATE_OK_RB becomes the FAULT_N fall or the CC leaving the level. |
+| 2026-12-05 items (7) and (9) | Kept | |
+
+**SW-009 (Safety; statement, criteria 1 to 9, amendments)**
+
+| Clause | Fate | Reason |
+|---|---|---|
+| Statement: read GATE_OK_RB and CC_OK_1A5 | Changed | CC_OK_1A5 is replaced by cc_sense; GATE_OK_RB is FAULT_N alone (open point 1). |
+| Statement: DEFAULT within [100] ms of a fall of GATE_OK_RB | Changed | Signal changes; the [100] ms bound is kept. |
+| Statement: reset with GATE_OK_RB low or retained flag not counted | Changed | Signal changes. |
+| Statement: CC_OK valid only while GATE_OK_RB high | Changed | Replaced by the cc_sense validity rule (sampler run for one debounce period; no ADC error). |
+| Statement: DEFAULT while inputs are not valid | Kept | |
+| Statement: GPIO0 and GPIO6 inputs, GPIO0 no pull; GPIO3, GPIO10, GPIO20, GPIO21 inputs with pull-down | Changed | GPIO0 and GPIO3 are ADC inputs with no pull (section 4.2, test 4); GPIO6 is free; GPIO10 pull-down conflict is open (annex C, safety 12). |
+| Statement: console on USB-Serial-JTAG; uart0 not enabled; processor reset after gate closure expected | Kept | |
+| (1) DEFAULT within [100] ms of a fall of GATE_OK_RB (latch 1 ms and loop 50 ms) | Changed | Signal changes; bound kept. |
+| (2) GATE_OK_RB low with CC_OK_1A5 high gives DEFAULT | Changed | CC_OK_1A5 removed; GATE_OK_RB low gives DEFAULT. |
+| (3) gate open, forced FAULT_N low: DEFAULT within [100] ms, one event | Kept | FAULT_N unchanged. |
+| (4) reset with GATE_OK_RB low at first read, or retained flag, not counted | Changed | Signal changes. |
+| (5) inputs not valid until GPIO0 and GPIO6 are configured (`GPIO_INPUT` only) | Changed | GPIO0 and GPIO3 are configured as ADC; GPIO6 is not configured. |
+| (6) build configuration (console, uart0, Kconfig) | Kept | |
+| (7) prototype: IO_MUX of GPIO0 and GPIO6 | Changed | GPIO0 and GPIO3. |
+| (8) four unused pins read back as inputs with pull-down | Changed | GPIO3 is an ADC pin; the set is re-derived at S3. |
+| (9) bench record: rail fall after a VBUS dip | Changed | VBUS dip detection is dropped (gap G2); the rail record stays as a record only. |
+| 2026-12-05 items (1) to (14) | Changed or Kept | Items that name HOLD_OK, EN2, EN3 or GPIO6 change; item (12), GPIO0 as input without pull, is kept. |
+| 2026-12-16 ADR-0036: GATE_OK_RB = HOLD_OK AND FAULT_N; GPIO0, GPIO6, GPIO10 inputs | Changed | HOLD_OK is gone, so GATE_OK_RB = FAULT_N; GPIO6 is free; GPIO10 is kept. Needs ADR-0041. |
+
+### D.4 Open points for the owner (found in G5)
+
+**Owner, 2026-12-21: "accept all consequences" of option 2.** This accepts point 1 below (GATE_OK_RB = FAULT_N alone) and the residual RISK-049 (gap G2). Point 2 is a choice, not a consequence, so it stays open. Points 3 to 5 are assistant work, not decisions.
+
+
+1. **GATE_OK_RB under option 2.** U5 is removed, so the gate readback is FAULT_N alone. ADR-0036 defined it as HOLD_OK AND FAULT_N. The owner must accept the new definition in ADR-0041.
+2. **CC leaving the level.** SW-007 says a CC edge is not counted toward the lock. Section 4.2 names the CC leaving the level as a path to DEFAULT. The owner decides whether it counts.
+3. **GPIO10 pull.** SW-009 says pull-down; the overlay says no pull (annex C, safety 12). S3 resolves it.
+4. **HW-021 is Safety.** The regulatory check (P2b) is still to run.
+5. **Timing bounds** of SW-005 (1) and SW-009 (1) are re-derived at S1. This annex does not claim them.
