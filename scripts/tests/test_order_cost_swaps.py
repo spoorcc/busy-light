@@ -61,7 +61,8 @@ def test_the_decision_is_recorded() -> None:
 
 
 def test_the_later_decisions_are_recorded() -> None:
-    text = (ROOT / "docs" / "journal" / "2026-12-20-extended-part-swaps.md").read_text(encoding="utf-8")
+    journal = ROOT / "docs" / "journal" / "2026-12-20-extended-part-swaps.md"
+    text = journal.read_text(encoding="utf-8")
     assert "| D4 |" in text
     assert "| D5 |" in text
 
