@@ -97,3 +97,25 @@ Reading:
 
 To close the gaps: open the quote page of a JLCPCB account with the Gerber files and read the PCB price for 2 and 4 layers with HASL, OSP and ENIG, and the shipping rate for DHL Express and DHL Express (DDP) to the Netherlands; the final price is shown at checkout.
 
+## 9. Same estimate for 4 assembled boards, B2C (owner answer 2026-12-21)
+
+Owner: "It's a private order, so B2C. Assume 4 boards." B2C means the IOSS and EUR 3 duty rules of `sourcing/snapshots/jlcpcb-eu-import-2026-12-21.md` apply as read. Assumption: 5 PCBs are made (the 5-board panel of plan 08 and the usual minimum) and 4 are assembled. The same two unknowns as in section 8 stay unknown (PCB price, DHL rate); the ranges are assumptions.
+
+| Line, USD | Today (17 Extended) | Options A to E (7 Extended) | Basis |
+|---|---|---|---|
+| Assembly fees | about 69 | about 38 | setup 8.18 + stencil 1.53 + labour 3.58 + confirm placement 0.45 + joints about 2,000 x 0.0016 = 3.2 + feeder 3.07 per Extended type (52.19 or 21.49). The feeder fee does **not** grow with the number of boards |
+| Parts, 4 boards | about 45 | about 45 | about 25 for 2 boards (LCSC ladder of 2026-12-18) scaled by 4/2 less a price break: estimate |
+| PCB (5 pieces) | 10 to 40, unknown | same | assumption |
+| DHL Express | 20 to 45, unknown | same | assumption (slightly heavier parcel) |
+| Subtotal before import | about 144 to 199 | about 113 to 168 | sum |
+| VAT 21 % | 30 to 42 | 24 to 35 | arithmetic on the subtotal incl. shipping; Dutch rate not on the JLCPCB page |
+| Customs EUR 3 per HS code and handling EUR 2 per line | EUR 5 to 10 | EUR 5 to 10 | read; lines unknown |
+| **Total, estimated** | **about 180 to 250** | **about 145 to 215** | |
+| **Per assembled board** | **about 45 to 63** | **about 36 to 54** | total / 4 |
+
+Reading:
+- **Per board the cost falls by about 40 %** against 2 boards (about 75 to 110 each): the fixed lines (setup, stencil, labour, the Extended fees, shipping minimum) are spread over 4.
+- **IOSS cliff.** Goods without shipping are about 124 to 154 today (under USD 170), so VAT is collected at checkout. If JLCPCB counts the shipping in the USD 170, the upper end of today's range (199) is over it: VAT and duty are then paid to DHL at delivery, with the disbursement fee of 2 %, minimum EUR 16.50. The options A to E take the order clearly under the threshold. Check the order page for how the threshold is counted.
+- **The EUR 100 target is not met** for the whole order at 4 boards. It is met per board only if the total, not the unit price, is the limit that matters: say which one applies.
+- The still-open reads are the same as section 8: the quote page of an account for the PCB price (layers, finish) and for the DHL rate.
+
