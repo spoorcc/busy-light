@@ -128,6 +128,13 @@ IDs: **amended** HW-021, HW-003, SW-005, SW-007, SW-009 (SYS-020 text unchanged)
 - **HW-021 criteria (new):** (1) kept (0.55 V default, 0.75 V 1.5 A or more, band 0.61 to 0.70 V free), now measured at the processor pin as ADC reading within 30 mV. (2) and (3) removed with the IC and the hold-off (the firmware debounce is SW-005). (4) rows with U5, U10, U1, U2, R26, R27 removed; rows kept: FAULT_N low, 3V3 absent with VBUS present, Rd open, Rs open, CC to 5.5 V. (6) removed. (8) kept: cable unplugged, all levels DEFAULT or NONE.
 - **SW-009:** "read GATE_OK_RB" becomes "read FAULT_N"; "treat CC_OK_1A5 valid only while GATE_OK_RB high" becomes "treat the CC level as valid only after `cc_sense` has a valid reading".
 
+- **SW-007 (option C; draft, owner choice 2026-12-21; not applied):**
+  - *Statement, added after the list of events:* "A fall of the advertised-current level from 1.5 A or more to default or to no reading is an event only if the cap in force was above DEFAULT at the moment of the fall. The moment of the fall is the debounced transition of `cc_sense` out of 1.5 A or more; the firmware tests the cap before it sets the cap to DEFAULT. A fall while the cap is at DEFAULT is not an event. Each such fall is counted once."
+  - *Criterion (4), replaced:* "Not counted: a reset with the readback low at the first read; a reset with the retained flag set; a fall while the cap is at DEFAULT; a change of the advertisement that does not leave 1.5 A or more (none to default, default to 1.5 A); a power-on reset (it clears the store)."
+  - *Criterion (3), add:* "a fall counted under the statement of this amendment".
+  - *Acceptance criteria to add (fake clock, TC-107 cases (i) and (j)):* (c1) the source advertises default; plug and unplug ten times within ten minutes: no event, cap DEFAULT, no lock. (c2) the source advertises 1.5 A; the cap is raised after six equal reads; the source is unplugged: one event, the back-off of [60] s starts. (c3) three raise-then-unplug cycles within [10] min, each with the cap raised first: lock, kept until a power-on reset. (c4) an unplug inside the six-read window, before the cap is raised: not counted. (c5) a wobble that takes the level out of 1.5 A or more with the cap raised: one event per fall, so three wobbles lock.
+  - *Not run:* no firmware; the debounce time and the six-read window are the values of SW-005 and section 4.2.
+
 ## Annex B -- the rest of the text to approve and the test mapping (drafts)
 
 - **HW-003:** "A CC detection IC (TUSB321 ...)" and "the same outputs go to the gate" are replaced by: "two 5.1 kohm +-1 % pull-down resistors on CC1 and CC2; the CC voltages are read by the processor (HW-021)".
