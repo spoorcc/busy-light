@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/tmp/claude-0/s/707040804000/scratchpad/gen/full.kicad_sch")
-		(date "2026-12-21T13:46:28")
+		(date "2026-12-21T16:56:54")
 		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "HW_REV") "unreleased")
@@ -10049,11 +10049,11 @@
 			(footprint "Diode_SMD:D_SOD-323")
 			(fields
 				(field
-					(name "MPN") "PESD3V3L1BA,115")
+					(name "MPN") "H3V3SD3B")
 				(field
-					(name "Manufacturer") "Nexperia")
+					(name "Manufacturer") "Zhuhai Hongjiacheng")
 				(field
-					(name "LCSC") "C51450")
+					(name "LCSC") "C20615802")
 				(field
 					(name "Function") "ESD clamp, BUTTON (ADR-0026)")
 				(field
@@ -10072,15 +10072,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "PESD3V3L1BA,115")
+				(value "H3V3SD3B")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Nexperia")
+				(value "Zhuhai Hongjiacheng")
 			)
 			(property
 				(name "LCSC")
-				(value "C51450")
+				(value "C20615802")
 			)
 			(property
 				(name "Function")

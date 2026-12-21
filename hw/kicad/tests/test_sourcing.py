@@ -124,7 +124,7 @@ class SchematicFieldsTest(unittest.TestCase):
 
     def test_every_reference_has_an_mpn_and_the_missing_check_reports_an_empty_one(self):
         # J1 (GCT USB4085-GF-A) and TVS1, TVS2 (PESD parts) are listed since 2026-11-09
-        for ref, mpn in (("J1", "USB4085-GF-A"), ("TVS1", "H5VHD3BC"), ("TVS2", "PESD3V3L1BA,115")):
+        for ref, mpn in (("J1", "USB4085-GF-A"), ("TVS1", "H5VHD3BC"), ("TVS2", "H3V3SD3B")):
             self.assertEqual(self.fields(ref)["MPN"].value, mpn, ref)
         row = {"MPN": "", "Manufacturer": "", "LCSC": ""}
         self.assertEqual(pcb_fabreview.missing_mpn([("X1", row)]), ["X1"])

@@ -27,6 +27,8 @@ SWAPS = {
     "BZT52C5V1S": ("BZT52C5V1S", "hongjiacheng", "C19077440", "C545356", "BZT52C5V1S"),
     # owner decision of 2026-12-21 (journal D4, D5): value change of R29, part change of TVS1
     "150k": ("0402WGF1503TCE", "UNI-ROYAL", "C25755", "C25760", "0402WGF1803TCE"),
+    # owner decision of 2026-12-21 (journal D6): TVS2 on a fee-free part with a known 1 A clamp
+    "ESD diode": ("H3V3SD3B", "Zhuhai Hongjiacheng", "C20615802", "C51450", "PESD3V3L1BA,115"),
     "TVS": ("H5VHD3BC", "Zhuhai Hongjiacheng", "C20615804", "C19224", "PESD5V0S1BA,115"),
 }
 
@@ -65,6 +67,7 @@ def test_the_later_decisions_are_recorded() -> None:
     text = journal.read_text(encoding="utf-8")
     assert "| D4 |" in text
     assert "| D5 |" in text
+    assert "| D6 |" in text
 
 
 def test_r29_is_150k_in_the_generator_and_no_180k_record_remains() -> None:

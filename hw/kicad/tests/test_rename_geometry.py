@@ -31,7 +31,9 @@ SWAPPED_BACK = [("CC0603KRX7R9BB104", "CL10B104KB8NNNC"), ("C14663", "C1591"), (
                 ("C19077440", "C545356"), ("hongjiacheng", "LGE"),
                 # 2026-12-21 (journal D4, D5): R29 180k -> 150k, TVS1 -> H5VHD3BC
                 ("0402WGF1503TCE", "0402WGF1803TCE"), ("C25755", "C25760"), ('"150k"', '"180k"'),
-                ("H5VHD3BC", "PESD5V0S1BA,115"), ("C20615804", "C19224"), ("Zhuhai Hongjiacheng", "Nexperia")]
+                ("H5VHD3BC", "PESD5V0S1BA,115"), ("C20615804", "C19224"), ("Zhuhai Hongjiacheng", "Nexperia"),
+                # 2026-12-21 (journal D6): TVS2 -> H3V3SD3B
+                ("H3V3SD3B", "PESD3V3L1BA,115"), ("C20615802", "C51450")]
 
 
 def swapped_back(text: str) -> str:
