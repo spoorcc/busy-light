@@ -51,7 +51,7 @@
 | C 4.7 uF 0603 (C2) | CL10A475KO8NNNC, C19666 | Murata GRM188R61A475KE15D is **LTB / end-of-life** (Arrow, LionCircuits). Not a valid alternate. | Owner: a new candidate search |
 | R22 5 mohm Kelvin shunt | RLM12FTCMR005, C316225 | No four-terminal (Kelvin) alternate found (12-18 report). | Owner: keep the Kelvin function (find a part) or change the design |
 | H3V3SD3B ESD diode (TVS2) | H3V3SD3B, C20615802 | No datasheet found for H3V3SD3B. Generic 3.3 V SOD-323 parts exist (Bourns CDSOD323-T03C, Nexperia PESD3V3L1BA, onsemi ESD7351HT1G), not compared. | Owner: the H3V3SD3B datasheet, then a comparison of clamp, capacitance and polarity |
-| H5VHD3BC TVS (TVS1) | H5VHD3BC, C20615804 | No datasheet found; generic 5 V TVS families only, no direct equivalent. | Owner: the H5VHD3BC datasheet, then a comparison |
+| H5VHD3BC TVS (TVS1) | H5VHD3BC, C20615804 | No datasheet found for H5VHD3BC. Lead: [Zhuhai Hongjiacheng H5VSD3B (LCSC C20615806)](../../../sourcing/snapshots/evidence/h5vsd3b-2026-12-21/README.md), same maker, bidirectional 5 V, SOD-323, 1.5 pF max, VBR 6.2 V min, VC 10.5 V at 1 A, 20 V at 25 A, 0.2 uA leakage at 5 V. Different MPN: not evidence for H5VHD3BC. Generic 5 V TVS families (SD05C 200 pF) are not comparable on capacitance. | B (lead only): owner to confirm H5VHD3BC datasheet matches H5VSD3B, then compare |
 | U9 ESP32-C3-MINI-1-H4X | ESP32-C3-MINI-1-H4X, C41349510 | Single vendor (12-18 report, owner decision D85). No pin-compatible module found in this search. | Owner decision: accept as single-source risk (plan 26, DEV-013, RISK-061) or change the architecture |
 | U5 TPS3808G01DBVR | TPS3808G01DBVR, C19653 | Family members differ by grade or suffix only (12-18 report). No second source. | Owner: waiver, Mouser buy, or design change |
 | U1 TUSB321RWBR | TUSB321RWBR, C139392 | No pin-compatible alternate found. TUSB321AI (sibling) and TUSB422 are not pin-checked. U1 is removed under plan 31 option 2. | Owner: decide with plan 31 |
@@ -70,7 +70,7 @@
 1. Approve datasheet checks for the leads marked B. The ten lines in section 3 each need a decision or a new search.
 2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
 3. C5 and C2: approve a new search. The Murata candidates are obsolete or end-of-life.
-4. H3V3SD3B and H5VHD3BC: send the manufacturer datasheets (Zhuhai Hongjiacheng) so the TVS lines can be compared.
+4. H3V3SD3B and H5VHD3BC: send the manufacturer datasheets (Zhuhai Hongjiacheng) so the TVS lines can be compared. H5VSD3B (saved as evidence) is a same-maker lead for H5VHD3BC; it is not a substitute until H5VHD3BC's own datasheet is read.
 5. U9 and J1: accept the single-source risk, or choose another part.
 6. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
 
