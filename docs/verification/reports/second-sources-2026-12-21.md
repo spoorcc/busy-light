@@ -66,10 +66,10 @@ Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCP
 | R22 5 mohm Kelvin shunt | RLM12FTCMR005, C316225 | No four-terminal (Kelvin) alternate found (12-18 report). | Owner: keep the Kelvin function (find a part) or change the design |
 | H3V3SD3B ESD diode (TVS2) | H3V3SD3B, C20615802 | No datasheet found for H3V3SD3B. Generic 3.3 V SOD-323 parts exist (Bourns CDSOD323-T03C, Nexperia PESD3V3L1BA, onsemi ESD7351HT1G), not compared. | Owner: the H3V3SD3B datasheet, then a comparison of clamp, capacitance and polarity |
 | H5VHD3BC TVS (TVS1) | H5VHD3BC, C20615804 | No datasheet found for H5VHD3BC. Lead: [Zhuhai Hongjiacheng H5VSD3B (LCSC C20615806)](../../../sourcing/snapshots/evidence/h5vsd3b-2026-12-21/README.md), same maker, bidirectional 5 V, SOD-323, 1.5 pF max, VBR 6.2 V min, VC 10.5 V at 1 A, 20 V at 25 A, 0.2 uA leakage at 5 V. Different MPN: not evidence for H5VHD3BC. Generic 5 V TVS families (SD05C 200 pF) are not comparable on capacitance. | B (lead only): owner to confirm H5VHD3BC datasheet matches H5VSD3B, then compare |
-| U9 ESP32-C3-MINI-1-H4X | ESP32-C3-MINI-1-H4X, C41349510 | Single vendor (12-18 report, owner decision D85). No pin-compatible module found in this search. | Owner decision: accept as single-source risk (plan 26, DEV-013, RISK-061) or change the architecture |
+| U9 ESP32-C3-MINI-1-H4X | ESP32-C3-MINI-1-H4X, C41349510 | Single vendor (12-18 report, owner decision D85). No pin-compatible module found in this search. | **Owner, 2026-12-21: single source accepted for now; no further search.** Record as single-source risk (plan 26, DEV-013, RISK-061). |
 | U5 TPS3808G01DBVR | TPS3808G01DBVR, C19653 | Family members differ by grade or suffix only (12-18 report). No second source. | Owner: waiver, Mouser buy, or design change |
 | U1 TUSB321RWBR | TUSB321RWBR, C139392 | No pin-compatible alternate found. TUSB321AI (sibling) and TUSB422 are not pin-checked. U1 is removed under plan 31 option 2. | Owner: decide with plan 31 |
-| J1 USB4085-GF-A | USB4085-GF-A, C7095263 | No pin-compatible alternate. SnapEDA: "No alternative parts found". The part has a non-standard 16-pin charge and USB 2.0 pinout (SuperSpeed contacts omitted). | Owner: a 16-pin charge-and-USB 2.0 receptacle search, or accept as single-source risk |
+| J1 USB4085-GF-A | USB4085-GF-A, C7095263 | No pin-compatible alternate. SnapEDA: "No alternative parts found". The part has a non-standard 16-pin charge and USB 2.0 pinout (SuperSpeed contacts omitted). | **Owner, 2026-12-21: single source accepted for now; no further search.** |
 | D1 and the other WS2812B-2020 LEDs | WS2812B-2020-V6, C52917434 | No checked alternate (12-16 and 12-18 reports). Package size differs across sources (2.0 x 2.0 or 2.2 x 2.0 mm). | Owner: a WS2812-compatible search with a datasheet check |
 
 ## 4. Not run, not verified
@@ -81,11 +81,11 @@ Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCP
 
 ## 5. For the owner
 
-1. Approve datasheet checks for the leads marked B. The eight lines in section 3 each need a decision or a new search.
+1. Approve datasheet checks for the leads marked B. The eight lines in section 3 each need a decision or a new search, except U9 and J1, which are accepted as single-source for now.
 2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
 3. C5 and C2: approve the DC-bias analysis of the leads in section 2a (Kyocera AVX for C5 and C2, Taiyo Yuden or Murata for C2). The Murata 2.2 uF candidate from the first list is end-of-life and rejected.
 4. H3V3SD3B and H5VHD3BC: send the manufacturer datasheets (Zhuhai Hongjiacheng) so the TVS lines can be compared. H5VSD3B (saved as evidence) is a same-maker lead for H5VHD3BC; it is not a substitute until H5VHD3BC's own datasheet is read.
-5. U9 and J1: accept the single-source risk, or choose another part.
+5. U9 and J1: accepted as single-source for now (owner, 2026-12-21). No further search.
 6. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
 
 ## Requirements
