@@ -72,6 +72,35 @@ Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCP
 | J1 USB4085-GF-A | USB4085-GF-A, C7095263 | No pin-compatible alternate. SnapEDA: "No alternative parts found". The part has a non-standard 16-pin charge and USB 2.0 pinout (SuperSpeed contacts omitted). | **Owner, 2026-12-21: single source accepted for now; no further search.** |
 | D1 and the other WS2812B-2020 LEDs | WS2812B-2020-V6, C52917434 | No checked alternate (12-16 and 12-18 reports). Package size differs across sources (2.0 x 2.0 or 2.2 x 2.0 mm). | Owner: a WS2812-compatible search with a datasheet check |
 
+## 3a. TVS1 and TVS2: where they sit, and what the datasheets allow (investigation, 2026-12-21)
+
+**Where they sit (generator `hw/kicad/gen/layout_full.py`):**
+- **TVS1** is across VBUS and GND at the connector (lines 594 to 597). It is the hot-plug surge clamp on the connector side (ADR-0021: "the only protection on the connector side"). VBUS is a power line, not a data line, so 100 pF is not a signal-integrity problem. The clamp voltage and power are the real constraints.
+- **TVS2** is across the BUTTON net and GND (lines 862 to 864). The button is a slow mechanical line, with R12 (1 k) in series and GPIO5 on the internal pull-up (ADR-0023, HW-007). A 1 pF class is not required by any signal.
+
+**Which part is on the board.** The board uses **H5VHD3BC** for TVS1 (`sourcing/avl/tvs.yaml`; `hw/kicad/gen/layout_full.py`; `hw/kicad/tests/test_sourcing.py` line 127). The owner decided it (journal D5, recorded in commit `0abed6e` on 2026-12-21, to cut the extended-part fee). ADR-0021, ADR-0024 and ADR-0025 still name PESD5V0S1BA for TVS1, and their clamp figures (14 V at 12 A) belong to that part. The docs are stale on this point.
+- **TVS2:** the owner selected "TVS2 uses TVS1's part (H5VHD3BC)". The assistant chose H3V3SD3B instead (journal D6, commit `0abed6e` and the 2026-12-21 handoff), because it has a known 1 A clamp. **The owner has not confirmed that choice.** One record change reverts it.
+
+**TVS2 and the GPIO limit (ESP32-C3 datasheet v2.5, saved in `sourcing/snapshots/evidence/esp32c3-ds-v2.5-2026-12-21/`):**
+- The datasheet gives no GPIO absolute maximum. Table 5-1 lists only the input power pins (-0.3 to 3.6 V). This confirms the "source missing" note in analysis-tvs2.
+- The closest recorded figure is the VIH ceiling in Table 5-4: VDD + 0.3 V, about 3.6 V at 3.3 V. It is a DC input level, not an absolute maximum.
+- H3V3SD3B clamps at 9.5 V at 1 A and 19 V at 20 A. Neither clamp holds GPIO5 below 3.6 V. The pin is protected only by R12 and by the processor's internal diodes, whose ratings are not in any record. This is not verified.
+
+**TVS1 at the ADR-0025 margin (`hw/kicad/sim/vdd_u1_clamp.py`, run 2026-12-21, unchanged model).** The model takes the TVS1 clamp as VBUS_IC. ADR-0021 used 8 to 14 V; H5VHD3BC clamps at 14 V only at 20 A and at 16 V at 25 A, so the 14 V row is not the upper bound for this part.
+
+| VBUS_IC (TVS1 clamp) | VDD_U1 | Margin to 7.0 V (TPS3808G01, board) | Margin to 6.5 V (TPS3808E, ADR-0025 proposal) | Against 6.0 V recommended (TPS3808E) |
+|---|---|---|---|---|
+| 14 V (ADR-0021 top) | 6.11 V | +0.89 V | +0.39 V | -0.11 V |
+| 15 V | 6.22 V | +0.78 V | +0.28 V | -0.22 V |
+| **16 V (H5VHD3BC at 25 A)** | **6.33 V** | **+0.67 V** | **+0.17 V** | **-0.33 V** |
+| 18 V | 6.56 V | +0.44 V | -0.06 V (above absolute maximum) | -0.56 V |
+
+Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to its absolute maximum, and sits above its recommended VDD. The board part (TPS3808G01) keeps +0.67 V. The model neglects load current (the safe direction) and uses the BZX84-C5V1 zener rows, not the stored BZT52C5V1S, whose rdif is not read. The real clamp at the surge current is what TC-217 must measure; it has not been run.
+
+**Open points found in the datasheet:**
+- H5VHD3BC has VRWM 5 V max. USB VBUS can reach 5.25 V (USB Type-C range). The datasheet gives no leakage figure above 5 V. The stored PESD5V0S1BA also has a 5 V working voltage, so this is not new, but it is not covered by either datasheet.
+- The H5VHD3BC has no clamp value at 1 A in the datasheet (only 14 V at 20 A and 16 V at 25 A), so its low-current behaviour is unknown.
+
 ## 4. Not run, not verified
 
 - No datasheet of any candidate was read in full. No pinout, footprint, electrical or thermal check was done.
@@ -84,8 +113,9 @@ Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCP
 1. Approve datasheet checks for the leads marked B. The eight lines in section 3 each need a decision or a new search, except U9 and J1, which are accepted as single-source for now.
 2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
 3. C5 and C2: approve the DC-bias analysis of the leads in section 2a (Kyocera AVX for C5 and C2, Taiyo Yuden or Murata for C2). The Murata 2.2 uF candidate from the first list is end-of-life and rejected.
-4. TVS1 and TVS2: the datasheets are now read (saved). Decide whether TVS2 (1 pF class) needs a new part, and which net TVS1 (100 pF) protects.
-5. U9 and J1: accepted as single-source for now (owner, 2026-12-21). No further search.
+4. TVS1 (H5VHD3BC, on the board): confirm the part; the ADR-0021, ADR-0024 and ADR-0025 texts still name PESD5V0S1BA. Section 3a shows the TPS3808E margin falls to +0.17 V with the 16 V clamp; decide before the TPS3808E change, and run TC-217.
+5. TVS2 (H3V3SD3B, the assistant's choice): confirm or revert (journal D6). Section 3a: neither TVS2 part keeps the pin below 3.6 V, so the pin's own limits are the open point.
+6. U9 and J1: accepted as single-source for now (owner, 2026-12-21). No further search.
 6. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
 
 ## Requirements
