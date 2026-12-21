@@ -1,0 +1,79 @@
+# Alternates for every BOM line, 2026-12-21
+
+- **Date:** 2026-12-21. **Author:** assistant. **Status:** Draft result for the owner. No part, record, schematic, requirement or ADR is changed. Every candidate below is a **lead**; none is approved (plan 26, section 1; HW-008).
+- **Asked by:** owner request of 2026-12-21: "Ensure everything has a alternate part". Continues `second-sources-2026-12-16.md` and `second-sources-2026-12-18.md`.
+- **Scope:** the 34 part records in `sourcing/avl/`, plus the two new resistors of plan 31 (C25905 5.1 kohm, C25879 2.2 kohm; shop class read in `sourcing/snapshots/shop-class-resistors-2026-12-21.md`). 36 lines.
+- **Correction to earlier reports:** the TVS lines are now H5VHD3BC (TVS1) and H3V3SD3B (TVS2) (`sourcing/avl/tvs.yaml`, `esd-diode.yaml`; Zhuhai Hongjiacheng). The PESD5V0S1BA and PESD3V3L1BA candidates in the 12-16 and 12-18 reports belong to an older design and are not used here.
+- **Method:** web search (standard mode), one query per line that had no candidate in the earlier reports or whose candidate was not yet checked. Results are leads from distributor and vendor pages. No datasheet of any candidate was read in full. No live shop stock was checked for candidates unless the source quotes it with a date.
+- **Not claimed:** equivalence, pinout, footprint, electrical fit, stock, price, lifecycle of any candidate.
+
+## 1. Result
+
+- **Lines with at least one lead:** 26 of 36.
+- **Lines with no credible alternate found:** 10. These are listed in section 3 and need an owner decision (a datasheet search, a waiver, or a design change).
+
+## 2. Lines with a lead
+
+| Line (record) | BOM MPN, LCSC | Lead | Source | Finding | Status |
+|---|---|---|---|---|---|
+| R 100 ohm (R24, R25) | 0402WGF1000TCE, C25076 | Yageo RC0402FR-07100RL | 12-16 report | Same 0402 1 % thick film; large Mouser stock | B |
+| R 100 k (R1, R6, R8, R27, R28) | 0402WGF1003TCE, C25741 | Yageo RC0402FR-07100KL | 12-16 report | Same | B |
+| R 1 k (R12) | 0402WGF1001TCE, C11702 | Yageo RC0402FR-071KL | 12-16 report | Same | B |
+| R 10 k (R9, R11, R16, R17, R23) | 0402WGF1002TCE, C25744 | Yageo RC0402FR-0710KL | 12-16 report | Same | B |
+| R 330 ohm (R10) | 0402WGF3300TCE, C25104 | Yageo RC0402FR-07330RL | 12-16 report | Same | B |
+| R 470 ohm (R_SU1) | 0402WGF4700TCE, C25117 | Yageo RC0402FR-07470RL | 12-16 report | Same | B |
+| R 150 k (R29) | 0402WGF1503TCE, C25755 | [Yageo RC0402FR-07150KL](https://www.digikey.com/en/products/detail/yageo/RC0402FR-07150KL/726542) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. Several distributors list it as active. Tempco: ±100 ppm/°C on most listings, ±250 on one. JLCPCB class (C93947) not read. | B: check class and tempco |
+| R 5.1 k (new, plan 31, C25905) | 0402WGF5101TCE, C25905 | [Yageo RC0402FR-075K1L](https://www.lcsc.com/product-detail/C105872.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW, ±100 ppm/°C. JLCPCB class not read. | B |
+| R 2.2 k (new, plan 31, C25879) | 0402WGF2201TCE, C25879 | [Yageo RC0402FR-072K2L](https://www.lcsc.com/product-detail/C114762.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. A ±250 ppm/°C result belongs to a different family (RC32H), not this part. JLCPCB class not read. | B |
+| R 16.2 k (R_ILIM1) | RT0603BRD0716K2L, C728583 | Panasonic ERA3AEB1622V | 12-18 report | ±0.1 %, 0603 thin film; out of stock on that snapshot | B: TCR conflict (25 vs 15 ppm/°C) |
+| R 887 k (R21) | AC0603FR-07887KL, C228084 | Yageo RC0603FR-07887KL | 12-18 report | Same value and size; TCR conflict (100 vs 150 ppm) | B: check TCR |
+| R 910 k (R26) | ERJ2RKF9103X, C409936 | Yageo AC0402FR-7W910KL | 12-18 report | Power rating conflict (63 vs 100 mW) | B: check power |
+| C 100 nF 0402 (C26, C33, C55, C56, C59) | CL05B104KO5NNNC, C1525 | Murata GRM155R71C104KA88D | 12-16 report | Restricted check; stock 49,932 at Mouser on that date | B |
+| C 100 nF 0603 (C8 and others) | CC0603KRX7R9BB104, C14663 | TDK C1608X7R1H104K | 12-18 report | Distributor claim only | B: check datasheet |
+| C 10 uF 0603 X5R 10 V (C6) | CL10A106KP8NNNC, C19702 | [Yageo CC0603KRX5R6BB106](https://www.digikey.com/en/products/detail/yageo/CC0603KRX5R6BB106/5195684) | 12-18 report | Best-supported lead; stock conflicts between listings | B: **DC-bias analysed; redo the analysis** |
+| C 10 uF 0603 X5R 25 V (C3) | CL21A106KAYNNNE, C15850 | Murata GRM21BR61E106KA73L | 12-16 report | 7.5 M at Mouser on 2026-12-16 | B: **DC-bias analysed (HW-014, HW-015)** |
+| C 68 nF C0G 1206 50 V (C1) | GRM3195C1H683JA05D, C3847777 | [Murata GRM31C5C1H683JA01L](https://www.digikey.com/en/products/detail/murata-electronics/GRM31C5C1H683JA01L/702624) | 2026-12-21 search | Same value, voltage, C0G, 1206; ±5 %. Suffix differs: check the approval sheet. | B |
+| C 1 nF 0402 (C34 record) | 0402B102K500NT, C1523 | [Murata GRM155R71H102KA01D](https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71H102KA01D/587225) | 2026-12-21 search | 1 nF, 50 V, X7R, 0402, ±10 %, active. The 12-16 candidate was for the replaced Samsung part; this is the same value and class. | B |
+| C 1 uF 0402 (C7) | CL05A105KA5NQNC, C52923 | Murata GRM155R61E105KA12D | 12-16 report | Class A at Mouser | B |
+| U7 TPS2553DBVR | TPS2553DBVR, C55266 | [TI TPS25221DBVR](https://www.ti.com/product/TPS25221) | 12-18 report | TI says pin-to-pin with TPS2553; 275 mA to 2.7 A current limit set by R (formula differs) | B: **ILIM analysis (HW-020, ADR-0016) redone first** |
+| U8 TLV75733PDBVR | TLV75733PDBVR, C485517 | [TLV75733PDYDR (TI, DYD package)](https://www.lcsc.com/product-detail/Linear-Voltage-Regulators-LDO_Texas-Instruments-TLV75733PDBVR_C485517.html) | 12-18 report | Same device, other package; footprint change | B |
+| U11 SN74AHCT1G125DCKR | SN74AHCT1G125DCKR, C350557 | Nexperia 74LVC1G125GW, 74AHC1G125GW | 12-18 report | Same function; input levels and VCC range differ | B: check levels |
+| U2 SN74LVC1G04DCKR | SN74LVC1G04DCKR, C8207 | Nexperia 74LVC1G04GW | 12-18 report | Same function; the distributor pages disagree on Schmitt input | B: check datasheet |
+| U16 TPD4E05U06DQAR | TPD4E05U06DQAR, C138714 | [TECH PUBLIC TPD4E05U06DQAR (LCSC C2827646)](https://www.lcsc.com/product-detail/ESD-Protection-Devices_TECH-PUBLIC-TPD4E05U06DQAR_C2827646.html) | 2026-12-21 search | Same part number, same USON-10 package, listed 4 channels, 5.5 V standoff. A listing, not a datasheet. | B: datasheet and pinout |
+| SW1 B3U-1000P, C231329 | B3U-1000P | GT-TC032A-H015-L1 (G-Switch), HX TS253015A2P | 12-18 report | 3 x 2.5 mm class; forces differ | B: mechanical and coupon check (ADR-0026) |
+| DZ1 BZT52C5V1S, C19077440 | BZT52C5V1S | Taiwan Semiconductor BZT52C5V1S RRG | 12-16 report | Same part number, other maker | B |
+
+## 3. Lines with no credible alternate
+
+| Line | BOM MPN, LCSC | What was found | What is needed |
+|---|---|---|---|
+| C 2.2 uF 0603 (C5) | CL10A225KO8NNNC, C23630 | Murata GRM188R61A225KE34D is **obsolete** (DigiKey) and LTB (Arrow). Not a valid alternate. | Owner: a new candidate search (Murata GRM188R6YA225KA12D is named by DigiKey as the upgrade, not checked) |
+| C 4.7 uF 0603 (C2) | CL10A475KO8NNNC, C19666 | Murata GRM188R61A475KE15D is **LTB / end-of-life** (Arrow, LionCircuits). Not a valid alternate. | Owner: a new candidate search |
+| R22 5 mohm Kelvin shunt | RLM12FTCMR005, C316225 | No four-terminal (Kelvin) alternate found (12-18 report). | Owner: keep the Kelvin function (find a part) or change the design |
+| H3V3SD3B ESD diode (TVS2) | H3V3SD3B, C20615802 | No datasheet found for H3V3SD3B. Generic 3.3 V SOD-323 parts exist (Bourns CDSOD323-T03C, Nexperia PESD3V3L1BA, onsemi ESD7351HT1G), not compared. | Owner: the H3V3SD3B datasheet, then a comparison of clamp, capacitance and polarity |
+| H5VHD3BC TVS (TVS1) | H5VHD3BC, C20615804 | No datasheet found; generic 5 V TVS families only, no direct equivalent. | Owner: the H5VHD3BC datasheet, then a comparison |
+| U9 ESP32-C3-MINI-1-H4X | ESP32-C3-MINI-1-H4X, C41349510 | Single vendor (12-18 report, owner decision D85). No pin-compatible module found in this search. | Owner decision: accept as single-source risk (plan 26, DEV-013, RISK-061) or change the architecture |
+| U5 TPS3808G01DBVR | TPS3808G01DBVR, C19653 | Family members differ by grade or suffix only (12-18 report). No second source. | Owner: waiver, Mouser buy, or design change |
+| U1 TUSB321RWBR | TUSB321RWBR, C139392 | No pin-compatible alternate found. TUSB321AI (sibling) and TUSB422 are not pin-checked. U1 is removed under plan 31 option 2. | Owner: decide with plan 31 |
+| J1 USB4085-GF-A | USB4085-GF-A, C7095263 | No pin-compatible alternate. SnapEDA: "No alternative parts found". The part has a non-standard 16-pin charge and USB 2.0 pinout (SuperSpeed contacts omitted). | Owner: a 16-pin charge-and-USB 2.0 receptacle search, or accept as single-source risk |
+| D1 and the other WS2812B-2020 LEDs | WS2812B-2020-V6, C52917434 | No checked alternate (12-16 and 12-18 reports). Package size differs across sources (2.0 x 2.0 or 2.2 x 2.0 mm). | Owner: a WS2812-compatible search with a datasheet check |
+
+## 4. Not run, not verified
+
+- No datasheet of any candidate was read in full. No pinout, footprint, electrical or thermal check was done.
+- No JLCPCB class (Basic or Extended) was read for the candidates in section 2 except where the text says so. The class of each candidate must be read before it replaces a Basic part (plan 31 and `jlcpcb-fees-2026-12-20.md`).
+- No candidate was checked live at a shop, except LCSC stock figures quoted in the search text, with their dates.
+- Lines touching an analysed value need the analysis again: C3, C6 (DC bias), U7 (ILIM), SW1 (coupon, ADR-0026), R22 (Kelvin).
+
+## 5. For the owner
+
+1. Approve datasheet checks for the leads marked B. The ten lines in section 3 each need a decision or a new search.
+2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
+3. C5 and C2: approve a new search. The Murata candidates are obsolete or end-of-life.
+4. H3V3SD3B and H5VHD3BC: send the manufacturer datasheets (Zhuhai Hongjiacheng) so the TVS lines can be compared.
+5. U9 and J1: accept the single-source risk, or choose another part.
+6. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
+
+## Requirements
+- [HW-008](../../site/reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
+- [SYS-022](../../site/reference/requirements/system.md#sys-022-orderable-from-a-prototype-shop) Orderable from a prototype shop
