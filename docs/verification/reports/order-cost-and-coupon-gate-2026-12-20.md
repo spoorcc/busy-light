@@ -119,3 +119,40 @@ Reading:
 - **The EUR 100 target is not met** for the whole order at 4 boards. It is met per board only if the total, not the unit price, is the limit that matters: say which one applies.
 - The still-open reads are the same as section 8: the quote page of an account for the PCB price (layers, finish) and for the DHL rate.
 
+## 10. Other cost levers, ranked (2026-12-21, 4 assembled boards, B2C)
+
+Read live on 2026-12-21: JLCPCB parts prices for all 34 BOM lines (search API, price ladders at the order quantity), the board file (vias, holes, sides), the JLCPCB coupon help page, the capabilities page. Unit prices are shop list prices; the order page may add minimum-quantity or loss quantities (not read).
+
+**Where the money goes (USD, 4 boards, today).** Assembly fees about 69, of which the Extended fee is 52 (17 types). Parts about 49 (12.4 per board): ESP32 module 3.11, 36 LEDs 2.64 (0.073 each), U5 1.83, J1 1.43, U1 1.27, U7 0.54, the rest under 0.25 each. Then PCB, shipping, VAT (not read or assumed).
+
+| Rank | Lever | Saving, 4 boards | Basis and what it needs |
+|---|---|---|---|
+| 1 | **Option A (ADC reads CC; drops U1, U5, U2, R21, R26, C1)** | **about 31** | fee 6 x 3.07 = 18.42 plus parts about 12.4 (U5 7.33, U1 5.06 for 4 boards) less two small resistors. Needs the owner decision, bench check, new board revision |
+| 2 | **Quantity** | per board: see table below | setup, stencil, labour and the Extended fees are per order, not per board |
+| 3 | **New-customer coupons** | up to 70 in total, per page | the help page says new customers can receive a total of USD 70 in coupons; the type and number depend on the shipping address and payment method; one coupon per order batch; a PCBA coupon cannot be used on a PCB order. Not verifiable without an account: look under "My Coupon" before paying |
+| 4 | Options B, C, E, D | 3.07 each (fee) plus a little part cost | see the first-principles report |
+| 5 | **Cheaper shipping method** | not known | DHL Express is normally the dearest option; slower methods exist (not read: the rates are script-rendered). Compare at checkout |
+| 6 | **Combine shipping with the housing** | one shipping instead of two | the JLCPCB cart has a "combine shipping" function. The housing is 3D printed: if it is ordered from JLC3DP, ordering it in the same shipment avoids a second freight cost (prices not read) |
+| 7 | Leadless parts (U1 X2QFN, U16 USON) | 3 to 13 | X-ray fee USD 1.64 per piece for 1 to 10 pieces; the unit (board or part) is not known: 2 parts x 4 boards x 1.64 = 13 at most. Gone with options A and C |
+| 8 | J1 is through-hole (20 pads, attribute through_hole) | about 5 if replaced | manual joints 20 x 4 x 0.0164 = 1.31 plus the hand-soldering labour 3.58 per order. No SMT USB-C connector in Basic or Promotional was found; the connector is a mechanical decision. Do not change for 5 USD |
+| 9 | LED count | about 0.08 per LED per board (0.3 each for 4) | 0.073 LED + 0.004 capacitor + joints; going from 36 to 24 saves about 4 for 4 boards. A product decision (HW-001), not an optimisation |
+
+**Not a lever (checked):**
+- **Vias:** all 223 are 0.3 mm hole, 0.6 mm pad. The JLCPCB capabilities page says that 0.1 or 0.15 mm holes (and 0.2 or 0.25 mm with a pad under 0.45 mm) cost more; 0.3 mm is standard, so no surcharge.
+- **Sides:** all parts on one side (HW-008): the Economic single-sided rule is met.
+- **Finish:** ENIG about 0.14 USD for two boards on the stated area rate. Layer count: small, see section 8.
+- **Panel:** the order of plan 08 is a 5-piece panel; the price tiers on the marketing pages are by area up to 100 x 100 mm. Not read for this board.
+
+**Quantity (assembly fees plus parts per assembled board; PCB, shipping and tax excluded because they are not read).** Arithmetic: fixed = 13.7 (setup, stencil, labour, confirm placement) + Extended fee; joints 0.8 per board; parts from the price ladders.
+
+| Boards | Today (fee 52.19): per board | Options A to E (fee 21.49): per board |
+|---|---|---|
+| 2 | about 46 | about 28 |
+| 4 | about 30 | about 18 |
+| 10 | about 18 | about 12 |
+| 20 | about 15 | about 10 |
+
+Rule: the Extended fee falls from 13 per board at 4 boards to 5 at 10 and 2.6 at 20. Economic PCBA takes 2 to 50 boards. If you will build more than 4 in the next months, one larger order is cheaper per board than two small ones, at the price of stock held. PCB price and shipping also scale, but not linearly (not read).
+
+**What I would do first, in order:** (1) read the quote page and check "My Coupon" before paying; (2) decide option A (the largest single saving) and the coupon gate together, because both change the board; (3) decide the order quantity; (4) compare shipping methods at checkout and combine with the housing order if it is printed by JLCPCB.
+
