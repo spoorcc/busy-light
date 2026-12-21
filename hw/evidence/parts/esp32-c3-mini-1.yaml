@@ -45,6 +45,16 @@ documents:
   pages: 76
   retrieved_on: '2026-11-05'
   notes: Chip datasheet. Download URL not recorded.
+- id: esp32-c3-ds-v25
+  title: ESP32-C3 Series Datasheet
+  doc_number: v2.5
+  revision_date: '2026-11-11'
+  origin: manufacturer
+  file: esp32-c3-datasheet-v2.5.pdf
+  sha256: fede706c39ce663c861136724ffe32dff3f1407fa7f2dac18bbd0d21f0634205
+  pages: 78
+  retrieved_on: '2026-12-21'
+  notes: Read on 2026-12-21 from https://documentation.espressif.com/esp32-c3_datasheet_en.pdf (the same bytes were served from www.espressif.com; text extracted locally, Table 5-6 checked on the rendered page). Read because the v2.4 file of this register (esp32-c3-ds) is not in every checkout; the ADC claims below cite v2.5. The ADC figures are the same as in v1.5 and v1.9 (LCSC copies, read 2026-12-21).
 defaults:
   source_document: esp32-mini-ds
   method: extracted
@@ -505,3 +515,86 @@ claims:
   category: abs_max
   status: source-missing
   notes: Not found in the module datasheet v2.2 or the chip datasheet v2.4. Only IOH/IOL typical values and the cumulative 1000 mA are given.
+- id: ESP32-C3-MINI-1.adc_total_error_atten0
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC total error after calibration, ATTEN0 (0 to 750 mV)
+  category: electrical
+  max: 10
+  unit: mV
+  notes: "Table 5-6 prints the same number in the Min and Max columns; read as plus and minus. Chip ESP32-C3 on ADC1 (GPIO0 to GPIO4), after hardware and software calibration; Table 5-6 gives no temperature or Wi-Fi condition. Used by hw/sim/scripts/cc_adc_threshold.py."
+  source: {page: 57, locator: Table 5-6, quote: 'ATTEN0, effective measurement range of 0 ~ 750 10 10 mV', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc_total_error_atten1
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC total error after calibration, ATTEN1 (0 to 1050 mV)
+  category: electrical
+  max: 10
+  unit: mV
+  notes: "Table 5-6 prints the same number in the Min and Max columns; read as plus and minus. Chip ESP32-C3 on ADC1 (GPIO0 to GPIO4), after hardware and software calibration; Table 5-6 gives no temperature or Wi-Fi condition. Used by hw/sim/scripts/cc_adc_threshold.py."
+  source: {page: 57, locator: Table 5-6, quote: 'ATTEN1, effective measurement range of 0 ~ 1050 10 10 mV', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc_total_error_atten2
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC total error after calibration, ATTEN2 (0 to 1300 mV)
+  category: electrical
+  max: 10
+  unit: mV
+  notes: "Table 5-6 prints the same number in the Min and Max columns; read as plus and minus. Chip ESP32-C3 on ADC1 (GPIO0 to GPIO4), after hardware and software calibration; Table 5-6 gives no temperature or Wi-Fi condition. Used by hw/sim/scripts/cc_adc_threshold.py."
+  source: {page: 57, locator: Table 5-6, quote: 'ATTEN2, effective measurement range of 0 ~ 1300 10 10 mV', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc_total_error_atten3
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC total error after calibration, ATTEN3 (0 to 2500 mV)
+  category: electrical
+  max: 35
+  unit: mV
+  notes: "Table 5-6 prints the same number in the Min and Max columns; read as plus and minus. Chip ESP32-C3 on ADC1 (GPIO0 to GPIO4), after hardware and software calibration; Table 5-6 gives no temperature or Wi-Fi condition. Used by hw/sim/scripts/cc_adc_threshold.py."
+  source: {page: 57, locator: Table 5-6, quote: 'ATTEN3, effective measurement range of 0 ~ 2500 35 35 mV', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc_dnl
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC differential nonlinearity DNL
+  category: electrical
+  condition:
+    capacitor: 100 nF external
+    temperature: {value: 25, unit: degC}
+    wifi: "off"
+  max: 7
+  unit: dimensionless
+  notes: "In LSB of the 12-bit ADC. Table 5-5 prints 7 in the Min and Max columns. The datasheet advises to sample several times and average."
+  source: {page: 57, locator: Table 5-5, quote: 'DNL (Differential nonlinearity) 1 7 7 LSB', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc_inl
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: ADC integral nonlinearity INL
+  category: electrical
+  condition:
+    capacitor: 100 nF external
+    temperature: {value: 25, unit: degC}
+    wifi: "off"
+  max: 12
+  unit: dimensionless
+  notes: "In LSB of the 12-bit ADC (about 3 mV at the 0 to 1050 mV range). Table 5-5 prints 12 in the Min and Max columns."
+  source: {page: 57, locator: Table 5-5, quote: 'INL (Integral nonlinearity) 12 12 LSB', document: esp32-c3-ds-v25}
+- id: ESP32-C3-MINI-1.adc1_factory_calibrated
+  status: unverified
+  method: extracted
+  extracted_by: {kind: ai, name: claude-sonnet-5.5/extractor}
+  extracted_on: "2026-12-21"
+  parameter: Calibration of ADC1
+  category: function
+  statement: "ADC1 has 5 channels and is factory-calibrated; ADC2 has 1 channel and is not."
+  source: {page: 50, locator: Section 4.2.2.1 SAR ADC, quote: 'ADC1 supports measurements on 5 channels, and is factory-calibrated.', document: esp32-c3-ds-v25}

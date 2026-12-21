@@ -89,3 +89,21 @@ Goal (HW-002): a valid logic high at the first LED input at the minimum supply a
 ## 8. Not done and not checked
 
 No datasheet of an SRV05-4, 2N7002K, AMS1117 or C17888 was read; no simulation (ngspice is not installed); no change of the schematic, board, records or requirements; no Approved text amended; supplier RoHS declarations; the thermal and surge effects of any option; the order package.
+
+## 9. Other cost levers, and would two layers be possible now (owner question 2026-12-21)
+
+**Two layers.** Not decided by this report; it needs a new trial (plan 22 S4 pipeline, the criteria of `docs/verification/plan-22-two-layer-criteria.md`) and an ADR. Facts from `two-layer-trial.md` (2026-12-09, 12 runs, board before the design-review changes):
+- All five criteria failed. The blocking items were the **LED ring supply +5V** (six LED pads had no path; the four-layer board feeds the ring through the In2 plane), the **USB pair over GND** (420 points not over GND), 3 GND islands, 10 unconnected items, and U8 to U9 placement (8.21 mm against 8.0 mm). The report says this does not prove two layers impossible.
+- Options A to C remove parts around J1 and U9 (U1, U2, U5, U16, U11 and about 15 small parts), which frees area and removes crossing nets on the connector side. They do **not** touch the ring: 36 LEDs, 36 bypass capacitors and the +5V and data distribution stay. So the main blocker may be unchanged. I cannot predict the result without a run.
+- Other effects of two layers: no reference plane under the radio, the antenna strip and the USB pair (HW-005, HW-018, HW-025), thermal path of the LED ring (HW-013), EMC margin. These are risks to the CE evidence, not only to routing.
+- The price difference between two and four layers was **not read** (JLCPCB PCB price page, not in the fee snapshot). Until it is read, the saving is unknown; the order of magnitude is a few USD per board, to be checked.
+
+**Other levers (not done, to be decided):**
+1. **Quantity.** Setup USD 8.18, stencil 1.53 and hand-soldering labour 3.58 are per order, and the Extended fee is per part type per order. The Economic limit is 50 boards. Per-board cost falls with quantity; the fixed items (about USD 13 plus the remaining Extended fees) are shared.
+2. **Hand soldering.** USD 3.58 per order plus USD 0.0164 per joint apply only if a part is soldered by hand. Which parts need it (J1, SW1, test points) is not read from the order page; if none, the labour fee is not charged.
+3. **Leadless parts.** U1 (X2QFN-12) and U16 (USON-10) are the leadless parts; the order-page X-ray fee is not read. Options A and C remove both.
+4. **Surface finish.** ENIG against lead-free HASL: the surcharge is not read. The reason for ENIG (fine-pitch leadless parts, flat pads) may go with U1 and U16; the module and 0402 parts work with HASL. Owner and fab-check decision.
+5. **LED count and LED part.** The 36 LEDs are the largest part cost (about USD 25 of parts per board in total, shop price not itemised here). A smaller ring is a product decision (SYS-001, HW-001), not an optimisation.
+6. **Bypass capacitors.** One 100 nF per LED (C8 to C23, C35 to C54): each costs about a tenth of a cent and two joints (USD 0.0032); removing half saves a few cents. Not worth the risk to the LED supply.
+7. **PCB price, shipping, tax and duties** are still unread and may now be larger than the remaining part fees.
+
