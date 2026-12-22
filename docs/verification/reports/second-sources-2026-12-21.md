@@ -131,7 +131,7 @@ The R22 line (RLM12FTCMR005, TA-I, 2-terminal) is the owner's choice of 2026-12-
 - **Stock and class:** LCSC WSK06125L000FEA is discontinued (stock 0). LCSC WSKW06121L000FEA (1 mOhm, C1517439) shows stock 70. No LCSC or JLCPCB record for the 5 mOhm WSKW0612.
 - **Effect on the HW-017 drop:** none of the numbers above changes the 100 mV link limit: 5.14 mOhm at 1.72 A is about 8.8 mV. The TCR difference matters only for the current-sense accuracy, which is not analysed here.
 - **Not run:** the WSKW0612 datasheet (vishay.com refused by the proxy), the successor's TCR and power derating at 70 C, and a Kelvin-sense accuracy analysis.
-- **Owner:** the Kelvin decision (HW-017, plan 11 C5) stays with the owner. Options: keep RLM12 (2-terminal, check the sense trace layout in section 3a), or change to WSKW0612 with a new footprint (new AVL record, footprint change, ADR-0016 review).
+- **Owner:** the Kelvin decision (HW-017, plan 11 C5) stays with the owner. Options: keep RLM12 (2-terminal, check the sense trace layout in section 3a), or change to WSKW0612 with a new footprint (new AVL record, footprint change, and a new ADR because the shunt is a significant part change; no existing ADR covers the R22 shunt: ADR-0016 is about the high-current step gate).
 
 ## 4. Not run, not verified
 
