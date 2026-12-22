@@ -12,6 +12,7 @@ Tolerance stack-ups, interference checks (against KiCad STEP), FEM setups and re
 | `button_light.py`, `test_button_light.py` | Light spill of the LED ring onto the centre disc (plan 09 section 4.4) |
 | `light_edge.py`, `test_light_edge.py` | Luminance at the end of an LED arc behind an absorbing or white light wall (ADR-0027, MECH-015 Approved; the light-edge gate of plan 08 runs on the round board, analysis only) |
 | `render_dump_mesh.py`, `render_views.py` | README views of the housing model (`mech/render_readme_images.sh`) |
+| `thermal_lumped.py` | Lumped temperature of the closed housing per current limit (MECH-005, HW-013); results in `docs/verification/reports/analysis-thermal-housing-2026-12-22.md` |
 
 The S2 and S3 zone search of the centre button is `hw/kicad/gen/button_zone.py` (tests in `hw/kicad/tests/test_button_zone.py`);
 it reads a frozen copy of the 46 mm board (`tests/data/board-46mm.kicad_pcb`) until plan 09 revision 10 repeats the search for the round board;
