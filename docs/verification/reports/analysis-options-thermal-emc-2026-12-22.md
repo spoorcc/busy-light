@@ -4,7 +4,7 @@ Survey and desk analysis of 2026-12-22. Nothing here is a measurement or a compl
 
 ## 1. Tools found online
 
-Read from the project pages on 2026-12-22. **None of these tools was installed or run**, so every capability and validation statement is the project's own.
+Read from the project pages on 2026-12-22. Only kicad-happy was run afterwards (section 7). For the others every capability and validation statement is the project's own.
 
 | Tool | What it adds | Licence, state | Use for this board |
 |---|---|---|---|
@@ -37,13 +37,13 @@ Reading: most of these are slow logic lines, where the return path matters littl
 1. **Owner:** decide the interim current cap and the housing material (report of section 2).
 2. **Owner:** approve an EMC and ESD requirement. None exists (compliance matrix F2, open since 2026-11-03), so no EMC work on the board can trace to one. I can draft it.
 3. ESD discharge simulation at the J1 pins: **done the same day**, see `analysis-esd-usb-2026-12-22.md`. It proposes series resistor footprints in D+ and D- (owner decision).
-4. Trial run of kicad-happy on a copy of the board.
+4. Trial run of kicad-happy on a copy of the board: **done**, section 7.
 5. KiTherm for component hot spots, once the current cap is fixed. A first pass with the existing models is in the thermal report (parts in the housing).
 6. With hardware: TC-213 (temperature) and a near-field scan of the LED data links, the USB cable and the module area.
 
 ## 5. Not done
 
-No third-party tool was run. No emission, immunity, ESD or thermal measurement. No signal integrity simulation.
+No third-party tool other than kicad-happy was run. No emission, immunity, ESD or thermal measurement. No signal integrity simulation.
 
 ## 6. Script of section 3
 
@@ -116,3 +116,20 @@ for t in b.GetTracks():
 print("signal mm per layer (approx):", {k: round(v) for k, v in on.items()})
 print("off-GND mm by (layer, what is under it):", {f"{k[0]} over {k[1]}": round(v, 1) for k, v in under.most_common()})
 ```
+
+## 7. Trial run of kicad-happy
+
+kicad-happy at commit `84dd153` (MIT), run on a copy of the stored board and schematic in the image of `ci.yml` with no network: schematic, board, EMC (`--market eu`), thermal (`--ambient 60`) and cross analyzers. 25 EMC, 11 thermal and 3 cross findings. Each warning and error was checked against the board:
+
+| Finding | Verdict |
+|---|---|
+| RP-001: no stitching via at a layer change (17 nets) | Agrees with section 3. Mostly slow lines |
+| GP-001, RP-002: reference plane gaps (USB D+/D- 84 to 85 %, CC2 68 %, CC1 94 %) | Gaps confirmed, all at J1 (x 57 to 64 mm). Own raw figures: 93, 95, 59 and 38 %. The USB part there is the exemption of HW-025 (owner decision D81); CC lines are quasi-static. No change |
+| GP-004: In2 ground fill 43 % | By design: In2 holds GND and the +5V area |
+| BE-001: LED_ROW2 0.20 mm from the board edge | **Wrong.** Smallest copper to edge distance is 2.53 mm; the outline has no cutout |
+| ES-001: TVS2 far from J1 | **Wrong.** TVS2 protects the button (nets BUTTON and GND) |
+| EG-001: two unprotected pins on J1 | **Wrong.** SBU1 and SBU2 are not connected |
+| TS-001: U8 at 166 degC with 60 degC ambient | Same direction as the thermal report; it assumes 250 mA average on 3V3, more than the 157 mA download case there |
+
+Result: no new design problem. It did not report the missing series resistors on D+ and D- (see the ESD report). Three of the warnings are false, so its output needs review and is not fit as a CI gate as it is.
+
