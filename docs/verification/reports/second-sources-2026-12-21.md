@@ -97,7 +97,7 @@ Note (2026-12-22): JLCPCB class read for C92758 (Taiyo Yuden) and C1512034 (Kyoc
 | **16 V (H5VHD3BC at 25 A)** | **6.33 V** | **+0.67 V** | **+0.17 V** | **-0.33 V** |
 | 18 V | 6.56 V | +0.44 V | -0.06 V (above absolute maximum) | -0.56 V |
 
-Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to its absolute maximum, and sits above its recommended VDD. The board part (TPS3808G01) keeps +0.67 V. The model neglects load current (the safe direction) and uses the BZX84-C5V1 zener rows, not the stored BZT52C5V1S, whose rdif is not read. The real clamp at the surge current is what TC-217 must measure; it has not been run.
+Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to its absolute maximum, and sits above its recommended VDD. Verified 2026-12-22: TI tps3808e.pdf (SNVSCE0B, non-automotive, lists TPS3808EG01DBVR) gives VDD absolute maximum 6.5 V and recommended 6 V; saved in `sourcing/snapshots/evidence/tps3808e-2026-12-22/`. The board part TPS3808G01 is 7 V absolute and 6.5 V recommended (family datasheet SBVS050N). The board part (TPS3808G01) keeps +0.67 V. The model neglects load current (the safe direction) and uses the BZX84-C5V1 zener rows, not the stored BZT52C5V1S, whose rdif is not read. The real clamp at the surge current is what TC-217 must measure; it has not been run.
 
 **Open points found in the datasheet:**
 - H5VHD3BC has VRWM 5 V max. USB VBUS can reach 5.25 V (USB Type-C range). The datasheet gives no leakage figure above 5 V. The stored PESD5V0S1BA also has a 5 V working voltage, so this is not new, but it is not covered by either datasheet.
