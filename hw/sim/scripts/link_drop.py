@@ -15,7 +15,11 @@ I_MAX = 1.72
 COPPER_MV = 15.9
 BUDGET_MV = 100.0
 RATING_ASKED_A = 3.0
-PARTS = {"RLM12 (stored)": (5.14e-3, 3.0), "C17888 at its maximum": (50e-3, 2.0), "C17888 typical (assumed)": (20e-3, 2.0)}
+PARTS = {
+    "RLM12 (stored)": (5.14e-3, 3.0),
+    "C17888 at its maximum": (50e-3, 2.0),
+    "C17888 typical (assumed)": (20e-3, 2.0),
+}
 
 
 def drop_mv(r_ohm: float, i: float = I_MAX) -> float:
@@ -31,4 +35,6 @@ def verdict(name: str) -> dict[str, float | bool]:
 if __name__ == "__main__":
     for n in PARTS:
         v = verdict(n)
-        print(f"{n}: drop {v['drop_mv']:.1f} mV, margin {v['margin_mv']:+.1f} mV, rating >= 3 A: {v['rating_ok']}")
+        print(
+            f"{n}: drop {v['drop_mv']:.1f} mV, margin {v['margin_mv']:+.1f} mV, rating >= 3 A: {v['rating_ok']}"
+        )

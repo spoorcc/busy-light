@@ -23,17 +23,18 @@ sys.path.insert(0, str(ROOT / "hw" / "sim" / "scripts"))
 import ilim_steps  # noqa: E402
 import power_budget as pb  # noqa: E402
 
+
 # TI datasheet SLVSDT3D section 9.5.1, equation (1). Current in mA, resistance in kOhm.
 def ios_max_ma(r_k: float) -> float:
-    return 52640.0 / r_k ** 0.97
+    return 52640.0 / r_k**0.97
 
 
 def ios_nom_ma(r_k: float) -> float:
-    return 55960.0 / r_k ** 1.004
+    return 55960.0 / r_k**1.004
 
 
 def ios_min_ma(r_k: float) -> float:
-    return 56850.0 / r_k ** 1.033
+    return 56850.0 / r_k**1.033
 
 
 # Section 7.6 table, page 5: (R kOhm, 25 degC min, typ, max, -40..125 degC min, max), mA.
@@ -46,7 +47,9 @@ TABLE = (
 BRACKET_MA = pb.BRACKET_MA  # HW-020: (1450, 1720)
 R_ILIM1_TPS2553_K = pb.R_ILIM1_K  # 16.2 kOhm, the design value for TPS2553
 EQ_RANGE_K = (20.0, 80.0)  # range where equation (1) was checked against the table
-TOL_R = ilim_steps.tol_eff(*pb.AT_CLASS, t_range=pb.T_RANGE_C)  # worst-case resistor deviation, fraction
+TOL_R = ilim_steps.tol_eff(
+    *pb.AT_CLASS, t_range=pb.T_RANGE_C
+)  # worst-case resistor deviation, fraction
 
 
 def window_ma(r_k: float, tol: float = TOL_R) -> tuple[float, float]:
@@ -82,20 +85,28 @@ def high_ratio_at_80k() -> float:
 
 
 def main() -> None:
-    print(f"Resistor worst-case deviation (tol_eff, AT class, {pb.T_RANGE_C} degC): {TOL_R * 100:.2f} %")
+    print(
+        f"Resistor worst-case deviation (tol_eff, AT class, {pb.T_RANGE_C} degC): {TOL_R * 100:.2f} %"
+    )
     print("Equation (1) against the section 7.6 table (-40..125 degC min and max, 25 degC typ):")
     for r, _t25min, t25typ, t25max, tmin, tmax in TABLE:
-        print(f"  R {r:5.1f} k: max eq {ios_max_ma(r):7.1f} / table {tmax} (temp), {t25max} (25 degC)"
-              f" | min eq {ios_min_ma(r):7.1f} / table {tmin} | nom eq {ios_nom_ma(r):7.1f} / table typ {t25typ}")
+        print(
+            f"  R {r:5.1f} k: max eq {ios_max_ma(r):7.1f} / table {tmax} (temp), {t25max} (25 degC)"
+            f" | min eq {ios_min_ma(r):7.1f} / table {tmin} | nom eq {ios_nom_ma(r):7.1f} / table typ {t25typ}"
+        )
     print(f"  table temp-range max over equation max at 80 k: {high_ratio_at_80k():.3f}")
     lo, hi = pb.u7_bracket(R_ILIM1_TPS2553_K)
-    print(f"TPS2553 at R_ILIM1 {R_ILIM1_TPS2553_K} k (power_budget model): {lo:.0f} to {hi:.0f} mA,"
-          f" bracket {BRACKET_MA[0]:.0f} to {BRACKET_MA[1]:.0f} mA")
+    print(
+        f"TPS2553 at R_ILIM1 {R_ILIM1_TPS2553_K} k (power_budget model): {lo:.0f} to {hi:.0f} mA,"
+        f" bracket {BRACKET_MA[0]:.0f} to {BRACKET_MA[1]:.0f} mA"
+    )
     for r in (33.2, 34.0, 34.4, 34.8):
         m_lo, m_hi = margins_ma(r)
         lo_r, hi_r = window_ma(r)
-        print(f"TPS25221 at {r:4.1f} k: {lo_r:7.1f} to {hi_r:7.1f} mA; margin low {m_lo:6.1f}, high {m_hi:6.1f};"
-              f" fits {fits(r)}")
+        print(
+            f"TPS25221 at {r:4.1f} k: {lo_r:7.1f} to {hi_r:7.1f} mA; margin low {m_lo:6.1f}, high {m_hi:6.1f};"
+            f" fits {fits(r)}"
+        )
     rng = feasible_range_k()
     if rng is None:
         print("No resistor in the checked range fits the bracket.")
