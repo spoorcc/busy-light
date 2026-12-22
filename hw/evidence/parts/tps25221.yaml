@@ -145,6 +145,48 @@ claims:
   unit: mA
   notes: "No typical value is printed for this temperature range. Min and max are the two printed numbers."
   source: {page: 5, locator: "Electrical characteristics, current limit", quote: "–40°C ≤TJ ≤125°C 210 370"}
+- id: TPS25221.ios_30k_25c
+  status: unverified
+  parameter: "Current-limit threshold IOS, RILIM = 30 kohm, TJ = 25 degC"
+  category: electrical
+  condition: {rilim: {value: 30, unit: kohm}, temperature: {value: 25, unit: degC}}
+  min: 1710
+  typ: 1820
+  max: 1930
+  unit: mA
+  notes: "Added 2026-12-22 for the TPS2553 swap analysis (docs/verification/reports/analysis-u7-tps25221-ilim-2026-12-22.md). Read by the assistant from the saved copy; not yet reviewed."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 1710 1820 1930"}
+- id: TPS25221.ios_30k_temp
+  status: unverified
+  parameter: "Current-limit threshold IOS, RILIM = 30 kohm, TJ = -40 degC to 125 degC"
+  category: electrical
+  condition: {rilim: {value: 30, unit: kohm}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 1700
+  max: 1945
+  unit: mA
+  notes: "Added 2026-12-22. No typical value is printed for this temperature range. Min and max are the two printed numbers. Not yet reviewed."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "–40°C ≤TJ ≤125°C 1700 1945"}
+- id: TPS25221.ios_80k_25c
+  status: unverified
+  parameter: "Current-limit threshold IOS, RILIM = 80 kohm, TJ = 25 degC"
+  category: electrical
+  condition: {rilim: {value: 80, unit: kohm}, temperature: {value: 25, unit: degC}}
+  min: 630
+  typ: 690
+  max: 755
+  unit: mA
+  notes: "Added 2026-12-22. Not yet reviewed. At 80 kohm the TI equation gives 750 mA, below the -40 to 125 degC maximum of 790 mA (analysis report, section 4)."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "TJ = 25°C 630 690 755"}
+- id: TPS25221.ios_80k_temp
+  status: unverified
+  parameter: "Current-limit threshold IOS, RILIM = 80 kohm, TJ = -40 degC to 125 degC"
+  category: electrical
+  condition: {rilim: {value: 80, unit: kohm}, temperature: {min: -40, max: 125, unit: degC}}
+  min: 610
+  max: 790
+  unit: mA
+  notes: "Added 2026-12-22. No typical value is printed for this temperature range. Not yet reviewed."
+  source: {page: 5, locator: "Electrical characteristics, current limit", quote: "–40°C ≤TJ ≤125°C 610 790"}
 - id: TPS25221.ios_nom_eq
   status: verified
   verified_by: {kind: ai, name: "claude-haiku-5-5/goldfish-g2"}

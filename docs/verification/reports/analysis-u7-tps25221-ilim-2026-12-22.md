@@ -40,7 +40,7 @@ Can TPS25221DBVR replace TPS2553DBVR (U7) at the base current limit, keeping the
 
 Observations:
 - The equation minimum is within 0.8 % of the table minimum at all three points.
-- The equation maximum matches the temperature-range maximum at 20 and 30 kOhm, but at 80 kOhm it is 5.3 % below the temperature-range maximum. At 80 kOhm the equation does not bound the temperature-range maximum. Between 30 and 80 kOhm the table gives no point, so the high limit at 34 kOhm depends on which behaviour applies there.
+- The equation maximum matches the temperature-range maximum at 20 and 30 kOhm, but at 80 kOhm it is 750 mA, 5.0 % below the temperature-range maximum of 790 mA (the 790 mA figure is 5.3 % above the equation). At 80 kOhm the equation does not bound the temperature-range maximum. Between 30 and 80 kOhm the table gives no point, so the high limit at 34 kOhm depends on which behaviour applies there.
 - At 210 kOhm the equation maximum (about 295 mA) is below the table's 25 °C maximum (330 mA). The equation is not used above 80 kOhm.
 
 ## 5. Window and margins
