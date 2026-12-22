@@ -3,7 +3,7 @@
 
 HW-017 amendment (owner, 2026-11-22): the drop from the J1 VBUS pins to the TPS2553 input, the link at its maximum
 resistance, is at most 100 mV; since plan 13 it is evaluated at the HW-020 limit maximum 1.72 A. Copper part: 15.9 mV at
-that current (hw/kicad power check, `docs/verification/reports/p1-board.md`, four-layer board). Parts:
+that current (`hw/kicad/gen/pcb_power_check.py` on the stored four-layer board: VBUS 10.6 mV plus VBUS_IC 5.3 mV, rerun 2026-12-22). Parts:
   RLM12FTCMR005 (stored): 5 mohm +-1 %, 0.3 % TCR over 60 K, 0.5 % soldering, 1 % life (HW-017 text: 5.14 mohm class).
   1206W4F0000T5E (C17888, Basic): jumper, resistance below 50 mohm, rated current 2 A, overload 10 A, -55 to 155 degC
     (UNI-ROYAL data sheet, thick film chip resistors, LCSC copy sha256 11cd644d..., read 2026-12-21, table of jumpers).
