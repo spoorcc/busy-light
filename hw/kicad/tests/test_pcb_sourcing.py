@@ -2,6 +2,7 @@
 """pcb_sourcing.py: the schematic's sourcing fields reach the footprints of a stored board (plan 08 O2; HW-008).
 2026-11-18: U6 got LCSC C15999 after the first stored board was routed; the order check failed on it until the fields were copied."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -34,6 +35,33 @@ class Changes(unittest.TestCase):
     def test_no_change_when_equal(self):
         f = {"MPN": "A", "Manufacturer": "B", "LCSC": "C1"}
         self.assertEqual(pcb_sourcing.changes({"U1": dict(f)}, {"U1": dict(f)}), [])
+
+    def test_a_differing_value_of_a_ref_on_the_board_is_a_change(self):
+        sch = {"R29": "150k", "R1": "5k1", "X9": "1"}
+        board = {"R29": "180k", "R1": "5k1"}
+        self.assertEqual(pcb_sourcing.value_changes(sch, board), [("R29", "Value", "180k", "150k")])
+
+    def test_the_value_of_each_symbol_is_read_from_the_schematic_text(self):
+        text = (BOARD_DIR / "lumnal.kicad_sch").read_text(encoding="utf-8")
+        values = pcb_sourcing.schematic_values(text)
+        self.assertEqual(values["R29"], "150k")
+        self.assertGreater(len(values), 100)
+
+
+class StoredValues(unittest.TestCase):
+    """R29 kept 180k on the board after the schematic moved to 150k (journal D4, 2026-12-21): the part-number test compared only the
+    order numbers, and the pcbnew tests are skipped where KiCad is missing. This check reads the two files as text."""
+
+    def test_every_footprint_value_equals_its_symbol_value(self):
+        sch = pcb_sourcing.schematic_values((BOARD_DIR / "lumnal.kicad_sch").read_text(encoding="utf-8"))
+        board = {}
+        for blk in re.split(r"\n\t\(footprint\b", (BOARD_DIR / "lumnal.kicad_pcb").read_text(encoding="utf-8"))[1:]:
+            ref = re.search(r'\(property "Reference" "([^"]*)"', blk)
+            val = re.search(r'\(property "Value" "([^"]*)"', blk)
+            if ref and val:
+                board[ref.group(1)] = val.group(1)
+        self.assertGreater(len(set(sch) & set(board)), 100)
+        self.assertEqual(pcb_sourcing.value_changes(sch, board), [])
 
 
 @unittest.skipIf(pcbnew is None or not (BOARD_DIR / "lumnal.kicad_pcb").exists(), "pcbnew or the stored board missing")

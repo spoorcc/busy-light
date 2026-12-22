@@ -110,3 +110,14 @@ Observed (KiCad 10.0.8):
 Not run in this update: `gnd_coverage.py`, `pcb_layout_check.py`, `pcb_testpoints`, the KiKit panel, the JLCPCB DFM check, images of the copper layers (layout intent, RV-037).
 
 Evidence questions and the board: `TPS2553` is on the schematic; `TPS25221` and `TPS3840DL40` are not (no references). The disputed pin types of `TPS2553` IN and ILIM did not produce an ERC finding. The board uses `TPS3808G01DBVR`; the `TPS3808E` EG01 value is not used on the board. Owner decisions still open: WS2812B 12 mA typical or not, ESP32 TX peak convention, TPS3808E EG01 value.
+
+## Update 2026-12-22: R29 value field on the stored board
+
+One field changed on `hw/kicad/board/lumnal.kicad_pcb`: the Value of R29, from 180k to 150k (HW-026, journal 2026-12-21 D4; ADR-0036 amendment). No copper, outline or placement change. Made with `hw/kicad/gen/pcb_sourcing.py` (now also copies Value) in the image that `ci.yml` pins (`kicad-cli` 10.0.8). Before the change the strict DRC and the canary failed on `footprint_symbol_mismatch`.
+
+Observed after the change, same image: `scripts/ci_hw.sh` exit 0; ERC 0 findings; strict DRC 5 tolerated findings; power check 12 nets within 50 mV; netlist comparison no difference; `pcb_layout_check.py` exit 0; hardware tests 1061 passed, 3 skipped (Freerouting jar); regeneration check NOT RUN (no `generate.py`).
+
+`gnd_coverage.py`: `usb_pair_over_gnd` True (0 of the points off ground, 32 pair tracks), which is criterion 1 of HW-025. Its exit code is 1 because of the back-layer fraction (0.000 against 0.80): on this four-layer board the ground zones are on In1.Cu and In2.Cu only. That fraction is from the two-layer trial, not from HW-025. The same output was observed on the board before the change.
+
+Not run: Freerouting, KiKit panel, JLCPCB DFM check, images of the copper layers (no copper changed).
+
