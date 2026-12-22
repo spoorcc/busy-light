@@ -22,9 +22,9 @@
 | R 10 k (R9, R11, R16, R17, R23) | 0402WGF1002TCE, C25744 | Yageo RC0402FR-0710KL | 12-16 report | Same | B |
 | R 330 ohm (R10) | 0402WGF3300TCE, C25104 | Yageo RC0402FR-07330RL | 12-16 report | Same | B |
 | R 470 ohm (R_SU1) | 0402WGF4700TCE, C25117 | Yageo RC0402FR-07470RL | 12-16 report | Same | B |
-| R 150 k (R29) | 0402WGF1503TCE, C25755 | [Yageo RC0402FR-07150KL](https://www.digikey.com/en/products/detail/yageo/RC0402FR-07150KL/726542) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. Several distributors list it as active. Tempco: ±100 ppm/°C on most listings, ±250 on one. JLCPCB class (C93947) not read. | B: check class and tempco |
-| R 5.1 k (new, plan 31, C25905) | 0402WGF5101TCE, C25905 | [Yageo RC0402FR-075K1L](https://www.lcsc.com/product-detail/C105872.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW, ±100 ppm/°C. JLCPCB class not read. | B |
-| R 2.2 k (new, plan 31, C25879) | 0402WGF2201TCE, C25879 | [Yageo RC0402FR-072K2L](https://www.lcsc.com/product-detail/C114762.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. A ±250 ppm/°C result belongs to a different family (RC32H), not this part. JLCPCB class not read. | B |
+| R 150 k (R29) | 0402WGF1503TCE, C25755 | [Yageo RC0402FR-07150KL](https://www.digikey.com/en/products/detail/yageo/RC0402FR-07150KL/726542) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. Tempco: ±100 ppm/°C on most listings, ±250 on one. **JLCPCB class of C93947: Extended (`expand`), read 2026-12-22.** The stored C25755 is Basic, so this lead adds a fee and is not a fee saving. | B, but not Basic: no benefit for the fee |
+| R 5.1 k (new, plan 31, C25905) | 0402WGF5101TCE, C25905 | [Yageo RC0402FR-075K1L](https://www.lcsc.com/product-detail/C105872.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW, ±100 ppm/°C. **JLCPCB class of C105872: Extended (`expand`), read 2026-12-22.** The stored C25905 is Basic. | B, but not Basic: no benefit for the fee |
+| R 2.2 k (new, plan 31, C25879) | 0402WGF2201TCE, C25879 | [Yageo RC0402FR-072K2L](https://www.lcsc.com/product-detail/C114762.html) | 2026-12-21 search | ±1 %, 0402, 50 V, 62.5 mW. A ±250 ppm/°C result belongs to a different family (RC32H), not this part. **JLCPCB class of C114762: Extended (`expand`), read 2026-12-22.** The stored C25879 is Basic. | B, but not Basic: no benefit for the fee |
 | R 16.2 k (R_ILIM1) | RT0603BRD0716K2L, C728583 | Panasonic ERA3AEB1622V | 12-18 report | ±0.1 %, 0603 thin film; out of stock on that snapshot | B: TCR conflict (25 vs 15 ppm/°C) |
 | R 887 k (R21) | AC0603FR-07887KL, C228084 | Yageo RC0603FR-07887KL | 12-18 report | Same value and size; TCR conflict (100 vs 150 ppm) | B: check TCR |
 | R 910 k (R26) | ERJ2RKF9103X, C409936 | Yageo AC0402FR-7W910KL | 12-18 report | Power rating conflict (63 vs 100 mW) | B: check power |
@@ -39,7 +39,7 @@
 | U8 TLV75733PDBVR | TLV75733PDBVR, C485517 | [TLV75733PDYDR (TI, DYD package)](https://www.lcsc.com/product-detail/Linear-Voltage-Regulators-LDO_Texas-Instruments-TLV75733PDBVR_C485517.html) | 12-18 report | Same device, other package; footprint change | B |
 | U11 SN74AHCT1G125DCKR | SN74AHCT1G125DCKR, C350557 | Nexperia 74LVC1G125GW, 74AHC1G125GW | 12-18 report | Same function; input levels and VCC range differ | B: check levels |
 | U2 SN74LVC1G04DCKR | SN74LVC1G04DCKR, C8207 | Nexperia 74LVC1G04GW | 12-18 report | Same function; the distributor pages disagree on Schmitt input | B: check datasheet |
-| U16 TPD4E05U06DQAR | TPD4E05U06DQAR, C138714 | [TECH PUBLIC TPD4E05U06DQAR (LCSC C2827646)](https://www.lcsc.com/product-detail/ESD-Protection-Devices_TECH-PUBLIC-TPD4E05U06DQAR_C2827646.html) | 2026-12-21 search | Same part number, same USON-10 package, listed 4 channels, 5.5 V standoff. A listing, not a datasheet. | B: datasheet and pinout |
+| U16 TPD4E05U06DQAR | TPD4E05U06DQAR, C138714 | [TECH PUBLIC TPD4E05U06DQAR (LCSC C2827646)](https://www.lcsc.com/product-detail/ESD-Protection-Devices_TECH-PUBLIC-TPD4E05U06DQAR_C2827646.html) | 2026-12-21 search | Same part number, same USON-10 package, listed 4 channels, 5.5 V standoff. A listing, not a datasheet. **JLCPCB class of C2827646: Extended (`expand`), read 2026-12-22.** The stored C138714 is also Extended, so no fee change. | B: datasheet and pinout |
 | SW1 B3U-1000P, C231329 | B3U-1000P | GT-TC032A-H015-L1 (G-Switch), HX TS253015A2P | 12-18 report | 3 x 2.5 mm class; forces differ | B: mechanical and coupon check (ADR-0026) |
 | DZ1 BZT52C5V1S, C19077440 | BZT52C5V1S | Taiwan Semiconductor BZT52C5V1S RRG | 12-16 report | Same part number, other maker | B |
 
@@ -57,7 +57,7 @@ Both records are 0603, X5R, 16 V, +-10 %, and both are DC-bias analysed (`hw/sim
 | C2 | same | [Kyocera AVX 0603YD475KAT2A](https://www.lcsc.com/product-detail/C19666.html) | LCSC "Similar"; Octopart same-spec pairing | Same specification as the Samsung part per Octopart. | B: check datasheet and DC bias |
 | C2 | same | Murata GRM188R6YA475KE15D, GRM188R61E475KE11D | LCSC "Upgrade" | Named as upgrades; not verified. | B: check ratings |
 
-Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCPCB for class. Both need the Basic check before use (plan 31 policy).
+Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCPCB for class. Both need the Basic check before use (plan 31 policy). The JLCPCB class of the Taiyo Yuden and Murata C2 leads and the Kyocera AVX leads is still not read.
 
 ## 3. Lines with no credible alternate
 
@@ -86,7 +86,9 @@ Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCP
 - The closest recorded figure is the VIH ceiling in Table 5-4: VDD + 0.3 V, about 3.6 V at 3.3 V. It is a DC input level, not an absolute maximum.
 - H3V3SD3B clamps at 9.5 V at 1 A and 19 V at 20 A. Neither clamp holds GPIO5 below 3.6 V. The pin is protected only by R12 and by the processor's internal diodes, whose ratings are not in any record. This is not verified.
 
-**TVS1 at the ADR-0025 margin (`hw/kicad/sim/vdd_u1_clamp.py`, run 2026-12-21, unchanged model).** The model takes the TVS1 clamp as VBUS_IC. ADR-0021 used 8 to 14 V; H5VHD3BC clamps at 14 V only at 20 A and at 16 V at 25 A, so the 14 V row is not the upper bound for this part.
+**TVS1 at the ADR-0025 margin (`hw/kicad/sim/vdd_u1_clamp.py`, run 2026-12-21, unchanged model).** The model takes the TVS1 clamp as VBUS_IC. The zener model is now checked against the stored part: BZT52C5V1S has ZZT 60 ohm at 5 mA and VZ max 5.4 V, the same as the model's RDIF and VZ_MAX (datasheet saved 2026-12-22). The 'rdif not read' caveat no longer applies. ADR-0021 used 8 to 14 V; H5VHD3BC clamps at 14 V only at 20 A and at 16 V at 25 A, so the 14 V row is not the upper bound for this part.
+
+**Correction (2026-12-22).** The earlier statement that H5VHD3BC clamps higher than PESD5V0S1BA at equal current was wrong. PESD5V0S1BA (read 2026-12-22, `sourcing/snapshots/evidence/tvs-zener-datasheets-2026-12-22/`) is 10 V at 1 A and 14 V at 12 A, and it is rated to 12 A only. A TVS clamp rises with current, so H5VHD3BC, at 14 V at 20 A, is at or below 14 V at 12 A. It is also rated to 25 A. On the datasheet figures, H5VHD3BC is the lower clamp at equal current, not the higher one. The datasheets give maxima only, and the clamp curve between points is not given, so this is a datasheet comparison, not a measurement.
 
 | VBUS_IC (TVS1 clamp) | VDD_U1 | Margin to 7.0 V (TPS3808G01, board) | Margin to 6.5 V (TPS3808E, ADR-0025 proposal) | Against 6.0 V recommended (TPS3808E) |
 |---|---|---|---|---|
@@ -104,7 +106,7 @@ Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to it
 ## 4. Not run, not verified
 
 - No datasheet of any candidate was read in full. No pinout, footprint, electrical or thermal check was done.
-- No JLCPCB class (Basic or Extended) was read for the candidates in section 2 except where the text says so. The class of each candidate must be read before it replaces a Basic part (plan 31 and `jlcpcb-fees-2026-12-20.md`).
+- JLCPCB class was read on 2026-12-22 for C93947, C105872, C114762, C2827646 and C601096 (all Extended, `expand`; the Promotional flag `preferredComponentFlag` was undefined on the pages, so Promotional Extended is not ruled out). The other candidates' classes are not read. The class of each candidate must be read before it replaces a Basic part (plan 31 and `jlcpcb-fees-2026-12-20.md`).
 - No candidate was checked live at a shop, except LCSC stock figures quoted in the search text, with their dates.
 - Lines touching an analysed value need the analysis again: C3, C6 (DC bias), U7 (ILIM), SW1 (coupon, ADR-0026), R22 (Kelvin).
 
@@ -113,7 +115,7 @@ Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to it
 1. Approve datasheet checks for the leads marked B. The eight lines in section 3 each need a decision or a new search, except U9 and J1, which are accepted as single-source for now.
 2. U7: approve the TPS25221 check against the ILIM analysis (only credible drop-in for TPS2553).
 3. C5 and C2: approve the DC-bias analysis of the leads in section 2a (Kyocera AVX for C5 and C2, Taiyo Yuden or Murata for C2). The Murata 2.2 uF candidate from the first list is end-of-life and rejected.
-4. TVS1 (H5VHD3BC, on the board): confirm the part; the ADR-0021, ADR-0024 and ADR-0025 texts still name PESD5V0S1BA. Section 3a shows the TPS3808E margin falls to +0.17 V with the 16 V clamp; decide before the TPS3808E change, and run TC-217.
+4. TVS1 (H5VHD3BC, on the board): confirm the part; the ADR-0021, ADR-0024 and ADR-0025 texts still name PESD5V0S1BA. Section 3a shows the TPS3808E margin falls to +0.17 V with the 16 V clamp; decide before the TPS3808E change, and run TC-217. The datasheets do not favour a fallback to PESD5V0S1BA on clamp grounds (see the correction in section 3a); the fallback would cost USD 3.07 per order (Extended) and is rated only to 12 A.
 5. TVS2 (H3V3SD3B, the assistant's choice): confirm or revert (journal D6). Section 3a: neither TVS2 part keeps the pin below 3.6 V, so the pin's own limits are the open point.
 6. U9 and J1: accepted as single-source for now (owner, 2026-12-21). No further search.
 7. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
