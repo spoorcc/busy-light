@@ -36,9 +36,9 @@ Reading: most of these are slow logic lines, where the return path matters littl
 
 1. **Owner:** decide the interim current cap and the housing material (report of section 2).
 2. **Owner:** approve an EMC and ESD requirement. None exists (compliance matrix F2, open since 2026-11-03), so no EMC work on the board can trace to one. I can draft it.
-3. ESD discharge simulation at the J1 pins (IEC 61000-4-2 gun model, ngspice, TVS data from the datasheets). No new tool needed.
+3. ESD discharge simulation at the J1 pins: **done the same day**, see `analysis-esd-usb-2026-12-22.md`. It proposes series resistor footprints in D+ and D- (owner decision).
 4. Trial run of kicad-happy on a copy of the board.
-5. KiTherm for component hot spots, once the current cap is fixed.
+5. KiTherm for component hot spots, once the current cap is fixed. A first pass with the existing models is in the thermal report (parts in the housing).
 6. With hardware: TC-213 (temperature) and a near-field scan of the LED data links, the USB cable and the module area.
 
 ## 5. Not done
