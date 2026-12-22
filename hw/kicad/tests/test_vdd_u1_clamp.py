@@ -23,5 +23,12 @@ class VddU1Clamp(unittest.TestCase):
         self.assertAlmostEqual(m["TPS3808E abs max 6.5 V"], 0.392, places=2)
         self.assertLess(m["TPS3808E recommended 6.0 V"], 0.0)   # above the recommended row during the clamp
 
+    def test_level_at_15_and_16_v_match_the_h5vhd3bc_typical_and_maximum_clamp_at_25_a(self):
+        # Datasheet typical (Fig. 4, about 15 V at 25 A) and table maximum (16 V at 25 A), read 2026-12-22
+        self.assertAlmostEqual(vc.vdd_u1(15.0), 6.2208, places=3)
+        self.assertAlmostEqual(vc.vdd_u1(16.0), 6.3340, places=3)
+        self.assertAlmostEqual(vc.margins(16.0)["TPS3808E abs max 6.5 V"], 0.166, places=2)
+
     def test_monotonic(self):
         self.assertLess(vc.vdd_u1(8.0), vc.vdd_u1(14.0))
+        self.assertLess(vc.vdd_u1(14.0), vc.vdd_u1(16.0))
