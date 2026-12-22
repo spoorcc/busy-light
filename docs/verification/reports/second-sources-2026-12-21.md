@@ -49,15 +49,15 @@ Both records are 0603, X5R, 16 V, +-10 %, and both are DC-bias analysed (`hw/sim
 
 | Line | BOM MPN, LCSC | Lead | Source | Finding | Status |
 |---|---|---|---|---|---|
-| C5 2.2 uF 16 V X5R 0603 | CL10A225KO8NNNC, C23630 | [Kyocera AVX 0603YD225KAT2A](https://www.lcsc.com/product-detail/C23630.html) | LCSC "Direct" alternative; Octopart same-spec pairing (2026-12-21 search) | 2.2 uF, X5R, 16 V, +-10 %, 0603 per Octopart. Price about 0.0235 USD on LCSC (snapshot). | B: DC-bias analysis and datasheet |
-| C5 | same | [Murata GRM188R6YA225KA12D](https://www.lcsc.com/product-detail/C23630.html) | LCSC "Upgrade" | Not verified; named as upgrade only. | B: check datasheet and ratings |
+| C5 2.2 uF 16 V X5R 0603 | CL10A225KO8NNNC, C23630 | Kyocera AVX 0603YD225KAT2A | LCSC "Direct" alternative; Octopart same-spec pairing (2026-12-21 search) | 2.2 uF, X5R, 16 V, +-10 %, 0603 per Octopart. **Correction 2026-12-22:** the earlier link pointed to the Samsung BOM part page (C23630), not to this part. A search on 2026-12-22 found no LCSC number for 0603YD225KAT2A (LCSC C597234 is 06036D225KAT2A, another series). The BOM part C23630 is JLCPCB Basic (`base`). | B: no LCSC part found; find one, then datasheet and DC bias |
+| C5 | same | Murata GRM188R6YA225KA12D | LCSC "Upgrade" | Not verified; named as upgrade only. The earlier link pointed to the Samsung page (C23630); no LCSC number read for this part. | B: find LCSC number, check datasheet and ratings |
 | C5 | same | Murata GRM188R61C225KE15D | 2026-12-21 search | **Rejected:** Arrow LTB, LionCircuits EOL. | Not valid |
-| C2 4.7 uF 16 V X5R 0603 | CL10A475KO8NNNC, C19666 | [Taiyo Yuden EMK107ABJ475KA-T](https://www.lcsc.com/product-detail/C19666.html) | LCSC "Direct" alternative | Listed as a direct alternative; ratings not read from its datasheet. | B: check datasheet and DC bias |
+| C2 4.7 uF 16 V X5R 0603 | CL10A475KO8NNNC, C19666 | [Taiyo Yuden EMK107ABJ475KA-T, LCSC C92758](https://www.lcsc.com/product-detail/C92758.html) | LCSC "Direct" alternative; LCSC page read 2026-12-22 (title matches, stock 19,440) | JLCPCB class **Extended** (`expand`), read 2026-12-22: the feeder fee applies (USD 3.07 per part, Economic PCBA). The BOM part C19666 is Basic. Ratings not read from its datasheet. | B: check datasheet and DC bias; fee decision |
 | C2 | same | [Murata GRM188R61C475KE11D](https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61C475KE11D/4905341) | DigiKey parametric equivalent; Murata datasheet copy (Octopart) | 4.7 uF, +-10 %, 16 V, X5R, 0603, -55 to 85 C. DigiKey active, lead time 12 to 17 weeks depending on listing. | B: datasheet on murata.com and DC bias |
-| C2 | same | [Kyocera AVX 0603YD475KAT2A](https://www.lcsc.com/product-detail/C19666.html) | LCSC "Similar"; Octopart same-spec pairing | Same specification as the Samsung part per Octopart. | B: check datasheet and DC bias |
+| C2 | same | [Kyocera AVX 0603YD475KAT2A, LCSC C1512034](https://www.lcsc.com/product-detail/C1512034.html) | LCSC "Similar"; Octopart same-spec pairing; LCSC page read 2026-12-22 | Same specification as the Samsung part per Octopart. JLCPCB class **Extended** (`expand`), read 2026-12-22: fee applies. LCSC stock reads 3 units on 2026-12-22. | B: check datasheet and DC bias; stock and fee decision |
 | C2 | same | Murata GRM188R6YA475KE15D, GRM188R61E475KE11D | LCSC "Upgrade" | Named as upgrades; not verified. | B: check ratings |
 
-Note: the Murata GRM188R61C475KE11D and the Kyocera part are not checked at JLCPCB for class. Both need the Basic check before use (plan 31 policy). The JLCPCB class of the Taiyo Yuden and Murata C2 leads and the Kyocera AVX leads is still not read.
+Note (2026-12-22): JLCPCB class read for C92758 (Taiyo Yuden) and C1512034 (Kyocera AVX 0603YD475KAT2A): both Extended (`expand`). The Samsung BOM parts C23630 and C19666 are Basic. The C2 leads therefore add the feeder fee unless a Basic part is found. The Murata GRM188R61C475KE11D is not checked for class or LCSC number. The 2026-12-21 links to C23630 and C19666 were the BOM parts' pages, not the leads', and are corrected above.
 
 ## 3. Lines with no credible alternate
 
@@ -102,6 +102,8 @@ Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to it
 **Open points found in the datasheet:**
 - H5VHD3BC has VRWM 5 V max. USB VBUS can reach 5.25 V (USB Type-C range). The datasheet gives no leakage figure above 5 V. The stored PESD5V0S1BA also has a 5 V working voltage, so this is not new, but it is not covered by either datasheet.
 - The H5VHD3BC has no clamp value at 1 A in the datasheet (only 14 V at 20 A and 16 V at 25 A), so its low-current behaviour is unknown.
+
+**H5VHD3BC leakage at VBUS up to 5.25 V (read 2026-12-22, `sourcing/snapshots/evidence/tvs-datasheets-2026-12-21/`).** The datasheet gives VRWM 5 V max, IR 0.2 uA max at VR = 5 V and 25 degC only, VBR 6 V min (IR = 1 mA) and CJ 100 pF max. It gives no leakage above 5 V and no value at 85 degC. USB VBUS can reach 5.25 V, so the leakage at that voltage is not stated. The breakdown minimum of 6 V gives 0.75 V of headroom above 5.25 V, but this is not a leakage figure. The datasheet curves (section 'Ratings and Characteristics Curves') were not read for this point. Open: a leakage figure at 5.25 V, or a bench check (TC-217 and the VBUS leakage test).
 
 ## 4. Not run, not verified
 
