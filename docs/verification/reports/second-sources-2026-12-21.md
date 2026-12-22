@@ -105,6 +105,22 @@ Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to it
 
 **H5VHD3BC leakage at VBUS up to 5.25 V (read 2026-12-22, `sourcing/snapshots/evidence/tvs-datasheets-2026-12-21/`).** The datasheet gives VRWM 5 V max, IR 0.2 uA max at VR = 5 V and 25 degC only, VBR 6 V min (IR = 1 mA) and CJ 100 pF max. It gives no leakage above 5 V and no value at 85 degC. USB VBUS can reach 5.25 V, so the leakage at that voltage is not stated. The breakdown minimum of 6 V gives 0.75 V of headroom above 5.25 V, but this is not a leakage figure. The datasheet curves (section 'Ratings and Characteristics Curves') were not read for this point. Open: a leakage figure at 5.25 V, or a bench check (TC-217 and the VBUS leakage test).
 
+### 3b. WS2812B-2020 LEDs (D1 and others): lead datasheets read, 2026-12-22
+
+The BOM part is WS2812B-2020-V6, LCSC C52917434, JLCPCB Extended. Datasheets saved in `sourcing/snapshots/evidence/led-ws2812-leads-2026-12-22/`.
+
+| Lead | LCSC | Pinout | Operating temperature | VDD | Current | JLCPCB class | Verdict |
+|---|---|---|---|---|---|---|---|
+| Worldsemi WS2812C-2020-V1 | C2976072 | Same as BOM: DO, GND, DI, VDD (pins 1 to 4) | **-25 to +85 C** (BOM -40 to +85) | 3.7 to 5.3 V (BOM 3.3 to 5.3) | 5 mA per channel (datasheet feature); 12 mA typical for the BOM part | Extended (no fee change) | **Candidate.** Timing windows and reset match the BOM part. Blocked if the product must run at -40 C (hw.md line 329 brackets -40 C). Brightness at 5 mA to check against SYS-001. |
+| Xinglight XL-2020RGBC-SK6812B | C5349956 | **Not the same:** 6 pins (DO, NC, GND, DI2, DI, VDD) | -40 to +85 C | 3.5 to 5.5 V | not stated in the read text | Extended | Not a drop-in. A footprint change is needed. SK6812 protocol, not checked against the WS2812 timing. |
+| OPSCO SK6812-EC20 | C2909058 | **Not the same:** VDD on pin 1, DIN on pin 4 | not read | not read | 12 mA version | Extended | Not a drop-in. Pin order differs. |
+
+Notes:
+- The WS2812C-2020-V1 pinout, timing windows (T0H 220 to 380 ns; T1H, T0L, T1L 580 ns to 1 us; reset above 280 us), VIH (2.7 V minimum) and VIL (0.7 V maximum) match the BOM part's evidence file within the values read.
+- All three leads are Extended, as the BOM part is, so the lead carries no fee change.
+- The 2026-12-22 search was not exhaustive for WS2812-type 2020 parts. Other vendors and the Basic class were not searched.
+- The owner decides. Recommended: keep the BOM part and ask whether the product must run at -40 C. If it does not, WS2812C-2020-V1 is the lead to take to a brightness check and a datasheet-to-board timing check.
+
 ## 4. Not run, not verified
 
 - No datasheet of any candidate was read in full. No pinout, footprint, electrical or thermal check was done.
@@ -121,6 +137,7 @@ Reading: with the H5VHD3BC clamp, the proposed TPS3808E keeps only +0.17 V to it
 5. TVS2 (H3V3SD3B, the assistant's choice): confirm or revert (journal D6). Section 3a: neither TVS2 part keeps the pin below 3.6 V, so the pin's own limits are the open point.
 6. U9 and J1: accepted as single-source for now (owner, 2026-12-21). No further search.
 7. Plan 26 section 1 applies: each change to a record needs your decision. Nothing in `sourcing/avl/` was changed.
+8. WS2812B-2020 LEDs: must the product run at -40 C? If yes, keep the BOM part (no lead qualifies; section 3b). If no, WS2812C-2020-V1 (C2976072) goes to a brightness check. Owner decision.
 
 ## Requirements
 - [HW-008](../../site/reference/requirements/hardware.md#hw-008-shop-manufacturability) Shop manufacturability
