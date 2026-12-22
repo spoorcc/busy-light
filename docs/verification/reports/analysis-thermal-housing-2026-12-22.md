@@ -76,3 +76,44 @@ Recommendation: do not unlock HIGH on the present housing. Before the first use 
 - One mean temperature. The lid over the LEDs and local hot spots are higher, so a pass here is not a pass of HW-013.
 - h_conv and the emissivity are assumptions. All electrical power is taken as heat; light that leaves lowers the real value. With 20 % of the LED power leaving as light (an assumption) the HIGH shell is 5 to 8 K lower (69 to 101 degC) and still exceeds the PETG limit in every case.
 - Not evaluated: warm-up time, touch temperature limits of EN 62368-1 (standard not read), photobiological safety (EN 62471), any measurement.
+
+## Parts in the housing (HW-013: every part within its rated limit)
+
+Script: `mech/analysis/part_temperatures.py` (tests `test_part_temperatures.py`). The air and the parts in the housing are at least as warm as the shell, so the four mean shell temperatures at room 35 degC are used as the lowest ambient of a part. The real values are higher.
+
+| Level | Mean shell, four cases (degC) |
+|---|---|
+| DEFAULT | 50, 56, 57, 66 |
+| HIGH_LOCKED | 60, 70, 72, 85 |
+| HIGH | 74, 88, 91, 109 |
+
+Cases of four in which the shell alone is above the part rating:
+
+| Part | Rating degC | DEFAULT | HIGH_LOCKED | HIGH | Source |
+|---|---|---|---|---|---|
+| U1 TUSB321 (CC detection) | 70 | 0 | 2 | 4 | TUSB321.rec_ta |
+| SW1 B3U-1000P (button) | 70 | 0 | 2 | 4 | web search, not the maker's sheet |
+| D1 to D36 WS2812B-2020 | 85 | 0 | 0 | 3 | WS2812B-2020-V6.abs_max_topt |
+| J1 USB-C receptacle | 85 | 0 | 0 | 3 | USB-C-RECEPTACLE.temp_range |
+| X5R capacitors (C2, C3, C5 to C7) | 85 | 0 | 0 | 3 | class definition |
+| U9 ESP32-C3-MINI-1-H4X | 105 | 0 | 0 | 1 | esp32-c3-mini-1.yaml, part description |
+
+Junction temperature (degC), lowest and highest case; the limit is 125 degC:
+
+| Part and case | DEFAULT | HIGH_LOCKED | HIGH |
+|---|---|---|---|
+| U7 | 55 to 71 | 75 to 102 | 118 to 158 |
+| U8 polling, DBV EVM | 63 to 79 | 73 to 98 | 87 to 122 |
+| U8 polling, DBV JEDEC | 81 to 96 | 91 to 115 | 104 to 140 |
+| U8 firmware download, DBV EVM | 85 to 101 | 95 to 120 | 109 to 144 |
+| U8 firmware download, DBV JEDEC | 130 to 146 | 140 to 165 | 153 to 189 |
+
+Reading:
+
+- **DEFAULT:** no ambient rating is exceeded by the shell alone. This does not show that they are met.
+- **HIGH_LOCKED:** the CC detection IC (U1, 0 to 70 degC) and the button (to 70 degC) are exceeded in two of four cases.
+- **HIGH:** U1 and the button are exceeded in all cases; the LEDs, the USB receptacle and the X5R capacitors in three; the module in one.
+- **U8, the 3V3 regulator (DBV package), is the tightest junction.** During a firmware download it is 130 to 146 degC already at DEFAULT with the JEDEC thermal resistance, and 85 to 101 degC with the figure of TI's evaluation board. The stored four-layer board lies between the two; where is not known. `analysis-regulator-heat.md` found the same risk and the owner chose the DBV package with a firmware limit on the transmit duty; that limit has to hold in the warm housing too.
+- **U7** at HIGH reaches 118 to 158 degC.
+
+Consequences (owner decisions): a requirement that the firmware lowers the LED cap while it downloads an update would reduce the U8 case; TC-213 should record the U8 and U1 temperatures, with one run during a download.
