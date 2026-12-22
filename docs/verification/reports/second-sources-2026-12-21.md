@@ -9,8 +9,8 @@
 
 ## 1. Result
 
-- **Lines with at least one lead:** 28 of 36 (26 in section 2, and C5 and C2 in section 2a).
-- **Lines with no credible alternate found:** 8. These are listed in section 3 and need an owner decision (a datasheet search, a waiver, or a design change).
+- **Lines with at least one lead:** 28 of 36 as counted on 2026-12-21 (26 in section 2, and C5 and C2 in section 2a). Correction 2026-12-22: C5 has no LCSC-orderable lead (section 2a), so **27 of 36** lines have an orderable lead. Both C2 leads are verified on LCSC but are JLCPCB Extended (fee).
+- **Lines with no credible alternate found:** 8 on 2026-12-21, listed in section 3; on 2026-12-22 C5 is added (no orderable lead), giving **9**. They need an owner decision (a datasheet search, a waiver, or a design change). The D1 WS2812B line has a candidate, WS2812C-2020-V1, blocked if the product must run at -40 C (section 3b).
 
 ## 2. Lines with a lead
 
