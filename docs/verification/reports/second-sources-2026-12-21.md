@@ -121,6 +121,18 @@ Notes:
 - The 2026-12-22 search was not exhaustive for WS2812-type 2020 parts. Other vendors and the Basic class were not searched.
 - The owner decides. Recommended: keep the BOM part and ask whether the product must run at -40 C. If it does not, WS2812C-2020-V1 is the lead to take to a brightness check and a datasheet-to-board timing check.
 
+### 3c. R22 Kelvin lead: Vishay WSKW0612 (2026-12-22)
+
+The R22 line (RLM12FTCMR005, TA-I, 2-terminal) is the owner's choice of 2026-12-21 and is checked here only for the Kelvin question. Evidence: `sourcing/snapshots/evidence/wsk0612-kelvin-lead-2026-12-22/`.
+
+- **Lead:** Vishay WSKW0612, 0612 body, 4-terminal Kelvin, 5 mOhm 1 % 1 W (DigiKey lists WSKW06125L000FEA; LCSC C-number not found on 2026-12-22).
+- **Predecessor datasheet read:** WSK0612 (end of life Feb 2021, replaced by WSKW0612). It shows a 4-terminal Kelvin design with 1.0 W at 70 C, 1 %, 0.50 to 5.0 mOhm, and 5 mOhm as an available value. TCR 0 to -150 ppm/C for 3 to 5 mOhm (the successor's TCR is not read).
+- **Footprint:** a different land. The 0612 pad drawing (WSK0612, page 3) gives pad b = 3.43 mm and dimension c = 0.76 mm (the drawing labels are not read as gap or length), against the board's `R_1206_Kelvin` land of 4.05 x 1.75 mm overall (`hw/kicad/gen/custom_fp.py`). A footprint change is needed in any case.
+- **Stock and class:** LCSC WSK06125L000FEA is discontinued (stock 0). LCSC WSKW06121L000FEA (1 mOhm, C1517439) shows stock 70. No LCSC or JLCPCB record for the 5 mOhm WSKW0612.
+- **Effect on the HW-017 drop:** none of the numbers above changes the 100 mV link limit: 5.14 mOhm at 1.72 A is about 8.8 mV. The TCR difference matters only for the current-sense accuracy, which is not analysed here.
+- **Not run:** the WSKW0612 datasheet (vishay.com refused by the proxy), the successor's TCR and power derating at 70 C, and a Kelvin-sense accuracy analysis.
+- **Owner:** the Kelvin decision (HW-017, plan 11 C5) stays with the owner. Options: keep RLM12 (2-terminal, check the sense trace layout in section 3a), or change to WSKW0612 with a new footprint (new AVL record, footprint change, ADR-0016 review).
+
 ## 4. Not run, not verified
 
 - No datasheet of any candidate was read in full. No pinout, footprint, electrical or thermal check was done.
