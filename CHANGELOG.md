@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- Pin and part limit check of the whole board (`hw/sim/scripts/pin_limits.py`, report `analysis-pin-limits-2026-12-23.md`): 141 checks. New: the CC controller output can sit 0.4 V above its rating at a high USB voltage (microamps only). TVS1, TVS2 and DZ1 have no claims in the evidence register.
 - Board temperature simulation with KiTherm (report `analysis-thermal-board-kitherm-2026-12-23.md`): with only air around it the board is far warmer than the shell, so the hottest LED can pass its 85 degC limit even at the default current cap. A gap pad to the floor lowers this. Assumed heat transfer, no measurement.
 - DC voltage drop and current density with padne (report `analysis-dc-drop-padne-2026-12-22.md`): the drops agree in size with the project power check; one +5V via at the load switch carries most of the LED current.
 - Copper R and L estimate of the stored board (`hw/sim/scripts/parasitics.py`, report `analysis-layout-parasitics-2026-12-22.md`): CC1 does not pass through the ESD array U16 while CC2 does; the other results need no change. An estimate from formulas, not a field solver.
