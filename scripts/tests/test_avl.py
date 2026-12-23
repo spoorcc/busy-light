@@ -104,7 +104,7 @@ lifecycle:
 provenance: "a provenance text"
 """
 RECORD_NAME = "10k--r-0402-1005metric.yaml"
-EXPECTED_RECORDS = 34  # the used keys of the stored schematic (plan 26 S2.0)
+EXPECTED_RECORDS = 33  # used keys of the stored schematic (plan 26 S2.0); 34 before 2026-12-23
 SHOPS = {"lcsc": {"name": "lcsc"}}
 
 

@@ -44,7 +44,7 @@ CAP_VOLTS = {
 # Fitted parts that this script cannot grade, and why. Test points, fiducials and the button contacts need no limit.
 NO_LIMIT = {
     "TVS1": "fitted part H5VHD3BC has no claim in the evidence register (5 V stand-off below the 5.5 V maximum, journal D5)",
-    "TVS2": "fitted part H3V3SD3B has no claim in the evidence register (3.3 V stand-off, the line idles at up to 3.35 V)",
+    "TVS2": "fitted part H5VHD3BC has no claim in the evidence register (5 V stand-off, no clamp value at 1 A in the datasheet; journal 2026-12-23 decision 1)",
     "DZ1": "fitted part BZT52C5V1S has no claim in the evidence register (cited by hash in worst_case.py only)",
     "SW1": "a switch contact to ground behind R12; no voltage limit claimed",
 }

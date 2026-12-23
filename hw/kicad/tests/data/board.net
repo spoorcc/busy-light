@@ -10045,15 +10045,15 @@
 		)
 		(comp
 			(ref "TVS2")
-			(value "ESD diode")
+			(value "TVS")
 			(footprint "Diode_SMD:D_SOD-323")
 			(fields
 				(field
-					(name "MPN") "H3V3SD3B")
+					(name "MPN") "H5VHD3BC")
 				(field
 					(name "Manufacturer") "Zhuhai Hongjiacheng")
 				(field
-					(name "LCSC") "C20615802")
+					(name "LCSC") "C20615804")
 				(field
 					(name "Function") "ESD clamp, BUTTON (ADR-0026)")
 				(field
@@ -10072,7 +10072,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "H3V3SD3B")
+				(value "H5VHD3BC")
 			)
 			(property
 				(name "Manufacturer")
@@ -10080,7 +10080,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C20615802")
+				(value "C20615804")
 			)
 			(property
 				(name "Function")

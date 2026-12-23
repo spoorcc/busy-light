@@ -27,8 +27,7 @@ SWAPS = {
     "BZT52C5V1S": ("BZT52C5V1S", "hongjiacheng", "C19077440", "C545356", "BZT52C5V1S"),
     # owner decision of 2026-12-21 (journal D4, D5): value change of R29, part change of TVS1
     "150k": ("0402WGF1503TCE", "UNI-ROYAL", "C25755", "C25760", "0402WGF1803TCE"),
-    # owner decision of 2026-12-21 (journal D6): TVS2 on a fee-free part with a known 1 A clamp
-    "ESD diode": ("H3V3SD3B", "Zhuhai Hongjiacheng", "C20615802", "C51450", "PESD3V3L1BA,115"),
+    # 2026-12-23 (owner choice): TVS2 uses the TVS record (H5VHD3BC); journal D6 superseded
     "TVS": ("H5VHD3BC", "Zhuhai Hongjiacheng", "C20615804", "C19224", "PESD5V0S1BA,115"),
 }
 

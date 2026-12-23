@@ -5638,7 +5638,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD diode"
+		(property "Value" "TVS"
 			(at 0.1 1.9 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -5676,7 +5676,7 @@
 				)
 			)
 		)
-		(property "MPN" "H3V3SD3B"
+		(property "MPN" "H5VHD3BC"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5700,7 +5700,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C20615802"
+		(property "LCSC" "C20615804"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

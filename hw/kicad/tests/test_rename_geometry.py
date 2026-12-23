@@ -5,6 +5,7 @@ The "before" content comes from git at BEFORE. A shallow checkout (CI) does not 
 recorded run of the plan 25 report is the evidence. The lasting check is scripts/rename_product.py --check.
 """
 
+import re
 import subprocess
 import tempfile
 import unittest
@@ -32,14 +33,26 @@ SWAPPED_BACK = [("CC0603KRX7R9BB104", "CL10B104KB8NNNC"), ("C14663", "C1591"), (
                 # 2026-12-21 (journal D4, D5): R29 180k -> 150k, TVS1 -> H5VHD3BC
                 ("0402WGF1503TCE", "0402WGF1803TCE"), ("C25755", "C25760"), ('"150k"', '"180k"'),
                 ("H5VHD3BC", "PESD5V0S1BA,115"), ("C20615804", "C19224"), ("Zhuhai Hongjiacheng", "Nexperia"),
-                # 2026-12-21 (journal D6): TVS2 -> H3V3SD3B
-                ("H3V3SD3B", "PESD3V3L1BA,115"), ("C20615802", "C51450")]
+                ]
+
+# 2026-12-23 (owner choice in chat): TVS2 uses the TVS1 part (H5VHD3BC), so the same strings occur twice. Journal D6
+# (H3V3SD3B) is superseded. Before the rename TVS2 was PESD3V3L1BA with C51450 and the value "ESD diode". These
+# replacements apply only inside the block of the placed TVS2 (schematic symbol or board footprint).
+TVS2_BACK = [('"MPN" "H5VHD3BC"', '"MPN" "PESD3V3L1BA,115"'), ('"LCSC" "C20615804"', '"LCSC" "C51450"'),
+             ('"Value" "TVS"', '"Value" "ESD diode"')]
+BLOCK_START = re.compile(r"^(?=  \(symbol |\t\(footprint )", re.M)
 
 
 def swapped_back(text: str) -> str:
-    for new, old in SWAPPED_BACK:
-        text = text.replace(new, old)
-    return text
+    out = []
+    for block in BLOCK_START.split(text):
+        if '"Reference" "TVS2"' in block:
+            for new, old in TVS2_BACK:
+                block = block.replace(new, old)
+        for new, old in SWAPPED_BACK:
+            block = block.replace(new, old)
+        out.append(block)
+    return "".join(out)
 
 
 def before(path: str) -> str | None:

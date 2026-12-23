@@ -93,7 +93,7 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "U9": (None, None, "CUSTOM:ESP32-C3-MINI-1", "ESP32-C3-MINI-1"),    # no such footprint in the KiCad libraries; pcb_full.derive_u9_footprint writes it
     "R9": (*R0402, "10k"), "C7": (*C0402, "1u"),
     "SW1": SW1_PART,     # the Omron B3U-1000P (plan 11 C8, ADR-0026)
-    "R12": (*R0402, "1k"), "TVS2": (*TVS, "ESD diode"),
+    "R12": (*R0402, "1k"), "TVS2": (*TVS, "TVS"),   # journal D6, decided 2026-12-23: same part as TVS1 (H5VHD3BC)
     "U11": (*AHCT125, "74AHCT1G125"),
     "R10": (*R0402, "330"), "R11": (*R0402, "10k"), "C4": (*C1206, "DNP spare"), "C32": (*C1206, "DNP spare"),   # HW-016: two spare 1206 footprints on +5V (bottom side, not fitted)
     "R22": (None, None, R22_KELVIN_FP, "5m 1% 1W"),   # HW-017: 5 mohm current-sense link VBUS -> VBUS_IC, four-pin Kelvin footprint (plan 11 C5)

@@ -101,7 +101,7 @@ def limits(data: dict, step: dict) -> tuple[float | None, float | None, str]:
         return (
             rail_floor(data, step["rail"]),
             None,
-            "volts of the rail over the current limit of P1",
+            "volts of the rail over the current limit of this step",
         )
     if "calc" in step.get("expect", {}):
         row = calc_row(step["expect"]["calc"])
@@ -261,7 +261,7 @@ def render(data: dict, layout: Layout) -> str:
         "- **Trace:** HW-006, HW-013, HW-017, HW-020, HW-021; test cases TC-206, TC-213, TC-217, TC-219",
         "- **Generated:** by `hw/sim/scripts/bench_plan.py --write` from `hw/sim/bench_steps.yaml` and the stored board. "
         "Change the data file, not this page.",
-        "- **Replaces:** nothing yet. `p1-bring-up-procedure.md` describes a gate that is gone and stays as history.",
+        "- **Replaces:** nothing yet. The earlier bring-up procedure describes a gate that is gone and stays as history in git.",
         "",
         "## Rules",
         "",

@@ -67,7 +67,7 @@ uploads or come from hosts that were not reachable). The downloads were kept out
 The owner answered eight questions in chat on 2026-12-23. These are the owner's decisions as recorded here. They are not
 document approvals: nothing below sets `Approved` or `Accepted`. Written approvals are listed under "Waiting for the owner".
 
-1. **TVS2 (button ESD diode):** "H5VHD3BC (aanbevolen)". The board still carries H3V3SD3B. Both parts are Promotional
+1. **TVS2 (button ESD diode):** "H5VHD3BC (aanbevolen)". The board carried H3V3SD3B until the change in the section "Applied after the owner's choices" below. Both parts are Promotional
    Extended (USD 0 feeder fee in the fee snapshot), so the choice changes no fee. Change needed: `sourcing/avl/esd-diode.yaml`,
    the TVS2 value in `hw/kicad/gen/layout_full.py`, schematic, board (needs pcbnew, not available here), netlists, and three
    tests (`hw/kicad/tests/test_sourcing.py`, `test_rename_geometry.py`, `scripts/tests/test_order_cost_swaps.py`). Journal D6
@@ -147,7 +147,7 @@ are listed in the review notes; their findings are not all verified. The main op
 
 - Written approval of the HW-021 criterion 3 removal (decision 4); the owner's word is in chat only.
 - Written acceptance of RISK-067, RISK-070 and RISK-071 (decisions 4, 5, 6).
-- TVS2 board change (decision 1): needs KiCad (pcbnew, kicad-cli) to regenerate board and netlists; not available here.
+- (Done, see the section below) TVS2 board change (decision 1).
 - R6 / R29 choice (decision 3): 100 k / 165 k changes R29 only; the BOM class and the requirement check come first.
 - Rail for the TUSB321 OUT1 pull-ups (decision 8).
 - LED 85 degC reference (ambient or junction) from the vendor.
@@ -157,6 +157,56 @@ are listed in the review notes; their findings are not all verified. The main op
 
 ## Not run
 
-No measurement. No KiCad: schematic, board, netlist regeneration and the hardware CI job (`scripts/ci_hw.sh`) were not run.
+No measurement. The hardware CI job (`scripts/ci_hw.sh`) was run on the stored board before and after the TVS2 change, with KiCad 10.0.9 (see below); its regeneration check was NOT RUN (`hw/kicad/src/generate.py` does not exist). The mechanical, software and site jobs were not run.
 The fab release test and the mechanical, software and site jobs were not run. The USB Type-C specification could not be read
 (usb.org not reachable).
+
+## Applied after the owner's choices (later on 2026-12-23)
+
+Scope: the owner's chat answer on decision 1 (TVS2 = H5VHD3BC, the part of TVS1) and the tools needed to check it.
+No other board change. The owner had not approved any requirement; this is a part choice the owner made in chat.
+
+- **Tools:** KiCad 10.0.9 installed from the PPA (`kicad`, `kicad-libraries`, Ubuntu noble archive refreshed with `apt-get update`).
+  `pcbnew` and `kicad-cli` work. A venv with `scipy`, `kiutils`, `kikit` and the project's test dependencies was made in the scratchpad.
+- **Schematic:** `hw/kicad/gen/layout_full.py` regenerated; the stored schematic was byte-identical to the generator output before the change.
+  The change is the TVS2 symbol key `ESD diode` -> `TVS` (the TVS1 record). Schematic diff: value, MPN and LCSC of TVS2 only.
+- **Board:** `pcb_sourcing.py` applied the same three fields (`TVS2`: value, MPN, LCSC). Board diff: 6 lines, all TVS2.
+  The copper comparison with the committed board (`test_the_copper_of_the_board_is_unchanged`, pcbnew) passed.
+- **Records:** `sourcing/avl/esd-diode.yaml` removed (`git rm`); `sourcing/avl/tvs.yaml` provenance says that TVS2 uses this part.
+  The used-key count is 33, not 34 (`scripts/tests/test_avl.py`, `test_check_sourcing.py`).
+- **Test data:** `hw/kicad/tests/data/board.net` and `board-generated.net`: the three TVS2 values replaced (6 lines in each).
+  The regenerated netlist equals the stored one except for these lines (checked with the test's own builder and `strip_design`).
+- **Analysis:** `hw/sim/scripts/pin_limits.py` note for TVS2 now names H5VHD3BC. The TVS2 clamp analysis is `analysis-tvs2-and-link-2026-12-21.md`.
+  The datasheet has no clamp value at 1 A for H5VHD3BC (14 V at 20 A, 16 V at 25 A): the low-current clamp on the BUTTON pin is an open risk.
+- **Rename test:** the back-mapping for the old names now applies only inside the TVS2 block (`hw/kicad/tests/test_rename_geometry.py`),
+  because TVS1 and TVS2 now carry the same strings.
+- **Version names:** two strings in `hw/sim/scripts/bench_plan.py` used the step label `P1` and a file name with `p1-`; the rule VN-02
+  flagged them. Reworded; the bench plan page was not written (`--write` not used; the page is not in the repository).
+- **CHANGELOG:** the `[Unreleased]` TVS2 entry now states the owner's choice and the open clamp risk.
+
+### Test results (after the change, KiCad 10.0.9, scratchpad venv)
+
+| Check | Before the change | After the change |
+|---|---|---|
+| `scripts/ci_hw.sh` (ERC, DRC, fab check, power check, quality gate) | ran, all gate lines PASS, 0 findings in the gate | ran, identical output except the TVS2 line in the BOM |
+| `hw/kicad` tests (`pytest tests`) | 1058 passed, 2 failed, 4 skipped | 1061 passed, 0 failed, 3 skipped |
+| `hw/sim/scripts` tests | 199 passed | 199 passed |
+| `scripts/tests` | 1071 passed, 3 failed (avl count, VN-02 x2) | 1074 passed, 1 skipped |
+| `scripts/check_traceability.py` | 0 errors, 1 warning (RISK-070 has no mitigation) | 0 errors, 1 warning (same) |
+
+The two `hw/kicad` failures before the change were: the netlist regeneration test (TVS2 value in the data file) and the panel tab
+test, which needed `kikit`; `kikit` is now installed in the scratchpad venv and is not a project dependency in `pyproject.toml`.
+The `scripts/tests` failures before the change were the record count and two version-name findings in `bench_plan.py`.
+
+### Not run
+
+- `hw/kicad/src/generate.py` (regeneration check in `ci_hw.sh`): the file does not exist; the check printed NOT RUN.
+- The 3 skipped `hw/kicad` tests were not identified.
+- IEC 61000-4-2 test, measurement of the BUTTON pin clamp, measurement of the R22 jumper.
+- Gerber, drill and fab release (`scripts/fab.sh`) with KiKit: not run in this change.
+- `scripts/check_part_evidence.py` (needs `LUMNAL_DATASHEETS`): not run.
+
+### Open after this change
+
+- The low-current clamp of H5VHD3BC on the BUTTON pin (above). The owner chose the part in chat; the requirement check for it is not done.
+- Decision 7 and the other waiting items in the section "Waiting for the owner" are unchanged.

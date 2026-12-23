@@ -12,7 +12,7 @@ from hwq_fixtures import Field, SchBuilder
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = date(2026, 12, 18)
-EXPECTED_RECORDS = 34  # the used keys of the stored schematic (plan 26 S2.0)
+EXPECTED_RECORDS = 33  # used keys of the stored schematic (plan 26 S2.0); 34 before 2026-12-23
 R0402 = "Resistor_SMD:R_0402_1005Metric"
 
 
