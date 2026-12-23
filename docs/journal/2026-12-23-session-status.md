@@ -210,3 +210,18 @@ The `scripts/tests` failures before the change were the record count and two ver
 
 - The low-current clamp of H5VHD3BC on the BUTTON pin (above). The owner chose the part in chat; the requirement check for it is not done.
 - Decision 7 and the other waiting items in the section "Waiting for the owner" are unchanged.
+
+### HW-025 check run (later on 2026-12-23)
+
+`hw/kicad/gen/gnd_coverage.py hw/kicad/board/lumnal.kicad_pcb` with KiCad 10.0.9, stored board (after the TVS2 change):
+`fraction 0.000 (limit 0.80), islands 0, usb_pair_over_gnd True (0 points not over GND, 32 pair tracks found)`, exit 1.
+
+- HW-025 acceptance criterion 1 (a pair track is found and `usb_pair_over_gnd` is True): met by this run.
+  The pair has its GND on the adjacent layer In1.Cu (filled GND pour, `is_filled` True).
+- The exit code 1 comes from the script's own default limit of 0.80 for filled GND on B.Cu (`MIN_FRACTION`, called "criterion 5 of the
+  S4 trial" in the script). That limit is not written in HW-025. B.Cu has no filled GND: its zones are keep-outs only (hook, post,
+  antenna strip). Whether a B.Cu pour is wanted is an owner decision, not a check result.
+- HW-025 criterion 2 (a GND via within the stated distance at each layer change of the pair) is not written: NOT RUN.
+- The rough estimate in `analysis-layout-parasitics-2026-12-22.md` (about 0.7 mm of D+ and 1.2 mm of D- outside the exemption) disagrees
+  with this run. The cause is not known; that report must not be used for HW-025 until it is checked.
+- The earlier statement in this journal that the HW-025 check was not run is superseded by this section.
