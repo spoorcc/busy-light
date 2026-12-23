@@ -10,11 +10,18 @@
 ## 1. Result
 
 - **USB pair:** the two legs match (17.0 nH and 95 mohm from the array to the module on both). The short part without a
-  near plane is at the connector (2.6 and 3.5 mm), which HW-025 already exempts.
+  near plane is at the connector (2.6 and 3.5 mm). HW-025 (approved amendment of 2026-12-11) exempts only points within
+  0.35 mm of a pair pad or via, or inside the through-hole field of a connector pad. A rough check by a reviewer (not in the
+  repository) puts about 0.7 mm of D+ and 1.2 mm of D- outside both; `gnd_coverage.py` has not been run on this stretch.
 - **CC1 does not pass through the ESD array U16; CC2 does.** CC1 branches at the via beside U16. The array sits on a side
   branch: 2.5 nH to ground instead of 0.47 nH. At the first peak of an 8 kV discharge this adds about 60 V for about
-  1 ns ahead of R24 (100 ohm). Proposal for the next board revision: route CC1 in at U16 pad 4 and out at pad 7 to R24.
+  1 ns, using the script's 24 A (8 kV / 330 ohm). With the 30 A of the IEC first peak it is about 76 V. The 100 ohm of R24
+  lies behind the array and does not limit this peak. Which peak the model should use is open (`parasitics.py`, line 323). Proposal for the next board revision: route CC1 in at U16 pad 4 and out at pad 7 to R24.
   **Owner decision.** The layout intent of the route skill asks for this.
+- **Model limit:** the path graph joins copper only where track ends, pads and vias meet a track end. Copper that touches the
+  side of a track is not joined. A second check with such joins (a reviewer's script, not in the repository) changes 12 of
+  61 results, by up to 37 %; the VBUS path from J1 to TVS1 falls from 1.19 to 0.75 nH. Treat the values for those links as
+  upper bounds.
 - **Button:** TVS2 is also on a side branch (3.0 nH). R12 (1 kohm) is ahead of it, so the current and the added voltage
   (about 23 V) are small. No change proposed.
 - **DP, DN, CC2 and VBUS** pass through their protection part. The ground connection of each part is 0.5 nH or less.

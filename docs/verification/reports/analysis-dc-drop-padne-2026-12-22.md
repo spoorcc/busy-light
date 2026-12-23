@@ -31,8 +31,9 @@ safer of the two and its limits stay as they are.
 - The high values on In1 are at the J1 ground pads, where the model injects the current. Not a property of the board.
 - **One via carries most of the LED current.** The 0.3 mm via at (51.9, 33.8), 0.8 mm from U7 pin 6, carries 0.95 A of
   1.35 A into the +5V plane (about 1.21 A at 1.72 A). The second via at (52.6, 34.5) carries 0.40 A. The sum into the plane
-  equals the sum out. With 25 um plating that is 47 A/mm2 (67 A/mm2 with 18 um). IPC-2221 gives 4 to 6 K if the barrel
-  is taken as an outer conductor and 17 to 31 K as an inner one; the second is pessimistic for a short via in copper.
+  equals the sum out. With 25 um plating that is 37 A/mm2 at 0.95 A and 47 A/mm2 at 1.21 A (the 1.72 A case); with 18 um that is 53 and
+  67 A/mm2. The IPC-2221 rises of 4 to 6 K (barrel as an outer conductor) and 17 to 31 K (inner) are not re-derived
+  here; the current they assume is not stated in this report.
 - This is not a failure against any requirement, and no project rule limits the current of a via.
   **Proposal for the next board revision:** add two to four +5V vias at U7 pin 6. **Owner decision.**
 

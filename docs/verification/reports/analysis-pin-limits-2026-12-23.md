@@ -5,10 +5,12 @@
 - **Method:** `hw/sim/scripts/pin_limits.py` takes every net's highest steady voltage and grades each fitted pin and passive
   against a limit from the evidence register or the part record. Test: `test_pin_limits.py` fails when a new net or part has
   no value, or when the set of failures changes.
-- **Source of the idea:** PCBUnit, "Unit Tests for Circuit Boards" (arXiv 2612.27211). Only search summaries of its abstract
-  were read; the paper could not be fetched from this session. What is taken: the datasheet as test oracle, a harness that
-  grades, a visible gap where a part has no limit, and bench items where analysis cannot settle a case. Its method for
-  error bands, its agent-written simulations and its risk ranking are not implemented.
+- **Source of the idea:** PCBUnit, "Unit Tests for Circuit Boards" (arXiv 2612.27211, 17 pages), read in full on 2026-12-23
+  (PDF text, not committed). What is taken: the datasheet quote as test oracle, a grading step that the designer
+  does not perform, a visible gap where a part has no limit, and bench items where analysis cannot settle a case. Not
+  implemented: error bands from reruns and tolerance corners (paper section 4.2), agent-written simulations, the risk map
+  (section 4.3). The bench planner with safety phases (section 4.4) is drafted in `hw/sim/scripts/bench_plan.py` from
+  `hw/sim/bench_steps.yaml`; it is not committed and not checked by a test yet.
 
 ## 1. Result
 

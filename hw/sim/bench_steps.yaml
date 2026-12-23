@@ -1,0 +1,531 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Steps of the bench plan for the stored board. `hw/sim/scripts/bench_plan.py` checks them and writes
+# docs/verification/bench-plan.md. Draft: the owner has not approved the steps and none was run.
+#
+# phase    unpowered, power_up, dc, dynamic, rf, thermal, stress; the plan always runs in this order
+# supply   source and current limit in ampere; absent only when unpowered
+# expect   `calc` takes the band from worst_case.py; otherwise low and high with the reason in `why`
+# limit    what the reading is graded against, with its source
+# settles  rows of worst_case.py (wc:), parts of pin_limits.py (pin:) or rows of TC-219 (tc219:) that this step decides
+# severity 3 damage, 2 does not work, 1 degraded
+rails:
+  # rail: resistance check that must come first, and its voltage at the power-up step
+  VBUS: {step: N2, volts: 5.0}
+  VBUS_IC: {step: N3, volts: 5.0}
+  +5V: {step: N4, volts: 5.0}
+  +3V3: {step: N5, volts: 3.3}
+
+steps:
+- id: N1
+  phase: unpowered
+  title: Inspect the board
+  instrument: microscope
+  do: >-
+    Check pin 1 and polarity of U1, U2, U5, U7, U8, U9, U11, U16, DZ1, TVS1, TVS2 and D1 to D36. Check that C4 and C32
+    are empty. Look for solder bridges at U1 (0.4 mm pitch).
+  pass: Every part is present, turned as on the silkscreen, and no bridge is visible
+  trace: [RISK-051, HW-006]
+  severity: 3
+- id: N2
+  phase: unpowered
+  title: Resistance from VBUS to ground
+  instrument: multimeter, resistance
+  plus: TVS1.1
+  minus: TP3.1
+  rail: VBUS
+  trace: [HW-020]
+  severity: 3
+- id: N3
+  phase: unpowered
+  title: Resistance from VBUS_IC to ground
+  instrument: multimeter, resistance
+  plus: TP8.1
+  minus: TP10.1
+  rail: VBUS_IC
+  trace: [HW-020]
+  severity: 3
+- id: N4
+  phase: unpowered
+  title: Resistance from +5V to ground
+  instrument: multimeter, resistance
+  plus: TP1.1
+  minus: TP3.1
+  rail: +5V
+  trace: [HW-020]
+  severity: 3
+- id: N5
+  phase: unpowered
+  title: Resistance from 3V3 to ground
+  instrument: multimeter, resistance
+  plus: TP2.1
+  minus: TP3.1
+  rail: +3V3
+  trace: [HW-004]
+  severity: 3
+- id: N6
+  phase: unpowered
+  title: Set resistor of the current limit
+  instrument: multimeter, resistance
+  plus: R_ILIM1.1
+  minus: R_ILIM1.2
+  expect: {low: 16184, high: 16216, unit: ohm, why: "16.2 kohm, 0.1 %; add the uncertainty of the meter"}
+  limit: {low: 16100, high: 16300, unit: ohm, source: "placeholder: the owner sets the band of HW-020 criterion 2"}
+  settles: ["tc219:3"]
+  trace: [HW-020]
+  severity: 2
+- id: N7
+  phase: unpowered
+  title: Sense pads of the input shunt
+  instrument: multimeter, resistance
+  plus: TP11.1
+  minus: TP12.1
+  expect: {low: 0, high: 1, unit: ohm, why: "5 mohm shunt plus the leads of the meter"}
+  limit: {high: 1, unit: ohm, source: "TC-206 part B: sense pads joined through the shunt"}
+  trace: [HW-006, HW-017]
+  severity: 1
+- id: N8
+  phase: unpowered
+  title: Second ground test point
+  instrument: multimeter, resistance
+  plus: TP10.1
+  minus: TP3.1
+  expect: {low: 0, high: 1, unit: ohm, why: "one ground plane"}
+  limit: {high: 1, unit: ohm, source: "TC-206 part B"}
+  trace: [HW-006]
+  severity: 1
+
+- id: P1
+  phase: power_up
+  title: First power with the processor held off
+  instrument: lab supply display
+  state: TP5 joined to TP3 with a clip wire
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.1}
+  do: >-
+    Join TP5 to TP3 before you switch on. Raise the supply from 0 V to 5.0 V in about 10 s. Switch off at once if the
+    current reaches the limit.
+  quantity: supply current
+  expect: {low: 0.0005, high: 0.0445, unit: A, why: "36 LEDs at 1 uA (datasheet, unlit) to 1.2 mA (budget), R9 0.33 mA, controllers below 1 mA"}
+  limit: {high: 0.1, unit: A, source: "current limit of the supply"}
+  trace: [HW-020, RISK-058, SYS-020]
+  severity: 3
+  note: >-
+    This reading also settles the LED dark current. The approved LED budget at DEFAULT is 46.4 mA and the assumed dark
+    current of 36 LEDs takes 43.2 mA of it.
+- id: P2
+  phase: power_up
+  title: 5 V rail
+  instrument: multimeter, voltage
+  state: TP5 joined to TP3 with a clip wire
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.1}
+  plus: TP1.1
+  minus: TP3.1
+  expect: {low: 4.90, high: 5.05, unit: V, why: "5.0 V set, 5 mV drop on the board, 50 mV each way for supply and leads"}
+  limit: {high: 5.3, low: 4.5, unit: V, source: "WS2812B-2020-V6.abs_max_vdd; SN74AHCT1G125.rec_vcc"}
+  trace: [HW-014, RISK-056]
+  severity: 3
+- id: P3
+  phase: power_up
+  title: 3.3 V rail
+  instrument: multimeter, voltage
+  state: TP5 joined to TP3 with a clip wire
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.1}
+  plus: TP2.1
+  minus: TP3.1
+  expect: {calc: rail-3v3}
+  trace: [HW-004]
+  severity: 3
+- id: P4
+  phase: power_up
+  title: Release the processor
+  instrument: lab supply display
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Switch off. Remove the clip wire. Set the limit to 0.5 A and switch on again.
+  quantity: supply current
+  expect: {low: 0.01, high: 0.15, unit: A, why: "estimate: empty module in its boot loader plus the current of P1"}
+  limit: {high: 0.5, unit: A, source: "SYS-020 default limit"}
+  trace: [SYS-020, HW-006]
+  severity: 2
+
+- id: C1
+  phase: dc
+  title: Controller supply at 5.0 V
+  instrument: multimeter, voltage
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  plus: C26.1
+  minus: C26.2
+  expect: {low: 4.80, high: 5.05, unit: V, why: "4.92 V from worst_case.vdd_u1 at 5.0 V; a low zener can pull it to 4.8 V"}
+  limit: {low: 4.5, high: 5.5, unit: V, source: "TUSB321 supply range"}
+  trace: [HW-021]
+  severity: 2
+- id: C2
+  phase: dc
+  title: Controller supply at 4.75 V
+  instrument: multimeter, voltage
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 4.75, amps: 0.5}
+  plus: C26.1
+  minus: C26.2
+  expect: {calc: vddu1-4v75}
+  settles: ["wc:vddu1-4v75"]
+  trace: [HW-021]
+  severity: 2
+- id: C3
+  phase: dc
+  title: Controller supply at 4.5 V
+  instrument: multimeter, voltage
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 4.5, amps: 0.5}
+  plus: C26.1
+  minus: C26.2
+  expect: {calc: vddu1-4v5}
+  settles: ["wc:vddu1-4v5"]
+  trace: [HW-021]
+  severity: 2
+- id: C4
+  phase: dc
+  title: Supply-valid level at the processor
+  instrument: multimeter, voltage
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  plus: R29.1
+  minus: TP3.1
+  expect: {low: 2.60, high: 3.27, unit: V, why: "hold_ok_divider.py, VDD_U1 4.4 to 5.4 V, R29 150 kohm"}
+  limit: {low: 2.48, high: 3.6, unit: V, source: "TC-219, approved change of ADR-0036"}
+  trace: [HW-021]
+  severity: 2
+- id: C5
+  phase: dc
+  title: Controller output against its own supply
+  instrument: multimeter, voltage
+  state: clip wire removed
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.25, amps: 0.5}
+  plus: R1.2
+  minus: C26.1
+  expect: {low: -0.1, high: 0.45, unit: V, why: "pull-ups to VBUS_IC, supply behind R_SU1 and the zener (pin_limits.py)"}
+  limit: {high: 0.3, unit: V, source: "TUSB321.abs_max_out"}
+  settles: ["pin:U1"]
+  trace: [HW-021]
+  severity: 2
+- id: C6
+  phase: dc
+  title: Current level reads default
+  instrument: multimeter, voltage
+  state: 0.55 V held on R24.1 (CC1) through 1 kohm
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  plus: TP9.1
+  minus: TP3.1
+  expect: {low: 0, high: 0.4, unit: V, why: "U2 output low"}
+  limit: {high: 0.8, unit: V, source: "HW-021 criterion 1, processor input low"}
+  settles: ["tc219:8"]
+  trace: [HW-021, SYS-020]
+  severity: 2
+- id: C7
+  phase: dc
+  title: Current level reads 1.5 A
+  instrument: multimeter, voltage
+  state: 0.75 V held on R24.1 (CC1) through 1 kohm
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  plus: TP9.1
+  minus: TP3.1
+  expect: {low: 2.9, high: 3.35, unit: V, why: "U2 output high from the 3V3 rail"}
+  limit: {low: 2.48, high: 3.6, unit: V, source: "HW-021 criterion 1, processor input high"}
+  settles: ["tc219:8"]
+  trace: [HW-021, SYS-020]
+  severity: 2
+- id: C8
+  phase: dc
+  title: CC pull-down seen by the source
+  instrument: multimeter, voltage
+  state: 80 uA from a current source into R24.1 (CC1); repeat on R25.1 (CC2)
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  plus: R24.1
+  minus: TP3.1
+  expect: {low: 0.376, high: 0.456, unit: V, why: "4.70 to 5.70 kohm at 80 uA (worst_case.py)"}
+  limit: {low: 0.367, high: 0.449, unit: V, source: "Rd 5.1 kohm +-10 % at 80 uA; the USB Type-C text was not read"}
+  settles: ["wc:cc1-rd", "wc:cc2-rd"]
+  trace: [HW-003]
+  severity: 2
+- id: C9
+  phase: dc
+  title: Shunt check with a known load
+  instrument: multimeter, millivolt
+  state: electronic load on wires soldered to C3
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 1.5}
+  do: Set the load to 1.000 A at the supply display. Read for less than 30 s.
+  plus: TP11.1
+  minus: TP12.1
+  expect: {low: 4.9, high: 5.1, unit: mV, why: "R22 5 mohm, 1 %, plus 0.8 % soldering and temperature"}
+  limit: {high: 10, unit: mV, source: "HW-017: at most 10 mohm"}
+  trace: [HW-017, RISK-052]
+  severity: 1
+- id: C10
+  phase: dc
+  title: Drop from the connector to the LED supply
+  instrument: multimeter, millivolt
+  state: electronic load on wires soldered to C3
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 1.5}
+  do: Set the load to 1.35 A. Read for less than 30 s.
+  plus: TVS1.1
+  minus: TP1.1
+  expect: {low: 120, high: 230, unit: mV, why: "4.79 V at 1.35 A in the padne and worst-case analyses; switch 95 to 135 mohm"}
+  limit: {high: 250, unit: mV, source: "4.75 V at the connector minus 4.5 V for the LED buffer"}
+  settles: ["wc:u11-supply-4v5", "wc:led-supply-low"]
+  trace: [HW-018, HW-002]
+  severity: 2
+
+- id: Y1
+  phase: dynamic
+  title: Hold-off time
+  instrument: oscilloscope, two channels
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Trigger on TP8 rising through 4.3 V. Read the time to 1.65 V on R29. Repeat 10 times.
+  plus: R29.1
+  minus: TP10.1
+  expect: {calc: hold-off}
+  settles: ["tc219:10"]
+  trace: [HW-021, RISK-044]
+  severity: 2
+- id: Y2
+  phase: dynamic
+  title: Debounce of the CC controller
+  instrument: oscilloscope, two channels
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.5}
+  do: Trigger on TP8 rising through 4.3 V. Read the time to the fall of the controller output. Repeat 10 times.
+  plus: R1.2
+  minus: TP10.1
+  expect: {low: 100, high: 180, unit: ms, why: "133 ms typical, no maximum in the datasheet; 180 ms keeps 20 ms to the shortest hold-off of 200 ms"}
+  limit: {high: 180, unit: ms, source: "HW-021 criterion 3: hold-off minimum (200 ms) minus 20 ms"}
+  settles: ["tc219:10"]
+  trace: [HW-021]
+  severity: 2
+- id: Y3
+  phase: dynamic
+  title: High time of a LED data 0
+  instrument: oscilloscope, two channels
+  firmware: LED driver test build
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.5}
+  plus: R10.2
+  minus: TP3.1
+  expect: {low: 250, high: 350, unit: ns, why: "driver target; no driver exists yet"}
+  limit: {low: 220, high: 380, unit: ns, source: "WS2812B-2020-V6.t0h"}
+  trace: [HW-002]
+  severity: 2
+- id: Y4
+  phase: dynamic
+  title: 3.3 V rail during radio transmit
+  instrument: oscilloscope, two channels
+  firmware: build that transmits all the time
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.5}
+  plus: TP2.1
+  minus: TP3.1
+  expect: {calc: rail-3v3}
+  trace: [HW-004, RISK-004]
+  severity: 2
+- id: Y5
+  phase: dynamic
+  title: Fall edge of the supply-valid line after a dip
+  instrument: oscilloscope, two channels
+  firmware: build that shows the cap in force on a pin
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Dip the supply to 3.5 V for 10 us, 10 ms and 100 ms. Read the time from the edge to cap DEFAULT.
+  plus: R29.1
+  minus: TP10.1
+  expect: {low: 0, high: 100, unit: ms, why: "TC-219 row 15"}
+  limit: {high: 100, unit: ms, source: "TC-219 row 15"}
+  settles: ["tc219:15", "tc219:21"]
+  trace: [HW-021, SYS-020]
+  severity: 2
+- id: Y6
+  phase: dynamic
+  title: Change of the advertised current
+  instrument: oscilloscope, two channels
+  firmware: build that shows the cap in force on a pin
+  supply: {source: USB-C source that can change its advertisement, volts: 5.0, amps: 1.5}
+  do: Change the source from 1.5 A to default and back. Move the cable.
+  plus: TP9.1
+  minus: TP3.1
+  pass: Cap DEFAULT on the edge; the cap rises only after six equal readings
+  settles: ["tc219:22"]
+  trace: [HW-021, SYS-020]
+  severity: 2
+- id: Y7
+  phase: dynamic
+  title: Decay after unplug
+  instrument: oscilloscope, two channels
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.5}
+  do: Unplug the cable. Record TP8, TP1, TP2 and TP7 against ground.
+  plus: TP8.1
+  minus: TP10.1
+  pass: Recorded; no line stays above the supply of the part that reads it by more than 0.3 V
+  settles: ["tc219:23", "tc219:20"]
+  trace: [HW-021]
+  severity: 1
+
+- id: F1
+  phase: rf
+  title: Wi-Fi range in the housing
+  instrument: access point, received signal strength
+  firmware: network test build
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.5}
+  do: Compare with an ESP32-C3-DevKitM-1 at 3 places and 8 angles, with the LEDs off and white.
+  pass: See the acceptance criteria of SYS-038
+  trace: [SYS-038]
+  severity: 2
+
+- id: T1
+  phase: thermal
+  title: LED temperature at the default cap
+  instrument: thermocouples and logger
+  state: closed housing, 60 min after equilibrium
+  firmware: constant white at the DEFAULT cap
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 0.6}
+  do: Glue one thermocouple beside the hottest LED of the thermal report and one beside U8. Stop at 85 degC.
+  quantity: LED temperature, corrected to 35 degC room
+  expect: {low: 61, high: 106, unit: degC, why: "KiTherm report section 4, DEFAULT, all four mounting cases (air gap 90 to 106); coefficients assumed"}
+  limit: {high: 85, unit: degC, source: "WS2812B-2020-V6.abs_max_topt"}
+  trace: [HW-013, RISK-005]
+  severity: 3
+- id: T2
+  phase: thermal
+  title: LED temperature at HIGH_LOCKED
+  instrument: thermocouples and logger
+  state: closed housing, 60 min after equilibrium
+  after: [T1]
+  confirm: Only when T1 stayed below the limit with a margin that covers the higher power
+  firmware: constant white at the HIGH_LOCKED cap
+  supply: {source: USB-C source with 1.5 A advertisement, volts: 5.0, amps: 1.0}
+  do: Same set-up as T1. Stop at 85 degC. Record also U1 ambient (at most 70 degC) and the housing wall.
+  quantity: LED temperature, corrected to 35 degC room
+  expect: {low: 80, high: 154, unit: degC, why: "KiTherm report section 4, HIGH_LOCKED, all four mounting cases (air gap 129 to 154); coefficients assumed"}
+  limit: {high: 85, unit: degC, source: "WS2812B-2020-V6.abs_max_topt"}
+  trace: [HW-013, MECH-005, RISK-005]
+  severity: 3
+
+- id: S1
+  phase: stress
+  title: Peak at the switch input during plug-in
+  instrument: oscilloscope, two channels
+  confirm: The board can be damaged. Use a unit that may be lost.
+  supply: {source: lab supply with a short USB-C cable, volts: 5.0, amps: 0.7}
+  do: Trigger on TVS1 rising. Plug in 20 times. Keep the highest peak. Then repeat with a USB-C source and its own cable.
+  plus: C2.1
+  minus: C2.2
+  expect: {low: 5, high: 14, unit: V, why: "from no ring to the clamp voltage of TVS1 at 20 A"}
+  limit: {high: 7, unit: V, source: "TPS2553.abs_max_v_pins"}
+  settles: ["pin:U7", "tc219:4"]
+  trace: [HW-017, RISK-046]
+  severity: 3
+- id: S2
+  phase: stress
+  title: Peak on the 5 V rail during plug-in
+  instrument: oscilloscope, two channels
+  confirm: The board can be damaged. Use a unit that may be lost.
+  after: [S1]
+  supply: {source: lab supply with a short USB-C cable, volts: 5.0, amps: 0.7}
+  do: As S1, on TP1 and then on C26.
+  plus: TP1.1
+  minus: TP3.1
+  expect: {low: 5, high: 7, unit: V, why: "the switch ramps its output; no value was simulated for the stored board"}
+  limit: {high: 5.3, unit: V, source: "WS2812B-2020-V6.abs_max_vdd"}
+  settles: ["wc:led-supply-high", "pin:D1"]
+  trace: [HW-017, RISK-046, RISK-056]
+  severity: 3
+- id: S3
+  phase: stress
+  title: Current limit of the switch
+  instrument: electronic load
+  confirm: The switch heats up. Ramp in less than 5 s, then switch the load off.
+  state: electronic load on wires soldered to C3
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 2.0}
+  quantity: input current when TP1 starts to fall
+  expect: {calc: ilim}
+  settles: ["tc219:1", "tc219:2"]
+  trace: [HW-020]
+  severity: 3
+- id: S4
+  phase: stress
+  title: Reverse current of the switch
+  instrument: multimeter, current
+  confirm: +5V is fed from outside. Remove the USB-C plug first.
+  supply: {source: lab supply on wires soldered to C3, volts: 5.0, amps: 0.1}
+  quantity: current from VBUS_IC (TP8) to ground
+  expect: {low: 0, high: 0.000001, unit: A, why: "reverse blocking; HW-020 (4) allows at most 1 uA; take the datasheet row before the run"}
+  limit: {high: 0.000001, unit: A, source: "HW-020 (4), working value in brackets: reverse current at most 1 uA; datasheet row not read"}
+  settles: ["tc219:5"]
+  trace: [HW-020]
+  severity: 2
+- id: S5
+  phase: stress
+  title: Fault line and load shed
+  instrument: oscilloscope, two channels
+  confirm: A fault is made on purpose.
+  firmware: build that shows the cap in force on a pin
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Join TP7 to TP3 with a clip wire while the LEDs are lit.
+  plus: TP7.1
+  minus: TP3.1
+  pass: Load shed and cap DEFAULT within 100 ms; the event count rises by one
+  settles: ["tc219:16"]
+  trace: [HW-020, HW-021]
+  severity: 2
+- id: S6
+  phase: stress
+  title: Short on the LED supply
+  instrument: electronic load, clamp meter, thermocouple on U7
+  confirm: The board can be damaged. Use a unit that may be lost. Stay with the unit.
+  after: [S3]
+  state: +5V shorted to ground at the wires on C3, 1 h
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 2.0}
+  quantity: input current
+  expect: {low: 0, high: 1.72, unit: A, why: "thermal cycling below the limit"}
+  limit: {high: 1.72, unit: A, source: "HW-020"}
+  settles: ["tc219:6"]
+  trace: [HW-020]
+  severity: 3
+- id: S7
+  phase: stress
+  title: Full white with no cap
+  instrument: thermocouples and logger
+  confirm: The LEDs are expected above their rating. Use a unit that may be lost. Stay with the unit.
+  after: [T2, S3]
+  state: closed housing, 10 min
+  firmware: build that ignores the cap
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 2.0}
+  quantity: LED temperature
+  expect: {low: 106, high: 220, unit: degC, why: "KiTherm report section 4, HIGH at 1.35 A, all four cases; the cap-not-applied run draws up to 1.72 A (HW-020), so the band is too low"}
+  limit: {high: 85, unit: degC, source: "WS2812B-2020-V6.abs_max_topt"}
+  settles: ["tc219:7"]
+  trace: [HW-020, HW-013]
+  severity: 3
+- id: S8
+  phase: stress
+  title: Fault injection on a scratch board
+  instrument: multimeter and oscilloscope
+  confirm: Parts are removed and shorted. Use a scratch board that is thrown away.
+  firmware: build that shows the cap in force on a pin
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Work through the rows of TC-219 that this step settles. Write the expected state before each run.
+  pass: As TC-219
+  settles: ["tc219:9", "tc219:11", "tc219:12", "tc219:13", "tc219:14", "tc219:17", "tc219:19"]
+  trace: [HW-021, RISK-047]
+  severity: 2
+- id: S9
+  phase: stress
+  title: Controller at 0 and 70 degC
+  instrument: multimeter, voltage
+  confirm: Climate chamber.
+  state: board in a chamber at 0 degC, then at 70 degC
+  supply: {source: lab supply on a USB-C plug (VBUS and GND only), volts: 5.0, amps: 0.5}
+  do: Repeat C1, C4, C6 and C7 at both temperatures.
+  plus: TP9.1
+  minus: TP3.1
+  pass: As C1, C4, C6 and C7
+  settles: ["tc219:24"]
+  trace: [HW-021, RISK-043]
+  severity: 2
+
+# Items that are open but get no step, with the reason.
+not_here:
+  "tc219:18": U10 is gone (ADR-0036); the row does not apply

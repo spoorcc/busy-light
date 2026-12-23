@@ -13,10 +13,10 @@
 | ilim | HW-020 | U7 current limit | 1.47 | 1.7 | 1.45 | 1.72 | A | **PASS** |  |
 | rail-3v3 | HW-004 | 3V3 at the module | 3.23 | 3.35 | 3 | 3.6 | V | **PASS** | load regulation is a typical value |
 | ldo-headroom | HW-004 | Regulator input at 4.5 V and the current limit | 4.23 | 4.23 | 3.82 | - | V | **PASS** |  |
-| u11-supply-4v75 | HW-002 | +5V at 4.75 V on the connector, 1.35 A (buffer minimum) | 4.53 | 4.53 | 4.5 | - | V | **PASS** |  |
-| u11-supply-4v5 | HW-002 | +5V at 4.5 V on the connector, 1.35 A (buffer minimum) | 4.28 | 4.28 | 4.5 | - | V | **FAIL** |  |
+| u11-supply-4v75 | HW-002 | +5V at 4.75 V at the board (cable drop not counted), 1.35 A (buffer minimum) | 4.53 | 4.53 | 4.5 | - | V | **PASS** |  |
+| u11-supply-4v5 | HW-002 | +5V at 4.5 V at the board (cable drop not counted), 1.35 A (buffer minimum) | 4.28 | 4.28 | 4.5 | - | V | **FAIL** |  |
 | led-supply-high | RISK-056 | +5V at no load, source at its maximum | 5.5 | 5.5 | - | 5.3 | V | **FAIL** | accepted for the prototype, RISK-056 |
-| led-supply-low | RISK-056 | +5V at 4.5 V on the connector (LED minimum) | 4.28 | 4.28 | 3.3 | - | V | **OPEN** | the LED document gives 3.3 V as rating and 4.5 V in its electrical table |
+| led-supply-low | RISK-056 | +5V at 4.5 V at the board (cable drop not counted) (LED minimum) | 4.28 | 4.28 | 3.3 | - | V | **OPEN** | the LED document gives 3.3 V as rating and 4.5 V in its electrical table |
 | vddu1-4v75 | HW-021 | VDD_U1 at 4.75 V | 4.68 | 4.68 | 4.5 | - | V | **OPEN** | zener current below 5 mA is not in its datasheet; 0.37 mA is allowed |
 | vddu1-4v5 | HW-021 | VDD_U1 at 4.5 V | 4.43 | 4.43 | 4.5 | - | V | **FAIL** | RV-027 C6 |
 | vddu1-high | HW-021 | VDD_U1 at 5.5 V, zener at its maximum | 5.15 | 5.15 | - | 5.5 | V | **PASS** |  |
@@ -45,7 +45,7 @@
 |---|---|---|---|
 | **CC resistance** (`cc1-rd`, `cc2-rd`). Known since ADR-0024 | Only with the controller Rd at its maximum: 5.70 kohm against 5.61 kohm. Typical is 5.2 kohm | (a) R24 and R25 to 0 ohm: inside the range, but the 100 ohm that limits the ESD current into the controller goes (ADR-0024 3A). (b) Keep and record a deviation. (c) Plan 31 (Draft) removes these parts | (b). First read the USB Type-C text to confirm the limit |
 | **Controller supply** (`vddu1-4v5`, `vddu1-4v75`). RV-027 C6 | At 4.5 V on VBUS_IC the TUSB321 gets 4.43 V, its minimum is 4.5 V. It needs VBUS_IC of 4.57 V or more. At 4.75 V it has 4.68 V, if the zener DZ1 draws less than 0.37 mA; its datasheet does not say | (a) Smaller R_SU1: does not close the gap at 4.5 V and raises the zener current in a surge. (b) Accept and measure | (b): step 4 of the bring-up procedure already records VDD_U1 from 4.5 V down. Add the zener current |
-| **Buffer supply** (`u11-supply-4v5`, `led-supply-low`). First recorded here | With 4.5 V on the connector and 1.35 A the +5V rail has 4.28 V. The level buffer U11 is specified from 4.5 V; the LED document contradicts itself | (a) Lower-resistance switch or link: cannot win 0.22 V (the switch drops 0.18 V). (b) Accept: only with a sagging source | (b): test the LEDs at 4.5 V on the prototype |
+| **Buffer supply** (`u11-supply-4v5`, `led-supply-low`). First recorded here | With 4.5 V at the board (cable drop not counted) and 1.35 A the +5V rail has 4.28 V. The level buffer U11 is specified from 4.5 V; the LED document contradicts itself | (a) Lower-resistance switch or link: cannot win 0.22 V (the switch drops 0.18 V). (b) Accept: only with a sagging source | (b): test the LEDs at 4.5 V on the prototype |
 | **LED rating** (`led-supply-high`). RISK-056 | A source at 5.5 V exceeds the 5.3 V LED rating | Clamp or other LED | Already accepted for the prototype |
 
 ## 3. Small margins that pass

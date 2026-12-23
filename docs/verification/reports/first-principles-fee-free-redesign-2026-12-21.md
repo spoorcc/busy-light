@@ -6,7 +6,7 @@
 - **Scripts:** `hw/sim/scripts/cc_adc_threshold.py` with `test_cc_adc_threshold.py` (5 tests; option A as revised) and `cc_comparator_threshold.py` with its test (4 tests; the rejected comparator version, kept as the record). Datasheets of SRV05-4, 2N7002K and AMS1117 were **not** read: their figures come from the shop listing and are marked. The ESP32-C3 ADC figures were read on 2026-12-21 (section 3).
 - **Revision 2026-12-21 (owner question "could the processor do more, so leave out the comparator?"):** option A now uses the ADC of the processor; the LM393 is gone.
 
-Today after the swaps of 2026-12-21: 17 Extended lines = USD 52.19. Remaining Extended lines: R_ILIM1, R22, C1, U11, U2, R21, R26, SW1, TVS2, U9, U8, U16, U7, U5, U1, J1, LED.
+Today after the swaps of 2026-12-21 (D1 to D6): 16 Extended lines = USD 49.12. TVS1, TVS2 and R29 are Promotional Extended and carry no feeder fee. (An earlier version of this report counted 17, which still included TVS2; that was before D6.) Remaining Extended lines: R_ILIM1, R22, C1, U11, U2, R21, R26, SW1, U9, U8, U16, U7, U5, U1, J1, LED.
 
 ## 1. Result in one table (option A revised to the ADC)
 
@@ -15,13 +15,13 @@ Today after the swaps of 2026-12-21: 17 Extended lines = USD 52.19. Remaining Ex
 | A | Read the advertised current of the source and know the reading is valid (HW-021) | U1 TUSB321, U2, R21, U5, R26, C1 + R6, R27, R29, C33, C34, DZ1, R_SU1 | Rd 5.1 k on CC1 and CC2, each line to an ADC pin of the processor (GPIO0, GPIO1) through 2.2 k and 100 nF; threshold and hold-off in firmware; **no active part** | **6** (USD 18.42) | yes | owner: amend HW-021, new ADR (supersedes ADR-0025, ADR-0036 in part), TC-219 rewrite; bench check of the ADC |
 | B | Drive 36 WS2812B-2020-V6 from a 3.3 V pin (HW-002) | U11 74AHCT1G125 | N-MOSFET inverter (2N7002, Basic) with 5 V pull-up, RMT output inverted | **1** | yes | owner: HW-002, SW change; V6 level check |
 | C | ESD protection of D+, D-, CC1, CC2 (ADR-0035) | U16 TPD4E05U06 (USON-10) | SRV05-4 (SOT-23-6, Promotional, 4 lines) | **1** | yes | owner: ADR-0035 amendment, IEC 61000-4-2 evidence |
-| D | ESD at the button pin | TVS2 PESD3V3L1BA | the part type of TVS1 (H5VHD3BC, already on the board) | **1** | no | owner: clamp analysis (section 5) |
+| D | ESD at the button pin | TVS2 PESD3V3L1BA | the part type of TVS1 (H5VHD3BC, already on the board) | **0** | no | owner: clamp analysis (section 5); both TVS parts are Promotional, so no fee change |
 | E | VBUS link and Kelvin pads (HW-017) | R22 RLM12 5 mohm | Basic 1206 0 ohm in the same split-land footprint | **1** | **no** | owner: the bench current reading is lost; rating check |
 | F | 3.3 V rail (ADR-0019) | U8 TLV75733P | AMS1117-3.3 (Basic, SOT-223) | 1 | yes | **not recommended** (section 6) |
 | G | Fixed limit 1.45 to 1.72 A (HW-020) | U7 TPS2553 + R_ILIM1 0.1 % | none found | 0 | | keep |
 | H | Module, USB-C receptacle, button, LED | U9, J1, SW1, LED | none found in Basic or Promotional | 0 | | keep |
 
-If A to E are all accepted: Extended lines 17 become 7 (R_ILIM1, U7, U8, U9, J1, SW1, LED) = USD 21.49 (USD 30.70 less). With A to E but without any copper change (only D and E): 15 lines. A to C need the hand-routing flow (`hw/kicad/hand/`) and a new board revision.
+If A to E are all accepted: Extended lines 16 become 7 (R_ILIM1, U7, U8, U9, J1, SW1, LED) = USD 21.49 (USD 27.63 less). With A to E but without any copper change (only E, since D saves no line): 15 lines. A to C need the hand-routing flow (`hw/kicad/hand/`) and a new board revision.
 
 ## 2. Why the old design looks the way it does
 

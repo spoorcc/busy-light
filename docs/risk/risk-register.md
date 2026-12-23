@@ -755,3 +755,36 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-364. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-067 CC reading error of the ADC (drift, noise, cable return)
+
+- **Hazard / failure mode:** The sink reads the advertised current of the source wrongly and sets its cap too high for a weak source, or the reading moves with the load
+- **Cause:** The ADC reads CC against the sink's ground. The drop of the cable return (current times resistance) is not in the reading. Drift and noise of the ADC are not measured yet (plan 31, row 6)
+- **Effect:** With a real 1.5 A source the sink can stay at 500 mA. The hardware limit of HW-020 still holds the input at 1.45 to 1.72 A
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Mitigated by:** HW-020 hardware limit (1.45 to 1.72 A); plan 31 firmware cap as a second line
+- **Residual risk (after mitigation):** Functional. The owner chose to accept it as it is (chat, 2026-12-23). The written acceptance is not recorded here yet.
+- **Verified by:** None yet. Plan 31 reserves an ADC bench check (row 6) that is not written yet. Gate G3 of plan 31 is waived.
+- **Status:** Draft (proposed by the assistant on 2026-12-23; the owner chose to accept the residual functional risk in chat; written acceptance not yet recorded)
+
+### RISK-070 No hold-off on the supply-valid signal after the removal of U5
+
+- **Hazard / failure mode:** A brief VBUS sag or a fast ramp is not held off, so the supply-valid signal can toggle
+- **Cause:** Plan 31 removes the supervisor U5 and with it the hold-off criterion of HW-021 (3), 200 to 600 ms. The owner chose to remove the criterion without a replacement (chat, 2026-12-23)
+- **Effect:** The hold-off test of HW-021 (3) cannot be run as written. The load can switch on or off on short transients
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Mitigated by:** None yet. Plan 31 question Q2 (hold-off) is not answered
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** None defined after the removal.
+- **Status:** Draft (proposed by the assistant on 2026-12-23; the owner chose removal with the risk accepted in chat; written acceptance not yet recorded)
+
+### RISK-071 LEDs above their 85 degC reference at HIGH_LOCKED (thermal model, not measured)
+
+- **Hazard / failure mode:** An LED or the housing overheats in the HIGH_LOCKED state
+- **Cause:** KiTherm model with air around the board: the hottest LED reaches 129 to 154 degC at HIGH_LOCKED and 90 to 106 degC at DEFAULT. The 85 degC limit (WS2812B Topt) does not say whether it is ambient or junction temperature (`analysis-thermal-board-kitherm-2026-12-23.md`)
+- **Effect:** Colour shift or early LED failure. Housing softening (RISK-005) becomes more likely
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate; the owner assesses)
+- **Mitigated by:** The model is an estimate with assumed heat transfer. Planned: TC-213 (thermal measurement at DEFAULT first). The owner chose to allow HIGH_LOCKED (chat, 2026-12-23) against the assistant's recommendation
+- **Residual risk (after mitigation):** Not assessed until measured.
+- **Verified by:** Planned: TC-213. Not run.
+- **Status:** Draft (proposed by the assistant on 2026-12-23; the owner chose to allow HIGH_LOCKED in chat; written acceptance not yet recorded)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for the board: every fitted pin and passive against the limit of its datasheet (HW-003, HW-013, HW-020).
 
-The idea follows PCBUnit (arXiv 2612.27211, known here from search summaries of the abstract, not the paper): the
+The idea follows PCBUnit (arXiv 2612.27211, read in full 2026-12-23): the
 datasheet is the test oracle, the harness grades, and a part without a limit is a visible gap. Steady state only.
 
 Usage: python3 pin_limits.py      print the tables as Markdown
