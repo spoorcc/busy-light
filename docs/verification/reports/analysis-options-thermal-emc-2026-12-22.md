@@ -4,7 +4,8 @@ Survey and desk analysis of 2026-12-22. Nothing here is a measurement or a compl
 
 ## 1. Tools found online
 
-Read from the project pages on 2026-12-22. Only kicad-happy was run afterwards (section 7). For the others every capability and validation statement is the project's own.
+Read from the project pages on 2026-12-22. kicad-happy (section 7), padne (`analysis-dc-drop-padne-2026-12-22.md`) and KiTherm
+(`analysis-thermal-board-kitherm-2026-12-23.md`) were run afterwards. For the others every capability and validation statement is the project's own.
 
 | Tool | What it adds | Licence, state | Use for this board |
 |---|---|---|---|
@@ -43,7 +44,7 @@ Reading: most of these are slow logic lines, where the return path matters littl
 
 ## 5. Not done
 
-No third-party tool other than kicad-happy was run. No emission, immunity, ESD or thermal measurement. No signal integrity simulation.
+No third-party tool other than kicad-happy, padne and KiTherm was run. No emission, immunity, ESD or thermal measurement. No signal integrity simulation.
 
 ## 6. Script of section 3
 

@@ -79,6 +79,8 @@ Recommendation: do not unlock HIGH on the present housing. Before the first use 
 
 ## Parts in the housing (HW-013: every part within its rated limit)
 
+The board is warmer than the shell. `analysis-thermal-board-kitherm-2026-12-23.md` estimates by how much.
+
 Script: `mech/analysis/part_temperatures.py` (tests `test_part_temperatures.py`). The air and the parts in the housing are at least as warm as the shell, so the four mean shell temperatures at room 35 degC are used as the lowest ambient of a part. The real values are higher.
 
 | Level | Mean shell, four cases (degC) |
