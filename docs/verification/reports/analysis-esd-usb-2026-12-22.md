@@ -11,7 +11,7 @@ U16 (TPD4E05U06) protects D+, D-, CC1 and CC2 (ADR-0035). How much of a discharg
 - Gun: IEC 61000-4-2 contact waveform (two Heidler terms; checked against 15 A peak, 8 A at 30 ns, 4 A at 60 ns at 4 kV). The table values come from secondary sources; the standard was not read. The test levels 4 kV and 8 kV are assumed.
 - Array: TI data sheet (SHA-256 of the copy read equals the one in `hw/evidence/parts/tpd4e05u06.yaml`): TLP 10 V at 1 A, 14 V at 5 A, dynamic resistance 0.8 ohm, IEC rating +-12 kV contact. The array itself is within its rating.
 - Module pin: the ESP32-C3 data sheet v2.5 gives HBM +-2000 V and CDM +-1000 V. **Its clamp curve is not published**; three cases are assumed.
-- Trace 40 mm (stored board: about 47 mm of D+ track), 0.35 nH/mm, 0.1 pF/mm.
+- Trace 40 mm (stored board: about 47 mm of D+ track), 0.35 nH/mm, 0.1 pF/mm. The copper gives 17 nH from the array to the module\n  and the results stay the same: see `analysis-layout-parasitics-2026-12-22.md`.
 
 ## D+ and D- (script output)
 

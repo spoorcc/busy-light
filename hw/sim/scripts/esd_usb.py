@@ -57,6 +57,10 @@ class Case:
     r_series: float
     v_chip: float = CHIP_CLAMPS[1][0]
     r_chip: float = CHIP_CLAMPS[1][1]
+    trace_nh: float = (
+        TRACE_MM * NH_PER_MM
+    )  # array to module; parasitics.py gives the value of the stored board
+    ground_nh: float = ARRAY_LG_NH
 
 
 @dataclass(frozen=True)
@@ -82,8 +86,8 @@ def netlist(case: Case) -> str:
     return f"""* ESD contact discharge on a USB data line
 Bgun 0 conn I={_gun_expression(case.kv)}
 Barr conn arr_g I=pwl(v(conn)-v(arr_g), {array})
-Lg arr_g 0 {ARRAY_LG_NH}n
-Lt conn mid {TRACE_MM * NH_PER_MM}n
+Lg arr_g 0 {case.ground_nh}n
+Lt conn mid {case.trace_nh}n
 Ct mid 0 {TRACE_MM * PF_PER_MM}p
 Rs mid pin {case.r_series + 0.001}
 Vprobe pin chip 0
