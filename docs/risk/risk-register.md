@@ -788,3 +788,14 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed until measured.
 - **Verified by:** Planned: TC-213. Not run.
 - **Status:** Draft (proposed by the assistant on 2026-12-23; the owner chose to allow HIGH_LOCKED in chat; written acceptance not yet recorded)
+
+### RISK-072 Hung firmware keeps the LEDs at HIGH or HIGH_LOCKED and the housing overheats (thermal model, not measured)
+
+- **Hazard / failure mode:** The firmware stops while the LEDs show a level above DEFAULT. SW-011 keeps the last requested frame, so the LEDs stay at that level for as long as the firmware is stopped.
+- **Cause:** Housing estimate at 35 degC ambient (`analysis-thermal-housing-2026-12-22.md`, mean shell): DEFAULT 50 to 66 degC, HIGH_LOCKED 60 to 85 degC, HIGH 74 to 109 degC. The PETG limit is 54 to 63 degC: HIGH fails it in all four cases and HIGH_LOCKED in most. The software cap for normal operation does not limit this case (decision of 2026-12-24: the cap value is set later in firmware).
+- **Effect:** Housing softening (RISK-005), hot surfaces near the LEDs, CC detection IC above its 70 degC ambient (HW-013), LED colour shift or early failure (RISK-071)
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate; the owner assesses. The likelihood is a guess: there is no data on how often firmware stops with the LEDs above DEFAULT)
+- **Mitigated by:** None yet for this case. Options not chosen: another housing material (ASA meets its 88 degC limit at HIGH only in some cases of the estimate); a hardware cap ceiling; a hardware watchdog that forces a low level when the frame loop stops (SW-006, SW-007). A firmware-only cap does not count here
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** Not planned yet. A measurement at HIGH and HIGH_LOCKED with the firmware frozen is needed (no test case ID assigned)
+- **Status:** Draft (proposed by the assistant on 2026-12-24 from the owner's answer; the owner has not accepted it in writing)

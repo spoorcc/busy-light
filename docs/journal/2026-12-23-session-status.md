@@ -265,5 +265,5 @@ Owner decisions needed:
 - Still open: the hardware floor for hung firmware at the top step (HW-013). The principle puts this on the hardware. The housing
   estimate does not pass HIGH with PETG, and HIGH_LOCKED fails the PETG limit in most cases. No housing material and no cap
   ceiling is chosen, so HW-013 has no passing evidence at HIGH yet.
-- Owner decision needed: accept the hung-firmware case as an open risk for now (to be written as a RISK entry, not yet done), or
+- Owner decision needed: accept the hung-firmware case as an open risk for now (written as RISK-072, Draft; the owner has not accepted it in writing), or
   choose the housing material or a hardware cap ceiling before release.
