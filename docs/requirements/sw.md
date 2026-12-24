@@ -316,3 +316,42 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-023 Atomic change of settings
+
+- **Statement:** The firmware shall store all settings together as one image with a sequence number and a CRC-32, shall never write to or erase the last good image before a newer good image exists, and shall start with the newest good image or with the defaults.
+- **Rationale:** SYS-019 asks for the old or the new settings after a power cut, never a mixture (ADR-0042).
+- **Parent:** SYS-019
+- **Acceptance criteria:** A power cut at each byte of a save and at 64 points of each erase, and 100 000 random cuts, always give the complete old or the complete new settings at the next start. A save that fails leaves the old image valid, and the firmware reports the settings as not saved.
+- **Verification method:** Test
+- **Verified by:** TC-371
+- **Category:** Reliability
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)
+
+### SW-024 No flash erase during operation
+
+- **Statement:** The firmware shall erase the settings area only at start, before it raises the cap above DEFAULT and while the LEDs are dark, and shall write at most [64] bytes to the settings area in one pass of the main loop.
+- **Rationale:** The processor stops during an erase. It then cannot react to a weaker USB source (SW-006) and cannot run the main loop in time (SW-011).
+- **Parent:** SW-006, SW-011, SYS-019
+- **Acceptance criteria:** A test records each erase and write with the state of the device: no erase after the first pass of the operating loop, no write above [64] bytes, and at most one write in a pass. On the board, one write keeps the loop period of SW-011 and the interrupt time of SW-009.
+- **Verification method:** Test
+- **Verified by:** TC-372
+- **Category:** Safety
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)
+
+### SW-025 Complete erase of old settings
+
+- **Statement:** After the firmware reports that a wipe is in force, the next start that no power cut interrupts and that has no flash error shall leave no byte of an earlier setting in the settings area. Until then, the firmware shall use the defaults and refuse changes. A power cut before that report shall leave the complete old settings or a wipe in force.
+- **Rationale:** Old images stay in the other sectors. They can hold a Wi-Fi password (SYS-041).
+- **Parent:** SYS-041
+- **Acceptance criteria:** After a wipe in force, a cut at each step of the start and one more start, the settings area holds no byte of the earlier images. A cut at each byte before the report gives one of the two states and never a mixture.
+- **Verification method:** Test
+- **Verified by:** TC-373
+- **Category:** Security
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)

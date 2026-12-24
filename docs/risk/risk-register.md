@@ -190,7 +190,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Write interrupted
 - **Effect:** Unit needs reprovisioning; lost passphrase needs USB recovery
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** SYS-019, SYS-027, SYS-029, ARCH-018
+- **Mitigated by:** SYS-019, SYS-027, SYS-029, SW-023, ARCH-018
 - **Residual risk (after mitigation):** Atomic record with checksum; real power-cut rig on hardware is mandatory evidence (RV-001 item 19).
 - **Verified by:** TC-019
 - **Status:** Open
@@ -752,3 +752,14 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-364. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-067 A flash operation stops the processor
+
+- **Hazard / failure mode:** The LED current stays high when the USB source gets weaker, or a false fault indication shows
+- **Cause:** The ESP32-C3 runs its program from the flash that it erases. The erase time is not known
+- **Effect:** Overloaded USB source for the time of the operation; frozen light; longer start after a save
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 33; the owner assesses)
+- **Mitigated by:** SW-024
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-372. Not yet run. The times of an erase and of a write need a measurement on the board.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

@@ -54,16 +54,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-003 Push input
 
-- **Statement:** The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event.
+- **Statement:** The device shall accept a status event as an HTTPS POST request at a documented endpoint on the local network, and shall start to show a valid event within [1] s of its receipt.
 - **Rationale:** Jenkins pushes build status when a build starts and ends.
 - **Parent:** NEED-005
-- **Acceptance criteria:** 95 % of valid events update the ring within 1 s of receipt (measured at the ring).
+- **Acceptance criteria:** With the predefined flow `default-status` and no other changes in the last second, 95 of 100 events that change the state start to change the light within 1 s of receipt (measured at the light). The same request over HTTP without TLS changes nothing.
 - **Verification method:** Test
 - **Verified by:** TC-003
 - **Category:** Performance
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Change of 2026-12-24:** HTTP became HTTPS, because SYS-034 and SYS-040 allow only TLS. "Update the ring" became "start to show", because the flash limit (SYS-057) can hold a change. Statement before: "The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event." Criteria before: "95 % of valid events update the ring within 1 s of receipt (measured at the ring)."
 
 ### SYS-004 Push authentication
 
@@ -93,16 +94,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-006 REST polling
 
-- **Statement:** The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path.
+- **Statement:** The device shall poll each REST endpoint of the enabled flows at the interval of its node, from [10] s to [3600] s, shall poll again after at most [300] s when a poll fails, and shall extract a status value from the JSON response with the path of the node, or with the fixed fields of the Jenkins node.
 - **Rationale:** The device fetches Jenkins status itself when push is not possible.
 - **Parent:** NEED-006
-- **Acceptance criteria:** The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response.
+- **Acceptance criteria:** The device polls at the interval of the node (tolerance 10 %) and extracts the field from a JSON response. With an interval of 3600 s, the third failed poll in a row comes at most 11 min after the first one. A flow with an interval below 10 s is rejected.
 - **Verification method:** Test
 - **Verified by:** TC-006
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Change of 2026-12-24:** The limits [5] s to [300] s and the default [30] s did not agree with the approved flow format ([10] s to [3600] s, no default). The faster poll after a failure keeps the [15] min of SYS-010. Statement before: "The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path." Criteria before: "The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response."
 
 ### SYS-007 Jenkins preset
 
@@ -212,16 +214,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-015 Configurable settings
 
-- **Statement:** The web interface shall let the user set: Wi-Fi network, device name, brightness, access token, poll source and interval, value mapping and the appearance of each state; and shall show the current state and the time of the last valid update.
+- **Statement:** The web interface shall let the user set the Wi-Fi network, the device name, the maximum brightness, the enabled flows and the sources, states and colours of a flow; shall let the user replace the push token by a new random one; shall show for each change if it is saved, not yet saved or failed; and shall show the current state and the time of the last valid update.
 - **Rationale:** These are the functions the owner described.
 - **Parent:** NEED-002
-- **Acceptance criteria:** Each listed setting can be changed through the interface and takes effect without a manual restart.
+- **Acceptance criteria:** Each listed setting can be changed through the interface and takes effect without a manual restart. After a power cut, each change that the interface showed as saved is in force (SYS-019).
 - **Verification method:** Test
 - **Verified by:** TC-015
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Change of 2026-12-24:** The value mapping, the poll source and the appearance of each state are now parts of a flow (ADR-0040). "Brightness" became "maximum brightness", because each flow sets its own brightness. Statement before: "The web interface shall let the user set: Wi-Fi network, device name, brightness, access token, poll source and interval, value mapping and the appearance of each state; and shall show the current state and the time of the last valid update." Criteria before: "Each listed setting can be changed through the interface and takes effect without a manual restart."
 
 ### SYS-016 Interface access control
 
@@ -530,29 +533,31 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-039 Web password rules
 
-- **Statement:** The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row.
+- **Statement:** The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall refuse login attempts for [60] s after [5] failed attempts in a row. It shall give a browser a mark at a successful login that only the device can make, shall count the attempts with each mark separately from all other attempts, and shall make all marks invalid when the password changes and at a factory reset.
 - **Rationale:** SYS-016 requires a password but gives no rules. Brute force from a shared LAN is a stated threat (A3). The password is chosen during setup and is not the access point passphrase (ADR-0006).
 - **Parent:** NEED-002
-- **Acceptance criteria:** A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check).
+- **Acceptance criteria:** A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures without a mark, the next attempt without a mark within 60 s is refused, even with the right password; during that time a browser with a valid mark can log in; 5 failures with a mark refuse only that mark; an invalid or invented mark counts as no mark; a mark stays valid after a power cut; a mark alone gives no access; the token and password comparison does not depend on how many characters match (timing check).
 - **Verification method:** Test
 - **Verified by:** TC-039
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Change of 2026-12-24:** With one count for all clients, anyone on the network could keep the owner out by five wrong passwords each minute. A count for each network address does not stop an attacker who changes the address. A new browser of the owner still waits during an attack. Statement before: "The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row." Criteria before: "A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check)."
 
 ### SYS-040 Push request format
 
-- **Statement:** The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB.
+- **Statement:** The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}. For a request with a valid token (SYS-004), it shall reject any other body with HTTP 400, shall reject a state name that is neither built in nor a state of an enabled flow with HTTP 400, and shall reject a body larger than [1] KiB with HTTP 413.
 - **Rationale:** ADR-0005 item 7 chooses a neutral body so that the push path needs no mapping. The sender is under the user's control. The heartbeat supports SYS-033.
 - **Parent:** NEED-005
-- **Acceptance criteria:** Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script.
+- **Acceptance criteria:** Each valid form reaches the enabled flows or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level and a body with two or more fields each get HTTP 400, a body above the limit gets HTTP 413, and none of them changes the light; without a valid token, each of these requests gets HTTP 401; the format is documented with an example script.
 - **Verification method:** Test
 - **Verified by:** TC-040
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Change of 2026-12-24:** The states of a user are now part of a flow, so the valid names depend on the enabled flows. The flow engine itself shows `unknown` for such a name, so the check is in the push endpoint, before the engine. HTTP 413 tells the sender the real reason. Statement before: "The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB." Criteria before: "Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script."
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
 
 ### SYS-041 Factory reset scope
