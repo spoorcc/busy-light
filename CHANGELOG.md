@@ -15,7 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
-- **ADR-0042 (Proposed): protection of the USB-C input** against a wrong voltage and a short circuit, with five options compared and an analysis script (`hw/sim/scripts/input_protection.py`). The proposal is a 28 V eFuse in place of the TPS2553. No board file changed.
+- **ADR-0042 (Proposed): protection of the USB-C input** against a wrong voltage and a short circuit, with five options compared and an analysis script (`hw/sim/scripts/input_protection.py`). The proposal is a 28 V eFuse in place of the TPS2553. A circuit simulation (`hw/sim/scripts/input_transients.py`) and a stock check changed the proposal: 1 ohm in series with C2, and the variant TPS259474L. No board file changed.
 - **Owner decisions D12 to D17 recorded:** HW-031, SW-026, SW-027, SYS-081, SYS-082 and SYS-083 are Approved; the radio uses 14 dBm and 20 MHz; units for sale stay below 60 lm (SYS-084).
 - **Owner decisions D18 to D20 recorded:** SYS-064, SYS-068 and SYS-084 are Approved; the weak LED has at most 5 % brightness; the button turns the ring fully dark until the next press (SYS-017, Draft).
 - **Two settings specified on the direction of the owner** (no firmware): the ring turns off after 20 min without a change by default, except one weak LED in the colour of the state, and the user can change or disable this (SYS-082); the user sets the flash rate or chooses "no flashing" (SYS-083). The safety limit of SYS-057 stays fixed. RISK-085 covers a dark ring that hides a failure. The energy assessment no longer uses the 0.50 W limit, which does not apply.

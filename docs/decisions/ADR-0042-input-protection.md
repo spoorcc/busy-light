@@ -13,7 +13,7 @@ Two faults at the USB-C input have no protection today:
 
 They are one problem, because the over-voltage can cause the short. TVS1 is made for pulses. From about 9.5 V it conducts all the time, and at 3 A it takes 16 W to 42 W in a part of 2 mm (`docs/verification/reports/analysis-input-protection.md`).
 
-**Not known:** the text of EN IEC 62368-1, the surge of a real cable, and how real chargers react to a short. Nothing was measured.
+**Not known:** the text of EN IEC 62368-1, the surge of a real cable, and how real chargers react to a short. Nothing was measured. A circuit simulation and a stock check exist since 2026-12-24.
 
 ## Decision criteria
 | Criterion | Weight (1-5) | Source requirement |
@@ -37,12 +37,12 @@ They are one problem, because the over-voltage can cause the short. TVS1 is made
 **Strongest case:** as B, but the unit works again after the fault. **Against:** the same problem with the current. It also stays hot after it trips, near a plastic housing, and its trip current falls when the board is warm. No datasheet was read, so the scores are a judgement.
 
 ### D. Replace the switch by the TPS25200
-**Strongest case:** the smallest real improvement. It withstands 20 V, clamps its output at 5.25 V to 5.55 V, and switches off above 7.6 V. TI calls it pin-to-pin compatible with the TPS2553. On 2026-12-24 LCSC had 8 841 and JLCPCB 9 987 in stock, at 0.67 USD for 100 (TPS2553: 0.32 USD). **Against:** 20 V is its maximum, with no margin. A 12 V adapter can ring to 22 V at plug-in (calculated). A clamp diode that permits 20 V all the time cannot also stop a pulse below 20 V. The same package as the present part does not exist, so the footprint changes.
+**Strongest case:** the smallest real improvement. It withstands 20 V, clamps its output at 5.25 V to 5.55 V, and switches off above 7.6 V. TI calls it pin-to-pin compatible with the TPS2553. On 2026-12-24 LCSC had 8 841 and JLCPCB 9 987 in stock, at 0.67 USD for 100 (TPS2553: 0.32 USD). **Against:** 20 V is its maximum, with no margin. A 12 V adapter can ring to 23.6 V at plug-in (simulated). A resistor in series with C2 lowers this to 14.1 V, but at 21 V the peak stays at 25.6 V. A clamp diode that permits 20 V all the time cannot also stop a pulse below 20 V. The same package as the present part does not exist, so the footprint changes.
 
 ### E. Replace the switch by a 28 V eFuse, TPS25947, with a flat clamp diode, TVS2200
-**Strongest case:** it works to 23 V and withstands 28 V, so it covers each voltage that USB-C sources use up to 20 V. It switches off at a voltage that we set. The datasheet describes an open and a shorted limit pin: the part shuts down in both cases. The datasheets of the present switch and the TPS25200 say nothing about it. Its datasheet names an IEC 62368-1 CB certificate. The "L" version stays off after an overload, so a short on the LED rail does not heat for hours. Its resistance is 45 mohm at most, against 135 mohm. **Against:** about 5 more small parts, a package with 0.45 mm pitch, and **no price or stock was found.** The clamp leaves a margin of less than 1 V to the maximum of the switch.
+**Strongest case:** it works to 23 V and withstands 28 V, so it covers each voltage that USB-C sources use up to 20 V. It switches off at a voltage that we set. The datasheet describes an open and a shorted limit pin: the part shuts down in both cases. The datasheets of the present switch and the TPS25200 say nothing about it. Its datasheet names an IEC 62368-1 CB certificate. The "L" version stays off after an overload, so a short on the LED rail does not heat for hours. The TPS259474L has more than 6 000 pieces in stock, at 0.90 USD for 100. Its resistance is 45 mohm at most, against 135 mohm. **Against:** about 9 more small parts, a package with 0.45 mm pitch, and one maker only. **The clamp alone does not protect the switch:** the simulation gives 29.0 V at 21 V. A resistor of 1 ohm in series with C2 lowers the peak to 25.6 V.
 
-**Not taken further:** the TPS25961 (21 V maximum). Its limit accuracy of 18 % does not fit HW-020.
+**Not taken further:** the TPS259472 of the same family. It clamps at up to 6.12 V, above the 6.0 V of the 3.3 V regulator. Also the TPS25961 (21 V maximum). Its limit accuracy of 18 % does not fit HW-020.
 
 ## Comparison
 Scores 0 to 5 (5 is best). They are the judgement of the assistant. The highest possible sum is 115.
@@ -51,25 +51,30 @@ Scores 0 to 5 (5 is best). They are the judgement of the assistant. The highest 
 |--------------------|---|---|---|---|---|
 | Lasting over-voltage (5) | 1 | 2 | 2 | 3 | 5 |
 | Short before the switch (5) | 2 | 3 | 3 | 3 | 3 |
-| Plug-in (4) | 1 | 2 | 2 | 4 | 5 |
+| Plug-in (4) | 1 | 2 | 2 | 3 | 5 |
 | Limit, drop, known faults (3) | 5 | 2 | 1 | 3 | 4 |
 | Cost and area (3) | 5 | 3 | 2 | 4 | 2 |
-| Change and supply (3) | 5 | 3 | 3 | 3 | 2 |
-| **Weighted sum** | **64** | **57** | **51** | **76** | **84** |
+| Change and supply (3) | 5 | 3 | 3 | 3 | 3 |
+| **Weighted sum** | **64** | **57** | **51** | **72** | **87** |
 
-**Reading the table honestly:** D and E are close. E wins on one fact: D has no margin at 20 V, and the hazard is defined up to 20 V. A person who accepts 15 V as the highest fault voltage can choose D. **No option scores high on the short circuit.** A switch cannot protect what stands before it.
+**Reading the table honestly:** E wins on one fact: D has no margin at 20 V, and the hazard is defined up to 20 V. The scores for D (plug-in) and E (supply) changed after the simulation and the stock check; before them, the sums were 76 and 84. A person who accepts 15 V as the highest fault voltage can choose D. **No option scores high on the short circuit.** A switch cannot protect what stands before it.
 
 ## Decision
-**Proposed: E, together with these four changes.** The switch alone is not enough.
+**Proposed: E with the TPS259474L, together with these six changes.** The switch alone is not enough.
 
-1. **TVS1 becomes a clamp with 22 V stand-off** (TVS2200). It does not conduct at a lasting 20 V.
-2. **C2 gets a rating of 50 V** and a type with soft terminations, which is made to fail open when the board bends *(verify with the datasheet)*.
+1. **TVS1 becomes a clamp with 22 V stand-off** (TVS2200 type). It does not conduct at a lasting 20 V. The part of TI has no stock, so the first source is the ESTVS2200DRVR of ElecSuper.
+2. **C2 gets a rating of 50 V, and a 1 ohm resistor in series.** The resistor damps the ring at plug-in. It also limits the current if C2 fails short; it then probably burns open *(verify by test)*. A capacitor of 100 nF, 50 V stays directly at the switch. No capacitor with soft terminations was in stock.
 3. **The supply of U1 and U5 (R_SU1, DZ1) and the pull-ups R1 and R28 move behind the switch.** Else they burn or exceed a rating at 12 V to 20 V.
 4. **The place of link R22 moves to the connector side of TVS1 and C2.** Then only the connector, the tracks and the sense resistors are not behind it. It stays a link. If TC-394 fails, a fuse goes into the same place, without a new board.
 
+5. **The cut-off is set to about 5.7 V** (5.60 V to 5.83 V with tolerances). It stays above the 5.5 V that USB permits and below the 6.0 V of the regulator.
+6. **A resistor from the cut-off divider to the "power good" pin.** Without it, the unit can stay dark after a normal plug-in.
+
 Thus the short circuit is treated in three ways: fewer parts before the switch, parts that do not fail so easily, and a test (HW-031). No fuse is fitted at first, because it does not promise to open at 3 A.
 
-**Condition:** price, stock and a second source of the TPS25947 are checked before the owner accepts. If it is not available, D is the way back, with a recorded gap above 15 V.
+**Variant.** The first choice was the TPS259470L. Only 23 pieces are in stock, at 12 USD. The TPS259474L also stays off after a fault, but it is a breaker: it does not hold the current at the limit, it switches off. The TPS259470A (5 800 pieces) limits the current and tries again each 110 ms. It fits the same place, with some other resistors.
+
+**Condition, checked on 2026-12-24** (`sourcing/snapshots/stock-check-input-protection.md`): price and stock are acceptable. **A second maker for the switch does not exist.** The clamp has two makers. D stays the way back, with a recorded gap above 15 V.
 
 ## Consequences
 - Positive: a wrong charger switches the unit off instead of heating it. The present overload at plug-in (RISK-046) becomes much smaller. The switch stays cooler.
@@ -77,15 +82,17 @@ Thus the short circuit is treated in three ways: fewer parts before the switch, 
 - New risks (add to risk register): after acceptance, one for a wrong switch-off in normal use.
 - Requirements created or changed, for the owner to approve with this decision:
   - **New HW requirement:** "With 5.5 V to 21 V on the USB-C input for [60] min, the board shall not cause a flame, molten metal or an open housing, and the 5 V rail shall stay at or below [6.0] V."
-  - **HW-020:** the bracket [1.45] A to [1.72] A becomes [1.42] A to [1.76] A. With 2.10 kohm the lowest limit stays 71 mA above the LED budget of 1350 mA. The heat at the limit rises by 2 %.
+  - **HW-020:** the limit becomes a breaker that switches off, and the bracket [1.45] A to [1.72] A becomes [1.42] A to [1.76] A. With 2.10 kohm the lowest limit stays 71 mA above the LED budget of 1350 mA. The heat at the limit rises by 2 %.
   - **HW-017:** TVS1 moves to the other side of the footprint.
+  - **HW-015** (Draft): it counts only capacitors without a series resistor. The text must permit C2 with 1 ohm.
   - **HW-003:** the diode on VBUS gets a higher stand-off voltage.
 - Decisions changed on acceptance: ADR-0010 point 5 (keep the TPS2553) and the choice of ADR-0021 to wait for a measurement.
 - Next steps: evidence files for the parts, part records, schematic, layout.
 
 ## Verification and revisit
-- Before the schematic: a circuit simulation of the plug-in and of the switch-off, with the capacitance of C2 at its voltage.
-- On the bench: 9 V, 12 V, 15 V and 20 V for one hour (TC-372), each short before the switch (TC-394), the plug-in surge (TC-217).
+- **Done:** the circuit simulation (`docs/verification/reports/analysis-input-protection.md`). It uses functional models and assumed cables. The 5 V rail stays below 6.0 V (5.86 V) only if the fast over-current trip reacts as typical in the datasheet. Without this trip, a change to 21 V in 1 us gives 7.9 V.
+- Before the schematic: choose a 1 ohm resistor with a pulse rating (about 21 A at the start, about 1 mJ), and read the voltage curve of C2.
+- On the bench: 9 V, 12 V, 15 V and 20 V for one hour (TC-372), each short before the switch (TC-394), the plug-in surge (TC-217), a fast change from 5 V to 20 V, and C2 bridged behind its resistor.
 - Revisit when a part before the switch causes a flame, when the surge goes above 26 V, or when the switch turns off in normal use.
 
 ## Critical review notes
