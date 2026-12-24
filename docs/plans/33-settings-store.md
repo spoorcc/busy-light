@@ -1,10 +1,10 @@
 # 33 -- Settings that survive a power cut (design doc)
 
-- **Status:** Draft, revision 3 (after two review rounds, RV-044). Revision 3 is not reviewed again; a readiness check must give GO before the first code
+- **Status:** Approved, revision 3 (owner, Ben Spoor, 2026-12-24; `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`). A readiness check must give GO before the first code (RV-044)
 - **Date:** 2026-12-24  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
-- **Requirements addressed:** SYS-019 (Approved 2026-12-24); SW-023, SW-024, SW-025 (Draft, written with this plan); prepares SYS-015, SYS-041 and SW-017
-- **EGM review record:** RV-044. **Decision record:** ADR-0042 (Proposed)
+- **Requirements addressed:** SYS-019 (Approved 2026-12-24); SW-023, SW-024, SW-025 (Approved 2026-12-24); prepares SYS-015, SYS-041 and SW-017
+- **EGM review record:** RV-044. **Decision record:** ADR-0042 (Accepted)
 
 ## 1. Problem definition
 
@@ -265,6 +265,7 @@ Coverage: 100 % statements and branches for `cfg_store` and `cfg_records`; 90 % 
 - RISK-017: settings lost by a power cut. RISK-067 (new): a flash operation stops the processor.
 - An older image can come back if the newest one loses bits later. The log then shows a lower number. This is accepted; the other choice is no settings at all.
 - A device that runs for months can become `FULL`. It then refuses changes, and the page must ask the user to start the device again. No page exists yet, so the plan of the page must do this.
+- **The owner accepted the recommendations of Q1 to Q3 on 2026-12-24.**
 - **Q1:** Is a longer start acceptable after settings changed? At most [4.8] s, probably far less, with dark LEDs. This needs an exception in SW-005 (4): "[850] ms, or [850] ms after the end of the erase of SW-024 at a start". Recommended: yes.
 - **Q2:** ADR-0042: own store or Zephyr NVS? Recommended: own store, because NVS erases while the device runs, and that breaks SW-011.
 - **Q3:** Is it acceptable that the device needs a new start after at least 10, and usually about 60, saves? Recommended: yes. The other choice is an erase while the ring is dark for up to [0.6] s, with exceptions in SW-005, SW-006 and SW-011.

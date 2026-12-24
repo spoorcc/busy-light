@@ -1,8 +1,8 @@
 # ADR-0042: Settings are added as complete copies, and the flash is erased only at start
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-24; `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Date:** 2026-12-24
-- **Deciders / reviewers:** the owner decides. Drafted by the assistant.
+- **Deciders / reviewers:** the owner. Drafted by the assistant.
 - **Related:** SYS-019, SYS-029, SYS-041, SW-005, SW-006, SW-011, SW-017, ARCH-018, RISK-017, ADR-0007, plan 33
 
 ## Context and problem
@@ -82,14 +82,14 @@ The points are a judgement of the assistant. With weight 5 for "little own code"
 
 ## Decision
 
-Proposed: E. While the device runs it only adds small pieces, so the LEDs, the power cap and the flash limit are not affected. The erase happens at start, with the LEDs dark and the cap at DEFAULT.
+E. While the device runs it only adds small pieces, so the LEDs, the power cap and the flash limit are not affected. The erase happens at start, with the LEDs dark and the cap at DEFAULT.
 
 ## Consequences
 
 - **Positive:** all settings change together. No dimming at a save. The core is plain C and runs in a test on a PC.
 - **Negative / trade-offs accepted:** we maintain the code. The device can save at least 10 times between two starts, and about 60 times with settings of 300 bytes. Then it must start again to save more. A start after a save takes longer (one sector for each 4 KiB of saves, [600] ms at most for each). All settings together are limited to [2016] bytes. Parts of Zephyr that need the settings subsystem (for example its list of Wi-Fi networks) cannot use this store without an adapter.
 - **New risks:** RISK-067.
-- **Requirements created or changed:** SW-023, SW-024, SW-025 (all Draft).
+- **Requirements created or changed:** SW-023, SW-024, SW-025.
 
 ## Verification and revisit
 

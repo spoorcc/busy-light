@@ -76,6 +76,7 @@ Process rules: `docs/process/README.md`.
 - **Approved amendment, folded into the text above (2026-11-06, goldfish review RV-010 finding 26; status Proposed: owner approved 2026-11-07):** The count is the normative criterion: "at least [6] consecutive equal reads". The time of [500] ms is derived (6 reads at [100] ms span 5 intervals) and is not a separate criterion. If the read period changes, the count stays and criterion (1) of the earlier proposal (the [700] ms within the rising edge of HOLD_OK_RB) is recomputed from the new period. Not run: no firmware.
 - **Approved amendment, folded into the text above (owner decisions of 2026-11-07; text approved by the owner 2026-11-07):** Criterion 3, value table: default, or HOLD_OK_RB low, gives step 1; a 1.5 A and a 3 A advertisement both give step 2 until the thermal test TC-213 shows that step 3 is safe in the housing; step 3 is then unlocked by a documented change of this table. ADR-0010 open point 3 is updated to match. **Single input (RV-011 findings 8 and 9, approved 2026-11-07):** after the deletion of CC_OK_3A the firmware reads one advertised-current bit, CC_OK_1A5 (high: the source advertises 1.5 A or more; low: default), so 1.5 A and 3 A cannot be told apart by design, and step 3 is not reached until the table is changed. Criterion 4 is replaced by: "An unknown state gives step 1: HOLD_OK_RB low; a gate-enable readback (EN2 or EN3) high while its select output is low; EN2 and EN3 both high. These states cannot occur when the hardware works and are counted and logged." The wording "an input combination that the CC IC cannot output" is removed. SW-009: FAULT_N is no longer read (GPIO4 is reserved for the orientation sensor); the sentence "It shall ignore FAULT_N while HOLD_OK_RB is low" is removed when HW-010 is amended. Not run: no firmware.
 - **Approved amendment, folded into the text above (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex):** Statement replaced (annex text). Clause fates, the amendment governs where it differs from the criteria above: (1) start at the lowest step: Changed (DEFAULT cap). (2) read every [100] ms; count only while HOLD_OK_RB high; restart on change or when it goes low: Changed (samples are taken at every loop pass (at least every [100] ms), counted reads are at least [100] ms apart (the old code counted one read per call and never used the period); a sample that differs restarts the count). (3) at least [6] consecutive equal reads ([500] ms derived): Kept (the count is normative). (4) (1) selected within [700] ms of the rising edge of HOLD_OK_RB: Changed ([850] ms (RV-024 12-TD-12, 12-TD-2): counted reads are at least [100] ms apart and loop passes at most [50] ms apart, so a counted read follows the previous one after at most `read_period_ms + frame_ms - 1` = 149 ms, and the worst case from the rising edge is `(frame_ms - 1) + (stable_reads - 1) x (read_period_ms + frame_ms - 1)` = 49 + 5 x 149 = 794 ms as a bound candidate (assistant arithmetic; a reviewer's search over pass spacings of at most [50] ms found 795 ms, so S1 derives the bound by an exhaustive search over the fake-clock model and sets the bracket from it, [850] ms until then); the 612 ms of the Approved text assumed one read per 100 ms and no loop bound. With the hold-off of up to [600] ms (HW-021 (3)) the raise stays inside the [2] s of SYS-020 (about 1.4 s)). (5) (2) after every falling edge the select outputs go low and a new count starts: Changed ("the cap goes to DEFAULT"; no select outputs). (6) (3) table: default or HOLD_OK_RB low gives step 1; 1.5 A and 3 A give step 2 until TC-213, then step 3 by a documented table change: Changed (DEFAULT; HIGH_LOCKED until TC-213; HIGH by a documented change). (7) (4) unknown state: HOLD_OK_RB low; EN2 or EN3 high with its select low; EN2 and EN3 both high: Changed (only "GATE_OK_RB low" and "inputs not yet valid" remain; EN readbacks and selects are removed). (8) "an unreadable or unknown value gives the lowest step": Changed (gives DEFAULT (GATE_OK_RB low, inputs not valid)). (9) "if the read period changes the count stays and the [700] ms is recomputed": Kept (`read_period_ms` is a configuration field). (10) "Draft 1 clause: at least [500] ms after power-up": not in the Approved text (not added (plan section 4)).
+- **Approved exception (owner, 2026-12-24, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`; plan 33, Q1):** At a start that erases the settings area (SW-024), the [850] ms of clause (4) count from the end of the erase. The cap stays DEFAULT until then.
 
 ### SW-006 Reduce load before lowering the current step
 
@@ -328,7 +329,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Reliability
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 
 ### SW-024 No flash erase during operation
 
@@ -341,7 +342,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 
 ### SW-025 Complete erase of old settings
 
@@ -354,4 +355,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24 with plan 33; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)

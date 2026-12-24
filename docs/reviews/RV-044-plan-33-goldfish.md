@@ -32,7 +32,7 @@ The comprehension reviewer understood the intent. The readiness reviewer said **
 | 19 | High | SYS-040 disagrees with the engine, which shows `unknown` for an unknown name | The check is in the push endpoint, which does not exist yet. The simulation page stands behind it and does not change | Text revised |
 | 20 | Medium | SYS-015 does not permit the old value after a power cut | "Each change that the interface showed as saved" | Text revised |
 | 21 | Medium | SYS-003 and SYS-039 cannot be tested fully | A named flow in SYS-003; the mark of a browser has a number, a time and a removal in SYS-039 | Text revised |
-| 22 | Medium | SW-023 to SW-025 and ADR-0042 are not approved | Only the owner can close it | **Open** |
+| 22 | Medium | SW-023 to SW-025 and ADR-0042 are not approved | The owner approved them on 2026-12-24 | Closed |
 
 ## Findings on revision 2
 

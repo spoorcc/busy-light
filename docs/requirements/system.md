@@ -63,7 +63,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Performance
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** HTTP became HTTPS, because SYS-034 and SYS-040 allow only TLS. "Update the ring" became "start to show", because the flash limit (SYS-057) can hold a change. Statement before: "The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event." Criteria before: "95 % of valid events update the ring within 1 s of receipt (measured at the ring)."
 
 ### SYS-004 Push authentication
@@ -103,7 +103,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The limits [5] s to [300] s and the default [30] s did not agree with the approved flow format ([10] s to [3600] s, no default). The faster poll after a failure keeps the [15] min of SYS-010. Statement before: "The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path." Criteria before: "The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response."
 
 ### SYS-007 Jenkins preset
@@ -223,7 +223,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The value mapping, the poll source and the appearance of each state are now parts of a flow (ADR-0040). "Brightness" became "maximum brightness", because each flow sets its own brightness. Statement before: "The web interface shall let the user set: Wi-Fi network, device name, brightness, access token, poll source and interval, value mapping and the appearance of each state; and shall show the current state and the time of the last valid update." Criteria before: "Each listed setting can be changed through the interface and takes effect without a manual restart."
 
 ### SYS-016 Interface access control
@@ -542,7 +542,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** With one count for all clients, anyone on the network could keep the owner out by five wrong passwords each minute. A count for each network address does not stop an attacker who changes the address. A new browser of the owner still waits during an attack. Statement before: "The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row." Criteria before: "A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check)."
 
 ### SYS-040 Push request format
@@ -556,7 +556,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft (text corrected by the assistant on 2026-12-24, for approval by the owner)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The states of a user are now part of a flow, so the valid names depend on the enabled flows. The flow engine itself shows `unknown` for such a name, so the check is in the push endpoint, before the engine. HTTP 413 tells the sender the real reason. Statement before: "The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB." Criteria before: "Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script."
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
 

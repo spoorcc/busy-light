@@ -162,7 +162,7 @@ Precedence, highest first: device off, device pattern (SYS-018), flow fault **(r
 | Flow fault | ring `#ff00ff` pulse, period 2000 ms, `min_percent` 20 | |
 | Source error (SYS-010) | ring orange pulse, period 1500 ms, 20 % | |
 | Stale (SYS-033) | ring cyan pulse, period 3000 ms, 20 % | |
-| Idle (no opaque LED in the flow output, no fault, error or stale; **proposed, not approved:** and no `fx.blink` in its dark phase) | centre `white` at 5 %, ring dark | |
+| Idle (no opaque LED in the flow output, no fault, error or stale; and no `fx.blink` in its dark phase, owner, 2026-12-24) | centre `white` at 5 %, ring dark | |
 | Device patterns `DP_START`, `DP_AP`, `DP_CONNECTING`, `DP_CONN_LOST`, `DP_UPDATE`, `DP_RESET` | **test placeholders**: ring solid in six distinct colours (`white`, `purple`, `yellow`, `red`, `blue`, `green` in that order) | SYS-018 (Draft) owns the real patterns. Step 4 and T8 test selection, priority and reference-frame handling, not appearance |
 
 ### 11a. Default appearance of the six job states (working proposal for Q-L, used by the preset `default-status`)
