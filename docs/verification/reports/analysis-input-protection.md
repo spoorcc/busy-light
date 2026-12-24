@@ -4,6 +4,8 @@
 - **Script and tests:** `hw/sim/scripts/input_protection.py`, `hw/sim/scripts/test_input_protection.py` (11 tests, pass). It is arithmetic. The circuit simulation has its own section below.
 - **Board:** `hw/kicad/board/lumnal.kicad_pcb`, nets `VBUS` and `VBUS_IC`, read on 2026-12-24.
 
+> **Correction, 2026-12-24 (RV-044):** the simulation below uses 15 uF on the 5 V rail, and most cases have the full load. The present parts give only about 7 uF to 8 uF at 5.5 V. A trial with these values gave a rail of up to 6.5 V during a fast change of the source, above the limit of 6.0 V. The choice of the switch and the clamp does not change, but the rail needs more capacitance. The limit values of the switch in this report (10 %) are also too narrow. Plan 34, Phase A repeats the analysis.
+
 ## What stands before the load switch
 | Part | Net | Rating against a lasting voltage |
 |---|---|---|
