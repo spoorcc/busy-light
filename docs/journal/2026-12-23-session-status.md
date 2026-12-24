@@ -211,7 +211,7 @@ The `scripts/tests` failures before the change were the record count and two ver
 - The low-current clamp of H5VHD3BC on the BUTTON pin (above). The owner chose the part in chat; the requirement check for it is not done.
 - Decision 7 and the other waiting items in the section "Waiting for the owner" are unchanged.
 
-### HW-025 check run (later on 2026-12-23)
+### Ground coverage check run (for HW-025), later on 2026-12-23
 
 `hw/kicad/gen/gnd_coverage.py hw/kicad/board/lumnal.kicad_pcb` with KiCad 10.0.9, stored board (after the TVS2 change):
 `fraction 0.000 (limit 0.80), islands 0, usb_pair_over_gnd True (0 points not over GND, 32 pair tracks found)`, exit 1.
@@ -225,3 +225,35 @@ The `scripts/tests` failures before the change were the record count and two ver
 - The rough estimate in `analysis-layout-parasitics-2026-12-22.md` (about 0.7 mm of D+ and 1.2 mm of D- outside the exemption) disagrees
   with this run. The cause is not known; that report must not be used for HW-025 until it is checked.
 - The earlier statement in this journal that the HW-025 check was not run is superseded by this section.
+
+## Deferred to firmware (owner's request, 2026-12-24)
+
+Request: decide later the things that can be changed in software. Rule applied here: a choice may wait for firmware only if the
+hardware is safe without that firmware choice, including when the firmware hangs. SW-011 keeps the last requested frame when the
+frame loop stops, so a hung firmware keeps the LEDs at their last level. A software limit is therefore not a hardware protection;
+HW-013 is written for the top step with hung firmware for this reason. Nothing below is approved; no status was set.
+
+| Item | Can wait for firmware? | What the hardware must settle now | Where |
+|---|---|---|---|
+| Level used in normal operation and the budget per level (DEFAULT, HIGH_LOCKED, HIGH) | Yes. The budgets are Kconfig values (`LUMNAL_BUDGET_*_UA`), `power_cap.c` applies them | Housing evidence at each level for the hung case | SW-011, HW-013, RISK-071 |
+| Whether HIGH is unlocked (`LUMNAL_HIGH_UNLOCKED`, locked by default) | Yes | HIGH fails the PETG estimate in all four cases (shell mean 74 to 109 degC) | `analysis-thermal-housing-2026-12-22.md` |
+| HIGH_LOCKED (850 mA) as the interim level | Yes, as a config value | Shell mean 60 to 85 degC; PETG limit met in 1 of 4 cases; RV-027 A3 asks for an interim cap from the analysis | same report |
+| CC detection thresholds, debounce, cable-return reading | Yes, in firmware (ADC on CC) | Pull-ups, dividers and series resistors are fixed in hardware now | RISK-067 |
+| LED animation and brightness defaults | Yes | Nothing new | SW-011 |
+| Hold-off time (HW-021 criterion 3) and the HOLD_OK divider R6/R29 | No: CT capacitor and resistor divider | Decide now (decision 3, 4) | HW-021, ADR-0036 |
+| TUSB321 OUT1 pull-up rail | No: hardware | Decide now (decision 8) | journal 2026-12-23 |
+| H5VHD3BC clamp at low current on the BUTTON pin | No: part | Accept in writing, or change the part | `analysis-tvs2-and-link-2026-12-21.md` |
+| GND pour on B.Cu (script limit 0.80) | No: copper | Owner decides whether a B.Cu pour is wanted | HW-025 |
+| 1.45 to 1.72 A current limit, reverse current | No: TPS2553 | Keep | HW-020 |
+
+What this means for the open LED question:
+- The level policy can be moved to firmware. The hardware evidence cannot: at the top step with hung firmware, the housing
+  estimate does not pass HIGH with PETG, and HIGH_LOCKED fails the PETG limit in most cases. Options that are hardware
+  decisions: housing material (the ASA limit of 88 degC is met at HIGH only in the best case with both faces) or a lower cap that
+  the hardware evidence supports.
+- The 85 degC design target (Q7) is still open. The LED model gives 90 to 106 degC at DEFAULT and 129 to 154 degC at HIGH_LOCKED
+  (decision 6). A lower firmware cap can meet 85 degC, but no cap value that does so is computed yet.
+
+Owner decisions needed:
+1. Accept the rule above: firmware may choose the normal level, the hardware floor is HW-013 with hung firmware.
+2. Which hardware floor to design to: housing material, a lower cap, or both (housing change is allowed by Q10).
