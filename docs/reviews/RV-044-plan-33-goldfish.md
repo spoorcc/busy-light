@@ -2,7 +2,7 @@
 
 - **Subject:** `docs/plans/33-settings-store.md`, ADR-0042, SW-023 to SW-025, and the corrected texts of SYS-003, SYS-006, SYS-015, SYS-039 and SYS-040
 - **Type:** Design (comprehension, antagonistic, readiness)
-- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one each on revisions 2, 3 and 4. No owner review. Not an approval.
+- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one each on revisions 2 to 5. No owner review. Not an approval.
 - **Independent?** no for the author. The reviewers had no conversation context. The original reports are not stored; this table is the record.
 
 ## Findings on revision 1
@@ -91,6 +91,21 @@ One stateless reviewer with an own model of the rules: **NO-GO**. Clean cuts and
 | 55 | Low | The first sector of an empty area is not defined | Rule 9: sector 0 | Text revised |
 
 The author then ran a draft of the core against a fake flash with half-written bits (plan section 4.6).
+
+## Findings on revision 5
+
+One stateless reviewer with the draft program: **NO-GO**. "Rule" is a rule of plan 33, revision 6. Findings 57 to 59 have one cause: a start trusted an image that a cut can have stopped. So the design changed, not single rules.
+
+| # | Severity | Finding | Resolution | Status |
+|---|----------|---------|------------|--------|
+| 56 | High | Without a blank sector, a wipe does not protect the newest settings, because its own image counts as the newest. The author found the same with a directed test | Rule 12: the source and the last checked image stay | Text revised |
+| 57 | High | Three cuts can leave only images that were never checked, and all settings get lost | Last part of a slot, written after the check; a copy before any erase (rules 11 to 13) | Text revised |
+| 58 | High | A cut image without a readable number can get the same number as the next save | A damaged sector is erased before any save (rule 13). Rule 5 is for sectors that cannot be erased | Text revised |
+| 59 | High | A cut piece can read as only 0xFF, and the next save goes over it | First part of a slot with fixed bytes (4.1) | Text revised |
+| 60 | High | The random test does not fill the area, leaves only one byte half written and permits too much after a start | Section 4.6 and the first rows of section 6 | Text revised |
+| 61 | Medium | One stuck sector stops the erase of the sectors after it | Rule 17: erase the other ones first | Text revised |
+| 62 | Medium | One wrong bit in a header, without an error, can hide the newest image | Rules 2 and 3: scan a damaged sector again; the CRC covers the bytes that are used | Text revised |
+| 63 | Low | The mark does not fit units of 32 bytes | Section 7 | Text revised |
 
 ## Findings by the author
 
