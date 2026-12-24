@@ -43,6 +43,17 @@
 #define CONFIG_LUMNAL_FLOW_RAM_MAX 24576
 #endif
 
+/* The flash limit (SYS-057, annex section 10; docs/verification/reports/analysis-flash-limit.md).
+ * No Kconfig option on purpose: a build must not weaken it. */
+#define FLOW_FLASH_CHANGES 6U /* 3 flashes */
+#define FLOW_FLASH_WINDOW_MS 1000U
+#define FLOW_FLASH_PERIOD_MIN_MS 360 /* the shortest blink and pulse, for a tick of 20 ms */
+#define FLOW_FLASH_FLOOR 66U	     /* 0.1 % of full linear light, 65535 */
+
+#define FLOW_TICK_MS 20U
+#define FLOW_LEDS 36U	   /* SYS-001: the ring, then the centre */
+#define FLOW_RING_LEDS 32U /* arc_a, then arc_b */
+
 /* Values of the format itself (annex sections 1, 3 and 8). */
 #define FLOW_FILE_MAX 16384U /* bytes of the text form */
 #define FLOW_DEPTH_MAX 8U

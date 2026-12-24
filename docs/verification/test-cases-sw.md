@@ -211,7 +211,7 @@
 - **Procedure:** Plan 30 T5 level cases, with several start values.
 - **Expected result / pass criteria:** as SW-021.
 - **Automated:** yes (step 3)
-- **Evidence:** not run
+- **Evidence:** suite `flow_fx`, case `test_level`, passed on `native_sim` (2026-12-24). Not run: the current limiter in the path (T16)
 
 ### TC-369 HTTPS polls of a flow
 

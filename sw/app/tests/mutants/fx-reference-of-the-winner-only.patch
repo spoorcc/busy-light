@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_fx.c
++++ b/sw/app/src/flow/flow_fx.c
+@@ -428,7 +428,7 @@
+ 			struct led_rgb shown;
+ 
+ 			out->has_ref = true;
+-			out->ref[led] = rgb_max(out->ref[led], peak(s, at.k));
++			out->ref[led] = peak(s, at.k);
+ 			if (shows(s, at, &shown) && above(s, top[led])) {
+ 				top[led] = s;
+ 				out->led[led] = shown;

@@ -210,6 +210,69 @@
       "file": "sw/app/src/flow/flow_nodes_logic.c",
       "suite": "flow_engine",
       "description": "Timed nodes stop working at the end of the clock."
+    },
+    {
+      "name": "flash-one-change-more",
+      "patch": "flash-one-change-more.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "Seven changes in a second pass."
+    },
+    {
+      "name": "flash-window-short",
+      "patch": "flash-window-short.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "The window is 900 ms."
+    },
+    {
+      "name": "flash-red-not-watched",
+      "patch": "flash-red-not-watched.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "Red has no signal of its own."
+    },
+    {
+      "name": "flash-dim-light-ignored",
+      "patch": "flash-dim-light-ignored.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "A step below 10 percent of full light does not count."
+    },
+    {
+      "name": "flash-device-frames-not-counted",
+      "patch": "flash-device-frames-not-counted.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "The changes of a device indication do not count."
+    },
+    {
+      "name": "fx-equal-value-restarts",
+      "patch": "fx-equal-value-restarts.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "An equal value starts an effect again after its end."
+    },
+    {
+      "name": "fx-fade-from-dark",
+      "patch": "fx-fade-from-dark.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "A fade starts from dark and not from the colour that shows."
+    },
+    {
+      "name": "fx-reference-of-the-winner-only",
+      "patch": "fx-reference-of-the-winner-only.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "The reference of the current limiter follows one effect only."
+    },
+    {
+      "name": "fx-old-start-wins",
+      "patch": "fx-old-start-wins.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "At the same priority the older effect shows."
     }
   ]
 }

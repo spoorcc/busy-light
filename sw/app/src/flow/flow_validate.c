@@ -8,7 +8,6 @@
 #include "flow_desc.h"
 #include "flow_hosts.h"
 
-#define FLASH_PERIOD_MIN_MS 334 /* annex section 8: 3 per second */
 #define TURN_MIN_MS 100
 #define N_NODES CONFIG_LUMNAL_FLOW_NODES_MAX
 #define NOT_TYPED 0xFFU
@@ -610,7 +609,7 @@ static enum flow_err check_relations(const struct flow_doc *doc, const struct fl
 		break;
 	case FLOW_N_FX_BLINK:
 		range_ok = (flow_param_int(doc, node, 3U) + flow_param_int(doc, node, 4U)) >=
-			   FLASH_PERIOD_MIN_MS;
+			   FLOW_FLASH_PERIOD_MIN_MS;
 		break;
 	case FLOW_N_FX_GRADIENT:
 		range_ok = (flow_param_int(doc, node, 4U) == 0) ||

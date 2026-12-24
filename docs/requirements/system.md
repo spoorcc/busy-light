@@ -274,7 +274,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Reliability
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`)
 
 ### SYS-020 Power
 
@@ -716,16 +716,16 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-057 Flash limit of light effects
 
-- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) has more than [3] flashes in any one second, where a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] percentage points of saturated-red level, whatever the flows are.
-- **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: guidance "no more than three flashes in any one second" from memory *(verify)*; the owner adopted it as working design basis on 2026-12-19; the analysis is open (`flow-flash-safety-basis.md`).
+- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) or any single LED has more than 3 flashes in any one second, whatever the flows are. A flash is two consecutive opposite changes. A change counts when the brighter state is at least 9/8 of the darker state and the difference is at least [0.1] % of full linear light, in luminance or in saturated-red level.
+- **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: ITU-R BT.1702-3 and WCAG 2.2, read on 2026-12-24. They are written for screens; no text for a status light was found (`docs/verification/reports/analysis-flash-limit.md`).
 - **Parent:** NEED-025, SYS-001, SYS-018
-- **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most [3] flashes per second in every region. A steady frame and the device indications pass unchanged. The numbers [3], [10] and [5] are confirmed or changed by the analysis before the requirement is Approved.
+- **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most 3 flashes per second in every region and at every LED. The device permits 6 changes in one second. A steady frame and the device indications pass unchanged. A flow with a blink or pulse period below 360 ms is refused. The floor [0.1] % is confirmed by a luminance measurement.
 - **Verification method:** Test, Analysis
 - **Verified by:** TC-354
 - **Category:** Safety
 - **Regulatory:** GPSR (EU) 2023/988 risk assessment; flash guidance *(verify)*; compliance matrix section of plan 30 (F34)
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Amended text of the flash definition: Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`)
 
 ### SYS-058 Precedence of device indications over flows
 

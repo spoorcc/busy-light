@@ -20,7 +20,7 @@ cd "$ROOT"
 SRC=sw/app/src
 PURE_C=(power_cap led_out)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
-FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine)
+FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
 FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
 for m in "${FLOW_C[@]}"; do PURE_C+=("flow/$m"); done
 TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
@@ -51,6 +51,7 @@ FLOW_CLI="$(CFLAGS_EXTRA="-g -fsanitize=address,undefined -fno-sanitize-recover=
 python3 -I scripts/check_flow_corpus.py "$FLOW_CLI"
 python3 -I scripts/check_flow_annex.py "$FLOW_CLI"
 python3 -I scripts/check_flow_presets.py "$FLOW_CLI"
+python3 scripts/flow_lin16.py --check
 
 # Zephyr's pip step refuses to run outside a virtual environment.
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then

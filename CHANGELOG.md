@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Added
 
+- **Light effects and flash limit** (SYS-056, SYS-057, SW-021, plan 30 step 3): the firmware source has the seven light effects, their priorities and the flash limit. The limit permits 6 changes of light in one second, also for dim light, for red and for one LED. The shortest blink and pulse period of a flow is now 360 ms (before: 334 ms).
+- **Warning about flashing light** in `docs/user/safety.md` (SYS-063, RISK-062). Draft text.
 - **Five predefined flows** (SYS-061, plan 30 step 5): `default-status`, `jenkins-build`, `level-gauge`, `blink-on-failure` and `meeting-and-build`. They pass the flow validator and an engine test. Their LED frames are not tested, because the effects do not exist yet.
 - **Status flows can be run** (SYS-056, SYS-062, SW-015, SW-019, SW-020, plan 30 step 2): the firmware source has the flow engine with its logic nodes, timers, event queue, time budget and fault rules. It shows `unknown` until the first value arrives. No flow lights an LED yet: the effects wait for the analysis of the flash limit.
 - **Status flows can be read and checked** (SW-012, SW-013, SW-014, SYS-059, plan 30 step 1): the firmware source has a parser, a validator, an export and a stored form for flow files, and the rules for hosts and credentials. A flow with an error gives one error code and the place of the error. `scripts/build_flow_tools.sh` builds a command line that checks a flow file on a PC. The firmware does not use this code yet, and the annex that it follows is a draft.

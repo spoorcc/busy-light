@@ -135,7 +135,7 @@ def test_the_flow_modules_use_no_heap(tmp_path: Path) -> None:
     """SW-015: the object files of the firmware modules call plain string functions only."""
     if shutil.which("gcc") is None or shutil.which("nm") is None:
         pytest.skip("gcc or nm not installed")
-    allowed = {"memchr", "memcmp", "memcpy", "memset", "strchr", "strrchr"}
+    allowed = {"memchr", "memcmp", "memcpy", "memmove", "memset", "strchr", "strrchr"}
     allowed |= {"strcmp", "strncmp", "strcspn", "strlen", "strnlen"}
     src = REPO / "sw/app/src"
     modules = sorted((src / "flow").glob("flow_*.c"))

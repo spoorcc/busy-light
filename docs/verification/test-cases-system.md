@@ -585,16 +585,16 @@
 - **Procedure:** Suites `flow_engine`, `flow_fx` (plan 30 T3, T4, T5, T7): each node for normal, edge and invalid inputs; effect arithmetic of annex section 9; lifetime rules 1 to 6; priority and transparency; random valid graphs against a reference interpreter.
 - **Expected result / pass criteria:** exact outputs and frames; each node once per event; no heap call after init.
 - **Automated:** yes (`sw/app/tests/flow_engine`, `flow_fx`; step 2 and 3 of plan 30)
-- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine and nodes, host run; the effects of `flow_fx` are not built)
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine, nodes and effects, host run)
 
 ### TC-354 Flash limit on the composed output
 
 - **Verifies:** SYS-057
 - **Level:** Unit on the host, and Analysis
 - **Procedure:** Suite `flow_safety` (plan 30 T6): 10 Hz blink, event-driven toggling, rotation, gradient scroll, overlapping zones, red alternation, steady frames, device indications, release from a hold. Analysis: the open work of `flow-flash-safety-basis.md` section 4.
-- **Expected result / pass criteria:** never more than [3] flashes per second in any region on the output; steady frames and device indications pass unchanged; the analysis confirms or changes the numbers.
-- **Automated:** yes for the test (step 3, after the analysis gate); no for the analysis
-- **Evidence:** not run
+- **Expected result / pass criteria:** never more than 3 flashes per second in any region or at any LED on the output; steady frames and device indications pass unchanged.
+- **Automated:** yes for the test; no for the analysis
+- **Evidence:** suite `flow_safety`, 10 cases passed on `native_sim` (2026-12-24), 100 % of the lines and branches of `flow_safety.c`; analysis `docs/verification/reports/analysis-flash-limit.md`. Not run: the light after the limiter, hardware
 
 ### TC-355 Precedence of device indications and the single output point
 

@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"p","type":"src.push"},{"id":"m","type":"map_colour","params":{"rows":[["failure","red"]]}},{"id":"fx","type":"fx.blink","params":{"zone":"ring","priority":1,"on_ms":180,"off_ms":179}}],"wires":[["p.state","m.in"],["m.out","fx.colour"]]}

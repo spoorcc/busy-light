@@ -1,6 +1,6 @@
 # Analysis: flash limit of the light effects (SYS-057, plan 30 Q-D)
 
-- **Status:** Draft. Desk analysis by the assistant, 2026-12-24. The owner decides on section 4.
+- **Status:** Desk analysis by the assistant, 2026-12-24. The owner accepted P1 to P6 of section 4 (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`). Section 6 was added after that.
 - **Kind of evidence:** two texts read, arithmetic and a model on the PC (`scripts/analysis_flash_limit.py`). **Nothing was measured.** No medical expert took part.
 - **Limit of the claim:** this analysis does not show that the product is safe for photosensitive people. It is not legal advice.
 
@@ -70,3 +70,15 @@ P1 to P4 change the numbers of SYS-057, annex sections 8 and 10 and the detailed
 - Read ISO 9241-391 and the lamp standards, or ask a test laboratory which text applies to a status light.
 - Test the light after the limiter: run the counter on the output of `led_out` (finding 8).
 - Give the owner the residual risk of RISK-062 for assessment.
+
+## 6. Check of the built stage (2026-12-24, step 3)
+
+Tests: the suite `flow_safety` on `native_sim`. Its counter works in floating point and shares no code with the stage. In addition, a program on the PC gave 240 000 random sequences of 12 s to the real `flow_safety.c` and counted the changes of each of the 80 signals (19.2 million traces). It is not kept in the repository; the suite has a smaller form of it (40 sequences of 8 s).
+
+| Step that the counter needs | Most changes in one second |
+|-----------------------------|----------------------------|
+| Exactly the step of the stage | 8, in 187 traces: rounding at the edge decides what is a step |
+| 1.1 to 100 times the floor, ratio 1.126 to 1.3 (5 pairs) | **7** |
+
+**Seven is three flashes and a half.** The light moves in two steps, and a counter that needs a larger step dates the change later. A fourth flash (8 changes) did not occur outside the rounding edge. The limit of BT.1702-3 is six changes, so a strict reading of that text is not met for such sequences. Row D31 of the detailed design gives the reason and the alternative.
+Three pairs of colours are on the edge of "saturated red" within the rounding of the table: red 8 with green or blue 2, 18 with 5, and 223 with 119.

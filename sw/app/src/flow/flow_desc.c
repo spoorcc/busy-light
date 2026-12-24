@@ -127,9 +127,9 @@ static const struct flow_param_desc params_blink[] = {P_ZONE,
 						      REQ_INT("on_ms", 1, FLOW_TIME_MAX_MS),
 						      REQ_INT("off_ms", 1, FLOW_TIME_MAX_MS),
 						      OPT_INT("count", 0, 1000, 0)};
-static const struct flow_param_desc params_pulse[] = {P_ZONE, P_PRIORITY, P_EXPIRY,
-						      REQ_INT("period_ms", 334, FLOW_TIME_MAX_MS),
-						      OPT_INT("min_percent", 0, 100, 10)};
+static const struct flow_param_desc params_pulse[] = {
+    P_ZONE, P_PRIORITY, P_EXPIRY, REQ_INT("period_ms", FLOW_FLASH_PERIOD_MIN_MS, FLOW_TIME_MAX_MS),
+    OPT_INT("min_percent", 0, 100, 10)};
 /* turn_ms 0 is "fixed"; the values 1 to 99 are refused in the relations of the validator */
 static const struct flow_param_desc params_gradient[] = {
     P_ZONE, P_PRIORITY, P_EXPIRY, PARAM("stops", FLOW_K_STOPS, true),

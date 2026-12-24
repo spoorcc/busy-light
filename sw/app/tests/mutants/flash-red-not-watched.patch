@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_safety.c
++++ b/sw/app/src/flow/flow_safety.c
+@@ -38,7 +38,7 @@
+ 	bool saturated = ((4U * g) <= r) && ((4U * b) <= r);
+ 
+ 	return (struct lights){(uint16_t)(((2126U * r) + (7152U * g) + (722U * b)) / 10000U),
+-			       saturated ? (uint16_t)r : 0U};
++			       saturated ? 0U : 0U};
+ }
+ 
+ static void read_frame(const struct flow_frame *in, uint16_t *v)

@@ -964,7 +964,7 @@
                   },
                   "period_ms": {
                     "type": "integer",
-                    "minimum": 334,
+                    "minimum": 360,
                     "maximum": 3600000
                   },
                   "min_percent": {

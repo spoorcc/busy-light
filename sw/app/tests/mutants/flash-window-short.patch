@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_safety.c
++++ b/sw/app/src/flow/flow_safety.c
+@@ -115,7 +115,7 @@
+ 		struct flow_swing *d = &s->swing[i];
+ 
+ 		while ((d->n > 0U) &&
+-		       (gap || ((uint16_t)((uint16_t)now_ms - d->at[0]) >= FLOW_FLASH_WINDOW_MS))) {
++		       (gap || ((uint16_t)((uint16_t)now_ms - d->at[0]) >= (FLOW_FLASH_WINDOW_MS - 100U)))) {
+ 			drop_oldest(d);
+ 		}
+ 	}

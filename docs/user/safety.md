@@ -6,3 +6,12 @@
 
 > Scope: Safety messages, intended use, foreseeable misuse, environmental limits, CE/UKCA and other markings, WEEE, contact for the manufacturer.
 
+## Flashing light
+
+> **WARNING:** Flashing light can cause seizures in people with photosensitive epilepsy. If you or a person near the light has this condition, do not use effects that blink, pulse or rotate. If a person feels unwell, disconnect the USB cable and get medical help.
+
+The light limits its own effects to three flashes in one second. This limit applies to each flow, and you cannot set it to off.
+The limit decreases the risk. It does not remove the risk, because flashing for more than five seconds can also cause a seizure.
+
+- Use a steady colour for a state that stays for a long time.
+- Set an end for a blink: use `count` or `expiry_ms`.
