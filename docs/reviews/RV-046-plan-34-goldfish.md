@@ -3,7 +3,7 @@
 - **Date:** 2026-12-24
 - **Subject:** `docs/plans/34-board-changes-before-order.md` and ADR-0043, revision 1
 - **Reviewer:** one stateless subagent (failure modes, numbers, hidden dependencies); resolution by the assistant
-- **Verdict on revision 1:** not ready for approval. Revision 2 changes the text for all findings. **Revision 2 has no new review yet.**
+- **Verdict on revision 1:** not ready for approval. Revision 2 changes the text for all findings. See the second review below.
 
 | # | Severity | Finding | Resolution |
 |---|----------|---------|------------|
@@ -18,5 +18,22 @@
 | 9 | Medium | A loose plug can make contact while the switch is on | Accepted. New simulation; R_SU1 stays at 470 ohm |
 | 10 | Medium | The list of changed requirements is not complete | Accepted. New table |
 | 11 | Medium | Tests of the old circuit are not in the plan | Accepted. Steps 1 and 4 |
+
+## Second review (revision 2), another stateless subagent: NOT READY
+Revision 3 changes the text for all findings. The reviewer called the normal operation of the circuit correct.
+
+| # | Severity | Finding | Resolution |
+|---|----------|---------|------------|
+| 12 | High | R_SU1 open: U1 and U5 lose their supply, but the pull-up to +3V3 can give "supply valid" | Accepted. U5 goes to +3V3 (range 1.7 to 6.5 V, evidence file) |
+| 13 | High | "A chip without supply reads default" is not proven | Accepted. The level is "not defined"; `HOLD_OK` low gives the default cap |
+| 14 | High | A fault to accept was not in the questions for the owner | Accepted. Fault table and question 3 |
+| 15 | High | The loose plug cannot pass its own criterion (7.2 V) | Accepted. Recorded by analysis, decided on the bench |
+| 16 | Medium | Files not in the plan, among them `fab_check.py` and the policy file with an approved hash | Accepted. Steps 5 and 6, an exit check |
+| 17 | Medium | The supply margin of U1 is too optimistic | Accepted. R_SU1 becomes 220 ohm (peak 5.5 V by the same script); the current of U1 is read in step 1 |
+| 18 | Medium | The fault table is not complete | Accepted |
+| 19 | Medium | No references and nets for the new parts; no pad for `VDD_U1` | Accepted. Net table |
+| 20 | Low | "U7 pin 1" in HW-017; rows of TC-219 | Accepted |
+
+**Revision 3 has no third independent review.** Step 1 (calculations) and the review of the finished board check it again.
 
 Not reviewed: placement and free area, the marks, the panel, the stock, the land pattern of the new part, the datasheets of U1, U5 and U8.

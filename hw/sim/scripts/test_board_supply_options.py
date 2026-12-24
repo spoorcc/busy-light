@@ -33,7 +33,7 @@ def test_damping_lowers_the_peak() -> None:
 @spice
 def test_the_resistor_of_u1_holds_back_the_peak_of_a_loose_plug() -> None:
     args = (1e-6, 0.05, 12e-6, 0.05)
-    direct, behind = b.recontact(*args, 1.0), b.recontact(*args, 470.0)
+    direct, behind = b.recontact(*args, 1.0), b.recontact(*args, 220.0)
     assert direct[2] == pytest.approx(direct[1], rel=0.01)
     assert direct[1] > 6.0
     assert behind[2] < 5.7

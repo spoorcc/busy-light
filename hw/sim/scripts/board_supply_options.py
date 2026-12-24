@@ -136,7 +136,7 @@ def main() -> None:
         print(f"| {name} | {lo:.2f} | {hi:.2f} |")
     print("\nContact again with the switch on, highest peak (V), clamp and limit left out")
     print("| Series resistor of U1 | VBUS_IC | +5V | VDD_U1 |\n|---|---|---|---|")
-    for r_u1 in (1.0, 100.0, 470.0):
+    for r_u1 in (1.0, 100.0, 220.0, 470.0):
         rows = [
             recontact(i, r, c, sw, r_u1)
             for i, r, c, sw in itertools.product(LOOP_L, LOOP_R, C_5V, R_SWITCH)
