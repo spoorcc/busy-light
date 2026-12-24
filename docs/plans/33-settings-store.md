@@ -1,6 +1,6 @@
 # 33 -- Settings that survive a power cut (design doc)
 
-- **Status:** Approved, revision 3 (owner, Ben Spoor, 2026-12-24; `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`). A readiness check must give GO before the first code (RV-044)
+- **Status:** Approved, revision 4. The owner (Ben Spoor) approved revision 3 on 2026-12-24 (`docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`), and then the corrections of revision 4 with the build after a GO (`docs/journal/2026-12-24-board-check-and-revision-4.md`). Readiness: RV-044
 - **Date:** 2026-12-24  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-019 (Approved 2026-12-24); SW-023, SW-024, SW-025 (Approved 2026-12-24); prepares SYS-015, SYS-041 and SW-017
@@ -29,7 +29,7 @@ The device forgets everything at a power cut. Today the only choice of a user is
 - A1: An erase of one sector takes at most [600] ms. This is the time limit in the flash driver of Espressif (`SECTOR_ERASE_TIMEOUT_MS`), not a measurement. Measure it on the board, and again with encryption.
 - A2: A write of 64 bytes stops the processor for less than [1] ms. **Not verified.** Measure it on the board. If it is longer, make the piece smaller (32 bytes).
 - A3: A power cut damages only the sector that is erased or written at that moment. **Not verified.** TC-019 on the board tests it.
-- A5: A bit that a power cut left half written can read correctly one time and wrongly later. Rule 12 keeps a second good image for this reason. TC-019 on the board tests it.
+- A5: A bit that a power cut left half written can read correctly one time and wrongly later. For this reason rule 12 keeps a second good image, and rules 5 and 8 do not trust a damaged sector. TC-019 on the board tests it.
 - A4: The settings together need less than [2016] bytes. Estimate: Wi-Fi 100, device name 32, token 64, password hash 64, flow name 32, others 100.
 
 ## 3. Alternatives considered
@@ -58,7 +58,7 @@ The area has 8 sectors of 4096 bytes. A sector holds **images** one after the ot
 | 4 | 4 | sequence number, from 1 |
 | 8 | 2 | length of the payload, a multiple of 4, at most 2016 |
 | 10 | 1 | format, 1 |
-| 11 | 1 | flags: bit 0 = `WIPE`; other bits 0 |
+| 11 | 1 | flags: bit 0 = `WIPE`, bit 1 = `CLEARED` (the start completed a wipe); other bits 0 |
 | 12 | length | payload |
 | 12 + length | 0 to 28 | zero bytes, so that the image has a multiple of 32 bytes |
 | last 4 | 4 | CRC-32 (IEEE) of all bytes of the image before it |
@@ -69,46 +69,65 @@ The payload is a list of **records**: number (2 bytes), length (2 bytes), data, 
 
 ### 4.2 Rules of the core
 
-1. **Scan of a sector**, from offset 0: if all bytes from here to the end are 0xFF, stop; this is the **end**. If a header with the magic, a length of at most 2016 (a multiple of 4) and an image that fits in the sector is here, go on after that image, good or not. If not, go on 32 bytes further. An offset of 4096 is also an end.
-2. **Good image:** found by the scan, and the CRC is correct.
-3. **The next image starts at the end that the scan of rule 1 finds.** So a new image never starts inside the declared length of a damaged one. The trial for ADR-0042 lost settings without this rule.
-4. **Load:** take the good image of format 1 with the highest sequence number. None: the settings are empty, and each user of a setting takes its default. After a read error, read the sector up to three times. If it stays unreadable, log it, do not use the sector in this run, and add 1000 to the sequence number. A sector holds at most 128 images, so a hidden image cannot win over a later one.
-5. **Sequence number:** one more than the highest number of any good image of any format. An image with a number above 0xF0000000 is not good. **Each attempt uses a new number**, also a failed one. So an older image cannot win over a later one.
-6. **Place of a save:** the end of the sector in use, if the image fits there. If not, the next blank sector in the order 0 to 7, 0. One blank sector stays free for a wipe. The store tells after each save if one more image of the largest size has a place. If not, the state is `FULL` and changes are refused until the next start, so no accepted change gets lost.
-7. **Check:** after the write, read the image back in pieces and compare. A difference is a failed attempt. The next attempt goes to the next blank sector, because the declared length of a failed image can be wrong and hide what comes after it.
-8. **Same content:** settings that are equal to the last saved ones are not written.
-9. **Unknown records** stay in the payload. So an older firmware after a rollback (SYS-029) does not delete settings of the newer one.
-10. **Newer format:** an older firmware does not read such an image and does not erase the sector of the newest one. This does not apply after a wipe.
-11. **Damaged list of records** in an image with a correct CRC: keep the records before the first bad one and log it.
-12. **Clean at start:** after the load, erase each sector that is not blank, except the sector of the loaded image, the sector with the newest good image outside that sector, and the sector of rule 10. No erase if a sector is unreadable. An erase error is logged. The device runs, and the next start tries again.
-13. **Wipe:** write an image with an empty payload and the flag `WIPE`. After its check, the wipe is **in force**: `cfg_service_state` gives `CFG_WIPED`, and all changes are refused until the next start. The caller starts the device again.
-14. **Start after a wipe:** the newest image has the flag. Erase each other sector that is not blank, without an exception, and check that it is blank. Then write an empty image without the flag to a blank sector and check it. Then erase the sector of the wipe image. A cut at any step leaves the flag or an empty image as the newest, so the next start completes the work. If a step fails because of a flash error, stop there: the flag stays the newest, changes are refused, the state is `CFG_WIPED`, the device runs with the defaults, and the next start tries again.
+The header, the flags and the CRC are the same in all formats. Only the payload can change with the format.
+
+1. **Scan of a sector**, from offset 0 in steps of 32 bytes. At each offset: if a **good image** starts here, note it and go on after it. If not, go on 32 bytes further. So a damaged header never hides a good image behind it.
+2. **Good image:** the magic, a number from 1 to 0xF0000000, a length of at most 2016 (a multiple of 4), an image that fits in the sector, and a correct CRC.
+3. **State of a sector:** *blank* (all bytes 0xFF), *clean* (good images from offset 0 without a gap, then only 0xFF), or *damaged* (all else). The **end** of a clean sector is the offset after its last image. A blank sector has the end 0.
+4. **Unreadable sector:** a read error is tried again, three reads in total. If one sector stays unreadable, a wipe can be hidden in it. So the start stops: nothing is erased or written, the settings are the defaults, and the store is **locked** until the next start. A read error that goes away therefore loses nothing.
+5. **Number:** the highest number of all good images of any format, plus 1. If a sector is damaged, the start adds 16, because an image that reads as bad now can read as good later. Each attempt uses a new number, also a failed one. A run has at most 8 failed attempts, because each uses a new sector.
+6. **Wipe line:** the highest number of a good image with the flag `WIPE` or `CLEARED`, in any format, or 0. An image below the line is never loaded and never kept.
+7. **Load:** the good image of format 1 with the highest number, if it is above the wipe line. Read its payload one time and calculate the CRC again over the bytes that were read. If it is wrong, take the next lower number, and use no sector in use (rule 8). After four wrong images, lock the store as in rule 4. No image: the settings are empty, and each user of a setting takes its default.
+8. **Sector in use:** the sector of the loaded image, if it is clean. If not, there is no sector in use.
+9. **Place of a save:** the end of the sector in use, if the image fits there. If not, the next blank sector in the order 0 to 7, 0, which then is the sector in use. A save never takes the last blank sector; only a wipe can.
+10. **Room:** there is room if one more image of the largest size has a place by rule 9. Without room, changes are refused until the next start, so no accepted change gets lost.
+11. **Check:** after the write, read the image back in pieces and compare. A difference or an error is a failed attempt. Then there is no sector in use: the next attempt goes to a blank sector.
+12. **Clean at start** (not after a wipe, see rule 16): erase each sector that is not blank, except: the sector of the loaded image; the sector with the newest good image of format 1 outside that sector, if it is above the wipe line; and the sector of the newest good image of any newer format, if it is above the wipe line. Read each erased sector again. A sector that does not become blank is logged and not used in this run; the other sectors are cleaned.
+13. **Unknown records** stay in the payload. So an older firmware after a rollback (SYS-029) does not delete settings of the newer one.
+14. **Damaged list of records** in an image with a correct CRC: keep the records before the first bad one and log it.
+15. **Wipe:** write an image with an empty payload and the flag `WIPE`. After its check, the wipe is **in force**: all changes are refused until the next start. The caller starts the device again.
+16. **Start after a wipe:** the good image with the highest number has the flag `WIPE` or `CLEARED`.
+    1. Erase each other sector that is not blank, without an exception. Read it again: it must be blank.
+    2. With `CLEARED`, this completes the wipe. With `WIPE`, write an image with an empty payload and the flag `CLEARED` to the next blank sector, and check it. If the check fails, use the next blank sector.
+    3. Erase the sector of the `WIPE` image, and read it again.
+    4. The settings are empty. The sector of the `CLEARED` image is the sector in use. Later saves have no flag.
+17. **A wipe that cannot be completed:** if a step of rule 16 fails, stop. The highest number still has a flag, so each next start tries again from step 1. Until then the settings are the defaults, changes are refused, and the service reports it. This is the decision of the owner of 2026-12-24: do not store new settings while old ones can still be in the flash.
+
+**Why a cut in rule 16 is safe:** before step 2 is complete, the `WIPE` image is the newest good image. After it, the `CLEARED` image is. In both cases the next start does rule 16 again and erases all other sectors.
 
 ### 4.3 Service
 
-`cfg_service` has the settings in RAM (`now`, with a counter that goes up at each change), a copy for the save (`work`) and one mutex. The mutex protects `now`, the counter and the state. It is held only for a copy in RAM, never during a flash operation. `cfg_service_step` runs one time in each pass of the main loop.
+`cfg_service` has the settings in RAM (`now`, with a counter that goes up at each change), a copy for the save (`work`) and one mutex. The mutex protects `now`, the counter, the stored value `room` and the state. It is held only for work in RAM, never during a flash operation. `cfg_service_step` runs one time in each pass of the main loop.
+
+**Begin** of a save is one step under the mutex: copy `now` to `work`, note the counter, call `cfg_store_begin` (RAM only), and store the new `room`. So no change can come between the copy and the reserved place. **Begin** of a wipe is the same with an empty payload.
 
 | State | Event in a step | Action | Next |
 |---|---|---|---|
-| `IDLE` | A wipe is wanted | Build the wipe image in `work` | `WRITE` |
-| `IDLE` | The counter differs from the saved one, and [200] ms passed since the last change or [2] s since the first change that is not saved | Build the image in `work`, note the counter | `WRITE` |
-| `WRITE` | - | Write the next 64 bytes | `WRITE`, after the last piece `CHECK` |
-| `WRITE`, `CHECK` | A wipe is wanted and this is not the wipe image | Stop this attempt (it counts as failed) | `IDLE` |
-| `CHECK` | The next 256 bytes are equal | At the end: attempts = 0, saved counter = noted counter, `work` counts as saved | `CHECK`, at the end `IDLE`, `FULL` (rule 6) or `WIPED` |
-| `WRITE`, `CHECK` | Error or difference | Count the attempt; `work` does not count as saved | `RETRY`. After three attempts, or without a blank sector, `FAILED` |
-| `RETRY` | [1] s passed | - | `IDLE` |
-| `FAILED` | A new change or a wipe | Attempts = 0 | `IDLE` |
-| `FULL` | A wipe is wanted | As in `IDLE`: the free sector takes it | `WRITE` |
-| `WIPED` | - | Nothing until the next start | `WIPED` |
+| `IDLE` | A wipe is wanted | Begin of a wipe | `WRITE`; `-ENOSPC`: `FAILED` |
+| `IDLE` | A change is open, and [200] ms passed since the last change or [2] s since the first open change. `now` is equal to `work`, and `work` counts as saved | The change is saved without a write | `IDLE` |
+| `IDLE` | The same times, and `now` is different | Begin of a save | `WRITE`; `-ENOSPC`: `FAILED` |
+| `WRITE`, `CHECK`, `RETRY`, `FAILED` | A wipe is wanted and `work` is not a wipe | In `WRITE` and `CHECK`: `cfg_store_failed`. Attempts = 0 | `IDLE` |
+| `WRITE` | - | Write the next 64 bytes | `WRITE`; after the last piece `CHECK` |
+| `CHECK` | The next 256 bytes are equal | At the end: attempts = 0; `work` counts as saved | `CHECK`; at the end `IDLE`, or `WIPED` for a wipe |
+| `WRITE`, `CHECK` | Error or difference | `cfg_store_failed`; store the new `room`; count the attempt; `work` does not count as saved | `RETRY`. After three attempts of a save: `FAILED` |
+| `RETRY` | [1] s passed | - | `IDLE` (the times of a change count as passed) |
+| `FAILED`, `work` is not a wipe | A change after the failure | Attempts = 0 | `IDLE` |
+| `FAILED`, `work` is a wipe | - | Nothing until the next start | `FAILED` |
+| `WIPED`, `LOCKED`, `UNCLEAN` | - | Nothing until the next start | the same |
 
-- A change during `WRITE` or `CHECK` changes only `now` and the counter. The next `IDLE` saves it. It is accepted only if the store has a place for it after the running save; if not, `cfg_service_set` returns `-EAGAIN`.
-- In `IDLE`, settings that are equal to `work` are not written if `work` counts as saved. The saved counter then becomes equal.
+- `LOCKED` comes from rules 4 and 7, or if the flash cannot be opened. `UNCLEAN` comes from rule 17. Both come only from the start.
+- A wipe has no limit of three attempts. Each attempt takes a blank sector, so it ends after at most 9.
+- A change during `WRITE` or `CHECK` changes only `now` and the counter. The next `IDLE` saves it.
+- `cfg_service_set` checks in this order: a wipe is wanted, or `WIPED`: `-ESHUTDOWN`. `LOCKED` or `UNCLEAN`: `-EROFS`. The new value is equal to the value in `now`: 0. No `room`: `-EAGAIN`. The payload is too large: `-ENOSPC`. It uses the stored `room` in all states, also directly after the start.
+- The time of a change is the time of the first step that sees the new counter.
 - Before `cfg_service_init`, a step does nothing.
-- A wipe clears `now` at once. `cfg_service_set` then returns `-ESHUTDOWN`. A wipe that fails goes on with a new attempt each [1] s, as long as a blank sector exists. If none exists, the state is `CFG_FAILED`, and the caller must tell the user that the reset is not done. The caller shows the reset as done only at `CFG_WIPED`.
-- `cfg_service_state` gives `CFG_SAVED`, `CFG_PENDING`, `CFG_FAILED`, `CFG_FULL` or `CFG_WIPED`, so a page can tell the user the truth (SYS-015).
+- `cfg_service_init` loads the payload into `work + 12` and copies it to `now`. `work` counts as saved only if the result is 0 and rule 14 removed nothing.
+- `cfg_service_wipe` clears `now` at once and returns 0. In `LOCKED` and `UNCLEAN` it returns `-EROFS` and does nothing.
+- `cfg_service_state` gives the first that applies: `CFG_LOCKED`; `CFG_UNCLEAN`; `CFG_WIPED`; `CFG_FAILED` (state `FAILED`); `CFG_PENDING` (a wipe is wanted, a change is open, or the state is `WRITE`, `CHECK` or `RETRY`); `CFG_FULL` (no `room`); `CFG_SAVED`.
+- **For the caller of a wipe:** start the device again only at `CFG_WIPED`. At `CFG_FAILED`, tell the user that the reset is not done. At `CFG_UNCLEAN` after a start, tell the user that old settings can still be in the device, and do not start it again by software.
 - The supply is not checked. A write that a power cut stops does not damage the last good image.
 
-**Room:** between two starts there is room for at least 10 saves of the largest image (five sectors with two images; one sector is in use, one holds the second good image, one is free for a wipe), and about 60 saves with 300 bytes of settings.
+**Room without a flash error:** between two starts there is room for at least 10 saves of the largest image (five sectors with two images; one sector holds the loaded image, one the second good image, one is free for a wipe), and about 60 saves with 300 bytes of settings. After a return from a newer firmware, one more sector is kept: at least 8 and about 48.
 
 **Wear:** a start erases a sector at most one time, and nothing else erases. So a client that changes settings all the time fills the area one time and cannot wear out the flash.
 
@@ -123,7 +142,7 @@ The cap cannot rise before the loop runs, because it needs [6] counted reads. So
 
 **Which flow:** the stored name, if a predefined flow has it. If not, `default-status`. After a reset by the watchdog, the start uses `default-status` and does not change the stored name. So a flow that stops the firmware cannot stop it again and again. A power cut and a normal start use the stored name.
 
-**Who applies a change:** the caller first calls `flow_thread_select`. Only if it returns 0, the caller calls `cfg_service_set`. So an unknown name is never stored.
+**Who applies a change:** the caller first calls `flow_thread_select`. Only if it returns 0, the caller calls `cfg_service_set`. So an unknown name is never stored. If the light changes but the store refuses the name, the answer of the simulation page is HTTP 200, and the page shows from the state that the choice is not saved. HTTP 400 is only for an unknown name.
 
 ### 4.5 Non-functional
 
@@ -139,7 +158,7 @@ The cap cannot rise before the loop runs, because it needs [6] counted reads. So
 
 | File | Change |
 |---|---|
-| `sw/app/src/crc32.[ch]` | `flow_crc32` moves here from `flow/flow_export.[ch]` as `crc32_ieee_of`. The name must not collide with `crc32_ieee` of Zephyr |
+| `sw/app/src/crc32.[ch]` | `flow_crc32` moves here from `flow/flow_export.[ch]` as `crc32_of(p, len)`, with `crc32_add(crc, p, len)` for pieces: start with 0, give the last result back in. `crc32_of(p, len)` is `crc32_add(0, p, len)`. The names must not collide with those of Zephyr |
 | `sw/app/src/cfg/cfg_store.[ch]` | Core: scan, load, place, clean, wipe. Pure C |
 | `sw/app/src/cfg/cfg_records.[ch]` | Records in a payload. Pure C |
 | `sw/app/src/cfg/cfg_service.[ch]` | States of 4.3 |
@@ -159,6 +178,10 @@ The cap cannot rise before the loop runs, because it needs [6] counted reads. So
 ### 5.2 Signatures
 
 ```c
+/* crc32.h: CRC-32 (IEEE), as zlib. crc32_add(crc32_add(0, a, n), b, m) is the CRC of a and then b. */
+uint32_t crc32_add(uint32_t crc, const uint8_t *p, size_t len);
+uint32_t crc32_of(const uint8_t *p, size_t len);
+
 /* cfg_store.h */
 #define CFG_SECTORS 8U
 #define CFG_SECTOR_SIZE 4096U
@@ -176,22 +199,22 @@ struct cfg_flash {                     /* each returns 0 or a negative errno */
 struct cfg_store {
 	const struct cfg_flash *flash;
 	uint32_t sequence;             /* the highest number used */
-	uint8_t sector;                /* sector in use */
-	uint16_t end;                  /* next free offset in it */
+	uint8_t sector;                /* sector of the last image; the search for a blank one starts after it */
+	uint16_t end;                  /* next free offset in it; CFG_SECTOR_SIZE: no sector in use */
 	uint8_t blank;                 /* one bit for each blank sector */
-	uint8_t bad;                   /* one bit for each sector with a flash error */
-	bool wiping;                   /* rule 14 is not complete: no save */
+	bool closed;                   /* the start gave -EIO or -EUCLEAN: cfg_store_begin gives -EROFS */
 };
-/* Load, clean, and complete a wipe (rules 4, 12, 14). payload has CFG_PAYLOAD_MAX bytes.
- * 0: loaded. -ENOENT: no settings, *len is 0. -EIO: no sector can be read, *len is 0. */
+/* Load, clean, and complete a wipe (rules 4 to 8, 12, 16). payload has CFG_PAYLOAD_MAX bytes.
+ * 0: loaded. In all other cases *len is 0. -ENOENT: no settings. -EIO: locked (rules 4 and 7).
+ * -EUCLEAN: a wipe is not complete (rule 17). */
 int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t *payload,
 		    size_t *len);
 /* Makes the image in place: the payload is already at image + 12. Uses a new number and reserves
  * the place. Gives the offset in the area and the size.
- * 0, -EINVAL (len), -ENOSPC (rule 6). */
+ * wipe: len must be 0. 0, -EINVAL (len), -ENOSPC (rule 9), -EROFS (closed). */
 int cfg_store_begin(struct cfg_store *s, uint8_t image[CFG_IMAGE_MAX], size_t len, bool wipe,
 		    uint32_t *offset, size_t *size);
-void cfg_store_failed(struct cfg_store *s); /* rule 7: the next image goes to a blank sector */
+void cfg_store_failed(struct cfg_store *s); /* rule 11: the next image goes to a blank sector */
 bool cfg_store_room(const struct cfg_store *s); /* a place for one more largest image */
 
 /* cfg_records.h */
@@ -200,16 +223,19 @@ enum cfg_id { CFG_ID_FLOW = 1 };
 int cfg_records_get(const uint8_t *p, size_t len, uint16_t id, void *to, size_t cap);
 /* Replaces or adds a record. New length of the payload, or -ENOSPC without a change. n = 0 deletes. */
 int cfg_records_set(uint8_t *p, size_t len, size_t cap, uint16_t id, const void *from, size_t n);
-/* Length of the part with correct records (rule 11). */
+/* Length of the part with correct records (rule 14). */
 size_t cfg_records_check(const uint8_t *p, size_t len);
 
 /* cfg_service.h */
-enum cfg_service_state { CFG_SAVED, CFG_PENDING, CFG_FAILED, CFG_FULL, CFG_WIPED };
-int cfg_service_init(const struct cfg_flash *flash);  /* before the loop; result of cfg_store_start */
+enum cfg_service_state { CFG_SAVED, CFG_PENDING, CFG_FAILED, CFG_FULL, CFG_WIPED, CFG_LOCKED,
+			 CFG_UNCLEAN };
+/* Before the loop. Result of cfg_store_start. NULL: the flash cannot be opened, -EIO. */
+int cfg_service_init(const struct cfg_flash *flash);
 int cfg_service_get(uint16_t id, void *to, size_t cap); /* any thread; as cfg_records_get */
-/* Any thread. 0, -ENOSPC (settings too large), -EAGAIN (FULL), or -ESHUTDOWN after a wipe. */
+/* Any thread. 0, -ENOSPC (settings too large), -EAGAIN (no room), -ESHUTDOWN (after a wipe), or
+ * -EROFS (locked or not clean). */
 int cfg_service_set(uint16_t id, const void *from, size_t n);
-void cfg_service_wipe(void);                          /* any thread */
+int cfg_service_wipe(void);                           /* any thread; 0 or -EROFS */
 void cfg_service_step(uint32_t now_ms);               /* main loop only */
 enum cfg_service_state cfg_service_state(void);       /* any thread */
 
@@ -217,6 +243,8 @@ enum cfg_service_state cfg_service_state(void);       /* any thread */
 int flow_thread_init(void);
 int flow_thread_start(const char *preset); /* NULL or an unknown name: default-status */
 ```
+
+`cfg_store_start` reads an image in pieces of 64 bytes for the CRC, on the stack. It writes to `payload` only the image of its choice.
 
 An error of `cfg_service_init` does not stop the start: the device runs with the defaults and the log has the error.
 
@@ -238,23 +266,32 @@ An error of `cfg_service_init` does not stop the start: the device runs with the
 |---|---|---|
 | TC-371, `cfg_store` | Cut at **each** byte of a save, in a sector with room and at a change of the sector. Cut at 64 points of each erase of a start. The last byte and the sector are damaged in part. A second and a third cut in the next starts | Always the old or the new settings, complete |
 | TC-371 | 100 000 random cuts with fixed seeds, payloads of 0 to 2016 bytes | The same. Zero losses |
-| TC-371 | Rule 3: a cut in a long image, then a short save, then a start | The short save is there |
-| TC-371 | Rule 7: a failed write leaves a wrong but valid length; other settings are saved; a start | The later settings are there |
-| TC-371 | Rule 4: a sector is unreadable in one start only; a save, or a wipe; a normal start | The later settings, or the wipe |
+| TC-371 | Rule 8: a cut leaves a damaged image; a save; then each bit of the damaged header changes from 0 to 1 and from 1 to 0; a start | The later save is there |
+| TC-371 | Rule 11: a failed write leaves a wrong but valid length; other settings are saved; a start | The later settings are there |
+| TC-371 | Rule 5: a damaged image reads as good after a later save; a start | The later save is there |
+| TC-371 | Rule 4: each sector in turn is unreadable in one start; a save and a wipe are refused; a normal start | No erase and no write in the first start. All settings are there after the second |
+| TC-371 | Rule 7: the chosen image reads wrongly only at the second read | The next lower image, or a locked store after four |
+| TC-371 | Rule 12: one sector never becomes blank | The others are cleaned; saves work |
 | TC-371 | Rule 12: the newest image becomes bad after a start | The image before it |
 | TC-371 | Rule 5: a write is complete, the check fails one time, other settings are saved | The later settings are there after a start |
-| TC-371 | A flash error at each call; a sector that never erases; all sectors damaged; a newer format; the area full | Rules 4 to 12 |
+| TC-371 | A flash error at each call; a sector that never erases; all sectors damaged; a newer format; the area full | Rules 4 to 14 |
 | TC-371 | Golden bytes of one image | Equal to a table that is written by hand |
 | TC-372, `cfg_service`, `main` on `native_sim` | The flash callbacks of the simulated flash record all calls during start, saves, `FULL` and a wipe | No erase after the first pass of the loop. At most one write of 64 bytes in a pass |
 | TC-372 | Frames before, during and after a save | Equal to the frames of a run without a save |
-| TC-373, `cfg_store` | Wipe with a cut at each byte and at each step of the next start; an erase or a write that fails in the start after it; a sector of a newer format | SW-025 |
+| TC-373, `cfg_store` | Wipe with a cut at each byte, and at 64 points of each erase and each byte of each write of the next start, then one more start | SW-025: no byte of the old settings |
+| TC-373 | The wipe image is in the sector of the old settings, and in its own sector; the old settings are also in other sectors, and in a newer format | The same |
+| TC-373 | One erase, write or read of the start after a wipe fails, each in turn; then a start without a fault | First: defaults, changes refused, `-EUCLEAN` or `-EIO`. Then: no byte of the old settings |
+| TC-373 | A sector that never erases after a wipe, 5 starts | Defaults and `-EUCLEAN` at each start |
+| TC-373 | A wipe image and a `CLEARED` image with format 2, as after a rollback | As with format 1 |
+| TC-373 | The sector of the wipe image is unreadable in one start; then a normal start | First: defaults, locked. Then: no byte of the old settings |
 | `cfg_service` | One case for each row of the table in 4.3; a change during `WRITE`; changes each 100 ms for 10 s | As the table. A save at the latest [2] s after the first change |
+| `cfg_service` | A change between two steps at the last place of the area, in each state | It is refused, or it is saved |
 | `cfg_records` | Limits, unknown records, damaged lists; 1 000 000 random payloads with ASan and UBSan | No crash; rules 9 and 11 |
 | Simulation | Choose a flow, kill the process, start again with the same file; an unknown flow name | The flow is there; HTTP 400 and the old name stays stored |
 | Start, on `native_sim` with the fake reset cause of `power_cap_zephyr` | A slow erase of 500 ms at the start | The first light is the flow and not a fault |
 | Start, the same | A watchdog reset with a stored flow | `default-status`; the stored name does not change |
 | QEMU | Start with an empty partition, and with a flash image that has an image of settings (made by a script from the golden bytes) | One start, no reset; the log names the stored flow |
-| Mutants | At least 10: rule 3, rule 5, rule 7, the number after a read error, no check, no CRC, erase of the sector in use, wipe without the flag, no free sector for a wipe, erase in the loop | All killed |
+| Mutants | At least 12: scan jumps over a damaged image, no new number for a failed attempt, a save after a damaged image in the same sector, no lock after a read error, no check, no CRC, erase of the sector in use, wipe without the flag, `CLEARED` without the erase of all sectors, no second read after an erase, no free sector for a wipe, erase in the loop | All killed |
 | Board, TC-019 | 1000 cuts with a switched supply | **Cannot run without the board.** SYS-019 stays not verified until then |
 | Board, TC-372 | Time of an erase and of a write; loop period and interrupt time during a write | **Cannot run without the board** |
 
@@ -265,6 +302,7 @@ Coverage: 100 % statements and branches for `cfg_store` and `cfg_records`; 90 % 
 - RISK-017: settings lost by a power cut. RISK-067 (new): a flash operation stops the processor.
 - An older image can come back if the newest one loses bits later. The log then shows a lower number. This is accepted; the other choice is no settings at all.
 - A device that runs for months can become `FULL`. It then refuses changes, and the page must ask the user to start the device again. No page exists yet, so the plan of the page must do this.
+- A sector that is unreadable or cannot be erased after a wipe stops the storage of settings for ever. The light works with the defaults. The owner chose this on 2026-12-24 (rule 17). The flash of the module gives read errors for the full chip, not for one sector, so this case is not probable. That is a judgement.
 - **The owner accepted the recommendations of Q1 to Q3 on 2026-12-24.**
 - **Q1:** Is a longer start acceptable after settings changed? At most [4.8] s, probably far less, with dark LEDs. This needs an exception in SW-005 (4): "[850] ms, or [850] ms after the end of the erase of SW-024 at a start". Recommended: yes.
 - **Q2:** ADR-0042: own store or Zephyr NVS? Recommended: own store, because NVS erases while the device runs, and that breaks SW-011.
