@@ -37,10 +37,10 @@ Block diagrams: `docs/architecture/blocks.md`. Schematic, layout and BOM: `hw/ki
 | Item | Value | State |
 |------|-------|-------|
 | Technology | IEEE 802.11b/g/n, station and access point | design |
-| Band for the EU | 2 400 to 2 483.5 MHz, channels 1 to 13 | SYS-068 Draft |
+| Band for the EU | 2 400 to 2 483.5 MHz, channels 1 to 13 | SYS-068 Approved |
 | Highest EIRP | 20 dBm limit; the declared value is **not measured** | issue #48 |
 | Antenna | Integral, 3.96 dBi according to the module certificate E1177-210536 | read; validity for this module variant open, issue #49 |
-| Bluetooth LE | Present in the chip, to be disabled | SYS-068 Draft |
+| Bluetooth LE | Present in the chip, to be disabled | SYS-068 Approved |
 | Receiver class, adaptivity | From the module report; report not available | issue #49 |
 
 ## 5. Interfaces with a security meaning

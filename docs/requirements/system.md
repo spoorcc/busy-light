@@ -239,10 +239,10 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-017 Button
 
-- **Statement:** The device shall have one button. A short press shall [switch the ring on or off]; a press of [3] s shall start the configuration access point; a press of [10] s shall reset to factory settings after a clear ring confirmation.
-- **Rationale:** One button controls the device (functions proposed in A8).
+- **Statement:** The device shall have one button. A short press shall switch the ring on or off; a press of [3] s shall start the configuration access point; a press of [10] s shall reset to factory settings after a clear ring confirmation.
+- **Rationale:** One button controls the device (functions proposed in A8). A person who switches the ring off wants it dark, so no LED stays on and a new state does not light it (owner decision D20, `docs/journal/2026-12-24-approval-of-emc-radio-and-light-limits.md`). A reset without a visible confirmation would be a trap, so a long press lights the ring.
 - **Parent:** NEED-008
-- **Acceptance criteria:** Each press length gives its function; a press shorter than the long threshold never starts AP or reset; reset needs the confirmation pattern.
+- **Acceptance criteria:** Each press length gives its function; a press shorter than the long threshold never starts AP or reset; reset needs the confirmation pattern. After a short press that switches the ring off, every LED is dark until the next press or a restart, also when a new state or a fault arrives; the web interface shows the state and says that the button switched the ring off. A press of [3] s or longer lights the ring for its pattern, also from the dark state. After a restart the ring is on.
 - **Verification method:** Test
 - **Verified by:** TC-017
 - **Category:** Functional
@@ -817,7 +817,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Regulatory
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(b); EN 301 489-17, EN 301 489-1, EN 55032, EN 55035
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner decided the criterion of 1 s, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D16, and has not approved the complete text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve all three drafts, 5% ok, button fully dark"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-emc-radio-and-light-limits.md` D18)
 
 ### SYS-065 Safety with any single fault
 
@@ -869,7 +869,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Regulatory
 - **Regulatory:** RED 2014/53/EU Art. 3(2), 10(2); EN 300 328 V2.2.2
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner decided 14 dBm and 20 MHz, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D15, and has not approved the complete text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve all three drafts, 5% ok, button fully dark"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-emc-radio-and-light-limits.md` D18)
 
 ### SYS-069 Marking of the product
 
@@ -1045,13 +1045,13 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The device shall turn the ring off, except one weak LED in the colour of the state, when nothing that it shows has changed for a time that the user can set, with this function on and set to [20] min at delivery and after a factory reset.
 - **Rationale:** Owner direction D10 of 2026-12-24. Regulation (EU) 2023/826 Annex III, if it applies, asks for this function, limits the default to 20 min, and lets the user switch it off after a warning. A dark ring can be read as "nothing is wrong" (hazard H-13), so each change must light the ring again, and one LED stays on as a reminder (owner decision D13).
 - **Parent:** NEED-011, NEED-001
-- **Acceptance criteria:** (1) The user can set [1] min to [24] h, or "never", in the web interface. (2) At each choice of more than [20] min or "never", the interface warns that the unit uses more energy. The set-up procedure does not offer this choice. (3) A new state, a new device pattern, a fault, a source error or a stale indication lights the ring within [1] s and starts the time again. A repeated equal state does not, and a moving effect alone does not. (4) A short press of the button lights the ring again and shows the present state. (5) The web interface shows the present state also when the ring is off, and it says that the ring is off by the timer. (6) After a factory reset the function is on with [20] min. (7) The LED that stays on is steady, has at most [5] % of full brightness and follows each change of state.
+- **Acceptance criteria:** (1) The user can set [1] min to [24] h, or "never", in the web interface. (2) At each choice of more than [20] min or "never", the interface warns that the unit uses more energy. The set-up procedure does not offer this choice. (3) A new state, a new device pattern, a fault, a source error or a stale indication lights the ring within [1] s and starts the time again. A repeated equal state does not, and a moving effect alone does not. (4) A short press of the button lights the ring again and shows the present state. (5) The web interface shows the present state also when the ring is off, and it says that the ring is off by the timer. (6) After a factory reset the function is on with [20] min. (7) The LED that stays on is steady, has at most [5] % of full brightness and follows each change of state. (8) Criteria 3 and 7 apply when the timer turned the ring off. When the button turned it off, SYS-017 applies: every LED is dark until the next press.
 - **Verification method:** Test
 - **Verified by:** TC-398
 - **Category:** Functional
 - **Regulatory:** (EU) 2023/826 Annex III, power management for networked equipment (scope open, issue #57)
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D12, D13)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D12, D13; `docs/journal/2026-12-24-approval-of-emc-radio-and-light-limits.md` D19, D20)
 
 ### SYS-083 Flash rate set by the user
 
@@ -1077,4 +1077,4 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Regulatory
 - **Regulatory:** Regulation (EU) 2019/2020 Art. 2 (scope open, issue #58)
 - **Priority:** Must
-- **Status:** Draft (written by the assistant for owner decision D17, `docs/journal/2026-12-24-approval-of-the-new-requirements.md`; the owner has not approved this text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve all three drafts, 5% ok, button fully dark"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-emc-radio-and-light-limits.md` D18)

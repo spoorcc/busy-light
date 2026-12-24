@@ -943,10 +943,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 ### RISK-085 Dark ring is read as "nothing is wrong"
 
 - **Hazard / failure mode:** The ring turned off by its timer while the state is still a failure
-- **Cause:** The timer is on by default (SYS-082); a state can stay the same for hours; the weak LED that stays on is not seen, or its colour is not recognised
+- **Cause:** The timer is on by default (SYS-082); a state can stay the same for hours; the weak LED that stays on is not seen, or its colour is not recognised; a person switched the ring off with the button, and another person does not know this (owner decision D20)
 - **Effect:** A person who arrives later does not see the failure
 - **Severity (1-5):** 3  **Likelihood (1-5):** 4  **Initial risk:** 12 (assistant estimate, 2026-12-24; the owner assesses)
-- **Mitigated by:** SYS-082, SYS-049, SYS-070
+- **Mitigated by:** SYS-082, SYS-017, SYS-049, SYS-070
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-398, TC-377. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

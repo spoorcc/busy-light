@@ -79,13 +79,13 @@ The applicability column follows from table A.1 of the standard and section 2.
 
 | ID | Lock | Requirements | Works against | State |
 |----|------|--------------|---------------|-------|
-| L-01 | Power fixed at the vendor step 14 dBm, set after each start of the radio | SYS-068 | A changed default; a reset of the radio | Draft |
+| L-01 | Power fixed at the vendor step 14 dBm, set after each start of the radio | SYS-068 | A changed default; a reset of the radio | Approved |
 | L-02 | No setting, flow, network or button changes the power | SYS-068, SYS-029 | A user or an attacker (C-13) | Draft |
-| L-03 | Region fixed for the EU, channels 1 to 13. **The policy is "manual"** | SYS-068 | See the finding below | Draft |
-| L-04 | 20 MHz channels only | SYS-068 | A wider signal with other test results | Draft |
-| L-05 | Bluetooth off | SYS-068 | A second transmitter without a test | Draft |
-| L-06 | Only the radio library version that was tested. A new version starts the check again | SYS-068, SYS-077 | A change by the vendor | Draft |
-| L-07 | Limits for the noise of the digital circuits, in transmit and receive mode | SYS-064 | R-08, R-09 | Draft |
+| L-03 | Region fixed for the EU, channels 1 to 13. **The policy is "manual"** | SYS-068 | See the finding below | Approved |
+| L-04 | 20 MHz channels only | SYS-068 | A wider signal with other test results | Approved |
+| L-05 | Bluetooth off | SYS-068 | A second transmitter without a test | Approved |
+| L-06 | Only the radio library version that was tested. A new version starts the check again | SYS-068, SYS-077 | A change by the vendor | Approved |
+| L-07 | Limits for the noise of the digital circuits, in transmit and receive mode | SYS-064 | R-08, R-09 | Approved |
 | L-08 | No metal near the antenna; range test with the housing | HW-005, SYS-038 | A weak link; a changed gain | Draft |
 
 **Finding on L-03.** The default of the radio library is "follow the access point": the unit takes the country information of the network it joins. An access point with settings for Japan opens channel 14. Such an access point can be a mistake or an attack. The library has a policy "manual" that always uses its own setting. The library also stores the country in flash, so the firmware must write it at each start.
@@ -114,6 +114,6 @@ RED Art. 10(2) asks that the unit can operate in at least one member state. The 
 
 ## 9. Points for the owner
 
-1. Decided on 2026-12-24: 14 dBm is the one setting (D15). Approve the complete text of SYS-068.
+1. Decided on 2026-12-24: 14 dBm is the one setting (D15). SYS-068 is Approved (D18).
 2. Decided on 2026-12-24: 20 MHz channels only (D15).
 3. Ask Espressif for the reports: R-05 and R-10 cost the most to repeat (issue #49).

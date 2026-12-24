@@ -98,7 +98,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 | F-13 | Water bridges the input | Current through the water; corrosion; heat | G-06, G-18, G-19 | H-12, H-02 | Distance between the pads |
 | F-14 | The unit is covered or in the sun | The surface gets hotter than calculated | G-03, G-07, G-18 | H-04, H-05 | **No temperature limit in the design** |
 | F-15 | The flash limit has an error | The ring can flash without a limit | G-10, G-15, G-18 | H-07 | SW-026 |
-| F-16 | The timer has turned the ring off, except one weak LED, and the state is still a failure (normal use) | A person does not see the weak LED and thinks that nothing is wrong | G-16, G-18 | H-13 | SYS-082, RISK-085: test if the weak LED is visible in a bright room |
+| F-16 | The timer has turned the ring off, except one weak LED, or a person turned it off with the button, and the state is still a failure (normal use) | A person does not see the weak LED and thinks that nothing is wrong | G-16, G-18 | H-13 | SYS-082, RISK-085: test if the weak LED is visible in a bright room |
 
 ## 6. What this shows
 

@@ -152,7 +152,7 @@
 
 - **Verifies:** SYS-017
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** Press for each length, from a lit ring, a ring that the timer turned off and a ring that the button turned off. With the ring off by the button, send a new state and a fault, and measure that every LED is dark. Then hold the button for the reset time and look for the confirmation pattern. Restart the unit.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-017
 - **Automated:** TBD
 - **Evidence:** TBD
@@ -825,7 +825,7 @@
 
 - **Verifies:** SYS-082
 - **Level:** System
-- **Procedure:** With a simulated clock and on one unit in real time: steady state for [21] min; repeated equal states; a rotating effect; then each event of criterion 3, and the button. Set the shortest, longest and "never" values and check the warning. Reset the unit and read the setting. With the ring off, measure the brightness and colour of the LED that stays on, for each state.
+- **Procedure:** With a simulated clock and on one unit in real time: steady state for [21] min; repeated equal states; a rotating effect; then each event of criterion 3, and the button. Set the shortest, longest and "never" values and check the warning. Reset the unit and read the setting. With the ring off, measure the brightness and colour of the LED that stays on, for each state. 3 observers name its colour at 2 m in a room with [1000] lux.
 - **Expected result / pass criteria:** as SYS-082
 - **Automated:** yes, when the firmware exists
 - **Evidence:** not run

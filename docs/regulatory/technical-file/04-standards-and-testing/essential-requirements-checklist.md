@@ -27,8 +27,8 @@ Energy sources, safeguards and single faults: `../03-risk-and-safety/safety-safe
 
 | Requirement | Applies | Project requirement | Standard | Verification | Status, missing item |
 |-------------|---------|---------------------|----------|--------------|----------------------|
-| 1(a) emission does not disturb other equipment | Yes | SYS-064 (Draft) | EN 301 489-17, EN 55032 class B, EN 300 328 for the housing | TC-371 | Gap: issue #50 |
-| 1(b) immunity to the expected disturbance | Yes | SYS-064 (Draft), SW-027, HW-003 | EN 301 489-17, EN 55035 | TC-371, TC-396 | Gap: issue #50 |
+| 1(a) emission does not disturb other equipment | Yes | SYS-064 | EN 301 489-17, EN 55032 class B, EN 300 328 for the housing | TC-371 | Gap: issue #50 |
+| 1(b) immunity to the expected disturbance | Yes | SYS-064, SW-027, HW-003 | EN 301 489-17, EN 55035 | TC-371, TC-396 | Gap: issue #50 |
 | 2 fixed installations | N/A | -- | -- | -- | Not a fixed installation |
 
 Functions, noise sources, disturbances and measures: `emc-assessment.md`.
@@ -37,7 +37,7 @@ Functions, noise sources, disturbances and measures: `emc-assessment.md`.
 
 | Requirement | Applies | Project requirement | Standard | Verification | Status, missing item |
 |-------------|---------|---------------------|----------|--------------|----------------------|
-| 3(2) effective and efficient use of spectrum, no harmful interference | Yes | SYS-068 (Draft), HW-005, SYS-038 | EN 300 328 V2.2.2 | TC-375, TC-205, TC-038 | Gap: issue #48, issue #49. **At full datasheet power the module exceeds 20 dBm EIRP** |
+| 3(2) effective and efficient use of spectrum, no harmful interference | Yes | SYS-068, HW-005, SYS-038 | EN 300 328 V2.2.2 | TC-375, TC-205, TC-038 | Gap: issue #48, issue #49. **At full datasheet power the module exceeds 20 dBm EIRP** |
 | 3(3)(a) accessories, (b) networks, (c) Union-wide interfaces | N/A | -- | -- | -- | No delegated act names this product class *(verify)* |
 | 3(3)(d) no harm to the network or misuse of its resources | Yes | See `../05-cybersecurity/cybersecurity-risk-assessment.md` | EN 18031-1 | several | Gap: issue #52 |
 | 3(3)(e) protection of personal data and privacy | Yes | SYS-081; see `../05-cybersecurity/personal-data.md` | EN 18031-2 | TC-397, several | Gap: issue #52, issue #61 |
@@ -45,7 +45,7 @@ Functions, noise sources, disturbances and measures: `emc-assessment.md`.
 | 3(3)(g) emergency services, (h) users with a disability | N/A | -- | -- | -- | No delegated act names this product class *(verify)* |
 | 3(3)(i) only compliant software can be loaded | N/A today | SYS-029, SYS-043 support it | -- | -- | No delegated act in force for this class *(verify)* |
 | 3(4) common charger | N/A | -- | -- | -- | No rechargeable battery; not in Annex Ia Part I |
-| 10(2) can operate in at least one member state | Yes | SYS-068 (Draft) | -- | TC-375 | Statement in the file: 2 400 to 2 483.5 MHz, channels 1 to 13 |
+| 10(2) can operate in at least one member state | Yes | SYS-068 | -- | TC-375 | Statement in the file: 2 400 to 2 483.5 MHz, channels 1 to 13 |
 
 Clause by clause: `radio-assessment.md`. Data inventory: `../05-cybersecurity/personal-data.md`.
 
@@ -62,7 +62,7 @@ Part I and Part II have one line each per letter in `../05-cybersecurity/cyberse
 | WEEE Art. 14(2), 14(4), 15, 16 | Yes | SYS-069, SYS-070 (Draft) | EN 50419 | TC-376, TC-377 | Gap: issue #60 |
 | PPWR Art. 5 to 12, 15, Annex VII | Yes | none | -- | -- | Gap: packaging not designed, issue #60 |
 | (EU) 2023/826 Annex III | Not settled | SYS-071 (Draft), SYS-082 | EN 50643 | TC-378, TC-398 | Gap: issue #57 |
-| (EU) 2019/2020, (EU) 2019/2015 | Not settled | SYS-084 (Draft): below 60 lm | -- | TC-385, TC-400 | Gap: issue #58 |
+| (EU) 2019/2020, (EU) 2019/2015 | Not settled | SYS-084: below 60 lm | -- | TC-385, TC-400 | Gap: issue #58 |
 
 Materials: `../07-supplier-declarations/material-assessment.md`. Power and light source rules: `energy-assessment.md`.
 

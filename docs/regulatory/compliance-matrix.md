@@ -23,7 +23,7 @@ The legal texts were read on EUR-Lex on 2026-12-24. The complete and corrected l
 | RED Art. 3(3)(f) | Not applicable: no transfer of money or value |
 | CRA letters (2)(b) to (j) only | (g) data minimisation, (k) incident effect, (l) logging and (m) data removal also apply |
 | "Automatic where applicable" (CRA (2)(c)) met by SYS-029 | SYS-029 is a manual update. Draft SYS-072; decision in issue #53 |
-| F2: no EMC requirement | Draft SYS-064 |
+| F2: no EMC requirement | SYS-064 (Approved 2026-12-24) |
 | F6: no declarations are collected | Draft HW-030 |
 | CRA reporting is a future duty | In force since 11 Sep 2026 for every unit that is on the market |
 

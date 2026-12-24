@@ -68,10 +68,10 @@ Three arguments, from strong to weak:
 2. **It is made for signals.** Annex III has an exemption for signalling. The text of the product and its advertising must agree with this.
 3. **It cannot show white.** This is not true for RGB LEDs, so do not use it.
 
-**Decision of the owner (2026-12-24):** sold units stay below 60 lm (SYS-084, Draft). The flux is measured together with the optical test (SYS-075, TC-385). It costs little: a status light does not need to light a room. The same cap makes the surface cooler (H-04) and the glare lower (H-06).
+**Decision of the owner (2026-12-24):** sold units stay below 60 lm (SYS-084). The flux is measured together with the optical test (SYS-075, TC-385). It costs little: a status light does not need to light a room. The same cap makes the surface cooler (H-04) and the glare lower (H-06).
 
 ## 5. Points for the owner
 
-1. Decided on 2026-12-24: sold units stay below 60 lm (D17). SYS-084 (Draft) carries this. The interim cap of 850 mA is not sure to pass.
-2. Decided on 2026-12-24: the ring turns off by a timer, on by default, and one weak LED stays on (SYS-082, D12, D13).
+1. Decided on 2026-12-24: sold units stay below 60 lm (D17). SYS-084 (Approved) carries this. The interim cap of 850 mA is not sure to pass.
+2. Decided on 2026-12-24: the ring turns off by a timer, on by default, and one weak LED stays on (SYS-082, D12, D13). When the button turns the ring off, every LED is dark (D20).
 3. Ask the laboratory for its opinion on both scopes in the same question (issue #51).

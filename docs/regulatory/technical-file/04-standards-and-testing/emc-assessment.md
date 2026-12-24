@@ -88,7 +88,7 @@ Levels are from EN 301 489-1, clause 9. "A" means no effect during the test. "B"
 | B-04 | Capacitors at the LEDs and at the module | HW-018 | N-02, N-05 | Approved |
 | B-05 | Capacitance on the 5 V rail | HW-014 | N-02, N-05, I-03, I-04, I-05 | Draft |
 | B-06 | Regulator next to the module | HW-018 | N-03, N-05 | Approved |
-| B-07 | Fixed radio limits | SYS-068 | N-04 | Draft |
+| B-07 | Fixed radio limits | SYS-068 | N-04 | Approved |
 | B-08 | Protection parts at the connector: TVS1 for the supply, a four-line part for data and CC | HW-003 | N-06, I-02, I-03, I-06 | Approved |
 | B-09 | Text in the manual: which charger, cable at most 3 m | SYS-070 | N-07, I-05 | Draft |
 | B-10 | **Reserve:** place for a ferrite in the supply | HW-017 | N-01, N-02 | Approved |
