@@ -257,3 +257,13 @@ What this means for the open LED question:
 Owner decisions needed:
 1. Accept the rule above: firmware may choose the normal level, the hardware floor is HW-013 with hung firmware.
 2. Which hardware floor to design to: housing material, a lower cap, or both (housing change is allowed by Q10).
+
+### Owner answer, 2026-12-24 (chat)
+
+- Principle accepted (section "Deferred to firmware" above): software may decide the normal LED level. The cap value is set later in firmware.
+  This answer sets no value. The budgets (`LUMNAL_BUDGET_*_UA`) and `LUMNAL_HIGH_UNLOCKED` stay as they are until then.
+- Still open: the hardware floor for hung firmware at the top step (HW-013). The principle puts this on the hardware. The housing
+  estimate does not pass HIGH with PETG, and HIGH_LOCKED fails the PETG limit in most cases. No housing material and no cap
+  ceiling is chosen, so HW-013 has no passing evidence at HIGH yet.
+- Owner decision needed: accept the hung-firmware case as an open risk for now (to be written as a RISK entry, not yet done), or
+  choose the housing material or a hardware cap ceiling before release.
