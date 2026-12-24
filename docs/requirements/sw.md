@@ -355,3 +355,29 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(k); prEN 40000-1-4 GEC-12, SPD-1 *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
+
+### SW-026 Flash limiter as a safety function
+
+- **Statement:** The function that enforces SYS-057 shall act on the final frame, shall be separate from the flow engine and its data, shall start before the first frame that is not dark, and shall hold the last permitted frame when it finds an error in itself.
+- **Rationale:** The hazard H-07 has only firmware between a flow and a person (`docs/regulatory/technical-file/03-risk-and-safety/safety-safeguards.md`, section 4). No hardware can count flashes. An error in this function has no second barrier, so it needs a stricter structure and test than normal code.
+- **Parent:** SYS-057, SW-011
+- **Acceptance criteria:** (1) No path sends a frame without the function; a review and a build check show this. (2) No setting, flow or network input switches it off or changes its numbers. (3) Its unit tests reach each branch, and a removed or inverted condition makes at least one test fail. (4) At least [10 million] random frame sequences with a fixed seed give no output above the limit. (5) A forced error in its state gives a steady frame. (6) A change of the function needs a review by a second person.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-395
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a) *(verify)*; GPSR (EU) 2023/988 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SW-027 Repeat of the LED frame
+
+- **Statement:** The firmware shall send the frame in force to the LEDs again at least every [1] s, also when nothing has changed.
+- **Rationale:** The LEDs keep the last data and do not answer. A disturbance on the data line, for example an electrostatic discharge, can change a colour. Without a repeat, a wrong state stays until the next change, which can be hours. SW-011 repeats a frame only when the cap changes. See `docs/regulatory/technical-file/04-standards-and-testing/emc-assessment.md` section 7.
+- **Parent:** SW-011, SYS-064
+- **Acceptance criteria:** (1) With a steady state, a logic analyser shows a complete frame at least every [1] s. (2) After a forced wrong frame, the correct colours are back within [1] s. (3) The repeat goes through the output function of SW-011, and it causes no visible flicker. (4) With the ring off, the repeat stops when each LED has been dark for [1] min, if the power limit of SYS-071 needs this.
+- **Verification method:** Test
+- **Verified by:** TC-396
+- **Category:** Reliability
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(b)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

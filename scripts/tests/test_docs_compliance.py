@@ -81,6 +81,7 @@ def _words(text: str) -> str:
     """The text without anchors, links and figures, so that only the words are left."""
     text = re.sub(r"(?s)```\{raw\} html.*?```\n", "", text)
     text = re.sub(r'<span id="[^"]+"></span>', "", text)
+    text = re.sub(r'<span id="[^"]+" class="line-id">([A-Z]-\d\d)</span>', r"\1", text)
     text = re.sub(
         r"\[((?:[^\[\]]|\[[^\]]*\])*?)\]\((?:evidence:|repo:|https:|\.\./)[^)]*\)", r"\1", text
     )

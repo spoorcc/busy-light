@@ -15,6 +15,11 @@ the normal process**, not reconstructed at the end. The repository is the techni
 | Which essential requirements, and what is missing? | `technical-file/04-standards-and-testing/essential-requirements-checklist.md` |
 | Which standards, and are they cited? | `technical-file/04-standards-and-testing/standards-list.md` |
 | What can hurt a person? | `technical-file/03-risk-and-safety/product-safety-risk-assessment.md` |
+| What stops it, and does that survive a fault? | `technical-file/03-risk-and-safety/safety-safeguards.md` |
+| Can it disturb others, or be disturbed? | `technical-file/04-standards-and-testing/emc-assessment.md`, `technical-file/04-standards-and-testing/radio-assessment.md` |
+| Which personal data, and who sees it? | `technical-file/05-cybersecurity/personal-data.md` |
+| Which material needs which proof? | `technical-file/07-supplier-declarations/material-assessment.md` |
+| How much power, and is it a lamp? | `technical-file/04-standards-and-testing/energy-assessment.md` |
 | What can an attacker do, and what protects each asset? | `technical-file/05-cybersecurity/cybersecurity-risk-assessment.md`, `technical-file/05-cybersecurity/security-mechanisms.md` |
 | Is a notified body needed, and is the file ready? | `technical-file/01-general/notified-body-dossier.md` |
 | What is still unknown? | `open-issues.md` |
@@ -37,12 +42,14 @@ scripts/update_compliance.sh --site   # the same, and the complete site in build
 | A new hazard, threat (C-nn), checklist line or open point | Add its ID to a part in `navigation.yaml`. The command names each one that is missing |
 | A new or renamed document in `technical-file/0n-*/` | Nothing for the page. Add it to `read` of a part if that part needs it |
 | A new asset (A-nn), entry point (E-nn) or mechanism (M-nn) | Nothing. The command stops if an asset has no threat or no mechanism, or if a threat names one that does not exist |
+| A line in another ID table (S, G, F, N, I, B, R, L, D, P) | Nothing. The command stops if a line fits nothing, for example a hazard without a safeguard or a part record without a material group |
+| A new ID table | One line in `TABLES` of `scripts/docs_compliance_tables.py`, and a rule in `faults()` |
 | A legal date | Correct `dates` in `navigation.yaml`. The command stops if its `proof` is no longer in the text |
 | The first test has run, a manufacturer is known, a review is done | Correct `state` in `navigation.yaml`. The command stops until that is done |
 | Housing or board | Nothing. The drawing reads `mech/analysis/housing_params.py` and the board file |
 | A new part of the product | Add it to `parts` in `navigation.yaml`, and its place to `CALLS` in `scripts/docs_compliance_art.py` |
 
-Generators: `scripts/docs_compliance_data.py` (reads and checks), `docs_compliance_art.py` (drawings), `docs_compliance.py`
+Generators: `scripts/docs_compliance_data.py` and `docs_compliance_tables.py` (read and check), `docs_compliance_art.py` (drawings), `docs_compliance.py`
 (pages), `build_compliance_pdf.py` (print). The CI runs the same tests and prints the PDF with each site build.
 
 ## 1. Workflow

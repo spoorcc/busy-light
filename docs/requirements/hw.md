@@ -470,3 +470,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RoHS 2011/65/EU Art. 4, 7; REACH Art. 33; EN IEC 63000
 - **Priority:** Must
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### HW-031 Safe end of a short circuit before the load switch
+
+- **Statement:** A short circuit of any one part between the USB-C connector and the input of the load switch shall not cause a flame, molten metal or an open housing, with a source of 5 V and [3] A.
+- **Rationale:** The load switch protects only what stands behind it. TVS1, the input capacitors and the series link stand before it, and the board has no fuse (`docs/regulatory/technical-file/03-risk-and-safety/safety-safeguards.md`, fault F-01). A USB-C source can give 15 W, which is the border of the low-power class of EN IEC 62368-1 *(verify)*. Two ways can meet this: a fuse or a resettable fuse at the connector, or a proof by test. The choice needs a comparison before the next board revision.
+- **Parent:** NEED-011, SYS-065
+- **Acceptance criteria:** (1) A list names each part before the load switch and its result when it is shorted. (2) Each case runs for [60] min or until the current stops, on a unit in its housing, with a source that does not switch off below [3] A. (3) No flame and no molten metal, and the housing stays closed. (4) The tracks before the load switch carry [3] A with a rise of at most [30] K.
+- **Verification method:** Test, Analysis
+- **Verified by:** TC-394
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); LVD 2014/35/EU Annex I 2(b), 3(c); EN IEC 62368-1 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

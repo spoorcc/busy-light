@@ -248,3 +248,21 @@
 - **Expected result / pass criteria:** as SW-025
 - **Automated:** yes, when the firmware exists
 - **Evidence:** not run
+
+### TC-395 Flash limiter as a safety function
+
+- **Verifies:** SW-026
+- **Level:** Unit, then integration
+- **Procedure:** Unit tests with branch coverage and mutation of each condition; random frame sequences with a fixed seed; forced error in the state; search of the build for other callers of the LED driver.
+- **Expected result / pass criteria:** as SW-026
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-396 Repeat of the LED frame
+
+- **Verifies:** SW-027
+- **Level:** Integration
+- **Procedure:** Hold a steady state for [10] min and record the data line. Then send one wrong frame past the firmware and measure the time until the correct colours return.
+- **Expected result / pass criteria:** as SW-027
+- **Automated:** the timing yes; the wrong frame needs a bench
+- **Evidence:** not run

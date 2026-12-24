@@ -6,7 +6,7 @@
 - **Design state assessed:** requirements, accepted ADRs, the stored prototype board (ADR-0027, ADR-0030) and part datasheets. **No product board, product housing or product firmware exists. No test has run. Every score is a judgement.**
 - **Origin:** the method and several hazards come from the unmerged draft of 2026-11-10 in pull request 15, redone for the present design and checked against the legal texts.
 
-This document covers harm to persons, domestic animals and property. The cybersecurity risk assessment is `../05-cybersecurity/cybersecurity-risk-assessment.md`; a security event that can cause physical harm is covered here as a cause.
+This document covers harm to persons, domestic animals and property. The cybersecurity risk assessment is `../05-cybersecurity/cybersecurity-risk-assessment.md`; a security event that can cause physical harm is covered here as a cause. `safety-safeguards.md` shows the energy sources, each safeguard and the single faults.
 
 ## 1. Limits of the product
 

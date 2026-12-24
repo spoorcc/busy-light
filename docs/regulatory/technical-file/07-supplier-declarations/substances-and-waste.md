@@ -42,6 +42,8 @@ Read the entry again when a supplier declares an exemption: some dates differ by
 
 Proposal: keep the date, source and result of each declaration in the part record. This needs a change of the record format (`docs/contributing/sourcing.md`) and an owner decision. It is not made here.
 
+Which material needs which evidence: `material-assessment.md`.
+
 ## 4. WEEE
 - Category: small IT and telecommunication equipment, or small equipment *(verify with the register)*.
 - Register as a producer in **each** member state of sale before the first sale. A seller by distance in another member state appoints an authorised representative there.

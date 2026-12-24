@@ -21,11 +21,11 @@
 | RED 3(1)(a) RF exposure | **EN 50663:2017** with **EN 62479:2010** (low power); else **EN IEC 62311:2020** with **EN 50665:2017** | SOTA: none cited for this type of product | One route | EN 50360, EN 50385 and EN 50566 are cited, but cover use at the ear, base stations, and use close to the body by design. issue #47 |
 | RED 3(1)(a) optical | **EN 62471:2008**; IEC TR 62778 as method | SOTA | Assessment | issue #45 |
 | RED 3(1)(a) flashing light | No product standard found. ISO 9241-391, WCAG 2.x criterion 2.3.1, ITU-R BT.1702 as references | SOTA | Reference | issue #46 |
-| RED 3(1)(b) EMC, radio | **EN 301 489-17 V3.3.1** | **Cited** (row 169) | Full | Notice: no emission requirement below 9 kHz is covered; no presumption if clause 6 of the standard is applied |
-| RED 3(1)(b) EMC, common | **EN 301 489-1 V2.2.3** | SOTA: **not cited** | Full | EN 301 489-17 refers to it; the version to use is the one it names *(verify)* |
+| RED 3(1)(b) EMC, radio | **EN 301 489-17 V3.3.1** | **Cited** (row 169) | Full | Notice: no emission requirement below 9 kHz is covered; no presumption if clause 6 of the standard is applied. So the performance criteria are our own: `emc-assessment.md` section 1 |
+| RED 3(1)(b) EMC, common | **EN 301 489-1 V2.2.3** | SOTA: **not cited** | Full | EN 301 489-17 refers to it; it names exactly this version (read 2026-12-24) |
 | RED 3(1)(b) immunity | **EN 55035:2017** (+ A11:2020) | **Cited** (row 5) for the 2017 edition | Full | -- |
-| RED 3(1)(b) emission | **EN 55032:2015 + A11:2020 + A1:2020**, class B | SOTA under the RED: **not cited** | Full | Class B because use at home is intended |
-| RED 3(2) spectrum | **EN 300 328 V2.2.2** | **Cited** (row 16), no restriction shown | **Full. A partial use makes a notified body mandatory** | 20 dBm EIRP limit; adaptivity; receiver blocking. issue #48, issue #49 |
+| RED 3(1)(b) emission | **EN 55032:2015 + A11:2020 + A1:2020**, class B | SOTA under the RED: **not cited** | Full | Class B because use at home is intended. **A pass does not prove the limit of EN 300 328 for the housing** (`emc-assessment.md` section 4) |
+| RED 3(2) spectrum | **EN 300 328 V2.2.2** | **Cited** (row 16), no restriction shown | **Full. A partial use makes a notified body mandatory** | Read 2026-12-24, clause by clause in `radio-assessment.md`. 20 dBm EIRP limit; adaptivity; receiver blocking. **It also limits the noise of the housing.** issue #48, issue #49 |
 | RED 3(3)(d) network | **EN 18031-1:2024** | **Cited** (row 164) with restrictions | **Full** | "Rationale" and "guidance" text gives no presumption. **No presumption if the user may choose not to set and use a password** (clauses 6.2.5.1 and 6.2.5.2). SYS-016 makes the password mandatory. issue #52 |
 | RED 3(3)(e) personal data | **EN 18031-2:2024** | **Cited** (row 165) with the same restrictions | **Full** | A third notice concerns toys, childcare and wearables: not relevant |
 | RED 3(3)(f) fraud | EN 18031-3:2024 | Cited (row 166) | Not applied | No transfer of money or value |

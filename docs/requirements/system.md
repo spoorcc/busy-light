@@ -808,10 +808,10 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-064 Electromagnetic compatibility
 
-- **Statement:** The device, with a USB-C supply and a cable, shall stay below the class B emission limits and shall keep its function under the immunity tests of the EMC standards selected in `docs/regulatory/technical-file/04-standards-and-testing/standards-list.md`.
+- **Statement:** The device, with a USB-C supply and a cable, shall stay below the class B emission limits and the limits of EN 300 328 for unwanted emissions, and shall keep its function under the immunity tests of the EMC standards selected in `docs/regulatory/technical-file/04-standards-and-testing/standards-list.md`.
 - **Rationale:** RED Art. 3(1)(b). Open since 2026-11-03 as finding F2 of the compliance matrix. Class B because use at home is intended. The LED data line, the LED current steps, the radio module and the cable are the expected sources; the connector and the button are the entry points for electrostatic discharge.
 - **Parent:** NEED-011
-- **Acceptance criteria:** (1) A pre-scan of the product in its housing shows at least [6] dB margin to the limits. (2) An accredited report for the released revision shows a pass. (3) During and after each immunity test the current cap does not rise, the device does not show a false success state, and it recovers without the user or as the standard permits. (4) The report names the supply, the cable and the cap in force.
+- **Acceptance criteria:** (1) A pre-scan of the product in its housing shows at least [6] dB margin to both sets of limits, with the light on, in transmit and in receive mode; the receive limit of EN 300 328 is -57 dBm from 30 MHz to 1 GHz. (2) An accredited report for the released revision shows a pass. (3) During and after each immunity test the current cap does not rise, the device does not show a false success state for longer than [1] s, and it recovers without the user or as the standard permits. (4) The report names the supply, the cable and the cap in force.
 - **Verification method:** Test
 - **Verified by:** TC-371
 - **Category:** Regulatory
@@ -861,9 +861,9 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 ### SYS-068 Radio parameters for the EU
 
 - **Statement:** The device shall transmit only in 2 400 MHz to 2 483.5 MHz on Wi-Fi channels 1 to 13, with at most 20 dBm EIRP including the antenna gain, with Bluetooth switched off, and shall give no user or network a way to exceed these limits.
-- **Rationale:** RED Art. 3(2). The module datasheet gives up to 20.5 dBm conducted power, and the module certificate gives 3.96 dBi antenna gain, together about 24.5 dBm EIRP. The product firmware must therefore limit the power (about 16 dBm conducted). A default of Zephyr or of the vendor binary can change with an update.
+- **Rationale:** RED Art. 3(2). The module datasheet gives up to 20.5 dBm conducted power, and the module certificate gives 3.96 dBi antenna gain, together about 24.5 dBm EIRP. The product firmware must therefore limit the power. The certificate of the module gives a conducted power of 14.26 dBm for 802.11b and 16.03 dBm for 802.11g and n, and the radio library has steps of 14, 15 and 16.5 dBm. So 14 dBm is the highest step inside the certificate for each mode. The library follows the country information of the access point by default. A default of Zephyr or of the vendor binary can change with an update.
 - **Parent:** NEED-011, NEED-001
-- **Acceptance criteria:** (1) A release build has a fixed EU region and power table; a test fails the build if they differ from the reviewed values. (2) A country element from an access point, a setting or a flow cannot widen the limits. (3) Bluetooth does not transmit. (4) A radiated test of the product shows at most 20 dBm EIRP and a pass of the applicable clauses of EN 300 328. (5) The check is repeated for each change of the radio library.
+- **Acceptance criteria:** (1) A release build has a fixed EU region, the library policy "manual", 20 MHz channels and one power setting of [14] dBm; a test fails the build if they differ from the reviewed values. (2) A country element from an access point, a setting or a flow cannot widen the limits. (3) Bluetooth does not transmit. (4) A radiated test of the product shows at most 20 dBm EIRP and a pass of the applicable clauses of EN 300 328. (5) The check is repeated for each change of the radio library.
 - **Verification method:** Test, Inspection
 - **Verified by:** TC-375
 - **Category:** Regulatory
@@ -889,7 +889,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The information supplied with each unit shall contain the items of section 3 of `docs/regulatory/technical-file/06-user-information-and-labelling/labelling-and-user-information.md` in the language that the member state of sale requires.
 - **Rationale:** RED Art. 10(8) and 10(9), CRA Annex II, WEEE Art. 14(2). Several risk controls need information for the user (safety assessment section 8).
 - **Parent:** NEED-011, NEED-016
-- **Acceptance criteria:** Inspection of the printed and online information against each item; each number comes from a verified requirement or a report; `python3 -I scripts/check_docs_style.py` gives no finding.
+- **Acceptance criteria:** Inspection of the printed and online information against each item; each number comes from a verified requirement or a report; the text limits the USB-C cable to [3] m; `python3 -I scripts/check_docs_style.py` gives no finding.
 - **Verification method:** Inspection
 - **Verified by:** TC-377
 - **Category:** Regulatory
@@ -1026,3 +1026,16 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(a), (c), (f); prEN 40000-1-4 SUM-2 *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all four, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D7)
+
+### SYS-081 No history of presence and no hidden receiver of data
+
+- **Statement:** The device shall not store or send a history of presence states, shall not contain a person's name in a default name, and shall send data only to receivers that the user has set or that the user information names.
+- **Rationale:** RED Art. 3(3)(e), CRA Annex I Part I (2)(g). One presence value is harmless, but a record shows when a person works and leaves. The inventory `docs/regulatory/technical-file/05-cybersecurity/personal-data.md` found that no requirement excludes such a record.
+- **Parent:** NEED-011, SYS-055
+- **Acceptance criteria:** (1) After a day of changing states, the storage and the exported logs hold no list of presence values with times. The present value and the time of its last change are permitted. (2) The default device name comes from the unit identifier only. (3) A capture of the traffic of a new unit shows only the receivers that the user information names. (4) No telemetry exists.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-397
+- **Category:** Security
+- **Regulatory:** RED 2014/53/EU Art. 3(3)(e); CRA (EU) 2024/2847 Annex I Part I (2)(g); GDPR Art. 5, 25 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

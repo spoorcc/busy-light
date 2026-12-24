@@ -35,6 +35,8 @@ parts:
     figures: [temperature]
     read:
       - [product-safety-risk-assessment, "4.1"]
+      - [safety-safeguards, "3"]
+      - [material-assessment, "2"]
       - [standards-list, "2.2"]
   - key: led-ring
     title: LED ring
@@ -47,6 +49,9 @@ parts:
     read:
       - [flow-flash-safety-basis, "3"]
       - [product-safety-risk-assessment, "4.3"]
+      - [safety-safeguards, "4"]
+      - [energy-assessment, "4"]
+      - [emc-assessment, "7"]
   - key: radio
     title: Radio module
     lead: Bought with its own certificate. That certificate does not cover the finished product.
@@ -54,8 +59,12 @@ parts:
     threats: [C-13, C-15, C-22]
     rows: ["Health: electromagnetic", "1(a) emission", "1(b) immunity", "2 fixed", "3(2) effective", "3(3)(a)", "3(4) common", "10(2) can"]
     issues: [47, 48, 49, 50, 64]
-    figures: []
+    figures: [power, noise]
     read:
+      - [radio-assessment, "3"]
+      - [radio-assessment, "5"]
+      - [emc-assessment, "1"]
+      - [emc-assessment, "5"]
       - [product-description, "4"]
       - [product-safety-risk-assessment, "4.2"]
       - [conformity-test-plan, "3"]
@@ -66,8 +75,11 @@ parts:
     threats: [C-02, C-04, C-05, C-06, C-07, C-08, C-10, C-12, C-13, C-14, C-16, C-17, C-19, C-20, C-21, C-23, C-24, C-26]
     rows: ["3(3)(d)", "3(3)(e)", "3(3)(f)", "3(3)(g)", "3(3)(i)", "(EU) 2023/826", "Report of exploited"]
     issues: [52, 53, 54, 55, 56, 57, 61, 68, 69]
-    figures: [reporting]
+    figures: [standby, reporting]
     read:
+      - [personal-data, "1"]
+      - [safety-safeguards, "4"]
+      - [energy-assessment, "2"]
       - [cybersecurity-risk-assessment, "4"]
       - [cybersecurity-risk-assessment, "6"]
       - [security-mechanisms, "1"]
@@ -81,9 +93,11 @@ parts:
     hazards: [H-02, H-12, H-14]
     threats: [C-03, C-14]
     rows: ["LVD 2(d)", "LVD 3(c)", "RoHS Art.", "REACH Art."]
-    issues: [40, 59]
+    issues: [40, 59, 70]
     figures: []
     read:
+      - [safety-safeguards, "5"]
+      - [material-assessment, "2"]
       - [standards-list, "2.2"]
       - [substances-and-waste, "3"]
       - [board-traceability, "Board"]
@@ -93,9 +107,11 @@ parts:
     hazards: [H-01, H-02, H-03]
     threats: [C-03]
     rows: ["LVD 1(b)", "LVD 2(a)", "LVD 3(c)"]
-    issues: [41, 63]
+    issues: [41, 63, 70]
     figures: []
     read:
+      - [safety-safeguards, "5"]
+      - [emc-assessment, "2"]
       - [product-safety-risk-assessment, "1.1"]
       - [conformity-test-plan, "2"]
   - key: label
@@ -198,6 +214,10 @@ figures:
   risk-matrix: {doc: product-safety-risk-assessment, after: "3"}
   reach: {doc: cybersecurity-risk-assessment, after: "6"}
   guards: {doc: security-mechanisms, after: "1"}
+  barriers: {doc: safety-safeguards, after: "4"}
+  power: {doc: radio-assessment, after: "3"}
+  noise: {doc: emc-assessment, after: "4"}
+  standby: {doc: energy-assessment, after: "2"}
   temperature: {doc: product-safety-risk-assessment, after: "4.1"}
   light: {doc: product-safety-risk-assessment, after: "4.3"}
   route: {doc: notified-body-dossier, after: "1"}

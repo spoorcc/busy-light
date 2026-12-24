@@ -517,3 +517,12 @@
 - **Expected result / pass criteria:** as MECH-017
 - **Automated:** no
 - **Evidence:** not run
+
+### TC-394 Short circuit before the load switch
+
+- **Verifies:** HW-031
+- **Level:** Fault test on [2] sacrificed units
+- **Procedure:** Short each part of the list in turn, in the closed housing, with a source of 5 V and [3] A. Record current, temperature and a video for [60] min.
+- **Expected result / pass criteria:** as HW-031
+- **Automated:** no
+- **Evidence:** not run

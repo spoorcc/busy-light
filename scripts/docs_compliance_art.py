@@ -22,6 +22,7 @@ from types import ModuleType
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_art as art  # noqa: E402
 import docs_compliance_data as dc  # noqa: E402
+import docs_compliance_tables as tab  # noqa: E402
 import docs_led_layout as leds  # noqa: E402
 
 Point = tuple[float, float]
@@ -905,9 +906,188 @@ def guards(model: dc.Model, href: Callable[[str], str]) -> str:
     )
 
 
+def barriers(model: dc.Model, href: Callable[[str], str]) -> str:
+    """What each safeguard is made of; a hatched row has nothing left when the firmware fails."""
+    left, top, step, wide = 300.0, 44.0, 24.0, 86.0
+    end = left + wide * len(tab.KINDS)
+    low = top + step * len(model.hazards)
+    weak = tab.bare_hazards(model.lines, model.hazards)
+    out = [HATCH]
+    for i, kind in enumerate(tab.KINDS):
+        x = left + wide * i
+        out.append(f'<text class="head" x="{x + 6}" y="{top - 12}">{kind}</text>')
+        out.append(f'<path class="hair" d="M{x} {top - 28}V{low}"/>')
+    for i, h in enumerate(model.hazards.values()):
+        y = top + step * i
+        if h.hid in weak:
+            out.append(f'<rect class="weak" x="0" y="{y}" width="{end}" height="{step}"/>')
+        name = re.split(r"[;:(]| from | by ", dc.plain(h.text))[0].strip()
+        name = name if len(name) <= 38 else name[:38].rsplit(" ", 1)[0] + " ..."
+        out.append(f'<path class="hair" d="M0 {y + step}H{end}"/>')
+        out.append(
+            f'<a href="{esc(href(h.hid))}"><text class="key" x="4" y="{y + 16}">{h.hid}</text>'
+            f'<text class="item" x="42" y="{y + 16}">{esc(name)}</text></a>'
+        )
+        for k, kind in enumerate(tab.KINDS):
+            here = [
+                g
+                for g in model.lines["G"].values()
+                if g.cells["Kind"] == kind and h.hid in g.ids("H", "Works against")
+            ]
+            for n, g in enumerate(here):
+                out.append(
+                    f'<a href="{esc(href(g.lid))}"><circle class="{GUARD[g.cells["State"]]}" '
+                    f'cx="{left + wide * k + 13 + 16 * n}" cy="{y + step / 2}" r="5.4">'
+                    f"<title>{g.lid} {esc(g.cells['Safeguard'])}</title></circle></a>"
+                )
+    x = 0.0
+    for state, cls in GUARD.items():
+        out.append(
+            f'<circle class="{cls}" cx="{x + 10}" cy="{low + 22}" r="5.4"/>'
+            f'<text class="note" x="{x + 22}" y="{low + 26}">{state}</text>'
+        )
+        x += 90
+    out.append(f'<rect class="weak" x="{x + 4}" y="{low + 14}" width="26" height="16"/>')
+    out.append(
+        f'<text class="note" x="{x + 38}" y="{low + 26}">nothing is left when the firmware fails</text>'
+    )
+    return (
+        f'<svg class="plate barriers guards" viewBox="0 0 {end + 4:.0f} {low + 38:.0f}" role="group" '
+        f'aria-label="{len(model.hazards)} hazards in rows and what holds them back in columns. '
+        f'{len(weak)} hazards have only firmware and words: {", ".join(weak)}.">{"".join(out)}</svg>'
+    )
+
+
+def _number(text: str) -> float:
+    found = re.search(r"-?\d+(?:\.\d+)?", text)
+    if not found:
+        raise dc.NavigationError(f"no number in {text!r}")
+    return float(found[0])
+
+
+def power(model: dc.Model) -> str:
+    """Conducted power and antenna gain in a row, against the limit."""
+    rows = dc.table(model.docs[tab.RADIO_DOC], "3")[1]
+    limit = _number(rows[0][4])
+    left, top, step, scale = 250.0, 34.0, 30.0, 17.0
+    end = 716.0  # the sums stand in one column, clear of the limit line
+    low = top + step * len(rows) + 4
+    out = [HATCH]
+    over = 0
+    for i, r in enumerate(rows):
+        fed, gain, sent = (_number(c) for c in r[1:4])
+        if abs(fed + gain - sent) > 0.011:
+            raise dc.NavigationError(f"{r[0]}: {fed} + {gain} is not {sent}")
+        over += sent > limit
+        y = top + step * i
+        pick = " pick" if r[0].startswith("**") else ""
+        out.append(
+            f'<text class="case{pick}" x="{left - 12}" y="{y + 14}" text-anchor="end">'
+            f"{esc(dc.plain(r[0]))}</text>"
+            f'<rect class="range" x="{left}" y="{y + 1}" width="{fed * scale:.1f}" height="17"/>'
+            f'<rect class="gain" x="{left + fed * scale:.1f}" y="{y + 1}" '
+            f'width="{gain * scale:.1f}" height="17"/>'
+            f'<text class="ends" x="{end}" y="{y + 14}" text-anchor="end">{sent:.2f}</text>'
+        )
+    x = left + limit * scale
+    out.append(f'<path class="limitline" d="M{x} 20V{low}"/>')
+    out.append(
+        f'<text class="limitname" x="{x - 6}" y="20" text-anchor="end">limit {limit:g} dBm EIRP</text>'
+    )
+    out.append(
+        f'<rect class="range" x="{left}" y="{low + 14}" width="22" height="12"/>'
+        f'<text class="tick" x="{left + 29}" y="{low + 25}">from the module, dBm</text>'
+        f'<rect class="gain" x="{left + 190}" y="{low + 14}" width="22" height="12"/>'
+        f'<text class="tick" x="{left + 219}" y="{low + 25}">antenna gain, dBi</text>'
+    )
+    return (
+        f'<svg class="plate power" viewBox="0 0 720 {low + 34:.0f}" role="img" aria-label="'
+        f"Radiated power for {len(rows)} settings, against the limit of {limit:g} dBm. "
+        f'{over} of them are above it.">{"".join(out)}</svg>'
+    )
+
+
+def noise(model: dc.Model) -> str:
+    """The two limits for the noise of the housing, as a field at 10 m, over the frequency."""
+    rows = dc.table(model.docs[tab.EMC_DOC], "4")[1]
+    left, right, top, low = 64.0, 700.0, 30.0, 210.0
+    y0, y1 = 25.0, 40.0
+
+    def x(f: float) -> float:
+        return left + math.log(f / 30) / math.log(1000 / 30) * (right - left)
+
+    def y(v: float) -> float:
+        return low - (v - y0) / (y1 - y0) * (low - top)
+
+    bands = [(_pair(r[0].replace(" MHz", "")), _number(r[1]), _number(r[2])) for r in rows]
+    out = [HATCH]
+    for (a, b), radio, home in bands:
+        if home > radio:
+            out.append(
+                f'<rect class="limit" x="{x(a):.1f}" y="{y(home):.1f}" width="{x(b) - x(a):.1f}" '
+                f'height="{y(radio) - y(home):.1f}"/>'
+            )
+            out.append(
+                f'<text class="note" x="{(x(a) + x(b)) / 2:.1f}" y="{(y(home) + y(radio)) / 2 + 4:.1f}" '
+                f'text-anchor="middle">passes the home limit, fails the radio limit</text>'
+            )
+    lines = {"radio": [(s, r) for s, r, _ in bands], "home": [(s, h) for s, _, h in bands]}
+    for cls, steps in lines.items():
+        shift = 2.0 if cls == "radio" else -2.0  # equal values stay visible side by side
+        path = "L".join(
+            f"{x(a):.1f} {y(v) + shift:.1f}L{x(b):.1f} {y(v) + shift:.1f}" for (a, b), v in steps
+        )
+        out.append(f'<path class="{cls}" d="M{path}"/>')
+    out.append(
+        f'<text class="limitname" x="{x(33):.1f}" y="{y(bands[0][1]) + 20:.1f}">radio standard, receive mode</text>'
+        f'<text class="limitname" x="{x(33):.1f}" y="{y(bands[0][2]) - 11:.1f}">class B, the usual limit for a home</text>'
+    )
+    out.append(f'<path class="rule" d="M{left} {top}V{low}H{right}"/>')
+    for v in (25, 30, 35, 40):
+        out.append(
+            f'<path class="rule" d="M{left - 5} {y(v):.1f}H{left}"/>'
+            f'<text class="tick" x="{left - 9}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>'
+        )
+    for f in (30, 100, 230, 500, 1000):
+        out.append(
+            f'<path class="rule" d="M{x(f):.1f} {low}v6"/>'
+            f'<text class="tick" x="{x(f):.1f}" y="{low + 20}" text-anchor="middle">{f}</text>'
+        )
+    out.append('<text class="tick" x="0" y="14">dBuV/m at 10 m</text>')
+    out.append(f'<text class="tick" x="{right}" y="{low + 38}" text-anchor="end">MHz</text>')
+    return (
+        f'<svg class="plate noise" viewBox="0 0 724 {low + 44:.0f}" role="img" aria-label="'
+        "Two limits for the noise of the housing. Above 230 MHz the radio standard is stricter "
+        f'than class B.">{"".join(out)}</svg>'
+    )
+
+
+def standby(model: dc.Model) -> str:
+    """Power with the ring off, against the two limits of the standby regulation, in milliwatts."""
+    doc = model.docs["energy-assessment"]
+    bars: list[Bar] = []
+    for r in dc.table(doc, "2")[1]:
+        best, worst = (re.search(r"([\d.]+) W\b", dc.plain(c)) for c in r[1:3])
+        if best and worst:
+            name = dc.plain(r[0]).replace("Total at 5 V", "at the 5 V input")
+            name = name[0].lower() + name[1:]
+            bars.append((name, float(best[1]) * 1000, float(worst[1]) * 1000))
+    limits = {
+        r[2]: _number(r[3]) * 1000
+        for r in dc.table(doc, "1")[1]
+        if r[2] in ("Networked standby", "Off mode")
+    }
+    names = [
+        ("without network", limits["Off mode"], limits["Off mode"]),
+        ("with network", limits["Networked standby"], limits["Networked standby"]),
+    ]
+    label = "Calculated power with the ring off, against the standby limits of 0.5 and 2 watt."
+    return ruler(bars, names, (0, 2400, 100), "mW", label)
+
+
 def figure(name: str, model: dc.Model, href: Callable[[str], str]) -> str:
     """One figure of navigation.yaml by its name."""
-    linked = {"risk-matrix": risk_matrix, "reach": reach, "guards": guards}
+    linked = {"risk-matrix": risk_matrix, "reach": reach, "guards": guards, "barriers": barriers}
     if name in linked:
         return linked[name](model, href)
     draw: dict[str, Callable[[dc.Model], str]] = {
@@ -916,6 +1096,9 @@ def figure(name: str, model: dc.Model, href: Callable[[str], str]) -> str:
         "route": route,
         "reporting": reporting,
         "label": label_figure,
+        "power": power,
+        "noise": noise,
+        "standby": standby,
     }
     return draw[name](model)
 
@@ -925,6 +1108,14 @@ CAPTIONS = {
     "in stands at the farthest. Source: sections 5 and 6.",
     "guards": "What protects what. No mechanism has passed a test; the marks show only the state of "
     "the design. Source: section 1.",
+    "barriers": "Each mark is a safeguard, in the column of what it is made of. No safeguard has passed "
+    "a test. Source: section 3.",
+    "power": "Power that leaves the unit for each setting of the radio. Bold: the proposal. Nothing was "
+    "measured on Lumnal. Source: radio assessment, section 3.",
+    "noise": "Both limits as a field strength, by the free-space formula. The laboratory must confirm "
+    "the comparison. Source: EMC assessment, section 4.",
+    "standby": "Power with the ring off, best to worst case, calculated and not measured. Source: "
+    "energy assessment, section 2.",
     "risk-matrix": "Severity and likelihood of each hazard, by hazard number. Source: section 3.",
     "temperature": "Surface temperature for each current, by hand calculation and not measured. "
     "Source: risk assessment, section 4.1.",

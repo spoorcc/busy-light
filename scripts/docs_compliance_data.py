@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs_compliance_tables as tab  # noqa: E402
 import docs_requirement_refs as refs  # noqa: E402
 import yaml  # noqa: E402
 
@@ -36,7 +37,8 @@ MECH_DOC = "security-mechanisms"  # mechanisms M-nn and the selection of control
 LOG_DOC = "compliance-matrix"  # the old log of design checks
 
 
-ALWAYS = ("risk-matrix", "reach", "guards")  # figures of a document that no part sheet needs
+# figures of a document that no part sheet needs
+ALWAYS = ("risk-matrix", "reach", "guards", "barriers")
 
 
 class NavigationError(ValueError):
@@ -216,6 +218,7 @@ class Model:
     rows: tuple[Row, ...]
     issues: dict[int, Issue]
     security: Security
+    lines: tab.Lines  # the tables of docs_compliance_tables, by letter
     nav: dict[str, Any]
 
     @property
@@ -473,6 +476,19 @@ def security_faults(s: Security) -> list[str]:
     return out
 
 
+def read_lines(docs: dict[str, Doc], hazards: dict[str, Hazard], security: Security) -> tab.Lines:
+    """The safety, radio, EMC, privacy and material tables, checked against each other."""
+    lines = tab.by_letter({k: table(docs[d], sec) for k, (d, sec) in tab.TABLES.items()})
+    records = [p.stem for p in sorted((ROOT / "sourcing" / "avl").glob("*.yaml"))]
+    known = [*hazards, *security.assets, *security.entries, *security.threats]
+    known += [*security.mechanisms, *(i for t in lines.values() for i in t)]
+    texts = {d.path.name: d.text for d in docs.values() if d.key != LOG_DOC}
+    found = tab.faults(lines, hazards, records) + tab.lost_ids(texts, known, "".join(HOME))
+    if found:
+        raise NavigationError("assessment tables: " + "; ".join(found))
+    return lines
+
+
 # ---- the map ---------------------------------------------------------------------------------
 
 
@@ -554,6 +570,7 @@ def load(nav: dict[str, Any] | None = None, docs: dict[str, Doc] | None = None) 
     rows = read_rows(docs[CHECK_DOC])
     issues = read_issues(docs[ISSUE_DOC])
     security = read_security(docs[CYBER_DOC], docs[MECH_DOC])
+    lines = read_lines(docs, hazards, security)
     parts = tuple(
         Part(
             number=n,
@@ -581,10 +598,21 @@ def load(nav: dict[str, Any] | None = None, docs: dict[str, Doc] | None = None) 
     if {d.section for d in docs.values()} - {s["nr"] for s in nav["sections"]}:
         raise NavigationError("a section of the file has no title")
     _check_words(docs, nav, hazards)
-    return Model(docs, parts, hazards, rows, issues, security, nav)
+    return Model(docs, parts, hazards, rows, issues, security, lines, nav)
 
 
 # ---- links -----------------------------------------------------------------------------------
+
+HOME = {
+    "H": RISK_DOC,
+    "A": CYBER_DOC,
+    "E": CYBER_DOC,
+    "C": CYBER_DOC,
+    "M": MECH_DOC,
+    **tab.HOME,
+}
+"""The document whose table defines the lines with this letter."""
+LETTERS = "".join(HOME)
 
 Target = Callable[[str, str, str], str | None]
 """(kind, name, anchor) -> URL. Kinds: doc, row (an anchor on a table line), id, repo."""
@@ -597,13 +625,9 @@ TOKEN = re.compile(
     r"|\bissue #(?P<issue>\d+)"
     r"|(?P<own>(?<=in )section (?P<ownno>\d+(?:\.\d+)?)|(?<=\()section (?P<ownno2>\d+(?:\.\d+)?)"
     r"|Section (?P<ownno3>\d+\.\d+))(?!\d)"
-    r"|\b(?P<line>[ACEHM]-\d\d)\b"
+    rf"|(?<![\w-])(?P<line>[{LETTERS}]-\d\d)(?![\w-])"
     r"|\b(?P<id>(?:NEED|SYS|SW|HW|MECH|TC|RISK|ADR)-\d{3,4})\b"
 )
-
-
-HOME = {"H": RISK_DOC, "A": CYBER_DOC, "E": CYBER_DOC, "C": CYBER_DOC, "M": MECH_DOC}
-"""The document whose table defines the lines with this letter."""
 
 
 def anchor(title: str) -> str:
@@ -681,7 +705,7 @@ def link(text: str, doc: Doc, to: Target, docs: dict[str, Doc]) -> str:
     return "\n".join(lines)
 
 
-FIRST_CELL = re.compile(r"(?m)^\| ([ACEHM]-\d\d|#\d+|[^|\n]+?) \|")
+FIRST_CELL = re.compile(rf"(?m)^\| ([{LETTERS}]-\d\d|#\d+|[^|\n]+?) \|")
 
 
 def row_anchors(doc: Doc, text: str) -> str:
@@ -689,7 +713,7 @@ def row_anchors(doc: Doc, text: str) -> str:
     keys: dict[str, str] = {}
     if doc.key == RISK_DOC:
         keys = {h: h.lower() for h in read_hazards(doc)}
-    elif doc.key in (CYBER_DOC, MECH_DOC):
+    elif doc.key in HOME.values():
         letters = "".join(k for k, home in HOME.items() if home == doc.key)
         keys = {i: i.lower() for i in re.findall(rf"(?m)^\| ([{letters}]-\d\d) \|", doc.text)}
     elif doc.key == CHECK_DOC:
@@ -703,6 +727,8 @@ def row_anchors(doc: Doc, text: str) -> str:
         if cell not in keys or cell in done:
             return m.group(0)
         done.add(cell)
+        if re.fullmatch(r"[A-Z]-\d\d", cell):
+            return f'| <span id="{keys[cell]}" class="line-id">{cell}</span> |'
         return f'| <span id="{keys[cell]}"></span>{cell} |'
 
     out = FIRST_CELL.sub(repl, text)

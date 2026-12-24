@@ -19,6 +19,7 @@
 | #37 | Intended users, sales channel, first member states and languages | owner | requirements | Open |
 | #38 | Accept or change the risk acceptance criteria and the residual risks | owner | risk review | Open |
 | #39 | Approve or change the 15 draft compliance requirements | owner | before implementation | Open |
+| #70 | Safety: no fuse before the load switch, and a hot surface at the hardware limit | owner | product schematic | Open |
 | #41 | Decide the protection against a lasting over-voltage on USB-C | owner | product schematic | Open |
 | #42 | Choose the housing material and process for sold units, with a flammability class | owner | housing design | Open |
 | #53 | Decide on automatic security updates | owner | requirements | Open |

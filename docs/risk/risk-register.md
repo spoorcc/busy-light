@@ -822,7 +822,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 ### RISK-074 Radio transmits outside the EU limits
 
 - **Hazard / failure mode:** More than 20 dBm EIRP, or a channel that is not permitted
-- **Cause:** Full module power (20.5 dBm) with 3.96 dBi gain; wrong region; a changed default in a radio library
+- **Cause:** Full module power (20.5 dBm) with 3.96 dBi gain; wrong region; the radio library follows the country information of the access point by default; a changed default in a radio library
 - **Effect:** Not conforming to RED Art. 3(2); harmful interference; withdrawal
 - **Severity (1-5):** 4  **Likelihood (1-5):** 4  **Initial risk:** 16 (assistant estimate, 2026-12-24; the owner assesses)
 - **Mitigated by:** SYS-068
@@ -916,4 +916,26 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** SW-018, SW-023, SYS-034, SYS-070
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-365, TC-389, TC-034. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-083 Short circuit before the load switch
+
+- **Hazard / failure mode:** A part between the connector and the load switch shorts and takes the full current of the source
+- **Cause:** No fuse; the load switch protects only what stands behind it
+- **Effect:** Hot track or part, smoke, in the worst case fire
+- **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** HW-031, HW-003, MECH-016, SYS-065
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-394, TC-372. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-084 Wrong colour stays after a disturbance
+
+- **Hazard / failure mode:** An LED or the whole ring shows a wrong state for hours
+- **Cause:** The LEDs keep the last data and do not answer; a frame is sent only when something changes
+- **Effect:** A person acts on a false state; the immunity test fails
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SW-027, SW-010, SYS-064
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-396, TC-371. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

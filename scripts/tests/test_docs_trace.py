@@ -26,7 +26,7 @@ def model() -> Model:
 
 def test_the_model_holds_every_requirement_and_test_case(model: Model) -> None:
     reqs, tcs = model
-    assert len(reqs) == 172
+    assert len(reqs) == 176
     assert len(tcs) == SOURCE_TC
     assert {r.kind for r in reqs.values()} == {"NEED", "SYS", "SW", "HW", "MECH"}
 
@@ -87,7 +87,7 @@ def test_the_state_of_a_test_case_is_read_from_its_fields(
 def test_generate_writes_the_overview_and_the_test_pages(tmp_path: Path) -> None:
     dt.generate(out=tmp_path)
     layers = (tmp_path / "requirements" / "overview-layers.md").read_text()
-    assert layers.count('class="n ') == 172 + SOURCE_TC  # one cell for each entry
+    assert layers.count('class="n ') == 176 + SOURCE_TC  # one cell for each entry
     assert 'data-id="SYS-001"' in layers and 'data-id="TC-001"' in layers
     tree = (tmp_path / "requirements" / "overview-tree.md").read_text()
     assert tree.count('class="hier-node hier-need"') == 25

@@ -811,3 +811,12 @@
 - **Expected result / pass criteria:** as SYS-080
 - **Automated:** yes, when the firmware exists; the direct write needs a unit without the lock
 - **Evidence:** not run
+
+### TC-397 No history of presence and no hidden receiver
+
+- **Verifies:** SYS-081
+- **Level:** System
+- **Procedure:** Change the presence [50] times in one day. Search the storage image and the exports. Capture all traffic of a new unit from the first start, in set-up mode and in the home network.
+- **Expected result / pass criteria:** as SYS-081
+- **Automated:** the search and the capture check yes, when the firmware exists
+- **Evidence:** not run

@@ -59,6 +59,7 @@ Language: easily understood by users, as each member state decides (issue #37).
 | M20 | Substances of the Candidate List above 0.1 %, if any | REACH Art. 33 *(verify)* |
 | M21 | Power in standby and networked standby; time to reach them; how to turn off the radio, if in scope | (EU) 2023/826 Annex III |
 | M22 | Which data the device stores and who can see it | Data Act Art. 3(2), data protection by design (issue #61) |
+| M23 | The USB-C cable: at most 3 m long; the type of charger | EN 301 489-1 clauses 9.4 and 9.5; EN IEC 62368-1 *(verify)* |
 
 ## 4. In the online offer (distance sale)
 
