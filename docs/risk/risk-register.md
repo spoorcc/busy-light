@@ -708,7 +708,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Hazard / failure mode:** A person with photosensitive epilepsy is exposed to a flashing ring and has a seizure
 - **Cause:** A flow, a shared flow or an event storm flips the ring fast; rotation, gradient scroll, zone overlap or event-driven toggling flashes without a blink node
 - **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, plan 30; the owner assesses)
-- **Mitigated by:** SYS-057 (flash stage on the composed final frame); SW-020 (event rate limits); SYS-063 (warning in the manual); the open analysis of `flow-flash-safety-basis.md`
+- **Mitigated by:** SYS-057 (flash stage on the composed final frame); SW-020 (event rate limits); SYS-063 (warning in the manual); the analysis `docs/verification/reports/analysis-flash-limit.md` (Draft; it finds the present thresholds too coarse)
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-354, TC-363. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)

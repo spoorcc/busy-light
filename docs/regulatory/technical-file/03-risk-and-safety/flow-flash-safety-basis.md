@@ -11,7 +11,7 @@ With plan 30 the user (and anyone whose flow the user imports) can make the ring
 | Item | Statement | Status |
 |------|-----------|--------|
 | EN 62471 (photobiological safety) | Covers optical radiation hazards to eye and skin (blue light, thermal). It is **not** a rule about flash rate or photosensitive epilepsy. It stays open for the LED ring (compliance matrix, row EN 62471). | *(verify)* |
-| Flash guidance for displays and web content | A common engineering reference is "no more than three flashes in any one second", with a "general flash" defined as a pair of opposite changes in relative luminance of 10 % or more of the maximum, where the darker state is below a stated level, and a separate "red flash" rule (WCAG 2.x criterion 2.3.1; broadcast guidance such as ITU-R BT.1702 and the Harding test). The assistant did not read these texts in this session. | *(verify)*, from memory |
+| Flash guidance for displays and web content | A common engineering reference is "no more than three flashes in any one second", with a "general flash" defined as a pair of opposite changes in relative luminance of 10 % or more of the maximum, where the darker state is below a stated level, and a separate "red flash" rule (WCAG 2.x criterion 2.3.1; broadcast guidance such as ITU-R BT.1702 and the Harding test). | WCAG 2.2 and ITU-R BT.1702-3 read on 2026-12-24; the Harding test not read |
 | Whether any of this is a legal requirement for a status light | Unknown. GPSR (EU) 2023/988 needs a risk assessment of foreseeable hazards. Whether a product standard (lighting, IT or AV equipment, toys) sets a flash limit for this product is not established. | *(verify)*, open |
 | Temporal light modulation (flicker, stroboscopic effect) | Standards and technical reports exist for lighting products (for example IEC TR 63158, CIE guidance). Applicability to an indicator ring is not established. | *(verify)*, open |
 | A ring of 36 small LEDs behind a diffuser | Luminance, area and viewing distance matter for the guidance above. The product's luminous intensity is not measured (SYS-001 criteria, spike 7.5). | Not measured |
@@ -23,7 +23,9 @@ The owner adopted the recommendation of plan 30 as the **working design basis**.
 - At most [3] flashes per second. On a violation the safety stage holds the last compliant frame, counts and logs it. No flow can change this.
 - All numbers stay in brackets until the analysis in section 4 is done.
 
-## 4. Open work (nothing here is done)
+## 4. Open work
+**2026-12-24:** the desk analysis `docs/verification/reports/analysis-flash-limit.md` (Draft) covers item 1 for WCAG 2.2 and ITU-R BT.1702-3, estimates item 2 without a measurement, and answers item 3 with "no exemption". It finds that the 10 % and 5 % steps of section 3 do not protect with a ring that is brighter than a screen, and proposes new numbers. The owner has not decided.
+
 1. Read the standards named above (WCAG 2.3.1 and its definitions, ITU-R BT.1702, and the lighting flicker references) and record what they say for a light indicator, with their versions. *Not run.*
 2. Measure or calculate the luminance of a lit region of the ring at the DEFAULT and HIGH budgets (relation to the limiter, SW-011), to decide whether the 10 % luminance threshold is meaningful for this product. *Not run; needs the board and spike 7.5 figures.*
 3. Decide whether the threshold of the red rule and the area rule apply to a ring of this size. *Open.*

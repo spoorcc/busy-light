@@ -1,7 +1,7 @@
 # Evidence: host tests of the flow format and the flow engine (plan 30 steps 1, 2 and part of 5; SW-012 to SW-015, SW-017, SW-019, SW-020, SYS-056, SYS-059, SYS-062)
 
 - **Date:** 2026-12-24. **Author:** assistant. **Status:** Evidence of a host run. Not a verification of the requirements: the network cases, the one-hour fuzz run and the target build are not run.
-- **Basis:** annex revision 5 and detailed design revision 4. Both are Draft. The design review RV-043 gave NO-GO. A change of these documents at approval can change the code.
+- **Basis:** annex revision 5 and detailed design revision 4. The owner approved both on 2026-12-24, after this code was written. The design review RV-043 gave NO-GO.
 - **Code:** `sw/app/src/flow/flow_{desc,hosts,credentials,validate,parse,export,nodes_logic,engine}.c`, `sw/app/tools/flow_validate_cli.c`.
 - **Tests:** `sw/app/tests/flow_parse/` (13 cases), `flow_validate/` (17), `flow_hosts/` (5), `flow_engine/` (28), `flow_presets/` (5), the corpus `sw/app/tests/flow_corpus/`, and `scripts/tests/test_flow_tools.py` (23 cases).
 

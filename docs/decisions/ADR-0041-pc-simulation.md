@@ -1,6 +1,6 @@
 # ADR-0041: Simulate the firmware with native_sim, and check the ESP32-C3 build in QEMU
 
-- **Status:** Proposed. The owner chose option A on 2026-12-24 (`docs/journal/2026-12-24-plan-32-approval.md`) but has not read this record.
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-24, chat answer "Accept and go"; recorded by the assistant, `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`)
 - **Date:** 2026-12-24
 - **Deciders / reviewers:** owner (the choice); RV-042 (goldfish review of plan 32)
 - **Related:** SYS-037, SYS-025, SW-011, ADR-0002, ADR-0008, plan 32

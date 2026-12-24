@@ -1,8 +1,8 @@
 # Flow engine and light composition: detailed design (increment 1a, element ARCH-020)
 
-- **Status:** Draft, **revision 4 (2026-12-24): section 2.2 replaces the parts of this document that it names**. Earlier: revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: the round on revision 3 (RV-043) gave **NO-GO**; annex revisions 4 and 5 are not approved (section 13); no GO is claimed.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Accept and go"; recorded by the assistant, `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`), **except the numbers of section 8** (flash analysis). **Revision 4 (2026-12-24): section 2.2 replaces the parts of this document that it names**. Earlier: revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Process step 6 (detailed design). Readiness for steps 1 and 2: the round on revision 3 (RV-043) gave **NO-GO**; no GO is claimed.
 - **Date:** 2026-12-19  **Author:** the assistant (Elephant), for the owner Ben Spoor
-- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 5, Draft), ADR-0040 (Accepted)
+- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 5), ADR-0040 (Accepted)
 - **Requirements:** SYS-056 to SYS-063, SW-012 to SW-022, SW-011, SW-015 (Approved); SYS-057 numbers still open (Q-D)
 - **Scope:** increment 1a only (pure C that runs on the PC; plan 30 section 1). Increment 1b (network glue, store, page) and increment 2 (editor) are not designed here.
 - **Not run:** no code was written and no test was run. The sizes in section 4 and the flash-count result in section 2 (F2) were computed with throw-away programs in the session scratchpad; they are design estimates, not target measurements (spike T13 is not run).
@@ -82,7 +82,7 @@ Where this table and a later section differ, **this table wins**. "Owner" marks 
 | D21 | 6.1 step 4 | Index 0 of the source table is always kept for the push endpoint. The glue reads all indices and skips the ones that return `-ENOENT` | Built in step 2 |
 | D22 | 6.2, 6.3 step 1 | The run copies one inbox entry at a time under the lock, so there is no second list. A post that arrives during a run can be handled in that run. The events are counted at the start, so a run always ends | Built in step 2 |
 | D23 | T4 | The check for heap calls is a script test on the symbols of the object files (`test_the_flow_modules_use_no_heap`). It also covers paths that no test runs | Built in step 2 |
-| D24 | Plan 30 4.6 | The files in `sw/app/src/flow/presets/` are the content of the presets: a proposal of the assistant, not approved. `default-status` and `jenkins-build` have one `map_colour` and one effect for each state of annex 11a. White 20 % is the colour `#333333`. The turn time, the tail, the pulse and the 10 s of `blink-on-failure` have no source in a requirement | Built in step 5, RV-043 finding 11 |
+| D24 | Plan 30 4.6 | The files in `sw/app/src/flow/presets/` are the content of the presets: a proposal of the assistant that the owner approved on 2026-12-24. `default-status` and `jenkins-build` have one `map_colour` and one effect for each state of annex 11a. White 20 % is the colour `#333333`. The turn time, the tail, the pulse and the 10 s of `blink-on-failure` have no source in a requirement | Built in step 5, RV-043 finding 11 |
 
 **Still open, and not built:** all of step 3 (gated by the Q-D analysis; RV-041 A1, A2, A9 and A12 belong to it) and the parts of step 4 that need it (RV-041 A4 and A13). The presets are checked by the validator and on the engine: the test sees which effect node gets which colour. Their golden frames (T9) need step 3.
 
@@ -416,9 +416,9 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 
 | Item | Decided by | Blocks |
 |------|------------|--------|
-| F2 value of the change limit, the flash standard, thresholds and the final numbers (Q-D analysis) | Owner, with the analysis | Steps 3 and 4, SYS-057 numbers |
-| Text of annex revisions 4 and 5 (drafted, Draft) | Owner approves the text | Approval of step 1 and 2; the code is written against the draft on a branch after the owner's request of 2026-12-24 to implement the documented firmware |
-| SYS-033 amendment (all sources), proposed as Draft | Owner approves the text | Release; not step 1 or 2 |
+| F2 value of the change limit, the flash standard, thresholds and the final numbers (Q-D analysis): drafted in `docs/verification/reports/analysis-flash-limit.md`, which proposes 6 changes and a ratio rule in place of the 10 % and 5 % steps | Owner decides on P1 to P6 | Steps 3 and 4, SYS-057 numbers |
+| Text of annex revisions 4 and 5 | Approved by the owner, 2026-12-24 | none |
+| SYS-033 amendment (all sources) | Text approved by the owner, 2026-12-24. The base text of SYS-033 is Draft | Release |
 | System RAM peak of the loading path (25.1 KiB with one transient document) | Owner, after the spike and with plan 31 | Plan 31 |
 | F1, F6, F8, F9, F10, F11, F19, F20 | Decided here (Design); the owner reviews this document | none; the owner may override |
 | Q-L, Q-M, Q-I, spike numbers | As in plan 30 | As in plan 30 |

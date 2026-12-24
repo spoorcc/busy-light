@@ -3,11 +3,11 @@
 - **Status:** Approved for the direction and the four recommendations of section 7 (owner, Ben Spoor, 2026-12-24, chat answer
   "Approve ensure the layout of LEDs exactly match the pcb"; recorded by the assistant, `docs/journal/2026-12-24-plan-32-approval.md`).
   Revision 2 adds the layout condition of the owner (section 4.1) and the details for the implementation. Revision 3 resolves the
-  goldfish findings (RV-042). The owner has not read revisions 2 and 3.
+  goldfish findings (RV-042). Revisions 2 and 3 accepted (owner, Ben Spoor, 2026-12-24, chat answer "Accept and go"; recorded by the assistant, `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`).
 - **Date:** 2026-12-24  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-037 (Approved 2026-12-24), SYS-025 (Draft); prepares SYS-014, SYS-015, SYS-016 (all Draft). Uses SW-011.
-- **EGM review record:** RV-042. **Decision record:** ADR-0041 (Proposed)
+- **EGM review record:** RV-042. **Decision record:** ADR-0041 (Accepted)
 
 ## 1. Problem definition
 

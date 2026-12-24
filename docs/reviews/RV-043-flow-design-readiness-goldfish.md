@@ -18,7 +18,7 @@
 | 8 | High | Causes without an error code | Annex 12 cause table | Text revised |
 | 9 | High | Empty `wires` conflict | Annex 1: allowed | Text revised |
 | 10 | High | Canonical form of empty values | Annex 2: written as absent | Text revised |
-| 11 | High | Preset content is not specified | D24: the files are drafted and pass the validator and an engine test. The owner approval and the golden frames (step 3) are missing | **Open** |
+| 11 | High | Preset content is not specified | D24: the files are drafted and pass the validator and an engine test. The owner approved the content on 2026-12-24. The golden frames (step 3) are missing | **Open** |
 | 12 | Medium | RAM assert cannot compile in steps 1 and 2 | D12 | Text revised |
 | 13 | Medium | Parser stack is not budgeted | D9 | Text revised |
 | 14 | Medium | Parser and validator duties overlap | D10, annex 12 precedence | Text revised |
