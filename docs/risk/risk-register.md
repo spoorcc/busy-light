@@ -157,8 +157,8 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Release 1 does not block older signed images
 - **Effect:** Attacker with the web login runs old firmware
 - **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6
-- **Mitigated by:** SYS-029, SYS-016, ARCH-010, SYS-080 (Draft)
-- **Residual risk (after mitigation):** Not assessed. A unit on the market must refuse an older image (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D2; ADR-0041, Proposed).
+- **Mitigated by:** SYS-029, SYS-016, ARCH-010, SYS-080
+- **Residual risk (after mitigation):** Not assessed. A unit on the market must refuse an older image (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D2; ADR-0041).
 - **Verified by:** TC-029, TC-393. Not yet run.
 - **Status:** Accepted for units that are not sold (owner, 2026-11-03); Open for units on the market (owner, 2026-12-24)
 
@@ -168,10 +168,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** User enters an http URL
 - **Effect:** Jenkins account misuse
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** SYS-079 (Draft), SYS-007, SYS-004
+- **Mitigated by:** SYS-079, SYS-007, SYS-004
 - **Residual risk (after mitigation):** Not assessed. The owner forbids a credential over plain HTTP (2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1). A source without a credential can still give a false state.
 - **Verified by:** TC-392, TC-007. Not yet run.
-- **Status:** Open
+- **Status:** Open for the token until TC-392 passes. The false state from a source without a credential is accepted (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D8)
 
 ### RISK-016 Pinned device key breaks after factory reset
 
@@ -214,8 +214,8 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
 - **Mitigated by:** SYS-031, ARCH-015
 - **Residual risk (after mitigation):** Lower bound at the build date; scope is outgoing connections only.
-- **Verified by:** TC-031
-- **Status:** Open
+- **Verified by:** TC-031. Not yet run.
+- **Status:** Residual risk accepted (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D8). It holds only after TC-031 passes
 
 ### RISK-020 Closed-source Wi-Fi blob licence or supply change
 

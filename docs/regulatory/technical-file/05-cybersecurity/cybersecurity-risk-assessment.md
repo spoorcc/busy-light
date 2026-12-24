@@ -218,9 +218,9 @@ This is the state that is expected after all tests pass. It is **not** a result.
 | C-01, one key for all units | The chip port holds one key. A leak means a recall | Accepted by the owner (2026-11-03) |
 | C-04 and C-14, impact 5 | The limit in hardware must pass the safety tests of hazard H-15 | Owner, after TC-372 and TC-373 |
 | C-12, short memory of the log | The flash is small | Owner, issue #54 |
-| C-13, radio jamming | Each Wi-Fi product has it. The stale indication shows it | Owner, issue #69 |
-| C-17, false time inside the validity of a stolen certificate | There is no clock with a battery | Owner, issue #69 |
-| C-16, a false state from a source on plain HTTP without a credential | Without TLS another device can change the answer | Owner, issue #69 |
+| C-13, radio jamming | Each Wi-Fi product has it. The stale indication shows it | Accepted by the owner (2026-12-24), after TC-010 and TC-102 pass |
+| C-17, false time inside the validity of a stolen certificate | There is no clock with a battery | Accepted by the owner (2026-12-24), after TC-031 passes |
+| C-16, a false state from a source on plain HTTP without a credential | Without TLS another device can change the answer | Accepted by the owner (2026-12-24), after TC-392 passes |
 | C-18 and C-25 | They follow from a button without a password and from the purpose | Accepted by the owner (2026-12-24). For C-18, TC-041 must first prove that the reset removes the secrets |
 
 ## 8. What the user must know
@@ -241,7 +241,7 @@ These points go into the information for the user (CRA Annex II, SYS-070). The w
 
 ## 9. Monitoring and review
 
-Review this file at each release, and **at least one time each year** during the support period (proposal, issue #69). Review it immediately when one of these events occurs:
+Review this file at each release, and **at least one time each year** during the support period (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D9). Review it immediately when one of these events occurs:
 
 1. A vulnerability in a component of the list, or a report from outside.
 2. An exploited vulnerability or a severe incident. The 24-hour report comes first (`vulnerability-handling.md` section 3a).
@@ -265,8 +265,8 @@ All letters apply. CRA Art. 13(4) asks for a written reason if that changes.
 | (2)(b) | Secure by default; reset to the original state | M-01, M-02, M-17, M-20 | SYS-013, SYS-016, SYS-039, SYS-041 | TC-013, TC-016, TC-041 | Reset with the button is not Accepted (ADR-0039) |
 | (2)(c) | Security updates; **automatic by default**, with opt-out, notice and postpone | M-09 | SYS-029, SYS-072 (Draft) | TC-029, TC-379 | issue #53 |
 | (2)(d) | Protection against unauthorised access, and **report of it** | M-01, M-02, M-03, M-04, M-18 | SYS-004, SYS-016, SYS-039, SW-023, SYS-073 (Draft) | TC-004, TC-016, TC-389, TC-380 | issue #54 |
-| (2)(e) | Confidentiality of stored and sent data | M-05, M-06, M-07, M-10 | SYS-034, SYS-035, SYS-043, SYS-076, SYS-079 (Draft) | TC-034, TC-043, TC-386, TC-392 | Approval of SYS-079 (issue #69) |
-| (2)(f) | Integrity of data, commands, programs, and **report of corruption** | M-08, M-09, M-11, M-18 | SYS-019, SYS-029, SYS-043, SW-017, SYS-073 (Draft), SYS-080 (Draft) | TC-019, TC-029, TC-380, TC-393 | issue #54 |
+| (2)(e) | Confidentiality of stored and sent data | M-05, M-06, M-07, M-10 | SYS-034, SYS-035, SYS-043, SYS-076, SYS-079 | TC-034, TC-043, TC-386, TC-392 | -- |
+| (2)(f) | Integrity of data, commands, programs, and **report of corruption** | M-08, M-09, M-11, M-18 | SYS-019, SYS-029, SYS-043, SW-017, SYS-073 (Draft), SYS-080 | TC-019, TC-029, TC-380, TC-393 | issue #54 |
 | (2)(g) | Only necessary data | M-19 | SYS-059, SYS-055 (one permission only) | TC-356, TC-350 | Data inventory missing (issue #61) |
 | (2)(h) | Availability of essential functions, also after an incident | M-11, M-13, M-16 | SYS-027, SW-002, SYS-005 | TC-027, TC-102 | -- |
 | (2)(i) | Low negative effect on other devices and networks | M-07, M-15, M-25 | SW-014, SW-020, SW-024 | TC-358, TC-390 | -- |
@@ -295,8 +295,8 @@ The titles are from the contents list of the 2025 draft, clause 7. The state is 
 | Clause | Activity | What exists | Missing |
 |--------|----------|-------------|---------|
 | 7.2 | Planning | Process in `docs/process/README.md`; plans | A security plan with dates and persons |
-| 7.3 | Security requirements | SYS and SW requirements, traced to tests | Approval of the drafts (issue #39, issue #69) |
-| 7.4 | Architecture and design | ADR-0006, ADR-0007, ADR-0008, ADR-0040, ADR-0041 (Proposed); `security-mechanisms.md` | Review by a second person |
+| 7.3 | Security requirements | SYS and SW requirements, traced to tests | Approval of the drafts (issue #39) |
+| 7.4 | Architecture and design | ADR-0006, ADR-0007, ADR-0008, ADR-0040, ADR-0041; `security-mechanisms.md` | Review by a second person |
 | 7.5 | Secure implementation | Coding rules (ADR-0001); pinned Zephyr | Product firmware |
 | 7.6 | Verification and validation | Test cases | **No test has run.** Attack test by a third party |
 | 7.7 | Production and distribution | `key-management.md` section 5 | Proof on sacrificial boards; place for downloads |

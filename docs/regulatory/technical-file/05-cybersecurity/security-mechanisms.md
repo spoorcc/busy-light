@@ -17,7 +17,7 @@
 | M-04 | Push token | A-03, A-13 | A push without the token is refused and does not change the ring. A reset makes a new token | SYS-004, SYS-041 | TC-004, TC-041 | Draft |
 | M-05 | TLS server with an own key | A-03, A-05, A-06, A-13 | The unit makes a P-256 key at the first start. It shows the fingerprint, so that the user can compare or pin it. A company certificate is possible | SYS-034, SYS-035 | TC-034, TC-035 | Draft |
 | M-06 | TLS client with a certificate check | A-02, A-07, A-13, A-14, A-16 | The unit checks each HTTPS server against the trust list. It accepts no certificate without valid time. Time is never earlier than the build date | SYS-030, SYS-031, SW-022 | TC-030, TC-031, TC-369 | Draft |
-| M-07 | Credential tied to one host | A-02, A-18 | A credential goes only to the stored scheme, host and port. The unit follows no redirect and refuses local addresses. No credential goes over plain HTTP | SW-014, SYS-079 | TC-358, TC-392 | Draft |
+| M-07 | Credential tied to one host | A-02, A-18 | A credential goes only to the stored scheme, host and port. The unit follows no redirect and refuses local addresses. No credential goes over plain HTTP | SW-014, SYS-079 | TC-358, TC-392 | Approved |
 | M-08 | Secure boot chain | A-08, A-09, A-12 | The chip starts only the signed bootloader. The bootloader starts only a signed image | SYS-043 | TC-043 | Draft |
 | M-09 | Signed update with a way back | A-08, A-12, A-18 | The signature is checked before use. An image that does not confirm itself is replaced by the old one. A unit on the market refuses an image with a lower security counter. Automatic updates are a draft | SYS-029, SW-004, SYS-072, SYS-080 | TC-029, TC-104, TC-379, TC-393 | Open |
 | M-10 | Encrypted flash and closed ports | A-01, A-02, A-04, A-06, A-09, A-14 | The flash key stays in the chip. The download and debug functions are locked. Recovery accepts only a signed image | SYS-043, SYS-046 | TC-043, TC-046 | Draft |
@@ -38,14 +38,14 @@
 | M-25 | Limit for outgoing traffic | A-18 | A limit for all requests together, whatever the flows are. No open relay or reflector | SW-024, SYS-006 | TC-390, TC-006 | Draft |
 | M-26 | Protection of the memory | A-08, A-13, A-17 | Stack protection, no execution of data, and compiler checks, as far as the chip allows | SW-025 | TC-391 | Approved |
 
-This assessment added six requirements: SYS-076 (M-20), SYS-077 (M-22), SYS-078 (M-01), SW-023 (M-03), SW-024 (M-25) and SW-025 (M-26). The owner approved them on 2026-12-24 (`docs/journal/2026-12-24-cybersecurity-owner-decisions.md`). SYS-079 (M-07) and SYS-080 (M-09) carry two decisions of the same day. Their text is a draft (issue #69).
+This assessment added six requirements: SYS-076 (M-20), SYS-077 (M-22), SYS-078 (M-01), SW-023 (M-03), SW-024 (M-25) and SW-025 (M-26). The owner approved them on 2026-12-24 (`docs/journal/2026-12-24-cybersecurity-owner-decisions.md`). SYS-079 (M-07) and SYS-080 (M-09) carry two decisions of the same day and are also approved.
 
 ## 2. Protection of each secret, from creation to deletion
 
 | Asset | Created | Stored | In transit | In use | Shown | Deleted |
 |-------|---------|--------|------------|--------|-------|---------|
 | A-01 Wi-Fi password | By the user | M-10 | Set-up network M-01 | Wi-Fi driver, closed binary | Never | M-17 |
-| A-02 Source credentials | At the source | M-10 | M-06, M-07. Never over plain HTTP (SYS-079, Draft) | Memory of the poll task | Once, at input | M-17 |
+| A-02 Source credentials | At the source | M-10 | M-06, M-07. Never over plain HTTP (SYS-079) | Memory of the poll task | Once, at input | M-17 |
 | A-03 Push token | M-20 | M-10 | M-05 | Compare in constant time (to specify) | Once, to the user | M-17; new token |
 | A-04 Unit passphrase | M-20 | M-10, separate area | Never over a network | Wi-Fi driver | Once over USB; label | **Not deleted: it stays for the next user** |
 | A-05 Web password | By the user | Hash only, M-02 | M-05, or M-01 during set-up | Memory during sign-in | Never | M-17 |
@@ -91,7 +91,7 @@ The identifiers follow the July 2026 draft where the article gives them. *(verif
 | AUM-5 | Password strength; no common default | Selected | M-02, M-20 | C-02 | Check against the EN 18031 restriction (issue #52) |
 | AUM-6 | Protection against guessing | Selected | M-02, M-13 | C-02, C-26 | Limit for the push token |
 | SUM-1 | The product can be updated | Selected | M-09 | C-08 | The bootloader cannot be updated over the network |
-| SUM-2 | Integrity and authenticity of the update | Selected | M-08, M-09 | C-04 | Approval of SYS-080 and ADR-0041 (issue #69) |
+| SUM-2 | Integrity and authenticity of the update | Selected | M-08, M-09 | C-04 | Test of the counter in the bootloader (TC-393) |
 | SUM-3 | Automatic update *(verify)* | Selected | M-09 | C-08 | issue #53 |
 | SUM-4 | Automatic update is on by default *(verify)* | Selected | M-09 | C-08 | issue #53 |
 | SUM-5 | The user can turn it off *(verify)* | Selected | M-09 | C-08 | issue #53 |
@@ -100,7 +100,7 @@ The identifiers follow the July 2026 draft where the article gives them. *(verif
 | SSM-2 | Integrity of stored data | Selected | M-11, M-08 | C-23, C-03 | Encryption alone does not prove integrity: examine it |
 | SSM-3 | Confidentiality of stored data | Selected | M-10 | C-03 | Proof on the chip (TC-043) |
 | SCM-2 | Integrity and authenticity in transit | Selected | M-01, M-05, M-06 | C-06, C-20 | -- |
-| SCM-3 | Confidentiality in transit | Selected | M-01, M-05, M-06 | C-06, C-16 | Approval of SYS-079 (issue #69) |
+| SCM-3 | Confidentiality in transit | Selected | M-01, M-05, M-06 | C-06, C-16 | -- |
 | SCM-4 | Protection against replay | Selected | M-05, M-06 | C-06 | TLS gives it; early data must stay off |
 | LGM-1 | Log of security events | Selected | M-18 | C-12 | issue #54 |
 | LGM-2 | The log survives a restart | Selected | M-18 | C-12 | issue #54 |
@@ -168,8 +168,8 @@ According to the article, 36 of the 65 controls come from EN 18031 and were chan
 
 ## 6. Order of work
 
-1. Approve SYS-079, SYS-080 and ADR-0041 (issue #69). They change the design.
-2. Prove secure boot, encrypted flash and update together on a board that can be lost (ADR-0007, stage 2). M-08, M-09 and M-10 carry nine threats, and none of them is proven.
+1. Put the security counter in the first image (ADR-0041). While the installed image has no counter, the unit accepts each signed image.
+2. Prove secure boot, encrypted flash, update and counter together on a board that can be lost (ADR-0007, stage 2). M-08, M-09 and M-10 carry nine threats, and none of them is proven.
 3. Decide automatic updates (issue #53) and the log (issue #54).
 4. Write the fuzz tests together with each parser (SW-003).
 5. Ask a second person for an attack test before the first unit goes to another person.

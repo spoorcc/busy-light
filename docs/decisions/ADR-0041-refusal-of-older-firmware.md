@@ -1,6 +1,6 @@
 # ADR-0041: Refusal of older firmware on units on the market
 
-- **Status:** Proposed. The owner decided on 2026-12-24 that a unit on the market refuses older signed firmware (`docs/journal/2026-12-24-cybersecurity-owner-decisions.md`, D2). The method below is a proposal of the assistant, and the owner has not accepted it.
+- **Status:** Accepted (by the owner, Ben Spoor, 2026-12-24, chat answer "I agree with all four, record the decisions", option A; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D7). The function was read in the bootloader source; it was not built or run.
 - **Date:** 2026-12-24
 - **Deciders / reviewers:** Ben Spoor (owner). Not reviewed by a second person or a goldfish subagent.
 - **Related:** SYS-029, SYS-080, RISK-014, ARCH-010, ADR-0007 (item 5)
@@ -52,13 +52,13 @@ Scores are estimates by the assistant.
 C fails SYS-080 and is excluded regardless of its score.
 
 ## Decision
-Proposed: **A**, on each image from the first one. It becomes mandatory for units on the market. ADR-0007 gets "Superseded in part by ADR-0041" (item 5 only) when the owner accepts this record.
+Choose **A**, on each image from the first one. It becomes mandatory for units on the market. This replaces item 5 of ADR-0007. The other items of ADR-0007 stay in force.
 
 ## Consequences
 - Positive: an old image with a known vulnerability cannot be installed over the web interface; the way back after a bad update stays.
 - **Negative / trade-offs accepted:** each release needs a decision on the counter; a forgotten increase leaves the old image permitted; the protection against a person with the open board depends on SYS-043.
 - New risks: a counter that is too high by mistake blocks a later correction with a lower one. The release build must check it (SYS-080, criterion 5).
-- Requirements created or changed: SYS-080 (Draft).
+- Requirements created or changed: SYS-080.
 
 ## Verification and revisit
 - TC-393. The most important case is a bad image with a higher counter: the unit must return to the previous image.

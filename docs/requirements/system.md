@@ -106,7 +106,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-007 Jenkins preset
 
-- **Statement:** The device shall provide a preset for the Jenkins job JSON API (fields building and result) with HTTP basic authentication (user name and API token), so that the user only enters the base address, job and credentials. If the address uses plain HTTP, the interface shows a warning that the credentials cross the network in clear text.
+- **Statement:** The device shall provide a preset for the Jenkins job JSON API (fields building and result) with HTTP basic authentication (user name and API token), so that the user only enters the base address, job and credentials. If the address uses plain HTTP, the interface refuses to store or send credentials for it (SYS-079) and tells the user to use HTTPS.
 - **Rationale:** Jenkins is the first use case.
 - **Parent:** NEED-006
 - **Acceptance criteria:** With the preset, a Jenkins build that is running, successful, unstable, failed or aborted is shown as the matching state within one poll interval.
@@ -116,7 +116,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
-- **Proposed amendment (2026-12-24; the owner decided the content, not this text, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1):** Replace the last sentence of the statement with: "If the address uses plain HTTP, the interface refuses to store or send credentials for it (SYS-079) and tells the user to use HTTPS."
+- **Approved amendment, folded into the text above (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D6):** The last sentence of the statement was: "If the address uses plain HTTP, the interface shows a warning that the credentials cross the network in clear text." The requirement as a whole stays Draft.
 
 ### SYS-008 Value mapping
 
@@ -1012,7 +1012,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(e); RED 2014/53/EU Art. 3(3)(d); prEN 40000-1-4 SCM-3 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (text by the assistant, 2026-12-24; the owner decided the content on 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1, but has not approved this text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all four, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D6)
 
 ### SYS-080 Refusal of older firmware
 
@@ -1025,4 +1025,4 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(a), (c), (f); prEN 40000-1-4 SUM-2 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (text by the assistant, 2026-12-24; the owner decided the content on 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D2, but has not approved this text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all four, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D7)
