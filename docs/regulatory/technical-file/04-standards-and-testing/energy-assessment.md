@@ -10,9 +10,11 @@
 |-------|------------|------------------------------------|-------|
 | Light on | Ring, network | Main function | none |
 | Ring off, network on | Network, waits for a new state | Networked standby | 2.00 W |
-| Ring off, network lost | Tries to connect again | Standby or networked standby *(verify)* | 0.50 W or 2.00 W |
+| Ring off, network lost | Tries to connect again | Networked standby | 2.00 W |
 | Set-up network open | Web page; at most [10] min | Main function *(verify)* | none |
 | Off | Does not exist: **there is no off switch** | Off mode | 0.50 W, if it existed |
+
+The limit of 0.50 W for standby applies when the user has switched the wireless connection off. A product that relies on one wireless connection needs no such switch. So this state does not exist on Lumnal. An earlier version of this document used 0.50 W for a lost network. That was wrong.
 
 **A question of principle:** is a dark ring a standby, or is it the state "nothing to show"? A dark ring can carry information. The working position is the strict one: a dark ring is standby.
 
@@ -31,7 +33,7 @@ The current at 5 V is almost the same as at 3.3 V, because the regulator is line
 **Meaning:**
 
 - 2.00 W with network looks reachable, with a margin of 1 W or more.
-- 0.50 W without network is **not** reached in the worst case. It needs the radio asleep between attempts to connect, and LEDs without data.
+- A lost network is the worst case, because the radio then listens all the time. It must pass also.
 - The dark current of the LEDs is the largest unknown. It is one quick measurement on the prototype.
 - The charger of the user is part of the result. The information must name the charger that was used.
 
@@ -40,9 +42,9 @@ The current at 5 V is almost the same as at 3.3 V, because the regulator is line
 | Requirement | Carried by | Gap |
 |-------------|------------|-----|
 | Networked standby at most 2.00 W | SYS-071 (Draft) | Measurement TC-378 |
-| Standby at most 0.50 W | SYS-071 (Draft) | Behaviour when the network is lost is not specified |
-| Goes to standby by itself after at most 20 min | SYS-071 (Draft) | **The ring shows a state all day.** When is the main function finished? |
-| The user can turn off the wireless connection | none | Needed only if the text applies *(verify)* |
+| Goes to networked standby by itself after at most 20 min, on at delivery and after a reset | SYS-082 (Draft): 20 min without a change | Test TC-398 |
+| The user can switch this off, but not during set-up, and gets a warning about the energy | SYS-082 (Draft) | Text in the interface and in the manual |
+| The user can turn off the wireless connection | not needed | The unit relies on one wireless connection |
 | Information on power, times and settings | SYS-070 (Draft) | Text M21 of the information list |
 | Technical file with the values and the method | This document | Values |
 
@@ -69,5 +71,5 @@ Three arguments, from strong to weak:
 ## 5. Points for the owner
 
 1. Is a brightness limit of less than 60 lm acceptable for sold units?
-2. May the unit turn its ring off after a set time without a change of state? This is the easiest way to meet the 20 min rule.
+2. Answered on 2026-12-24: the ring turns off by itself, as a setting that is on by default (SYS-082, Draft). Still open: leave one weak LED on in the colour of the state? A dark ring can hide a failure (RISK-085). The regulation does not treat a simple light indicator as a status display.
 3. Ask the laboratory for its opinion on both scopes in the same question (issue #51).

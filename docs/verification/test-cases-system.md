@@ -820,3 +820,21 @@
 - **Expected result / pass criteria:** as SYS-081
 - **Automated:** the search and the capture check yes, when the firmware exists
 - **Evidence:** not run
+
+### TC-398 Ring off after a time without a change
+
+- **Verifies:** SYS-082
+- **Level:** System
+- **Procedure:** With a simulated clock and on one unit in real time: steady state for [21] min; repeated equal states; a rotating effect; then each event of criterion 3, and the button. Set the shortest, longest and "never" values and check the warning. Reset the unit and read the setting.
+- **Expected result / pass criteria:** as SYS-082
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-399 Flash rate set by the user
+
+- **Verifies:** SYS-083
+- **Level:** Integration
+- **Procedure:** Record the frames at the lowest, default and highest rate and with "no flashing", for each state, each device pattern and a flow with a 10 Hz blink. Send values outside the range. Change the state at random times at the highest rate.
+- **Expected result / pass criteria:** as SYS-083
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run

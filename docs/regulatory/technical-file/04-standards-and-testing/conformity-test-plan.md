@@ -55,7 +55,7 @@ Mode F and mode C must not be reachable in a release image.
 | T11 | Cybersecurity, RED | EN 18031-1, EN 18031-2 | Own work; laboratory optional | per clause | Each decision tree ends in "pass" or "not applicable" with a reason |
 | T12 | Cybersecurity, CRA | CRA Annex I | Own work | per letter | Each letter has evidence or a reason |
 | T13 | Substances | EN IEC 63000 | Own work | TC-382 | A valid declaration for each part and material |
-| T14 | Standby and networked standby | EN 50643 | Own work, then laboratory | TC-378 | At most 2.00 W networked; 0.50 W standby |
+| T14 | Standby and networked standby | EN 50643 | Own work, then laboratory | TC-378 | At most 2.00 W with the network connected and with the network lost |
 | T15 | Marking and user information | RED Art. 10, 20 and others | Own work | TC-376, TC-377 | Each item of the list is present |
 
 ## 4. Sequence

@@ -14,7 +14,7 @@ Status words: **Gap** = no approved requirement or a decision is missing. **Plan
 | LVD 1(b), (c) safe assembly and connection; design for intended use | Yes | SYS-065, HW-031 (Draft), HW-003 | EN IEC 62368-1 | TC-372, TC-394 | Gap: issue #40 |
 | LVD 2(a) electrical contact | Yes, low | SYS-065 (Draft) | EN IEC 62368-1 | TC-372 | Gap |
 | LVD 2(b) temperature, arcs, radiation | Yes | SYS-065, SYS-066, SYS-067, SYS-075 (Draft); HW-013, SW-011 | EN IEC 62368-1, EN 62471, EN 50663 | TC-372, TC-373, TC-374, TC-385, TC-213 | Gap: issue #43, issue #47, issue #45 |
-| LVD 2(c) non-electrical dangers | Yes | MECH-017, SW-026 (Draft), MECH-007, SYS-057 | EN IEC 62368-1; flash references | TC-384, TC-307, TC-354, TC-395 | Gap: issue #44, issue #46 |
+| LVD 2(c) non-electrical dangers | Yes | MECH-017, SW-026, SYS-083 (Draft), MECH-007, SYS-057 | EN IEC 62368-1; flash references | TC-384, TC-307, TC-354, TC-395, TC-399 | Gap: issue #44, issue #46 |
 | LVD 2(d) insulation | Yes, functional only | SYS-065 (Draft) | EN IEC 62368-1 | TC-372 | Gap |
 | LVD 3(a) mechanical | Yes | MECH-007 to MECH-011, MECH-017 (Draft) | EN IEC 62368-1 | TC-307 to TC-311, TC-384 | Planned |
 | LVD 3(b) environment | Yes | MECH-005, HW-013 | EN IEC 62368-1 | TC-305, TC-213 | Gap: rated ambient, issue #43 |
@@ -61,7 +61,7 @@ Part I and Part II have one line each per letter in `../05-cybersecurity/cyberse
 | REACH Art. 33, Annex XVII; SCIP | Yes | HW-030 (Draft) | -- | TC-382 | Gap: issue #59 |
 | WEEE Art. 14(2), 14(4), 15, 16 | Yes | SYS-069, SYS-070 (Draft) | EN 50419 | TC-376, TC-377 | Gap: issue #60 |
 | PPWR Art. 5 to 12, 15, Annex VII | Yes | none | -- | -- | Gap: packaging not designed, issue #60 |
-| (EU) 2023/826 Annex III | Not settled | SYS-071 (Draft) | EN 50643 | TC-378 | Gap: issue #57 |
+| (EU) 2023/826 Annex III | Not settled | SYS-071, SYS-082 (Draft) | EN 50643 | TC-378, TC-398 | Gap: issue #57 |
 | (EU) 2019/2020, (EU) 2019/2015 | Not settled | none | -- | TC-385 gives the flux | Gap: issue #58 |
 
 Materials: `../07-supplier-declarations/material-assessment.md`. Power and light source rules: `energy-assessment.md`.

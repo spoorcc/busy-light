@@ -54,14 +54,14 @@
 | G-06 | Board material, tracks and connector with a rating | Design | H-02, H-12 | Tracks and contacts carry the highest current; the board does not feed a flame | HW-003, HW-031 | TC-203, TC-394 | Draft |
 | G-07 | Heat margin of parts, surfaces and housing | Design | H-04, H-05 | Surfaces at most [60] degC; parts below their rating; housing [15] K below softening | SYS-066, HW-013, MECH-005 | TC-373, TC-213, TC-305 | Draft |
 | G-08 | Protection against a lasting over-voltage | Hardware | H-03, H-02 | **Does not exist.** TVS1 stops only short pulses | SYS-065 | TC-372 | Open |
-| G-09 | Flash limit on the final frame | Firmware | H-07 | Holds the last permitted frame when a flow asks for more than [3] flashes in one second | SYS-057, SW-026 | TC-354, TC-395 | Draft |
+| G-09 | Flash limit on the final frame | Firmware | H-07 | Holds the last permitted frame when a flow asks for more than [3] flashes in one second. The user sets the rate below this limit, or "no flashing" | SYS-057, SW-026, SYS-083 | TC-354, TC-395, TC-399 | Draft |
 | G-10 | Limit for events | Firmware | H-07 | A fast source cannot drive the ring at its own rate | SW-020 | TC-367 | Approved |
 | G-11 | Diffuser | Design | H-06 | Spreads the light, so that no LED is a point source | MECH-002, SYS-075 | TC-302, TC-385 | Draft |
 | G-12 | Limit of the radio power | Firmware | H-08 | Fixed EU table; at most 20 dBm EIRP | SYS-068, SYS-067 | TC-375, TC-374 | Draft |
 | G-13 | Lock of the mount | Design | H-09 | Three lugs with a detent hold the unit | MECH-007, MECH-008 | TC-307, TC-308 | Approved |
 | G-14 | No small part, no sharp edge | Design | H-10, H-11 | Stays in one piece after drops and pulls | MECH-017 | TC-384 | Draft |
 | G-15 | Only signed firmware | Firmware | H-15, H-07, H-08 | A hostile or changed image does not start | SYS-029, SYS-043, SYS-080 | TC-029, TC-043, TC-393 | Draft |
-| G-16 | Honest indication | Firmware | H-13 | Old, lost and faulty data have their own patterns | SYS-010, SYS-033, SYS-058 | TC-010, TC-033, TC-355 | Draft |
+| G-16 | Honest indication | Firmware | H-13 | Old, lost and faulty data have their own patterns | SYS-010, SYS-033, SYS-058, SYS-082 | TC-010, TC-033, TC-355, TC-398 | Draft |
 | G-17 | Declaration for each part and material | Supply | H-14 | No part without a declaration goes on a unit | HW-030 | TC-382 | Draft |
 | G-18 | Marks, instructions and warnings | Words | H-02, H-03, H-04, H-05, H-07, H-08, H-09, H-10, H-11, H-12, H-13 | Supply, heat, water, flashing light, children, "not an alarm" | SYS-069, SYS-070, SYS-063, SYS-049 | TC-376, TC-377, TC-363, TC-326 | Draft |
 | G-19 | Safe result of each single fault | Hardware | H-02, H-12, H-15 | Each fault of section 5 ends without flame and without an open housing | SYS-065 | TC-372 | Draft |
@@ -98,6 +98,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 | F-13 | Water bridges the input | Current through the water; corrosion; heat | G-06, G-18, G-19 | H-12, H-02 | Distance between the pads |
 | F-14 | The unit is covered or in the sun | The surface gets hotter than calculated | G-03, G-07, G-18 | H-04, H-05 | **No temperature limit in the design** |
 | F-15 | The flash limit has an error | The ring can flash without a limit | G-10, G-15, G-18 | H-07 | SW-026 |
+| F-16 | The timer has turned the ring off, and the state is still a failure (normal use) | A person reads the dark ring as "nothing is wrong" | G-16, G-18 | H-13 | SYS-082, RISK-085: one weak LED as a reminder |
 
 ## 6. What this shows
 

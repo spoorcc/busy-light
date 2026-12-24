@@ -899,10 +899,10 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-071 Power use with the light off
 
-- **Statement:** With the ring off and the network connected, the device with its supply shall take at most [2.00] W from the mains, and shall enter this state [20] min after its last function ends unless the user turns that off.
-- **Rationale:** Regulation (EU) 2023/826, networked standby of equipment without high network availability. The scope is not settled; designing to the limit avoids a late change. Whether showing a status is the main function, so that an active ring is not standby, is part of the open question.
+- **Statement:** With the ring off and the network connected, the device with its supply shall take at most [2.00] W from the mains.
+- **Rationale:** Regulation (EU) 2023/826, networked standby of equipment without high network availability. The scope is not settled; designing to the limit avoids a late change. The 0.50 W limit of the regulation applies when the wireless connection is switched off by the user. The unit relies on one wireless connection, so it needs no such switch (Annex III, read). Whether showing a status is the main function, so that an active ring is not standby, is part of the open question.
 - **Parent:** NEED-011
-- **Acceptance criteria:** Measured at the mains side of a named USB-C charger over [30] min in the state ring off, network connected; and in any state without network connection, at most [0.50] W. The mode, the time to reach it and the values are in the user information.
+- **Acceptance criteria:** Measured at the mains side of a named USB-C charger over [30] min in the state ring off, network connected, and also while the network is lost and the unit searches for it. The mode, the time to reach it (SYS-082) and the values are in the user information.
 - **Verification method:** Test
 - **Verified by:** TC-378
 - **Category:** Regulatory
@@ -1039,3 +1039,29 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** RED 2014/53/EU Art. 3(3)(e); CRA (EU) 2024/2847 Annex I Part I (2)(g); GDPR Art. 5, 25 *(verify)*
 - **Priority:** Must
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-082 Ring off after a time without a change
+
+- **Statement:** The device shall turn the ring off when nothing that it shows has changed for a time that the user can set, with this function on and set to [20] min at delivery and after a factory reset.
+- **Rationale:** Owner direction D10 of 2026-12-24. Regulation (EU) 2023/826 Annex III, if it applies, asks for this function, limits the default to 20 min, and lets the user switch it off after a warning. A dark ring can be read as "nothing is wrong" (hazard H-13), so each change must light the ring again.
+- **Parent:** NEED-011, NEED-001
+- **Acceptance criteria:** (1) The user can set [1] min to [24] h, or "never", in the web interface. (2) At each choice of more than [20] min or "never", the interface warns that the unit uses more energy. The set-up procedure does not offer this choice. (3) A new state, a new device pattern, a fault, a source error or a stale indication lights the ring within [1] s and starts the time again. A repeated equal state does not, and a moving effect alone does not. (4) A short press of the button lights the ring again and shows the present state. (5) The web interface shows the present state also when the ring is off, and it says that the ring is off by the timer. (6) After a factory reset the function is on with [20] min.
+- **Verification method:** Test
+- **Verified by:** TC-398
+- **Category:** Functional
+- **Regulatory:** (EU) 2023/826 Annex III, power management for networked equipment (scope open, issue #57)
+- **Priority:** Must
+- **Status:** Draft (direction of the owner of 2026-12-24, `docs/journal/2026-12-24-ring-off-and-flash-rate.md`; the owner has not approved this text)
+
+### SYS-083 Flash rate set by the user
+
+- **Statement:** The device shall let the user set the rate of its flashing state indications from [0.25] to [2] flashes in one second, with a default of [1], and shall offer the choice "no flashing", which replaces each flash by a slow fade.
+- **Rationale:** Owner direction D11 of 2026-12-24. Some persons are disturbed by flashing, and "no flashing" removes the risk of hazard H-07 for a person who knows of their sensitivity. The highest rate stays below the limit of SYS-057, because a change of state or a second effect can add a flash in the same second. The limit itself is not a setting (SW-026).
+- **Parent:** NEED-025, SYS-002, SYS-057
+- **Acceptance criteria:** (1) The rate of a flashing state is within 10 % of the setting. (2) The interface and the network input refuse a value outside the range. (3) At the highest rate, with changes of state at the same time, SYS-057 holds and its limiter does not act on a single steady flashing state. (4) With "no flashing", no state, device pattern or flow gives a flash in the sense of SYS-057, a fade takes at least [2] s, and the patterns of SYS-018 stay different from each other. (5) A flow can use its own times, but "no flashing" also covers flows.
+- **Verification method:** Test
+- **Verified by:** TC-399
+- **Category:** Functional
+- **Regulatory:** GPSR (EU) 2023/988 *(verify)*; flash guidance as for SYS-057 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (direction of the owner of 2026-12-24, `docs/journal/2026-12-24-ring-off-and-flash-rate.md`; the owner has not approved this text)

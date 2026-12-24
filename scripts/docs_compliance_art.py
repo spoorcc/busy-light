@@ -1063,7 +1063,7 @@ def noise(model: dc.Model) -> str:
 
 
 def standby(model: dc.Model) -> str:
-    """Power with the ring off, against the two limits of the standby regulation, in milliwatts."""
+    """Power with the ring off, against the limit of the standby regulation, in milliwatts."""
     doc = model.docs["energy-assessment"]
     bars: list[Bar] = []
     for r in dc.table(doc, "2")[1]:
@@ -1072,17 +1072,10 @@ def standby(model: dc.Model) -> str:
             name = dc.plain(r[0]).replace("Total at 5 V", "at the 5 V input")
             name = name[0].lower() + name[1:]
             bars.append((name, float(best[1]) * 1000, float(worst[1]) * 1000))
-    limits = {
-        r[2]: _number(r[3]) * 1000
-        for r in dc.table(doc, "1")[1]
-        if r[2] in ("Networked standby", "Off mode")
-    }
-    names = [
-        ("without network", limits["Off mode"], limits["Off mode"]),
-        ("with network", limits["Networked standby"], limits["Networked standby"]),
-    ]
-    label = "Calculated power with the ring off, against the standby limits of 0.5 and 2 watt."
-    return ruler(bars, names, (0, 2400, 100), "mW", label)
+    states = {r[2]: r[3] for r in dc.table(doc, "1")[1]}
+    limit = _number(states["Networked standby"]) * 1000
+    label = "Calculated power with the ring off, against the 2 watt limit of networked standby."
+    return ruler(bars, [("limit with network", limit, limit)], (0, 2400, 100), "mW", label)
 
 
 def figure(name: str, model: dc.Model, href: Callable[[str], str]) -> str:
