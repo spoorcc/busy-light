@@ -1,6 +1,6 @@
 # 33 -- Settings that survive a power cut (design doc)
 
-- **Status:** Approved, revision 7. The owner (Ben Spoor) approved revision 3 on 2026-12-24 (`docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`), and then the corrections with the build after a GO (`docs/journal/2026-12-24-board-check-and-revision-4.md`). Revisions 5 to 7 correct the findings of the readiness checks on revisions 4 to 6 inside that decision. Readiness: RV-044
+- **Status:** Approved, revision 8, implemented (evidence: `docs/verification/reports/sw-settings-unit-tests.md`). The owner (Ben Spoor) approved revision 3 on 2026-12-24 (`docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`), and then the corrections with the build after a GO (`docs/journal/2026-12-24-board-check-and-revision-4.md`). Revisions 5 to 7 correct the findings of the readiness checks on revisions 4 to 6 inside that decision. Revision 8 changes one error code: `-ENOTEMPTY` in the place of `-EUCLEAN`, which the C library of the ESP32-C3 does not have. Readiness: RV-044
 - **Date:** 2026-12-24  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-019 (Approved 2026-12-24); SW-023, SW-024, SW-025 (Approved 2026-12-24); prepares SYS-015, SYS-041 and SW-017

@@ -45,4 +45,4 @@ What the tests do **not** show: retention of the store over a brown-out and a po
 the reset-cause mapping on the ESP32-C3, the interrupt context (the emulator calls the edge callback from the
 calling thread), the real LED driver (SW-011 criterion 8), and the target build. These are bench steps or need
 the toolchain. The records of the last runs are
-`docs/verification/reports/sw-power-cap-unit-tests.md` and `sw-flow-unit-tests.md`.
+`docs/verification/reports/sw-power-cap-unit-tests.md`, `sw-flow-unit-tests.md` and `sw-settings-unit-tests.md`.

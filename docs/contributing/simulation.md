@@ -55,6 +55,8 @@ Do this one time, in the root of the repository.
 - **The mark on an LED.** The mark is pad 1.
 - **Flow.** The firmware runs one of its predefined flows. The buttons stand for messages from the network. **Shown** tells
   which part of the firmware has the LEDs. **Flash limit** counts the frames that the flash limit held.
+- **Settings.** The firmware stores the chosen flow in its flash. **Saved** shows that the choice is there after a new start.
+  The flash is the file `build-sim/flash.bin`. Delete this file to get a new device.
 - **Test frame.** One colour takes the place of the flow. Click **Back to the flow** to end it.
 - **USB source.** These inputs are the three signals that the firmware reads from the supply circuit.
 - **Brighten for the screen.** With the default USB source, the LED budget is 46.4 mA. All 36 LEDs in one colour then get
@@ -71,12 +73,13 @@ Only your PC can open the page.
 |------|--------|----------------|
 | Layout | `scripts/tests/test_sim_led_layout.py` | The LED data against the text of the board file |
 | Browser | `sw/app/sim_tests/` | The drawn LEDs (within 0.01 mm), the power limit, the inputs and the page |
-| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU |
+| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings |
 
 ## What the simulation does not show
 
 - The colour and the brightness of a real LED.
 - The LED data signal, the Wi-Fi radio and the timing of the ESP32-C3.
+- The time of an erase and of a write in the flash.
 - The supply circuit. The page sets the signals of the circuit, but it does not calculate voltages.
 
 QEMU does not have Wi-Fi, SPI or GPIO signals for the ESP32-C3. It shows only that the image starts.

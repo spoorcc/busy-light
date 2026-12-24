@@ -761,5 +761,5 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 33; the owner assesses)
 - **Mitigated by:** SW-024
 - **Residual risk (after mitigation):** Not assessed.
-- **Verified by:** TC-372. Not yet run. The times of an erase and of a write need a measurement on the board.
+- **Verified by:** TC-372. The host part passed on 2026-12-24 (`docs/verification/reports/sw-settings-unit-tests.md`). The board part is not run. The times of an erase and of a write need a measurement on the board.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

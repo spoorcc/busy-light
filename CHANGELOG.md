@@ -15,7 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
-- **Draft: settings that survive a power cut** (SYS-019, SW-023 to SW-025, plan 33, ADR-0042, RV-044): the design is approved. It is not built.
+- **The firmware keeps the chosen flow after a power cut** (SYS-019, SW-023 to SW-025, plan 33, ADR-0042): the firmware has a store for settings in its own flash partition. A power cut during a save gives the old or the new settings. The firmware erases flash only at a start, while the LEDs are dark. A wipe removes all old settings; no button or page starts it yet. After a reset by the watchdog, the device starts with `default-status`. The simulation page shows if the choice is saved. Tested on a PC and in QEMU, not on a board.
 - **Flows light the LEDs** (SYS-056, SYS-058, SYS-061, SW-019, plan 30 steps 4 and 5): the firmware starts with the flow `default-status` and shows its colours. A fault, a failed source and a silent source each have their own light above the flow. The simulation page has controls to choose a flow and to send states and levels. The device has no network input yet.
 - **Light effects and flash limit** (SYS-056, SYS-057, SW-021, plan 30 step 3): the firmware source has the seven light effects, their priorities and the flash limit. The limit permits 6 changes of light in one second, also for dim light, for red and for one LED. The shortest blink and pulse period of a flow is now 360 ms (before: 334 ms).
 - **Warning about flashing light** in `docs/user/safety.md` (SYS-063, RISK-062). Draft text.

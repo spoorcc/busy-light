@@ -229,7 +229,7 @@
 - **Procedure:** Plan 33, section 6: a cut at each byte and at random points, flash errors, damaged slots, golden bytes.
 - **Expected result / pass criteria:** as SW-023.
 - **Automated:** yes (plan 33)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, host run and a start in QEMU. The cuts of SYS-019 on a board, TC-019, are not run)
 
 ### TC-372 No erase during operation
 
@@ -238,7 +238,7 @@
 - **Procedure:** Record each erase and write of the settings area during start, saves, a full area and a wipe. The part on the board (loop period and interrupt time during a write) needs the board.
 - **Expected result / pass criteria:** as SW-024.
 - **Automated:** yes (plan 33)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, `native_sim`. The part on the board is not run)
 
 ### TC-373 Wipe of the settings
 
@@ -247,4 +247,4 @@
 - **Procedure:** Wipe with a cut at each step of the save and of the next start, and with an erase that fails. Then start again and search the area for the old bytes.
 - **Expected result / pass criteria:** as SW-025.
 - **Automated:** yes (plan 33)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, host run)
