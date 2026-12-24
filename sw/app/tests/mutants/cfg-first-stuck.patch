@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -387,7 +387,7 @@
+ 
+ 	for (uint32_t i = 0U; i < CFG_SECTORS; i++) {
+ 		if ((skip & bit(i)) == 0U) {
+-			(void)erase(s, i); /* a failure is in s->stuck */
++			if (s->stuck != 0U) { return false; } (void)erase(s, i); /* a failure is in s->stuck */
+ 		}
+ 	}
+ 	return (s->stuck & (uint8_t)~keep) == 0U;

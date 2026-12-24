@@ -315,6 +315,195 @@
       "file": "sw/app/src/flow/flow_fx.c",
       "suite": "flow_fx",
       "description": "The idle light shows between the flashes of a blink."
+    },
+    {
+      "name": "cfg-crc",
+      "patch": "cfg-crc.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The start accepts an image with a wrong CRC."
+    },
+    {
+      "name": "cfg-crc-reread",
+      "patch": "cfg-crc-reread.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The CRC covers a second read of the header, not the bytes that are used."
+    },
+    {
+      "name": "cfg-nomark",
+      "patch": "cfg-nomark.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector without the mark of a complete erase counts as blank."
+    },
+    {
+      "name": "cfg-invalidate",
+      "patch": "cfg-invalidate.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The mark stays correct while the sector is erased."
+    },
+    {
+      "name": "cfg-done-ignored",
+      "patch": "cfg-done-ignored.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A slot without its last part counts as checked."
+    },
+    {
+      "name": "cfg-start-ignored",
+      "patch": "cfg-start-ignored.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A slot with a damaged first part counts as clean."
+    },
+    {
+      "name": "cfg-gap",
+      "patch": "cfg-gap.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector with a damaged slot before a good one counts as clean."
+    },
+    {
+      "name": "cfg-no-copy",
+      "patch": "cfg-no-copy.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The start erases on the word of an image that a cut can have stopped."
+    },
+    {
+      "name": "cfg-wipe-no-copy",
+      "patch": "cfg-wipe-no-copy.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The same for an image with the wipe flag."
+    },
+    {
+      "name": "cfg-wipe-behind",
+      "patch": "cfg-wipe-behind.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A wipe behind old settings counts as complete in its sector."
+    },
+    {
+      "name": "cfg-no-solid",
+      "patch": "cfg-no-solid.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A copy without a blank sector can erase the last checked image."
+    },
+    {
+      "name": "cfg-no-check",
+      "patch": "cfg-no-check.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The copy of the start is not read back."
+    },
+    {
+      "name": "cfg-erase-check",
+      "patch": "cfg-erase-check.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "An erase that did nothing counts as good."
+    },
+    {
+      "name": "cfg-number",
+      "patch": "cfg-number.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The number of a stopped image is not counted."
+    },
+    {
+      "name": "cfg-skip",
+      "patch": "cfg-skip.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "No reserve for a number that cannot be read."
+    },
+    {
+      "name": "cfg-line",
+      "patch": "cfg-line.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "Settings below the wipe line are loaded."
+    },
+    {
+      "name": "cfg-spare",
+      "patch": "cfg-spare.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A save takes the last blank sector, so a wipe has no place."
+    },
+    {
+      "name": "cfg-second",
+      "patch": "cfg-second.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The settings before the last ones are erased."
+    },
+    {
+      "name": "cfg-foreign",
+      "patch": "cfg-foreign.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The settings of a newer format are erased."
+    },
+    {
+      "name": "cfg-lock",
+      "patch": "cfg-lock.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector that cannot be read does not lock the store."
+    },
+    {
+      "name": "cfg-load-lock",
+      "patch": "cfg-load-lock.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "Settings that read wrongly count as no settings."
+    },
+    {
+      "name": "cfg-first-stuck",
+      "patch": "cfg-first-stuck.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The first sector that does not erase stops the erase of the others."
+    },
+    {
+      "name": "cfg-wipe-last",
+      "patch": "cfg-wipe-last.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The wipe flag is erased before the old settings."
+    },
+    {
+      "name": "cfg-rescan",
+      "patch": "cfg-rescan.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector that seems damaged is not read again."
+    },
+    {
+      "name": "cfg-incomplete",
+      "patch": "cfg-incomplete.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A wipe with an erase error counts as complete."
+    },
+    {
+      "name": "cfg-failed",
+      "patch": "cfg-failed.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The next slot follows a failed one in the same sector."
+    },
+    {
+      "name": "cfg-image-in-a-value",
+      "patch": "cfg-image-in-a-value.patch",
+      "file": "sw/app/src/cfg/cfg_records.c",
+      "suite": "cfg_records",
+      "description": "A value can look like an image."
     }
   ]
 }

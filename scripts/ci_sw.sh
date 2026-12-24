@@ -4,8 +4,8 @@
 # 1. Structural checks (no Zephyr needed): the LED choke point and the approved budget table.
 # 2. Host compile of the pure C modules with -Wall -Wextra -Werror, and clang-tidy (sw/.clang-tidy).
 # 3. Twister unit tests under sw/app/tests on native_sim, with gcov coverage, then again with the
-#    sanitizers (ASan, LSan, UBSan). Coverage thresholds: 100 % statement and branch for led_out.c
-#    and power_cap.c, 90 % statement and 80 % branch for the other files under sw/app/src that a
+#    sanitizers (ASan, LSan, UBSan). Coverage thresholds: 100 % statement and branch for led_out.c,
+#    power_cap.c and the core of the settings store (cfg_store.c, cfg_records.c, crc32.c), 90 % statement and 80 % branch for the other files under sw/app/src that a
 #    suite builds (verification-strategy.md; plan 13 section 6).
 # 4. The application build for native_sim.
 # The flow format has its own checks after step 2: the validator is built for the host and compared
@@ -18,7 +18,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 SRC=sw/app/src
-PURE_C=(power_cap led_out frame_mux)
+PURE_C=(power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
 FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
 FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
@@ -78,13 +78,14 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in power_cap led_out frame_mux "${FULL_FLOW[@]/#/flow/}"; do
+  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100
   done
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
-  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out|frame_mux)\.c" \
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out|frame_mux|crc32)\.c" \
+    --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" \
     --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
     --fail-under-branch 80

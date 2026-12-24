@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -282,7 +282,7 @@
+ 		if ((marked < 0) || (err != 0) || (rest < 0)) {
+ 			return -EIO;
+ 		}
+-		if ((marked == 1) && (rest == 1)) {
++		if (rest == 1) {
+ 			c->end[sector] = (uint16_t)end;
+ 			*blank |= (end == CFG_MARK) ? bit(sector) : 0U;
+ 			return 0;

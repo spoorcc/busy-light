@@ -5,11 +5,11 @@
 #include <errno.h>
 #include <string.h>
 
+#include "crc32.h"
 #include "flow_desc.h"
 #include "flow_validate.h"
 
 #define SCHEMA_NUMBER 1U
-#define CRC_POLY 0xEDB88320U
 
 static const uint8_t magic[4] = {(uint8_t)'L', (uint8_t)'F', (uint8_t)'L', (uint8_t)'1'};
 
@@ -242,19 +242,6 @@ int flow_export_text(const struct flow_doc *doc, char *buf, size_t cap, size_t *
 
 /* ---- stored form ---- */
 
-uint32_t flow_crc32(const uint8_t *p, size_t len)
-{
-	uint32_t crc = 0xFFFFFFFFU;
-
-	for (size_t i = 0U; i < len; i++) {
-		crc ^= p[i];
-		for (uint8_t bit = 0U; bit < 8U; bit++) {
-			crc = (crc >> 1) ^ (((crc & 1U) != 0U) ? CRC_POLY : 0U);
-		}
-	}
-	return ~crc;
-}
-
 static void put_u8(struct out *o, uint8_t v) { put(o, &v, 1U); }
 
 static void put_u16(struct out *o, uint16_t v)
@@ -316,7 +303,7 @@ int flow_export_compact(const struct flow_doc *doc, uint8_t *buf, size_t cap, si
 		put(&o, &doc->pool[doc->nodes[n].params_off], doc->nodes[n].params_len);
 	}
 	if (o.len <= cap) {
-		uint32_t crc = flow_crc32(&buf[FLOW_COMPACT_HEAD], o.len - FLOW_COMPACT_HEAD);
+		uint32_t crc = crc32_of(&buf[FLOW_COMPACT_HEAD], o.len - FLOW_COMPACT_HEAD);
 
 		flow_copy(buf, sizeof(magic), magic);
 		flow_put_le16(&buf[4], SCHEMA_NUMBER);
@@ -393,7 +380,7 @@ static enum flow_err check_head(const uint8_t *buf, size_t len)
 		return FLOW_ERR_COMPACT;
 	}
 	crc = (uint32_t)flow_get_le16(&buf[12]) | ((uint32_t)flow_get_le16(&buf[14]) << 16);
-	if (crc != flow_crc32(&buf[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD)) {
+	if (crc != crc32_of(&buf[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD)) {
 		return FLOW_ERR_CRC;
 	}
 	if (flow_get_le16(&buf[4]) > SCHEMA_NUMBER) {

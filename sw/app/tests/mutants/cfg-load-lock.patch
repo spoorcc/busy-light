@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -580,7 +580,7 @@
+ 		}
+ 		i += (rc == 0) ? 1U : 0U;
+ 	}
+-	if ((rc < 0) || ((rc == 0) && (i > 0U))) {
++	if (rc < 0) {
+ 		return -EIO; /* there are settings, but none reads correctly: change nothing */
+ 	}
+ 	foreign = newest(&c, c.newest_foreign, 0U);

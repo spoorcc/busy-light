@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -150,7 +150,7 @@
+ 			return 0;
+ 		}
+ 		/* The CRC of the bytes that were used, not of a second read of them. */
+-		crc = crc32_of(head, sizeof(head));
++		crc = 0U; (void)read_crc(f, at, &crc, HEAD_SIZE);
+ 		size = image_size(im->len);
+ 		if ((read_crc(f, at + HEAD_SIZE, &crc, size - HEAD_SIZE - CRC_SIZE) != 0) ||
+ 		    (flash_read(f, at + (uint32_t)size - CRC_SIZE, stored, sizeof(stored)) != 0)) {

@@ -13,5 +13,6 @@ add_custom_command(
 
 target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/flow_common ${CMAKE_CURRENT_BINARY_DIR})
 target_sources(app PRIVATE src/main.c ${CORPUS_H} ${APP}/src/flow/flow_desc.c ${APP}/src/flow/flow_hosts.c
-  ${APP}/src/flow/flow_parse.c ${APP}/src/flow/flow_validate.c ${APP}/src/flow/flow_export.c)
+  ${APP}/src/flow/flow_parse.c ${APP}/src/flow/flow_validate.c ${APP}/src/flow/flow_export.c
+  ${APP}/src/crc32.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

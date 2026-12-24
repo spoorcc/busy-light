@@ -13,5 +13,5 @@ OUT="$(cd "$1" && pwd)/flow_validate_cli"
 # Only these modules: a use of the engine or the effects in the validator fails at the link.
 # shellcheck disable=SC2086
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror ${CFLAGS_EXTRA:-} -I "$APP/src" \
-  "$APP"/src/flow/flow_{desc,hosts,parse,validate,export}.c "$APP/tools/flow_validate_cli.c" -o "$OUT"
+  "$APP"/src/flow/flow_{desc,hosts,parse,validate,export}.c "$APP/src/crc32.c" "$APP/tools/flow_validate_cli.c" -o "$OUT"
 echo "$OUT"

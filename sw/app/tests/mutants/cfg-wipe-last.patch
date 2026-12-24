@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -593,7 +593,7 @@
+ 		/* The image with the flag goes last, so a cut cannot bring old settings back. */
+ 		uint8_t last = (c.wipe.sequence != 0U) ? bit(c.wipe.sector) : 0U;
+ 
+-		bool ok = erase_all(s, foreign | last);
++		bool ok = erase_all(s, foreign);
+ 
+ 		ok = ok && erase_all(s, foreign);
+ 		rc = (ok || (last == 0U)) ? -ENOENT : -EUCLEAN; /* rule 17 */

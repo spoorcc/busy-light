@@ -1,0 +1,10 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -534,7 +534,6 @@
+ 	}
+ 	keep = bit(s->sector);
+ 	keep |= newest(c, c->newest_ours, keep | c->damaged);
+-	keep |= newest(c, c->newest_foreign, 0U);
+ 	(void)erase_all(s, keep); /* a failure is in s->stuck */
+ 	return 0;
+ }

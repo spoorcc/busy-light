@@ -11,6 +11,7 @@
 
 #include <zephyr/ztest.h>
 
+#include "crc32.h"
 #include "flow/flow_desc.h"
 #include "flow/flow_export.h"
 #include "flow/flow_parse.h"
@@ -421,8 +422,7 @@ ZTEST(flow_parse, test_fuzz)
 		}
 		if (c->stored && ((test_rand(&seed) % 8U) != 0U) && (len > FLOW_COMPACT_HEAD)) {
 			/* a right header, so that the mutation reaches the body */
-			uint32_t crc =
-			    flow_crc32(&input[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD);
+			uint32_t crc = crc32_of(&input[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD);
 
 			memcpy(input, "LFL1\1\0\0\0", 8U);
 			flow_put_le32(&input[8], (int32_t)len);

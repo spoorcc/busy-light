@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -309,7 +309,7 @@
+ 		}
+ 		if (get_head(head, at, &im) && (im.sequence > *number) &&
+ 		    ((im.sequence - c->highest) <= NUMBER_WINDOW)) {
+-			*number = im.sequence;
++			;
+ 		}
+ 	}
+ 	return 0;

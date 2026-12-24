@@ -25,7 +25,4 @@ int flow_export_compact(const struct flow_doc *doc, uint8_t *buf, size_t cap, si
 int flow_import_compact(const uint8_t *buf, size_t len, struct flow_doc *out,
 			struct flow_error *err);
 
-/* CRC-32 of annex section 13. */
-uint32_t flow_crc32(const uint8_t *p, size_t len);
-
 #endif /* LUMNAL_FLOW_EXPORT_H */

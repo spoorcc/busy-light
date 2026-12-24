@@ -10,6 +10,7 @@
 
 #include <zephyr/ztest.h>
 
+#include "crc32.h"
 #include "flow/flow_desc.h"
 #include "flow/flow_export.h"
 #include "flow/flow_parse.h"
@@ -334,7 +335,7 @@ ZTEST(flow_validate, test_colour_spelling)
 
 ZTEST(flow_validate, test_crc_check_value)
 {
-	zassert_equal(flow_crc32((const uint8_t *)"123456789", 9U), 0xCBF43926U);
+	zassert_equal(crc32_of((const uint8_t *)"123456789", 9U), 0xCBF43926U);
 }
 
 /* A stored form with a right header around a changed body. */
@@ -344,7 +345,7 @@ static enum flow_err import_changed(size_t len, size_t at, uint8_t value)
 
 	memcpy(stored2, stored, len);
 	stored2[at] = value;
-	crc = flow_crc32(&stored2[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD);
+	crc = crc32_of(&stored2[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD);
 	flow_put_le16(&stored2[12], (uint16_t)crc);
 	flow_put_le16(&stored2[14], (uint16_t)(crc >> 16));
 	(void)flow_import_compact(stored2, len, &again, &err);

@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -617,7 +617,7 @@
+ 		return -EINVAL;
+ 	}
+ 	*size = slot_size(len);
+-	err = place(*size, s, wipe ? 0U : 1U, offset);
++	err = place(*size, s, 0U, offset);
+ 	if (err != 0) {
+ 		return err;
+ 	}

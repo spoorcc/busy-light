@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -567,7 +567,7 @@
+ 	    .flash = flash, .sector = CFG_SECTORS - 1U, .end = CFG_SECTOR_SIZE, .closed = true};
+ 	for (uint32_t n = 0U; n < CFG_SECTORS; n++) {
+ 		if (scan_sector(flash, n, &c, &s->blank) != 0) {
+-			return -EIO; /* rule 4 */
++			;
+ 		}
+ 	}
+ 	if (highest_number(flash, &c, &s->sequence) != 0) {
