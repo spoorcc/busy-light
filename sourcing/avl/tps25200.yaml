@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "TPS25200"
+footprint: null
+part:
+  manufacturer: "Texas Instruments"
+  mpn: "TPS25200DRVR"
+order_numbers:
+  lcsc: "C128401"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-24"
+  source: "sourcing/snapshots/sourcing-check-2026-12-24.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages read 2026-12-24 (plan 34, ADR-0043): WSON-6 2x2 mm with pad, extended part, 8,850 at LCSC and 9,981 at JLCPCB; load switch with overvoltage clamp, 20 V input (U7)"

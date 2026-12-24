@@ -9,7 +9,7 @@ order_numbers:
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  checked_on: "2026-12-24"
+  source: "sourcing/snapshots/sourcing-check-2026-12-24.md"
   decision: null
-provenance: "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08; LCSC notes not recommended for new designs"
+provenance: "distributor listing (DigiKey/LCSC/RS), web lookup 2026-11-08; a note of 2026-11-08 said that LCSC did not recommend it for new designs; on 2026-12-24 TI gives ACTIVE and LCSC gives normal, so the note is closed"

@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the TPS25200 load switch with overvoltage clamp (U7). See hw/evidence/README.md.
+schema_version: 1
+part:
+  key: TPS25200
+  mpn: TPS25200
+  manufacturer: Texas Instruments
+  description: 5 V eFuse with precision adjustable current limit and overvoltage clamp, active-high enable
+  selection: chosen
+  package: {code: DRV, name: WSON-6, pin_count: 7}
+  used_in: [U7]
+documents:
+  - id: tps25200-ds
+    title: TPS25200 5-V eFuse With Precision Adjustable Current Limit and Overvoltage Clamp
+    doc_number: SLVSCJ0F
+    revision_date: March 2014, revised July 2025
+    origin: manufacturer
+    url: https://www.ti.com/lit/ds/symlink/tps25200.pdf
+    file: tps25200.pdf
+    sha256: a73f82cc605addc515814fa83c1e629c2d7478a2d8cfd738c52d6d4810e6dd03
+    pages: 31
+    retrieved_on: "2026-12-24"
+    notes: PDF page numbers equal printed page numbers for the pages cited here.
+defaults:
+  source_document: tps25200-ds
+  method: extracted
+  extracted_by: {kind: ai, name: assistant}
+  extracted_on: "2026-12-24"
+  status: unverified
+  package: DRV
+pins:
+  - {id: TPS25200.pin.1, pin: "1", name: OUT, pin_type: output, function: "Protected output", source: {page: 3, locator: Table 4-1, quote: "OUT 1 O Protected power switch VOUT"}}
+  - {id: TPS25200.pin.2, pin: "2", name: ILIM, pin_type: passive, function: "Resistor to GND sets the current limit", source: {page: 3, locator: Table 4-1, quote: "ILIM 2 O External resistor used to set current-limit threshold; Recommended 33 kΩ ≤ RILIM ≤ 1100 kΩ"}}
+  - {id: TPS25200.pin.3, pin: "3", name: FAULT, pin_type: open_drain, function: "Active-low fault flag", source: {page: 3, locator: Table 4-1, quote: "FAULT 3 O"}}
+  - {id: TPS25200.pin.4, pin: "4", name: EN, pin_type: input, function: "Enable, active high; below 7 V at each time", source: {page: 3, locator: Table 4-1, quote: "This pin cannot be left floating and it must be limited below the absolute"}}
+  - {id: TPS25200.pin.5, pin: "5", name: GND, pin_type: ground, function: "Ground", source: {page: 3, locator: Table 4-1, quote: "GND 5 — Ground connection; connect externally to PowerPAD"}}
+  - {id: TPS25200.pin.6, pin: "6", name: IN, pin_type: power, function: "Input", source: {page: 3, locator: Table 4-1, quote: "IN 6 I"}}
+  - {id: TPS25200.pin.7, pin: "7", name: GND, pin_type: ground, function: "Thermal pad, connected to GND inside the part", source: {page: 3, locator: Table 4-1, quote: "PAD — PowerPAD to GND terminal externally"}}
+claims:
+  - id: TPS25200.abs_max_in
+    parameter: Voltage on IN
+    category: abs_max
+    min: -0.3
+    max: 20
+    unit: V
+    source: {page: 3, locator: Section 5.1, quote: "Voltage on IN –0.3 20 V"}
+  - id: TPS25200.abs_max_pins
+    parameter: Voltage on OUT, EN, ILIM, FAULT
+    category: abs_max
+    min: -0.3
+    max: 7
+    unit: V
+    source: {page: 3, locator: Section 5.1, quote: "Voltage on OUT, EN, ILIM, FAULT –0.3 7 V"}
+  - id: TPS25200.rec_vin
+    parameter: Input voltage
+    category: recommended
+    min: 2.5
+    max: 6.5
+    unit: V
+    source: {page: 4, locator: Section 5.3, quote: "VIN Input voltage of IN 2.5 6.5 V"}
+  - id: TPS25200.rec_iout
+    parameter: Continuous output current
+    category: recommended
+    max: 2.6
+    unit: A
+    source: {page: 4, locator: Section 5.3, quote: "IOUT Continuous output current of OUT 2.6 A"}
+  - id: TPS25200.rec_rilim
+    parameter: Current-limit set resistor
+    category: recommended
+    min: 33
+    max: 1100
+    unit: kohm
+    source: {page: 4, locator: Section 5.3, quote: "RILIM Current-limit set resistors 33 1100 kΩ"}
+  - id: TPS25200.rec_tj
+    parameter: Operating junction temperature
+    category: recommended
+    min: -40
+    max: 125
+    unit: degC
+    source: {page: 4, locator: Section 5.3, quote: "TJ Operating junction temperature –40 125 °C"}
+  - id: TPS25200.rth_ja
+    parameter: Junction-to-ambient thermal resistance (JEDEC board)
+    category: thermal
+    typ: 66.5
+    unit: K/W
+    source: {page: 4, locator: Section 5.4, quote: "θJA Junction-to-ambient thermal resistance 66.5 °C/W"}
+  - id: TPS25200.rds_on.tj85
+    parameter: IN to OUT resistance up to TJ 85 degC
+    category: electrical
+    condition: {temperature: {min: -40, max: 85, unit: degC}}
+    typ: 60
+    max: 90
+    unit: mohm
+    notes: "The table prints the unit once for the three rows. The rows apply for VIN 2.5 to 5 V."
+    source: {page: 4, locator: Section 5.5, quote: "–40°C ≤ TJ ≤ +85°C 60 90"}
+  - id: TPS25200.rds_on.tj125
+    parameter: IN to OUT resistance up to TJ 125 degC
+    category: electrical
+    condition: {temperature: {min: -40, max: 125, unit: degC}}
+    typ: 60
+    max: 99
+    unit: mohm
+    source: {page: 4, locator: Section 5.5, quote: "–40°C ≤ TJ ≤ +125°C 60 99"}
+  - id: TPS25200.en_on
+    parameter: Turn-on threshold of EN
+    category: electrical
+    max: 1.9
+    unit: V
+    source: {page: 4, locator: Section 5.5, quote: "EN terminal turnon threshold Input rising 1.9 V"}
+  - id: TPS25200.i_en
+    parameter: Leakage current of EN
+    category: electrical
+    min: -2
+    max: 2
+    unit: uA
+    source: {page: 4, locator: Section 5.5, quote: "IEN Leakage current VEN = 0 V or 5.5 V –2 2 µA"}
+  - id: TPS25200.ios.rilim_56k
+    parameter: Current limit with 56 kohm
+    category: electrical
+    condition: {rilim: {value: 56, unit: kohm}}
+    min: 1620
+    typ: 1740
+    max: 1860
+    unit: mA
+    source: {page: 4, locator: Section 5.5, quote: "RILIM = 56 kΩ 1620 1740 1860"}
+  - id: TPS25200.ios.rilim_80k6
+    parameter: Current limit with 80.6 kohm
+    category: electrical
+    condition: {rilim: {value: 80.6, unit: kohm}}
+    min: 1110
+    typ: 1206
+    max: 1300
+    unit: mA
+    source: {page: 4, locator: Section 5.5, quote: "RILIM = 80.6 kΩ 1110 1206 1300"}
+  - id: TPS25200.ovlo
+    parameter: Overvoltage lockout, input rising
+    category: electrical
+    min: 6.8
+    typ: 7.6
+    max: 8.45
+    unit: V
+    source: {page: 5, locator: Section 5.5, quote: "V(OVLO) IN rising OVLO threshold voltage IN rising 6.8 7.6 8.45 V"}
+  - id: TPS25200.ovc
+    parameter: Output clamp voltage
+    category: electrical
+    min: 5.25
+    typ: 5.4
+    max: 5.55
+    unit: V
+    source: {page: 5, locator: Section 5.5, quote: "V(OVC) OUT clamp voltage threshold CL = 1 µF, RL = 100 Ω, VIN = 6.5 V 5.25 5.4 5.55 V"}
+  - id: TPS25200.irev
+    parameter: Reverse leakage current, switch off
+    category: electrical
+    typ: 3
+    max: 5
+    unit: uA
+    notes: "Condition in the table: VOUT 6.5 V, VIN and VEN 0 V, TJ 25 degC."
+    source: {page: 5, locator: Section 5.5, quote: "IREV Reverse leakage current 3 5 µA"}
+  - id: TPS25200.fault_leak
+    parameter: Off-state leakage of FAULT
+    category: electrical
+    max: 1
+    unit: uA
+    source: {page: 5, locator: Section 5.5, quote: "Off-state leakage VFAULT = 6.5 V 1 µA"}
+  - id: TPS25200.tsd1
+    parameter: Thermal stop in current limit
+    category: electrical
+    min: 135
+    unit: degC
+    notes: "Section 7.3.2 calls it a minimum value; section 7.3.3 calls it typical."
+    source: {page: 5, locator: Section 5.5, quote: "Thermal shutdown threshold only in 135"}
+  - id: TPS25200.t_rise
+    parameter: Rise time of the output
+    category: electrical
+    typ: 2.05
+    max: 3.2
+    unit: ms
+    notes: "1 uF and 100 ohm. The table gives no minimum."
+    source: {page: 6, locator: Section 5.6, quote: "tr OUT voltage rise time 2.05 3.2"}
+  - id: TPS25200.t_on
+    parameter: Turn-on time
+    category: electrical
+    typ: 5.12
+    max: 7.3
+    unit: ms
+    source: {page: 6, locator: Section 5.6, quote: "ton Turnon time 2.5 V ≤ VIN ≤ 5 V, CL = 1 µF, RL = 100 Ω, 5.12 7.3 ms"}
+  - id: TPS25200.t_fault
+    parameter: Delay of FAULT at an overcurrent
+    category: electrical
+    min: 5
+    typ: 8
+    max: 12
+    unit: ms
+    source: {page: 6, locator: Section 5.6, quote: "FAULT deglitch 5 8 12 ms"}
+  - id: TPS25200.ios_max_eq
+    parameter: Highest current limit, equation (1)
+    category: electrical
+    condition: {rilim: {min: 33, max: 1100, unit: kohm}}
+    formula: {expression: "96754 / R**0.985 + 30", variables: {R: kohm}, unit: mA}
+    notes: "The exponent and the constant are beside the quoted number. The tolerance of the resistor is not included."
+    source: {page: 16, locator: Equation (1), quote: "96754V"}
+  - id: TPS25200.ios_min_eq
+    parameter: Lowest current limit, equation (1)
+    category: electrical
+    condition: {rilim: {min: 33, max: 1100, unit: kohm}}
+    formula: {expression: "97399 / R**1.015 - 30", variables: {R: kohm}, unit: mA}
+    notes: "The exponent and the constant are beside the quoted number. The tolerance of the resistor is not included."
+    source: {page: 16, locator: Equation (1), quote: "97399"}
+  - id: TPS25200.cin
+    parameter: Input capacitor
+    category: function
+    statement: "A ceramic capacitor of 0.1 uF or more from IN to GND, as near as possible to the part."
+    source: {page: 3, locator: Table 4-1, quote: "Input voltage; connect a 0.1-μF or greater ceramic capacitor from IN to GND as close to the IC as"}

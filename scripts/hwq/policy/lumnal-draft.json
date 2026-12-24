@@ -1,0 +1,24 @@
+{
+  "_comment": "Facts for the DRAFT quality rules of plan 34 (scripts/hwq/draft_rules.py). The owner has not decided that these rules block. The approved policy is lumnal.json.",
+  "schema": 1,
+  "polarised": [
+    {"refs": "D\\d+", "pad": "1"},
+    {"refs": "U(1|5|7|8|9|11|16)", "pad": "1"},
+    {"refs": "TVS\\d+", "pad": "1"}
+  ],
+  "ground_nets": ["GND"],
+  "probe_pads": ["TP5", "TP6"],
+  "mcu": "U9",
+  "open_drain": [
+    {"ref": "U1", "pin": "7", "name": "OUT1"},
+    {"ref": "U5", "pin": "1", "name": "RESET"},
+    {"ref": "U7", "pin": "3", "name": "FAULT"}
+  ],
+  "removed_parts": [
+    {"ref": "U2", "value": "74LVC1G04"},
+    {"ref": "C56", "value": ""},
+    {"ref": "DZ1", "value": "BZT52C5V1S"},
+    {"ref": "R29", "value": ""}
+  ],
+  "enable_pin": {"ref": "U7", "pin": "4", "supply": "VBUS_IC", "min_ohm": 270000}
+}

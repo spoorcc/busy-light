@@ -98,6 +98,27 @@ Notes.
 - The KiCad 10 manual may list native constraints for track angle and segment length. They are not used until a read of
   that manual confirms the names (guardrails section 7).
 
+## 2a. Draft rules of plan 34 (not blocking)
+
+**Status: Draft.** The owner approved the plan that adds these rules (2026-12-24). The owner has not decided that they block. They report only.
+RQ and SQ rules: `scripts/hwq/draft_rules.py` with the policy `scripts/hwq/policy/lumnal-draft.json`. The approved gate, policy and
+thresholds do not contain them. The board before plan 34 fails each of them.
+
+| Draft rule | Statement | Threshold | Check |
+|------|-----------|-----------|-------|
+| RQ-15 | Each polarised part of the policy list has a mark (dot or line) on the top silkscreen. The nearest pad of the mark, over all polarised parts, is pin 1 or the cathode of that part. The part does not cover the mark. | at most 2 mm from the pad; at least 0.15 mm from each pad | `rq15_marks` |
+| RQ-16 | A via has a copper ring that is 20 % above the minimum of the shop. | 0.18 mm | `rq16_via_ring` |
+| RQ-17 | A ground test pad is near each reset and boot test pad. | 10 mm | `rq17_probe_ground` |
+| SQ-21 | A processor pin does not connect directly to an open-drain output. A resistor is in series. | 330 ohm | `sq21_open_drain` |
+| SQ-22 | A part that the owner removed is not in the schematic. | 0 | `sq22_removed` |
+| SQ-23 | The enable pin of the load switch connects only to one resistor, and that resistor goes to `VBUS_IC`. | 270 kohm | `sq23_enable` |
+| PC-1 | The supply of each IC stays between its minimum and its maximum at 4.75, 5.0 and 5.5 V input, without load and with full load. At 4.5 V the check gives no verdict (ADR-0016, M4). | datasheet range; 5.55 V for the LEDs (owner, 2026-12-24) | `hw/sim/scripts/supply_windows.py` |
+
+A panel tab is at least 5 mm wide: `scripts/panel_tabs.py` refuses a smaller one. This check blocks the order package.
+
+Limits. RQ-15 reads circles and straight lines of the board, not of a footprint. It takes the body from the fabrication layer; a part without
+one has no body check. PC-1 is a calculation, not a measurement.
+
 ## 3. DRC and project settings (DQ)
 
 | Rule | Statement | Threshold | Label | Check |
