@@ -116,6 +116,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (2026-12-24; the owner decided the content, not this text, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1):** Replace the last sentence of the statement with: "If the address uses plain HTTP, the interface refuses to store or send credentials for it (SYS-079) and tells the user to use HTTPS."
 
 ### SYS-008 Value mapping
 
@@ -972,7 +973,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(e), (f); prEN 40000-1-4 CRY-1, CCK-2 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
 
 ### SYS-077 No release with a known exploitable vulnerability
 
@@ -985,7 +986,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(a); prEN 40000-1-4 GEC-1 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
 
 ### SYS-078 Security of the link to the home network
 
@@ -998,4 +999,30 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(b), (e); RED 2014/53/EU Art. 3(3)(d)
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
+
+### SYS-079 No credential over plain HTTP
+
+- **Statement:** The device shall not send a password, token or other credential to a source over plain HTTP, and shall refuse to store a credential for an address that uses plain HTTP.
+- **Rationale:** Threat C-16 and RISK-015. The Jenkins token would cross the network in clear text. A warning alone leaves the choice to a user who cannot judge it.
+- **Parent:** SYS-007, SYS-004
+- **Acceptance criteria:** (1) The interface refuses a credential for an `http` address, with a message that names HTTPS as the solution. (2) An imported flow and a stored setting that join a credential with an `http` address do not run. (3) A capture shows no `Authorization` header and no credential in the address on a connection without TLS. (4) A Jenkins server with a certificate of a private authority works after the user adds that authority (SYS-030). (5) A source on plain HTTP without a credential works, with a warning that others can read and change the state.
+- **Verification method:** Test
+- **Verified by:** TC-392
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(e); RED 2014/53/EU Art. 3(3)(d); prEN 40000-1-4 SCM-3 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (text by the assistant, 2026-12-24; the owner decided the content on 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1, but has not approved this text)
+
+### SYS-080 Refusal of older firmware
+
+- **Statement:** A unit that is placed on the market shall refuse a signed firmware image whose security counter is lower than that of the installed image.
+- **Rationale:** Threat C-04 and RISK-014. An old signed image can hold a known vulnerability. The counter is separate from the version, so that a user can go back to an older version that has no known vulnerability. ADR-0041 compares the methods.
+- **Parent:** SYS-029
+- **Acceptance criteria:** (1) An image with a lower counter and a valid signature is refused at upload with a clear message, and the bootloader refuses it also when it is written directly to the second slot. (2) An image with an equal or higher counter installs. (3) An image without a counter is refused. (4) A new image that does not confirm itself is still replaced by the previous one (SYS-029), also when the counter of the new image is higher. (5) The release build fails when an image has no counter, or a lower one than the last release.
+- **Verification method:** Test
+- **Verified by:** TC-393
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(a), (c), (f); prEN 40000-1-4 SUM-2 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (text by the assistant, 2026-12-24; the owner decided the content on 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D2, but has not approved this text)

@@ -157,10 +157,10 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Release 1 does not block older signed images
 - **Effect:** Attacker with the web login runs old firmware
 - **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6
-- **Mitigated by:** SYS-029, SYS-016, ARCH-010
-- **Residual risk (after mitigation):** Revisit when the CRA argument needs it (ADR-0007).
-- **Verified by:** TC-029
-- **Status:** Accepted (owner, 2026-11-03)
+- **Mitigated by:** SYS-029, SYS-016, ARCH-010, SYS-080 (Draft)
+- **Residual risk (after mitigation):** Not assessed. A unit on the market must refuse an older image (owner, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D2; ADR-0041, Proposed).
+- **Verified by:** TC-029, TC-393. Not yet run.
+- **Status:** Accepted for units that are not sold (owner, 2026-11-03); Open for units on the market (owner, 2026-12-24)
 
 ### RISK-015 Poll over plain HTTP exposes the Jenkins token
 
@@ -168,9 +168,9 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** User enters an http URL
 - **Effect:** Jenkins account misuse
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** SYS-007, SYS-004
-- **Residual risk (after mitigation):** Warn only (working default); owner may forbid it.
-- **Verified by:** TC-007
+- **Mitigated by:** SYS-079 (Draft), SYS-007, SYS-004
+- **Residual risk (after mitigation):** Not assessed. The owner forbids a credential over plain HTTP (2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D1). A source without a credential can still give a false state.
+- **Verified by:** TC-392, TC-007. Not yet run.
 - **Status:** Open
 
 ### RISK-016 Pinned device key breaks after factory reset
@@ -905,7 +905,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** SYS-041, SYS-070
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-041, TC-377. Not yet run.
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-24, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md` D3). The reason is that the reset removes the secrets of the owner. It holds only after TC-041 passes
 
 ### RISK-082 Web session or first contact is misused
 

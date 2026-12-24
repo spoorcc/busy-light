@@ -13,13 +13,13 @@
 |----|-----------|----------|--------------|--------------|------|-------|
 | M-01 | Protected Wi-Fi links | A-01, A-04, A-05, A-08, A-17 | Set-up network with WPA2 and an 80-bit passphrase per unit. One client. It stops after [10] min. In the home network the unit joins only WPA2 or later | SYS-012, SYS-013, SYS-078 | TC-012, TC-013, TC-388 | Draft |
 | M-02 | Sign-in to the web interface | A-05, A-07, A-08, A-11 | The user must set a password of [10] or more characters. It is stored as a salted hash. After [5] failures the unit waits [60] s | SYS-016, SYS-039 | TC-016, TC-039 | Draft |
-| M-03 | Protection of the session | A-05, A-11 | A secret in each form stops a request from another page. All text from outside is encoded. A session ends after a time limit and after a password change | SW-018, SW-023 | TC-365, TC-389 | Draft |
+| M-03 | Protection of the session | A-05, A-11 | A secret in each form stops a request from another page. All text from outside is encoded. A session ends after a time limit and after a password change | SW-018, SW-023 | TC-365, TC-389 | Approved |
 | M-04 | Push token | A-03, A-13 | A push without the token is refused and does not change the ring. A reset makes a new token | SYS-004, SYS-041 | TC-004, TC-041 | Draft |
 | M-05 | TLS server with an own key | A-03, A-05, A-06, A-13 | The unit makes a P-256 key at the first start. It shows the fingerprint, so that the user can compare or pin it. A company certificate is possible | SYS-034, SYS-035 | TC-034, TC-035 | Draft |
 | M-06 | TLS client with a certificate check | A-02, A-07, A-13, A-14, A-16 | The unit checks each HTTPS server against the trust list. It accepts no certificate without valid time. Time is never earlier than the build date | SYS-030, SYS-031, SW-022 | TC-030, TC-031, TC-369 | Draft |
-| M-07 | Credential tied to one host | A-02, A-18 | A credential goes only to the stored scheme, host and port. The unit follows no redirect and refuses local addresses | SW-014 | TC-358 | Approved |
+| M-07 | Credential tied to one host | A-02, A-18 | A credential goes only to the stored scheme, host and port. The unit follows no redirect and refuses local addresses. No credential goes over plain HTTP | SW-014, SYS-079 | TC-358, TC-392 | Draft |
 | M-08 | Secure boot chain | A-08, A-09, A-12 | The chip starts only the signed bootloader. The bootloader starts only a signed image | SYS-043 | TC-043 | Draft |
-| M-09 | Signed update with a way back | A-08, A-12, A-18 | The signature is checked before use. An image that does not confirm itself is replaced by the old one. Automatic updates are a draft | SYS-029, SW-004, SYS-072 | TC-029, TC-104, TC-379 | Open |
+| M-09 | Signed update with a way back | A-08, A-12, A-18 | The signature is checked before use. An image that does not confirm itself is replaced by the old one. A unit on the market refuses an image with a lower security counter. Automatic updates are a draft | SYS-029, SW-004, SYS-072, SYS-080 | TC-029, TC-104, TC-379, TC-393 | Open |
 | M-10 | Encrypted flash and closed ports | A-01, A-02, A-04, A-06, A-09, A-14 | The flash key stays in the chip. The download and debug functions are locked. Recovery accepts only a signed image | SYS-043, SYS-046 | TC-043, TC-046 | Draft |
 | M-11 | Storage that survives a power cut | A-04, A-06, A-07, A-11 | Each record has a checksum. A write leaves the old or the new record, never a mix | SYS-019, SW-017 | TC-019, TC-364 | Draft |
 | M-12 | Input limits and fuzz tests | A-08, A-11, A-13, A-17 | Size, depth and format have limits before the data is used. Each parser has a fuzz test | SW-001, SW-003, SW-012, SW-013, SYS-005, SYS-040 | TC-101, TC-103, TC-352, TC-353, TC-005, TC-040 | Draft |
@@ -36,16 +36,16 @@
 | M-23 | Controlled build | A-08, A-10 | Pinned sources. The same source gives the same image. A release with the development key fails | SYS-024, SYS-029 | TC-024, TC-029 | Draft |
 | M-24 | Information for the user | A-01, A-02, A-04, A-05, A-06, A-11, A-14 | Warnings at the place of the decision, and the points of section 8 of the risk assessment | SYS-070, SYS-007 | TC-377, TC-007 | Draft |
 | M-25 | Limit for outgoing traffic | A-18 | A limit for all requests together, whatever the flows are. No open relay or reflector | SW-024, SYS-006 | TC-390, TC-006 | Draft |
-| M-26 | Protection of the memory | A-08, A-13, A-17 | Stack protection, no execution of data, and compiler checks, as far as the chip allows | SW-025 | TC-391 | Draft |
+| M-26 | Protection of the memory | A-08, A-13, A-17 | Stack protection, no execution of data, and compiler checks, as far as the chip allows | SW-025 | TC-391 | Approved |
 
-This assessment adds six draft requirements: SYS-076 (M-20), SYS-077 (M-22), SYS-078 (M-01), SW-023 (M-03), SW-024 (M-25) and SW-025 (M-26). The owner must approve them before implementation (issue #69).
+This assessment added six requirements: SYS-076 (M-20), SYS-077 (M-22), SYS-078 (M-01), SW-023 (M-03), SW-024 (M-25) and SW-025 (M-26). The owner approved them on 2026-12-24 (`docs/journal/2026-12-24-cybersecurity-owner-decisions.md`). SYS-079 (M-07) and SYS-080 (M-09) carry two decisions of the same day. Their text is a draft (issue #69).
 
 ## 2. Protection of each secret, from creation to deletion
 
 | Asset | Created | Stored | In transit | In use | Shown | Deleted |
 |-------|---------|--------|------------|--------|-------|---------|
 | A-01 Wi-Fi password | By the user | M-10 | Set-up network M-01 | Wi-Fi driver, closed binary | Never | M-17 |
-| A-02 Source credentials | At the source | M-10 | M-06, M-07. **Plain HTTP is open (C-16)** | Memory of the poll task | Once, at input | M-17 |
+| A-02 Source credentials | At the source | M-10 | M-06, M-07. Never over plain HTTP (SYS-079, Draft) | Memory of the poll task | Once, at input | M-17 |
 | A-03 Push token | M-20 | M-10 | M-05 | Compare in constant time (to specify) | Once, to the user | M-17; new token |
 | A-04 Unit passphrase | M-20 | M-10, separate area | Never over a network | Wi-Fi driver | Once over USB; label | **Not deleted: it stays for the next user** |
 | A-05 Web password | By the user | Hash only, M-02 | M-05, or M-01 during set-up | Memory during sign-in | Never | M-17 |
@@ -62,7 +62,7 @@ This assessment adds six draft requirements: SYS-076 (M-20), SYS-077 (M-22), SYS
 | E-01 Set-up network | Holder of the label | M-01 | WPA2; HTTP inside | On without settings, else off | Not specified |
 | E-02 Web interface | Holder of the web password | M-02, M-03 | M-05 | On; no function without a password | Wait of [60] s |
 | E-03 Push input | Holder of the token | M-04 | M-05 | On; no effect without the token | Rate limit SYS-005 |
-| E-04 Polls | The unit calls out | M-06 | TLS; plain HTTP possible | Off until configured | Not applicable |
+| E-04 Polls | The unit calls out | M-06 | TLS; plain HTTP only without a credential | Off until configured | Not applicable |
 | E-05 Time | The unit calls out | None; M-06 sets a lower limit | Clear text | On | Not applicable |
 | E-06 Names and addresses | All in the network | None by design | Clear text | On | M-12 |
 | E-07 Update | Holder of the web password | M-02 and the signature M-09 | M-05 | On | Rate limit (ADR-0007) |
@@ -91,7 +91,7 @@ The identifiers follow the July 2026 draft where the article gives them. *(verif
 | AUM-5 | Password strength; no common default | Selected | M-02, M-20 | C-02 | Check against the EN 18031 restriction (issue #52) |
 | AUM-6 | Protection against guessing | Selected | M-02, M-13 | C-02, C-26 | Limit for the push token |
 | SUM-1 | The product can be updated | Selected | M-09 | C-08 | The bootloader cannot be updated over the network |
-| SUM-2 | Integrity and authenticity of the update | Selected | M-08, M-09 | C-04 | Refusal of an old image (issue #69) |
+| SUM-2 | Integrity and authenticity of the update | Selected | M-08, M-09 | C-04 | Approval of SYS-080 and ADR-0041 (issue #69) |
 | SUM-3 | Automatic update *(verify)* | Selected | M-09 | C-08 | issue #53 |
 | SUM-4 | Automatic update is on by default *(verify)* | Selected | M-09 | C-08 | issue #53 |
 | SUM-5 | The user can turn it off *(verify)* | Selected | M-09 | C-08 | issue #53 |
@@ -100,7 +100,7 @@ The identifiers follow the July 2026 draft where the article gives them. *(verif
 | SSM-2 | Integrity of stored data | Selected | M-11, M-08 | C-23, C-03 | Encryption alone does not prove integrity: examine it |
 | SSM-3 | Confidentiality of stored data | Selected | M-10 | C-03 | Proof on the chip (TC-043) |
 | SCM-2 | Integrity and authenticity in transit | Selected | M-01, M-05, M-06 | C-06, C-20 | -- |
-| SCM-3 | Confidentiality in transit | Selected | M-01, M-05, M-06 | C-06, C-16 | Plain HTTP (issue #69) |
+| SCM-3 | Confidentiality in transit | Selected | M-01, M-05, M-06 | C-06, C-16 | Approval of SYS-079 (issue #69) |
 | SCM-4 | Protection against replay | Selected | M-05, M-06 | C-06 | TLS gives it; early data must stay off |
 | LGM-1 | Log of security events | Selected | M-18 | C-12 | issue #54 |
 | LGM-2 | The log survives a restart | Selected | M-18 | C-12 | issue #54 |
@@ -159,7 +159,7 @@ According to the article, 36 of the 65 controls come from EN 18031 and were chan
 | ACM, AUM | M-01 to M-04 | **The password is mandatory and has no default.** Password recovery with the button (ADR-0039) must keep this rule |
 | SUM | M-08, M-09 | Automatic update |
 | SSM | M-10, M-11 | Off on prototypes |
-| SCM | M-01, M-05, M-06 | Plain HTTP to a source |
+| SCM | M-01, M-05, M-06, M-07 | A source on plain HTTP without a credential |
 | RLM | M-12, M-13 | -- |
 | NMM, TCM | -- | Expected "not applicable": no network equipment *(verify)* |
 | CCK, CRY | M-20 | List of algorithms |
@@ -168,7 +168,7 @@ According to the article, 36 of the 65 controls come from EN 18031 and were chan
 
 ## 6. Order of work
 
-1. Decide the points of issue #69. They change the design.
+1. Approve SYS-079, SYS-080 and ADR-0041 (issue #69). They change the design.
 2. Prove secure boot, encrypted flash and update together on a board that can be lost (ADR-0007, stage 2). M-08, M-09 and M-10 carry nine threats, and none of them is proven.
 3. Decide automatic updates (issue #53) and the log (issue #54).
 4. Write the fuzz tests together with each parser (SW-003).

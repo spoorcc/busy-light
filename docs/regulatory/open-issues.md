@@ -23,7 +23,7 @@
 | #42 | Choose the housing material and process for sold units, with a flammability class | owner | housing design | Open |
 | #53 | Decide on automatic security updates | owner | requirements | Open |
 | #54 | Decide on the security event log and the integrity report | owner | requirements | Open |
-| #69 | Decide the open cybersecurity risks and approve the six draft security requirements | owner | security architecture | Open |
+| #69 | Approve the texts that follow from the cybersecurity decisions, and decide the last residual risks | owner | security architecture | Open |
 | #61 | Personal data: inventory, GDPR role and Data Act | owner | security architecture | Open |
 | #63 | USB Type-C: behaviour as a sink and overload of the source | owner | product schematic | Open |
 | #67 | Reconcile pull request 15 with the new compliance documents | owner | now | Open |

@@ -793,3 +793,21 @@
 - **Expected result / pass criteria:** as SYS-078
 - **Automated:** partly; needs a test access point
 - **Evidence:** not run
+
+### TC-392 No credential over plain HTTP
+
+- **Verifies:** SYS-079
+- **Level:** Integration
+- **Procedure:** Enter a credential for an `http` address; import a flow that joins the two; poll sources with and without TLS and capture the traffic; poll a Jenkins server with a private certificate authority.
+- **Expected result / pass criteria:** as SYS-079
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-393 Refusal of older firmware
+
+- **Verifies:** SYS-080
+- **Level:** Integration
+- **Procedure:** Upload signed images with a lower, equal, higher and missing counter; write each one directly to the second slot; install an image with a higher counter that does not confirm itself; run the release build with a missing and a lower counter.
+- **Expected result / pass criteria:** as SYS-080
+- **Automated:** yes, when the firmware exists; the direct write needs a unit without the lock
+- **Evidence:** not run

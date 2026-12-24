@@ -111,7 +111,7 @@ A user with a visual or motor impairment must also be able to sign in, reset and
 
 The first score is for the design **as it is written today**. A mechanism that exists only on paper does not lower it. The target is the score after the mechanisms are built and their tests pass.
 
-**Proposed criteria (owner decision, issue #38 and issue #69):**
+**Criteria, accepted by the owner on 2026-12-24** (`docs/journal/2026-12-24-cybersecurity-owner-decisions.md`, D5). The scores themselves are estimates of the assistant:
 
 - Low (1 to 4): acceptable.
 - Medium (5 to 9): acceptable only if it is reduced as far as practicable and the owner accepts it with a written reason.
@@ -175,14 +175,14 @@ Not an asset: the source code and the hardware design. They are published (ADR-0
 
 ## 6. Threats, risk and treatment
 
-The decision is one of the four treatments: avoid, reduce, transfer, accept. **"Open" means that the owner must decide** (issue #69). The numbers C-01 to C-15 are those of the first version of this file. A dash in the last column means that the threat is only in this file.
+The decision is one of the four treatments: avoid, reduce, transfer, accept. Decisions of the owner with the date 2026-12-24 are in `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`. The numbers C-01 to C-15 are those of the first version of this file. A dash in the last column means that the threat is only in this file.
 
 | ID | Threat | STRIDE | Assets | Entry | Today | Treatment | Mechanisms | Target | Register |
 |----|--------|--------|--------|-------|-------|-----------|------------|--------|----------|
 | C-01 | The release key is lost or leaked, or a development key is in a release | S, T | A-08, A-10 | E-12 | 5 x 2 = **10 High** | Reduce. The owner accepts that a loss means a recall (2026-11-03) | M-21, M-23 | 5 x 1 = 5 | RISK-006, RISK-007 |
 | C-02 | The web password is guessed, or is the same for many units | S, E | A-05, A-11 | E-02 | 4 x 2 = 8 Medium | Reduce | M-02, M-24 | 4 x 1 = 4 | -- |
 | C-03 | A person reads or changes the flash through the board, USB or debug port | T, I, E | A-01, A-02, A-06, A-08, A-09 | E-10, E-09 | 4 x 3 = **12 High** | Reduce | M-08, M-10 | 4 x 1 = 4 | RISK-013, RISK-022 |
-| C-04 | A hostile, damaged or old image is installed | T, E | A-08, A-12 | E-07 | 5 x 2 = **10 High** | Reduce. An old signed image: **Open** | M-02, M-08, M-09 | 5 x 1 = 5 | RISK-014, RISK-057 |
+| C-04 | A hostile, damaged or old image is installed | T, E | A-08, A-12 | E-07 | 5 x 2 = **10 High** | Reduce. A unit on the market refuses an old signed image (owner, 2026-12-24) | M-02, M-08, M-09 | 5 x 1 = 5 | RISK-014, RISK-057 |
 | C-05 | Malformed or excessive input crashes the unit or runs code | T, D, E | A-08, A-13, A-17 | E-02, E-01, E-03, E-04, E-06, E-08 | 4 x 3 = **12 High** | Reduce | M-12, M-13, M-26 | 4 x 1 = 4 | RISK-018, RISK-010 |
 | C-06 | A person in the network path reads or changes traffic | S, T, I | A-02, A-03, A-05, A-13, A-14 | E-04, E-02, E-03 | 4 x 3 = **12 High** | Reduce | M-05, M-06 | 4 x 1 = 4 | -- |
 | C-07 | An imported flow sends a credential to a stranger or examines the network | I, E | A-02, A-18 | E-08 | 4 x 3 = **12 High** | Reduce | M-07, M-14 | 4 x 1 = 4 | RISK-063 |
@@ -194,16 +194,16 @@ The decision is one of the four treatments: avoid, reduce, transfer, accept. **"
 | C-13 | A flood of traffic or a radio jammer stops new states | D | A-13, A-17 | E-13, E-02, E-03, E-06 | 2 x 4 = 8 Medium | Reduce the effect. Jamming: accept | M-13, M-16 | 2 x 3 = 6 | RISK-018, RISK-001 |
 | C-14 | An attack has a physical effect: heat, flashing light, radio power | T, E | A-12 | E-07, E-08 | 5 x 2 = **10 High** | Reduce, with a limit in hardware | M-15, M-08, M-09 | 5 x 1 = 5 | RISK-057, RISK-062 |
 | C-15 | A neighbour joins the set-up network, or decrypts a recorded set-up with the label | S, I | A-01, A-04 | E-01 | 4 x 2 = 8 Medium | Reduce | M-01, M-20, M-24 | 4 x 1 = 4 | RISK-012 |
-| C-16 | A source without TLS exposes the Jenkins token | I, T | A-02, A-13 | E-04 | 3 x 3 = 9 Medium | **Open.** Proposal: avoid; send no credential over plain HTTP | M-07, M-24 | open | RISK-015 |
+| C-16 | A source without TLS exposes the Jenkins token | I, T | A-02, A-13 | E-04 | 3 x 3 = 9 Medium | Avoid for credentials: none goes over plain HTTP (owner, 2026-12-24). A false state from a source without a credential: reduce | M-07, M-24 | 3 x 2 = 6 | RISK-015 |
 | C-17 | False time makes an expired certificate valid | S, T | A-16, A-02 | E-05 | 3 x 3 = 9 Medium | Reduce | M-06 | 3 x 2 = 6 | RISK-019 |
-| C-18 | A visitor resets the unit and takes it over | S, D | A-11, A-17 | E-11 | 3 x 3 = 9 Medium | **Open.** Proposal: accept; the reset removes the secrets of the user | M-17, M-24 | 3 x 2 = 6 | RISK-081 |
+| C-18 | A visitor resets the unit and takes it over | S, D | A-11, A-17 | E-11 | 3 x 3 = 9 Medium | Accept (owner, 2026-12-24): the reset removes the secrets of the user | M-17, M-24 | 3 x 2 = 6 | RISK-081 |
 | C-19 | A hostile web page uses the open session of the user, or puts code in a page of the unit | T, E | A-05, A-11 | E-14 | 4 x 2 = 8 Medium | Reduce | M-03 | 4 x 1 = 4 | RISK-082 |
 | C-20 | Another device pretends to be the unit and collects the web password | S | A-05, A-06 | E-06, E-02 | 4 x 2 = 8 Medium | Reduce; the first contact stays trust on first use | M-05, M-24 | 4 x 1 = 4 | RISK-082 |
 | C-21 | A secret leaks through a log, an export or an error text | I | A-02, A-03, A-05, A-14 | E-02, E-09 | 3 x 2 = 6 Medium | Reduce | M-18, M-19, M-07 | 3 x 1 = 3 | RISK-063 |
 | C-22 | A flaw in the closed Wi-Fi driver is attacked by radio | E, D | A-08, A-17 | E-13 | 4 x 2 = 8 Medium | Reduce; the rest: accept, because no open driver exists *(verify)* | M-22, M-09, M-01 | 4 x 2 = 8 | RISK-020, RISK-077 |
 | C-23 | A power cut or a flash error damages settings or secrets | T, D | A-04, A-06, A-07, A-11 | E-09 | 3 x 3 = 9 Medium | Reduce | M-11 | 3 x 1 = 3 | RISK-017 |
 | C-24 | A weak random number makes a passphrase or key predictable | S, I | A-04, A-06 | E-01, E-12 | 4 x 2 = 8 Medium | Reduce | M-20 | 4 x 1 = 4 | RISK-012 |
-| C-25 | A visitor sees on the ring if a person is busy or away | I | A-14 | E-11 | 2 x 3 = 6 Medium | **Open.** Proposal: accept; it is the purpose of the product | M-19, M-24 | 2 x 3 = 6 | -- |
+| C-25 | A visitor sees on the ring if a person is busy or away | I | A-14 | E-11 | 2 x 3 = 6 Medium | Accept (owner, 2026-12-24): it is the purpose of the product | M-19, M-24 | 2 x 3 = 6 | -- |
 | C-26 | A person in the network sends a false state, with a guessed or stolen push token | S, T | A-03, A-13 | E-03 | 3 x 3 = 9 Medium | Reduce | M-04, M-05, M-13, M-20 | 3 x 1 = 3 | -- |
 
 **Result today:** no risk is shown as reduced, because no mechanism is built and tested. The highest score is C-08.
@@ -220,7 +220,8 @@ This is the state that is expected after all tests pass. It is **not** a result.
 | C-12, short memory of the log | The flash is small | Owner, issue #54 |
 | C-13, radio jamming | Each Wi-Fi product has it. The stale indication shows it | Owner, issue #69 |
 | C-17, false time inside the validity of a stolen certificate | There is no clock with a battery | Owner, issue #69 |
-| C-18 and C-25 | They follow from a button without a password and from the purpose | Owner, issue #69 |
+| C-16, a false state from a source on plain HTTP without a credential | Without TLS another device can change the answer | Owner, issue #69 |
+| C-18 and C-25 | They follow from a button without a password and from the purpose | Accepted by the owner (2026-12-24). For C-18, TC-041 must first prove that the reset removes the secrets |
 
 ## 8. What the user must know
 
@@ -232,7 +233,7 @@ These points go into the information for the user (CRA Annex II, SYS-070). The w
 | Keep the label out of photographs. Remove a copy that you do not need | C-15 |
 | Reset the unit before you give it away or throw it away | C-11 |
 | A person who can touch the unit can reset it | C-18 |
-| Use HTTPS for your source. Plain HTTP shows the token to others | C-16 |
+| Use HTTPS for your source. Lumnal sends no password or token over plain HTTP, and others can change the state | C-16 |
 | Import a flow only from a person that you trust. Read the summary first | C-07 |
 | Install security updates. The support ends on a stated date | C-08 |
 | Other people can see the ring, and thus your presence | C-25 |
@@ -260,17 +261,17 @@ All letters apply. CRA Art. 13(4) asks for a written reason if that changes.
 | Letter | Requirement (short) | Mechanisms | Requirement ID | Verification | Gap |
 |--------|---------------------|------------|----------------|--------------|-----|
 | (1) | Security level that fits the risks | all | this document | review | No independent review |
-| (2)(a) | No known exploitable vulnerability at release | M-22 | SYS-044, SYS-045, SYS-077 (Draft) | TC-044, TC-387 | issue #55 |
+| (2)(a) | No known exploitable vulnerability at release | M-22 | SYS-044, SYS-045, SYS-077 | TC-044, TC-387 | issue #55 |
 | (2)(b) | Secure by default; reset to the original state | M-01, M-02, M-17, M-20 | SYS-013, SYS-016, SYS-039, SYS-041 | TC-013, TC-016, TC-041 | Reset with the button is not Accepted (ADR-0039) |
 | (2)(c) | Security updates; **automatic by default**, with opt-out, notice and postpone | M-09 | SYS-029, SYS-072 (Draft) | TC-029, TC-379 | issue #53 |
-| (2)(d) | Protection against unauthorised access, and **report of it** | M-01, M-02, M-03, M-04, M-18 | SYS-004, SYS-016, SYS-039, SW-023 (Draft), SYS-073 (Draft) | TC-004, TC-016, TC-389, TC-380 | issue #54 |
-| (2)(e) | Confidentiality of stored and sent data | M-05, M-06, M-07, M-10 | SYS-034, SYS-035, SYS-043, SYS-076 (Draft) | TC-034, TC-043, TC-386 | Plain HTTP to a source (issue #69) |
-| (2)(f) | Integrity of data, commands, programs, and **report of corruption** | M-08, M-09, M-11, M-18 | SYS-019, SYS-029, SYS-043, SW-017, SYS-073 (Draft) | TC-019, TC-029, TC-380 | issue #54 |
+| (2)(d) | Protection against unauthorised access, and **report of it** | M-01, M-02, M-03, M-04, M-18 | SYS-004, SYS-016, SYS-039, SW-023, SYS-073 (Draft) | TC-004, TC-016, TC-389, TC-380 | issue #54 |
+| (2)(e) | Confidentiality of stored and sent data | M-05, M-06, M-07, M-10 | SYS-034, SYS-035, SYS-043, SYS-076, SYS-079 (Draft) | TC-034, TC-043, TC-386, TC-392 | Approval of SYS-079 (issue #69) |
+| (2)(f) | Integrity of data, commands, programs, and **report of corruption** | M-08, M-09, M-11, M-18 | SYS-019, SYS-029, SYS-043, SW-017, SYS-073 (Draft), SYS-080 (Draft) | TC-019, TC-029, TC-380, TC-393 | issue #54 |
 | (2)(g) | Only necessary data | M-19 | SYS-059, SYS-055 (one permission only) | TC-356, TC-350 | Data inventory missing (issue #61) |
 | (2)(h) | Availability of essential functions, also after an incident | M-11, M-13, M-16 | SYS-027, SW-002, SYS-005 | TC-027, TC-102 | -- |
-| (2)(i) | Low negative effect on other devices and networks | M-07, M-15, M-25 | SW-014, SW-020, SW-024 (Draft) | TC-358, TC-390 | -- |
+| (2)(i) | Low negative effect on other devices and networks | M-07, M-15, M-25 | SW-014, SW-020, SW-024 | TC-358, TC-390 | -- |
 | (2)(j) | Small attack surface | M-01, M-10, M-12, M-14 | SYS-012, SYS-043, SYS-068 (BLE off) | TC-012, TC-043, TC-375 | Interface list per release |
-| (2)(k) | Limited effect of an incident | M-08, M-15, M-26 | SYS-043, HW-020, SYS-029, SW-025 (Draft) | TC-043, TC-219, TC-391 | -- |
+| (2)(k) | Limited effect of an incident | M-08, M-15, M-26 | SYS-043, HW-020, SYS-029, SW-025 | TC-043, TC-219, TC-391 | -- |
 | (2)(l) | Record and monitor security activity, with opt-out | M-18 | SYS-073 (Draft), SW-016 | TC-380 | issue #54 |
 | (2)(m) | User can remove all data securely; safe transfer | M-17 | SYS-041 | TC-041 | Erase method and proof |
 
@@ -295,7 +296,7 @@ The titles are from the contents list of the 2025 draft, clause 7. The state is 
 |--------|----------|-------------|---------|
 | 7.2 | Planning | Process in `docs/process/README.md`; plans | A security plan with dates and persons |
 | 7.3 | Security requirements | SYS and SW requirements, traced to tests | Approval of the drafts (issue #39, issue #69) |
-| 7.4 | Architecture and design | ADR-0006, ADR-0007, ADR-0008, ADR-0040; `security-mechanisms.md` | Review by a second person |
+| 7.4 | Architecture and design | ADR-0006, ADR-0007, ADR-0008, ADR-0040, ADR-0041 (Proposed); `security-mechanisms.md` | Review by a second person |
 | 7.5 | Secure implementation | Coding rules (ADR-0001); pinned Zephyr | Product firmware |
 | 7.6 | Verification and validation | Test cases | **No test has run.** Attack test by a third party |
 | 7.7 | Production and distribution | `key-management.md` section 5 | Proof on sacrificial boards; place for downloads |

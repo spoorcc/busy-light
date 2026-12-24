@@ -328,7 +328,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(d); RED 2014/53/EU Art. 3(3)(d)
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
 
 ### SW-024 Limit for outgoing traffic
 
@@ -341,7 +341,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(i); RED 2014/53/EU Art. 3(3)(d); prEN 40000-1-4 LIM-1, LIM-2 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)
 
 ### SW-025 Protection of the memory
 
@@ -354,4 +354,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(k); prEN 40000-1-4 GEC-12, SPD-1 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "I agree with all your proposals, record the decisions"; recorded by the assistant, `docs/journal/2026-12-24-cybersecurity-owner-decisions.md`)

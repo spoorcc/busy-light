@@ -267,3 +267,18 @@ def test_every_letter_of_annex_i_has_a_line_and_a_mechanism() -> None:
     assert all(re.search(r"M-\d\d", r[2]) for r in rows[1:])
     parts = dc.table(MODEL.docs[dc.CYBER_DOC], "10.2")[1]
     assert [r[0] for r in parts] == [f"({n})" for n in range(1, 9)]
+
+
+def test_the_state_of_a_mechanism_follows_its_requirements() -> None:
+    """ "Approved" stands if, and only if, each requirement in the line is Approved."""
+    status: dict[str, str] = {}
+    for path in (dc.ROOT / "docs" / "requirements").glob("*.md"):
+        for entry in re.split(r"(?m)^(?=### )", path.read_text(encoding="utf-8"))[1:]:
+            found = re.search(r"(?m)^- \*\*Status:\*\* *(\w+)", entry)
+            if found:
+                status[entry[4:].split()[0]] = found[1]
+    for row in dc.table(MODEL.docs[dc.MECH_DOC], "1")[1]:
+        needs = re.findall(r"\b(?:SYS|SW|HW)-\d{3}\b", row[4])
+        assert needs, row[0]
+        late = [i for i in needs if status[i] != "Approved"]
+        assert (row[6] == "Approved") == (not late), f"{row[0]} is {row[6]}, but not yet: {late}"
