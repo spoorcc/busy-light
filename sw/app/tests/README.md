@@ -7,7 +7,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 |-------|----------|-------|--------|
 | `power_cap/` (`lumnal.power_cap`) | `native_sim/native/64` | 59 | `sw/app/src/power_cap.c`: TC-105 to TC-110 at unit level (SW-005, SW-006, SW-007, SW-008, SW-009, SW-010), explicit clock, fake store |
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
-| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 16 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
+| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 17 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
 | `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 8 | `sw/app/src/sim/sim_state.c`: TC-037 (SYS-037), the state of the simulation panel |
 | `flow_parse/` (`lumnal.flow_parse`) | `native_sim/native/64` | 13 | `sw/app/src/flow/flow_parse.c`, `flow_export.c`: TC-352, TC-353, TC-356 (SW-012, SW-013, SYS-059), the corpus and the fuzz loop |
 | `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
@@ -17,6 +17,8 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `cfg_store/` (`lumnal.cfg_store`) | `native_sim/native/64` | 44 | `sw/app/src/cfg/cfg_store.c`: TC-371, TC-373 (SW-023, SW-025), a fake flash that cuts the power and leaves bits half written, more than 100 000 random cuts |
 | `cfg_records/` (`lumnal.cfg_records`) | `native_sim/native/64` | 9 | `sw/app/src/cfg/cfg_records.c`, `crc32.c`: TC-371 (SW-023) |
 | `cfg_service/` (`lumnal.cfg_service`) | `native_sim/native/64` | 17 | `sw/app/src/cfg/cfg_service.c`: TC-371 to TC-373 (SW-023, SW-024, SW-025), the states of plan 33 section 4.3 |
+| `cfg_flash/` (`lumnal.cfg_flash`) | `native_sim/native/64` | 2 | `sw/app/src/cfg/cfg_flash_zephyr.c` with the service on the simulated flash: TC-371 to TC-373 (SW-023, SW-024, SW-025), no erase in operation |
+| `app_start/` (`lumnal.app_start`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |

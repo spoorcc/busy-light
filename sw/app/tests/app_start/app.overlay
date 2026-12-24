@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The pins of the app. */
+#include "../../boards/native_sim_native_64.overlay"

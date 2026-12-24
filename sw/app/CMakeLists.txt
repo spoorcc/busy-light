@@ -8,6 +8,13 @@ project(lumnal)
 target_sources(app PRIVATE
   src/main.c
   src/app_config.c
+  src/app_frame.c
+  src/app_start.c
+  src/crc32.c
+  src/cfg/cfg_store.c
+  src/cfg/cfg_records.c
+  src/cfg/cfg_service.c
+  src/cfg/cfg_flash_zephyr.c
   src/power_cap.c
   src/led_out.c
   src/led_driver_stub.c

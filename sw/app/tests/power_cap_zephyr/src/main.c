@@ -423,3 +423,14 @@ ZTEST(power_cap_glue, test_tc111_frame_hook_runs_once_per_pass_before_the_first_
 	zassert_equal(rec.calls, 2U, "removed");
 	zassert_equal(led_stub.sends, sends, "no hook and no change: nothing is sent");
 }
+
+/* Plan 33 section 4.4: after a reset by the watchdog the device does not use the stored flow. */
+ZTEST(power_cap_glue, test_watchdog_reset_is_known_after_the_start)
+{
+	hw_fake.cause = POWER_RESET_WATCHDOG;
+	start();
+	zassert_true(power_cap_zephyr_watchdog_reset());
+	hw_fake.cause = POWER_RESET_POWER_ON;
+	start();
+	zassert_false(power_cap_zephyr_watchdog_reset());
+}

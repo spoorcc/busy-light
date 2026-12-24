@@ -27,5 +27,6 @@ fi
 ZEPHYR_TOOLCHAIN_VARIANT=host west build -b native_sim/native/64 -d "$BUILD" sw/app -- "${EXTRA[@]}"
 if [[ $START -eq 1 ]]; then
   echo "== The panel: http://127.0.0.1:8081/ (stop with Ctrl+C)"
-  exec "$BUILD/zephyr/zephyr.exe" "$@"
+  # the settings stay in this file; a second simulation needs another one (plan 33 section 5.3)
+  exec "$BUILD/zephyr/zephyr.exe" "--flash=$BUILD/flash.bin" "$@"
 fi

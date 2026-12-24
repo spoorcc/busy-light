@@ -21,3 +21,17 @@
 				  <&gpio0 21 GPIO_ACTIVE_HIGH>;
 	};
 };
+
+/* Plan 33 (SW-023): the settings, behind the last partition of the board, with the write size of the ESP32-C3. The flash
+ * is a file (--flash=FILE). Two processes must not use the same file. */
+&flash0 {
+	write-block-size = <4>;
+
+	partitions {
+		cfg_partition: partition@100000 {
+			compatible = "zephyr,mapped-partition";
+			label = "settings";
+			reg = <0x100000 DT_SIZE_K(32)>;
+		};
+	};
+};

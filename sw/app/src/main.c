@@ -3,7 +3,8 @@
 #include <zephyr/logging/log.h>
 
 #include "app_config.h"
-#include "flow_thread.h"
+#include "app_start.h"
+#include "cfg/cfg_flash_zephyr.h"
 #include "power_cap_zephyr.h"
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 #include <posix_board_if.h>
@@ -15,6 +16,8 @@ LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
 int main(void)
 {
+	static struct cfg_flash flash; /* stays in use */
+	const struct cfg_flash *settings = &flash;
 	struct power_cap_config cfg;
 	struct led_out_config lcfg;
 	int rc;
@@ -28,12 +31,16 @@ int main(void)
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}
-	rc = flow_thread_start();
+	rc = cfg_flash_zephyr_open(&flash);
+	if (rc != 0) {
+		LOG_ERR("flash: %d", rc);
+		settings = NULL;
+	}
+	rc = app_start(settings, power_cap_zephyr_watchdog_reset());
 	if (rc != 0) {
 		LOG_ERR("flows: %d", rc); /* the LEDs stay dark */
 		return rc;
 	}
-	power_cap_zephyr_set_frame_hook(flow_thread_show, NULL);
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 	if (sim_panel_start() != 0) {
 		posix_exit(1); /* plan 32: no silent start beside another simulation */

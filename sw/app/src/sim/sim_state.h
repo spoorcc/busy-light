@@ -32,6 +32,7 @@ struct sim_status {
 	const char *preset;	  /* the running flow, a constant; NULL: none */
 	uint32_t rank;		  /* enum frame_mux_rank */
 	uint32_t held;		  /* ticks that the flash limit held */
+	uint32_t store;		  /* enum cfg_service_state (SW-023) */
 };
 
 /* Back to the start: no frame, no pending test, inputs of a good source with the default current.

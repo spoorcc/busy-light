@@ -246,7 +246,7 @@ void flow_thread_show(void *user, uint32_t now_ms)
 
 const struct frame_mux *flow_thread_mux(void) { return &mux; }
 
-int flow_thread_start(void)
+int flow_thread_init(void)
 {
 	static const struct flow_fx_port port = {fx_run, fx_stop_all};
 	const struct flow_engine_config cfg = {cost_us, take_lock, give_lock, &port, &fx};
@@ -254,9 +254,19 @@ int flow_thread_start(void)
 					      mux_health, NULL};
 	int rc = flow_engine_init(&engine, &cfg);
 
+	published = (struct frame_mux_flow){.lit = true}; /* no thread uses it yet */
 	flow_fx_init(&fx);
-	rc = (rc == 0) ? frame_mux_init(&mux, &mcfg) : rc;
-	rc = (rc == 0) ? flow_thread_select("default-status") : rc;
+	return (rc == 0) ? frame_mux_init(&mux, &mcfg) : rc;
+}
+
+int flow_thread_start(const char *preset)
+{
+	int rc = (preset != NULL) ? flow_thread_select(preset) : -ENOENT;
+
+	if ((rc != 0) && (preset != NULL)) {
+		LOG_WRN("no flow with the stored name");
+	}
+	rc = (rc != 0) ? flow_thread_select("default-status") : 0;
 	if (rc != 0) {
 		return rc;
 	}

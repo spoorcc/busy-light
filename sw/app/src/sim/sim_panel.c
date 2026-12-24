@@ -18,6 +18,8 @@
 #include <zephyr/net/http/service.h>
 #include <zephyr/net/socket.h>
 
+#include "app_frame.h"
+#include "cfg/cfg_service.h"
 #include "flow_thread.h"
 #include "power_cap_zephyr.h"
 #include "sim_state.h"
@@ -66,13 +68,14 @@ static void on_pass(void *user, uint32_t now_ms)
 	} else {
 		/* the same test frame */
 	}
-	flow_thread_show(NULL, now_ms);
+	app_frame_pass(NULL, now_ms);
 	if (memcmp(mux->safety.out.led, frame, sizeof(frame)) == 0) {
 		shown_seq = seq;
 	}
 	st.preset = flow_thread_preset();
 	st.rank = (uint32_t)mux->rank;
 	st.held = mux->held;
+	st.store = (uint32_t)cfg_service_state();
 	st.level = (uint32_t)power_cap_level(pc);
 	st.budget_ua = power_cap_budget_ua(pc);
 	st.backoff_s = pc->store.backoff_remaining_s;
@@ -119,6 +122,13 @@ static int on_flow(char *json, size_t len)
 	rc = (rc == 0) ? flow_thread_select(name) : rc;
 	if (rc == 0) {
 		sim_state_end_test();
+		/* The light changes in all cases; the page shows from the state if the choice is
+		 * not saved (plan 33 section 4.4). */
+		int saved = cfg_service_set(CFG_ID_FLOW, name, strlen(name));
+
+		if (saved != 0) {
+			LOG_WRN("flow %s is not saved: %d", name, saved);
+		}
 	}
 	return rc;
 }

@@ -230,11 +230,11 @@ struct cfg_store {
 	uint8_t blank;                 /* one bit for each blank sector */
 	uint8_t stuck;                 /* one bit for each stuck sector (rule 3), for the log */
 	uint8_t refused;               /* one bit for each sector where a copy failed (rule 12) */
-	bool closed;                   /* the start gave -EIO or -EUCLEAN: cfg_store_begin gives -EROFS */
+	bool closed;                   /* the start gave -EIO or -ENOTEMPTY: cfg_store_begin gives -EROFS */
 };
 /* Load, clean, and complete a wipe (rules 1 to 18). payload has CFG_PAYLOAD_MAX bytes.
  * 0: loaded. In all other cases *len is 0. -ENOENT: no settings. -EIO: locked (rules 4 and 7).
- * -EUCLEAN: a wipe is not complete (rule 17). */
+ * -ENOTEMPTY: a wipe is not complete (rule 17). */
 int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t *payload,
 		    size_t *len);
 /* Makes the slot in place: the payload is already at slot + CFG_HEAD. Uses a new number and reserves
@@ -320,11 +320,11 @@ An error of `cfg_service_init` does not stop the start: the device runs with the
 | TC-373, `cfg_store` | Wipe with a cut at each byte, and at 64 points of each erase and each byte of each write of the next start, then one more start | SW-025: no byte of the old settings |
 | TC-373 | The wipe image is in the sector of the old settings, and in its own sector; the old settings are also in other sectors, and in a newer format | The same |
 | TC-373 | One write or one read of the start after a wipe fails, each in turn | The start completes the wipe: no byte of the old settings |
-| TC-373 | One erase fails, or the errors stay; then a start without a fault | First: defaults, changes refused, `-EUCLEAN` or `-EIO`. Then: no byte of the old settings |
+| TC-373 | One erase fails, or the errors stay; then a start without a fault | First: defaults, changes refused, `-ENOTEMPTY` or `-EIO`. Then: no byte of the old settings |
 | TC-373 | Rule 12: the image with the flag is one that a cut stopped before its last part. Old settings are in several sectors, or in all others, with the newest in each sector in turn. A start with a cut at each unit of work; then the image reads as damaged; a start | The newest settings, or none. Never older ones |
 | TC-373 | Rule 12: a checked image with the flag, a second one that a cut stopped, and no blank sector. The same steps | Never old settings |
 | TC-373 | Rule 16: old settings, a flag, and settings of a newer format above it. A cut at each unit of the start; one more start | The settings of the newer format are there, the old ones are not |
-| TC-373 | A sector that never erases after a wipe, 5 starts; also with settings of a newer format above the flag | Defaults and `-EUCLEAN` at each start |
+| TC-373 | A sector that never erases after a wipe, 5 starts; also with settings of a newer format above the flag | Defaults and `-ENOTEMPTY` at each start |
 | TC-373 | A wipe image with format 2, as after a rollback | As with format 1 |
 | TC-373 | The sector of the wipe image is unreadable in one start; then a normal start | First: defaults, locked. Then: no byte of the old settings |
 | `cfg_service` | One case for each row of the table in 4.3; a change during `WRITE`; changes each 100 ms for 10 s | As the table. A save at the latest [2] s after the first change |

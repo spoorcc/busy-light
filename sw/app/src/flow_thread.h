@@ -3,8 +3,8 @@
  * Zephyr glue of the flows (plan 30 section 5; SYS-056, SYS-058, SYS-061, SW-019): the flow thread
  * runs the engine and the effects and gives its frame to the frame_mux in the main loop.
  *
- * There is no store for flows yet (SYS-019 needs a plan first): the device starts with the preset
- * default-status. There is no network input yet (requirements in Draft), so only the simulation
+ * There is no store for the user's own flows yet (plan 31), only the name of a preset is stored
+ * (SYS-019, plan 33). There is no network input yet (requirements in Draft), so only the simulation
  * panel gives values.
  */
 #ifndef LUMNAL_FLOW_THREAD_H
@@ -13,8 +13,10 @@
 #include "flow/flow_engine.h"
 #include "frame_mux.h"
 
-/* Starts the thread with the preset default-status. Call it after power_cap_zephyr_init. */
-int flow_thread_start(void);
+/* Call it after power_cap_zephyr_init. From then on flow_thread_show gives a dark frame. */
+int flow_thread_init(void);
+/* Then starts the thread with this preset. NULL or an unknown name: default-status. */
+int flow_thread_start(const char *preset);
 /* The frame hook of the main loop (power_cap_zephyr_set_frame_hook). */
 void flow_thread_show(void *user, uint32_t now_ms);
 

@@ -318,7 +318,7 @@ static void random_run(uint32_t seed, uint32_t starts, uint32_t wipes, enum faul
 			cuts++;
 			continue;
 		}
-		if ((got == -EIO) || (got == -EUCLEAN)) {
+		if ((got == -EIO) || (got == -ENOTEMPTY)) {
 			zassert_true(faults, "seed %u start %u: locked", seed, k);
 			zassert_equal(save(1, 40U), -EROFS);
 			zassert_false(cfg_store_room(&st));
@@ -997,7 +997,7 @@ ZTEST(cfg_store, test_stuck_sector_with_a_newer_format)
 	for (uint32_t i = 0U; i < 3U; i++) {
 		fake_power_on(&f);
 		f.bad_erase = BIT(4);
-		zassert_equal(start(), -EUCLEAN);
+		zassert_equal(start(), -ENOTEMPTY);
 	}
 	zassert_equal(restart(), -ENOENT);
 	zassert_false(holds(5));
@@ -1071,7 +1071,7 @@ ZTEST(cfg_store, test_errors_in_the_start_after_a_wipe)
 		fake_power_on(&f);
 		f.fail_call = i;
 		got = start();
-		zassert_true((got == -ENOENT) || (got == -EUCLEAN), "call %u: %d", i, got);
+		zassert_true((got == -ENOENT) || (got == -ENOTEMPTY), "call %u: %d", i, got);
 		if (got == -ENOENT) {
 			no_old_bytes(i);
 		} else {
@@ -1089,7 +1089,7 @@ ZTEST(cfg_store, test_a_sector_never_erases_after_a_wipe)
 	for (uint32_t i = 0U; i < 5U; i++) {
 		fake_power_on(&f);
 		f.bad_erase = BIT(0);
-		zassert_equal(start(), -EUCLEAN);
+		zassert_equal(start(), -ENOTEMPTY);
 		zassert_false(cfg_store_room(&st));
 	}
 	zassert_equal(restart(), -ENOENT);
@@ -1103,7 +1103,7 @@ ZTEST(cfg_store, test_no_place_for_the_new_image)
 		zassert_ok(wipe());
 		fake_power_on(&f);
 		*((kind == 0U) ? &f.bad_write : &f.silent_write) = true;
-		zassert_equal(start(), -EUCLEAN);
+		zassert_equal(start(), -ENOTEMPTY);
 		zassert_equal(st.blank, 0U);
 		zassert_equal(restart(), -ENOENT);
 		no_old_bytes(kind);

@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The partition of the app on the simulated flash. */
+#include "../../boards/native_sim_native_64.overlay"

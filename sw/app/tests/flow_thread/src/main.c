@@ -77,7 +77,8 @@ static void *setup(void)
 
 	zassert_equal(led_out_init(&out, &cfg, budget, NULL, held, reference, sent), 0);
 	zassert_str_equal(flow_thread_preset(), "");
-	zassert_equal(flow_thread_start(), 0);
+	zassert_equal(flow_thread_init(), 0);
+	zassert_equal(flow_thread_start("no-such-flow"), 0);
 	/* the main loop is faster than the thread: dark, not the idle light */
 	flow_thread_show(NULL, k_uptime_get_32());
 	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);

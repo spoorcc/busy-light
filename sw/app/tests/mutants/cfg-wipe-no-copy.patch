@@ -7,5 +7,5 @@
 -	if ((im->offset != (CFG_MARK + CFG_ALIGN)) || ((c->damaged & bit(im->sector)) != 0U)) {
 +	if (im->offset != (CFG_MARK + CFG_ALIGN)) {
  		if (!copy(s, c, im, NULL)) {
- 			return -EUCLEAN;
+ 			return -ENOTEMPTY;
  		}

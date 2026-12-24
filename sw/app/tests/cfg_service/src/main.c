@@ -446,7 +446,7 @@ ZTEST(cfg_service, test_locked_and_not_clean)
 	/* the wipe is behind the settings, in sector 0: the start must erase it */
 	fake_power_on(&f);
 	f.bad_erase = BIT(0);
-	zassert_equal(cfg_service_init(&f.api), -EUCLEAN);
+	zassert_equal(cfg_service_init(&f.api), -ENOTEMPTY);
 	zassert_equal(cfg_service_state(), CFG_UNCLEAN);
 	expect(NULL);
 	zassert_equal(set("x"), -EROFS);

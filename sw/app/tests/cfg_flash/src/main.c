@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The settings on the partition of the simulated flash of Zephyr (TC-371, TC-372; SW-023, SW-024).
+ * This flash refuses a write to bytes that are not blank, and a write that is not aligned.
+ */
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <zephyr/device.h>
+#include <zephyr/drivers/flash/flash_simulator.h>
+#include <zephyr/kernel.h>
+#include <zephyr/storage/flash_map.h>
+#include <zephyr/ztest.h>
+
+#include "cfg/cfg_flash_zephyr.h"
+#include "cfg/cfg_service.h"
+
+#define AREA_START ((off_t)PARTITION_OFFSET(cfg_partition))
+#define AREA_END (AREA_START + (off_t)PARTITION_SIZE(cfg_partition))
+
+static const struct device *const dev = DEVICE_DT_GET(DT_NODELABEL(flashcontroller0));
+static struct cfg_flash flash;
+static uint8_t *memory;
+static size_t memory_size;
+static uint32_t now_ms;
+static struct {
+	uint32_t bytes;
+	uint32_t erases;
+	uint32_t outside;
+} seen;
+
+static int on_write(const struct device *unused, off_t at, uint8_t data)
+{
+	ARG_UNUSED(unused);
+	seen.bytes++;
+	seen.outside += ((at < AREA_START) || (at >= AREA_END)) ? 1U : 0U;
+	return data;
+}
+
+/* With this callback the simulator leaves the erase to the test. */
+static int on_erase(const struct device *unused, off_t at)
+{
+	ARG_UNUSED(unused);
+	seen.erases++;
+	if ((at < AREA_START) || (at >= AREA_END)) {
+		seen.outside++;
+		return -EIO;
+	}
+	(void)memset(&memory[at], 0xFF, CFG_SECTOR_SIZE);
+	return 0;
+}
+
+static void *setup(void)
+{
+	static const struct flash_simulator_cb cb = {on_write, on_erase};
+
+	memory = flash_simulator_get_memory(dev, &memory_size);
+	zassert_not_null(memory);
+	flash_simulator_set_callbacks(dev, &cb);
+	return NULL;
+}
+
+static void before(void *unused)
+{
+	ARG_UNUSED(unused);
+	(void)memset(memory, 0x5A, memory_size);
+	(void)memset(&seen, 0, sizeof(seen));
+	zassert_ok(cfg_flash_zephyr_open(&flash));
+	zassert_equal(cfg_service_init(&flash), -ENOENT);
+	zassert_equal(seen.erases, CFG_SECTORS, "a new device has no marks");
+}
+
+static void after(void *unused)
+{
+	ARG_UNUSED(unused);
+	zassert_equal(seen.outside, 0U);
+	for (size_t at = 0U; at < memory_size; at++) {
+		if (((off_t)at < AREA_START) || ((off_t)at >= AREA_END)) {
+			zassert_equal(memory[at], 0x5A, "changed outside at %zu", at);
+		}
+	}
+}
+
+/* One pass of the main loop: no erase, and at most one write of 64 bytes (TC-372). */
+static void pass(void)
+{
+	uint32_t bytes = seen.bytes;
+	uint32_t erases = seen.erases;
+
+	now_ms += 20U;
+	cfg_service_step(now_ms);
+	zassert_equal(seen.erases, erases);
+	zassert_true((seen.bytes - bytes) <= CFG_PIECE);
+}
+
+static enum cfg_service_state settle(void)
+{
+	for (uint32_t i = 0U; (i < 1000U) && (cfg_service_state() == CFG_PENDING); i++) {
+		pass();
+	}
+	return cfg_service_state();
+}
+
+ZTEST(cfg_flash, test_a_setting_is_there_after_a_start)
+{
+	char back[8] = {0};
+
+	zassert_ok(cfg_service_set(CFG_ID_FLOW, "abc", 3U));
+	zassert_equal(settle(), CFG_SAVED);
+	zassert_ok(cfg_service_init(&flash));
+	zassert_equal(cfg_service_get(CFG_ID_FLOW, back, sizeof(back)), 3);
+	zassert_str_equal(back, "abc");
+}
+
+ZTEST(cfg_flash, test_no_erase_in_operation)
+{
+	static char value[1000]; /* two slots in a sector */
+	uint32_t saves = 0U;
+	char back[8] = {0};
+	int rc = 0;
+
+	while ((rc == 0) && (saves < 100U)) {
+		saves++;
+		(void)memset(value, 'a' + (int)(saves % 26U), sizeof(value));
+		rc = cfg_service_set(CFG_ID_FLOW, value, sizeof(value));
+		(void)settle();
+	}
+	zassert_equal(rc, -EAGAIN);
+	zassert_true(saves > 10U, "%u", saves);
+	zassert_equal(cfg_service_state(), CFG_FULL);
+	zassert_ok(cfg_service_wipe());
+	zassert_equal(settle(), CFG_WIPED);
+	for (uint32_t i = 0U; i < 100U; i++) {
+		pass();
+	}
+	zassert_equal(cfg_service_init(&flash), -ENOENT);
+	zassert_equal(cfg_service_get(CFG_ID_FLOW, back, sizeof(back)), -ENOENT);
+	for (size_t at = AREA_START; at < (size_t)AREA_END - 8U; at++) {
+		zassert_false((memory[at] >= 'a') &&
+				  (memcmp(&memory[at], &memory[at + 1U], 7U) == 0) &&
+				  (memory[at] <= 'z'),
+			      "SW-025: an old value at %zu", at);
+	}
+}
+
+ZTEST_SUITE(cfg_flash, NULL, setup, before, after, NULL);

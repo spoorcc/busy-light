@@ -33,6 +33,7 @@ static struct gpio_callback cb_supply;
 static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
 static bool lock_logged;
+static bool watchdog_reset;
 static void (*frame_hook)(void *user, uint32_t now_ms);
 static void *frame_hook_user;
 
@@ -177,6 +178,7 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	/* First read of GATE_OK_RB, before power_cap_boot (SW-007, SW-009). */
 	supply_first = supply_good();
 	cause = power_cap_hw_reset_cause();
+	watchdog_reset = cause == POWER_RESET_WATCHDOG;
 	power_cap_hw_store_read(&retained);
 	power_cap_boot(&pc, cause, supply_first, &retained);
 	lock_logged = false;
@@ -241,6 +243,8 @@ void power_cap_zephyr_run(void)
 	}
 }
 /* GCOVR_EXCL_STOP */
+
+bool power_cap_zephyr_watchdog_reset(void) { return watchdog_reset; }
 
 struct led_out_ctx *power_cap_zephyr_led_out(void)
 {

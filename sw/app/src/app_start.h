@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The start after power_cap_zephyr_init (plan 33 section 4.4; SYS-019, SW-023, SW-024). */
+#ifndef LUMNAL_APP_START_H
+#define LUMNAL_APP_START_H
+
+#include <stdbool.h>
+
+#include "cfg/cfg_store.h"
+
+/*
+ * Sends a dark frame, loads the settings, and starts the stored flow. An error of the settings does
+ * not stop the start: the device runs with the defaults. flash: NULL if it cannot be opened; it
+ * must stay valid. watchdog: the watchdog did the last reset; then the device starts with
+ * default-status and keeps the stored name. Returns 0, or a negative errno of the flows: the LEDs
+ * stay dark.
+ */
+int app_start(const struct cfg_flash *flash, bool watchdog);
+
+#endif /* LUMNAL_APP_START_H */

@@ -249,8 +249,8 @@ int sim_state_frame_json(char *buf, size_t len)
 	    "{\"n\":%u,\"seq\":%u,\"level\":%u,\"budget_ua\":%u,\"locked\":%s,\"backoff_s\":%u,",
 	    n_sent, status.seq, status.level, status.budget_ua, json_bool(status.locked),
 	    status.backoff_s);
-	add(buf, len, &used, "\"preset\":\"%s\",\"rank\":%u,\"held\":%u,\"test\":%s,",
-	    (status.preset != NULL) ? status.preset : "", status.rank, status.held,
+	add(buf, len, &used, "\"preset\":\"%s\",\"rank\":%u,\"held\":%u,\"store\":%u,\"test\":%s,",
+	    (status.preset != NULL) ? status.preset : "", status.rank, status.held, status.store,
 	    json_bool(test_on));
 	add(buf, len, &used, "\"cc_ok_1a5\":%s,\"hold_ok\":%s,\"fault_n\":%s,\"f\":[",
 	    json_bool(status.inputs.cc_ok_1a5), json_bool(status.inputs.hold_ok),

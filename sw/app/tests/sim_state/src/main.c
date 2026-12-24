@@ -211,10 +211,11 @@ ZTEST(sim_state, test_tc037_the_answer_holds_status_and_36_leds_in_order)
 	    .backoff_s = 59U,
 	    .locked = true,
 	    .seq = 7U,
+	    .store = 5U,
 	    .inputs = {.cc_ok_1a5 = true, .hold_ok = false, .fault_n = true}};
 	struct led_rgb f[40] = {{1U, 2U, 3U}};
 	const char *head = "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
-			   "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"test\":false,"
+			   "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"store\":5,\"test\":false,"
 			   "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
 			   "\"f\":[\"010203\",\"000000\",";
 	int n;
@@ -238,7 +239,8 @@ ZTEST(sim_state, test_tc037_the_longest_answer_fits_and_a_short_buffer_is_an_err
 				      .seq = UINT32_MAX,
 				      .preset = "a-long-name-of-a-preset-flow",
 				      .rank = UINT32_MAX,
-				      .held = UINT32_MAX};
+				      .held = UINT32_MAX,
+				      .store = UINT32_MAX};
 	int n;
 
 	sim_state_put_status(&st);

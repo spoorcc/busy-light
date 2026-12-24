@@ -553,6 +553,34 @@
       "file": "sw/app/src/cfg/cfg_service.c",
       "suite": "cfg_service",
       "description": "A change during a save is not saved."
+    },
+    {
+      "name": "start-watchdog-ignored",
+      "patch": "start-watchdog-ignored.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "A reset by the watchdog starts the stored flow again."
+    },
+    {
+      "name": "start-no-first-pass",
+      "patch": "start-no-first-pass.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "No dark frame and no feed of the watchdog before the erases."
+    },
+    {
+      "name": "start-no-wait",
+      "patch": "start-no-wait.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The loop starts before the flow thread and shows a false fault."
+    },
+    {
+      "name": "frame-no-save",
+      "patch": "frame-no-save.patch",
+      "file": "sw/app/src/app_frame.c",
+      "suite": "app_start",
+      "description": "The main loop never saves."
     }
   ]
 }

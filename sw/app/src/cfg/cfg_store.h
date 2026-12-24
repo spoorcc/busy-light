@@ -40,12 +40,12 @@ struct cfg_store {
 	uint8_t blank;	   /* one bit for each blank sector */
 	uint8_t stuck;	   /* one bit for each sector that the start could not erase */
 	uint8_t refused;   /* one bit for each sector where a copy failed: not used in this run */
-	bool closed;	   /* the start gave -EIO or -EUCLEAN: cfg_store_begin gives -EROFS */
+	bool closed;	   /* the start gave -EIO or -ENOTEMPTY: cfg_store_begin gives -EROFS */
 };
 
 /* Loads, cleans, and completes a wipe. payload has CFG_PAYLOAD_MAX bytes. 0: loaded. In all other
  * cases *len is 0. -ENOENT: no settings. -EIO: the store is locked until the next start (rules 4
- * and 7). -EUCLEAN: a wipe is not complete (rule 17). */
+ * and 7). -ENOTEMPTY: a wipe is not complete (rule 17). */
 int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t *payload,
 		    size_t *len);
 

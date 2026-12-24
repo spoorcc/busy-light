@@ -37,6 +37,9 @@ void power_cap_zephyr_pass(void);
 /* The main loop: a k_msleep loop, not a timer and not an interrupt (SW-010). Does not return. */
 void power_cap_zephyr_run(void);
 
+/* True: the watchdog did the reset before this start. After power_cap_zephyr_init. */
+bool power_cap_zephyr_watchdog_reset(void);
+
 /* The output function for the animation firmware. */
 struct led_out_ctx *power_cap_zephyr_led_out(void);
 

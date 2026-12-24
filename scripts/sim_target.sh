@@ -3,7 +3,8 @@
 # Checks of the ESP32-C3 image without a board (plan 32 section 6, SYS-037):
 # 1. builds esp32c3_devkitm, prints its size, fails when code of the PC simulation is in it;
 # 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
-#    text of the power cap exactly once (it boots and does not reset).
+#    text of the power cap exactly once (it boots and does not reset);
+# 3. the same with settings in the flash (SW-023): it must start the stored flow.
 # QEMU has no Wi-Fi, SPI, RMT or GPIO matrix: this shows nothing about LEDs, inputs or the network.
 # Needs a west workspace. Downloads the pinned Zephyr SDK and QEMU once to $SIM_TOOLS
 # (default ~/.cache/lumnal-sim), unless ZEPHYR_SDK_INSTALL_DIR / ESPRESSIF_QEMU_PATH are set.
@@ -70,14 +71,33 @@ echo "sim: no code of the PC simulation in the target image"
 
 echo "== sim: ESP32-C3 image in QEMU, $RUN_S s"
 west build -b esp32c3_devkitc/esp32c3/qemu -d build-qemu sw/app
-log=build-qemu/qemu.log
-rc=0
-timeout "$RUN_S" "$QEMU" -nographic -icount 3 -machine esp32c3 \
-  -drive file=build-qemu/zephyr/flash_image.bin,if=mtd,format=raw </dev/null >"$log" 2>&1 || rc=$?
-starts="$(grep -c 'power cap started' "$log" || true)"
-if [[ $rc -ne 124 || $starts -ne 1 ]]; then
-  cat "$log"
-  echo "sim_target: expected one start in $RUN_S s, got $starts (exit code $rc)" >&2
-  exit 1
-fi
+flash=build-qemu/zephyr/flash_image.bin
+
+run_qemu() { # LOG SECONDS FLASH_IMAGE: one start and no reset
+  local rc=0 starts
+  timeout "$2" "$QEMU" -nographic -icount 3 -machine esp32c3 \
+    -drive "file=$3,if=mtd,format=raw" </dev/null >"$1" 2>&1 || rc=$?
+  starts="$(grep -c 'power cap started' "$1" || true)"
+  if [[ $rc -ne 124 || $starts -ne 1 ]]; then
+    cat "$1"
+    echo "sim_target: expected one start in $2 s, got $starts (exit code $rc)" >&2
+    exit 1
+  fi
+}
+
+expect() { # LOG TEXT
+  grep -qF "$2" "$1" || { cat "$1"; echo "sim_target: no '$2' in $1" >&2; exit 1; }
+}
+
+run_qemu build-qemu/qemu.log "$RUN_S" "$flash"
+expect build-qemu/qemu.log 'flow: flow default-status'
 echo "sim: the image booted once and ran for $RUN_S s without a reset"
+
+# The address of cfg_partition in sw/app/boards/esp32c3_devkitm.overlay.
+offset="$(sed -n 's/.*cfg_partition: partition@\([0-9a-f]*\).*/0x\1/p' sw/app/boards/esp32c3_devkitm.overlay)"
+cp "$flash" build-qemu/flash_settings.bin
+python3 -I scripts/sim_settings_image.py build-qemu/flash_settings.bin "$offset" level-gauge
+run_qemu build-qemu/qemu_settings.log 5 build-qemu/flash_settings.bin
+expect build-qemu/qemu_settings.log 'cfg: settings: 0, number 1, sector 0'
+expect build-qemu/qemu_settings.log 'flow: flow level-gauge'
+echo "sim: the image started the stored flow"

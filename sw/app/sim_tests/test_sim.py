@@ -17,6 +17,7 @@ import os
 import re
 import socket
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -84,9 +85,17 @@ def show(led: int, rgb: str) -> dict:
 
 
 class Simulation:
+    """Each simulation has its own flash file, so the settings of a test stay in that test."""
+
     def __init__(self, *args: str) -> None:
+        self.folder = tempfile.TemporaryDirectory()
+        self.args = [EXE, f"--flash={self.folder.name}/flash.bin", *args]
+        self.start()
+
+    def start(self) -> None:
+        """Also after stop or kill: a new start of the device with the same flash."""
         self.process = subprocess.Popen(
-            [EXE, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+            self.args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
         )
         end = time.monotonic() + 10
         while True:
@@ -180,7 +189,7 @@ def test_back_off_and_lock_show_and_end_with_a_new_start(fast_sim) -> None:
         assert state["locked"] == (event == 3)
         assert state["backoff_s"] > 0 or state["locked"]
     fast_sim.stop()
-    fast_sim.__init__()
+    fast_sim.start()
     state = frame()
     assert (state["locked"], state["backoff_s"]) == (False, 0)
 
@@ -293,6 +302,58 @@ def test_refused_values(sim, path, values) -> None:
     assert frame()["preset"] == "default-status"
 
 
+# ---- settings (plan 33; TC-371, TC-373): the choice of a flow stays in the flash ----
+
+SAVED, PENDING, FULL = 0, 1, 3  # enum cfg_service_state
+
+
+def test_the_chosen_flow_is_there_after_a_power_cut(sim) -> None:
+    assert frame()["store"] == SAVED
+    post("/flow", preset="level-gauge")
+    wait_for(lambda s: s["store"] == PENDING)
+    wait_for(lambda s: s["store"] == SAVED)
+    sim.process.kill()
+    sim.process.wait()
+    sim.start()
+    wait_for(lambda s: s["preset"] == "level-gauge")
+    assert request("POST", "/flow", b'{"preset":"no-such-flow"}', JSON_TYPE)[0] == 400
+    time.sleep(0.5)
+    assert frame()["store"] == SAVED
+    sim.stop()
+    sim.start()
+    wait_for(lambda s: s["preset"] == "level-gauge")
+
+
+def test_a_full_store_still_changes_the_light(fast_sim) -> None:
+    for number in range(400):
+        name = PRESETS[number % 2]
+        post("/flow", preset=name)
+        # the state is that of the last pass: wait for one after the choice
+        state = wait_for(lambda s, name=name: s["preset"] == name and s["store"] != PENDING)
+        if state["store"] == FULL:
+            break
+    assert 50 <= number < 399  # plan 33 section 4.3: small settings
+    post("/flow", preset=PRESETS[2])  # HTTP 200
+    wait_for(lambda s: s["preset"] == PRESETS[2])
+    assert frame()["store"] == FULL
+    fast_sim.stop()
+    fast_sim.start()
+    wait_for(lambda s: s["preset"] == PRESETS[number % 2] and s["store"] == SAVED)
+
+
+def test_a_flash_file_with_other_bytes_does_not_stop_the_start(sim) -> None:
+    sim.stop()
+    path = Path(sim.folder.name) / "flash.bin"
+    flash = bytearray(path.read_bytes())
+    flash[0x100000:0x108000] = bytes(range(256)) * 128
+    path.write_bytes(flash)
+    sim.start()
+    state = wait_for(lambda s: s["preset"] == "default-status")
+    assert state["store"] == SAVED
+    post("/flow", preset="level-gauge")
+    wait_for(lambda s: s["preset"] == "level-gauge" and s["store"] == SAVED)
+
+
 def test_a_test_frame_takes_the_place_of_the_flow(bright) -> None:
     post("/push", source="push", state="success")
     wait_for(ring("00c300"))
@@ -307,8 +368,14 @@ def test_a_test_frame_takes_the_place_of_the_flow(bright) -> None:
 # ---- the HTTP rules ----
 
 
-def test_a_second_simulation_stops_with_an_error(sim) -> None:
-    second = subprocess.run([EXE], capture_output=True, text=True, timeout=10, check=False)
+def test_a_second_simulation_stops_with_an_error(sim, tmp_path) -> None:
+    second = subprocess.run(
+        [EXE, f"--flash={tmp_path}/flash.bin"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
     assert second.returncode == 1
     assert "port 8081 is not free" in second.stdout + second.stderr
 
@@ -481,6 +548,7 @@ def test_the_flow_controls(page) -> None:
     page.wait_for_function("document.getElementById('rank').textContent === 'Source error'")
     page.select_option("#preset", "level-gauge")
     page.wait_for_function("last.preset === 'level-gauge'")
+    page.wait_for_function("document.getElementById('store').textContent === 'Saved'")
     page.select_option("#source", "push")
     page.click("[data-state=success]")  # without a state, the grey below the bar dims it
     page.fill("#slider", "75")

@@ -548,10 +548,10 @@ static int start_after_wipe(struct cfg_store *s, const struct scan *c)
 	s->end = c->end[im->sector];
 	if ((im->offset != (CFG_MARK + CFG_ALIGN)) || ((c->damaged & bit(im->sector)) != 0U)) {
 		if (!copy(s, c, im, NULL)) {
-			return -EUCLEAN;
+			return -ENOTEMPTY;
 		}
 	}
-	return erase_all(s, bit(s->sector)) ? -ENOENT : -EUCLEAN;
+	return erase_all(s, bit(s->sector)) ? -ENOENT : -ENOTEMPTY;
 }
 
 int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t *payload,
@@ -596,7 +596,7 @@ int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t 
 		bool ok = erase_all(s, foreign | last);
 
 		ok = ok && erase_all(s, foreign);
-		rc = (ok || (last == 0U)) ? -ENOENT : -EUCLEAN; /* rule 17 */
+		rc = (ok || (last == 0U)) ? -ENOENT : -ENOTEMPTY; /* rule 17 */
 	}
 	s->closed = (rc != 0) && (rc != -ENOENT);
 	return rc;

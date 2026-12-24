@@ -55,6 +55,7 @@
       <dl>
         <dt>Shown</dt><dd id="rank"></dd>
         <dt>Flash limit</dt><dd id="held"></dd>
+        <dt>Settings</dt><dd id="store"></dd>
       </dl>
       <p>These buttons stand for messages from the network, which the firmware does not have yet.</p>
     </section>
@@ -94,6 +95,8 @@ const NS = "http://www.w3.org/2000/svg";
 const INPUTS = ["cc_ok_1a5", "hold_ok", "fault_n"];
 const LEVELS = ["Default", "High (1.5 A source)", "High"];
 const RANKS = ["Device off", "Device pattern", "Flow fault", "Source error", "Source is silent", "Flow", "Idle"];
+// enum cfg_service_state
+const STORE = ["Saved", "Not saved yet", "Not saved: error of the memory", "No more changes are saved until the next start", "Reset complete: start again", "The memory cannot be read: changes are not saved", "The reset is not complete: old settings can still be in the memory, and changes are not saved"];
 const STATES = ["unknown", "building", "success", "unstable", "failure", "aborted", "meeting", "free"];
 let leds = [], shapes = [], selected = 0, last = null;
 
@@ -132,6 +135,7 @@ function show() {
   $("level").textContent = LEVELS[last.level];
   $("rank").textContent = last.test ? "Test frame" : RANKS[last.rank];
   $("held").textContent = last.held ? `Held ${last.held} frames` : "No frame held";
+  $("store").textContent = STORE[last.store];
   if (document.activeElement !== $("preset") && last.preset) $("preset").value = last.preset;
   $("budget").textContent = `${(last.budget_ua / 1000).toFixed(1)} mA`;
   $("blocked").textContent = last.locked ? "Until the next start" : last.backoff_s ? `${last.backoff_s} s` : "No";

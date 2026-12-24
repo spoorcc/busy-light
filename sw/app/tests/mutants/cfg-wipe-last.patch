@@ -8,4 +8,4 @@
 +		bool ok = erase_all(s, foreign);
  
  		ok = ok && erase_all(s, foreign);
- 		rc = (ok || (last == 0U)) ? -ENOENT : -EUCLEAN; /* rule 17 */
+ 		rc = (ok || (last == 0U)) ? -ENOENT : -ENOTEMPTY; /* rule 17 */

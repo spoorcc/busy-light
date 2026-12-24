@@ -87,7 +87,7 @@ int cfg_service_init(const struct cfg_flash *flash)
 	if ((rc == 0) || (rc == -ENOENT)) {
 		state = ST_IDLE;
 	} else {
-		state = (rc == -EUCLEAN) ? ST_UNCLEAN : ST_LOCKED;
+		state = (rc == -ENOTEMPTY) ? ST_UNCLEAN : ST_LOCKED;
 	}
 	give();
 	LOG_INF("settings: %d, number %u, sector %u, %u bytes", rc, store.sequence, store.sector,

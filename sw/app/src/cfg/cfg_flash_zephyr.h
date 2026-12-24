@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The flash of the settings store on the partition cfg_partition (plan 33, SW-023). */
+#ifndef LUMNAL_CFG_FLASH_ZEPHYR_H
+#define LUMNAL_CFG_FLASH_ZEPHYR_H
+
+#include "cfg_store.h"
+
+/* 0, or a negative errno: the flash is not ready, and *to does not change. */
+int cfg_flash_zephyr_open(struct cfg_flash *to);
+
+#endif /* LUMNAL_CFG_FLASH_ZEPHYR_H */
