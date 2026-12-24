@@ -1,6 +1,6 @@
 # ADR-0043: Load switch with overvoltage protection, and the CC chip on its output
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-24, option A; recorded by the assistant, `docs/journal/2026-12-24-board-plan-approval.md`)
 - **Date:** 2026-12-24
 - **Deciders / reviewers:** owner; review record of plan 34
 - **Related:** HW-015, HW-017, HW-020, HW-021, RISK-046, RISK-056, ADR-0010, ADR-0021, ADR-0036, plan 34
@@ -59,7 +59,7 @@ Scores 1 to 5, judged by the assistant.
 | **Total** | **79** | **60** | **53** | **48** |
 
 ## Decision
-Proposed: **A**.
+**A**.
 - U7: TPS25200DRVR, LCSC C128401. Read on 2026-12-24: 9 981 at JLCPCB, 8 850 at LCSC, USD 0.91 each for 10.
 - R_ILIM1: 61.9 kohm 0.1 % 0603, RT0603BRE0761K9L, LCSC C326740, 2 009 at JLCPCB on the same day.
 - The enable pin of U7 goes to `VBUS_IC` through 300 kohm. It never connects directly.

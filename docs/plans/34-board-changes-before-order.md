@@ -1,10 +1,10 @@
 # 34 -- Board changes before the first order (design doc)
 
-- **Status:** Draft, revision 3 (after two reviews, RV-046). No file of the board changes before the owner approves this plan.
+- **Status:** Approved, revision 3 (after two reviews, RV-046). The owner (Ben Spoor) approved it on 2026-12-24, with ADR-0043 and the four questions of section 7 (`docs/journal/2026-12-24-board-plan-approval.md`). The store of the board (step 10) needs a separate answer.
 - **Date:** 2026-12-24  **Owner:** Ben Spoor
 - **Area:** hw
 - **Requirements addressed:** HW-008, HW-015, HW-017, HW-018, HW-020, HW-021, SW-005, SW-009; RISK-046, RISK-056
-- **Source:** `docs/verification/reports/board-check-14-questions.md` (points 1 to 12), RV-045, ADR-0043 (Proposed)
+- **Source:** `docs/verification/reports/board-check-14-questions.md` (points 1 to 12), RV-045, ADR-0043
 - **EGM review record:** RV-046
 
 ## 1. Problem definition
@@ -119,7 +119,7 @@ Each step ends with its tests and one commit.
 9. **Documents.** Bring-up procedure for this board, board report, READMEs, changelog. Then a new independent review of the board.
 10. **Store.** Only on the word of the owner, after the pictures of the board.
 
-### Requirement changes to approve
+### Requirement changes (approved 2026-12-24)
 | ID | Change |
 |----|--------|
 | HW-014 | "TPS2553 output" becomes "output of the load switch". The upper bound uses the FAULT delay of the new part (at least 5 ms); 100 uF does not change. C26 and C33 count behind 470 ohm |
@@ -150,7 +150,7 @@ Each step ends with its tests and one commit.
 | R30 | Not defined: the switch can be on or off | Works; a plug-in can break the 7 V limit |
 | R_ILIM1 | The datasheet gives no data; the board probably does not start | **No data; the limit can be too high** |
 
-The bold faults exist in the present circuit too, except that R6 and R29 change place. To accept them is a question for the owner.
+The bold faults exist in the present circuit too, except that R6 and R29 change place. The owner accepts them for the first board (2026-12-24).
 
 ## 6. Test and verification plan
 | Item | Method | Pass |
@@ -171,7 +171,7 @@ Not possible here: the JLCPCB check and preview, a thermal or EMC measurement, a
 - A new route can bring new findings. The old board stays in Git.
 - At a very weak source the input can be below 4.5 V + the drop of U7. U1 is then below its minimum in the old and in the new design. This is the open point M4 of ADR-0016.
 
-**Questions for the owner**
+**Questions for the owner** (all answered with yes on 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`)
 1. Approve ADR-0043 (the TPS25200) and the requirement changes above?
 2. The LEDs have a limit of 5.3 V. With this plan the highest voltage is 5.55 V at a source of 5.5 V. Accept this for the first board, as before?
 3. Accept the faults in bold in the fault table (section 5) for the first board?

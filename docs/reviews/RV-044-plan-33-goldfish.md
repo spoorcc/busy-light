@@ -87,7 +87,7 @@ One stateless reviewer with an own model of the rules: **NO-GO**. Clean cuts and
 | 51 | Medium | The tests of the start order have no suite | `app_start.[ch]` with its suite | Text revised |
 | 52 | Medium | A damaged sector "in use" after a wipe | Rule 16 (1): only if it is clean | Text revised |
 | 53 | Medium | One wrong read without an error can erase the newest image | Rule 2: read again. Rule 7: lock if no candidate reads correctly | Text revised |
-| 54 | Low | One bit error in a complete wipe image brings the settings back | Section 7 names this risk | Accepted by the author; the owner is not asked yet |
+| 54 | Low | One bit error in a complete wipe image brings the settings back | Section 7 names this risk | Accepted by the owner on 2026-12-24 (`docs/journal/2026-12-24-board-plan-approval.md`) |
 | 55 | Low | The first sector of an empty area is not defined | Rule 9: sector 0 | Text revised |
 
 The author then ran a draft of the core against a fake flash with half-written bits (plan section 4.6).
@@ -117,7 +117,7 @@ One stateless reviewer with the draft program and an own random test: **GO for s
 | 65 | Medium | A cut in the last save of a newer firmware, and then a rollback, loses its settings | Rules 13, 16 and 18 keep a damaged sector of a newer format | Text revised |
 | 66 | Medium | The state can report a failed wipe before the wipe starts. The author found the same with a test of the service | 4.3, `cfg_service_state` | Text revised |
 | 67 | Medium | The random test has fewer cuts than SW-023 asks for, and does not compare all bytes after a wipe | Section 6 | Text revised |
-| 68 | Low | A sector that cannot be erased and two cuts can give the same number two times | Section 7, limit of two faults | Accepted by the author; the owner is not asked yet |
+| 68 | Low | A sector that cannot be erased and two cuts can give the same number two times | Section 7, limit of two faults | Accepted by the owner on 2026-12-24 (`docs/journal/2026-12-24-board-plan-approval.md`) |
 | 69 | Low | A stuck sector after a wipe does not stop the store if there are settings of a newer format | Rules 16 and 17 | Text revised |
 | 70 | Low | It is not clear when a sector with a failed copy is used again | Rule 12 | Text revised |
 | 71 | Low | With errors, a start can erase more than 8 times and come near the watchdog time | 4.4: each sector at most one time | Text revised |

@@ -1,6 +1,6 @@
 # 35 -- Light on a weak USB source (design doc)
 
-- **Status:** Draft. A proposal for the owner; no code changes before approval.
+- **Status:** Draft. It waits until the owner has measured loose LEDs (owner, 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`). No code changes before approval.
 - **Date:** 2026-12-24  **Owner:** Ben Spoor
 - **Area:** sw
 - **Requirements addressed:** SW-011 (amendment), SYS-061, SYS-020

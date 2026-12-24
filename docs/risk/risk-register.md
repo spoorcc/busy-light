@@ -473,6 +473,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-203, TC-210, TC-219
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC is now the only sensor and no AND gate or select cross-checks it. A misread on a 500 mA source gives the HIGH_LOCKED budget, with no independent bound below the fixed limit of U7 (HW-020). The brown-out lock does not see a source that shuts off cleanly. The fault-injection rows of TC-210 are replaced by TC-219 (the rows that stay are listed there).
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the CC detection IC gets its supply from +5V through R_SU1, and there is no zener that lowers it. OUT1 goes to the processor without an inverter. An output that is stuck low still reads "1.5 A or more" and is not detected.
 
 ### RISK-043 CC detection IC temperature range, package or availability
 
@@ -497,6 +498,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-210 (dip and repeated plug-in), TC-203, TC-219
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the supervisor U5 stays as the supply-valid qualifier of GATE_OK_RB (HW-021); it no longer holds off a hardware select. The hazard now is a stuck or mis-set U5 that lets the firmware count reads or raise the cap early. The firmware waits for equal counted reads (SW-005) and GATE_OK_RB must be high (SW-009). TC-219 rows cover the fault cases that stay.
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** U5 gets its supply from +3V3 and measures VDD_U1. An open R_SU1 makes HOLD_OK low. These faults stay without cover, and the owner accepts them for the first board: R6 shorted or open, R26 shorted, R27 open. An open supply pin of U5 can still give a high level.
 
 ### RISK-045 ILIM select switch signal pin above its supply rating while 3V3 is off
 
@@ -521,6 +523,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-217
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the surge protection of U1 and the supply pins that stay is unchanged. The series resistor and 5.1 V zener at the TMUX1101 supply pins (DZ14, DZ15) go with the parts. The TPS2553, the regulator and the LEDs still have no local protection; TC-217 stays open.
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the TPS25200 permits 20 V at its input and limits its output, so the switch, U1, U5 and U8 stay below their maximum at a plug-in from zero (by calculation, `hw/sim/scripts/board_supply_options.py`). A loose plug is not covered by a limit; TC-217 measures it.
 
 ### RISK-047 Gate fails open when the hold-off supervisor U5 is missing or not soldered (P1)
 
@@ -563,6 +566,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **ADR-0036 note (2026-12-16, text by the assistant, not reviewed; scores not re-assessed):** HOLD_OK is pulled up to VDD_U1
   through R6 (100 kohm) with R29 (180 kohm) to ground, and reaches GPIO6 without a gate. It stays low when VDD_U1 is absent.
   The divider levels have no worst-case analysis yet.
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** R6 goes to +3V3 and U5 has its supply from +3V3. With VBUS gone and 3V3 still up, U5 measures no VDD_U1 and makes HOLD_OK low.
 
 ### RISK-050 Reset loop under a persistent overload after ADR-0023
 
@@ -646,6 +650,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-214
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the load switch limits +5V to 5.25 to 5.55 V in steady state. This is up to 0.25 V above the LED maximum of 5.3 V. The owner accepts this for the first board.
 
 ### RISK-057 The firmware image is the only current limiter (update path, compromise)
 
