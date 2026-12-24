@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The compliance file on paper (plan 33): A4, thumb tabs, running headers. compliance.css draws the figures. */
+
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; src: url("fonts/nunito-latin-wght-normal.woff2") format("woff2"); }
+
+html { font: 9.2pt/1.45 "Inter", sans-serif; color: #1b1e23; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+.chunk { break-before: page; }
+.chunk:first-child { break-before: auto; }
+h1, h2, h3, h4 { font-family: "Nunito", sans-serif; line-height: 1.2; break-after: avoid; }
+h1 { font-size: 20pt; font-weight: 850; margin: 0 0 5mm; }
+h2 { font-size: 13pt; font-weight: 800; margin: 7mm 0 2mm; }
+h3 { font-size: 10.5pt; font-weight: 800; margin: 5mm 0 1.5mm; }
+p, ul, ol { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
+ul, ol { padding-left: 5mm; }
+a { color: inherit; text-decoration: underline; text-decoration-color: #b9b7af; text-underline-offset: 1.5pt; }
+code { font: 8pt "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; border-left: 1pt solid #b9b7af; padding-left: 3mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8pt; line-height: 1.38; }
+thead { display: table-header-group; }
+th { text-align: left; border-bottom: 1.2pt solid #1b1e23; padding: 1mm 1.5mm 1mm 0; vertical-align: bottom; }
+td { border-bottom: .4pt solid #b9b7af; padding: 1.2mm 2mm 1.2mm 0; vertical-align: top; overflow-wrap: break-word; }
+tr { break-inside: avoid; }
+blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.2pt solid #1b1e23; }
+.sheet-figure { margin: 4mm 0 5mm; break-inside: avoid; overflow: visible; }
+.sheet-figure figcaption { font-size: 7.6pt; margin-top: 1.5mm; }
+.plate.matrix { max-width: 150mm; }
+.plate.ruler, .plate.route, .plate.clock { max-width: 145mm; }
+
+.cover h1 { font-size: 34pt; margin: 30mm 0 4mm; }
+.cover .lead { font-size: 13pt; color: #55585e; margin-bottom: 14mm; max-width: 120mm; }
+.cover .warn { border: 1.2pt solid #1b1e23; padding: 4mm 5mm; margin-bottom: 14mm; }
+.cover .warn b { display: block; font-size: 11pt; }
+.cover table { font-size: 9pt; }
+.cover th { width: 48mm; border-bottom: .4pt solid #b9b7af; font-weight: 600; vertical-align: top; }
+.contents td:last-child, .contents th:last-child, .guide td:last-child, .guide th:last-child { text-align: right; white-space: nowrap; padding-right: 0; }
+.contents td { padding-top: .75mm; padding-bottom: .75mm; }
+.contents tr.section td { font-weight: 700; border-bottom: 1pt solid #1b1e23; padding-top: 2.4mm; }
+.hash { font-family: "DejaVu Sans Mono", monospace; font-size: 7pt; color: #55585e; }
+.divider .big { font: 850 120pt/1 "Nunito", sans-serif; margin: 45mm 0 4mm; }
+.divider h1 { margin-bottom: 12mm; }
+.annex h3 { border-top: .6pt solid #1b1e23; padding-top: 2mm; }
+.annex ul { font-size: 8.4pt; }
+td:first-child:has(> span[id^="h-"]) { white-space: nowrap; }
+.guide .exploded { max-width: 128mm; margin: 0 auto; }
+.guide .sheet-figure { margin: 0 0 2mm; }
+.guide td { padding-top: .8mm; padding-bottom: .8mm; }

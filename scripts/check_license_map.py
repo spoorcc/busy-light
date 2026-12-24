@@ -36,6 +36,8 @@ RECORD_PREFIXES = ("sourcing/avl/", "sourcing/suppliers/")
 DOC_LICENCE = "CC-BY-NC-SA-4.0"
 # Files with a code-like suffix that are data or documentation (add with a reason).
 ALLOW: set[str] = {
+    # The map of the compliance file (plan 33): titles and sentences, treated as documentation.
+    "docs/regulatory/navigation.yaml",
     # Datasheet evidence data (HW-012, ADR-0017): repository-authored data with short vendor quotes,
     # treated as documentation (CC-BY-NC-SA-4.0). Owner/lawyer to confirm; see consolidation report.
     "hw/evidence/parts/2n7002.yaml",

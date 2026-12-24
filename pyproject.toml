@@ -64,6 +64,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 # Documentation site (plan 28): the block data is prose, one group per line; tests compare literal counts.
 "docs/site/circuits/blocks.py" = ["E501"]
 "scripts/tests/test_docs_*.py" = ["PLR2004"]
+# Compliance view (plan 33): long lines of SVG and HTML markup; places on the drawing sheet are literals.
+"scripts/docs_compliance_art.py" = ["E501", "PLR2004"]
+"scripts/build_compliance_pdf.py" = ["E501"]
+"scripts/docs_compliance*.py" = ["E501"]
 # The browser tests compare voltages and currents of the experiments with literal limits.
 "docs/site/browser_tests/test_experiments.py" = ["PLR2004"]
 # A circuit file is a drawing: one statement for each element.
@@ -106,6 +110,11 @@ strict = true
 # KiCad's pcbnew is installed with the KiCad image only and has no stubs: missing in CI python-tools, untyped in the image.
 [[tool.mypy.overrides]]
 module = ["pcbnew", "kiutils.*"]
+ignore_missing_imports = true
+
+# The print of the compliance file (plan 33) uses packages of the site job only.
+[[tool.mypy.overrides]]
+module = ["playwright.*", "markdown_it.*"]
 ignore_missing_imports = true
 
 # Blender scene script (scripts/render_pcb_photoreal.py): bpy and mathutils come with Blender only, and the scene code is

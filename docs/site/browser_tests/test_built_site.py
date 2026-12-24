@@ -84,6 +84,9 @@ def test_repository_links_point_at_files_that_exist() -> None:
 def test_incident_use_carries_the_claim_boundary() -> None:
     """SYS-049."""
     for page in SOURCE.rglob("*.md"):
+        # copies of the regulatory file (plan 33): there "incident" is the term of CRA Art. 14
+        if (SOURCE / "_generated" / "compliance") in page.parents:
+            continue
         for section in re.split(r"(?m)^(?=#{2,3} )", _text(page)):
             if re.search(r"(?i)\b(incident|intervention)", section):
                 assert BOUNDARY in " ".join(section.split()).lower(), page.name
@@ -101,3 +104,45 @@ def test_every_netlist_part_appears_on_an_explanation_page() -> None:
 def test_a_guide_for_an_unbuilt_function_says_so(name: str) -> None:
     """Plan 28 amendment 2: the guide must not read as if the function works."""
     assert "Not available yet" in _text(SITE / "how-to" / f"{name}.html")
+
+
+# ---- compliance file (plan 33) ----------------------------------------------------------------
+
+COMPLIANCE = SITE / "compliance"
+MIN_PAGES = 30
+MIN_SHEETS = 100
+
+
+def test_every_link_of_the_compliance_pages_has_a_target() -> None:
+    """The drawings and the table lines use plain HTML links, which Sphinx does not check."""
+    ids: dict[Path, set[str]] = {}
+    lost = []
+    pages = sorted(COMPLIANCE.rglob("*.html"))
+    assert len(pages) > MIN_PAGES
+    for page in pages:
+        for href in set(re.findall(r'<a\b[^>]*\bhref="([^"]+)"', _text(page))):
+            if re.match(r"[a-z]+:", href):
+                continue
+            path, _, anchor = href.partition("#")
+            target = (page.parent / path).resolve() if path else page
+            if not target.is_file():
+                lost.append(f"{page.name}: {href}")
+                continue
+            if anchor and target.suffix == ".html":
+                if target not in ids:
+                    ids[target] = set(re.findall(r'\bid="([^"]+)"', _text(target)))
+                if anchor not in ids[target]:
+                    lost.append(f"{page.name}: {href}")
+    assert lost == []
+
+
+def test_the_print_file_is_there_and_complete() -> None:
+    data = (COMPLIANCE / "lumnal-compliance-file.pdf").read_bytes()
+    assert data.startswith(b"%PDF-")
+    assert len(re.findall(rb"/Type\s*/Page\b(?!s)", data)) > MIN_SHEETS
+
+
+def test_the_start_page_of_the_compliance_file_says_what_is_missing() -> None:
+    html = " ".join(_text(COMPLIANCE / "index.html").split())
+    assert "No test has run" in html
+    assert "No page states that Lumnal is compliant" in html

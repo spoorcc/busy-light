@@ -8,6 +8,8 @@ compliance statement, and it is not legal advice.
 has reviewed the drafts, and no conformity evidence exists. Each unknown has an issue in the
 [register of open points](repo:docs/regulatory/open-issues.md).
 
+The [compliance file](../compliance/index.md) shows all of it by product part, by question, by date and in legal order.
+
 ## What the project is assumed to be
 
 The applicability assessment (RAA-001, 2026-12-24) rests on these owner answers:

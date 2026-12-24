@@ -19,6 +19,30 @@ the normal process**, not reconstructed at the end. The repository is the techni
 | What is still unknown? | `open-issues.md` |
 | Log of design checks and findings | `compliance-matrix.md` |
 
+**Easier way in:** the documentation site shows this file by product part, by question, by date and in legal order
+(`docs/site/compliance/`, plan 33), and prints it as one A4 document. Both are generated from the files in this folder.
+
+### Update the site and the print
+Edit the controlled file here. Then run one command, as often as you like:
+
+```sh
+scripts/update_compliance.sh          # pages, links, checks, tests and the PDF in build/
+scripts/update_compliance.sh --site   # the same, and the complete site in build/site/
+```
+
+| What changed | What to do besides the edit |
+|--------------|-----------------------------|
+| A text, a score, a status, a table value, a date of assessment | Nothing. Text, figures, counts and page numbers follow |
+| A new hazard, checklist line or open point | Add its ID to a part in `navigation.yaml`. The command names each one that is missing |
+| A new or renamed document in `technical-file/0n-*/` | Nothing for the page. Add it to `read` of a part if that part needs it |
+| A legal date | Correct `dates` in `navigation.yaml`. The command stops if its `proof` is no longer in the text |
+| The first test has run, a manufacturer is known, a review is done | Correct `state` in `navigation.yaml`. The command stops until that is done |
+| Housing or board | Nothing. The drawing reads `mech/analysis/housing_params.py` and the board file |
+| A new part of the product | Add it to `parts` in `navigation.yaml`, and its place to `CALLS` in `scripts/docs_compliance_art.py` |
+
+Generators: `scripts/docs_compliance_data.py` (reads and checks), `docs_compliance_art.py` (drawings), `docs_compliance.py`
+(pages), `build_compliance_pdf.py` (print). The CI runs the same tests and prints the PDF with each site build.
+
 ## 1. Workflow
 1. **Regulatory Applicability Assessment** (`applicability.md`) -- done *before* system requirements, revisited at every
    architecture change (adding radio, battery, mains, cloud, new market...). Output: list of applicable legislation,

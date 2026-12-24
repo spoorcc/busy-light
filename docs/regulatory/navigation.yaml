@@ -1,0 +1,192 @@
+# The way in to the compliance file (plan 33). This file holds no assessment. It names IDs, headings and proofs.
+# scripts/docs_compliance_data.py fails when an ID, a heading or a line does not exist in the controlled files,
+# when a hazard, a checklist line or an open point belongs to no part, or when a "proof" is not in its source.
+
+# What the drawing, the cover and the start page say about the file. When the file moves on, the proof is gone, the
+# build stops here, and "value" and "says" must be corrected.
+state:
+  manufacturer: {value: "unknown", says: "The manufacturer is unknown.", source: applicability, proof: "| Manufacturer | **Unknown.**"}
+  evidence: {value: "none", says: "No test has run.", source: conformity-test-plan, proof: "**No test has run."}
+  review: {value: "none", says: "Nobody outside the project has reviewed it.", source: product-safety-risk-assessment, proof: "**Independent reviewer:** none yet"}
+
+# Sections of the technical file. The numbers and folders are those of technical-file/INDEX.md.
+sections:
+  - {nr: "00", title: "Index, applicability, open points"}
+  - {nr: "01", title: "General description and route"}
+  - {nr: "02", title: "Design drawings"}
+  - {nr: "03", title: "Risk and safety"}
+  - {nr: "04", title: "Standards and testing"}
+  - {nr: "05", title: "Cybersecurity"}
+  - {nr: "06", title: "Label and user information"}
+  - {nr: "07", title: "Suppliers and substances"}
+  - {nr: "08", title: "Production and quality"}
+  - {nr: "09", title: "Declaration of conformity"}
+
+# The parts of the drawing, in the order of the balloons. "rows" are the first words of lines in
+# essential-requirements-checklist.md. "read" names a document and the start of a heading in it.
+parts:
+  - key: housing
+    title: Housing and button
+    lead: The shell that people touch. It must stay cool enough, stay in one piece and not feed a fire.
+    hazards: [H-04, H-05, H-10, H-11]
+    rows: ["LVD 2(b)", "LVD 2(c)", "LVD 3(a)", "LVD 3(b)"]
+    issues: [42, 43, 44]
+    figures: [temperature]
+    read:
+      - [product-safety-risk-assessment, "4.1"]
+      - [standards-list, "2.2"]
+  - key: led-ring
+    title: LED ring
+    lead: The light itself. The questions are flashing, glare, blue light and whether the law calls it a lamp.
+    hazards: [H-06, H-07]
+    rows: ["LVD 2(b)", "LVD 2(c)", "(EU) 2019/2020"]
+    issues: [45, 46, 58]
+    figures: [light]
+    read:
+      - [flow-flash-safety-basis, "3"]
+      - [product-safety-risk-assessment, "4.3"]
+  - key: radio
+    title: Radio module
+    lead: Bought with its own certificate. That certificate does not cover the finished product.
+    hazards: [H-08]
+    rows: ["Health: electromagnetic", "1(a) emission", "1(b) immunity", "2 fixed", "3(2) effective", "3(3)(a)", "3(4) common", "10(2) can"]
+    issues: [47, 48, 49, 50, 64]
+    figures: []
+    read:
+      - [product-description, "4"]
+      - [product-safety-risk-assessment, "4.2"]
+      - [conformity-test-plan, "3"]
+  - key: firmware
+    title: Firmware
+    lead: The part that can change after the sale. It carries the cybersecurity law and some of the safety.
+    hazards: [H-13, H-15]
+    rows: ["3(3)(d)", "3(3)(e)", "3(3)(f)", "3(3)(g)", "3(3)(i)", "(EU) 2023/826", "Report of exploited"]
+    issues: [52, 53, 54, 55, 56, 57, 61]
+    figures: [reporting]
+    read:
+      - [cybersecurity-risk-assessment, "4"]
+      - [cybersecurity-risk-assessment, "6"]
+      - [vulnerability-handling, "3a"]
+      - [key-management, "2"]
+      - [licence-compatibility, "Compatibility"]
+  - key: board
+    title: Circuit board
+    lead: Power switch, tracks and parts. The switch on this board is the last stop when the firmware fails.
+    hazards: [H-02, H-12, H-14]
+    rows: ["LVD 2(d)", "LVD 3(c)", "RoHS Art.", "REACH Art."]
+    issues: [40, 59]
+    figures: []
+    read:
+      - [standards-list, "2.2"]
+      - [substances-and-waste, "3"]
+      - [board-traceability, "Board"]
+  - key: usb-input
+    title: USB-C input
+    lead: The only way in for energy. The charger belongs to the user, so its faults must be expected.
+    hazards: [H-01, H-02, H-03]
+    rows: ["LVD 1(b)", "LVD 2(a)", "LVD 3(c)"]
+    issues: [41, 63]
+    figures: []
+    read:
+      - [product-safety-risk-assessment, "1.1"]
+      - [conformity-test-plan, "2"]
+  - key: label
+    title: Label
+    lead: A small square on the back. More must stand on it than may fit.
+    hazards: []
+    rows: ["LVD 1(a)", "CE marking on", "Type, batch"]
+    issues: [62]
+    figures: [label]
+    read:
+      - [labelling-and-user-information, "1"]
+  - key: mount
+    title: Wall and stand mount
+    lead: Three lugs hold the unit above a desk or a head.
+    hazards: [H-09]
+    rows: ["LVD 2(c)", "LVD 3(a)"]
+    issues: []
+    figures: []
+    read:
+      - [product-safety-risk-assessment, "1.1"]
+  - key: box
+    title: Box and manual
+    lead: What the user reads, and what the user throws away.
+    hazards: [H-10, H-13]
+    rows: ["LVD 1(a)", "WEEE Art.", "PPWR Art.", "Instructions, safety"]
+    issues: [60]
+    figures: []
+    read:
+      - [labelling-and-user-information, "2"]
+      - [labelling-and-user-information, "3"]
+      - [substances-and-waste, "4"]
+      - [substances-and-waste, "5"]
+  - key: manufacturer
+    title: The manufacturer
+    lead: On a drawing the maker stands in the title block. Here that box is empty, and nothing can be sold until it is filled.
+    hazards: []
+    rows: ["Technical documentation", "Conformity assessment", "Type, batch", "Series production", "Complaint register", "Report of exploited", "Report of accidents", "Records for"]
+    issues: [36, 37, 38, 39, 51, 65, 66, 67]
+    figures: [route]
+    read:
+      - [notified-body-dossier, "1"]
+      - [applicability, "4"]
+      - [production-control, "1"]
+      - [DoC-template, "Before"]
+
+# Questions that a reader brings. "hazard" takes the answer from the hazard table. Other answers name a proof.
+# "count" gives numbers for the answer: the table lines or numbered points under that heading.
+questions:
+  - {ask: "Can it catch fire?", hazard: H-02}
+  - {ask: "Can it burn my skin?", hazard: H-04}
+  - {ask: "Can the light trigger a seizure?", hazard: H-07}
+  - {ask: "Is it safe near a small child?", hazard: H-10}
+  - {ask: "What if someone attacks it?", hazard: H-15}
+  - ask: "What has been tested?"
+    answer: "Nothing yet. The plan exists."
+    read: [conformity-test-plan, "3"]
+    proof: "No test has run."
+  - ask: "Must a notified body look at it?"
+    answer: "No, if three standards are applied in full."
+    read: [notified-body-dossier, "1"]
+    proof: "are applied in full, within the restrictions of their citation"
+  - ask: "Which laws apply?"
+    answer: "{sure}, from radio to product liability. {open} more are not settled."
+    read: [applicability, "2"]
+    proof: "### 2.1 Acts that apply when a unit is placed on the market"
+    count: {sure: "2.1", open: "2.2"}
+  - ask: "What stops a sale today?"
+    answer: "{things} things. The first is a manufacturer."
+    count: {things: "4"}
+    read: [notified-body-dossier, "4"]
+    proof: "1. Manufacturer entity (issue #36)."
+
+# Dates on the time line. "law" picks the row, "proof" stands in the source.
+dates:
+  - {from: 2026-08-12, law: "Packaging", what: "Packaging law applies", source: applicability, proof: "**Applies since 12 Aug 2026**"}
+  - {from: 2026-09-11, law: "Cyber Resilience Act", what: "Report exploited flaws", source: applicability, proof: "**Reporting (Art. 14) from 11 Sep 2026"}
+  - {from: 2026-12-09, law: "Product liability", what: "New liability law", source: applicability, proof: "Units placed on the market after 9 Dec 2026"}
+  - {from: 2026-12-11, until: 2027-12-31, law: "RoHS", what: "Lead exemptions end", source: applicability, proof: "Several lead exemptions end between 11 Dec 2026 and 31 Dec 2027"}
+  - {from: 2025-08-01, until: 2027-12-10, law: "Radio cybersecurity", what: "Radio cyber rules in force", source: applicability, proof: "Units placed from 1 Aug 2025 to 10 Dec 2027"}
+  - {from: 2027-12-11, law: "Cyber Resilience Act", what: "All other duties", source: applicability, proof: "all other duties from 11 Dec 2027"}
+  - {from: 2028-06-11, law: "Cyber Resilience Act", what: "Old certificates end", source: applicability, proof: "until 11 June 2028 at the latest"}
+  - {from: 2028-08-12, law: "Packaging", what: "Common label, or later", source: applicability, proof: "harmonised label from 12 Aug 2028 or later"}
+
+# Short names of the lines of the label list (labelling-and-user-information, section 1), for the label figure.
+label_items:
+  U1: "CE marking"
+  U2: "Type and serial number"
+  U3: "Manufacturer, postal address, web address"
+  U4: "Crossed-out bin"
+  U5: "5 V DC and current"
+  U6: "Unit identifier, passphrase, QR code"
+  U7: "Notified body number (Module H only)"
+  U8: "Prototype text (prototypes only)"
+
+# Figures that stand beside the controlled text, after the heading named here.
+figures:
+  risk-matrix: {doc: product-safety-risk-assessment, after: "3"}
+  temperature: {doc: product-safety-risk-assessment, after: "4.1"}
+  light: {doc: product-safety-risk-assessment, after: "4.3"}
+  route: {doc: notified-body-dossier, after: "1"}
+  reporting: {doc: vulnerability-handling, after: "3a"}
+  label: {doc: labelling-and-user-information, after: "1"}

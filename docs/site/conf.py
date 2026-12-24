@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import docs_art  # noqa: E402
 import docs_circuits  # noqa: E402
+import docs_compliance  # noqa: E402
 import docs_howto_panels  # noqa: E402
 import docs_registers  # noqa: E402
 import docs_requirements  # noqa: E402
@@ -98,7 +99,7 @@ html_theme_options = {
 html_logo = "_art/logo.svg"
 html_favicon = "_art/logo.svg"
 html_static_path = ["_static", "_art"]
-html_css_files = ["custom.css"]
+html_css_files = ["custom.css", "compliance.css"]
 html_js_files = ["lab.js"]
 html_show_sphinx = False
 
@@ -119,6 +120,7 @@ docs_howto_panels.generate()
 docs_requirements.generate()
 docs_trace.generate()
 docs_registers.generate()
+docs_compliance.generate()
 
 
 def setup(app):

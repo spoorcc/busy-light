@@ -113,6 +113,13 @@ reference/evidence-register
 ```
 
 ```{toctree}
+:caption: Compliance
+:hidden:
+
+compliance/index
+```
+
+```{toctree}
 :caption: Explanation
 :hidden:
 

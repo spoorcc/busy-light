@@ -18,3 +18,5 @@ legal statements *(verify)*.
 5. Does it produce technical-file evidence (drawing, report, declaration)? Put/link it under `docs/regulatory/technical-file/`
    and update `INDEX.md` status.
 6. List open compliance questions for the user; never state the product "is CE compliant" - state which evidence exists.
+7. After any change in `docs/regulatory/`, run `scripts/update_compliance.sh`. It regenerates the compliance pages and the
+   PDF, and names what is missing in `navigation.yaml`. Never edit generated pages or figures by hand.
