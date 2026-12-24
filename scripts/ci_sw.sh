@@ -8,6 +8,8 @@
 #    and power_cap.c, 90 % statement and 80 % branch for the other files under sw/app/src that a
 #    suite builds (verification-strategy.md; plan 13 section 6).
 # 4. The application build for native_sim.
+# The flow format has its own checks after step 2: the validator is built for the host and compared
+# with the corpus, the annex and the JSON schema (plan 30 T23, T25, T31).
 # The target build (esp32c3_devkitm) is NOT in CI: it needs the RISC-V toolchain (see
 # docs/verification/reports/sw-target-build-*.md). The mutation check is a separate command
 # (scripts/run_mutants.sh, about 15 minutes) and does not run here.
@@ -17,6 +19,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 SRC=sw/app/src
 PURE_C=(power_cap led_out)
+# Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
+FULL_FLOW=(flow_parse flow_validate flow_hosts)
+FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
+for m in "${FLOW_C[@]}"; do PURE_C+=("flow/$m"); done
 TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
 
 echo "== sw: structural checks"
@@ -39,6 +45,12 @@ else
   exit 1
 fi
 
+echo "== sw: flow format (host build of the validator)"
+FLOW_CLI="$(CFLAGS_EXTRA="-g -fsanitize=address,undefined -fno-sanitize-recover=all" \
+  scripts/build_flow_tools.sh "$TWISTER_OUT-flow-tools")"
+python3 -I scripts/check_flow_corpus.py "$FLOW_CLI"
+python3 -I scripts/check_flow_annex.py "$FLOW_CLI"
+
 # Zephyr's pip step refuses to run outside a virtual environment.
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then
   python3 -m venv "$ROOT/.venv-sw"
@@ -46,6 +58,8 @@ if [[ -z "${VIRTUAL_ENV:-}" ]]; then
   source "$ROOT/.venv-sw/bin/activate"
 fi
 python3 -m pip install --quiet west gcovr
+python3 -m pip install --quiet -r scripts/requirements-ci.txt
+python3 scripts/check_flow_schema.py
 [[ -d .west ]] || west init -l sw
 west update --narrow -o=--depth=1
 west packages pip --install
@@ -62,13 +76,14 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in "${PURE_C[@]}"; do
+  for m in power_cap led_out "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100
   done
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out)\.c" \
+    --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
     --fail-under-branch 80
   # Simulation code has its own gate, so it cannot lift the figure of the product code (plan 32).

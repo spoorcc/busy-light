@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_hosts.c
++++ b/sw/app/src/flow/flow_hosts.c
+@@ -168,7 +168,7 @@
+ 
+ 	return (net8 == 0U) ||		    /* this network, 0.0.0.0/8 */
+ 	       (net8 == 127U) ||	    /* loopback */
+-	       ((addr >> 16) == 0xA9FEU) || /* link-local, 169.254.0.0/16 */
++	       ((addr >> 16) == 0xA9FFU) || /* link-local, 169.254.0.0/16 */
+ 	       (net8 >= 224U) ||	    /* multicast, reserved and broadcast */
+ 	       ((self->own_ipv4 != 0U) && (addr == self->own_ipv4));
+ }

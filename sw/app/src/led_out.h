@@ -28,11 +28,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-struct led_rgb {
-	uint8_t r;
-	uint8_t g;
-	uint8_t b;
-};
+#include "led_rgb.h"
 
 enum led_out_result {
 	LED_OUT_SENT,      /* the frame went out unchanged */

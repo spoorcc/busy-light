@@ -130,7 +130,7 @@
 - **Procedure:** Plan 30 T1, T23, T25: every limit one over and at the limit; one corpus file per `FLOW_ERR_*` code; parameter ranges; the annex example as golden vector; schema script and corpus script.
 - **Expected result / pass criteria:** each reject file gives its code; nothing stored on error; scripts exit 0.
 - **Automated:** yes (`sw/app/tests/flow_parse`, `flow_validate`, `scripts/check_flow_corpus.py`; step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-353 Fuzz of flow input
 
@@ -139,7 +139,7 @@
 - **Procedure:** Plan 30 T2 over `flow_parse`, `flow_validate`, `flow_import_compact`.
 - **Expected result / pass criteria:** as SW-013.
 - **Automated:** yes (step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, 10000 mutants; the one-hour run is not run)
 
 ### TC-358 Credential slot and host rules
 
@@ -148,7 +148,7 @@
 - **Procedure:** Plan 30 T10.
 - **Expected result / pass criteria:** the credential is never matched wrongly; network cases in plan 31.
 - **Automated:** yes
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, pure cases)
 
 ### TC-361 Engine resource and time budgets
 
@@ -175,7 +175,7 @@
 - **Procedure:** Plan 30 T12, T19 and the byte golden vector of T11.
 - **Expected result / pass criteria:** as SW-017.
 - **Automated:** yes (compact form in step 1; store in 1b)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, compact form only)
 
 ### TC-365 Authentication, CSRF and encoding
 

@@ -612,7 +612,7 @@
 - **Procedure:** Plan 30 T11: repeat export, foreign file round trip, compact form round trip and byte golden vector, search of the output for secrets.
 - **Expected result / pass criteria:** byte-identical; no secret.
 - **Automated:** yes (step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-357 Import is disabled and summarised
 

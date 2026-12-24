@@ -70,6 +70,76 @@
       "file": "sw/app/src/power_cap.c",
       "suite": "power_cap",
       "description": "A shed edge that the interrupt saw before a reset is not counted at the next boot."
+    },
+    {
+      "name": "flow-cycle-accepted",
+      "patch": "flow-cycle-accepted.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_parse",
+      "description": "A flow with a loop is accepted."
+    },
+    {
+      "name": "flow-second-wire-accepted",
+      "patch": "flow-second-wire-accepted.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_parse",
+      "description": "An input takes more than one wire."
+    },
+    {
+      "name": "flow-node-limit-off-by-one",
+      "patch": "flow-node-limit-off-by-one.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_validate",
+      "description": "The limit of the nodes over all flows is one too low."
+    },
+    {
+      "name": "flow-poll-limit-off-by-one",
+      "patch": "flow-poll-limit-off-by-one.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_validate",
+      "description": "One poll source too many is accepted."
+    },
+    {
+      "name": "flow-duplicate-key-accepted",
+      "patch": "flow-duplicate-key-accepted.patch",
+      "file": "sw/app/src/flow/flow_parse.c",
+      "suite": "flow_parse",
+      "description": "The second of two equal parameter keys wins silently."
+    },
+    {
+      "name": "flow-overlong-utf8-accepted",
+      "patch": "flow-overlong-utf8-accepted.patch",
+      "file": "sw/app/src/flow/flow_parse.c",
+      "suite": "flow_parse",
+      "description": "An overlong UTF-8 form is accepted."
+    },
+    {
+      "name": "flow-host-port-ignored",
+      "patch": "flow-host-port-ignored.patch",
+      "file": "sw/app/src/flow/flow_hosts.c",
+      "suite": "flow_hosts",
+      "description": "The allow list does not compare the port."
+    },
+    {
+      "name": "flow-link-local-allowed",
+      "patch": "flow-link-local-allowed.patch",
+      "file": "sw/app/src/flow/flow_hosts.c",
+      "suite": "flow_hosts",
+      "description": "A flow can contact a link-local address."
+    },
+    {
+      "name": "flow-credential-port-ignored",
+      "patch": "flow-credential-port-ignored.patch",
+      "file": "sw/app/src/flow/flow_credentials.c",
+      "suite": "flow_hosts",
+      "description": "A credential goes to another port of its host."
+    },
+    {
+      "name": "flow-crc-ignored",
+      "patch": "flow-crc-ignored.patch",
+      "file": "sw/app/src/flow/flow_export.c",
+      "suite": "flow_parse",
+      "description": "A damaged stored form is not noticed."
     }
   ]
 }

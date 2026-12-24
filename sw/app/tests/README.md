@@ -9,7 +9,11 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
 | `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 16 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
 | `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 8 | `sw/app/src/sim/sim_state.c`: TC-037 (SYS-037), the state of the simulation panel |
-| `mutants/` | none | none | The named mutants of plan 13 section 6 as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
+| `flow_parse/` (`lumnal.flow_parse`) | `native_sim/native/64` | 13 | `sw/app/src/flow/flow_parse.c`, `flow_export.c`: TC-352, TC-353, TC-356 (SW-012, SW-013, SYS-059), the corpus and the fuzz loop |
+| `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
+| `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
+| `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
+| `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
 The case counts are the `ZTEST` lines in each suite (`python3 scripts/readme_facts.py` counts them).
 
@@ -20,9 +24,9 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c` and `flow_hosts.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
-The mutation check is a separate command, about 5 minutes: `scripts/run_mutants.sh`.
+The mutation check is a separate command, about 10 minutes: `scripts/run_mutants.sh`.
 
 The simulation has its own tests in `sw/app/sim_tests/` (pytest and a browser), run by `scripts/ci_sim.sh`.
 
@@ -32,4 +36,5 @@ Each suite has its own devicetree overlay or none (`sw/app/boards/*.overlay` doe
 What the tests do **not** show: retention of the store over a brown-out and a power-on reset, the real watchdog,
 the reset-cause mapping on the ESP32-C3, the interrupt context (the emulator calls the edge callback from the
 calling thread), the real LED driver (SW-011 criterion 8), and the target build. These are bench steps or need
-the toolchain. The record of the last run is `docs/verification/reports/sw-power-cap-unit-tests.md`.
+the toolchain. The records of the last runs are
+`docs/verification/reports/sw-power-cap-unit-tests.md` and `sw-flow-unit-tests.md`.

@@ -1,8 +1,8 @@
 # Flow engine and light composition: detailed design (increment 1a, element ARCH-020)
 
-- **Status:** Draft, revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: **NO-GO until annex revision 4 is approved** (section 13); no GO is claimed.
+- **Status:** Draft, **revision 4 (2026-12-24): section 2.2 replaces the parts of this document that it names**. Earlier: revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: the round on revision 3 (RV-043) gave **NO-GO**; annex revisions 4 and 5 are not approved (section 13); no GO is claimed.
 - **Date:** 2026-12-19  **Author:** the assistant (Elephant), for the owner Ben Spoor
-- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 3, Draft), ADR-0040 (Accepted)
+- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 5, Draft), ADR-0040 (Accepted)
 - **Requirements:** SYS-056 to SYS-063, SW-012 to SW-022, SW-011, SW-015 (Approved); SYS-057 numbers still open (Q-D)
 - **Scope:** increment 1a only (pure C that runs on the PC; plan 30 section 1). Increment 1b (network glue, store, page) and increment 2 (editor) are not designed here.
 - **Not run:** no code was written and no test was run. The sizes in section 4 and the flash-count result in section 2 (F2) were computed with throw-away programs in the session scratchpad; they are design estimates, not target measurements (spike T13 is not run).
@@ -52,6 +52,32 @@ Found while detailing the design. Severity as in the process (Critical, High, Me
 | F15 | All sources | Annex 6.7 (b); SYS-033 amendment proposed (Draft); section 6.2 and 10 |
 
 Findings F2, F3, F13 and F14 are safety findings and block step 3 together with the open analysis of Q-D. F4, F5, F7, F17 and F18 need annex revision 4; F16 needs a change of plan 5.2. None of the findings changes an Approved requirement text. F2 may change the bracketed numbers of SYS-057, which the requirement already says the analysis confirms or changes.
+
+### 2.2 Revision 4: resolutions of RV-041 and RV-043 for steps 1, 2 and 5
+
+Where this table and a later section differ, **this table wins**. "Owner" marks an answer of `docs/journal/2026-12-19-plan-30-readiness-decisions.md`. The other rows are design decisions of the assistant; the owner can override each one.
+
+| # | Replaces | Resolution | Source |
+|---|----------|------------|--------|
+| D1 | 4.2, 6.1, 10 | **Build in place, one image.** `_begin` stops all effects and the running image. `_add` checks one document against the set limits and builds its nodes, cells and parameters directly into the image. `_commit` builds the consumer index and the source table and runs the initial pass. A failure at any point leaves no flow running, sets `load_failed`, and shows rank 3. The glue reads each document from its stored compact form into one transient `flow_doc`. The signatures of plan 5.2 stay; its comment "a failure leaves the running image unchanged" no longer holds | Owner |
+| D2 | 6.2, annex 6.7 | Push staleness applies to every set with a `src.push` node | Owner |
+| D3 | annex 8 | `src.poll` gets the output `state`, last in port order. It follows the posted text when that names a state, else `unknown` | Owner; the "names a state" rule is the assistant's reading |
+| D4 | 6.3, 6.5 | The engine does not render. The flow thread calls `flow_engine_run`, then `flow_fx_render`, then publishes. The engine knows no type of `flow_fx.h` | RV-043 |
+| D5 | 6.3 step 4, 6.4 | **Effect port.** `flow_engine_config.fx` is a small table with `run(user, act, now)` and `stop_all(user)`. An activation holds node index, type, flow, decoded parameters and a copy of the input cells. The engine keeps one ordered list of at most [16] activations per run, `fx.off` included; there is no mask. Step 3 turns an activation into a `struct flow_fx_cmd` | RV-043, A17 |
+| D6 | 6.3 step 5 | One pass covers one flow. The counter is read at the start of a run and after each pass. Annex 6 rule 8 says which flow is faulted | RV-043 |
+| D7 | 6.4 | An evaluator returns one of three results: not computed, computed and held, computed and emitted. Only the last one wakes consumers | RV-041 R3 |
+| D8 | 6.2 | `post_error` writes only the inbox. The drain sets `ok`, `state` and `error` in the flow thread | RV-041 R6 |
+| D9 | 5.1 | The parser keeps the text offset of each node and reads the node again in the second phase. No table of parameter ranges exists | RV-043 |
+| D10 | 5.2 | The parser checks the presence of top-level keys and resolves port names. The document cannot show either. Annex 12 gives the one precedence list | RV-043 |
+| D11 | 3.1, 5.2 | `flow_validate` uses `flow_hosts` for the URL. `flow_hosts` moves to step 1 and the CLI links it | RV-043 |
+| D12 | 4.1 | Step 2 asserts the size of the engine plus a fixed reserve of [5168] bytes (the other rows of 4.3) against `LUMNAL_FLOW_RAM_MAX`. Step 4 replaces the reserve by the real sizes | RV-041 R14 |
+| D13 | 4.3 | Arena record of a node: one 32-bit word per parameter in table order. An integer, boolean or enum is the value or its default. Any other kind is the arena offset of `length (2), bytes`, padded to 4, or 0 when absent | RV-041 R2 |
+| D14 | 5.2 | Per-flow limits are the set limits applied to one flow. `flow_validate` runs `flow_set_add` on an empty accumulator. `flow_set_end` has no work left and is not built | RV-041 R12 |
+| D15 | plan 5.1 | The CLI takes several files and then checks them as one set, and `--compact` reads the stored form. So every code of annex 12 has a corpus file, as SW-012 asks | RV-043 |
+| D16 | plan 5.1 | `flow_cred_match(slot, scheme, authority)` of plan 5.2 stands, and `flow_host_refused` also refuses 0.0.0.0/8, reserved addresses and broadcast | RV-043 |
+| D17 | F17, 4.3 | A `rows` record has at most 561 bytes | RV-043 |
+
+**Still open, and not built:** all of step 3 (gated by the Q-D analysis; RV-041 A1, A2, A9 and A12 belong to it) and the parts of step 4 that need it (RV-041 A4 and A13). Presets are checked by the validator only; their golden frames (T9) need step 3.
 
 ## 3. Module architecture
 
@@ -384,7 +410,7 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 | Item | Decided by | Blocks |
 |------|------------|--------|
 | F2 value of the change limit, the flash standard, thresholds and the final numbers (Q-D analysis) | Owner, with the analysis | Steps 3 and 4, SYS-057 numbers |
-| Text of annex revision 4 (drafted, Draft) | Owner approves the text | Step 1 |
+| Text of annex revisions 4 and 5 (drafted, Draft) | Owner approves the text | Approval of step 1 and 2; the code is written against the draft on a branch after the owner's request of 2026-12-24 to implement the documented firmware |
 | SYS-033 amendment (all sources), proposed as Draft | Owner approves the text | Release; not step 1 or 2 |
 | System RAM peak of the loading path (25.1 KiB with one transient document) | Owner, after the spike and with plan 31 | Plan 31 |
 | F1, F6, F8, F9, F10, F11, F19, F20 | Decided here (Design); the owner reviews this document | none; the owner may override |

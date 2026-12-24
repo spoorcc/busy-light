@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"p","type":"src.push"},{"id":"a","type":"scale","params":{"in_min":1,"in_max":1}}],"wires":[["p.level","a.in"]]}

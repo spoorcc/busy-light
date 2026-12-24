@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_parse.c
++++ b/sw/app/src/flow/flow_parse.c
+@@ -822,7 +822,7 @@
+ 		if (k == desc->n_params) {
+ 			return fail(p, (struct flow_error){FLOW_ERR_UNKNOWN_KEY, n, key.start});
+ 		}
+-		if (value[k].kind != TOK_END) {
++		if ((value[k].kind != TOK_END) && (k == PARAMS_MAX)) {
+ 			return fail(p, (struct flow_error){FLOW_ERR_DUP_KEY, n, key.start});
+ 		}
+ 		value[k] = value_of(p, &key, &pos);

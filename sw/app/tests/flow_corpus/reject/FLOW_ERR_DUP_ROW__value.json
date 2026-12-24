@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"p","type":"src.push"},{"id":"m","type":"map_state","params":{"rows":[[1,"success"],[1,"failure"]]}}],"wires":[["p.level","m.in"]]}

@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_parse.c
++++ b/sw/app/src/flow/flow_parse.c
+@@ -61,7 +61,7 @@
+ 	uint8_t hi = 0xBFU;
+ 	uint16_t n;
+ 
+-	if ((s[0] >= 0xC2U) && (s[0] <= 0xDFU)) {
++	if ((s[0] >= 0xC0U) && (s[0] <= 0xDFU)) {
+ 		n = 2U;
+ 	} else if ((s[0] & 0xF0U) == 0xE0U) {
+ 		n = 3U;

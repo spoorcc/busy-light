@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_validate.c
++++ b/sw/app/src/flow/flow_validate.c
+@@ -713,7 +713,7 @@
+ 	}
+ 	if (sum.flows > CONFIG_LUMNAL_FLOW_FLOWS_ENABLED_MAX) {
+ 		rc = FLOW_ERR_LIMIT_FLOWS;
+-	} else if ((sum.nodes > N_NODES) || (sum.manual > CONFIG_LUMNAL_FLOW_MANUAL_MAX)) {
++	} else if ((sum.nodes >= N_NODES) || (sum.manual > CONFIG_LUMNAL_FLOW_MANUAL_MAX)) {
+ 		rc = FLOW_ERR_LIMIT_NODES;
+ 	} else if (sum.wires > CONFIG_LUMNAL_FLOW_WIRES_MAX) {
+ 		rc = FLOW_ERR_LIMIT_WIRES;

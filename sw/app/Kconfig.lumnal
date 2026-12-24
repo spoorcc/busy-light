@@ -129,4 +129,68 @@ config LUMNAL_SIM_PANEL_PORT
 	default 8081
 	depends on LUMNAL_SIM_PANEL
 
+menu "Flow engine limits (plan 30, annex section 8)"
+
+config LUMNAL_FLOW_NODES_MAX
+	int "Nodes over all enabled flows"
+	default 64
+	range 1 254
+
+config LUMNAL_FLOW_WIRES_MAX
+	int "Wires over all enabled flows"
+	default 128
+	range 1 254
+
+config LUMNAL_FLOW_FLOWS_ENABLED_MAX
+	int "Enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_POOL_MAX
+	int "Parameter bytes of one flow"
+	default 2048
+	range 64 8192
+
+config LUMNAL_FLOW_ARENA_MAX
+	int "Decoded parameter bytes of all enabled flows"
+	default 6144
+	range 256 32768
+
+config LUMNAL_FLOW_FX_MAX
+	int "Light effect nodes over all enabled flows"
+	default 16
+	range 1 32
+
+config LUMNAL_FLOW_POLL_MAX
+	int "Poll and Jenkins nodes over all enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_MANUAL_MAX
+	int "Manual nodes over all enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_QUEUE
+	int "Entries of the event queue"
+	default 16
+	range 1 64
+
+config LUMNAL_FLOW_EVENT_BUDGET_US
+	int "Time limit of one event in microseconds"
+	default 2000
+	range 100 50000
+
+config LUMNAL_FLOW_TICK_BUDGET_US
+	int "Time limit of one engine run in microseconds"
+	default 5000
+	range 100 50000
+
+config LUMNAL_FLOW_RAM_MAX
+	int "RAM limit of the flow modules in bytes (SW-015)"
+	default 24576
+	range 8192 65536
+
+endmenu
+
 endmenu
