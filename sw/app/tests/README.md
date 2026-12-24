@@ -12,6 +12,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_parse/` (`lumnal.flow_parse`) | `native_sim/native/64` | 13 | `sw/app/src/flow/flow_parse.c`, `flow_export.c`: TC-352, TC-353, TC-356 (SW-012, SW-013, SYS-059), the corpus and the fuzz loop |
 | `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
 | `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
+| `flow_engine/` (`lumnal.flow_engine`) | `native_sim/native/64` | 28 | `sw/app/src/flow/flow_engine.c`, `flow_nodes_logic.c`: TC-351, TC-360, TC-361, TC-366, TC-367 (SYS-056, SYS-062, SW-015, SW-019, SW-020), a reference interpreter with random graphs |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
@@ -24,9 +25,9 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`, `flow_parse.c`, `flow_validate.c` and `flow_hosts.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c` and `flow_engine.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
-The mutation check is a separate command, about 10 minutes: `scripts/run_mutants.sh`.
+The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
 
 The simulation has its own tests in `sw/app/sim_tests/` (pytest and a browser), run by `scripts/ci_sim.sh`.
 

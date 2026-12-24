@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_nodes_logic.c
++++ b/sw/app/src/flow/flow_nodes_logic.c
+@@ -277,7 +277,7 @@
+ 
+ 	/* held_flags is 0 until the first value, so the first value is a change */
+ 	if ((in->type != (uint8_t)FLOW_T_EVENT) && (node->held_flags == flags) &&
+-	    (node->held_v == in->v)) {
++	    (node->held_v == in->v) && (now_ms == node->due_ms)) {
+ 		return FLOW_EV_HELD;
+ 	}
+ 	node->held_v = in->v;

@@ -157,7 +157,7 @@
 - **Procedure:** Plan 30 T4 and T13 (spike): heap wrap check, cost clock, RAM, tick time, 36-LED send time.
 - **Expected result / pass criteria:** within the budgets; the bench part is not run until the spike.
 - **Automated:** the property test yes; the bench no
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, property test and size on the host; the bench part is not run)
 
 ### TC-362 Flow audit log
 
@@ -193,7 +193,7 @@
 - **Procedure:** Plan 30 T20.
 - **Expected result / pass criteria:** as SW-019.
 - **Automated:** yes (step 2)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level, host run)
 
 ### TC-367 Event queue
 
@@ -202,7 +202,7 @@
 - **Procedure:** Plan 30 T15, T18.
 - **Expected result / pass criteria:** as SW-020; the clock near 2^32 behaves as without wrap.
 - **Automated:** yes (step 2)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-368 Level arc of a flow
 

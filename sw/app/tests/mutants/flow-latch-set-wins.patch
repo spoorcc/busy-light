@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_nodes_logic.c
++++ b/sw/app/src/flow/flow_nodes_logic.c
+@@ -257,7 +257,7 @@
+ 	if (reset_now && later(reset->produced_ms, produced_ms)) {
+ 		produced_ms = reset->produced_ms;
+ 	}
+-	return emit(img, reset_now ? 0 : 1, node, produced_ms);
++	return emit(img, set_now ? 1 : 0, node, produced_ms);
+ }
+ 
+ static enum flow_eval in_delay(const struct flow_image *img, struct flow_rt_node *node,

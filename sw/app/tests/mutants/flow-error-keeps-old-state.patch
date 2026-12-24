@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -500,7 +500,7 @@
+ 	if (src->kind == (uint8_t)FLOW_N_SRC_POLL) {
+ 		flow_cell_emit(&out[POLL_OK], (struct flow_emit){0, now_ms, 0U});
+ 	}
+-	if (src->fails >= FLOW_ERRORS_MAX) {
++	if (src->fails > FLOW_ERRORS_MAX) {
+ 		flow_cell_emit(
+ 		    &out[(src->kind == (uint8_t)FLOW_N_SRC_POLL) ? POLL_STATE : JENKINS_STATE],
+ 		    (struct flow_emit){(int32_t)FLOW_STATE_UNKNOWN, now_ms, 0U});

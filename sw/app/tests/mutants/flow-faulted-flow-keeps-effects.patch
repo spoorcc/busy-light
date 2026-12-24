@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -309,7 +309,7 @@
+ 	for (uint8_t i = 0U; i < e->n_queued; i++) {
+ 		const struct flow_queued_fx *fx = &e->queued[i];
+ 
+-		if ((e->faults & bit(e->img.node[fx->node].flow)) == 0U) {
++		if (fx->node < e->img.n_nodes) {
+ 			struct flow_activation act = {
+ 			    .img = &e->img, .node = fx->node, .in = {fx->in[0], fx->in[1]}};
+ 

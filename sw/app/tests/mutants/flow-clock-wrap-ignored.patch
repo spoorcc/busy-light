@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_nodes_logic.c
++++ b/sw/app/src/flow/flow_nodes_logic.c
+@@ -458,7 +458,7 @@
+ 
+ bool flow_node_due(const struct flow_rt_node *node, uint32_t now_ms)
+ {
+-	return node->armed && ((uint32_t)(now_ms - node->due_ms) < 0x80000000U);
++	return node->armed && (now_ms >= node->due_ms);
+ }
+ 
+ enum flow_eval flow_node_fire(struct flow_image *img, uint32_t now_ms, struct flow_rt_node *node)

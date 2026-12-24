@@ -140,6 +140,76 @@
       "file": "sw/app/src/flow/flow_export.c",
       "suite": "flow_parse",
       "description": "A damaged stored form is not noticed."
+    },
+    {
+      "name": "flow-old-source-id-accepted",
+      "patch": "flow-old-source-id-accepted.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A post with the id of an older load reaches the new flows."
+    },
+    {
+      "name": "flow-queue-overflow-silent",
+      "patch": "flow-queue-overflow-silent.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A full event queue raises no fault."
+    },
+    {
+      "name": "flow-faulted-flow-keeps-effects",
+      "patch": "flow-faulted-flow-keeps-effects.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "The effect commands of a flow with a fault still run."
+    },
+    {
+      "name": "flow-tick-budget-ignored",
+      "patch": "flow-tick-budget-ignored.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A tick over its time budget raises no fault."
+    },
+    {
+      "name": "flow-error-keeps-old-state",
+      "patch": "flow-error-keeps-old-state.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A source that fails keeps its last state."
+    },
+    {
+      "name": "flow-stale-ignores-push",
+      "patch": "flow-stale-ignores-push.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A silent push source is never stale."
+    },
+    {
+      "name": "flow-late-timer-drifts",
+      "patch": "flow-late-timer-drifts.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "A late timer moves its later times."
+    },
+    {
+      "name": "flow-debounce-restarts-on-repeat",
+      "patch": "flow-debounce-restarts-on-repeat.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "An equal repeat restarts the time of debounce."
+    },
+    {
+      "name": "flow-latch-set-wins",
+      "patch": "flow-latch-set-wins.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "Set wins over reset in the same pass."
+    },
+    {
+      "name": "flow-clock-wrap-ignored",
+      "patch": "flow-clock-wrap-ignored.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "Timed nodes stop working at the end of the clock."
     }
   ]
 }

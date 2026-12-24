@@ -378,6 +378,8 @@ int flow_state_id(const struct flow_doc *doc, const char *name, size_t len)
 	return -1;
 }
 
+const char *flow_state_builtin(uint8_t id) { return state_names[id]; }
+
 const char *flow_state_text(const struct flow_doc *doc, uint8_t id)
 {
 	if (id < (uint8_t)FLOW_STATE_USER) {

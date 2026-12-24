@@ -153,6 +153,8 @@ int32_t flow_param_int(const struct flow_doc *doc, const struct flow_node *node,
 uint16_t flow_const_len(const uint8_t *p, uint16_t max);
 /* A built-in or declared state; -1 when there is none with this name. */
 int flow_state_id(const struct flow_doc *doc, const char *name, size_t len);
+/* The name of a built-in state; id is below FLOW_STATE_USER. */
+const char *flow_state_builtin(uint8_t id);
 /* NULL when the id does not exist in this flow. */
 const char *flow_state_text(const struct flow_doc *doc, uint8_t id);
 

@@ -20,7 +20,7 @@ cd "$ROOT"
 SRC=sw/app/src
 PURE_C=(power_cap led_out)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
-FULL_FLOW=(flow_parse flow_validate flow_hosts)
+FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine)
 FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
 for m in "${FLOW_C[@]}"; do PURE_C+=("flow/$m"); done
 TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
@@ -83,7 +83,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out)\.c" \
-    --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts)\.c" \
+    --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
     --fail-under-branch 80
   # Simulation code has its own gate, so it cannot lift the figure of the product code (plan 32).

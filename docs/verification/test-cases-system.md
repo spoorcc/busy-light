@@ -585,7 +585,7 @@
 - **Procedure:** Suites `flow_engine`, `flow_fx` (plan 30 T3, T4, T5, T7): each node for normal, edge and invalid inputs; effect arithmetic of annex section 9; lifetime rules 1 to 6; priority and transparency; random valid graphs against a reference interpreter.
 - **Expected result / pass criteria:** exact outputs and frames; each node once per event; no heap call after init.
 - **Automated:** yes (`sw/app/tests/flow_engine`, `flow_fx`; step 2 and 3 of plan 30)
-- **Evidence:** not run (no code yet)
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine and nodes, host run; the effects of `flow_fx` are not built)
 
 ### TC-354 Flash limit on the composed output
 
@@ -639,7 +639,7 @@
 - **Procedure:** Plan 30 T21, T22: time overrun, queue overflow, internal error; boot-loop guard; restore presets.
 - **Expected result / pass criteria:** fault indication at the first fault; no stale success; other flows keep running.
 - **Automated:** yes
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, time overrun and queue overflow, engine level; the indication and the boot-loop guard are not built)
 
 ### TC-363 Flow documentation
 

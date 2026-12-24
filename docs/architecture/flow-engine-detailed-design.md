@@ -76,6 +76,12 @@ Where this table and a later section differ, **this table wins**. "Owner" marks 
 | D15 | plan 5.1 | The CLI takes several files and then checks them as one set, and `--compact` reads the stored form. So every code of annex 12 has a corpus file, as SW-012 asks | RV-043 |
 | D16 | plan 5.1 | `flow_cred_match(slot, scheme, authority)` of plan 5.2 stands, and `flow_host_refused` also refuses 0.0.0.0/8, reserved addresses and broadcast | RV-043 |
 | D17 | F17, 4.3 | A `rows` record has at most 561 bytes | RV-043 |
+| D18 | 4.3, 6.1, 6.3 | **No consumer index and no dirty bits.** A pass goes once over the nodes of one flow in topological order. A node runs when one of its input cells was emitted in this pass. The result is the same and the tables are not needed. `struct flow_engine` has 12 216 bytes on the 64-bit host | Built in step 2 |
+| D19 | 6.2, plan 5.2 | `flow_engine_post` takes an array of posts, and all of them are seen in one pass. With one call per port, a run between the calls would show `unknown` for one tick, because a `value` alone gives the state `unknown` | Built in step 2 |
+| D20 | 6.2 | The number of a user-named state is different in each flow. A post to a `state` port therefore takes a built-in state by number, or any state by name. A flow that does not know the name gets `unknown` | Built in step 2 |
+| D21 | 6.1 step 4 | Index 0 of the source table is always kept for the push endpoint. The glue reads all indices and skips the ones that return `-ENOENT` | Built in step 2 |
+| D22 | 6.2, 6.3 step 1 | The run copies one inbox entry at a time under the lock, so there is no second list. A post that arrives during a run can be handled in that run. The events are counted at the start, so a run always ends | Built in step 2 |
+| D23 | T4 | The check for heap calls is a script test on the symbols of the object files (`test_the_flow_modules_use_no_heap`). It also covers paths that no test runs | Built in step 2 |
 
 **Still open, and not built:** all of step 3 (gated by the Q-D analysis; RV-041 A1, A2, A9 and A12 belong to it) and the parts of step 4 that need it (RV-041 A4 and A13). Presets are checked by the validator only; their golden frames (T9) need step 3.
 

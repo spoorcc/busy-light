@@ -1,0 +1,10 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -402,7 +402,6 @@
+ 
+ 	if (e->ring_len == N_QUEUE) {
+ 		e->overruns++;
+-		e->overrun_flows |= src->flows;
+ 		return -ENOSPC;
+ 	}
+ 	at = (uint8_t)(((uint32_t)e->ring_head + e->ring_len) % N_QUEUE);

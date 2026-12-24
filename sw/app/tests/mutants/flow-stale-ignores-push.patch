@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -619,7 +619,7 @@
+ 			src->heard = false;
+ 			src->heard_ms = now_ms;
+ 			src->stale = false;
+-		} else if ((src->kind != 0U) && (src->kind != (uint8_t)FLOW_N_SRC_MANUAL) &&
++		} else if ((src->kind != 0U) && (src->kind != (uint8_t)FLOW_N_SRC_PUSH) &&
+ 			   ((uint32_t)(now_ms - src->heard_ms) >= src->stale_after_ms)) {
+ 			src->stale = true;
+ 		} else {
