@@ -18,7 +18,7 @@ Status words: **Gap** = no approved requirement or a decision is missing. **Plan
 | LVD 2(d) insulation | Yes, functional only | SYS-065 (Draft) | EN IEC 62368-1 | TC-372 | Gap |
 | LVD 3(a) mechanical | Yes | MECH-007 to MECH-011, MECH-017 (Draft) | EN IEC 62368-1 | TC-307 to TC-311, TC-384 | Planned |
 | LVD 3(b) environment | Yes | MECH-005, HW-013 | EN IEC 62368-1 | TC-305, TC-213 | Gap: rated ambient, issue #43 |
-| LVD 3(c) overload | Yes | HW-020, SW-011, SYS-065 (Draft), HW-031 | EN IEC 62368-1 | TC-219, TC-111, TC-372, TC-394 | Gap: issue #41, issue #70 |
+| LVD 3(c) overload | Yes | HW-020, SW-011, SYS-065 (Draft), HW-031, HW-032 | EN IEC 62368-1 | TC-219, TC-111, TC-372, TC-394, TC-401 | Gap: issue #41, issue #70 |
 | Health: electromagnetic fields | Yes | SYS-067 (Draft) | EN 50663 or EN IEC 62311 | TC-374 | Gap: issue #47 |
 
 Energy sources, safeguards and single faults: `../03-risk-and-safety/safety-safeguards.md`.

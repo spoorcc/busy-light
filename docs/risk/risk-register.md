@@ -814,9 +814,9 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Faulty Power Delivery source, cable or hub
 - **Effect:** Parts fail and heat; can start RISK-068
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
-- **Mitigated by:** SYS-065
-- **Residual risk (after mitigation):** **No design measure.** ADR-0042 (Proposed) waits for the decision of the owner
-- **Verified by:** TC-372. Not yet run.
+- **Mitigated by:** HW-032, SYS-065
+- **Residual risk (after mitigation):** Not assessed. ADR-0042 (Accepted) sets the measure; it is not yet in the board
+- **Verified by:** TC-401, TC-372. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
 
 ### RISK-074 Radio transmits outside the EU limits
@@ -925,7 +925,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** Hot track or part, smoke, in the worst case fire
 - **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, 2026-12-24; the owner assesses)
 - **Mitigated by:** HW-031, HW-003, MECH-016, SYS-065
-- **Residual risk (after mitigation):** Not assessed. ADR-0042 (Proposed) makes the short less probable; TC-394 decides
+- **Residual risk (after mitigation):** Not assessed. ADR-0042 (Accepted, not yet in the board) makes the short less probable; TC-394 decides
 - **Verified by:** TC-394, TC-372. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
 
@@ -949,4 +949,15 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** SYS-082, SYS-017, SYS-049, SYS-070
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-398, TC-377. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-086 Input protection switches off in normal use
+
+- **Hazard / failure mode:** The load switch turns the unit off, or keeps it off, with a correct source
+- **Cause:** The ring at plug-in passes the cut-off voltage; the cut-off drifts below 5.5 V; a short current peak trips the breaker, which stays off until the user pulls the plug (ADR-0042)
+- **Effect:** The unit is dark and shows no status; the user thinks that it is defective
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** HW-032, HW-020
+- **Residual risk (after mitigation):** Not assessed. The simulation shows a start at 5.25 V and 5.5 V; nothing was measured
+- **Verified by:** TC-401, TC-219. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

@@ -53,7 +53,7 @@
 | G-05 | Housing material with a flammability class | Design | H-02 | V-1 or better at the smallest wall, or a proof that no class is needed | MECH-016 | TC-383 | Draft |
 | G-06 | Board material, tracks and connector with a rating | Design | H-02, H-12 | Tracks and contacts carry the highest current; the board does not feed a flame | HW-003, HW-031 | TC-203, TC-394 | Approved |
 | G-07 | Heat margin of parts, surfaces and housing | Design | H-04, H-05 | Surfaces at most [60] degC; parts below their rating; housing [15] K below softening | SYS-066, HW-013, MECH-005 | TC-373, TC-213, TC-305 | Draft |
-| G-08 | Protection against a lasting over-voltage | Hardware | H-03, H-02 | **Does not exist.** TVS1 stops only short pulses. Proposal: ADR-0042 | SYS-065 | TC-372 | Open |
+| G-08 | Protection against a lasting over-voltage | Hardware | H-03, H-02 | **Decided, not yet in the board** (ADR-0042). In the present board TVS1 stops only short pulses | HW-032, SYS-065 | TC-401, TC-372 | Open |
 | G-09 | Flash limit on the final frame | Firmware | H-07 | Holds the last permitted frame when a flow asks for more than [3] flashes in one second. The user sets the rate below this limit, or "no flashing" | SYS-057, SW-026, SYS-083 | TC-354, TC-395, TC-399 | Approved |
 | G-10 | Limit for events | Firmware | H-07 | A fast source cannot drive the ring at its own rate | SW-020 | TC-367 | Approved |
 | G-11 | Diffuser | Design | H-06 | Spreads the light, so that no LED is a point source | MECH-002, SYS-075 | TC-302, TC-385 | Draft |
@@ -74,7 +74,7 @@
 - For H-07 the impact is the highest of the scale. A hardware measure was considered: a filter in the LED supply. It cannot separate a flash from a normal change of state, so it does not help. Thus the flash limit must be built and tested as a safety function. SW-026 asks for this.
 - For H-08 the worst case is 24.5 dBm EIRP, which is 280 mW. The exposure assessment must show the result for this case also (SYS-067, issue #47).
 - For H-13 the product is not an alarm (SYS-049). This limits the harm, and the words are important.
-- **H-03 has only words today.** The hardware safeguard G-08 does not exist.
+- **H-03 has only words today.** The hardware safeguard G-08 is decided (ADR-0042), but it is not yet in the board.
 - **H-04 at the hardware limit is not solved.** At 1.72 A the calculated surface is 88 degC to 114 degC. G-02 stops the current, but at a level that can burn skin.
 
 ## 5. Single faults and abnormal use
@@ -83,7 +83,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 
 | ID | Fault or abnormal use | Expected result | Safeguards that act | Hazards | Point to examine |
 |----|-----------------------|-----------------|---------------------|---------|------------------|
-| F-01 | A capacitor or TVS1 on the input shorts | The source supplies its full current until it switches off. 15 W or more can flow in one track or part | G-05, G-06, G-19 | H-02 | **No fuse.** Compare a fuse with a passed test (HW-031, issue #70) |
+| F-01 | A capacitor or TVS1 on the input shorts | The source supplies its full current until it switches off. 15 W or more can flow in one track or part | G-05, G-06, G-19 | H-02 | **No fuse.** Decided: no fuse at first, a place for one, and a test (ADR-0042, HW-031, issue #70) |
 | F-02 | The load switch shorts from input to output | No current limit is left. The firmware cap still works | G-03, G-19 | H-02 | Second fault in firmware is not a single fault |
 | F-03 | The limit resistor of the load switch opens or shorts | The limit changes | G-03, G-19 | H-02, H-04 | Datasheet behaviour of an open pin *(verify)* |
 | F-04 | A capacitor on the 5 V rail shorts | The load switch limits to 1.72 A. It heats with up to 9.5 W until it switches off | G-02, G-19 | H-02 | Thermal switch-off of the part *(verify)* |
@@ -93,7 +93,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 | F-08 | All LEDs stay at full white | 36 LEDs ask for 1.3 A to 1.6 A. The load switch limits the total | G-02, G-11 | H-04, H-06, H-15 | Surface at the hardware limit |
 | F-09 | The firmware hangs with a bright frame | The LEDs hold the last frame. The watchdog restarts the unit | G-04 | H-13 | Time until restart |
 | F-10 | The LED data line stays high or low | The LEDs hold the last frame, and the firmware does not notice | G-18 | H-13 | **No feedback from the LEDs.** Accept or design a check |
-| F-11 | The source applies 9 V to 20 V | Load switch, regulator and LEDs are above their ratings | G-18 | H-03, H-02 | **No protection** (issue #41). Proposal: ADR-0042 |
+| F-11 | The source applies 9 V to 20 V | Load switch, regulator and LEDs are above their ratings | G-18 | H-03, H-02 | **No protection in the present board** (issue #41). Decided for the next board: ADR-0042, HW-032 |
 | F-12 | The current detection reports 1.5 A for a weak source | The cap goes to 850 mA. The source is overloaded | G-02, G-03 | H-02 | Protection in the source (issue #63) |
 | F-13 | Water bridges the input | Current through the water; corrosion; heat | G-06, G-18, G-19 | H-12, H-02 | Distance between the pads |
 | F-14 | The unit is covered or in the sun | The surface gets hotter than calculated | G-03, G-07, G-18 | H-04, H-05 | **No temperature limit in the design** |
@@ -102,7 +102,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 
 ## 6. What this shows
 
-1. **A fuse or a proof is needed at the input (F-01).** The present design has no safeguard that acts before the load switch. ADR-0042 (Proposed) compares the options: a usual fuse does not open for sure on a 3 A source.
+1. **A fuse or a proof is needed at the input (F-01).** The present design has no safeguard that acts before the load switch. ADR-0042 (Accepted) chose a switch that withstands 28 V, fewer parts before it, and the test TC-394. A usual fuse does not open for sure on a 3 A source.
 2. **Nothing reacts to temperature (F-14).** The processor has an internal sensor *(verify)*. It could lower the cap. This is a firmware safeguard, so it helps the user, but it does not satisfy F-08.
 3. **The hardware limit is too high for the surface (F-08).** Three ways exist: a lower fixed limit, better spreading of heat, or a proof by test. A limit of about 0.62 A gives 54 degC to 64 degC with the model of the risk assessment. Decide after the measurement of TC-213.
 4. **The LED supply rating is a normal-use problem.** A correct USB-C source can give 5.5 V, and the LED maximum is 5.3 V (RISK-056). The owner accepted this for the prototype only.

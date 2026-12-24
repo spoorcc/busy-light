@@ -526,3 +526,12 @@
 - **Expected result / pass criteria:** as HW-031
 - **Automated:** no
 - **Evidence:** not run
+
+### TC-401 Lasting over-voltage at the USB-C input
+
+- **Verifies:** HW-032
+- **Level:** Fault test on [3] units, and simulation
+- **Procedure:** Apply 9 V, 12 V, 15 V and 21 V for [60] min each, in the closed housing. Record the input of the load switch and the 5 V rail with an oscilloscope at the plug-in. Repeat with a change from 5 V to 21 V in at most [1] us and in [40] us. Plug in [20] times at 5.25 V and at 5.5 V. Then use a correct source.
+- **Expected result / pass criteria:** as HW-032
+- **Automated:** the simulation part only (`hw/sim/scripts/test_input_transients.py`)
+- **Evidence:** simulation in `docs/verification/reports/analysis-input-protection.md`; test not run

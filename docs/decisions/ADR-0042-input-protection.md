@@ -1,9 +1,9 @@
 # ADR-0042: Protection between the USB-C connector and the board: a 28 V eFuse with cut-off
 
-- **Status:** Proposed (written by the assistant on 2026-12-24; the owner decides)
+- **Status:** Accepted (by the owner, Ben Spoor, 2026-12-24, chat answer "Go for the full version"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-input-protection.md` D21). Not yet in the board
 - **Date:** 2026-12-24
 - **Deciders / reviewers:** Ben Spoor (owner). No independent review yet
-- **Related:** HW-031, SYS-065, HW-003, HW-017, HW-020, RISK-046, RISK-073, RISK-083, ADR-0010, ADR-0021, ADR-0030, TC-372, TC-394; issue 41, issue 70
+- **Related:** HW-031, HW-032, SYS-065, HW-003, HW-017, HW-020, RISK-046, RISK-073, RISK-083, ADR-0010, ADR-0021, ADR-0030, TC-372, TC-394; issue 41, issue 70
 
 ## Context and problem
 Two faults at the USB-C input have no protection today:
@@ -60,7 +60,7 @@ Scores 0 to 5 (5 is best). They are the judgement of the assistant. The highest 
 **Reading the table honestly:** E wins on one fact: D has no margin at 20 V, and the hazard is defined up to 20 V. The scores for D (plug-in) and E (supply) changed after the simulation and the stock check; before them, the sums were 76 and 84. A person who accepts 15 V as the highest fault voltage can choose D. **No option scores high on the short circuit.** A switch cannot protect what stands before it.
 
 ## Decision
-**Proposed: E with the TPS259474L, together with these six changes.** The switch alone is not enough.
+**E with the TPS259474L, together with these six changes.** The switch alone is not enough.
 
 1. **TVS1 becomes a clamp with 22 V stand-off** (TVS2200 type). It does not conduct at a lasting 20 V. The part of TI has no stock, so the first source is the ESTVS2200DRVR of ElecSuper.
 2. **C2 gets a rating of 50 V, and a 1 ohm resistor in series.** The resistor damps the ring at plug-in. It also limits the current if C2 fails short; it then probably burns open *(verify by test)*. A capacitor of 100 nF, 50 V stays directly at the switch. No capacitor with soft terminations was in stock.
@@ -79,14 +79,15 @@ Thus the short circuit is treated in three ways: fewer parts before the switch, 
 ## Consequences
 - Positive: a wrong charger switches the unit off instead of heating it. The present overload at plug-in (RISK-046) becomes much smaller. The switch stays cooler.
 - **Negative / trade-offs accepted:** more parts, a smaller pitch and a new layout of the input. The unit stays off after an overload until the user pulls the plug. The CC and data pins are **not** protected against 20 V; this decision does not cover a cable that connects them to VBUS.
-- New risks (add to risk register): after acceptance, one for a wrong switch-off in normal use.
-- Requirements created or changed, for the owner to approve with this decision:
-  - **New HW requirement:** "With 5.5 V to 21 V on the USB-C input for [60] min, the board shall not cause a flame, molten metal or an open housing, and the 5 V rail shall stay at or below [6.0] V."
+- **Open for the schematic:** the TPS259474L has no fault output, only "power good". HW-021 reads the fault output of the present switch. The same pin carries the resistor of change 6, and a pull-up on it can shift the cut-off voltage. The schematic must separate the two uses.
+- New risk: RISK-086, a wrong switch-off in normal use.
+- Requirements created or changed, approved by the owner with this decision (HW-015 stays Draft):
+  - **HW-032 (new):** "With 5.5 V to 21 V on the USB-C input for [60] min, the board shall not cause a flame, molten metal or an open housing, and the 5 V rail shall stay at or below [6.0] V."
   - **HW-020:** the limit becomes a breaker that switches off, and the bracket [1.45] A to [1.72] A becomes [1.42] A to [1.76] A. With 2.10 kohm the lowest limit stays 71 mA above the LED budget of 1350 mA. The heat at the limit rises by 2 %.
   - **HW-017:** TVS1 moves to the other side of the footprint.
   - **HW-015** (Draft): it counts only capacitors without a series resistor. The text must permit C2 with 1 ohm.
   - **HW-003:** the diode on VBUS gets a higher stand-off voltage.
-- Decisions changed on acceptance: ADR-0010 point 5 (keep the TPS2553) and the choice of ADR-0021 to wait for a measurement.
+- Decisions changed: ADR-0010 point 5 (keep the TPS2553) and the choice of ADR-0021 to wait for a measurement.
 - Next steps: evidence files for the parts, part records, schematic, layout.
 
 ## Verification and revisit
