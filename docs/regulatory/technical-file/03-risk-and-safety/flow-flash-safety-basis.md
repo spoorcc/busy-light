@@ -23,7 +23,7 @@ The owner adopted the recommendation of plan 30 as the **working design basis**.
 - At most [3] flashes per second. On a violation the safety stage holds the last compliant frame, counts and logs it. No flow can change this.
 - All numbers stay in brackets until the analysis in section 4 is done.
 
-## 4. Open work (nothing here is done)
+## 4. Open work (nothing here is done; tracked in issue #46)
 1. Read the standards named above (WCAG 2.3.1 and its definitions, ITU-R BT.1702, and the lighting flicker references) and record what they say for a light indicator, with their versions. *Not run.*
 2. Measure or calculate the luminance of a lit region of the ring at the DEFAULT and HIGH budgets (relation to the limiter, SW-011), to decide whether the 10 % luminance threshold is meaningful for this product. *Not run; needs the board and spike 7.5 figures.*
 3. Decide whether the threshold of the red rule and the area rule apply to a ring of this size. *Open.*

@@ -752,3 +752,113 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-364. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-068 Fire in the board or housing
+
+- **Hazard / failure mode:** A part ignites and the housing burns (H-02)
+- **Cause:** Short circuit before the load switch, where there is no fuse; load switch fails short; firmware holds the highest load; printed housing without a flammability rating; covered unit
+- **Effect:** Fire beyond the product
+- **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-065, MECH-016, HW-020, SW-011, SW-010
+- **Residual risk (after mitigation):** Not assessed. The housing material and the safety classification are open
+- **Verified by:** TC-372, TC-383. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-069 Burn from a hot surface
+
+- **Hazard / failure mode:** Housing, button or plug above the touch limit (H-04)
+- **Cause:** Interim or top cap in a closed housing; hand calculation 61 to 97 degC at 35 degC ambient
+- **Effect:** Skin burn
+- **Severity (1-5):** 2  **Likelihood (1-5):** 4  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-066, HW-013, SW-011
+- **Residual risk (after mitigation):** Not assessed. The caps above the default may not be usable
+- **Verified by:** TC-373, TC-213. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-070 Child chokes on a loose part
+
+- **Hazard / failure mode:** A small child puts a part in the mouth (H-10)
+- **Cause:** Button disc, lid, feet or accessory comes loose; the product looks like a ball or a toy
+- **Effect:** Suffocation
+- **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** MECH-017, SYS-070
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-384. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-071 Radio exposure above the public limits
+
+- **Hazard / failure mode:** A hand on the housing while Wi-Fi transmits (H-08)
+- **Cause:** Full module power or long transmit duty; no assessment at contact distance
+- **Effect:** Exposure above the recommendation
+- **Severity (1-5):** 2  **Likelihood (1-5):** 2  **Initial risk:** 4 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-067, SYS-068
+- **Residual risk (after mitigation):** Not assessed. The low-power exclusion looks reachable
+- **Verified by:** TC-374. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-072 Liquid gets into the unit
+
+- **Hazard / failure mode:** A spill or wet cleaning (H-12)
+- **Cause:** No enclosure rating; openings at the button and connector
+- **Effect:** Heating, corrosion, wrong indication
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-065, SYS-070
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-372, TC-377. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-073 Source applies a lasting over-voltage
+
+- **Hazard / failure mode:** 9 V to 20 V on the input (H-03)
+- **Cause:** Faulty Power Delivery source, cable or hub
+- **Effect:** Parts fail and heat; can start RISK-068
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-065
+- **Residual risk (after mitigation):** **No design measure.** Owner decision needed
+- **Verified by:** TC-372. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-074 Radio transmits outside the EU limits
+
+- **Hazard / failure mode:** More than 20 dBm EIRP, or a channel that is not permitted
+- **Cause:** Full module power (20.5 dBm) with 3.96 dBi gain; wrong region; a changed default in a radio library
+- **Effect:** Not conforming to RED Art. 3(2); harmful interference; withdrawal
+- **Severity (1-5):** 4  **Likelihood (1-5):** 4  **Initial risk:** 16 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-068
+- **Residual risk (after mitigation):** Not assessed. No firmware sets the limits today
+- **Verified by:** TC-375. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-075 EMC test fails or a disturbance changes the state
+
+- **Hazard / failure mode:** Emission above class B, or a discharge that resets the unit or raises the cap
+- **Cause:** LED data line, LED current steps, cable; no pre-scan; housing seams near the board
+- **Effect:** Redesign; false indication; no conformity
+- **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-064, HW-003, HW-018, HW-025
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-371. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-076 Restricted substance or expired exemption in a part
+
+- **Hazard / failure mode:** A material is above a RoHS limit, or an exemption ends during sale
+- **Cause:** No declaration collected; lead exemptions end between December 2026 and December 2027
+- **Effect:** Units cannot be sold; recall
+- **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** HW-030
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-382. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-077 Exploited vulnerability is not seen or not reported in time
+
+- **Hazard / failure mode:** A vulnerability in Zephyr, Mbed TLS or the radio binary is used against users, and the 24-hour report is missed
+- **Cause:** No contact address, no monitoring, no deputy, manual update only
+- **Effect:** Harm to users; breach of CRA Art. 14
+- **Severity (1-5):** 4  **Likelihood (1-5):** 4  **Initial risk:** 16 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-045, SYS-044, SYS-072, SYS-073
+- **Residual risk (after mitigation):** Not assessed. No unit may be supplied before the procedure works
+- **Verified by:** TC-045, TC-379, TC-380. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

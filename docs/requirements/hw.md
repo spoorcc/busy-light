@@ -457,3 +457,16 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-12-18, chat answer "Yes approve" to the S0b list (ADR-0037, HW-026 to HW-029, DEV-013, RISK-061); recorded by the assistant, `docs/journal/2026-12-18-plan-26-s0b-approval.md`)
+
+### HW-030 Declarations for restricted substances
+
+- **Statement:** Each part, the bare board, the solder and each material of the product shall have a supplier declaration for the substance limits of RoHS and the REACH Candidate List, with a date and the state of the list.
+- **Rationale:** RoHS Art. 4 and 7, REACH Art. 33. HW-008 asks for a lead-free finish but collects no declaration (finding F6). Lead exemptions for solder, glass, ceramic and copper alloy end between December 2026 and December 2027.
+- **Parent:** NEED-011, HW-026
+- **Acceptance criteria:** For each part record in `sourcing/avl/` and each material a declaration is on file, not older than [24] months at release; an exemption that is used is named with its last date, and that date is later than the planned end of sale; a Candidate List substance above 0.1 % is listed for the user information.
+- **Verification method:** Inspection
+- **Verified by:** TC-382
+- **Category:** Regulatory
+- **Regulatory:** RoHS 2011/65/EU Art. 4, 7; REACH Art. 33; EN IEC 63000
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

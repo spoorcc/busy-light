@@ -1,40 +1,89 @@
 # Regulatory Applicability Assessment (RAA-001)
 
-- **Status:** Draft -- answers marked TBD must be provided by the product owner
-- **Version:** 0.1   **Owner:**   **Last reviewed:**
+- **Status:** Draft -- not reviewed; the owner has not approved it. Answers marked "issue" are open.
+- **Date of this assessment:** 2026-12-24 (first version 2026-11-03)   **Owner / approver:** Ben Spoor   **Written by:** the assistant
 - Re-run when: radio, battery, mains, cloud/app, data collection, new market, or new function is added.
+- This is engineering guidance, **not legal advice**. All open points are in `open-issues.md`.
+
+**How the law was read.** The acts marked "read" in section 2 were read in English on EUR-Lex on 2026-12-24, in the consolidated version named there. "Not read" means that the statement is from general knowledge and stays *(verify)*. No EN standard text was read: they are paid documents.
 
 ## 1. Product definition inputs (drive everything below)
 | Question | Answer | Why it matters |
 |----------|--------|----------------|
-| Intended use, user (consumer / professional / industrial), environment | Status light for build servers, used on a desk in an office or home; users are consumers or professionals (owner to confirm) | GPSR, EMC environment class, ecodesign |
-| Power source: USB-C 5 V (SELV) / external PSU / mains inside / battery | USB-C 5 V, at most [500] mA (SYS-020). No mains inside, no battery. The user supplies the USB source | LVD scope (50-1000 V AC, 75-1500 V DC), PSU ecodesign, battery regulation |
-| Wireless (Wi-Fi, BLE, 802.15.4, other radio)? | **Yes: Wi-Fi** (owner, 2026-11-03) | RED replaces LVD+EMCD; spectrum, cyber delegated act |
-| Network connectivity / remote update / cloud or app | **Yes, including OTA firmware update (owner, 2026-11-03): LAN/Internet data sources, web UI on device** (owner, 2026-11-03). Update path and cloud use TBD | CRA, RED 3(3)(d-f), GDPR |
-| Processes personal data? | Probably not by design (Jenkins job names are not personal data; the device name and Wi-Fi password are stored locally). Owner to confirm *(verify)* | GDPR, RED 3(3)(e) |
-| Light output (LED power, visible to eyes) | **RGB LED ring** (owner, 2026-11-03). Power and optics TBD | EN 62471 photobiological safety |
-| Target markets (EU only? UK, US, other) | **EU only for now** (owner, 2026-11-03) | UKCA, FCC/ISED etc. out of scope until stated |
-| Sold commercially or purely community/open-source hardware? | **Owner 2026-11-03: internal tool now; start as open source; keep the option to develop it into a professional product that can be sold.** Earlier:  about 1000 units per year (owner, 2026-11-03).** The first 10 units are prototypes for the owner, not placed on the market | "Placing on the market" triggers manufacturer duties; CRA open-source steward rules |
-| Expected product lifetime | **Support period 5 years, kept as short as the rules allow** (owner, 2026-11-03; CRA default is at least 5 years *(verify)*) | CRA support period (default >= 5 years unless shorter lifetime) |
+| Intended use, user, environment | Status light on a desk, stand or wall plate in an office or a home; users are consumers or professionals. **To confirm: issue #37** | GPSR residual duties, EMC class, standby scope, language |
+| Power source | USB-C 5 V only. 500 mA by default; up to [1350] mA by firmware when the source advertises 1.5 A (SYS-020, SW-011); load switch limit 1.45 A to 1.72 A (HW-020). No mains, no battery. **No power supply and no cable in the box** | Safety basis, standby and power-supply ecodesign, batteries |
+| Radio | Wi-Fi 2.4 GHz, module ESP32-C3-MINI-1-H4X. Bluetooth LE exists in the chip and is not used by any requirement | RED Art. 3(2), 3(3) |
+| Network, update, cloud | LAN and Internet clients, web interface on the device, signed update through the web interface (SYS-029). No Lumnal cloud service | CRA, RED Art. 3(3)(d), (e), Data Act |
+| Personal data | **Yes, on the device:** Jenkins user name (SYS-007); Teams presence and account token (SYS-055, Draft); optional author name in a flow (SYS-059). Nothing goes to the manufacturer. The answer "probably not" of 2026-11-03 is superseded | RED Art. 3(3)(e), GDPR; issue #61 |
+| Light output | 36 RGB LEDs, tunable to white; estimate 6 lm at the default cap to 113 lm typical at the top cap (`technical-file/03-risk-and-safety/product-safety-risk-assessment.md` section 4.3) | Lighting ecodesign, EN 62471 |
+| Target markets | EU only (owner, 2026-11-03). First member states not named | WEEE, packaging, language |
+| Commercial status | Internal prototypes now (10 units, not placed on the market); option of about 1000 units per year; hardware and documents are source-available for non-commercial use (ADR-0013) | Role: plan for **manufacturer**, not open-source steward |
+| Support period | 5 years after the last unit is supplied (SYS-045) | CRA Art. 13(8); issue #56 |
+| Manufacturer | **Unknown.** Legal person and postal address: issue #36 | Every act below |
 
-## 2. Legislation matrix
-| Legislation | Applies if | Status | Conformity route | Candidate standards *(verify harmonised status)* |
-|-------------|-----------|--------|------------------|-----------------------------------------------|
-| **CRA** (EU) 2024/2847 | Product with digital elements (software+hardware, direct/indirect data connection) | Likely applies once units are placed on the market (network interface, OTA update). Not for the 10 prototypes *(verify)* | Self-assessment (default class) unless "important"/"critical" class; Annex VII tech doc | prEN/CEN-CENELEC CRA standards in development; EN 18031 series, ETSI EN 303 645, IEC 62443-4-x as guidance |
-| **RED** 2014/53/EU (+ DA 2022/30) | Intentional radio emitter/receiver | Applies when placed on the market (Wi-Fi). A pre-certified module helps but does not cover the product (antenna, housing, software) *(verify)* | Module A possible if harmonised standards applied; else notified body | EN 62368-1 (safety), EN 301 489-1/-17 (EMC), EN 300 328 (2.4 GHz), EN 62311/EN 50663 (EMF), EN 18031-1/-2/-3 (cyber) |
-| **LVD** 2014/35/EU | Mains-powered 50-1000 V AC / 75-1500 V DC, no radio | Not applicable on current inputs (SELV only, radio present, so RED covers safety) *(verify)* | Module A | EN 62368-1 and/or EN 60598-1 (luminaires), EN 62471 |
-| **EMCD** 2014/30/EU | All electrical equipment (unless RED route) | Covered by RED on current inputs *(verify)* | Module A | EN IEC 55032 / EN 55035 (multimedia) or EN IEC 55015 + EN 61547 (lighting) or EN IEC 61000-6-1/-3 (generic) -- category to be justified |
-| **RoHS** 2011/65/EU (+2015/863) | Electrical and electronic equipment | Applies | Module A | EN IEC 63000 technical documentation |
-| **REACH** | Articles with SVHC > 0.1 % w/w | Applies (info duty Art. 33) | Supplier declarations | -- |
-| **WEEE** 2012/19/EU | EEE | Applies (marking, registration per country) | Registration | EN 50419 marking |
-| **Batteries Reg.** 2023/1542 | Battery included/removable | Not applicable (no battery) | Per regulation | -- |
-| **GPSR** 2023/988 | Consumer products not fully covered by sector law | TBD | Risk assessment, traceability, labelling | -- |
-| **ESPR/Ecodesign** | If delegated acts cover the product or its PSU | TBD | Per act | EU 2019/1782 etc. for external PSUs *(verify)* |
-| **PPWR** | Packaging | TBD | -- | -- |
-| **GDPR** | Personal data | TBD | -- | -- |
+## 2. Legislation
 
-## 3. Derived consequences
-Author's first assessment of 2026-11-03 from the design plan 02 and ADR-0002 to ADR-0008. It is guidance, not legal advice, and the owner has not reviewed it. Items marked *(verify)* need a check against the current legal text or an expert.
+### 2.1 Acts that apply when a unit is placed on the market
+| Act (version read) | Why it applies | Dates that matter | Conformity route |
+|--------------------|----------------|-------------------|------------------|
+| **RED** 2014/53/EU (read, cons. 2024-12-28) | Intentional Wi-Fi transmitter, Art. 2(1)(1) | Now | Art. 17; see section 3 |
+| **RED cybersecurity**, Delegated Regulation (EU) 2022/30 (read) | (d): connected to the Internet. (e): also processes personal data. (f): no transfer of money, so **not applicable** | Units placed from 1 Aug 2025 to 10 Dec 2027. Repealed from 11 Dec 2027 by Delegated Regulation (EU) 2026/339 (read) | Art. 17(3) or 17(4) |
+| **CRA** (EU) 2024/2847 (read) | Product with digital elements and a network connection, Art. 2(1) | **Reporting (Art. 14) from 11 Sep 2026, also for units already sold (Art. 69(3))**; all other duties from 11 Dec 2027 | Default class (section 2.4): Module A, B+C or H by choice, Art. 32(1) |
+| **RoHS** 2011/65/EU (read, cons. 2025-01-01, with (EU) 2025/1802, 2025/2363, 2025/2364) | Electrical equipment, Annex I category 11 or 3 | Now. Several lead exemptions end between 11 Dec 2026 and 31 Dec 2027 | Module A, EN IEC 63000 |
+| **WEEE** 2012/19/EU (read, cons. 2024-04-08) | Electrical equipment, small IT or small equipment | Before the first sale in each member state | National registration; issue #60 |
+| **REACH** (EC) 1907/2006 (not read) | Articles; Art. 33 information duty, Annex XVII limits; SCIP notification under the Waste Framework Directive | Now | No CE route; issue #59 |
+| **PPWR** (EU) 2025/40 (read) | Sales and transport packaging | **Applies since 12 Aug 2026**; harmonised label from 12 Aug 2028 or later | Module A and its own EU declaration of conformity for the packaging, Art. 15 and Art. 39; issue #60 |
+| **GPSR** (EU) 2023/988 (read) | Consumer product. For risks covered by the RED, Chapter II, Chapter III section 1, and Chapters V, VII and IX to XI do not apply (Art. 2(1)) | Now | No CE route. Distance-sales information (Art. 19), accident reports (Art. 20) and recall rules stay |
+| **Market surveillance** (EU) 2019/1020 (read) | Art. 4: an economic operator in the EU is needed | Now | issue #36 |
+| **Product liability** (EU) 2024/2853 (read) | Product, including its software | Units placed on the market after 9 Dec 2026 | No conformity route; issue #66 |
+
+### 2.2 Acts whose scope is not settled
+| Act (version read) | Arguments | Working position until closed |
+|--------------------|-----------|-------------------------------|
+| **Standby and networked standby** (EU) 2023/826 (read, cons. 2025-07-01) | Annex II point 2: "information technology equipment intended primarily for use in the domestic environment"; it must depend on mains input to work as intended. For: it processes and displays data and is fed from a mains adapter. Against: its main place may be an office; it also works from a computer port | **Design to it** (SYS-071): networked standby at most 2.00 W, standby at most 0.50 W, power management. issue #57 |
+| **Light sources** (EU) 2019/2020 (read, cons. 2021-09-01) and energy label (EU) 2019/2015 (read) | A light source has 60 lm to 82 000 lm **and** a white chromaticity to which it can be tuned. Estimate: above 60 lm at the top cap, near it at the interim cap. Annex III point 3(a) exempts sources designed for signalling | Expect "below 60 lm" or "signalling" to hold; measure. issue #58 |
+| **Data Act** (EU) 2023/2854 (read) | Connected product. Art. 7(1): micro and small enterprises are exempt under conditions | Design duty Art. 3(1) for units placed after 12 Sep 2026: the data stays accessible to the user on the device. issue #61 |
+| **GDPR** (EU) 2016/679 (not read) | The manufacturer gets no data, so it is probably neither controller nor processor. An employer who shows Teams presence of staff is a controller | Data protection by design; note for the user. issue #61 |
+
+### 2.3 Acts assessed as not applicable
+| Act | Reason |
+|-----|--------|
+| **LVD** 2014/35/EU (read) | RED Art. 1(4): radio equipment is outside the LVD. Its safety objectives apply through RED Art. 3(1)(a) with no voltage limit |
+| **EMCD** 2014/30/EU (read) | Radio equipment is outside it. The same essential requirements apply through RED Art. 3(1)(b) |
+| **RED common charger**, Art. 3(4), Annex Ia (read) | Listed categories with a rechargeable battery. No battery here |
+| **External power supplies** (EU) 2025/2052 (read; replaces (EU) 2019/1782) | No supply and no cable is sold with the product. **Adding a cable or charger to the box changes this** |
+| **Batteries** (EU) 2023/1542 (not read) | No battery (re-assess for NEED-015) |
+| **Toy safety** 2009/48/EC (not read) | Not designed or intended for play. Marketing and packaging must not suggest play (issue #44) |
+| **Machinery, medical devices, ATEX, AI Act, European Accessibility Act, NIS2** (not read) | No drive system; no medical purpose; not for explosive atmospheres; no AI system; not in the product list of the Accessibility Act *(verify)*; NIS2 addresses entities, not products |
+
+### 2.4 CRA class
+Annex III and the technical descriptions in Implementing Regulation (EU) 2025/2392 were read. The class follows the **core function** of the product. An integrated chip, operating system or network interface does not make the product "important".
+
+- The core function is a status display. It matches no entry of Annex III or IV, so the **default class** is the reading.
+- **Warning:** Annex III class I, "smart home products with security functionalities", covers alarm systems for the physical security of consumers. A future incident or alarm function (NEED future directions) can change the class. SYS-049 must stay true.
+
+## 3. Conformity route and the role of a notified body
+| Essential requirement | Is a cited harmonised standard available? | Route allowed (Art. 17) | Working choice |
+|-----------------------|-------------------------------------------|-------------------------|----------------|
+| Art. 3(1)(a) safety | **No** EN 62368-1 edition is cited under the RED | Module A always allowed (Art. 17(2)) | A, or voluntary B |
+| Art. 3(1)(b) EMC | EN 301 489-17 V3.3.1 and EN 55035:2017 cited, with limits. EN 301 489-1 and EN 55032 **not** cited | Module A always allowed | A, or voluntary B |
+| Art. 3(2) spectrum | EN 300 328 V2.2.2 cited | A only if the standard is applied; else a notified body is **mandatory** (Art. 17(4)) | A with the standard in full |
+| Art. 3(3)(d), (e) cybersecurity | EN 18031-1:2024 and EN 18031-2:2024 cited with restrictions | Same as Art. 3(2) | A with the standards in full, or B |
+| CRA (from 11 Dec 2027) | None cited; secondary sources, Nov 2026 *(verify)* | Default class: A allowed without a standard | A |
+
+A notified body is therefore **not mandatory** if EN 300 328 and EN 18031-1 and -2 are applied in full. The technical file is prepared as for a voluntary EU-type examination (Module B), because the owner asked for that level. A certificate covers only the articles for which the body is notified. The plan and the application checklist are in `technical-file/01-general/notified-body-dossier.md`; the choice is open in issue #51. Module B is always followed by Module C.
+
+An EU-type certificate for cybersecurity under other law stays valid under the CRA until 11 June 2028 at the latest (CRA Art. 69).
+
+## 4. When the duties start and who has them
+- The 10 internal prototypes are not placed on the market. They need the label "prototype, not for sale or field use".
+- The first supply to another person in the course of a commercial activity starts the **manufacturer** duties for that unit. Free supply can count.
+- **No unit may be supplied before** a legal manufacturer with an EU address exists (issue #36) **and** the CRA reporting procedure runs (issue #55).
+- Records: RED, RoHS 10 years; CRA 10 years or the support period, if longer (Art. 13(13)); PPWR 5 years for single-use packaging. Security updates stay available for at least 10 years or the rest of the support period, whichever is longer (CRA Art. 13(9)).
+- Sale on a date before 11 December 2027 needs the RED cybersecurity evidence. Sale from that date needs the CRA evidence. **Plan the first sale so that one set is enough, or make both.**
+
+## 5. Derived consequences
+Author's first assessment of 2026-11-03 from the design plan 02 and ADR-0002 to ADR-0008; the numbers are kept because other documents cite them. **Where this table and sections 1 to 4 differ, sections 1 to 4 are newer.** Main corrections of 2026-12-24: item 3, (e) applies too; item 4, no "steward" route is planned; items 8 and 9, EN 62368-1 and EN 301 489-1 are not cited under the RED; item 10, personal data is processed on the device.
 
 | # | Consequence | Source | Action |
 |---|-------------|--------|--------|
@@ -62,11 +111,11 @@ Author's first assessment of 2026-11-03 from the design plan 02 and ADR-0002 to 
 
 ### Open compliance questions for the owner (answered ones are in the list above)
 1. ~~Prototypes stay internal.~~ Answered: yes.
-2. Which markets: EU only, or also UK, US, Switzerland?
-3. What support period will you commit to (CRA default is at least 5 years *(verify)*)?
+2. ~~Which markets: EU only, or also UK, US, Switzerland?~~ Answered: EU only for now. The first member states are open (issue #37).
+3. ~~What support period will you commit to?~~ Answered: 5 years. The written reason for the period is open (issue #56).
 4. Is the project published as open source with no commercial supply, or sold? This changes the CRA role (steward or manufacturer) *(verify)*. Since ADR-0013 (2026-11-04) the hardware and documents are source-available under CC BY-NC-SA 4.0 and the owner may sell commercial licences. The open-source steward path therefore cannot be assumed; plan for the manufacturer role (RV-005, needs a lawyer).
 5. Do you accept that units placed on the market need secure boot and flash encryption, or a written justification?
-6. Who will be the manufacturer (legal person and postal address) on the label for the first sold units? Deferred by the owner; needed before the first supply to others.
+6. Who will be the manufacturer (legal person and postal address) on the label for the first sold units? Deferred by the owner; needed before the first supply to others (issue #36).
 
-## 4. Review
-Independent regulatory review recommended before the architecture gate and again before test-lab booking.
+## 6. Review
+An independent regulatory review is recommended before the architecture gate and again before test-lab booking (issue #51, issue #66). No review has been done.

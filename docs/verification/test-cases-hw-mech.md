@@ -490,3 +490,30 @@
 - **Expected result / pass criteria:** golden rows equal; all listed tests pass; no schematic or board byte changes.
 - **Automated:** yes (S2 and S3)
 - **Evidence:** not run (planned for S2 and S3 of plan 26)
+
+### TC-382 Substance declarations
+
+- **Verifies:** HW-030
+- **Level:** Inspection
+- **Procedure:** Compare the declarations with the part records and the material list; check dates and exemptions.
+- **Expected result / pass criteria:** as HW-030
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-383 Flammability of the housing
+
+- **Verifies:** MECH-016
+- **Level:** Inspection or flame test
+- **Procedure:** Test T3 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`.
+- **Expected result / pass criteria:** as MECH-016
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-384 Small parts and edges
+
+- **Verifies:** MECH-017
+- **Level:** Test on [3] units
+- **Procedure:** Test T4 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`: drop, pull, small-parts cylinder, edge check.
+- **Expected result / pass criteria:** as MECH-017
+- **Automated:** no
+- **Evidence:** not run

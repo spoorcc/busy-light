@@ -193,3 +193,29 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-28, in the working session, question by question; recorded by the assistant, `docs/journal/2026-11-28-owner-decisions-adr-0027-accepted.md`; "Approve as written"; values in square brackets are working values until the coupon test)
+
+### MECH-016 Flammability of the housing material
+
+- **Statement:** The housing of a unit that is placed on the market shall have the flammability class that the classification of SYS-065 asks for, at least [V-1] at the smallest wall thickness and with the production process that is used, or the classification shall show that no class is needed.
+- **Rationale:** Hazard H-02 (fire). The prototype material is printed PETG without a rating. The class of a raw material does not transfer to a printed part. MECH-005 covers softening only.
+- **Parent:** SYS-065
+- **Acceptance criteria:** A certificate for the material, colour, thickness and process, or a flame test of [5] samples from the production process; or a signed classification table that shows that no fire enclosure is needed.
+- **Verification method:** Inspection, Test
+- **Verified by:** TC-383
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); EN IEC 62368-1; EN IEC 60695-11-10
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### MECH-017 No loose small part and no sharp edge
+
+- **Statement:** No part of the unit or of an accessory that fits completely in the small-parts cylinder of EN 71-1 shall come loose, and no accessible edge shall be sharp, after [5] drops from [1.0] m on a hard floor and a pull of [90] N on each part that can be gripped.
+- **Rationale:** Hazards H-10 (choking) and H-11 (cut). The unit is as big as a ball, round and lit, so a child can take it for a toy. The product is not a toy; the test is used only as a method. The values are working values *(verify)*.
+- **Parent:** SYS-065
+- **Acceptance criteria:** [3] units and each accessory: no small part is free, the housing stays closed, no edge cuts (inspection by hand and by a sharp-edge method to be named).
+- **Verification method:** Test
+- **Verified by:** TC-384
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); GPSR (EU) 2023/988 Art. 6 as a checklist
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

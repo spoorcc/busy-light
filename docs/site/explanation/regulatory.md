@@ -4,17 +4,18 @@ The unit is designed to be sold in the EU one day, so the design carries the leg
 This page says which laws the project thinks apply, which evidence exists, and which does not. It is not a
 compliance statement, and it is not legal advice.
 
-**Status, 2026-12-17:** the applicability assessment is a draft with open questions. The compliance matrix has no row
-with evidence, and the rows are open. The technical file index lists 19 items, and every item is open. No conformity
-evidence exists yet.
+**Status, 2026-12-24:** drafts exist for most parts of the technical file. No test has run, no person outside the project
+has reviewed the drafts, and no conformity evidence exists. Each unknown has an issue in the
+[register of open points](repo:docs/regulatory/open-issues.md).
 
 ## What the project is assumed to be
 
-The applicability assessment (RAA-001, 2026-11-03) rests on these owner answers:
+The applicability assessment (RAA-001, 2026-12-24) rests on these owner answers:
 
 - The unit is a status light on a desk, for makers and professionals.
 
-- It is powered by USB-C at 5 V, at most 500 mA. It has no mains part and no battery.
+- It is powered by USB-C at 5 V: 500 mA by default, and more only when the source offers it. It has no mains part and no
+  battery. No power supply is in the box.
 
 - It has Wi-Fi, a network interface and an over-the-air firmware update.
 
@@ -24,46 +25,52 @@ The applicability assessment (RAA-001, 2026-11-03) rests on these owner answers:
 
 - The first ten units are prototypes for the owner and are not placed on the market.
 
-- The support period is 5 years, or shorter where the rules allow.
+- The support period is 5 years after the last unit.
 
 These answers set which laws apply. The assessment is run again when the radio, the battery, the mains, the cloud or
 app, the data handling, the market or a function changes.
 
 ## Which laws apply
 
-![Applies, with evidence open: Cyber Resilience Act, Radio Equipment Directive, RoHS, REACH, WEEE. Not decided yet: General Product Safety Regulation, Ecodesign and power supplies. Not needed or covered, to verify: Low Voltage Directive, EMC Directive, GDPR. Not applicable: Batteries Regulation.](../../diagrams/generated/mermaid/user-regulatory-overview.svg)
+![Applies, with evidence open: radio law with cybersecurity, Cyber Resilience Act, RoHS, REACH, WEEE, packaging, a part of product safety, product liability. Scope not settled: standby and light source ecodesign, Data Act, GDPR. Not applicable: Low Voltage and EMC Directives, batteries, power supplies.](../../diagrams/generated/mermaid/user-regulatory-overview.svg)
 
-*Figure: the first reading by group. Dotted and dashed borders mark groups that are not settled. No law is shown as met. Source: [user-regulatory-overview.mmd](repo:docs/diagrams/mermaid/user-regulatory-overview.mmd).*
+*Figure: the reading by group. A dashed border marks the group that is not settled. No law is shown as met. Source: [user-regulatory-overview.mmd](repo:docs/diagrams/mermaid/user-regulatory-overview.mmd).*
 
-The table gives the project's first reading. Items marked *verify* are not checked against the legal text yet.
+The table gives the project's reading. Most of the legal texts were read in the Official Journal. The standards were not
+read, because they are paid documents.
 
 | Law | Project reading | Project status |
 |-----|-----------------|--------|
-| Cyber Resilience Act (EU) 2024/2847 | Applies once units are placed on the market. Self-assessment, unless a class with a third party applies. | Open |
-| Radio Equipment Directive 2014/53/EU | Applies to the Wi-Fi radio. A pre-certified module helps, but does not cover the product. | Open |
-| Low Voltage Directive 2014/35/EU | Not applicable on the current inputs (5 V USB, no mains). | To verify |
-| EMC Directive 2014/30/EU | Covered by the radio route on current inputs. | To verify |
-| RoHS 2011/65/EU | Applies. | Open |
-| REACH | Applies (information duty for substances of very high concern). | Open |
-| WEEE 2012/19/EU | Applies (marking and registration in each country). | Open |
-| Batteries Regulation 2023/1542 | Not applicable: no battery. | Not applicable |
-| General Product Safety Regulation 2023/988 | Not yet decided. | Open |
-| Ecodesign and power supplies | Not yet decided. | Open |
-| GDPR | Probably no personal data, to be confirmed. | Open |
+| Radio Equipment Directive 2014/53/EU | Applies to the Wi-Fi radio. It also covers safety and electromagnetic compatibility. | Open |
+| Radio cybersecurity rules (EU) 2022/30 | Apply to units sold before 11 December 2027. | Open |
+| Cyber Resilience Act (EU) 2024/2847 | Applies in full from 11 December 2027. The duty to report exploited vulnerabilities applies since 11 September 2026. | Open |
+| RoHS 2011/65/EU and REACH | Apply. A declaration is needed for each part. | Open |
+| WEEE 2012/19/EU and packaging (EU) 2025/40 | Apply (marking, and registration in each country). | Open |
+| General Product Safety Regulation (EU) 2023/988 | Applies in part. The radio law covers the main safety duties. | Open |
+| Product liability (EU) 2024/2853 | Applies to units sold after 9 December 2026. | Open |
+| Standby power (EU) 2023/826 | Scope not settled. The design aims at the limits. | Open |
+| Light sources (EU) 2019/2020 | Scope not settled. The light output must be measured. | Open |
+| Data Act and GDPR | Scope not settled. The device keeps a user name and tokens. | Open |
+| Low Voltage and EMC Directives | Not applicable to radio equipment. Their aims apply through the radio law. | Not applicable |
+| Batteries Regulation (EU) 2023/1542 | Not applicable: no battery. | Not applicable |
 
-The applicability assessment names the harmonised standards that a route would use. The project does not claim that
-any of them is met.
+## Is an independent body needed?
+
+A notified body is an organisation that a member state names to examine products. The project reads the law as follows.
+No notified body is mandatory when three listed standards are applied in full: one for the radio and two for
+cybersecurity. For safety, no listed standard exists under the radio law. The draft file recommends a voluntary
+examination for safety, compatibility and radio. The owner has not decided.
 
 ## What the evidence is
 
-The compliance matrix maps each legal clause to a project requirement, a test and an evidence file. Its rows come from a
-first draft of 2026-11-03, and none is verified. The cybersecurity rows point at requirements such as [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security) and
+The compliance matrix maps each legal clause to a project requirement, a test and an evidence file. Its rows are
+not verified. A newer checklist gives one line for each essential requirement. The cybersecurity rows point at requirements such as [SYS-013](../reference/requirements/system.md#sys-013-provisioning-security) and
 [SYS-029](../reference/requirements/system.md#sys-029-firmware-update-over-the-network), and at the test cases TC-013 and TC-029. Each row is open, and the prototype flash protection ([RISK-013](../reference/risk-register.md#risk-013-private-key-or-token-readable-on-prototypes)) is
 noted as open.
 
 The technical file is the folder that a conformity assessment reads. Its index lists the sections:
 
-- 01 general description and the applicability assessment;
+- 01 general description, the applicability assessment and the conformity route;
 
 - 02 design drawings, the bill of materials, the architecture and the requirements;
 
@@ -96,16 +103,22 @@ requirements, the decisions and the fabrication output. None of it is yet the ev
 
 ## What is not known
 
-- The conformity route for each law. The applicability assessment marks most of them *verify*.
+- The manufacturer, with a legal name and an address in the EU.
+
+- The housing material of sold units and its fire rating.
+
+- The surface temperature at the higher light levels. A hand calculation says that it can be too high.
 
 - The supplier declarations for RoHS and REACH. They belong in the technical file, section 07, and are open. Part
   choices are in [sourcing](repo:docs/contributing/sourcing.md).
 
 - Emission and radio tests. No such test is recorded (see [radio and antenna](radio-and-antenna.md)).
 
-- The end of the support period, and the update plan that goes with it.
+- The end date of the support period for each unit, and the choice for automatic updates.
 
 Background: [applicability assessment](repo:docs/regulatory/applicability.md),
+[risk assessment](repo:docs/regulatory/technical-file/03-risk-and-safety/product-safety-risk-assessment.md),
+[essential requirements checklist](repo:docs/regulatory/technical-file/04-standards-and-testing/essential-requirements-checklist.md),
 [compliance matrix](repo:docs/regulatory/compliance-matrix.md) and the
 [technical file index](repo:docs/regulatory/technical-file/INDEX.md).
 

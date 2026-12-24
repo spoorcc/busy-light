@@ -804,3 +804,159 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** CRA Annex II user information *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SYS-064 Electromagnetic compatibility
+
+- **Statement:** The device, with a USB-C supply and a cable, shall stay below the class B emission limits and shall keep its function under the immunity tests of the EMC standards selected in `docs/regulatory/technical-file/04-standards-and-testing/standards-list.md`.
+- **Rationale:** RED Art. 3(1)(b). Open since 2026-11-03 as finding F2 of the compliance matrix. Class B because use at home is intended. The LED data line, the LED current steps, the radio module and the cable are the expected sources; the connector and the button are the entry points for electrostatic discharge.
+- **Parent:** NEED-011
+- **Acceptance criteria:** (1) A pre-scan of the product in its housing shows at least [6] dB margin to the limits. (2) An accredited report for the released revision shows a pass. (3) During and after each immunity test the current cap does not rise, the device does not show a false success state, and it recovers without the user or as the standard permits. (4) The report names the supply, the cable and the cap in force.
+- **Verification method:** Test
+- **Verified by:** TC-371
+- **Category:** Regulatory
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(b); EN 301 489-17, EN 301 489-1, EN 55032, EN 55035
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-065 Safety with any single fault
+
+- **Statement:** The device shall not cause ignition, melting of the housing or access to a hazardous energy source in normal use, in abnormal use and with any single fault, including a firmware that asks for the highest load, when it is supplied from a USB-C source.
+- **Rationale:** RED Art. 3(1)(a) applies the safety objectives of the LVD with no voltage limit. The current cap is firmware (ADR-0030), and a safeguard in software needs its own assessment, so the device must be safe at the hardware limit of HW-020. Hazards H-02, H-03, H-12 and H-15 of the product safety risk assessment.
+- **Parent:** NEED-011
+- **Acceptance criteria:** (1) A table lists each circuit with its electrical and power class in normal and single-fault conditions, with the edition of the standard. (2) Tests on [3] samples: each power semiconductor and each capacitor on the input and the 5 V rail shorted, the load switch shorted, the firmware cap removed, the unit covered, water bridging the input; no flame, no molten metal, no opening of the housing. (3) The result for a lasting over-voltage of the source is recorded and meets the decision on input protection.
+- **Verification method:** Test, Analysis
+- **Verified by:** TC-372
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a), LVD 2014/35/EU Annex I; EN IEC 62368-1 *(verify clauses)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-066 Temperature of surfaces that a person can touch
+
+- **Statement:** No surface that a person can touch, including the button and the plug, shall exceed [60] degC in normal use at the highest rated ambient temperature of [35] degC and the highest cap that is unlocked.
+- **Rationale:** Burn hazard H-04. A hand calculation gives a mean surface of 50 to 58 degC at the default cap, 61 to 74 degC at the interim cap and 76 to 97 degC at the top cap, so a cap above the default may not be possible in a closed housing. MECH-005 protects the material, not the person. The limit is a working value: the standard gives it by material and touch time.
+- **Parent:** NEED-011, SYS-020
+- **Acceptance criteria:** In the closed housing at the rated ambient temperature, after thermal equilibrium, horizontal and vertical, each accessible point is at or below the limit for each unlocked cap. The value at the hardware limit of HW-020 is recorded against the limit for abnormal conditions.
+- **Verification method:** Test
+- **Verified by:** TC-373
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); EN IEC 62368-1 *(verify limit)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-067 Exposure of persons to radio waves
+
+- **Statement:** The exposure of a person to the radio waves of the device shall stay within the general-public limits of Recommendation 1999/519/EC at any distance, including contact with the housing.
+- **Rationale:** RED Art. 3(1)(a) covers health. The user touches the button, so a minimum distance is not realistic. First estimate: 40 mW conducted power, 20 mW average at 50 % transmit duty, which is the low-power exclusion *(verify)*.
+- **Parent:** NEED-011
+- **Acceptance criteria:** An assessment for the released firmware names the method, the highest conducted power, the antenna gain and the measured transmit duty over [6] minutes in the busiest normal use and in access-point mode, and shows the limits are met at 0 mm. If a distance is needed, the owner decides and the manual states it.
+- **Verification method:** Analysis, Test
+- **Verified by:** TC-374
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); EN 50663 and EN 62479, or EN IEC 62311
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-068 Radio parameters for the EU
+
+- **Statement:** The device shall transmit only in 2 400 MHz to 2 483.5 MHz on Wi-Fi channels 1 to 13, with at most 20 dBm EIRP including the antenna gain, with Bluetooth switched off, and shall give no user or network a way to exceed these limits.
+- **Rationale:** RED Art. 3(2). The module datasheet gives up to 20.5 dBm conducted power, and the module certificate gives 3.96 dBi antenna gain, together about 24.5 dBm EIRP. The product firmware must therefore limit the power (about 16 dBm conducted). A default of Zephyr or of the vendor binary can change with an update.
+- **Parent:** NEED-011, NEED-001
+- **Acceptance criteria:** (1) A release build has a fixed EU region and power table; a test fails the build if they differ from the reviewed values. (2) A country element from an access point, a setting or a flow cannot widen the limits. (3) Bluetooth does not transmit. (4) A radiated test of the product shows at most 20 dBm EIRP and a pass of the applicable clauses of EN 300 328. (5) The check is repeated for each change of the radio library.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-375
+- **Category:** Regulatory
+- **Regulatory:** RED 2014/53/EU Art. 3(2), 10(2); EN 300 328 V2.2.2
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-069 Marking of the product
+
+- **Statement:** Each unit that is placed on the market shall carry the items of section 1 of `docs/regulatory/technical-file/06-user-information-and-labelling/labelling-and-user-information.md`, and its packaging the items of section 2.
+- **Rationale:** RED Art. 10(6), 10(7), 19, 20; WEEE Art. 14(4); CRA Art. 13(15), 13(16). The label area of MECH-006 is small.
+- **Parent:** NEED-011
+- **Acceptance criteria:** A first-article unit and its packaging are inspected against each item: present, correct, legible and not removed by [15] s of rubbing with water and then with [petroleum spirit] *(verify the durability test)*. A fallback to the packaging has a written reason.
+- **Verification method:** Inspection
+- **Verified by:** TC-376
+- **Category:** Regulatory
+- **Regulatory:** RED Art. 10, 19, 20; WEEE Art. 14; CRA Art. 13; PPWR Art. 15
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-070 User information for safety, radio and security
+
+- **Statement:** The information supplied with each unit shall contain the items of section 3 of `docs/regulatory/technical-file/06-user-information-and-labelling/labelling-and-user-information.md` in the language that the member state of sale requires.
+- **Rationale:** RED Art. 10(8) and 10(9), CRA Annex II, WEEE Art. 14(2). Several risk controls need information for the user (safety assessment section 8).
+- **Parent:** NEED-011, NEED-016
+- **Acceptance criteria:** Inspection of the printed and online information against each item; each number comes from a verified requirement or a report; `python3 -I scripts/check_docs_style.py` gives no finding.
+- **Verification method:** Inspection
+- **Verified by:** TC-377
+- **Category:** Regulatory
+- **Regulatory:** RED Art. 10(8), 10(9); CRA Annex II; WEEE Art. 14(2)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-071 Power use with the light off
+
+- **Statement:** With the ring off and the network connected, the device with its supply shall take at most [2.00] W from the mains, and shall enter this state [20] min after its last function ends unless the user turns that off.
+- **Rationale:** Regulation (EU) 2023/826, networked standby of equipment without high network availability. The scope is not settled; designing to the limit avoids a late change. Whether showing a status is the main function, so that an active ring is not standby, is part of the open question.
+- **Parent:** NEED-011
+- **Acceptance criteria:** Measured at the mains side of a named USB-C charger over [30] min in the state ring off, network connected; and in any state without network connection, at most [0.50] W. The mode, the time to reach it and the values are in the user information.
+- **Verification method:** Test
+- **Verified by:** TC-378
+- **Category:** Regulatory
+- **Regulatory:** Regulation (EU) 2023/826 Annex II point 2, Annex III
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-072 Automatic security updates
+
+- **Statement:** The device shall look for signed security updates, shall install them without an action of the user as the default setting, shall tell the user before it does so, and shall let the user postpone the installation or turn the function off.
+- **Rationale:** CRA Annex I Part I (2)(c) asks for this where applicable. SYS-029 gives only an update that the user starts. The owner may instead record why automatic updates are not applicable to this product. A download place that the project runs does not exist, and the check must not send personal data.
+- **Parent:** NEED-011, SYS-029
+- **Acceptance criteria:** (1) A new unit has the function on. (2) A published signed test update installs within [7] days at a time that the user can set. (3) Postpone and off work and stay after a restart. (4) An unsigned, wrong or older image is refused. (5) The request contains no more than type and version.
+- **Verification method:** Test
+- **Verified by:** TC-379
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(c), Part II (7), (8)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-073 Security event log
+
+- **Statement:** The device shall record security events (failed and successful sign-in, change of a password, credential or certificate, update result, refused image, integrity error, factory reset), shall show them to the signed-in user, and shall let the user turn the record off.
+- **Rationale:** CRA Annex I Part I (2)(d), (f) and (l): report possible unauthorised access and corruption, record relevant internal activity, with an opt-out. SW-016 covers flows only. The record must hold no secret and as little personal data as possible.
+- **Parent:** NEED-011, SYS-016
+- **Acceptance criteria:** (1) Each listed event gives one record with time (or uptime) and type. (2) The last [100] records survive a restart. (3) No record holds a password, token or key. (4) The web interface shows a notice after [5] failed sign-ins. (5) Off stops the record after a confirmation. (6) A factory reset removes the log.
+- **Verification method:** Test
+- **Verified by:** TC-380
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(d), (f), (l); EN 18031-2 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-074 Test modes for conformity tests
+
+- **Statement:** The firmware shall provide, only in a separately signed test build, the modes B to F of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`.
+- **Rationale:** Laboratories need fixed channels, continuous transmission, the worst-case light load and the load without the cap. These modes break limits of SYS-068 and SW-011, so they must not exist in a release image.
+- **Parent:** SYS-023
+- **Acceptance criteria:** Each mode can be selected over USB and reports itself; a check of the release image shows that the mode code is absent; a locked unit of SYS-043 refuses the test build.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-381
+- **Category:** Testability
+- **Regulatory:** RED 2014/53/EU Annex V (h) (supports the test reports)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-075 Optical radiation
+
+- **Statement:** The light of the device shall be in the exempt group of EN 62471 at a distance of 200 mm at the highest cap that is unlocked.
+- **Rationale:** Hazard H-06. The estimate for bare LEDs is 41 to 83 W/(m2 sr) blue-light radiance against a limit of 100 *(verify)*. The user looks at the ring for long times from a short distance.
+- **Parent:** NEED-011, SYS-001
+- **Acceptance criteria:** An assessment by measurement of the product with its diffuser at full white, full blue and the highest cap gives the risk group. The same measurement gives the luminous flux and the chromaticity for the scope question of Regulation (EU) 2019/2020. A higher risk group needs an owner decision and a warning.
+- **Verification method:** Test, Analysis
+- **Verified by:** TC-385
+- **Category:** Safety
+- **Regulatory:** RED 2014/53/EU Art. 3(1)(a); EN 62471
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

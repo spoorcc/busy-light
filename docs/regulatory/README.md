@@ -8,6 +8,17 @@
 Goal: the product is **designed for CE marking from day one** and the **technical documentation is built as a by-product of
 the normal process**, not reconstructed at the end. The repository is the technical-file source of truth.
 
+## 0. Where to find what
+| Question | Document |
+|----------|----------|
+| Which laws apply, which route? | `applicability.md` |
+| Which essential requirements, and what is missing? | `technical-file/04-standards-and-testing/essential-requirements-checklist.md` |
+| Which standards, and are they cited? | `technical-file/04-standards-and-testing/standards-list.md` |
+| What can hurt a person? | `technical-file/03-risk-and-safety/product-safety-risk-assessment.md` |
+| Is a notified body needed, and is the file ready? | `technical-file/01-general/notified-body-dossier.md` |
+| What is still unknown? | `open-issues.md` |
+| Log of design checks and findings | `compliance-matrix.md` |
+
 ## 1. Workflow
 1. **Regulatory Applicability Assessment** (`applicability.md`) -- done *before* system requirements, revisited at every
    architecture change (adding radio, battery, mains, cloud, new market...). Output: list of applicable legislation,
@@ -21,14 +32,15 @@ the normal process**, not reconstructed at the end. The repository is the techni
 6. **Release gate:** technical file complete, compliance matrix 100 % covered, EU Declaration of Conformity drafted and
    signed by the responsible person, CE mark and labelling verified on the first article.
 7. **Post-market:** vulnerability handling, incident reporting, corrective actions, support period, record retention
-   (keep technical documentation and DoC for **10 years** after placing on the market *(verify per act; CRA: 10 years or support period if longer)*).
+   (keep technical documentation and DoC for **10 years** after placing on the market; CRA: 10 years or the support period, whichever is longer).
 
 ## 2. Legislation to assess (details in `applicability.md`)
 CRA (Regulation (EU) 2024/2847), RED (2014/53/EU) incl. cybersecurity delegated act (EU) 2022/30, LVD (2014/35/EU),
 EMCD (2014/30/EU), RoHS (2011/65/EU), REACH, WEEE (2012/19/EU), Batteries Regulation (EU) 2023/1542, GPSR (EU) 2023/988,
-ESPR / Ecodesign (EU) 2024/1781 and product-specific ecodesign (e.g. external power supplies), Packaging (PPWR),
+Ecodesign: standby (EU) 2023/826, light sources (EU) 2019/2020, power supplies (EU) 2025/2052; packaging (EU) 2025/40;
+Data Act (EU) 2023/2854; product liability (EU) 2024/2853; market surveillance (EU) 2019/1020;
 photobiological safety of LEDs (EN 62471), GDPR if personal data is processed.
-Note: **RED and LVD/EMCD are mutually exclusive routes** -- radio equipment is assessed under RED *(verify)*.
+Note: **RED and LVD/EMCD are mutually exclusive routes** -- radio equipment is assessed under the RED; the LVD safety objectives and the EMC requirements apply through RED Art. 3(1).
 
 ## 3. Design-time rules (summary; full rules in the domain standards)
 - Decide **radio / no radio, power source (SELV USB vs mains vs battery), connectivity/cloud, markets** early -- they drive the legal route.

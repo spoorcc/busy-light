@@ -658,3 +658,111 @@
 - **Expected result / pass criteria:** user flows, slots and the host list are gone; presets stay.
 - **Automated:** yes (plan 31)
 - **Evidence:** not run
+
+### TC-371 Electromagnetic compatibility
+
+- **Verifies:** SYS-064
+- **Level:** Pre-compliance test, then accredited test
+- **Procedure:** Tests T8 and T9 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`. To write in detail with the laboratory.
+- **Expected result / pass criteria:** as SYS-064
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-372 Single-fault and abnormal-use safety
+
+- **Verifies:** SYS-065
+- **Level:** Analysis, then test on [3] samples
+- **Procedure:** Test T1 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`: classification table, then one fault for each run, test build mode F.
+- **Expected result / pass criteria:** as SYS-065
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-373 Surface temperature
+
+- **Verifies:** SYS-066
+- **Level:** Bench test
+- **Procedure:** Test T2 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`, in the set-up of TC-213, thermocouples on each accessible surface.
+- **Expected result / pass criteria:** as SYS-066
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-374 Exposure to radio waves
+
+- **Verifies:** SYS-067
+- **Level:** Analysis with a measured duty cycle
+- **Procedure:** Test T7 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`.
+- **Expected result / pass criteria:** as SYS-067
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-375 EU radio parameters
+
+- **Verifies:** SYS-068
+- **Level:** Inspection of the build; accredited radio test
+- **Procedure:** Test T10 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`; a build check of region, power table and Bluetooth state; a test with an access point that sends another country element.
+- **Expected result / pass criteria:** as SYS-068
+- **Automated:** the build check yes; the radio test no
+- **Evidence:** not run
+
+### TC-376 Marking
+
+- **Verifies:** SYS-069
+- **Level:** Inspection of the first article
+- **Procedure:** Compare the unit and the packaging with sections 1 and 2 of the labelling list; durability rub.
+- **Expected result / pass criteria:** as SYS-069
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-377 User information
+
+- **Verifies:** SYS-070
+- **Level:** Inspection
+- **Procedure:** Compare the manual and the online offer with sections 3 and 4 of the labelling list; run `python3 -I scripts/check_docs_style.py`.
+- **Expected result / pass criteria:** as SYS-070
+- **Automated:** the style check yes; the comparison no
+- **Evidence:** not run
+
+### TC-378 Standby power
+
+- **Verifies:** SYS-071
+- **Level:** Bench test
+- **Procedure:** Test T14 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`, mode E, power meter at the mains side of the charger.
+- **Expected result / pass criteria:** as SYS-071
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-379 Automatic security update
+
+- **Verifies:** SYS-072
+- **Level:** Integration
+- **Procedure:** Publish a signed, an unsigned and an older test image; check default, notice, postpone, off, restart and the content of the request.
+- **Expected result / pass criteria:** as SYS-072
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-380 Security event log
+
+- **Verifies:** SYS-073
+- **Level:** Integration
+- **Procedure:** Cause each listed event; read the log; search it for the secrets that were used; restart; switch off; factory reset.
+- **Expected result / pass criteria:** as SYS-073
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-381 Conformity test modes
+
+- **Verifies:** SYS-074
+- **Level:** Integration and inspection
+- **Procedure:** Select each mode; scan the release image for the test code; load the test build on a locked unit.
+- **Expected result / pass criteria:** as SYS-074
+- **Automated:** no
+- **Evidence:** not run
+
+### TC-385 Optical radiation and luminous flux
+
+- **Verifies:** SYS-075
+- **Level:** Accredited or calibrated measurement
+- **Procedure:** Test T5 of `docs/regulatory/technical-file/04-standards-and-testing/conformity-test-plan.md`.
+- **Expected result / pass criteria:** as SYS-075
+- **Automated:** no
+- **Evidence:** not run

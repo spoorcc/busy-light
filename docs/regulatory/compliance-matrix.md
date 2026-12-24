@@ -12,6 +12,21 @@ uncovered at the release gate. Example row format:
 | EMCD Annex I 1(a) | Emissions limited so radio/telecom equipment can operate as intended | HW-000 | TC-000 | test report | Open |
 | RoHS Art. 4 | No restricted substances above limits | HW-000 | -- (supplier declarations) | `07-supplier-declarations/` | Open |
 
+## Correction of 2026-12-24 (read this first)
+The legal texts were read on EUR-Lex on 2026-12-24. The complete and corrected list by act is `technical-file/04-standards-and-testing/essential-requirements-checklist.md`; for the CRA letters see `technical-file/05-cybersecurity/cybersecurity-risk-assessment.md` section 6. The sections below stay as the log of earlier checks. Where they differ, the checklist is newer:
+
+| Earlier statement in this file | Correction |
+|--------------------------------|------------|
+| EN 62368-1 and EN 62311 give the route for RED Art. 3(1)(a) | No edition of either is cited under the RED. They are state of the art; Module A stays possible for Art. 3(1) |
+| EN 301 489-1 is a harmonised EMC standard for the product | Not cited under the RED. EN 301 489-17 V3.3.1 and EN 55035:2017 are cited; EN 55032 is not |
+| EN 18031-1 only | EN 18031-1 **and** -2: the device processes personal data (user name, Teams presence) |
+| RED Art. 3(3)(f) | Not applicable: no transfer of money or value |
+| CRA letters (2)(b) to (j) only | (g) data minimisation, (k) incident effect, (l) logging and (m) data removal also apply |
+| "Automatic where applicable" (CRA (2)(c)) met by SYS-029 | SYS-029 is a manual update. Draft SYS-072; decision in issue #53 |
+| F2: no EMC requirement | Draft SYS-064 |
+| F6: no declarations are collected | Draft HW-030 |
+| CRA reporting is a future duty | In force since 11 Sep 2026 for every unit that is on the market |
+
 ## Rows from the system design (author's first draft, 2026-11-03; none verified, no evidence exists yet)
 Legal clause numbers marked *(verify)* are from memory and must be checked against the legal text. Requirements are Draft.
 
