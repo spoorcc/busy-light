@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Supply options for the board change plan (plan 34; HW-010, HW-015, HW-017, HW-020; RISK-046).
 
-Analysis, not a measurement. Two questions:
+Analysis, not a measurement. Three questions:
 
 1. Hot plug. How high does VBUS_IC go for a live plug-in, with and without a damping pair (a resistor
    in series with a capacitor)? ngspice, one RLC loop. TVS1 is left out: its breakdown can be as high as
@@ -13,6 +13,7 @@ Analysis, not a measurement. Two questions:
    through the two datasheet points of bzx84c5v1.yaml: Vz at 5 mA, and Vz less the voltage of the
    dynamic resistance between 1 and 5 mA. Below 1 mA the current falls by a factor of ten for each
    0.5 V (ASSUMPTION). The fitted part (BZT52C5V1S) has no read datasheet.
+3. A loose plug: the contact opens and closes while the switch is on (`recontact`).
 
 Run: python3 -I hw/sim/scripts/board_supply_options.py
 """
@@ -29,12 +30,29 @@ LOOP_L = (0.3e-6, 1.0e-6)
 LOOP_R = (0.05, 0.25)
 C2_EFF = (2.5e-6, 4.7e-6)
 V_SOURCE = 5.5
+C_5V = (12e-6, 40e-6)  # F, assumed effective capacitance of +5V
+R_SWITCH = (0.05, 0.099)  # ohm, 0.05 assumed; 0.099 is the TPS25200 maximum
 V_U7_NOW = 7.0  # V, TPS2553 absolute maximum at IN
 V_U7_NEW = 20.0  # V, TPS25200 absolute maximum at IN (SLVSCJ0F, 5.1)
 
 I_ZT, I_ZK = 5e-3, 1e-3
 KNEE_V_PER_DECADE = 0.5
 I_U1 = 100e-6  # A, tusb321.yaml, unattached
+
+
+def measure(net: str, names: tuple[str, ...]) -> list[float]:
+    """Run one netlist in ngspice and return the named measurements."""
+    with tempfile.TemporaryDirectory() as d:
+        cir = Path(d) / "c.cir"
+        cir.write_text(net)
+        out = subprocess.run(
+            ["ngspice", "-b", str(cir)], capture_output=True, text=True, timeout=60, check=False
+        )
+    found = [re.search(rf"^{n}\s*=\s*([0-9.eE+-]+)", out.stdout, re.MULTILINE) for n in names]
+    values = [float(m.group(1)) for m in found if m]
+    if len(values) != len(names):
+        raise RuntimeError("no result in ngspice output: " + out.stdout[-400:] + out.stderr[-400:])
+    return values
 
 
 def peak(ind: float, res: float, c2: float, damp: tuple[float, float] | None) -> float:
@@ -50,22 +68,39 @@ C2 in 0 {c2}
 .meas tran vmax MAX v(in)
 .end
 """
-    with tempfile.TemporaryDirectory() as d:
-        cir = Path(d) / "c.cir"
-        cir.write_text(net)
-        out = subprocess.run(
-            ["ngspice", "-b", str(cir)], capture_output=True, text=True, timeout=60, check=False
-        )
-    m = re.search(r"vmax\s*=\s*([0-9.eE+-]+)", out.stdout + out.stderr)
-    if not m:
-        raise RuntimeError("no vmax in ngspice output: " + out.stdout[-400:] + out.stderr[-400:])
-    return float(m.group(1))
+    return measure(net, ("vmax",))[0]
 
 
 def worst_peak(damp: tuple[float, float] | None) -> tuple[float, float]:
     """Lowest and highest peak over the assumed cable and capacitor corners."""
     v = [peak(i, r, c, damp) for i, r, c in itertools.product(LOOP_L, LOOP_R, C2_EFF)]
     return min(v), max(v)
+
+
+def recontact(ind: float, res: float, c_out: float, r_switch: float, r_u1: float) -> list[float]:
+    """Peaks (V) of VBUS_IC, +5V and VDD_U1 when a loose plug makes contact again at 2.5 V.
+
+    The switch is still on. Its clamp and its current limit are left out (no data on their speed),
+    so this is an upper bound. VDD_U1 has 70 nF effective behind r_u1.
+    """
+    v0 = 2.5
+    net = f"""* contact again, switch on, no clamp
+VS s 0 PWL(0 {v0} 1u {v0} 1.01u {V_SOURCE} 1 {V_SOURCE})
+RS s a {res}
+LS a in {ind}
+C2 in 0 {C2_EFF[0]} IC={v0}
+RSW in o {r_switch}
+CO o 0 {c_out} IC={v0}
+RL o 0 20
+RF o u {r_u1}
+CF u 0 70n IC={v0}
+.tran 50n 100u 0 50n UIC
+.meas tran vin MAX v(in)
+.meas tran vout MAX v(o)
+.meas tran vu MAX v(u)
+.end
+"""
+    return measure(net, ("vin", "vout", "vu"))
 
 
 def zener_current(v: float, vz: float, z_knee: float) -> float:
@@ -99,6 +134,15 @@ def main() -> None:
     for name, damp in cases:
         lo, hi = worst_peak(damp)
         print(f"| {name} | {lo:.2f} | {hi:.2f} |")
+    print("\nContact again with the switch on, highest peak (V), clamp and limit left out")
+    print("| Series resistor of U1 | VBUS_IC | +5V | VDD_U1 |\n|---|---|---|---|")
+    for r_u1 in (1.0, 100.0, 470.0):
+        rows = [
+            recontact(i, r, c, sw, r_u1)
+            for i, r, c, sw in itertools.product(LOOP_L, LOOP_R, C_5V, R_SWITCH)
+        ]
+        top = [max(col) for col in zip(*rows, strict=True)]
+        print(f"| {r_u1:.0f} ohm | " + " | ".join(f"{x:.2f}" for x in top) + " |")
     print("\nVDD_U1 (V) behind 470 ohm and the zener; U1 needs 4.5 V")
     print("| VBUS_IC | Vz 4.8 V, 60 ohm | Vz 4.8 V, 200 ohm | Vz 5.1 V, 200 ohm | Vz 5.4 V |")
     print("|---|---|---|---|---|")

@@ -1,6 +1,6 @@
 # 34 -- Board changes before the first order (design doc)
 
-- **Status:** Draft. No file of the board changes before the owner approves this plan.
+- **Status:** Draft, revision 2 (after RV-046). No file of the board changes before the owner approves this plan.
 - **Date:** 2026-12-24  **Owner:** Ben Spoor
 - **Area:** hw
 - **Requirements addressed:** HW-008, HW-015, HW-017, HW-018, HW-020, HW-021, SW-005, SW-009; RISK-046, RISK-056
@@ -15,7 +15,7 @@ Out of scope: a change of the LED type, a DC-DC converter, removal of the monito
 ## 2. Constraints and assumptions
 - The board stays 58.5 mm round, 4 layers, all parts on the top (HW-008).
 - Changes go through the scripts in `hw/kicad/gen/` and `hw/kicad/hand/`. Nobody edits a KiCad file by hand.
-- **Assumption:** the new parts fit near U7 and U1. The removed parts (U2, C56, R28, R29, DZ1, R_SU1) free more area than the new parts need. Not checked with a placement.
+- **Assumption:** the new parts fit near U7 and U1. The removed parts (U2, C56, R29, DZ1) free more area than the new parts need. Not checked with a placement.
 - **Assumption:** JLCPCB keeps its price for a 0.2 mm hole in a 0.6 mm via. The page read on 2026-12-24 gives no extra cost. The quote decides.
 
 ## 3. Alternatives considered
@@ -32,13 +32,17 @@ Out of scope: a change of the LED type, a DC-DC converter, removal of the monito
 ### 4.1 Changes in the schematic
 | # | Point | Change |
 |---|-------|--------|
-| S1 | 1, 4, 5 | U7 becomes TPS25200DRVR (WSON-6). R_ILIM1 becomes 61.9 kohm 0.1 %. U1 pin VDD, U5 pin VDD, C26 and C33 go to +5V. R6 pulls `HOLD_OK` up to +3V3. Remove R_SU1, DZ1, R29 and the net `VDD_U1` |
+| S1 | 1, 4, 5 | U7 becomes TPS25200DRVR (WSON-6 with a pad). Its enable pin gets 300 kohm to `VBUS_IC`. R_ILIM1 becomes 61.9 kohm 0.1 %. R_SU1 goes from +5V to `VDD_U1`, not from `VBUS_IC`. U5 measures `VDD_U1` with R26 and R27. R6 pulls `HOLD_OK` up to +3V3. Remove DZ1 and R29 |
 | S2 | 4 | Add 100 nF, 16 V or more, at U7 pin IN |
-| S3 | 3, 7 | Remove U2, R28 and C56. R1 (its value stays) pulls `CC_OUT1_N` up to +3V3. `CC_OUT1_N` goes through the present 10 kohm to GPIO0. Low means "1.5 A or more" |
+| S3 | 3, 7 | Remove U2 and C56. R1 pulls `CC_OUT1_N` up to +3V3. R23 (10 kohm) connects it to GPIO0. R28 pulls up to +3V3 at the GPIO0 side of R23. Low means "1.5 A or more" |
 | S4 | 8 | Add 1 kohm in series at GPIO6 (`HOLD_OK`) and at GPIO10 (`FAULT_N`). Put the test pad of `FAULT_N` on the chip side |
 | S5 | 12 | Add a ground test pad beside TP5 (EN) and TP6 (BOOT) |
 
-**Why R6 can go to +3V3.** Today R6 and R29 divide `VDD_U1`, so that `HOLD_OK` cannot be high while U5 has no supply (ADR-0036). With U5 on +5V, the same rail feeds the 3.3 V regulator. So +3V3 cannot be up while U5 has no supply. The divider would also give 3.57 V at 5.55 V, too near the 3.6 V limit of the processor. Not covered, as before: a broken supply pin of U5 (RISK-044).
+**Why U5 measures `VDD_U1`.** HW-021 asks for a level that is high only while the supply of U1 is valid. That supply now comes after the switch. So a current limit or an overvoltage stop also makes `HOLD_OK` low and starts the hold-off again. The threshold stays 4.09 V (0.405 V x 1010/100).
+
+**Why R6 can go to +3V3.** Today R6 and R29 divide `VDD_U1`, so that `HOLD_OK` cannot be high while U5 has no supply (ADR-0036). In the new circuit the same +5V feeds the 3.3 V regulator and U5. So +3V3 is not up while +5V is off. The present divider would give 3.57 V at 5.55 V, too near the 3.6 V limit of the processor. A broken R_SU1 or supply pin of U5 can still give a high level: the owner must accept this fault, or R6 and a new R29 go back to `VDD_U1` (RISK-044).
+
+**Why R28 stays.** Low now means "1.5 A or more". An open R1 or R23 must not let GPIO0 float. With a pull-up on each side of R23, each single open resistor gives a high level: "default". At a low level GPIO0 has about 0.3 V.
 
 ### 4.2 Changes in the layout
 | # | Point | Change | Value |
@@ -57,9 +61,12 @@ A smaller via hole carries less current. `ampacity.py` and the power check run a
 J1 comes into the placement file and the BOM, without `--ignore`. The through-hole option of JLCPCB must be on in the order. Its price was not read: the quote needs the account of the owner. The order note says "tented vias, not filled".
 
 ### 4.4 Firmware
-`cc-ok-1a5-gpios` becomes `GPIO_ACTIVE_LOW` in `sw/app/boards/esp32c3_devkitm.overlay`. The logic uses the logical level, so `power_cap.c` does not change. The interrupt on "leaves 1.5 A" must follow the logical level too. **An old board with the new firmware reads the inverse.** No board exists, so there is no conflict.
-
-A broken wire or a chip without supply now reads as "default", because of the pull-up. Before, it read as "1.5 A or more".
+- `cc-ok-1a5-gpios` becomes `GPIO_ACTIVE_LOW` in the overlays of the ESP32-C3 board and of `native_sim`.
+- **`power_cap_zephyr.c` must change too.** `install_edge()` uses `GPIO_INT_EDGE_FALLING`, which is a physical edge. "Leaves 1.5 A" is now a rising edge. The pin needs `GPIO_INT_EDGE_TO_INACTIVE`. Without this, the fast reaction of SW-006 does not work.
+- SW-009 says "GPIO0 without any pull". This stays: the pull-ups are on the board.
+- First write the failing test in `sw/app/tests/power_cap_zephyr`: a physical rise on GPIO0 lowers the cap.
+- `power_cap.c` uses logical levels and does not change. Check the comments, `lumnal,pins.yaml` and the simulation panel.
+- An old board with the new firmware reads the inverse. No board exists, so there is no conflict.
 
 ### 4.5 New automatic checks
 Draft rules in `docs/standards/hw-quality-rules.md`. Each has a test with a good and a bad board. The owner decides when a rule blocks.
@@ -71,18 +78,19 @@ Draft rules in `docs/standards/hw-quality-rules.md`. Each has a test with a good
 | RQ-17 | A ground pad within 10 mm of the test pads EN and BOOT | Point 12 |
 | SQ-21 | A processor pin on an open-drain output has a series resistor of at least 330 ohm | Point 8 |
 | SQ-22 | A part in the list "removed by the owner" is not in the netlist | Point 3 |
-| PC-1 (power check) | The supply of each IC stays between its minimum and its maximum at 4.5, 4.75, 5.0 and 5.5 V input | Point 1 |
+| PC-1 (power check) | The supply of each IC stays between its minimum and its maximum at 4.75, 5.0 and 5.5 V input and the full load. At 4.5 V it reports the value without a verdict (open point M4) | Point 1 |
+| SQ-23 | The enable pin of U7 connects to `VBUS_IC` only through at least 270 kohm | RV-046 |
 | Panel | `panel_tabs.py` refuses a tab below 5 mm | Point 11 |
 
 ## 5. Detailed implementation plan
 Each step ends with its tests and one commit.
-1. **Calculations.** Level of `HOLD_OK`, limit window, hold-off, capacitance on `VBUS_IC` (HW-015) and on +5V (HW-014), via current. Files in `hw/sim/scripts/`. Stop and return to the owner if a value is outside its requirement.
+1. **Calculations.** Level of `HOLD_OK`, limit window with leakage, heat of U7 (`u7_thermal.py` with 66.5 degC/W, 99 mohm, the clamp case and the 135 degC stop), hold-off with the later start of +5V, hold-off, capacitance on `VBUS_IC` (HW-015) and on +5V (HW-014), via current. Files in `hw/sim/scripts/`. Stop and return to the owner if a value is outside its requirement.
 2. **Records.** `hw/evidence/parts/tps25200.yaml` (quotes with page numbers), `sourcing/avl/` records for the new parts, removal of the records without a use. Resolve the lifecycle note of the TUSB321 (HW-028).
 3. **Rules first.** Write the checks of 4.5 and show that the present board fails them.
-4. **Schematic.** `hw/kicad/gen/layout_full.py`, `lib_tables.py`, `part_functions.py`, `sourcing.py`; the footprint of the TPS25200 from the KiCad library, or `custom_fp.py` if the paste area needs a change. A test compares each pin of U7 with the evidence file. ERC.
-5. **Placement and route.** `hand/plan.json`, `gen/pcb_rules.py` (`TRACK`, `ANNULAR`, `FLOOR`), `hand/route_all.py`, `hand/run_hand.sh`. Then `gen/pcb_finish.py` for the marks.
+4. **Schematic.** `hw/kicad/gen/layout_full.py`, `lib_tables.py`, `part_functions.py`, `sourcing.py`; the footprint of the TPS25200 from the KiCad library, or `custom_fp.py` if the paste area needs a change. A test compares each pin of U7 with the evidence file. ERC. These tests describe the old circuit: `test_layout_full.py`, `test_netlist_equivalence.py`, `test_vdd_u1_clamp.py`, `test_ilim_steps.py` and the golden fixtures. Replace each safety check with an equal check for the new circuit; do not delete one.
+5. **Placement and route.** First give the pad numbers of U7 one source (a table by function), because these files name "U7 pad 6" as +5V: `pcb_layout_check.py`, `pcb_power_check.py`, `pcb_rules.py`, `pcb_spare_caps.py`, `route_all.py`, `widen.py`, `fixed_tracks.py`. Then `hand/plan.json`, `gen/pcb_rules.py` (`TRACK`, `ANNULAR`, `FLOOR`), `hand/route_all.py`, `hand/run_hand.sh`. Then `gen/pcb_finish.py` for the marks.
 6. **Panel and package.** `scripts/fab.sh`, `scripts/panel_tabs.py`, `scripts/panel.json`, `hw/kicad/gen/pcb_fabcheck.py`.
-7. **Firmware and simulation.** Overlay, comments, and the tests of `power_cap_hw`.
+7. **Firmware and simulation.** The files of 4.4, with the failing test first.
 8. **Mechanics.** `TOL_PCB_D` 0.15 to 0.20 mm in `mech/analysis/housing_params.py`. The tolerance check already passes with this value.
 9. **Documents.** Bring-up procedure for this board, board report, READMEs, changelog. Then a new independent review of the board.
 10. **Store.** Only on the word of the owner, after the pictures of the board.
@@ -90,17 +98,23 @@ Each step ends with its tests and one commit.
 ### Requirement changes to approve
 | ID | Change |
 |----|--------|
-| HW-015 | The capacitors on +5V are not part of the sum. Remove the names `VDD_U1`, `VDD_U14`, `VDD_U15` |
+| HW-014 | "TPS2553 output" becomes "output of the load switch". The upper bound uses the FAULT delay of the new part (at least 5 ms); 100 uF does not change. C26 and C33 count behind 470 ohm |
+| HW-015 | The capacitors behind the load switch are not part of the sum. Remove the names `VDD_U1`, `VDD_U14`, `VDD_U15` |
+| HW-016, HW-018 | "U7 pin 6", "U7 pad 6" become "the output pads of U7". Remove U2 |
 | HW-017 | "TPS2553 input" becomes "input of the load switch" |
-| HW-020 | Lower end of the bracket: 1.42 A, not 1.45 A. Reverse current: "The switch shall block reverse current from +5V to VBUS_IC while it is off". Add: "The switch shall withstand 20 V at its input, and shall limit +5V to at most 5.55 V" |
-| HW-021 | The current level is active low: low is "1.5 A or more". A CC chip without supply reads as "default" |
+| HW-020 statement | Bracket [1.39] to [1.76] A, not [1.45] to [1.72] A. "The switch shall block reverse current from +5V to VBUS_IC while it is off." New: "The switch shall withstand 20 V at its input, no other pin of it shall see more than 7 V, and it shall limit +5V to at most 5.55 V in steady state" |
+| HW-020 (1), (3), (4) | The numbers of the new resistor and part. Reverse leakage at most [5] uA with the enable pin low. No blocking delay |
+| HW-021 statement | The supply of the CC chip is `VDD_U1`, behind the load switch. The current level is active low: low is "1.5 A or more" |
+| HW-021 (3), (4) | The hold-off counts from `VDD_U1` passing [4.09] V. Fault table: chip without supply reads "default"; R1, R23 or R28 open reads "default"; +5V between 2 and 4 V with a good `VBUS_IC` makes `HOLD_OK` low |
+| SW-005, SW-009 | "CC_OK_1A5 high" becomes "CC_OK_1A5 active (low at the pin)" |
+| RISK-042, 044, 046, 049 | New circuit; a new line for the broken R_SU1 |
 | D49 | The silkscreen also shows orientation marks, not only the key names |
 
 ## 6. Test and verification plan
 | Item | Method | Pass |
 |------|--------|------|
-| Input at a plug-in | `board_supply_options.py`; bench TC-217 | Below 20 V at U7, below 6 V at U1 and U8 |
-| Supply of U1 | PC-1; bench at 4.5, 4.75 and 5.0 V | HW-021; at least 4.5 V at the lowest input that the power check uses |
+| Input at a plug-in, and a loose plug | `board_supply_options.py`; bench TC-217 with a new step for a loose plug and a probe on +5V | At U7: input below 20 V, all other pins below 7 V. Below 6 V at U1 and U8 |
+| Supply of U1 | PC-1; bench at 4.5, 4.75 and 5.0 V | At least 4.5 V at 4.75 V input and full load (calculated: 4.57 V) |
 | Limit window | Analysis; bench TC-219 | Inside the bracket of HW-020 |
 | `HOLD_OK` level | Analysis over tolerance, also during the rise and fall of +5V | Above 0.75 x 3.3 V when valid; low while +5V is below the minimum supply of U5 for a valid output |
 | Board | Strict ERC and DRC, quality gate, HW-025, power check, `ci_hw.sh`, `fab.sh` | No new finding |
@@ -121,4 +135,4 @@ Not possible here: the JLCPCB check and preview, a thermal or EMC measurement, a
 3. JLCPCB fits J1: is this still correct when the quote shows an extra cost?
 
 ## 8. Rollout / rollback and traceability
-One board revision. Rollback: the stored board of the commit before step 4. Changed: HW-015, HW-017, HW-020, HW-021, ADR-0021, ADR-0036, ADR-0043, RISK-046, RISK-056, the rules of section 4.5, and the change log.
+One board revision. Rollback: the stored board of the commit before step 4. Changed: the IDs of the table in section 5, SW-006, ADR-0021, ADR-0025, ADR-0036, TC-217, TC-219, ADR-0043, RISK-046, RISK-056, the rules of section 4.5, and the change log.
