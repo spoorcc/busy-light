@@ -51,7 +51,7 @@ def test_led_budgets_equal_the_plan_table():
 
 
 def test_every_total_limit_is_below_the_u7_minimum_limit():
-    lo, _hi = pb.u7_bracket(16.2, AT_CLASS, T_RANGE)
+    lo, _hi = pb.u7_bracket(61.9, RT_CLASS, T_RANGE)
     assert lo > pb.total_limits_ma()["HIGH"]
 
 
@@ -200,53 +200,54 @@ def test_first_failing_dark_current_is_monotone_for_the_dark_test():
     assert pb.first_dark_ua("HIGH", "red", margin_permille=0, limit_ua=1500) is None
 
 
-# ---- U7 bracket (annex A.4 (1), reviewer figures)
-def test_bracket_without_drift_matches_the_annex():
-    lo, hi = pb.u7_bracket(16.2, (0.001, 50.0, 0.0, 0.0), T_RANGE)
-    assert (round(lo), round(hi)) == (1481, 1684)
+# ---- U7 bracket (HW-020 as amended on 2026-12-24; hand calculations with equation 1 of SLVSCJ0F)
+RT_CLASS = (0.001, 50.0, 0.005, 0.005)
+R_K = 61.9
 
 
-def test_bracket_of_the_at_or_mct_class_matches_the_annex():
-    lo, hi = pb.u7_bracket(16.2, AT_CLASS, T_RANGE)
-    assert (round(lo), round(hi)) == (1478, 1687)
-
-
-def test_one_percent_100ppm_matches_the_annex_and_is_inside_the_bracket():
-    lo, hi = pb.u7_bracket(16.2, ONE_PERCENT_100PPM, T_RANGE)
-    assert (round(lo), round(hi)) == (1461, 1705)
+def test_bracket_of_the_chosen_part():
+    # tolerance 0.1 % + 50 ppm/K x 80 K + 1.0 % drift = 1.5 %: 60.97 to 62.83 kohm
+    lo, hi = pb.u7_bracket(R_K, RT_CLASS, T_RANGE)
+    assert lo == pytest.approx(97399.0 / 62.8285**1.015 - 30.0, abs=0.1)
+    assert hi == pytest.approx(96754.0 / 60.9715**0.985 + 30.0, abs=0.1)
+    assert (round(lo), round(hi)) == (1427, 1718)
     assert pb.BRACKET_MA[0] <= lo and hi <= pb.BRACKET_MA[1]
 
 
-def test_yageo_rt_class_matches_the_annex_and_is_inside_the_bracket():
-    # the annex rounds 1700.5 up to 1701
-    lo, hi = pb.u7_bracket(16.2, (0.001, 50.0, 0.005, 0.005), T_RANGE)
-    assert lo == pytest.approx(1466, abs=0.5) and hi == pytest.approx(1701, abs=0.6)
+def test_one_percent_100ppm_is_inside_the_bracket():
+    lo, hi = pb.u7_bracket(R_K, ONE_PERCENT_100PPM, T_RANGE)
     assert pb.BRACKET_MA[0] <= lo and hi <= pb.BRACKET_MA[1]
 
 
-def test_margins_to_the_bracket_edges_are_reported_for_the_at_class():
-    m = pb.bracket_margins(16.2, AT_CLASS, T_RANGE)
-    assert m["min_margin_ma"] == pytest.approx(1478.4 - 1450.0, abs=0.2)
-    assert m["max_margin_ma"] == pytest.approx(1720.0 - 1686.8, abs=0.2)
+def test_less_drift_makes_the_window_smaller():
+    lo, hi = pb.u7_bracket(R_K, RT_CLASS, T_RANGE)
+    lo_at, hi_at = pb.u7_bracket(R_K, AT_CLASS, T_RANGE)
+    assert lo < lo_at and hi_at < hi
 
 
-def test_leakage_shift_is_about_9_ma_for_a_third_of_a_microampere():
-    shift = pb.leakage_shift_ma_per_ua(16.2, AT_CLASS, T_RANGE)
-    assert shift * 0.35 == pytest.approx(9.0, abs=1.0)
+def test_margins_to_the_bracket_edges_are_reported():
+    m = pb.bracket_margins(R_K, RT_CLASS, T_RANGE)
+    assert m["min_margin_ma"] == pytest.approx(36.9, abs=0.2)
+    assert m["max_margin_ma"] == pytest.approx(42.2, abs=0.2)
 
 
-def test_resistor_band_is_inverse_of_the_limit_model_and_contains_16k2():
-    r_min, r_max = pb.resistor_band_k(AT_CLASS, T_RANGE)
-    assert r_min < 16.2 < r_max
-    lo, _ = pb.u7_bracket(r_max, AT_CLASS, T_RANGE)
-    _, hi = pb.u7_bracket(r_min, AT_CLASS, T_RANGE)
-    assert lo == pytest.approx(pb.BRACKET_MA[0], abs=0.05)
-    assert hi == pytest.approx(pb.BRACKET_MA[1], abs=0.05)
+def test_leakage_shift_for_a_third_of_a_microampere():
+    # the set pin gives only 16 uA, so 0.35 uA is 2 % of it
+    shift = pb.leakage_shift_ma_per_ua(R_K, RT_CLASS, T_RANGE)
+    assert shift * 0.35 == pytest.approx(35.0, abs=1.5)
+
+
+def test_resistor_band_is_inverse_of_the_limit_model_and_contains_the_value():
+    r_min, r_max = pb.resistor_band_k(RT_CLASS, T_RANGE)
+    assert r_min < R_K < r_max
+    assert pb.u7_bracket(r_max, RT_CLASS, T_RANGE)[0] == pytest.approx(pb.BRACKET_MA[0], abs=0.05)
+    assert pb.u7_bracket(r_min, RT_CLASS, T_RANGE)[1] == pytest.approx(pb.BRACKET_MA[1], abs=0.05)
 
 
 def test_a_value_outside_the_bracket_is_reported_as_such():
-    assert not pb.within_bracket(15.0, AT_CLASS, T_RANGE)  # 1594 to 1819 mA
-    assert pb.within_bracket(16.2, AT_CLASS, T_RANGE)
+    assert not pb.within_bracket(56.0, RT_CLASS, T_RANGE)
+    assert not pb.within_bracket(16.2, RT_CLASS, T_RANGE)  # the resistor of the old part
+    assert pb.within_bracket(R_K, RT_CLASS, T_RANGE)
 
 
 # ---- the stored table

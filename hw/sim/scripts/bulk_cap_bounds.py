@@ -6,37 +6,25 @@ derived lower bound of the first draft (load step against the cable inductance) 
 RV-013 found it unsound (no cable resistance, LED PWM edges, CC IC minimum of 4.5 V). The prototype
 measurement decides more capacitance (HW-016).
 
-Upper bound (start-up), two corners (plan 13 S1; HW-014, HW-020):
-  1. FAULT deglitch: at plug-in the TPS2553 charges the rail. In the worst case the whole charge
-  flows at the lowest
-     current limit of the single HW-020 limit (the minimum of the bracket, not the old step 1).
-     The time in current limit
-     must stay well below the shortest overcurrent FAULT deglitch, or FAULT_N reports a false
-     fault at every plug-in.
+Upper bound (start-up), two corners (plan 13 S1, plan 34; HW-014, HW-020):
+  1. FAULT delay: at plug-in the load switch charges the rail. In the worst case the whole charge
+     flows at the lowest limit of HW-020. The time in current limit must stay well below the
+     shortest overcurrent FAULT delay, or FAULT_N reports a false fault at every plug-in.
      C_max = (t_allow * (I_OS,min - I_start) - Q_3V3) / V_max. The 3V3 capacitors are charged
-     through the regulator in the
-     same window (Q_3V3). With the limit at about 1.48 A this corner no longer binds the 100 uF
-     bound.
+     through the regulator in the same window (Q_3V3).
   2. Source side: the soft start of the switch sets the slew rate of the rail, so the source sees
-  C x dV/dt plus the start
-     load. A default source gives 500 mA. The slew rate is the datasheet rise time of 1.1 ms at
-     the minimum, which the
-     datasheet gives for VIN 6.5 V, 1 uF and 100 ohm (read 2026-12-04 in a copy whose SHA-256
-     differs from the stored file,
-     matrix F18: unverified), applied to 10 to 90 % of 5.0 V (ASSUMED). The USB-IF inrush text
-     is not read (HW-014
-     criterion 4 stays open); the 100 uF bound is kept and not raised by this derivation.
+     C x dV/dt plus the start load. A default source gives 500 mA. The datasheet gives a typical
+     (2.05 ms) and a maximum rise time, but NO minimum. T_RISE_MIN is half of the typical value
+     (ASSUMED). The USB-IF inrush text is not read (HW-014 criterion 4 stays open). The 100 uF
+     bound is kept and not raised by this derivation.
 
-Read values (local datasheets, 2026-11-08):
-  TPS2553 SLVS841G: IOS,min = 25230 / R^1.016 mA (R in kohm, eq. 3); overcurrent FAULT deglitch 3 /
-    7.5 / 11 ms.
+Read values:
+  TPS25200 SLVSCJ0F: overcurrent FAULT delay 5 / 8 / 12 ms (5.6); rise time 2.05 / 3.2 ms (typical
+    and maximum, 1 uF and 100 ohm); limit equations in load_switch.py.
   TLV757P SBVS322C: input capacitor 1 uF or larger; nominal capacitance after derating above 0.47
     uF.
-  HW-020 (plan 13): R_ILIM1 = 16.2 kohm, 0.1 %, AT or MCT class; the lowest limit is the bracket
-  minimum from
-    power_budget.u7_bracket (anchored model, -40 to 105 degC). ASSUMED (to be replaced
-    by bench data): the start-up load, the 3V3 capacitance, the deglitch margin and 5.5 V as the
-    highest charge voltage (Type-C vSafe5V maximum, not read in this analysis)."""
+  ASSUMED (to be replaced by bench data): the start-up load, the 3V3 capacitance, the margin on the
+    delay and 5.5 V as the highest charge voltage (Type-C vSafe5V maximum, not read here)."""
 
 from __future__ import annotations
 
@@ -44,12 +32,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import power_budget as pb  # noqa: E402  (the limit model: ilim_steps through power_budget)
+import load_switch as ls  # noqa: E402  (the limit model of U7)
 
 # read
-IOS_MIN_K, IOS_MIN_EXP = 25230.0, 1.016  # mA, kohm (TPS2553 eq. 3)
-T_DEGLITCH_MIN = 3e-3  # s, overcurrent FAULT deglitch, minimum
-R_ILIM1 = pb.R_ILIM1_K  # kohm, 16.2: HW-020 (plan 13)
+T_DEGLITCH_MIN = ls.T_DEGLITCH_MIN_S  # s, overcurrent FAULT delay, minimum
+R_ILIM1 = ls.R_ILIM1_K  # kohm: HW-020
 C_MIN_LDO_NOMINAL = 1e-6  # F, TLV757P input, nominal
 C_MIN_LDO_EFFECTIVE = 0.47e-6  # F, TLV757P input, after derating (must be above)
 
@@ -60,8 +47,7 @@ V_3V3 = 3.3
 V_MAX = 5.5  # V: highest charge voltage
 DEGLITCH_MARGIN = 0.5  # use half of the shortest deglitch
 I_SOURCE_DEFAULT = 0.5  # A: default source (SYS-020)
-# s: TPS2553 soft-start rise time, minimum; unverified copy (F18), for VIN 6.5 V, 1 uF, 100 ohm
-T_RISE_MIN = 1.1e-3
+T_RISE_MIN = 0.5 * 2.05e-3  # s: half of the typical rise time (ASSUMED, no minimum is given)
 V_SWING = 0.8 * 5.0  # V: 10 to 90 % of 5.0 V (ASSUMED)
 
 # sensitivity corners (RV-013 finding 8)
@@ -69,15 +55,9 @@ I_START_CASES = (0.05, 0.10, 0.20, 0.30)
 C_3V3_CASES = (10e-6, 22e-6, 47e-6)
 
 
-def ios_min(r_kohm: float) -> float:
-    """Lowest TPS2553 current limit in A for R_ILIM in kohm (no resistor tolerance)."""
-    return IOS_MIN_K / r_kohm**IOS_MIN_EXP / 1000.0
-
-
 def i_limit_min() -> float:
-    """Lowest limit of U7 in A: the HW-020 bracket minimum for R_ILIM1 (annex A.4 (1), AT or MCT
-    class, -40 to 105 degC)."""
-    return pb.u7_bracket(R_ILIM1)[0] / 1000.0
+    """Lowest limit of U7 in A for R_ILIM1, with the drift of the chosen part."""
+    return ls.window_ma(R_ILIM1, ls.RT_CLASS)[0] / 1000.0
 
 
 def c_max(i_start: float = I_START, c_3v3: float = C_3V3, v_max: float = V_MAX) -> float:

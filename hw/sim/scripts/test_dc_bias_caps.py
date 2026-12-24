@@ -36,8 +36,8 @@ def test_a_nominal_1uf_would_fail_the_usb_minimum():
 
 
 def test_vbus_sum_at_0v_is_inside_the_usb_maximum_with_room_for_protection_parts():
-    # no-gate design: C2 and C26 only, 4.7 uF x 1.265 + 0.1 uF x 1.265 = 6.07 uF
-    assert d.N_VBUS_BEHIND_R == 1
+    # C2 and C61, 4.7 uF x 1.265 + 0.1 uF x 1.265 = 6.07 uF; C26 is behind the switch (ADR-0043)
+    assert d.N_VBUS_100N == 1
     assert d.hw015_high() == pytest.approx(6.07e-6, rel=0.005)
     assert d.USB_MAX - d.hw015_high() > MIN_PROTECTION_ROOM
 
@@ -53,9 +53,9 @@ def test_c5_fails_below_its_break_even_retention():
 
 
 def test_populated_5v_sum_and_spare_headroom():
-    # the board: (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF
-    assert d.hw014_sum_at_0v() == pytest.approx(19.99e-6, rel=0.002)
-    assert d.spare_headroom() == pytest.approx(80.0e-6, rel=0.002)
+    # the board: (10 + 2.2 + 36 x 0.1 + 0.1 of C26) uF x 1.265 = 20.11 uF
+    assert d.hw014_sum_at_0v() == pytest.approx(20.11e-6, rel=0.002)
+    assert d.spare_headroom() == pytest.approx(79.9e-6, rel=0.002)
 
 
 def test_start_up_bound_is_above_the_populated_sum_plus_zero_spares():
@@ -69,22 +69,21 @@ def test_100n_x7r_keeps_its_value_at_5v():
 
 
 def test_spare_nominal_room_follows_the_headroom():
-    # 80.0 uF / 1.265 = 63.2 uF nominal for C4 and C32 together (the board)
+    # 79.9 uF / 1.265 = 63.2 uF nominal for C4 and C32 together (the board)
     assert d.spare_nominal_max_at_0v() == pytest.approx(63.25e-6, rel=0.005)
     assert d.spare_nominal_max_at_0v() * d.HIGH == pytest.approx(d.spare_headroom())
 
 
 def test_protection_parts_fit_in_the_usb_maximum_with_three_orders_of_margin():
-    # no-gate design (DZ14 and DZ15 go with U14 and U15); the ESD array has no VBUS pin
-    # (plan 22 S2b, ADR-0035): 300 pF + 45 pF = 0.345 nF
-    assert d.protection_total() == pytest.approx(0.345e-9, rel=1e-6)
+    # the zeners are gone (plan 13 S4, ADR-0043); the ESD array has no VBUS pin (ADR-0035): 45 pF
+    assert d.protection_total() == pytest.approx(0.045e-9, rel=1e-6)
     assert d.hw015_high_with_protection() < d.USB_MAX
     assert (d.USB_MAX - d.hw015_high()) / d.protection_total() > ROOM_OVER_PROTECTION
 
 
 def test_the_esd_array_has_no_vbus_pin_and_is_not_in_the_vbus_budget():
     # ADR-0035: TPD4E05U06 has no supply pin; U6 (USBLC6-2P6, assumed 35 pF on its VBUS pin) is gone
-    assert set(d.PROTECTION) == {"DZ1", "TVS1"}
+    assert set(d.PROTECTION) == {"TVS1"}
     assert not hasattr(d, "u6_vbus_break_even")
 
 
@@ -97,10 +96,8 @@ def test_led_capacitor_count_of_the_board() -> None:
 
 
 def test_populated_5v_sum_for_the_ring() -> None:
-    # (10 + 2.2 + 36 x 0.1) uF x 1.265 = 19.99 uF; headroom 100 - 19.99 = 80.0 uF
-    # plan 20 S1a: the board profile
-    assert d.hw014_sum_at_0v() == pytest.approx(19.99e-6, rel=0.002)
-    assert d.spare_headroom() == pytest.approx(80.0e-6, rel=0.002)
+    # each LED has its own 100 nF: 36 x 0.1 uF x 1.265 = 4.55 uF of the sum
+    assert d.hw014_sum_at_0v() - 36 * d.c_high(d.C_100N) == pytest.approx(15.56e-6, rel=0.002)
 
 
 def test_led_cells_is_imported_by_a_path_insert_of_the_generator_sources():

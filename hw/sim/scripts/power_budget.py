@@ -15,8 +15,7 @@ What it computes, all deterministic, no network, no hardware:
     of a status palette;
   - the dark-current tripwire: the first dark current per LED at which a palette colour is all
   dark or has a hue error above the limit;
-  - the U7 (TPS2553) limit bracket from `ilim_steps.limits` (anchored model) and
-  `ilim_steps.tol_eff`, with the margin to both edges
+  - the U7 (TPS25200) limit bracket from `load_switch.window_ma`, with the margin to both edges
     of the HW-020 bracket, the shift per microampere of ILIM leakage, and the band of R_ILIM1
     that stays inside the bracket.
 
@@ -39,9 +38,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "hw" / "kicad" / "sim"))
-# The unanchored model in ilim_steps stays as it is; this module only calls it.
-import ilim_steps  # noqa: E402
+sys.path.insert(0, str(HERE))
+import load_switch  # noqa: E402  (the limit model of U7)
 
 JSON_PATH = ROOT / "docs" / "verification" / "power-budgets.json"
 
@@ -87,15 +85,10 @@ OTHER_3V3_MA = (
 I_LDO_GND_MA = 0.025
 
 # ---- U7 bracket and resistor
-BRACKET_MA = (
-    1450.0,
-    1720.0,
-)  # [PLAN] HW-020 statement: at least [1.45] A and at most [1.72] A (owner answer Q12, W)
-T_RANGE_C = (
-    -40.0,
-    105.0,
-)  # [PLAN] HW-020: temperature of U7 and of the set resistor in the limit model
-R_ILIM1_K = 16.2  # [PLAN] proposed value, E96
+BRACKET_MA = load_switch.BRACKET_MA  # HW-020: at least [1.39] A and at most [1.76] A
+T_RANGE_C = load_switch.T_RANGE_C  # HW-020: temperature of U7 and of the set resistor
+R_ILIM1_K = load_switch.R_ILIM1_K
+RT_CLASS = load_switch.RT_CLASS  # tolerance, ppm/K, soldering, life of the chosen part
 AT_CLASS = (
     0.001,
     50.0,
@@ -103,10 +96,10 @@ AT_CLASS = (
     0.001,
 )  # tolerance, ppm/K, soldering, life: AT or MCT class with a 50 ppm/K part (annex A.4 (1))
 DRIFT_CLASSES = {
-    "AT or MCT, 0.1 %, 50 ppm/K (design basis)": AT_CLASS,
+    "Yageo RT, 0.1 %, 50 ppm/K, 1.0 % drift (chosen)": RT_CLASS,
+    "AT or MCT, 0.1 %, 50 ppm/K": AT_CLASS,
     "0.1 %, 50 ppm/K, no drift": (0.001, 50.0, 0.0, 0.0),
     "1 %, 100 ppm/K": (0.01, 100.0, 0.0, 0.0),
-    "Yageo RT, 0.1 %, 50 ppm/K, 1.0 % drift": (0.001, 50.0, 0.005, 0.005),
 }
 
 
@@ -262,22 +255,20 @@ def first_dark_ua(
 
 # ---- U7 limit
 def _te(drift, t_range):
-    return ilim_steps.tol_eff(*drift, t_range=t_range)
+    return load_switch.tol_eff(drift, t_range)
 
 
-def u7_bracket(r_k: float, drift=AT_CLASS, t_range=T_RANGE_C):
-    """(minimum, maximum) limit in mA of U7 for a set resistor of `r_k` kohm: anchored model,
-    `tol_eff` of the drift class."""
-    lo, _nom, hi, _r = ilim_steps.limits(r_k, _te(drift, t_range), anchored=True)
-    return lo, hi
+def u7_bracket(r_k: float, drift=RT_CLASS, t_range=T_RANGE_C):
+    """(minimum, maximum) limit in mA of U7 for a set resistor of `r_k` kohm."""
+    return load_switch.window_ma(r_k, drift, t_range=t_range)
 
 
-def within_bracket(r_k: float, drift=AT_CLASS, t_range=T_RANGE_C) -> bool:
+def within_bracket(r_k: float, drift=RT_CLASS, t_range=T_RANGE_C) -> bool:
     lo, hi = u7_bracket(r_k, drift, t_range)
     return BRACKET_MA[0] <= lo and hi <= BRACKET_MA[1]
 
 
-def bracket_margins(r_k: float, drift=AT_CLASS, t_range=T_RANGE_C) -> dict:
+def bracket_margins(r_k: float, drift=RT_CLASS, t_range=T_RANGE_C) -> dict:
     lo, hi = u7_bracket(r_k, drift, t_range)
     return {
         "min_ma": lo,
@@ -287,20 +278,18 @@ def bracket_margins(r_k: float, drift=AT_CLASS, t_range=T_RANGE_C) -> dict:
     }
 
 
-def leakage_shift_ma_per_ua(r_k: float, drift=AT_CLASS, t_range=T_RANGE_C) -> float:
+def leakage_shift_ma_per_ua(r_k: float, drift=RT_CLASS, t_range=T_RANGE_C) -> float:
     """Rise of the maximum limit per microampere of leakage from the ILIM node to ground (V_ILIM
-    1.0 V is [ASSUME], ilim_steps.V_ILIM_V)."""
-    te = _te(drift, t_range)
-    base = ilim_steps.limits(r_k, te, anchored=True)[2]
-    leaky = ilim_steps.limits(r_k, te, n_off=1, leak_a=1e-6, anchored=True)[2]
-    return leaky - base
+    1.0 V is [ASSUME], load_switch.V_ILIM_V)."""
+    leaky = load_switch.window_ma(r_k, drift, 1e-6, t_range)[1]
+    return leaky - load_switch.window_ma(r_k, drift, t_range=t_range)[1]
 
 
-def resistor_band_k(drift=AT_CLASS, t_range=T_RANGE_C):
+def resistor_band_k(drift=RT_CLASS, t_range=T_RANGE_C):
     """(r_min, r_max) in kohm: the set resistor band for which the limit model stays inside the
     bracket (bisection of `u7_bracket`)."""
 
-    def solve(f, target, a=10.0, b=40.0):
+    def solve(f, target, a=40.0, b=90.0):
         for _ in range(80):
             m = 0.5 * (a + b)
             if (f(m) - target) * (f(a) - target) > 0:
@@ -321,16 +310,17 @@ def resistor_band_k(drift=AT_CLASS, t_range=T_RANGE_C):
 # ---- the stored table
 def budget_table() -> dict:
     m = SPREAD_MARGIN_PERMILLE
-    lo, hi = u7_bracket(R_ILIM1_K, AT_CLASS, T_RANGE_C)
+    lo, hi = u7_bracket(R_ILIM1_K, RT_CLASS, T_RANGE_C)
     return {
         "schema": 1,
         "status": (
             "Approved (owner, Ben Spoor, 2026-12-05, "
             "docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant). "
             "HIGH_LOCKED, the dark current and the channel maximum stay assumptions "
-            "until TC-213 and TC-219."
+            "until TC-213 and TC-219. The block u7 follows HW-020 as amended on 2026-12-24 "
+            "(docs/journal/2026-12-24-board-plan-approval.md)."
         ),
-        "traces": ["SYS-020", "SW-011", "HW-020", "plan 13 S1"],
+        "traces": ["SYS-020", "SW-011", "HW-020", "ADR-0043", "plan 13 S1", "plan 34"],
         "generated_by": "hw/sim/scripts/power_budget.py --write",
         "total_limit_ma": total_limits_ma(),
         "non_led_load_ua": non_led_load_ua(),
@@ -346,7 +336,7 @@ def budget_table() -> dict:
         },
         "u7": {
             "r_ilim1_kohm": R_ILIM1_K,
-            "drift_class": "AT or MCT, 0.1 %, 50 ppm/K",
+            "drift_class": "Yageo RT, 0.1 %, 50 ppm/K, 1.0 % drift",
             "t_range_c": list(T_RANGE_C),
             "min_ma": round(lo, 1),
             "max_ma": round(hi, 1),
