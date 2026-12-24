@@ -26,6 +26,7 @@ blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.2pt solid #1b1e2
 .sheet-figure { margin: 4mm 0 5mm; break-inside: avoid; overflow: visible; }
 .sheet-figure figcaption { font-size: 7.6pt; margin-top: 1.5mm; }
 .plate.matrix { max-width: 150mm; }
+.plate.guards { max-width: 158mm; }
 .plate.ruler, .plate.route, .plate.clock { max-width: 145mm; }
 
 .cover h1 { font-size: 34pt; margin: 30mm 0 4mm; }
@@ -42,7 +43,7 @@ blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.2pt solid #1b1e2
 .divider h1 { margin-bottom: 12mm; }
 .annex h3 { border-top: .6pt solid #1b1e23; padding-top: 2mm; }
 .annex ul { font-size: 8.4pt; }
-td:first-child:has(> span[id^="h-"]) { white-space: nowrap; }
+td:first-child:has(> span:is([id^="h-"], [id^="a-"], [id^="c-"], [id^="e-"], [id^="m-"])) { white-space: nowrap; }
 .guide .exploded { max-width: 128mm; margin: 0 auto; }
 .guide .sheet-figure { margin: 0 0 2mm; }
 .guide td { padding-top: .8mm; padding-bottom: .8mm; }

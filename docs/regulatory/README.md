@@ -15,6 +15,7 @@ the normal process**, not reconstructed at the end. The repository is the techni
 | Which essential requirements, and what is missing? | `technical-file/04-standards-and-testing/essential-requirements-checklist.md` |
 | Which standards, and are they cited? | `technical-file/04-standards-and-testing/standards-list.md` |
 | What can hurt a person? | `technical-file/03-risk-and-safety/product-safety-risk-assessment.md` |
+| What can an attacker do, and what protects each asset? | `technical-file/05-cybersecurity/cybersecurity-risk-assessment.md`, `technical-file/05-cybersecurity/security-mechanisms.md` |
 | Is a notified body needed, and is the file ready? | `technical-file/01-general/notified-body-dossier.md` |
 | What is still unknown? | `open-issues.md` |
 | Log of design checks and findings | `compliance-matrix.md` |
@@ -33,8 +34,9 @@ scripts/update_compliance.sh --site   # the same, and the complete site in build
 | What changed | What to do besides the edit |
 |--------------|-----------------------------|
 | A text, a score, a status, a table value, a date of assessment | Nothing. Text, figures, counts and page numbers follow |
-| A new hazard, checklist line or open point | Add its ID to a part in `navigation.yaml`. The command names each one that is missing |
+| A new hazard, threat (C-nn), checklist line or open point | Add its ID to a part in `navigation.yaml`. The command names each one that is missing |
 | A new or renamed document in `technical-file/0n-*/` | Nothing for the page. Add it to `read` of a part if that part needs it |
+| A new asset (A-nn), entry point (E-nn) or mechanism (M-nn) | Nothing. The command stops if an asset has no threat or no mechanism, or if a threat names one that does not exist |
 | A legal date | Correct `dates` in `navigation.yaml`. The command stops if its `proof` is no longer in the text |
 | The first test has run, a manufacturer is known, a review is done | Correct `state` in `navigation.yaml`. The command stops until that is done |
 | Housing or board | Nothing. The drawing reads `mech/analysis/housing_params.py` and the board file |

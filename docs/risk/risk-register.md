@@ -862,3 +862,58 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. No unit may be supplied before the procedure works
 - **Verified by:** TC-045, TC-379, TC-380. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-078 Unit takes part in an attack on others
+
+- **Hazard / failure mode:** The unit scans, floods or relays traffic to other systems
+- **Cause:** Many units with the same flow, a hostile image, or no limit for the total outgoing traffic
+- **Effect:** Harm to other networks; units are blocked; breach of RED Art. 3(3)(d) and CRA Annex I (2)(i)
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SW-014, SW-024, SYS-029
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-358, TC-390, TC-029. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-079 User data stays on a unit that changes hands
+
+- **Hazard / failure mode:** The next owner reads the Wi-Fi password, the source credentials or personal data
+- **Cause:** No reset before sale or disposal; the erase method does not remove the data from the flash
+- **Effect:** The first owner's network or build server is open to a stranger
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-041, SYS-043, SYS-070
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-041, TC-043, TC-377. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-080 Attack is not noticed
+
+- **Hazard / failure mode:** A sign-in by a stranger, a refused image or a changed credential leaves no trace
+- **Cause:** No security event log is approved; short memory; no time at the start
+- **Effect:** The user does not react; the 24-hour report of CRA Art. 14 has no facts
+- **Severity (1-5):** 3  **Likelihood (1-5):** 4  **Initial risk:** 12 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-073, SW-016
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-380, TC-362. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-081 Person at the unit resets it and takes it over
+
+- **Hazard / failure mode:** A visitor holds the button, sets a new password and shows a false state
+- **Cause:** The reset needs only physical access (ADR-0039, proposed)
+- **Effect:** The owner loses the unit and sees a wrong state. The secrets of the owner are removed by the reset
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SYS-041, SYS-070
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-041, TC-377. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-082 Web session or first contact is misused
+
+- **Hazard / failure mode:** A hostile web page changes settings through the open session, or another device collects the web password
+- **Cause:** No request protection outside the flow pages; trust on first use; the user accepts each browser warning
+- **Effect:** Full control of the settings by a stranger
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
+- **Mitigated by:** SW-018, SW-023, SYS-034, SYS-070
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TC-365, TC-389, TC-034. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)

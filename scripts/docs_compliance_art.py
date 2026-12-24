@@ -384,7 +384,7 @@ def level(s: int, li: int) -> str:
     return "low" if n <= LOW_MAX else "medium" if n <= MEDIUM_MAX else "high"
 
 
-def risk_mark(h: dc.Hazard) -> str:
+def risk_mark(h: dc.Hazard | dc.Threat) -> str:
     """A 5 x 5 thumbnail: a filled dot for today, a ring for the target."""
     out = ['<svg class="riskmark" viewBox="0 0 30 30" role="img" aria-label="']
     s, li = h.initial
@@ -812,10 +812,104 @@ def stack(model: dc.Model, url: Callable[[str], str]) -> str:
     )
 
 
+# ---- who can reach what, and what guards it -----------------------------------------------------
+
+
+def reach(model: dc.Model, href: Callable[[str], str]) -> str:
+    """Each threat in the column of the farthest place from which it works, by class of today."""
+    s = model.security
+    wide, left, gap = 94.0, 62.0, 14.0
+    levels = ("High", "Medium", "Low")
+    cell: dict[tuple[str, str], list[dc.Threat]] = {}
+    for t in sorted(s.threats.values(), key=lambda t: -t.initial[0] * t.initial[1]):
+        cell.setdefault((s.reach(t), t.level), []).append(t)
+    shown = [v for v in levels if any(k[1] == v for k in cell)]
+    x = {p: left + i * wide + (gap if p == dc.REACH[-1] else 0) for i, p in enumerate(dc.REACH)}
+    out, y = [], 46.0
+    for v in shown:
+        lines = max(-(-len(cell.get((p, v), [])) // 3) for p in dc.REACH)
+        high = lines * 28 + 14
+        out.append(f'<text class="axisname" x="0" y="{y + high / 2 + 4}">{v}</text>')
+        for p in dc.REACH:
+            out.append(
+                f'<rect class="zone {v.lower()}" x="{x[p]}" y="{y}" width="{wide}" height="{high}"/>'
+            )
+            for i, t in enumerate(cell.get((p, v), [])):
+                cx, cy = x[p] + 19 + (i % 3) * 28, y + 21 + (i // 3) * 28
+                out.append(
+                    f'<a href="{esc(href(t.hid))}"><title>{t.hid} {esc(dc.plain(t.text))}</title>'
+                    f'<circle class="now" cx="{cx}" cy="{cy}" r="12"/><text class="on" x="{cx}" '
+                    f'y="{cy + 4}" text-anchor="middle">{int(t.hid[2:])}</text></a>'
+                )
+        y += high
+    for p in dc.REACH:
+        out.append(
+            f'<text class="head" x="{x[p] + wide / 2}" y="36" text-anchor="middle">{p}</text>'
+        )
+    end = x[dc.REACH[-2]] + wide
+    out.append(
+        f'<path class="rule" d="M{left} 14H{end}M{end - 7} 10l7 4l-7 4"/>'
+        f'<text class="note" x="{left}" y="8">far from the unit</text>'
+        f'<text class="note" x="{end}" y="8" text-anchor="end">near</text>'
+    )
+    count = len(s.threats)
+    return (
+        f'<svg class="plate reach" viewBox="0 -4 {x[dc.REACH[-1]] + wide + 2:.0f} {y + 8:.0f}" '
+        f'role="group" aria-label="{count} threats in columns, by the place where the attacker must '
+        f'be, and in rows, by the class of today">{"".join(out)}{HATCH}</svg>'
+    )
+
+
+GUARD = {"Approved": "firm", "Draft": "draft", "Open": "open"}
+
+
+def guards(model: dc.Model, href: Callable[[str], str]) -> str:
+    """Which mechanism protects which asset; the mark shows the state of the design."""
+    s = model.security
+    left, top, step = 290.0, 204.0, 20.0
+    end, low = left + step * len(s.assets), top + step * len(s.mechanisms)
+    col = {a: left + (i + 0.5) * step for i, a in enumerate(s.assets)}
+    out = []
+    for i, m in enumerate(s.mechanisms.values()):
+        y = top + (i + 0.5) * step
+        if m.state not in GUARD:
+            raise dc.NavigationError(f"{m.mid}: unknown state {m.state!r}")
+        out.append(f'<path class="hair" d="M0 {y + step / 2}H{end}"/>')
+        out.append(
+            f'<a href="{esc(href(m.mid))}"><text class="key" x="0" y="{y + 4}">{m.mid}</text>'
+            f'<text class="item" x="38" y="{y + 4}">{esc(m.text)}</text></a>'
+        )
+        for a in m.assets:
+            out.append(
+                f'<circle class="{GUARD[m.state]}" cx="{col[a]}" cy="{y}" r="5.4">'
+                f"<title>{esc(m.text)}: {esc(s.assets[a].short)}</title></circle>"
+            )
+    for a, x in col.items():
+        out.append(f'<path class="hair" d="M{x} {top}V{low}"/>')
+        out.append(
+            f'<a href="{esc(href(a))}"><text class="item" transform="translate({x + 3} {top - 7}) '
+            f'rotate(-58)">{esc(s.assets[a].short)}</text></a>'
+        )
+    x = 0.0
+    for state, cls in GUARD.items():
+        n = sum(m.state == state for m in s.mechanisms.values())
+        out.append(
+            f'<circle class="{cls}" cx="{x + 6}" cy="{low + 22}" r="5.4"/>'
+            f'<text class="note" x="{x + 18}" y="{low + 26}">{state}: {n}</text>'
+        )
+        x += 110
+    return (
+        f'<svg class="plate guards" viewBox="0 0 {end + 112:.0f} {low + 34:.0f}" role="group" '
+        f'aria-label="{len(s.mechanisms)} mechanisms in rows and {len(s.assets)} assets in columns. '
+        f'A mark shows that the mechanism protects the asset.">{"".join(out)}</svg>'
+    )
+
+
 def figure(name: str, model: dc.Model, href: Callable[[str], str]) -> str:
     """One figure of navigation.yaml by its name."""
-    if name == "risk-matrix":
-        return risk_matrix(model, href)
+    linked = {"risk-matrix": risk_matrix, "reach": reach, "guards": guards}
+    if name in linked:
+        return linked[name](model, href)
     draw: dict[str, Callable[[dc.Model], str]] = {
         "temperature": temperature,
         "light": light,
@@ -827,6 +921,10 @@ def figure(name: str, model: dc.Model, href: Callable[[str], str]) -> str:
 
 
 CAPTIONS = {
+    "reach": "The threats by number: how near must an attacker be? A threat with more than one way "
+    "in stands at the farthest. Source: sections 5 and 6.",
+    "guards": "What protects what. No mechanism has passed a test; the marks show only the state of "
+    "the design. Source: section 1.",
     "risk-matrix": "Severity and likelihood of each hazard, by hazard number. Source: section 3.",
     "temperature": "Surface temperature for each current, by hand calculation and not measured. "
     "Source: risk assessment, section 4.1.",

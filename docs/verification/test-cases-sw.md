@@ -221,3 +221,30 @@
 - **Expected result / pass criteria:** as SW-022.
 - **Automated:** yes (plan 31)
 - **Evidence:** not run
+
+### TC-389 Protection of the web session
+
+- **Verifies:** SW-023
+- **Level:** Integration
+- **Procedure:** Send each changing request without a token, with an old token and from another origin; enter names that contain HTML; use the cookie after the time limit, sign-out and a password change.
+- **Expected result / pass criteria:** as SW-023
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-390 Limit for outgoing traffic
+
+- **Verifies:** SW-024
+- **Level:** Integration
+- **Procedure:** Load the largest number of flows with the shortest intervals; capture one hour; repeat with a source that refuses connections; measure the size of the answers to unauthenticated requests.
+- **Expected result / pass criteria:** as SW-024
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-391 Protection of the memory
+
+- **Verifies:** SW-025
+- **Level:** Integration, Inspection
+- **Procedure:** Inspect the build configuration; run a test image with an overflow in a thread; search a memory dump after sign-in for the password.
+- **Expected result / pass criteria:** as SW-025
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run

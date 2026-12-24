@@ -74,8 +74,9 @@ class SiteLinks:
         url = self(kind, name, anchor) or ""
         return url.removeprefix("evidence:").replace(".md", ".html")
 
-    def hazard(self, hid: str) -> str:
-        return self.html("row", dc.RISK_DOC, hid.lower())
+    def line(self, lid: str) -> str:
+        """The table line of a hazard, asset, entry point, threat or mechanism."""
+        return self.html("row", dc.HOME[lid[0]], lid.lower())
 
     def part(self, part: dc.Part) -> str:
         return f"{self.up}{PART_DIR}/{part.page}.html"
@@ -87,7 +88,7 @@ def raw(body: str) -> str:
 
 def figure_html(name: str, model: dc.Model, href: SiteLinks) -> str:
     return (
-        f'<figure class="sheet-figure">{draw.figure(name, model, href.hazard)}'
+        f'<figure class="sheet-figure">{draw.figure(name, model, href.line)}'
         f"<figcaption>{html.escape(draw.CAPTIONS[name])} "
         "Not part of the controlled text.</figcaption></figure>"
     )
@@ -168,6 +169,25 @@ def hazard_table(part: dc.Part, to: SiteLinks, link: dc.Doc, model: dc.Model) ->
     return "\n".join(lines)
 
 
+def threat_table(part: dc.Part, to: SiteLinks, model: dc.Model) -> str:
+    doc = model.docs[dc.CYBER_DOC]
+    lines = [
+        "| Risk | What an attacker can do | From where | What must stop it |",
+        "|---|---|---|---|",
+    ]
+    for t in part.threats:
+        goal = f"target {t.target[0] * t.target[1]}" if t.target else "decision open"
+        score = f"{t.initial[0] * t.initial[1]} {t.level.lower()}, {goal}"
+        first = f"{draw.risk_mark(t)}[{t.hid}]({to('row', dc.CYBER_DOC, t.hid.lower())})<br>{score}"
+        stops = "; ".join(
+            f"[{model.security.mechanisms[m].text}]({to('row', dc.MECH_DOC, m.lower())})"
+            for m in t.mechanisms
+        )
+        text = _cell(dc.link(t.text, doc, to, model.docs))
+        lines.append(f"| {first} | {text} | {model.security.reach(t)} | {stops} |")
+    return "\n".join(lines)
+
+
 def law_table(part: dc.Part, to: SiteLinks, link: dc.Doc, model: dc.Model) -> str:
     lines = ["| The law asks | Carried by | Standard or article | State |", "|---|---|---|---|"]
     for r in part.rows:
@@ -200,6 +220,8 @@ def part_page(part: dc.Part, model: dc.Model) -> str:
         out += [raw(figure_html(name, model, to))]
     if part.hazards:
         out += ["## What can go wrong", "", hazard_table(part, to, risk, model), ""]
+    if part.threats:
+        out += ["## What an attacker can do", "", threat_table(part, to, model), ""]
     out += ["## What the law asks", "", law_table(part, to, check, model), ""]
     if part.issues:
         out += ["## What is still open", "", issue_table(part, to), ""]
@@ -224,7 +246,7 @@ def questions(model: dc.Model, to: SiteLinks) -> str:
                 else "It has no target yet."
             )
             text = f"Rated {h.level.lower()} today, {h.initial[0] * h.initial[1]} of 25. {goal}"
-            url = to.hazard(h.hid)
+            url = to.line(h.hid)
         else:
             key, start = q["read"]
             text = dc.answer(q, model.docs)

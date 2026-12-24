@@ -13,7 +13,7 @@ uncovered at the release gate. Example row format:
 | RoHS Art. 4 | No restricted substances above limits | HW-000 | -- (supplier declarations) | `07-supplier-declarations/` | Open |
 
 ## Correction of 2026-12-24 (read this first)
-The legal texts were read on EUR-Lex on 2026-12-24. The complete and corrected list by act is `technical-file/04-standards-and-testing/essential-requirements-checklist.md`; for the CRA letters see `technical-file/05-cybersecurity/cybersecurity-risk-assessment.md` section 6. The sections below stay as the log of earlier checks. Where they differ, the checklist is newer:
+The legal texts were read on EUR-Lex on 2026-12-24. The complete and corrected list by act is `technical-file/04-standards-and-testing/essential-requirements-checklist.md`; for the CRA letters see `technical-file/05-cybersecurity/cybersecurity-risk-assessment.md` section 10. The sections below stay as the log of earlier checks. Where they differ, the checklist is newer:
 
 | Earlier statement in this file | Correction |
 |--------------------------------|------------|

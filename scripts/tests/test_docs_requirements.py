@@ -18,15 +18,15 @@ def test_the_site_copy_holds_every_requirement_of_the_sources(tmp_path: Path) ->
     copied = {
         i for name in dr.FILES for i in ID.findall((tmp_path / name).read_text(encoding="utf-8"))
     }
-    assert len(sources) == 164
+    assert len(sources) == 170
     assert copied == sources
 
 
 def test_the_summary_counts_each_file(tmp_path: Path) -> None:
     dr.generate(out=tmp_path)
     total = sum(e.count for e in dr.entries())
-    assert total == 164
-    assert "| [System](system.md) | 71 |" in (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert total == 170
+    assert "| [System](system.md) | 74 |" in (tmp_path / "summary.md").read_text(encoding="utf-8")
 
 
 def test_a_relative_link_stops_the_build(tmp_path: Path) -> None:
@@ -67,4 +67,4 @@ def test_every_test_case_the_requirements_name_has_a_link(tmp_path: Path) -> Non
     }
     urls = dr.case_urls()
     assert named <= set(urls)
-    assert len(urls) == 156
+    assert len(urls) == 162

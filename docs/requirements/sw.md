@@ -316,3 +316,42 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-023 Protection of the web session
+
+- **Statement:** The device shall accept a request that changes a setting, a credential, a certificate or the firmware only in a signed-in session with a valid CSRF token, shall encode every text from outside on each page, and shall end a session after [15] min without a request, at sign-out and when the web password changes.
+- **Rationale:** Threat C-19. SW-018 gives this protection only for flows. The other settings of the web interface have no such requirement, and no requirement ends a session.
+- **Parent:** SYS-016, SW-018
+- **Acceptance criteria:** Each request of the list fails without a token, with an old token and from another origin. A device name, a network name and a certificate name that contain HTML are shown as text. A session cookie does not work after the time limit, after sign-out and after a password change, and it is not sent without TLS on the LAN.
+- **Verification method:** Test
+- **Verified by:** TC-389
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(d); RED 2014/53/EU Art. 3(3)(d)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SW-024 Limit for outgoing traffic
+
+- **Statement:** The device shall send at most [2] requests per second and [10] connection attempts per minute to all hosts together, whatever the flows and settings are, shall send only from its own address, and shall answer no request from the network with more than [3] times the data of the request before the sender is authenticated.
+- **Rationale:** Threat C-10. SYS-006 limits one poll and SW-014 limits the hosts, but nothing limits the total. Many units with the same flow could load one server.
+- **Parent:** SW-014, SYS-006
+- **Acceptance criteria:** With the largest number of flows and the shortest intervals, a capture of one hour shows no value above the limit. With a source that refuses each connection, the number of attempts stays below the limit. The answers to mDNS and unauthenticated HTTPS requests are measured against the limit; the certificate message of TLS is reported separately.
+- **Verification method:** Test
+- **Verified by:** TC-390
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(i); RED 2014/53/EU Art. 3(3)(d); prEN 40000-1-4 LIM-1, LIM-2 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SW-025 Protection of the memory
+
+- **Statement:** The release build shall use stack protection for each thread, shall not execute code from data memory as far as the chip allows it, shall treat each compiler warning of the coding standard as an error, and shall erase a password or key from working memory after its use.
+- **Rationale:** Threats C-05 and C-21. An error in a parser must not become full control of the unit. CRA Annex I Part I (2)(k) asks for measures that limit the effect.
+- **Parent:** SYS-005, SYS-043
+- **Acceptance criteria:** The build configuration shows each setting. A test image with an overflow in a thread stops and restarts, and it does not continue. A document states which protection the chip and Zephyr do not give. A memory dump after sign-in does not contain the password.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-391
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(k); prEN 40000-1-4 GEC-12, SPD-1 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

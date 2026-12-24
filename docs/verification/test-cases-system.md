@@ -766,3 +766,30 @@
 - **Expected result / pass criteria:** as SYS-075
 - **Automated:** no
 - **Evidence:** not run
+
+### TC-386 List of permitted cryptography
+
+- **Verifies:** SYS-076
+- **Level:** Integration
+- **Procedure:** Scan the TLS server; capture each outgoing connection; compare the build configuration with the list; read the start log for the order of generator and key creation.
+- **Expected result / pass criteria:** as SYS-076
+- **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-387 Release check for known vulnerabilities
+
+- **Verifies:** SYS-077
+- **Level:** Inspection
+- **Procedure:** Make a test release with a component version that has a known vulnerability; repeat with a recorded exception; read the stored result.
+- **Expected result / pass criteria:** as SYS-077
+- **Automated:** yes, in the release build
+- **Evidence:** not run
+
+### TC-388 Security of the link to the home network
+
+- **Verifies:** SYS-078
+- **Level:** Integration
+- **Procedure:** Offer networks with no protection, WEP, WPA, WPA2 and mixed WPA2 and WPA3; then offer the known name with a weaker method.
+- **Expected result / pass criteria:** as SYS-078
+- **Automated:** partly; needs a test access point
+- **Evidence:** not run

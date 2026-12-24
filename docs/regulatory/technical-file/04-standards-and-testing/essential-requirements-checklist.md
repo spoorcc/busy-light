@@ -45,7 +45,7 @@ Status words: **Gap** = no approved requirement or a decision is missing. **Plan
 
 ## 4. CRA Annex I
 
-Part I and Part II have one line each per letter in `../05-cybersecurity/cybersecurity-risk-assessment.md` section 6. Summary: 13 letters and 8 process points apply. Open: automatic updates (issue #53), security log (issue #54), contact and reporting (issue #55), support period reason (issue #56).
+Part I and Part II have one line each per letter in `../05-cybersecurity/cybersecurity-risk-assessment.md` section 10. Summary: 13 letters and 8 process points apply. Open: automatic updates (issue #53), security log (issue #54), contact and reporting (issue #55), support period reason (issue #56).
 
 ## 5. Substances, waste, packaging, energy
 

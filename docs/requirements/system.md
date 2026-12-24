@@ -960,3 +960,42 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(a); EN 62471
 - **Priority:** Must
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-076 List of permitted cryptography
+
+- **Statement:** The device shall use only the cryptographic algorithms, key lengths and protocol versions of one list in the technical file, with TLS 1.2 as the lowest version, and shall take every secret that it creates from the hardware random generator after the generator is ready.
+- **Rationale:** Threats C-06 and C-24 of the cybersecurity risk assessment. Today the choices are spread over ADR-0006, ADR-0007 and ADR-0008, and no list can be checked against the state of the art.
+- **Parent:** SYS-013, SYS-034
+- **Acceptance criteria:** The list names each algorithm, its use, its key length and its source. A scan of the TLS server and a capture of each outgoing connection show no other algorithm. The build configuration enables no algorithm outside the list. A test shows that no secret is created before the generator is ready.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-386
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(e), (f); prEN 40000-1-4 CRY-1, CCK-2 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-077 No release with a known exploitable vulnerability
+
+- **Statement:** A release shall be blocked when a component of its bill of materials has a known exploitable vulnerability without a recorded assessment that shows why it cannot be exploited in the device.
+- **Rationale:** Threat C-08. CRA Annex I Part I (2)(a) asks for this at the time of supply. SYS-044 gives the list, but nothing compares it with the public databases.
+- **Parent:** SYS-044, SYS-045
+- **Acceptance criteria:** The release build compares the bill of materials with the public databases on the day of the release and stores the result. A test release with a component that has a known vulnerability fails. An exception names the vulnerability, the reason, the person and the date.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-387
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(a); prEN 40000-1-4 GEC-1 *(verify)*
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+
+### SYS-078 Security of the link to the home network
+
+- **Statement:** The device shall join a Wi-Fi network only with WPA2 or a later method, and shall not change to a weaker method for a network that it already knows.
+- **Rationale:** Threats C-05 and C-22. The requirements protect the set-up network (SYS-013), but they do not state a lowest level for the network that the device joins.
+- **Parent:** NEED-001, SYS-013
+- **Acceptance criteria:** The device refuses an open network and a network with WEP or WPA, with a clear message. An access point with the name of the known network and a weaker method is not joined. Networks with WPA2 and with mixed WPA2 and WPA3 work.
+- **Verification method:** Test
+- **Verified by:** TC-388
+- **Category:** Security
+- **Regulatory:** CRA (EU) 2024/2847 Annex I Part I (2)(b), (e); RED 2014/53/EU Art. 3(3)(d)
+- **Priority:** Must
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)

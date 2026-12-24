@@ -23,6 +23,7 @@
 | #42 | Choose the housing material and process for sold units, with a flammability class | owner | housing design | Open |
 | #53 | Decide on automatic security updates | owner | requirements | Open |
 | #54 | Decide on the security event log and the integrity report | owner | requirements | Open |
+| #69 | Decide the open cybersecurity risks and approve the six draft security requirements | owner | security architecture | Open |
 | #61 | Personal data: inventory, GDPR role and Data Act | owner | security architecture | Open |
 | #63 | USB Type-C: behaviour as a sink and overload of the source | owner | product schematic | Open |
 | #67 | Reconcile pull request 15 with the new compliance documents | owner | now | Open |
@@ -33,6 +34,7 @@
 |-------|-------|-----|---------------|-------|
 | #40 | Safety: obtain EN IEC 62368-1, choose the edition, classify the circuits | owner, laboratory | architecture | Open |
 | #52 | Cybersecurity: obtain EN 18031-1 and -2 and do the gap analysis | owner | security architecture | Open |
+| #68 | Cybersecurity: obtain EN 40000-1-1 and -1-2 and check the risk assessment against the text | owner | security architecture | Open |
 | #51 | Choose the conformity route and contact notified bodies and laboratories | owner | after the first quotations | Open |
 | #50 | EMC: pre-compliance plan and test place | owner, laboratory | product board | Open |
 | #47 | RF exposure at contact distance: choose and complete the method | owner, laboratory | product firmware | Open |

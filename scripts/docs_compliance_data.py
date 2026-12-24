@@ -10,6 +10,7 @@ checklist line or an open point is reachable from no part, or when a proof is no
 from __future__ import annotations
 
 import functools
+import math
 import re
 import sys
 from collections.abc import Callable, Iterable
@@ -30,7 +31,12 @@ FRONT = ("README", "technical-file/INDEX", "applicability", "open-issues", "comp
 RISK_DOC = "product-safety-risk-assessment"
 CHECK_DOC = "essential-requirements-checklist"
 ISSUE_DOC = "open-issues"
+CYBER_DOC = "cybersecurity-risk-assessment"  # assets A-nn, entry points E-nn, threats C-nn
+MECH_DOC = "security-mechanisms"  # mechanisms M-nn and the selection of controls
 LOG_DOC = "compliance-matrix"  # the old log of design checks
+
+
+ALWAYS = ("risk-matrix", "reach", "guards")  # figures of a document that no part sheet needs
 
 
 class NavigationError(ValueError):
@@ -79,6 +85,82 @@ class Hazard:
 
 
 @dataclass(frozen=True)
+class Asset:
+    aid: str
+    text: str
+    kind: str
+    objective: str
+
+    @property
+    def short(self) -> str:
+        return re.split(r" of the |: | \(", self.text)[0]
+
+
+@dataclass(frozen=True)
+class Entry:
+    eid: str
+    text: str
+    reach: str  # where an attacker must be
+
+
+@dataclass(frozen=True)
+class Threat:
+    """One line of the threat list. The names of the shared fields are those of a hazard."""
+
+    hid: str
+    text: str
+    assets: tuple[str, ...]
+    entries: tuple[str, ...]
+    initial: tuple[int, int]
+    level: str
+    treatment: str
+    mechanisms: tuple[str, ...]
+    target: tuple[int, int] | None
+
+
+@dataclass(frozen=True)
+class Mechanism:
+    mid: str
+    text: str
+    assets: tuple[str, ...]
+    state: str  # Approved, Draft or Open
+
+
+@dataclass(frozen=True)
+class Control:
+    """One line of the control catalogue."""
+
+    cid: str
+    selected: bool
+    mechanisms: tuple[str, ...]
+    threats: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Security:
+    assets: dict[str, Asset]
+    entries: dict[str, Entry]
+    threats: dict[str, Threat]
+    mechanisms: dict[str, Mechanism]
+    controls: dict[str, Control]
+
+    def reach(self, threat: Threat) -> str:
+        """The farthest place from which the threat works. The entry table goes from far to near."""
+        places = {self.entries[e].reach for e in threat.entries}
+        return next(r for r in REACH if r in places)
+
+
+REACH = (
+    "Internet",
+    "Home network",
+    "Radio range",
+    "In the hand",
+    "Inside the case",
+    "At the project",
+)
+
+
+@dataclass(frozen=True)
 class Row:
     """One line of the checklist: an essential requirement or a duty."""
 
@@ -115,6 +197,7 @@ class Part:
     title: str
     lead: str
     hazards: tuple[Hazard, ...]
+    threats: tuple[Threat, ...]
     rows: tuple[Row, ...]
     issues: tuple[Issue, ...]
     figures: tuple[str, ...]
@@ -132,6 +215,7 @@ class Model:
     hazards: dict[str, Hazard]
     rows: tuple[Row, ...]
     issues: dict[int, Issue]
+    security: Security
     nav: dict[str, Any]
 
     @property
@@ -307,6 +391,88 @@ def read_issues(doc: Doc) -> dict[int, Issue]:
     return {i.number: i for i in found}
 
 
+def _ids(kind: str, text: str) -> tuple[str, ...]:
+    """The IDs in a cell; "M-01 to M-04" names each one between."""
+    found = []
+    for a, b in re.findall(rf"\b{kind}-(\d\d)\b(?: to {kind}-(\d\d)\b)?", text):
+        found += [f"{kind}-{n:02d}" for n in range(int(a), int(b or a) + 1)]
+    return tuple(dict.fromkeys(found))
+
+
+def _threat(r: list[str]) -> Threat:
+    first = _score(r[5])
+    if first is None:
+        raise NavigationError(f"{r[0]}: no score")
+    return Threat(
+        hid=r[0],
+        text=r[1],
+        assets=_ids("A", r[3]),
+        entries=_ids("E", r[4]),
+        initial=first,
+        level=plain(r[5]).split()[-1],
+        treatment=r[6],
+        mechanisms=_ids("M", r[7]),
+        target=_score(r[8]),
+    )
+
+
+def read_security(cyber: Doc, mech: Doc) -> Security:
+    """Assets, entry points, threats, mechanisms and controls, checked against each other."""
+    found = Security(
+        assets={r[0]: Asset(*r[:4]) for r in table(cyber, "4")[1]},
+        entries={r[0]: Entry(*r[:3]) for r in table(cyber, "5")[1]},
+        threats={r[0]: _threat(r) for r in table(cyber, "6")[1]},
+        mechanisms={
+            r[0]: Mechanism(r[0], r[1], _ids("A", r[2]), plain(r[6])) for r in table(mech, "1")[1]
+        },
+        controls={
+            r[0]: Control(r[0], r[2] == "Selected", _ids("M", r[3]), _ids("C", r[4]))
+            for r in table(mech, "4")[1]
+        },
+    )
+    if faults := security_faults(found):
+        raise NavigationError("security tables: " + "; ".join(faults))
+    return found
+
+
+def security_faults(s: Security) -> list[str]:
+    """What an assessor would find: a name without a line, or a line that nothing uses."""
+    out = []
+    named: dict[str, set[str]] = {"asset": set(), "entry": set(), "mechanism": set()}
+    for t in s.threats.values():
+        out += [
+            f"{t.hid} has no {k}" for k in ("assets", "entries", "mechanisms") if not getattr(t, k)
+        ]
+        named["asset"] |= set(t.assets)
+        named["entry"] |= set(t.entries)
+        named["mechanism"] |= set(t.mechanisms)
+        if t.target and math.prod(t.target) > math.prod(t.initial):
+            out.append(f"{t.hid}: the target is above the score of today")
+        if t.target is None and "Open" not in t.treatment:
+            out.append(f"{t.hid} has no target and no open decision")
+    lines: dict[str, Iterable[str]] = {
+        "asset": s.assets,
+        "entry": s.entries,
+        "mechanism": s.mechanisms,
+    }
+    for kind, table_ in lines.items():
+        out += [f"{i} is not in the {kind} table" for i in sorted(named[kind] - set(table_))]
+        out += [f"no threat names {i}" for i in table_ if i not in named[kind]]
+    guarded = {a for m in s.mechanisms.values() for a in m.assets}
+    out += [f"no mechanism protects {a}" for a in s.assets if a not in guarded]
+    out += [f"{a} is not in the asset table" for a in sorted(guarded - set(s.assets))]
+    out += [
+        f"{e.eid}: unknown reach {e.reach!r}" for e in s.entries.values() if e.reach not in REACH
+    ]
+    for c in s.controls.values():
+        if c.selected and not c.mechanisms:
+            out.append(f"{c.cid} is selected without a mechanism")
+        lost = (set(c.mechanisms) - set(s.mechanisms)) | (set(c.threats) - set(s.threats))
+        if lost or not c.threats:
+            out.append(f"{c.cid} names {sorted(lost) or 'no threat'}")
+    return out
+
+
 # ---- the map ---------------------------------------------------------------------------------
 
 
@@ -387,6 +553,7 @@ def load(nav: dict[str, Any] | None = None, docs: dict[str, Doc] | None = None) 
     hazards = read_hazards(docs[RISK_DOC])
     rows = read_rows(docs[CHECK_DOC])
     issues = read_issues(docs[ISSUE_DOC])
+    security = read_security(docs[CYBER_DOC], docs[MECH_DOC])
     parts = tuple(
         Part(
             number=n,
@@ -394,6 +561,7 @@ def load(nav: dict[str, Any] | None = None, docs: dict[str, Doc] | None = None) 
             title=p["title"],
             lead=p["lead"],
             hazards=_named("hazard", hazards, p["hazards"]),
+            threats=_named("threat", security.threats, p.get("threats", [])),
             rows=tuple(_one_row(rows, start) for start in p["rows"]),
             issues=_named("issue", issues, p["issues"]),
             figures=tuple(p["figures"]),
@@ -404,15 +572,16 @@ def load(nav: dict[str, Any] | None = None, docs: dict[str, Doc] | None = None) 
     _complete(
         {
             "hazards": (hazards, (h.hid for p in parts for h in p.hazards)),
+            "threats": (security.threats, (t.hid for p in parts for t in p.threats)),
             "rows": ((r.key for r in rows), (r.key for p in parts for r in p.rows)),
             "issues": (issues, (i.number for p in parts for i in p.issues)),
-            "figures": (nav["figures"], ["risk-matrix", *(f for p in parts for f in p.figures)]),
+            "figures": (nav["figures"], [*ALWAYS, *(f for p in parts for f in p.figures)]),
         }
     )
     if {d.section for d in docs.values()} - {s["nr"] for s in nav["sections"]}:
         raise NavigationError("a section of the file has no title")
     _check_words(docs, nav, hazards)
-    return Model(docs, parts, hazards, rows, issues, nav)
+    return Model(docs, parts, hazards, rows, issues, security, nav)
 
 
 # ---- links -----------------------------------------------------------------------------------
@@ -428,9 +597,13 @@ TOKEN = re.compile(
     r"|\bissue #(?P<issue>\d+)"
     r"|(?P<own>(?<=in )section (?P<ownno>\d+(?:\.\d+)?)|(?<=\()section (?P<ownno2>\d+(?:\.\d+)?)"
     r"|Section (?P<ownno3>\d+\.\d+))(?!\d)"
-    r"|\b(?P<hazard>H-\d\d)\b"
+    r"|\b(?P<line>[ACEHM]-\d\d)\b"
     r"|\b(?P<id>(?:NEED|SYS|SW|HW|MECH|TC|RISK|ADR)-\d{3,4})\b"
 )
+
+
+HOME = {"H": RISK_DOC, "A": CYBER_DOC, "E": CYBER_DOC, "C": CYBER_DOC, "M": MECH_DOC}
+"""The document whose table defines the lines with this letter."""
 
 
 def anchor(title: str) -> str:
@@ -483,11 +656,9 @@ def link(text: str, doc: Doc, to: Target, docs: dict[str, Doc]) -> str:
 
     def repl(m: re.Match[str]) -> str:
         whole = m.group(0)
-        defines = (
-            doc.key == RISK_DOC
-            and m.string.startswith(f"| {m['hazard']} |")
-            and m.start() == len("| ")
-        )
+        line = m["line"]
+        home = HOME[line[0]] if line else ""
+        defines = doc.key == home and m.string.startswith(f"| {line} |") and m.start() == len("| ")
         url = None
         if m["path"]:
             return _file_link(m, doc, to, docs)
@@ -495,8 +666,8 @@ def link(text: str, doc: Doc, to: Target, docs: dict[str, Doc]) -> str:
             return _own_section(m, doc, to)
         if m["issue"]:
             url = to("row", ISSUE_DOC, f"issue-{m['issue']}")
-        elif m["hazard"] and not defines:
-            url = to("row", RISK_DOC, m["hazard"].lower())
+        elif line and not defines:
+            url = to("row", home, line.lower())
         elif m["id"]:
             url = to("id", m["id"], "")
         return _mark(whole, url)
@@ -510,7 +681,7 @@ def link(text: str, doc: Doc, to: Target, docs: dict[str, Doc]) -> str:
     return "\n".join(lines)
 
 
-FIRST_CELL = re.compile(r"(?m)^\| (H-\d\d|#\d+|[^|\n]+?) \|")
+FIRST_CELL = re.compile(r"(?m)^\| ([ACEHM]-\d\d|#\d+|[^|\n]+?) \|")
 
 
 def row_anchors(doc: Doc, text: str) -> str:
@@ -518,6 +689,9 @@ def row_anchors(doc: Doc, text: str) -> str:
     keys: dict[str, str] = {}
     if doc.key == RISK_DOC:
         keys = {h: h.lower() for h in read_hazards(doc)}
+    elif doc.key in (CYBER_DOC, MECH_DOC):
+        letters = "".join(k for k, home in HOME.items() if home == doc.key)
+        keys = {i: i.lower() for i in re.findall(rf"(?m)^\| ([{letters}]-\d\d) \|", doc.text)}
     elif doc.key == CHECK_DOC:
         keys = {r.requirement: r.key for r in read_rows(doc)}
     elif doc.key == ISSUE_DOC:

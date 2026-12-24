@@ -5,6 +5,7 @@ import copy
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -170,12 +171,99 @@ def test_the_committed_pages_are_up_to_date() -> None:
     assert view.run(check=True) == 0
 
 
-def test_a_sheet_answers_the_four_questions() -> None:
+def test_a_sheet_answers_its_questions() -> None:
     page = view.part_page(MODEL.parts[5], MODEL)
     for heading in (
         "What can go wrong",
+        "What an attacker can do",
         "What the law asks",
         "What is still open",
         "Read the full text",
     ):
         assert f"\n## {heading}\n" in page
+
+
+# ---- assets, threats, mechanisms and controls ------------------------------------------------
+
+
+def _security(cyber: tuple[str, str] = ("", ""), mech: tuple[str, str] = ("", "")) -> dc.Security:
+    """The tables after one replacement in each file."""
+    docs = []
+    for key, (old, new) in ((dc.CYBER_DOC, cyber), (dc.MECH_DOC, mech)):
+        doc = MODEL.docs[key]
+        assert old in doc.text
+        docs.append(replace(doc, text=doc.text.replace(old, new, 1)))
+    return dc.read_security(docs[0], docs[1])
+
+
+def test_every_line_of_the_security_tables_is_read() -> None:
+    cyber, mech = MODEL.docs[dc.CYBER_DOC].text, MODEL.docs[dc.MECH_DOC].text
+    s = MODEL.security
+    for found, text, letter in (
+        (s.assets, cyber, "A"),
+        (s.entries, cyber, "E"),
+        (s.threats, cyber, "C"),
+        (s.mechanisms, mech, "M"),
+    ):
+        assert list(found) == list(dict.fromkeys(re.findall(rf"(?m)^\| ({letter}-\d\d) \|", text)))
+    assert {t.hid for p in MODEL.parts for t in p.threats} == set(s.threats)
+    assert all(draw.level(*t.initial) == t.level.lower() for t in s.threats.values())
+
+
+def test_the_catalogue_has_the_number_of_controls_that_the_text_says() -> None:
+    text = MODEL.docs[dc.MECH_DOC].text
+    said = re.search(r"counts (\d+) controls in (\d+) families", text)
+    assert said
+    controls = MODEL.security.controls
+    assert len(controls) == int(said[1])
+    assert len({c.split("-")[0] for c in controls}) == int(said[2])
+
+
+@pytest.mark.parametrize(
+    ("cyber", "mech", "message"),
+    [
+        (("| A-03, A-13 | E-03 |", "| A-03, A-99 | E-03 |"), None, "A-99 is not in the asset"),
+        (("| A-03, A-13 | E-03 |", "| | E-03 |"), None, "C-26 has no assets"),
+        (("| M-04, M-05, M-13, M-20 |", "| M-05 |"), None, "no threat names M-04"),
+        (("| 3 x 1 = 3 | -- |", "| 3 x 4 = 12 | -- |"), None, "C-26: the target"),
+        (("| 3 x 1 = 3 | -- |", "| open | -- |"), None, "C-26 has no target"),
+        (("3 x 3 = 9 Medium | Reduce | M-04", "3 x 3 = 8 Medium | Reduce | M-04"), None, "3 x 3"),
+        (("| Internet | When configured |", "| Moon | When configured |"), None, "Moon"),
+        (None, ("| A-15 | The unit records", "| A-14 | The unit records"), "protects A-15"),
+        (None, ("| Selected | M-26 | C-05, C-08 |", "| Selected | -- | C-05 |"), "GEC-12"),
+        (None, ("| Selected | M-26 | C-05, C-08 |", "| Selected | M-26 | -- |"), "GEC-12"),
+        (None, ("| Selected | M-26 | C-05, C-08 |", "| Selected | M-77 | C-05 |"), "M-77"),
+    ],
+)
+def test_a_gap_in_the_security_tables_stops_the_build(
+    cyber: tuple[str, str] | None, mech: tuple[str, str] | None, message: str
+) -> None:
+    with pytest.raises(dc.NavigationError, match=re.escape(message)):
+        _security(cyber or ("", ""), mech or ("", ""))
+
+
+def test_a_threat_stands_at_the_farthest_place() -> None:
+    s = MODEL.security
+    assert s.reach(s.threats["C-01"]) == "At the project"
+    assert s.reach(s.threats["C-05"]) == "Internet"  # also from the home network and by radio
+    assert s.reach(s.threats["C-03"]) == "In the hand"
+
+
+def test_the_security_figures_show_every_line() -> None:
+    s = MODEL.security
+    reach = draw.reach(MODEL, lambda i: i)
+    assert sorted(re.findall(r'href="(C-\d\d)"', reach)) == sorted(s.threats)
+    assert reach.count('class="now"') == len(s.threats)
+    guards = draw.guards(MODEL, lambda i: i)
+    assert set(re.findall(r'href="([AM]-\d\d)"', guards)) == set(s.assets) | set(s.mechanisms)
+    assert guards.count("<title>") == sum(len(m.assets) for m in s.mechanisms.values())
+
+
+def test_every_letter_of_annex_i_has_a_line_and_a_mechanism() -> None:
+    rows = dc.table(MODEL.docs[dc.CYBER_DOC], "10.1")[1]
+    assert [r[0] for r in rows] == ["(1)", *(f"(2)({c})" for c in "abcdefghijklm")]
+    known = set(MODEL.security.mechanisms)
+    assert all(set(re.findall(r"M-\d\d", r[2])) <= known for r in rows)
+    assert all(re.search(r"M-\d\d", r[2]) for r in rows[1:])
+    parts = dc.table(MODEL.docs[dc.CYBER_DOC], "10.2")[1]
+    assert [r[0] for r in parts] == [f"({n})" for n in range(1, 9)]

@@ -13,7 +13,7 @@ after placing on the market (RED Art. 10(4), RoHS Art. 7(d)); CRA Art. 13(13): 1
 | 02 | Design & manufacturing drawings, schematics, PCB layout, BOM, assembly drawings | `hw/fabrication/<rev>/`, `mech/exports/<rev>/` | Open |
 | 02 | Architecture, interface and software design descriptions; ADRs | `docs/architecture/`, `docs/decisions/` | Open |
 | 02 | Requirements and traceability (incl. regulatory requirements) | `docs/requirements/`, `../compliance-matrix.md` | Open |
-| 03 | Risk assessment: safety/hazards (RED, LVD objectives, GPSR aspects), **cybersecurity risk assessment (CRA, RED Art. 3(3))** | `03-risk-and-safety/product-safety-risk-assessment.md`, `05-cybersecurity/cybersecurity-risk-assessment.md` (Draft), `docs/risk/` | Open: not reviewed |
+| 03 | Risk assessment: safety/hazards (RED, LVD objectives, GPSR aspects), **cybersecurity risk assessment (CRA, RED Art. 3(3))** | `03-risk-and-safety/product-safety-risk-assessment.md`, `05-cybersecurity/cybersecurity-risk-assessment.md` and `05-cybersecurity/security-mechanisms.md` (Draft, steps of EN 40000-1-2), `docs/risk/` | Open: not reviewed |
 | 03 | Photobiological (EN 62471), thermal, fire/flammability, mechanical safety analyses; flashing-light basis (guidance record only, plan 30) | `03-risk-and-safety/` (draft: `03-risk-and-safety/flow-flash-safety-basis.md`) | Open |
 | 04 | List of standards/specifications applied (with versions, full/partial application) | `04-standards-and-testing/standards-list.md` (Draft; citation status checked 2026-12-24) | Open |
 | 04 | Applicable essential requirements with the evidence for each | `04-standards-and-testing/essential-requirements-checklist.md` (Draft) | Open |
@@ -21,7 +21,7 @@ after placing on the market (RED Art. 10(4), RoHS Art. 7(d)); CRA Art. 13(13): 1
 | 05 | **SBOM** (machine-readable, e.g. SPDX/CycloneDX) per release | `05-cybersecurity/sbom/` | Open |
 | 05 | Vulnerability handling process + coordinated disclosure policy + contact; `security.txt` | `05-cybersecurity/` (draft: `05-cybersecurity/vulnerability-handling.md`) | Open |
 | 05 | Security update mechanism & support period; secure-by-default configuration; update test evidence | `05-cybersecurity/` (key management: `05-cybersecurity/key-management.md`, Draft) | Open |
-| 05 | Evidence of conformity with CRA Annex I essential requirements; reporting procedure to CSIRT/ENISA | `05-cybersecurity/cybersecurity-risk-assessment.md` section 6, `05-cybersecurity/vulnerability-handling.md` section 3a (Draft) | Open |
+| 05 | Evidence of conformity with CRA Annex I essential requirements; reporting procedure to CSIRT/ENISA | `05-cybersecurity/cybersecurity-risk-assessment.md` section 10, `05-cybersecurity/vulnerability-handling.md` section 3a (Draft) | Open |
 | 06 | User instructions & safety information (Annex II CRA etc.), languages, installation, end-of-support date | contents: `06-user-information-and-labelling/labelling-and-user-information.md` (Draft); text: `docs/user/` | Open: manual is a placeholder |
 | 06 | Labelling: type/batch/serial, manufacturer name+postal address, CE mark, WEEE symbol, ratings; label drawing | same list, sections 1 and 2 | Open: no label drawing |
 | 07 | Supplier declarations: RoHS/REACH (SVHC), material declarations, component datasheets, pre-certified module certificates & grants | plan: `07-supplier-declarations/substances-and-waste.md` (Draft) | Open: no declaration collected |

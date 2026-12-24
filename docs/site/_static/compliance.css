@@ -101,6 +101,19 @@ body[data-theme="dark"] { --ink: #f4f3ee; --soft: #b4b7bc; --hair: #565c66; --pa
 .timeline .flag { stroke: var(--ink); stroke-width: 1.4; }
 .timeline .today { stroke: #c25200; stroke-width: 1.4; stroke-dasharray: 4 3; }
 .timeline .todayname { font-size: 11px; fill: var(--soft); }
+.reach .zone { stroke: var(--hair); stroke-width: .8; }
+.reach .zone.medium { fill: url(#hatch); }
+.reach .head { font-size: 11.5px; }
+.guards .hair { fill: none; stroke: var(--hair); stroke-width: .6; }
+.guards .key { font-size: 11px; fill: var(--soft); }
+.guards .item { font-size: 11.5px; }
+.guards .firm { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; }
+.guards .draft { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.guards .open { fill: var(--paper); stroke: #c25200; stroke-width: 1.6; stroke-dasharray: 2.4 1.8; }
+.plate:is(.reach, .guards) a:hover circle, .plate:is(.reach, .guards) a:focus-visible circle { fill: var(--mark); stroke: var(--ink); }
+.plate.reach a text { font-weight: 700; font-size: 12px; }
+.plate.reach a:hover text, .plate.reach a:focus-visible text { fill: #1b1e23; }
+.plate.guards a:hover .item, .plate.guards a:focus-visible .item { text-decoration: underline; text-underline-offset: 3px; }
 .clock .weekend { fill: var(--shade); }
 .route .gate { fill: none; stroke: var(--ink); stroke-width: 2.4; }
 .route .drop { fill: none; stroke: var(--soft); stroke-width: 1.4; stroke-dasharray: 5 4; }
@@ -140,11 +153,11 @@ article .ask a { display: block; text-decoration: none; color: var(--color-foreg
 .exploded.focus .tally { display: none; }
 .exploded.focus .name { font-size: 5.6px; }
 /* an ID never breaks over two lines */
-:is(article:has(.doc-strip, .exploded), .chunk) td a:is([href*="#need-"], [href*="#sys-"], [href*="#sw-"], [href*="#hw-"], [href*="#mech-"], [href*="#tc-"], [href*="#risk-"], [href*="#h-"], [href*="#issue-"]) { white-space: nowrap; }
+:is(article:has(.doc-strip, .exploded), .chunk) td a:is([href*="#need-"], [href*="#sys-"], [href*="#sw-"], [href*="#hw-"], [href*="#mech-"], [href*="#tc-"], [href*="#risk-"], [href*="#h-"], [href*="#a-"], [href*="#c-"], [href*="#e-"], [href*="#m-"], [href*="#issue-"]) { white-space: nowrap; }
 .narrow-list { display: none; }
 @media screen and (max-width: 52em) {
   .ask { columns: 1; }
-  .sheet-figure > svg.timeline, .sheet-figure > svg.matrix { min-width: 38rem; }
+  .sheet-figure > svg.timeline, .sheet-figure > svg:is(.matrix, .reach, .guards) { min-width: 38rem; }
   /* a phone shows the drawing with its numbers; the names stand in the list below it */
   .sheet-figure:has(> .exploded) { overflow: hidden; }
   .sheet-figure > .exploded, .sheet-figure > .exploded.focus { width: 190%; max-width: none; margin-left: -45%; }

@@ -29,7 +29,9 @@
 | RED 3(3)(d) network | **EN 18031-1:2024** | **Cited** (row 164) with restrictions | **Full** | "Rationale" and "guidance" text gives no presumption. **No presumption if the user may choose not to set and use a password** (clauses 6.2.5.1 and 6.2.5.2). SYS-016 makes the password mandatory. issue #52 |
 | RED 3(3)(e) personal data | **EN 18031-2:2024** | **Cited** (row 165) with the same restrictions | **Full** | A third notice concerns toys, childcare and wearables: not relevant |
 | RED 3(3)(f) fraud | EN 18031-3:2024 | Cited (row 166) | Not applied | No transfer of money or value |
-| CRA Annex I | EN 40000-1 series and vertical standards; prEN 40000-1-3 for vulnerability handling *(secondary sources)* | None cited | Follow | Until citation: argue directly on Annex I, with ETSI EN 303 645 V3.1.3 *(verify)* and the EN 18031 results |
+| CRA Annex I Part I (1), risk assessment | **EN 40000-1-2:2026** with the vocabulary EN 40000-1-1:2026 | **Not cited**; no citation expected *(secondary source)* | **Method** | Published 2026-11-18. The assessment follows its steps; the text was not read (issue #68). It gives no presumption of conformity |
+| CRA Annex I Part I (2), controls | prEN 40000-1-4 | Draft, planned for 2027-10-30 | Checklist | Control families only, from public slides. Until a citation: argue directly on Annex I, with the EN 18031 results and ETSI EN 303 645 V3.1.3 *(verify)* |
+| CRA Annex I Part II, vulnerabilities | FprEN 40000-1-3 | Under approval; ratification planned for 2027-01-18 *(secondary source)* | Follow | issue #55 |
 | CRA Annex I Part II | ISO/IEC 29147, ISO/IEC 30111; SPDX 2.3 (ISO/IEC 5962) for the SBOM | SOTA | Process | `../05-cybersecurity/vulnerability-handling.md` |
 | RoHS Art. 4, 7 | **EN IEC 63000:2018** | Cited under RoHS | Full | issue #59 |
 | WEEE Art. 14(4) | **EN 50419:2022** | Named in the directive as preferred | Full | Bin symbol |
