@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -330,7 +330,7 @@
+ 		return (int)state;
+ 	}
+ 	work.done = 0U;
+-	return (state == ST_WRITE) ? (int)ST_CHECK : (int)ST_CLOSE;
++	return (int)ST_CLOSE;
+ }
+ 
+ static void finish_locked(int rc, uint32_t now_ms)

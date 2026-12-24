@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -348,7 +348,7 @@
+ 		times.attempts = 0U;
+ 		work.saved = !work.wipe;
+ 		saved_change = work.from;
+-		times.open = times.seen != work.from; /* a change during the save */
++		times.open = false; /* a change during the save */
+ 		times.first_ms = times.last_ms;
+ 		LOG_INF("%s number %u at 0x%04x", work.wipe ? "wipe" : "settings", store.sequence,
+ 			(unsigned int)work.offset);

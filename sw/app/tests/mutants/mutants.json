@@ -504,6 +504,55 @@
       "file": "sw/app/src/cfg/cfg_records.c",
       "suite": "cfg_records",
       "description": "A value can look like an image."
+    },
+    {
+      "name": "cfg-service-wipe-is-a-save",
+      "patch": "cfg-service-wipe-is-a-save.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The wipe writes empty settings without the flag."
+    },
+    {
+      "name": "cfg-service-failed-save-counts",
+      "patch": "cfg-service-failed-save-counts.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A failed save counts as saved, so no attempt follows."
+    },
+    {
+      "name": "cfg-service-no-check",
+      "patch": "cfg-service-no-check.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The last part goes to the flash without the check."
+    },
+    {
+      "name": "cfg-service-first-part-not-alone",
+      "patch": "cfg-service-first-part-not-alone.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The first part goes to the flash together with the image."
+    },
+    {
+      "name": "cfg-service-early-failure",
+      "patch": "cfg-service-early-failure.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A failed save before a wipe is reported as a failed wipe."
+    },
+    {
+      "name": "cfg-service-erase-in-operation",
+      "patch": "cfg-service-erase-in-operation.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The main loop erases."
+    },
+    {
+      "name": "cfg-service-change-during-save-lost",
+      "patch": "cfg-service-change-during-save-lost.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A change during a save is not saved."
     }
   ]
 }

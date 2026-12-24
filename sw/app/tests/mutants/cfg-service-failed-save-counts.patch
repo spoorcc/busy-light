@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -221,7 +221,7 @@
+ 
+ static bool unchanged(void)
+ {
+-	return work.saved && (work.len == settings_len) &&
++	return (work.len == settings_len) &&
+ 	       (memcmp(&work.slot[CFG_HEAD], settings, settings_len) == 0);
+ }
+ 

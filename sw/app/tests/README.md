@@ -16,6 +16,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_presets/` (`lumnal.flow_presets`) | `native_sim/native/64` | 5 | `sw/app/src/flow/presets/` on the engine: TC-359 (SYS-061), without the LED frames |
 | `cfg_store/` (`lumnal.cfg_store`) | `native_sim/native/64` | 44 | `sw/app/src/cfg/cfg_store.c`: TC-371, TC-373 (SW-023, SW-025), a fake flash that cuts the power and leaves bits half written, more than 100 000 random cuts |
 | `cfg_records/` (`lumnal.cfg_records`) | `native_sim/native/64` | 9 | `sw/app/src/cfg/cfg_records.c`, `crc32.c`: TC-371 (SW-023) |
+| `cfg_service/` (`lumnal.cfg_service`) | `native_sim/native/64` | 17 | `sw/app/src/cfg/cfg_service.c`: TC-371 to TC-373 (SW-023, SW-024, SW-025), the states of plan 33 section 4.3 |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |

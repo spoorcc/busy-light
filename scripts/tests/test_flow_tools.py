@@ -136,7 +136,7 @@ def test_the_flow_modules_use_no_heap(tmp_path: Path) -> None:
     if shutil.which("gcc") is None or shutil.which("nm") is None:
         pytest.skip("gcc or nm not installed")
     allowed = {"memchr", "memcmp", "memcpy", "memmove", "memset", "strchr", "strrchr"}
-    allowed |= {"strcmp", "strncmp", "strcspn", "strlen", "strnlen"}
+    allowed |= {"strcmp", "strncmp", "strcspn", "strlen", "strnlen", "crc32_of"}
     src = REPO / "sw/app/src"
     modules = sorted((src / "flow").glob("flow_*.c"))
     assert modules
