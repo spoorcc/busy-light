@@ -11,8 +11,9 @@ add_custom_command(
   COMMAND ${PYTHON_EXECUTABLE} ${APP}/../../scripts/flow_presets_to_c.py ${APP}/src/flow/presets ${PRESETS_C}
   DEPENDS ${presets} ${APP}/../../scripts/flow_presets_to_c.py)
 
-target_include_directories(app PRIVATE ${APP}/src)
-target_sources(app PRIVATE src/main.c ${PRESETS_C}
+target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/flow_common)
+target_sources(app PRIVATE src/main.c src/golden.c ${PRESETS_C}
   ${APP}/src/flow/flow_desc.c ${APP}/src/flow/flow_hosts.c ${APP}/src/flow/flow_parse.c
-  ${APP}/src/flow/flow_validate.c ${APP}/src/flow/flow_nodes_logic.c ${APP}/src/flow/flow_engine.c)
+  ${APP}/src/flow/flow_validate.c ${APP}/src/flow/flow_nodes_logic.c ${APP}/src/flow/flow_engine.c
+  ${APP}/src/flow/flow_fx.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

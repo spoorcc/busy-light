@@ -169,9 +169,4 @@ void flow_engine_post_error(struct flow_engine *e, uint16_t source_id);
 void flow_engine_run(struct flow_engine *e, uint32_t now_ms);
 void flow_engine_status(const struct flow_engine *e, struct flow_status *out);
 
-/* Detailed design D12: the engine and a reserve for the later modules fit the budget of SW-015. */
-#define FLOW_RAM_RESERVE 5168U
-_Static_assert((sizeof(struct flow_engine) + FLOW_RAM_RESERVE) <= CONFIG_LUMNAL_FLOW_RAM_MAX,
-	       "SW-015: RAM budget of the flow engine");
-
 #endif /* LUMNAL_FLOW_ENGINE_H */

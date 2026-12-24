@@ -1,0 +1,11 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -154,7 +154,7 @@
+ 		       (f->has_ref && !same_leds(f->ref, m->sent.ref));
+ 
+ 	if (new_ref) {
+-		led_out_set_reference(m->cfg.out, f->has_ref ? f->ref : NULL);
++		led_out_set_reference(m->cfg.out, f->ref);
+ 	}
+ 	if (new_ref || !same_leds(f->led, m->sent.led) ||
+ 	    ((now_ms - m->sent_ms) >= FRAME_MUX_REFRESH_MS)) {

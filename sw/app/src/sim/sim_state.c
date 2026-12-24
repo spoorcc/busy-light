@@ -25,6 +25,7 @@ static struct sim_status status;
 static struct sim_inputs wanted = {.cc_ok_1a5 = false, .hold_ok = true, .fault_n = true};
 static struct led_rgb test_frame[N_LED];
 static bool test_pending;
+static bool test_on;
 static uint32_t test_seq;
 
 struct test_request {
@@ -43,6 +44,28 @@ static const struct json_obj_descr test_descr[] = {
     JSON_OBJ_DESCR_PRIM(struct test_request, rgb, JSON_TOK_STRING),
 };
 
+struct push_request {
+	const char *source;
+	const char *state;
+	int32_t level;
+	bool error;
+};
+enum { PUSH_SOURCE, PUSH_STATE, PUSH_LEVEL, PUSH_ERROR };
+
+static const struct json_obj_descr push_descr[] = {
+    JSON_OBJ_DESCR_PRIM(struct push_request, source, JSON_TOK_STRING),
+    JSON_OBJ_DESCR_PRIM(struct push_request, state, JSON_TOK_STRING),
+    JSON_OBJ_DESCR_PRIM(struct push_request, level, JSON_TOK_NUMBER),
+    JSON_OBJ_DESCR_PRIM(struct push_request, error, JSON_TOK_TRUE),
+};
+
+struct flow_request {
+	const char *preset;
+};
+static const struct json_obj_descr flow_descr[] = {
+    JSON_OBJ_DESCR_PRIM(struct flow_request, preset, JSON_TOK_STRING),
+};
+
 void sim_state_reset(void)
 {
 	(void)k_mutex_lock(&lock, K_FOREVER);
@@ -51,6 +74,7 @@ void sim_state_reset(void)
 	n_sent = 0U;
 	wanted = start_inputs;
 	test_pending = false;
+	test_on = false;
 	test_seq = 0U;
 	(void)k_mutex_unlock(&lock);
 }
@@ -137,10 +161,69 @@ int sim_state_post_test(char *json, size_t len)
 		test_frame[i] = ((req.led == -1) || (req.led == i)) ? colour : (struct led_rgb){0};
 	}
 	test_pending = true;
+	test_on = true;
 	test_seq = (test_seq < SEQ_MAX) ? (test_seq + 1U) : 1U;
 	seq = (int)test_seq;
 	(void)k_mutex_unlock(&lock);
 	return seq;
+}
+
+bool sim_state_test_on(void)
+{
+	bool on;
+
+	(void)k_mutex_lock(&lock, K_FOREVER);
+	on = test_on;
+	(void)k_mutex_unlock(&lock);
+	return on;
+}
+
+void sim_state_end_test(void)
+{
+	(void)k_mutex_lock(&lock, K_FOREVER);
+	test_on = false;
+	test_pending = false;
+	(void)k_mutex_unlock(&lock);
+}
+
+int sim_state_parse_push(char *json, size_t len, struct sim_push *out)
+{
+	struct push_request req = {0};
+	int64_t found = json_obj_parse(json, len, push_descr, ARRAY_SIZE(push_descr), &req);
+
+	if ((found < 0) || ((found & BIT(PUSH_SOURCE)) == 0)) {
+		return -EINVAL;
+	}
+	out->jenkins = strcmp(req.source, "jenkins") == 0;
+	if (!out->jenkins && (strcmp(req.source, "push") != 0)) {
+		return -EINVAL;
+	}
+	found &= ~(int64_t)BIT(PUSH_SOURCE);
+	if (found == (int64_t)BIT(PUSH_STATE)) {
+		int n = snprintf(out->state, sizeof(out->state), "%s", req.state);
+
+		out->kind = SIM_PUSH_STATE;
+		return ((n > 0) && ((size_t)n < sizeof(out->state))) ? 0 : -EINVAL;
+	}
+	if (found == (int64_t)BIT(PUSH_LEVEL)) {
+		out->kind = SIM_PUSH_LEVEL;
+		out->level = req.level;
+		return 0;
+	}
+	out->kind = SIM_PUSH_ERROR;
+	return ((found == (int64_t)BIT(PUSH_ERROR)) && req.error) ? 0 : -EINVAL;
+}
+
+int sim_state_parse_flow(char *json, size_t len, const char **name)
+{
+	struct flow_request req = {0};
+
+	if (json_obj_parse(json, len, flow_descr, ARRAY_SIZE(flow_descr), &req) !=
+	    (int64_t)BIT_MASK(ARRAY_SIZE(flow_descr))) {
+		return -EINVAL;
+	}
+	*name = req.preset;
+	return 0;
 }
 
 /* Adds text at *used; a text that does not fit leaves *used at len. */
@@ -166,6 +249,9 @@ int sim_state_frame_json(char *buf, size_t len)
 	    "{\"n\":%u,\"seq\":%u,\"level\":%u,\"budget_ua\":%u,\"locked\":%s,\"backoff_s\":%u,",
 	    n_sent, status.seq, status.level, status.budget_ua, json_bool(status.locked),
 	    status.backoff_s);
+	add(buf, len, &used, "\"preset\":\"%s\",\"rank\":%u,\"held\":%u,\"test\":%s,",
+	    (status.preset != NULL) ? status.preset : "", status.rank, status.held,
+	    json_bool(test_on));
 	add(buf, len, &used, "\"cc_ok_1a5\":%s,\"hold_ok\":%s,\"fault_n\":%s,\"f\":[",
 	    json_bool(status.inputs.cc_ok_1a5), json_bool(status.inputs.hold_ok),
 	    json_bool(status.inputs.fault_n));

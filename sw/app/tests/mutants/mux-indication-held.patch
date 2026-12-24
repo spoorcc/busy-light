@@ -1,0 +1,11 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -181,7 +181,7 @@
+ 		m->rank_ms = now_ms;
+ 	}
+ 	compose(m, &device, now_ms, &candidate);
+-	if (flow_safety_filter(&m->safety, now_ms, rank >= FRAME_MUX_FLOW, &candidate) ==
++	if (flow_safety_filter(&m->safety, now_ms, true, &candidate) ==
+ 	    FLOW_SAFETY_HELD) {
+ 		m->held++;
+ 	}

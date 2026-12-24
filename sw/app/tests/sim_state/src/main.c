@@ -37,6 +37,73 @@ static void before(void *fixture)
 	sim_state_reset();
 }
 
+/* Plan 30: values and flows from the page. */
+ZTEST(sim_state, test_tc037_push_requests)
+{
+	static const struct {
+		const char *text;
+		int rc;
+		struct sim_push want;
+	} t[] = {
+	    {"{\"source\":\"push\",\"state\":\"success\"}",
+	     0,
+	     {SIM_PUSH_STATE, false, "success", 0}},
+	    {"{\"source\":\"jenkins\",\"state\":\"a\"}", 0, {SIM_PUSH_STATE, true, "a", 0}},
+	    {"{\"level\":-5,\"source\":\"push\"}", 0, {SIM_PUSH_LEVEL, false, "", -5}},
+	    {"{\"source\":\"jenkins\",\"error\":true}", 0, {SIM_PUSH_ERROR, true, "", 0}},
+	    {"{\"source\":\"jenkins\",\"error\":false}", -EINVAL, {0}},
+	    {"{\"source\":\"other\",\"level\":5}", -EINVAL, {0}},
+	    {"{\"source\":\"push\"}", -EINVAL, {0}},
+	    {"{\"level\":5}", -EINVAL, {0}},
+	    {"{\"source\":\"push\",\"level\":5,\"state\":\"a\"}", -EINVAL, {0}},
+	    {"{\"source\":\"push\",\"state\":\"\"}", -EINVAL, {0}},
+	    {"{\"source\":\"push\",\"state\":\"123456789012345678901234567890123\"}", -EINVAL, {0}},
+	    {"source", -EINVAL, {0}},
+	};
+	char text[96];
+
+	for (size_t i = 0; i < ARRAY_SIZE(t); i++) {
+		struct sim_push got = {0};
+
+		(void)snprintf(text, sizeof(text), "%s", t[i].text);
+		zassert_equal(sim_state_parse_push(text, strlen(text), &got), t[i].rc, "%s",
+			      t[i].text);
+		if (t[i].rc == 0) {
+			zassert_equal(got.kind, t[i].want.kind);
+			zassert_equal(got.jenkins, t[i].want.jenkins);
+			zassert_equal(got.level, t[i].want.level);
+			zassert_str_equal(got.state, t[i].want.state);
+		}
+	}
+}
+
+ZTEST(sim_state, test_tc037_flow_requests)
+{
+	char good[] = "{\"preset\":\"level-gauge\"}";
+	char bad[] = "{\"preset\":5}";
+	const char *name = NULL;
+
+	zassert_equal(sim_state_parse_flow(good, strlen(good), &name), 0);
+	zassert_str_equal(name, "level-gauge");
+	zassert_equal(sim_state_parse_flow(bad, strlen(bad), &name), -EINVAL);
+}
+
+ZTEST(sim_state, test_tc037_a_test_frame_stays_until_its_end)
+{
+	struct led_rgb frame[CONFIG_LUMNAL_LED_COUNT];
+	char text[] = "{\"led\":0,\"rgb\":\"ff0000\"}";
+	uint32_t seq;
+
+	sim_state_reset();
+	zassert_false(sim_state_test_on());
+	zassert_equal(sim_state_post_test(text, strlen(text)), 1);
+	zassert_true(sim_state_test_on());
+	zassert_true(sim_state_take_test(frame, CONFIG_LUMNAL_LED_COUNT, &seq));
+	zassert_true(sim_state_test_on(), "taken, and still shown");
+	sim_state_end_test();
+	zassert_false(sim_state_test_on());
+}
+
 ZTEST_SUITE(sim_state, NULL, NULL, before, NULL, NULL);
 
 ZTEST(sim_state, test_tc037_start_is_a_good_source_with_default_current)
@@ -147,7 +214,8 @@ ZTEST(sim_state, test_tc037_the_answer_holds_status_and_36_leds_in_order)
 	    .inputs = {.cc_ok_1a5 = true, .hold_ok = false, .fault_n = true}};
 	struct led_rgb f[40] = {{1U, 2U, 3U}};
 	const char *head = "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
-			   "\"backoff_s\":59,\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
+			   "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"test\":false,"
+			   "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
 			   "\"f\":[\"010203\",\"000000\",";
 	int n;
 
@@ -167,7 +235,10 @@ ZTEST(sim_state, test_tc037_the_longest_answer_fits_and_a_short_buffer_is_an_err
 	const struct sim_status st = {.level = UINT32_MAX,
 				      .budget_ua = UINT32_MAX,
 				      .backoff_s = UINT32_MAX,
-				      .seq = UINT32_MAX};
+				      .seq = UINT32_MAX,
+				      .preset = "a-long-name-of-a-preset-flow",
+				      .rank = UINT32_MAX,
+				      .held = UINT32_MAX};
 	int n;
 
 	sim_state_put_status(&st);

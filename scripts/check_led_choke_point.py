@@ -6,7 +6,11 @@ led_out.c is the single choke point and total-current limiter. Every .c and .h f
 sw/app/src is scanned (the tests under sw/app/tests define the driver symbol as a stub and are not
 scanned). Only led_out.c, led_driver.h and the driver's own files led_driver_*.c may include
 led_driver.h or name led_driver_send, led_strip_update_rgb or led_strip_update_channels.
-led_driver.h must exist. Comments and string literals are not code: a comment may name the symbol.
+led_driver.h must exist.
+
+The frames have one way too (SYS-058): only frame_mux.c, beside led_out.c and led_out.h, may name
+led_out_submit or led_out_set_reference. A file under flow/ may include led_rgb.h and no other led_
+header. Comments and string literals are not code: a comment may name the symbol.
 
 Usage: check_led_choke_point.py [--root DIR] [--src DIR]    (exit 0 pass, 1 violation, 2 no source)
 """
@@ -27,6 +31,10 @@ EXIT_MISSING = 2
 HEADER = "led_driver.h"
 CHOKE = "led_out.c"
 FORBIDDEN = ("led_driver_send", "led_strip_update_rgb", "led_strip_update_channels")
+FRAME_SOURCES = ("frame_mux.c", CHOKE, "led_out.h")
+FRAME_CALLS = ("led_out_submit", "led_out_set_reference")
+FLOW_DIR = "flow"
+FLOW_LED_HEADER = "led_rgb.h"
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]*)[>"]', re.MULTILINE)
 STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
 # One pass: "//" inside a string is not a comment, and a quote inside a comment is not a string.
@@ -52,16 +60,21 @@ def blank_strings(text: str) -> str:
     return STRING_RE.sub(lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', text)
 
 
-def violations_of(path: Path) -> list[str]:
+def violations_of(path: Path, in_flow: bool) -> list[str]:
     raw = path.read_text(encoding="utf-8", errors="replace")
     code = strip_comments(raw)
     out: list[str] = []
     for match in INCLUDE_RE.finditer(code):
-        if Path(match.group(1)).name == HEADER:
-            line = code.count("\n", 0, match.start()) + 1
+        name = Path(match.group(1)).name
+        line = code.count("\n", 0, match.start()) + 1
+        if name == HEADER and not allowed(path.name):
             out.append(f"{path.name}:{line}: includes {HEADER}")
+        elif in_flow and name.startswith("led_") and name != FLOW_LED_HEADER:
+            out.append(f"{path.name}:{line}: a flow module includes {name}")
     stripped = blank_strings(code)  # an #include "led_driver.h" was checked above
-    for symbol in FORBIDDEN:
+    symbols = () if allowed(path.name) else FORBIDDEN
+    symbols += () if path.name in FRAME_SOURCES else FRAME_CALLS
+    for symbol in symbols:
         for match in re.finditer(rf"(?<!{WORD}){symbol}(?!{WORD})", stripped):
             line = stripped.count("\n", 0, match.start()) + 1
             out.append(f"{path.name}:{line}: names {symbol}")
@@ -73,9 +86,9 @@ def scan(src: Path) -> list[str]:
     if not (src / HEADER).is_file():
         problems.append(f"{HEADER} is missing under {src}")
     for path in sorted(src.rglob("*")):
-        if path.suffix not in (".c", ".h") or not path.is_file() or allowed(path.name):
+        if path.suffix not in (".c", ".h") or not path.is_file():
             continue
-        problems += violations_of(path)
+        problems += violations_of(path, FLOW_DIR in path.relative_to(src).parts[:-1])
     return problems
 
 
@@ -93,7 +106,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: {problem}", file=sys.stderr)
     if problems:
         return EXIT_VIOLATION
-    print(f"led choke point: only {CHOKE} and the driver files reach {HEADER}")
+    print(f"led choke point: only {CHOKE} and the driver files reach {HEADER},")
+    print(f"  and only {FRAME_SOURCES[0]} gives frames to {CHOKE}")
     return EXIT_OK
 
 

@@ -124,3 +124,25 @@ def test_a_longer_name_is_not_the_symbol(tmp_path: Path) -> None:
 
 def test_a_missing_source_folder_exits_2(tmp_path: Path) -> None:
     assert check(tmp_path) == clcp.EXIT_MISSING
+
+
+@pytest.mark.parametrize("call", ["led_out_submit(o, f);", "led_out_set_reference(o, 0);"])
+def test_only_the_mux_gives_frames(tmp_path: Path, call: str) -> None:
+    code = f"void g(void) {{ {call} }}\n"
+    assert check(make_tree(tmp_path / "mux", {"frame_mux.c": code})) == clcp.EXIT_OK
+    for number, name in enumerate(["main.c", "flow/flow_fx.c", "sim/panel.c", "led_driver_sim.c"]):
+        tree = make_tree(tmp_path / str(number), {name: code})
+        assert check(tree) == clcp.EXIT_VIOLATION, name
+
+
+@pytest.mark.parametrize(
+    ("name", "header", "result"),
+    [
+        ("flow/flow_fx.h", "../led_rgb.h", clcp.EXIT_OK),
+        ("flow/flow_fx.h", "../led_out.h", clcp.EXIT_VIOLATION),
+        ("flow/deep/x.c", "led_out.h", clcp.EXIT_VIOLATION),
+        ("frame_mux.h", "led_out.h", clcp.EXIT_OK),
+    ],
+)
+def test_a_flow_module_knows_colours_only(tmp_path, name, header, result) -> None:
+    assert check(make_tree(tmp_path, {name: f'#include "{header}"\n'})) == result

@@ -38,6 +38,8 @@ DEFAULT_UA, HIGH_UA = 46400, 396400  # docs/verification/power-budgets.json
 BODY = [(-0.55, -1.0), (1.1, -1.0), (1.1, 1.0), (-1.1, 1.0), (-1.1, -0.45)]
 PAD1 = (-0.915, -0.55)
 DARK = "000000"
+FAULT, ERROR, STALE, FLOW, IDLE = 2, 3, 4, 5, 6  # enum frame_mux_rank
+PRESETS = sorted(path.stem for path in (ROOT / "sw/app/src/flow/presets").glob("*.json"))
 
 
 def request(method: str, path: str, body: bytes = b"", headers: dict | None = None) -> tuple:
@@ -136,8 +138,9 @@ def test_start_state(sim) -> None:
     state = frame()
     assert (state["level"], state["budget_ua"], state["locked"]) == (0, DEFAULT_UA, False)
     assert (state["cc_ok_1a5"], state["hold_ok"], state["fault_n"]) == (False, True, True)
+    assert (state["preset"], state["rank"], state["test"]) == ("default-status", FLOW, False)
+    # the flow shows "unknown" (#333333), and the default source has too little current for it
     assert state["f"] == [DARK] * 36
-    assert state["n"] >= 1  # the dark frame of the start
 
 
 @pytest.mark.parametrize(
@@ -180,6 +183,125 @@ def test_back_off_and_lock_show_and_end_with_a_new_start(fast_sim) -> None:
     fast_sim.__init__()
     state = frame()
     assert (state["locked"], state["backoff_s"]) == (False, 0)
+
+
+# ---- flows (plan 30; TC-355, TC-359): engine, effects, choice, flash limit and limiter ----
+
+
+def ring(rgb: str) -> Callable[[dict], bool]:
+    return lambda s: s["f"] == [rgb] * 32 + [DARK] * 4
+
+
+@pytest.fixture
+def bright(sim) -> Simulation:
+    post("/inputs", cc_ok_1a5=True)
+    wait_for(lambda s: s["budget_ua"] == HIGH_UA)
+    return sim
+
+
+def test_a_pushed_state_lights_the_ring(bright) -> None:
+    wait_for(ring("333333"))
+    post("/push", source="push", state="success")
+    wait_for(ring("00c300"))
+    post("/push", source="push", state="failure")
+    wait_for(ring("c30000"))
+    wait_for(ring(DARK))
+    wait_for(ring("c30000"))
+    post("/push", source="push", state="no-such-state")
+    wait_for(ring("333333"))
+
+
+def test_building_runs_around_in_the_data_order(bright) -> None:
+    post("/push", source="push", state="building")
+    heads = set()
+    end = time.monotonic() + 5
+    while len(heads) < 24 and time.monotonic() < end:
+        lit = [i for i, value in enumerate(frame()["f"]) if value != DARK]
+        if len(lit) == 4:
+            head = max(lit) if max(lit) - min(lit) == 3 else max(i for i in lit if i < 16)
+            assert {(head - k) % 32 for k in range(4)} == set(lit)
+            heads.add(head)
+    assert len(heads) >= 24
+
+
+def test_every_preset_runs_and_starts_with_unknown(bright) -> None:
+    for name in PRESETS:
+        post("/flow", preset=name)
+        wait_for(lambda s, name=name: s["preset"] == name and ring("333333")(s))
+
+
+def test_level_gauge(bright) -> None:
+    post("/flow", preset="level-gauge")
+    wait_for(lambda s: s["preset"] == "level-gauge")
+    post("/push", source="push", state="success")
+    for level, lit in ((25, 8), (50, 16), (100, 32), (0, 0)):
+        post("/push", source="push", level=level)
+        want = ["00c300"] * lit + [DARK] * (36 - lit)
+        wait_for(lambda s, want=want: s["f"] == want)
+
+
+def test_a_failed_source_shows_and_recovers(bright) -> None:
+    post("/flow", preset="jenkins-build")
+    wait_for(lambda s: s["preset"] == "jenkins-build")
+    post("/push", source="jenkins", state="success")
+    wait_for(ring("00c300"))
+    for _ in range(3):
+        assert frame()["rank"] == FLOW
+        post("/push", source="jenkins", error=True)
+        time.sleep(0.1)
+    wait_for(lambda s: s["rank"] == ERROR and s["f"][0] != DARK)
+    post("/push", source="jenkins", state="success")
+    wait_for(lambda s: s["rank"] == FLOW and ring("00c300")(s))
+
+
+def test_a_silent_source_shows(fast_sim) -> None:
+    post("/inputs", cc_ok_1a5=True)
+    post("/push", source="push", state="success")
+    wait_for(ring("00c300"))
+    wait_for(lambda s: s["rank"] == STALE, 20)  # 5 minutes of the device
+    post("/push", source="push", state="success")
+    wait_for(ring("00c300"))
+
+
+def test_the_flash_limit_holds_fast_changes(bright) -> None:
+    seen = []
+    end = time.monotonic() + 4
+    number = 0
+    while time.monotonic() < end:
+        number += 1
+        post("/push", source="push", state="success" if number % 2 else "aborted")
+        state = frame()
+        seen.append(state["f"][0])
+    assert frame()["held"] > 0
+    changes = sum(a != b for a, b in zip(seen, seen[1:], strict=False))
+    assert 6 <= changes <= 7 * 5  # at most 6 in each second; 7 allows for the edges of the count
+
+
+@pytest.mark.parametrize(
+    ("path", "values"),
+    [
+        ("/flow", {"preset": "no-such-flow"}),
+        ("/flow", {"preset": 5}),
+        ("/push", {"source": "jenkins", "state": "success"}),  # not in this flow
+        ("/push", {"source": "push", "error": True}),
+        ("/push", {"source": "push", "state": "a-name-of-17-chars" * 2}),
+        ("/push", {"state": "success"}),
+    ],
+)
+def test_refused_values(sim, path, values) -> None:
+    assert request("POST", path, json.dumps(values).encode(), JSON_TYPE)[0] == 400
+    assert frame()["preset"] == "default-status"
+
+
+def test_a_test_frame_takes_the_place_of_the_flow(bright) -> None:
+    post("/push", source="push", state="success")
+    wait_for(ring("00c300"))
+    assert show(35, "0000ff")["f"] == [DARK] * 35 + ["0000ff"]
+    post("/test/end")
+    wait_for(ring("00c300"))
+    show(35, "0000ff")
+    post("/push", source="push", state="unstable")
+    wait_for(lambda s: not s["test"] and s["f"][0] == "6b5700")
 
 
 # ---- the HTTP rules ----
@@ -339,6 +461,33 @@ def test_each_frame_index_lights_the_led_of_the_data_chain(page) -> None:
 # ---- the controls of the page ----
 
 
+def test_the_flow_controls(page) -> None:
+    options = page.evaluate("[...document.querySelectorAll('#preset option')].map((o) => o.value)")
+    assert sorted(options) == PRESETS
+    page.click("#cc_ok_1a5")
+    page.click("[data-state=success]")
+    page.wait_for_function("last.f[0] === '00c300'")
+    assert page.inner_text("#rank") == "Flow"
+    page.select_option("#preset", "jenkins-build")
+    page.wait_for_function("last.preset === 'jenkins-build'")
+    page.click("[data-state=success]")
+    page.wait_for_function("document.getElementById('refused').textContent !== ''")
+    page.select_option("#source", "jenkins")
+    page.click("#error")
+    page.wait_for_function("document.getElementById('rank').textContent === 'Source error'")
+    page.click("#all")
+    page.wait_for_function("document.getElementById('rank').textContent === 'Test frame'")
+    page.click("#end")
+    page.wait_for_function("document.getElementById('rank').textContent === 'Source error'")
+    page.select_option("#preset", "level-gauge")
+    page.wait_for_function("last.preset === 'level-gauge'")
+    page.select_option("#source", "push")
+    page.click("[data-state=success]")  # without a state, the grey below the bar dims it
+    page.fill("#slider", "75")
+    page.dispatch_event("#slider", "change")
+    page.wait_for_function("last.f.filter((v) => v === '00c300').length === 24")
+
+
 def test_the_controls(page) -> None:
     page.click("#all")
     page.wait_for_function("last.f[0] === '000100'")
@@ -350,7 +499,7 @@ def test_the_controls(page) -> None:
 
     page.click("#cc_ok_1a5")
     page.wait_for_function("last.f[0] === '00ad00'")
-    assert page.inner_text("#budget") == "396.4 mA"
+    page.wait_for_function("document.getElementById('budget').textContent === '396.4 mA'")
     page.click("[data-ref=D36]")
     assert (page.inner_text("#ref"), page.inner_text("#index")) == ("D36", "35")
     assert page.inner_text("#value") == "red 0, green 173, blue 0 of 255"

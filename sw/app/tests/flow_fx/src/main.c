@@ -78,10 +78,11 @@ ZTEST(flow_fx, test_blink)
 	light_at(0xFFFFFF00U + 299U);
 	expect(0, 32, 0xFF0000);
 	light_at(0xFFFFFF00U + 300U);
-	zassert_false(lit, "transparent");
+	zassert_true(lit, "the dark phase is not idle");
+	expect(0, FLOW_LEDS, 0);
 	expect_ref(0, 32, 0xFF0000);
 	light_at(0xFFFFFF00U + 399U);
-	zassert_false(lit);
+	expect(0, FLOW_LEDS, 0);
 	/* an equal value does not start it again */
 	state("success", 0xFFFFFF00U + 400U);
 	expect(0, 32, 0xFF0000);
@@ -103,7 +104,8 @@ ZTEST(flow_fx, test_blink_without_end)
 	light_at(400000000U);
 	expect(0, 32, 0xFF0000);
 	light_at(400000300U);
-	zassert_false(lit);
+	zassert_true(lit);
+	expect(0, FLOW_LEDS, 0);
 	zassert_true(frame.has_ref);
 }
 

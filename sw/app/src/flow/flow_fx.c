@@ -423,6 +423,8 @@ bool flow_fx_render(struct flow_fx *fx, uint32_t now_ms, struct flow_frame *out)
 		struct place at = {0U, zones[s->zone].count, now_ms - s->start_ms};
 
 		s->live = s->live && !ended(s, at.e);
+		/* the dark phase of a blink is part of what the flow shows, and not idle */
+		lit = lit || (s->live && (s->kind == (uint8_t)FLOW_N_FX_BLINK));
 		for (; s->live && (at.k < at.n); at.k++) {
 			uint32_t led = zones[s->zone].first + at.k;
 			struct led_rgb shown;

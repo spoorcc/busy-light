@@ -90,8 +90,15 @@ Where this table and a later section differ, **this table wins**. "Owner" marks 
 | D29 | 8 | Times are 16 bits for all 80 detectors. A gap of 1000 ms or more between two calls drops all changes, so an old time cannot come back (RV-041 A12) | Built in step 3 |
 | D30 | 8 | A flow frame after a device indication can be held, for at most 1000 ms. The alternative "never hold across a change of rank" would let a flapping source break the limit (RV-041 A9) | Built in step 3 |
 | D31 | 8 | A change has the time at which the step is reached. A light that moves in two steps reaches a larger step later. So a meter with a larger step can see 7 changes in one second, and never 8 (analysis, section 6). The alternative, the time of the peak, gives 6 for every meter, but it holds a pulse of 360 ms, which the owner approved | Assistant, step 3 |
+| D32 | 4.1, D12 | The reserve is gone. `flow_thread.c` checks the real sizes and the stack of the thread against `LUMNAL_FLOW_RAM_MAX` | Built in step 4 |
+| D33 | 6.5, 9 | A flow thread without a heartbeat for [200] ms gives the fault indication, not after 3 ticks (60 ms), so a short burst of other threads does not show a fault (RV-041 A13). A load may take [1000] ms (A4). Three ticks without the lock still give the fault | Assistant, step 4 |
+| D34 | 9 | After a miss of the lock the mux works on with its last copy of the block, so device off and the indications do not wait for the flow thread | Assistant, step 4 |
+| D35 | 9, table | The pulses of fault, error and stale have a reference (their peak). Without it the limiter makes the pulse flat at a small budget | Assistant, step 4 |
+| D36 | Annex 11, idle | The dark phase of `fx.blink` counts as shown. By the text of the annex, the idle light of the centre showed between two flashes of `failure`. **This changes an approved rule; the owner has not confirmed it** | Proposed, step 4 |
+| D37 | 9 | Before the first block of the flow thread the LEDs are dark and not idle, so that the first light is `unknown` (SYS-061) | Built in step 4 |
+| D38 | 5.3 | A test frame of the simulation panel replaces the block of the flow thread, so it passes the flash stage and the limiter like a flow | Built in step 4 |
 
-**Still open, and not built:** the parts of step 4 (RV-041 A4 and A13). The golden frames of the presets (T9) come with step 4.
+**Open (found in step 4, owner decision needed):** with the default USB source the limiter leaves 3.2 mA for the light. A ring of two or three colours then goes **dark**: the fault, the stale source, and the states `unknown`, `unstable` and `aborted`. The source error shows as red. The test `test_indications_on_the_default_source` records this. A user cannot see the difference between a fault and a device that is off.
 
 ## 3. Module architecture
 

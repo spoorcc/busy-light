@@ -52,7 +52,7 @@ void flow_fx_stop_all(struct flow_fx *fx);
 void flow_fx_init(struct flow_fx *fx);
 /* The engine gives one activation of an fx node (struct flow_fx_port). */
 void flow_fx_run(struct flow_fx *fx, const struct flow_activation *act, uint32_t now_ms);
-/* Composes the frame. Returns false when no effect covers any LED (the idle case). */
+/* Composes the frame. Returns false in the idle case: no effect covers an LED and none blinks. */
 bool flow_fx_render(struct flow_fx *fx, uint32_t now_ms, struct flow_frame *out);
 
 /* The arithmetic of fx.pulse, also for the device indications (annex section 11). */

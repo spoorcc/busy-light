@@ -191,6 +191,16 @@ config LUMNAL_FLOW_RAM_MAX
 	default 24576
 	range 8192 65536
 
+config LUMNAL_FLOW_STACK
+	int "Stack of the flow thread in bytes"
+	default 3072
+	range 2048 16384
+
+config LUMNAL_FLOW_PRIORITY
+	int "Priority of the flow thread: below the main loop, which feeds the watchdog"
+	default 2
+	range 1 14
+
 endmenu
 
 endmenu

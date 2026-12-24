@@ -1,6 +1,6 @@
 --- a/sw/app/src/flow/flow_fx.c
 +++ b/sw/app/src/flow/flow_fx.c
-@@ -428,7 +428,7 @@
+@@ -430,7 +430,7 @@
  			struct led_rgb shown;
  
  			out->has_ref = true;

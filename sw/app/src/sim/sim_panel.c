@@ -18,6 +18,7 @@
 #include <zephyr/net/http/service.h>
 #include <zephyr/net/socket.h>
 
+#include "flow_thread.h"
 #include "power_cap_zephyr.h"
 #include "sim_state.h"
 
@@ -47,28 +48,88 @@ static void set_pin(const struct gpio_dt_spec *pin, bool level)
 static void on_pass(void *user, uint32_t now_ms)
 {
 	static struct led_rgb frame[CONFIG_LUMNAL_LED_COUNT];
-	static uint32_t seq;
+	static uint32_t seq; /* of the test frame that waits for the flash limit */
+	static uint32_t shown_seq;
+	const struct frame_mux *mux = flow_thread_mux();
 	const struct power_cap_ctx *pc = power_cap_zephyr_ctx();
 	struct sim_status st;
 
 	ARG_UNUSED(user);
-	ARG_UNUSED(now_ms);
 	sim_state_get_inputs(&st.inputs);
 	set_pin(&pin_cc, st.inputs.cc_ok_1a5);
 	set_pin(&pin_hold, st.inputs.hold_ok);
 	set_pin(&pin_fault, st.inputs.fault_n);
 	if (sim_state_take_test(frame, CONFIG_LUMNAL_LED_COUNT, &seq)) {
-		(void)led_out_submit(power_cap_zephyr_led_out(), frame);
+		flow_thread_test_frame(frame);
+	} else if (!sim_state_test_on()) {
+		flow_thread_test_frame(NULL);
+	} else {
+		/* the same test frame */
 	}
+	flow_thread_show(NULL, now_ms);
+	if (memcmp(mux->safety.out.led, frame, sizeof(frame)) == 0) {
+		shown_seq = seq;
+	}
+	st.preset = flow_thread_preset();
+	st.rank = (uint32_t)mux->rank;
+	st.held = mux->held;
 	st.level = (uint32_t)power_cap_level(pc);
 	st.budget_ua = power_cap_budget_ua(pc);
 	st.backoff_s = pc->store.backoff_remaining_s;
 	st.locked = power_cap_locked(pc);
-	st.seq = seq;
+	st.seq = shown_seq;
 	sim_state_put_status(&st);
 }
 
 /* ---- HTTP side ---- */
+
+/* The page gives the values that the network gives to the device (plan 30). */
+static int on_push(char *json, size_t len)
+{
+	struct flow_value v = {.type = FLOW_T_TEXT, .produced_ms = k_uptime_get_32()};
+	struct sim_push push = {0};
+	uint8_t kind;
+
+	if ((sim_state_parse_push(json, len, &push) != 0) ||
+	    ((push.kind == SIM_PUSH_ERROR) && !push.jenkins)) {
+		return -EINVAL; /* a push source has no failure */
+	}
+	kind = push.jenkins ? (uint8_t)FLOW_N_SRC_JENKINS : (uint8_t)FLOW_N_SRC_PUSH;
+	sim_state_end_test();
+	if (push.kind == SIM_PUSH_ERROR) {
+		return flow_thread_post(kind, 0U, NULL);
+	}
+	if (push.kind == SIM_PUSH_LEVEL) {
+		v.type = FLOW_T_NUMBER;
+		v.num = push.level;
+		return flow_thread_post(kind, 1U, &v);
+	}
+	if (strlen(push.state) >= sizeof(v.text)) {
+		return -EINVAL;
+	}
+	(void)strcpy(v.text, push.state);
+	return flow_thread_post(kind, 0U, &v);
+}
+
+static int on_flow(char *json, size_t len)
+{
+	const char *name = NULL;
+	int rc = sim_state_parse_flow(json, len, &name);
+
+	rc = (rc == 0) ? flow_thread_select(name) : rc;
+	if (rc == 0) {
+		sim_state_end_test();
+	}
+	return rc;
+}
+
+static int on_flow_again(char *json, size_t len)
+{
+	ARG_UNUSED(json);
+	ARG_UNUSED(len);
+	sim_state_end_test();
+	return 0;
+}
 
 /* The panel is for the PC of the developer: a page of another site must not reach it. The server
  * gives the headers only with the first part of a request. */
@@ -190,6 +251,9 @@ static struct panel_resource res_layout = {.text = layout_json, .text_len = size
 static struct panel_resource res_frame;
 static struct panel_resource res_inputs = {.post = sim_state_post_inputs};
 static struct panel_resource res_test = {.post = sim_state_post_test};
+static struct panel_resource res_test_end = {.post = on_flow_again};
+static struct panel_resource res_push = {.post = on_push};
+static struct panel_resource res_flow = {.post = on_flow};
 
 static uint16_t port = PORT;
 
@@ -206,6 +270,9 @@ PANEL_DETAIL(res_layout, HTTP_GET, "application/json");
 PANEL_DETAIL(res_frame, HTTP_GET, "application/json");
 PANEL_DETAIL(res_inputs, HTTP_POST, "application/json");
 PANEL_DETAIL(res_test, HTTP_POST, "application/json");
+PANEL_DETAIL(res_test_end, HTTP_POST, "application/json");
+PANEL_DETAIL(res_push, HTTP_POST, "application/json");
+PANEL_DETAIL(res_flow, HTTP_POST, "application/json");
 
 HTTP_SERVICE_DEFINE(sim_panel, ADDRESS, &port, CONFIG_HTTP_SERVER_MAX_CLIENTS, 4, NULL, NULL, NULL);
 HTTP_RESOURCE_DEFINE(panel_page, sim_panel, "/", &res_page_detail);
@@ -213,6 +280,9 @@ HTTP_RESOURCE_DEFINE(panel_layout, sim_panel, "/layout.json", &res_layout_detail
 HTTP_RESOURCE_DEFINE(panel_frame, sim_panel, "/frame", &res_frame_detail);
 HTTP_RESOURCE_DEFINE(panel_inputs, sim_panel, "/inputs", &res_inputs_detail);
 HTTP_RESOURCE_DEFINE(panel_test, sim_panel, "/test", &res_test_detail);
+HTTP_RESOURCE_DEFINE(panel_test_end, sim_panel, "/test/end", &res_test_end_detail);
+HTTP_RESOURCE_DEFINE(panel_push, sim_panel, "/push", &res_push_detail);
+HTTP_RESOURCE_DEFINE(panel_flow, sim_panel, "/flow", &res_flow_detail);
 
 /* The server retries for ever when it cannot bind, and an older simulation on the port would answer
  * in its place. So the port is tried once here. SO_REUSEADDR as the server: closed connections of

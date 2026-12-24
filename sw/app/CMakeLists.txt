@@ -12,7 +12,29 @@ target_sources(app PRIVATE
   src/led_out.c
   src/led_driver_stub.c
   src/power_cap_hw.c
-  src/power_cap_zephyr.c)
+  src/power_cap_zephyr.c
+  src/frame_mux.c
+  src/flow_thread.c
+  src/flow/flow_desc.c
+  src/flow/flow_hosts.c
+  src/flow/flow_parse.c
+  src/flow/flow_validate.c
+  src/flow/flow_nodes_logic.c
+  src/flow/flow_engine.c
+  src/flow/flow_fx.c
+  src/flow/flow_safety.c)
+
+# The flows that ship with the firmware (SYS-061).
+set(presets_c ${CMAKE_CURRENT_BINARY_DIR}/flow_presets_data.c)
+set(presets_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/flow_presets_to_c.py)
+file(GLOB presets CONFIGURE_DEPENDS src/flow/presets/*.json)
+add_custom_command(
+  OUTPUT ${presets_c}
+  COMMAND ${PYTHON_EXECUTABLE} ${presets_py} ${CMAKE_CURRENT_SOURCE_DIR}/src/flow/presets ${presets_c}
+  DEPENDS ${presets} ${presets_py}
+  VERBATIM)
+target_sources(app PRIVATE ${presets_c})
+target_include_directories(app PRIVATE src)
 
 # Plan 32 (SYS-037): the simulation panel, native_sim only (LUMNAL_SIM_PANEL depends on ARCH_POSIX).
 # The LED layout is made from the board file, so a changed board gives a new layout.

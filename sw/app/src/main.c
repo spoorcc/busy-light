@@ -3,6 +3,7 @@
 #include <zephyr/logging/log.h>
 
 #include "app_config.h"
+#include "flow_thread.h"
 #include "power_cap_zephyr.h"
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 #include <posix_board_if.h>
@@ -27,6 +28,12 @@ int main(void)
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}
+	rc = flow_thread_start();
+	if (rc != 0) {
+		LOG_ERR("flows: %d", rc); /* the LEDs stay dark */
+		return rc;
+	}
+	power_cap_zephyr_set_frame_hook(flow_thread_show, NULL);
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 	if (sim_panel_start() != 0) {
 		posix_exit(1); /* plan 32: no silent start beside another simulation */

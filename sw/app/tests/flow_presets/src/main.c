@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * The preset flows on the real engine (plan 30 T9, TC-359, engine level only). The test sees which
- * effect node has which colour. The frames on the LEDs need flow_fx, which does not exist yet.
+ * The preset flows on the real engine (plan 30 T9, TC-359). The first part sees which effect node
+ * has which colour. The second part (golden.c) compares the frames.
  */
 #include <stdio.h>
 #include <string.h>

@@ -602,8 +602,8 @@
 - **Level:** Integration on the host
 - **Procedure:** Suites `flow_mux` and `led_out` with the real limiter (plan 30 T8, T16, T24): precedence list; reference frame set and cleared; one safety call per tick; `check_led_choke_point.py` and its negative tests.
 - **Expected result / pass criteria:** the order of SYS-058 in every combination; a flow without error handling still shows the error and stale indications; the choke rules fail on their fixtures.
-- **Automated:** yes (step 4)
-- **Evidence:** not run
+- **Automated:** yes
+- **Evidence:** suites `flow_mux` (11 cases) and `flow_thread` (4), and `scripts/tests/test_check_led_choke_point.py`, passed on `native_sim` (2026-12-24, `docs/verification/reports/sw-flow-unit-tests.md`). Not run: hardware
 
 ### TC-356 Export of a flow
 
@@ -630,7 +630,7 @@
 - **Procedure:** Plan 30 T9: each preset against its table (annex 11a for the default appearance).
 - **Expected result / pass criteria:** identical frames; first frame `unknown`.
 - **Automated:** yes (step 5)
-- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level only: which effect gets which colour. The frame tables are not written and not run)
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level and golden frame tables, 11 cases passed. Not run: hardware)
 
 ### TC-360 Flow fault indication and recovery
 

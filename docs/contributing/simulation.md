@@ -44,8 +44,8 @@ Do this one time, in the root of the repository.
    ```
 
 2. Open `http://127.0.0.1:8081/` in a browser.
-3. Click **All LEDs**.
-4. Set **Offers 1.5 A or more** to on. The LEDs become brighter.
+3. Set **Offers 1.5 A or more** to on. The ring becomes grey: the state is `unknown`.
+4. Click **success**. The ring becomes green.
 5. Push Ctrl+C in the terminal to stop the simulation.
 
 ## What the page shows
@@ -53,9 +53,13 @@ Do this one time, in the root of the repository.
 - **The LEDs.** The build reads the position, the angle and the data order of each LED from the board file. A change of the
   board file changes the page at the next build. The build stops if the board does not have 36 LEDs in one data chain.
 - **The mark on an LED.** The mark is pad 1.
+- **Flow.** The firmware runs one of its predefined flows. The buttons stand for messages from the network. **Shown** tells
+  which part of the firmware has the LEDs. **Flash limit** counts the frames that the flash limit held.
+- **Test frame.** One colour takes the place of the flow. Click **Back to the flow** to end it.
 - **USB source.** These inputs are the three signals that the firmware reads from the supply circuit.
 - **Brighten for the screen.** With the default USB source, the LED budget is 46.4 mA. All 36 LEDs in one colour then get
   the value 1 of 255. This option scales the colours on the page only.
+  Colours that need two or three channels, for example grey, yellow and purple, stay dark on the full ring.
 
 Only your PC can open the page.
 

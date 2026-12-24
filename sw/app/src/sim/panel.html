@@ -20,6 +20,8 @@
   dt { color: var(--dim); } dd { margin: 0; font-variant-numeric: tabular-nums; }
   button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 4px 12px; cursor: pointer; }
   button:hover { border-color: var(--accent); } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select, input[type=number] { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 4px 8px; max-width: 100%; }
+  input[type=range] { flex: 1 1 120px; min-width: 0; } #refused { color: #ffb4a8; }
   input { accent-color: var(--accent); } input[type=color] { width: 48px; height: 36px; padding: 2px; background: none; border: 1px solid var(--line); border-radius: 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   p { margin: 8px 0 0; color: var(--dim); font-size: .9rem; }
@@ -33,6 +35,29 @@
   <svg id="board" role="img" aria-label="The LEDs at their positions on the board"></svg>
   <aside>
     <p id="lost" role="alert">No answer from the simulation. The LEDs are not current.</p>
+    <section>
+      <h2>Flow</h2>
+      <div class="row">
+        <select id="preset" aria-label="Flow">
+          <option value="default-status">Default status</option>
+          <option value="jenkins-build">Jenkins build</option>
+          <option value="level-gauge">Level gauge</option>
+          <option value="blink-on-failure">Blink on failure</option>
+          <option value="meeting-and-build">Meeting and build</option>
+        </select>
+        <select id="source" aria-label="Source">
+          <option value="push">Push</option><option value="jenkins">Jenkins</option>
+        </select>
+      </div>
+      <div class="row" id="states" style="margin-top:8px"></div>
+      <label>Level <input type="range" id="slider" min="0" max="100" value="50"> <span id="percent">50</span></label>
+      <p id="refused" role="status"></p>
+      <dl>
+        <dt>Shown</dt><dd id="rank"></dd>
+        <dt>Flash limit</dt><dd id="held"></dd>
+      </dl>
+      <p>These buttons stand for messages from the network, which the firmware does not have yet.</p>
+    </section>
     <section>
       <h2>USB source</h2>
       <label><input type="checkbox" id="cc_ok_1a5"> Offers 1.5 A or more</label>
@@ -49,6 +74,7 @@
       <div class="row">
         <input type="color" id="colour" value="#00ff00" aria-label="Colour">
         <button id="all">All LEDs</button><button id="one">Selected LED</button><button id="off">Off</button>
+        <button id="end">Back to the flow</button>
       </div>
       <label><input type="checkbox" id="brighten"> Brighten for the screen</label>
       <p>The firmware limits each frame to the LED budget. With the default source, the values are too small to see without this option.</p>
@@ -67,6 +93,8 @@ const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const INPUTS = ["cc_ok_1a5", "hold_ok", "fault_n"];
 const LEVELS = ["Default", "High (1.5 A source)", "High"];
+const RANKS = ["Device off", "Device pattern", "Flow fault", "Source error", "Source is silent", "Flow", "Idle"];
+const STATES = ["unknown", "building", "success", "unstable", "failure", "aborted", "meeting", "free"];
 let leds = [], shapes = [], selected = 0, last = null;
 
 function shape(name, attributes) {
@@ -102,6 +130,9 @@ function show() {
   $("index").textContent = selected;
   $("value").textContent = `red ${values[selected][0]}, green ${values[selected][1]}, blue ${values[selected][2]} of 255`;
   $("level").textContent = LEVELS[last.level];
+  $("rank").textContent = last.test ? "Test frame" : RANKS[last.rank];
+  $("held").textContent = last.held ? `Held ${last.held} frames` : "No frame held";
+  if (document.activeElement !== $("preset") && last.preset) $("preset").value = last.preset;
   $("budget").textContent = `${(last.budget_ua / 1000).toFixed(1)} mA`;
   $("blocked").textContent = last.locked ? "Until the next start" : last.backoff_s ? `${last.backoff_s} s` : "No";
 }
@@ -109,7 +140,7 @@ async function post(path, body) {
   // 409: another client used the address at the same moment
   for (let i = 0; i < 5; i++) {
     const answer = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (answer.status !== 409) return;
+    if (answer.status !== 409) return answer.ok;
     await new Promise((done) => setTimeout(done, 50));
   }
 }
@@ -126,6 +157,26 @@ async function poll() {
   setTimeout(poll, 100);
 }
 const send = (led, rgb) => post("/test", { led, rgb });
+async function push(values, refusal) {
+  const ok = await post("/push", { source: $("source").value, ...values });
+  $("refused").textContent = ok ? "" : refusal;
+}
+for (const state of STATES) {
+  const button = $("states").appendChild(document.createElement("button"));
+  button.textContent = state;
+  button.dataset.state = state;
+  button.onclick = () => push({ state }, "This flow has no such source.");
+}
+const failed = $("states").appendChild(document.createElement("button"));
+failed.textContent = "3 failed polls";
+failed.id = "error";
+failed.onclick = async () => {
+  for (let i = 0; i < 3; i++) await push({ error: true }, "This source cannot fail. Choose Jenkins.");
+};
+$("slider").oninput = () => { $("percent").textContent = $("slider").value; };
+$("slider").onchange = () => push({ level: Number($("slider").value) }, "This source has no level.");
+$("preset").onchange = async () => { await post("/flow", { preset: $("preset").value }); $("preset").blur(); };
+$("end").onclick = () => post("/test/end", {});
 for (const id of INPUTS) $(id).addEventListener("change", (event) => post("/inputs", { [id]: event.target.checked }));
 $("all").onclick = () => send(-1, $("colour").value.slice(1));
 $("one").onclick = () => send(selected, $("colour").value.slice(1));

@@ -273,6 +273,48 @@
       "file": "sw/app/src/flow/flow_fx.c",
       "suite": "flow_fx",
       "description": "At the same priority the older effect shows."
+    },
+    {
+      "name": "mux-fault-below-flow",
+      "patch": "mux-fault-below-flow.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A flow with a fault goes on to show its colour."
+    },
+    {
+      "name": "mux-dead-thread-not-seen",
+      "patch": "mux-dead-thread-not-seen.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A flow thread that stops keeps its last colour."
+    },
+    {
+      "name": "mux-load-without-limit",
+      "patch": "mux-load-without-limit.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A load that never ends is not seen."
+    },
+    {
+      "name": "mux-indication-held",
+      "patch": "mux-indication-held.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "The flash limit can hold an indication of the device."
+    },
+    {
+      "name": "mux-old-reference",
+      "patch": "mux-old-reference.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "The reference stays after the flow or the pulse."
+    },
+    {
+      "name": "fx-blink-off-is-idle",
+      "patch": "fx-blink-off-is-idle.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "The idle light shows between the flashes of a blink."
     }
   ]
 }
