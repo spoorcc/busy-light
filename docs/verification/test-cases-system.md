@@ -343,9 +343,9 @@
 
 - **Verifies:** SYS-037
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** Run `scripts/ci_sim.sh` (plan 32 section 6). Covers the start command, the LED values, the PCB layout and the expected frames. The button, push events, stored settings and the power cut are added by later plans.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-037
-- **Automated:** TBD
+- **Automated:** partly (CI job `simulation`)
 - **Evidence:** TBD
 
 

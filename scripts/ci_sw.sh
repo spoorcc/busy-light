@@ -69,7 +69,11 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out)\.c" \
-    --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --txt --fail-under-line 90 \
+    --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
+    --fail-under-branch 80
+  # Simulation code has its own gate, so it cannot lift the figure of the product code (plan 32).
+  # sim_panel.c and led_driver_sim.c are measured in scripts/ci_sim.sh.
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/sim/sim_state\.c" --txt --fail-under-line 90 \
     --fail-under-branch 80
   echo "== sw: twister with sanitizers (ASan, LSan, UBSan)"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-asan --enable-lsan \

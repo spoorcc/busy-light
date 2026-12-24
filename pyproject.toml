@@ -80,6 +80,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 # Blender scene script (one Cycles render of the stored board): the scene builders take many parameters, and the
 # constants are scene values (colours, light energies, tone curves) checked by the render itself.
 "scripts/render_pcb_photoreal.py" = ["PLR0913", "PLR0917", "PLR0915", "PLR2004"]
+# Plan 32 simulation tests: literal board dimensions, LED counts and HTTP codes; a row per HTTP case.
+"scripts/tests/test_sim_led_layout.py" = ["PLR2004"]
+"sw/app/sim_tests/*.py" = ["PLR2004", "PLR0913", "PLR0917"]
 # Plan 13 S2 check-script tests: tree builders with many keywords.
 "scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
 

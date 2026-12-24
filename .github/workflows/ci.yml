@@ -132,6 +132,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib device-tree-compiler ninja-build cmake clang-tidy
       - run: scripts/ci_sw.sh
         env: {ZEPHYR_TOOLCHAIN_VARIANT: host}
+  # Plan 32 (SYS-037): the firmware on native_sim in a browser, and the ESP32-C3 image in QEMU.
+  simulation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Host compiler for native_sim, and the library that QEMU needs
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler ninja-build cmake libslirp0
+      - run: python -m pip install --require-hashes -r scripts/requirements-docs.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: scripts/ci_sim.sh
   site:
     runs-on: ubuntu-24.04
     steps:
@@ -151,7 +163,7 @@ jobs:
   # The github-pages environment allows only the branch main (checked 2026-12-17). A failed job publishes nothing.
   deploy-pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [docs, python-tools, hardware, mechanical, software, site]
+    needs: [docs, python-tools, hardware, mechanical, software, simulation, site]
     runs-on: ubuntu-24.04
     permissions: {pages: write, id-token: write}
     environment:

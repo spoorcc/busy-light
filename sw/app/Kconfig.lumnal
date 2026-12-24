@@ -112,8 +112,21 @@ config LUMNAL_LED_I_DARK_UA
 
 config LUMNAL_LED_DRIVER_STUB
 	bool "Use the logged no-op LED driver"
+	default n if LUMNAL_SIM_PANEL
 	default y
 	help
 	  The real driver (out of scope) sets this to n and supplies led_driver_send.
+
+config LUMNAL_SIM_PANEL
+	bool "Simulation panel in the browser"
+	depends on ARCH_POSIX
+	help
+	  Plan 32, SYS-037. Shows the LEDs as on the PCB and sets the supply inputs. ARCH_POSIX keeps
+	  it out of every target image.
+
+config LUMNAL_SIM_PANEL_PORT
+	int "Port of the simulation panel on 127.0.0.1"
+	default 8081
+	depends on LUMNAL_SIM_PANEL
 
 endmenu

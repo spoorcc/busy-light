@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* TC-037 (SYS-037, plan 32 section 5): the state of the simulation panel. */
+#include <errno.h>
+#include <string.h>
+
+#include <zephyr/sys/util.h>
+#include <zephyr/ztest.h>
+
+#include "sim/sim_state.h"
+
+static char text[256];
+
+static size_t put(const char *json)
+{
+	zassert_true(strlen(json) < sizeof(text), "test text");
+	(void)strcpy(text, json);
+	return strlen(text);
+}
+
+static int inputs(const char *json)
+{
+	size_t len = put(json);
+
+	return sim_state_post_inputs(text, len);
+}
+
+static int test(const char *json)
+{
+	size_t len = put(json);
+
+	return sim_state_post_test(text, len);
+}
+
+static void before(void *fixture)
+{
+	ARG_UNUSED(fixture);
+	sim_state_reset();
+}
+
+ZTEST_SUITE(sim_state, NULL, NULL, before, NULL, NULL);
+
+ZTEST(sim_state, test_tc037_start_is_a_good_source_with_default_current)
+{
+	struct sim_inputs in;
+
+	sim_state_get_inputs(&in);
+	zassert_false(in.cc_ok_1a5, NULL);
+	zassert_true(in.hold_ok && in.fault_n, NULL);
+}
+
+ZTEST(sim_state, test_tc037_inputs_change_only_the_given_keys)
+{
+	struct sim_inputs in;
+
+	zassert_equal(inputs("{\"cc_ok_1a5\": true}"), 0, NULL);
+	zassert_equal(inputs("{\"fault_n\": false}"), 0, NULL);
+	sim_state_get_inputs(&in);
+	zassert_true(in.cc_ok_1a5, "kept from the first request");
+	zassert_true(in.hold_ok, "never given");
+	zassert_false(in.fault_n, NULL);
+}
+
+ZTEST(sim_state, test_tc037_wrong_inputs_change_nothing)
+{
+	static const char *const wrong[] = {
+	    "",	   "{}",  "x", "{\"cc_ok_1a5\": 1}", "{\"cc_ok_1a5\": true", "{\"other\": true}",
+	    "[1]", "null"};
+	struct sim_inputs in;
+
+	for (size_t i = 0U; i < ARRAY_SIZE(wrong); i++) {
+		zassert_equal(inputs(wrong[i]), -EINVAL, "%s", wrong[i]);
+	}
+	/* the first key is good, the second is not: neither is applied */
+	zassert_equal(inputs("{\"cc_ok_1a5\": true, \"hold_ok\": 5}"), -EINVAL, NULL);
+	sim_state_get_inputs(&in);
+	zassert_false(in.cc_ok_1a5, NULL);
+	zassert_true(in.hold_ok && in.fault_n, NULL);
+}
+
+ZTEST(sim_state, test_tc037_one_led_or_all)
+{
+	struct led_rgb f[36];
+	uint32_t seq = 0U;
+
+	zassert_false(sim_state_take_test(f, 36U, &seq), "nothing pending");
+	zassert_equal(test("{\"led\": 35, \"rgb\": \"01fFa0\"}"), 1, NULL);
+	zassert_true(sim_state_take_test(f, 36U, &seq), NULL);
+	zassert_equal(seq, 1U, NULL);
+	for (size_t i = 0U; i < 35U; i++) {
+		zassert_equal(f[i].r | f[i].g | f[i].b, 0U, "LED %u dark", (unsigned int)i);
+	}
+	zassert_true((f[35].r == 0x01U) && (f[35].g == 0xFFU) && (f[35].b == 0xA0U), NULL);
+	zassert_false(sim_state_take_test(f, 36U, &seq), "only once");
+
+	zassert_equal(test("{\"led\": -1, \"rgb\": \"0a0b0c\"}"), 2, NULL);
+	zassert_true(sim_state_take_test(f, 36U, &seq), NULL);
+	for (size_t i = 0U; i < 36U; i++) {
+		zassert_true((f[i].r == 10U) && (f[i].g == 11U) && (f[i].b == 12U), NULL);
+	}
+}
+
+ZTEST(sim_state, test_tc037_a_newer_test_frame_replaces_the_pending_one)
+{
+	struct led_rgb f[40];
+	uint32_t seq = 0U;
+
+	(void)memset(f, 0xEE, sizeof(f));
+	zassert_equal(test("{\"led\": 0, \"rgb\": \"ff0000\"}"), 1, NULL);
+	zassert_equal(test("{\"led\": 1, \"rgb\": \"00ff00\"}"), 2, NULL);
+	zassert_true(sim_state_take_test(f, 40U, &seq), NULL);
+	zassert_equal(seq, 2U, NULL);
+	zassert_equal(f[0].r, 0U, NULL);
+	zassert_equal(f[1].g, 255U, NULL);
+	zassert_equal(f[39].r, 0U, "entries above the LED count are dark");
+}
+
+ZTEST(sim_state, test_tc037_wrong_test_frames_are_refused)
+{
+	static const char *const wrong[] = {"{\"led\": 36, \"rgb\": \"ff0000\"}",
+					    "{\"led\": -2, \"rgb\": \"ff0000\"}",
+					    "{\"led\": 0, \"rgb\": \"ff000\"}",
+					    "{\"led\": 0, \"rgb\": \"ff00000\"}",
+					    "{\"led\": 0, \"rgb\": \"gg0000\"}",
+					    "{\"led\": 0}",
+					    "{\"rgb\": \"ff0000\"}",
+					    "{\"led\": \"0\", \"rgb\": \"ff0000\"}",
+					    "{\"led\": 99999999999, \"rgb\": \"ff0000\"}",
+					    ""};
+	struct led_rgb f[36];
+	uint32_t seq;
+
+	for (size_t i = 0U; i < ARRAY_SIZE(wrong); i++) {
+		zassert_equal(test(wrong[i]), -EINVAL, "%s", wrong[i]);
+	}
+	zassert_false(sim_state_take_test(f, 36U, &seq), "nothing pending");
+}
+
+ZTEST(sim_state, test_tc037_the_answer_holds_status_and_36_leds_in_order)
+{
+	static char buf[SIM_STATE_JSON_MAX];
+	const struct sim_status st = {
+	    .level = 1U,
+	    .budget_ua = 396400U,
+	    .backoff_s = 59U,
+	    .locked = true,
+	    .seq = 7U,
+	    .inputs = {.cc_ok_1a5 = true, .hold_ok = false, .fault_n = true}};
+	struct led_rgb f[40] = {{1U, 2U, 3U}};
+	const char *head = "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
+			   "\"backoff_s\":59,\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
+			   "\"f\":[\"010203\",\"000000\",";
+	int n;
+
+	f[35] = (struct led_rgb){0xFFU, 0U, 0x10U};
+	f[36] = (struct led_rgb){0xAAU, 0xAAU, 0xAAU};
+	sim_state_put_frame(f, 40U); /* a longer frame is cut, not written past the end */
+	sim_state_put_status(&st);
+	n = sim_state_frame_json(buf, sizeof(buf));
+	zassert_equal(n, (int)strlen(buf), NULL);
+	zassert_mem_equal(buf, head, strlen(head), "%s", buf);
+	zassert_str_equal(&buf[n - 10], "\"ff0010\"]}", "%s", buf);
+}
+
+ZTEST(sim_state, test_tc037_the_longest_answer_fits_and_a_short_buffer_is_an_error)
+{
+	static char buf[SIM_STATE_JSON_MAX];
+	const struct sim_status st = {.level = UINT32_MAX,
+				      .budget_ua = UINT32_MAX,
+				      .backoff_s = UINT32_MAX,
+				      .seq = UINT32_MAX};
+	int n;
+
+	sim_state_put_status(&st);
+	n = sim_state_frame_json(buf, sizeof(buf));
+	zassert_true((n > 0) && (n < (int)sizeof(buf)), "%d", n);
+	zassert_equal(sim_state_frame_json(buf, (size_t)n), -ENOMEM, "no room for the end");
+	zassert_equal(sim_state_frame_json(buf, 20U), -ENOMEM, NULL);
+	zassert_equal(sim_state_frame_json(buf, (size_t)n + 1U), n, "exact size");
+}

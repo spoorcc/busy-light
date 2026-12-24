@@ -4,6 +4,11 @@
 
 #include "app_config.h"
 #include "power_cap_zephyr.h"
+#if defined(CONFIG_LUMNAL_SIM_PANEL)
+#include <posix_board_if.h>
+
+#include "sim/sim_panel.h"
+#endif
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -22,6 +27,11 @@ int main(void)
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}
+#if defined(CONFIG_LUMNAL_SIM_PANEL)
+	if (sim_panel_start() != 0) {
+		posix_exit(1); /* plan 32: no silent start beside another simulation */
+	}
+#endif
 	power_cap_zephyr_run(); /* SW-010: the loop that feeds the watchdog; does not return */
 	return 0;
 }

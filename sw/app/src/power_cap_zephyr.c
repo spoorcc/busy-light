@@ -33,6 +33,8 @@ static struct gpio_callback cb_supply;
 static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
 static bool lock_logged;
+static void (*frame_hook)(void *user, uint32_t now_ms);
+static void *frame_hook_user;
 
 /* ---- ops of power_cap ---- */
 
@@ -203,6 +205,12 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	return 0;
 }
 
+void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user)
+{
+	frame_hook = hook;
+	frame_hook_user = user;
+}
+
 void power_cap_zephyr_pass(void)
 {
 	struct power_cap_inputs in;
@@ -211,6 +219,9 @@ void power_cap_zephyr_pass(void)
 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
 	in.cc_high = (cc > 0);
 	in.supply_ok = supply_good();
+	if (frame_hook != NULL) {
+		frame_hook(frame_hook_user, k_uptime_get_32());
+	}
 	led_out_poll(&lo);
 	power_cap_service(&pc, &in, k_uptime_get_32());
 	led_out_poll(&lo);

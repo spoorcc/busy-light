@@ -7,7 +7,8 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 |-------|----------|-------|--------|
 | `power_cap/` (`lumnal.power_cap`) | `native_sim/native/64` | 59 | `sw/app/src/power_cap.c`: TC-105 to TC-110 at unit level (SW-005, SW-006, SW-007, SW-008, SW-009, SW-010), explicit clock, fake store |
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
-| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 15 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
+| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 16 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
+| `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 8 | `sw/app/src/sim/sim_state.c`: TC-037 (SYS-037), the state of the simulation panel |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
 The case counts are the `ZTEST` lines in each suite (`python3 scripts/readme_facts.py` counts them).
@@ -22,6 +23,8 @@ Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement an
 `power_cap.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
 The mutation check is a separate command, about 5 minutes: `scripts/run_mutants.sh`.
+
+The simulation has its own tests in `sw/app/sim_tests/` (pytest and a browser), run by `scripts/ci_sim.sh`.
 
 Each suite has its own devicetree overlay or none (`sw/app/boards/*.overlay` does not apply to a test directory);
 `power_cap_zephyr/app.overlay` includes the app overlay of `native_sim`.

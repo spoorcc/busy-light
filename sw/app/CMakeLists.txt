@@ -13,5 +13,25 @@ target_sources(app PRIVATE
   src/led_driver_stub.c
   src/power_cap_hw.c
   src/power_cap_zephyr.c)
+
+# Plan 32 (SYS-037): the simulation panel, native_sim only (LUMNAL_SIM_PANEL depends on ARCH_POSIX).
+# The LED layout is made from the board file, so a changed board gives a new layout.
+if(CONFIG_LUMNAL_SIM_PANEL)
+  set(repo ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+  set(board_file ${repo}/hw/kicad/board/lumnal.kicad_pcb)
+  set(layout ${CMAKE_CURRENT_BINARY_DIR}/led_layout.json)
+  set(gen_dir ${ZEPHYR_BINARY_DIR}/include/generated)
+  add_custom_command(
+    OUTPUT ${layout}
+    COMMAND ${PYTHON_EXECUTABLE} -I ${repo}/scripts/sim_led_layout.py ${board_file} ${layout}
+            --count ${CONFIG_LUMNAL_LED_COUNT}
+    DEPENDS ${board_file} ${repo}/scripts/sim_led_layout.py ${repo}/scripts/docs_circuits.py
+    VERBATIM)
+  generate_inc_file_for_target(app ${layout} ${gen_dir}/led_layout.json.inc)
+  generate_inc_file_for_target(app src/sim/panel.html ${gen_dir}/panel.html.inc)
+  zephyr_linker_sources(SECTIONS src/sim/sections-rom.ld)
+  target_include_directories(app PRIVATE src)
+  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_panel.c src/sim/sim_state.c)
+endif()
 # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

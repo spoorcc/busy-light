@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The simulation panel (plan 32, SYS-037). Every point comes from /layout.json, made from the board file. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumnal simulation</title>
+<style>
+  :root { color-scheme: dark; --bg: #14191c; --card: #1d2529; --line: #3a464c; --text: #e8eaea; --dim: #a5b0b4; --accent: #4fb3b0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, sans-serif; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+  h1 { font-size: 1.25rem; margin: 0; flex: 1 0 100%; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  #board { flex: 1 1 340px; min-width: 0; width: 100%; max-width: 620px; align-self: flex-start; }
+  aside { flex: 1 1 300px; min-width: 0; }
+  section { background: var(--card); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  label { display: flex; gap: 10px; align-items: center; min-height: 36px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+  dt { color: var(--dim); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input { accent-color: var(--accent); } input[type=color] { width: 48px; height: 36px; padding: 2px; background: none; border: 1px solid var(--line); border-radius: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  p { margin: 8px 0 0; color: var(--dim); font-size: .9rem; }
+  .edge { fill: none; stroke: #6f7f86; stroke-width: .15; } .usb { fill: none; stroke: #6f7f86; stroke-width: .1; }
+  .led { stroke: #6f7f86; stroke-width: .1; cursor: pointer; } .led.on { stroke: var(--accent); stroke-width: .25; }
+  .pad { fill: #6f7f86; pointer-events: none; }
+  #lost { display: none; color: #ffb4a8; } .lost #lost { display: block; } .lost #board { opacity: .4; }
+</style>
+<main>
+  <h1>Lumnal simulation</h1>
+  <svg id="board" role="img" aria-label="The LEDs at their positions on the board"></svg>
+  <aside>
+    <p id="lost" role="alert">No answer from the simulation. The LEDs are not current.</p>
+    <section>
+      <h2>USB source</h2>
+      <label><input type="checkbox" id="cc_ok_1a5"> Offers 1.5 A or more</label>
+      <label><input type="checkbox" id="hold_ok"> Supply good (HOLD_OK)</label>
+      <label><input type="checkbox" id="fault_n"> No limiter fault (FAULT_N)</label>
+      <dl>
+        <dt>Power level</dt><dd id="level"></dd>
+        <dt>LED budget</dt><dd id="budget"></dd>
+        <dt>Raise blocked</dt><dd id="blocked"></dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Test frame</h2>
+      <div class="row">
+        <input type="color" id="colour" value="#00ff00" aria-label="Colour">
+        <button id="all">All LEDs</button><button id="one">Selected LED</button><button id="off">Off</button>
+      </div>
+      <label><input type="checkbox" id="brighten"> Brighten for the screen</label>
+      <p>The firmware limits each frame to the LED budget. With the default source, the values are too small to see without this option.</p>
+    </section>
+    <section>
+      <h2>Selected LED</h2>
+      <dl>
+        <dt>Reference</dt><dd id="ref"></dd><dt>Data index</dt><dd id="index"></dd><dt>Sent value</dt><dd id="value"></dd>
+      </dl>
+      <p>Click an LED to select it. The mark on each LED is pad 1. The view is from the LED side.</p>
+    </section>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const INPUTS = ["cc_ok_1a5", "hold_ok", "fault_n"];
+const LEVELS = ["Default", "High (1.5 A source)", "High"];
+let leds = [], shapes = [], selected = 0, last = null;
+
+function shape(name, attributes) {
+  const element = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  return $("board").appendChild(element);
+}
+function draw(layout) {
+  leds = layout.leds;
+  const lines = layout.connector.map(([a, b]) => `M${a}L${b}`).join("");
+  shape("path", { class: "edge", d: layout.outline });
+  shape("path", { class: "usb", d: lines });
+  shapes = leds.map((led) => {
+    const body = shape("polygon", { class: "led", points: led.body.join(" "), "data-ref": led.ref });
+    shape("circle", { class: "pad", cx: led.pad1[0], cy: led.pad1[1], r: 0.18 });
+    body.addEventListener("click", () => { selected = led.i; show(); });
+    return body;
+  });
+  const box = $("board").getBBox(), edge = 1;
+  $("board").setAttribute("viewBox", [box.x - edge, box.y - edge, box.width + 2 * edge, box.height + 2 * edge].join(" "));
+}
+const channels = (hex) => [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16));
+function show() {
+  if (!last) return;
+  const values = last.f.map(channels);
+  const peak = Math.max(1, ...values.flat());
+  const gain = $("brighten").checked ? 255 / peak : 1;
+  shapes.forEach((body, i) => {
+    body.setAttribute("fill", `rgb(${values[i].map((v) => Math.round(v * gain)).join(",")})`);
+    body.classList.toggle("on", i === selected);
+  });
+  $("ref").textContent = leds[selected].ref;
+  $("index").textContent = selected;
+  $("value").textContent = `red ${values[selected][0]}, green ${values[selected][1]}, blue ${values[selected][2]} of 255`;
+  $("level").textContent = LEVELS[last.level];
+  $("budget").textContent = `${(last.budget_ua / 1000).toFixed(1)} mA`;
+  $("blocked").textContent = last.locked ? "Until the next start" : last.backoff_s ? `${last.backoff_s} s` : "No";
+}
+async function post(path, body) {
+  // 409: another client used the address at the same moment
+  for (let i = 0; i < 5; i++) {
+    const answer = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (answer.status !== 409) return;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+}
+async function poll() {
+  try {
+    const answer = await fetch("/frame");
+    if (answer.ok) {
+      last = await answer.json();
+      for (const id of INPUTS) $(id).checked = last[id];
+      show();
+      document.body.classList.remove("lost");
+    }
+  } catch { document.body.classList.add("lost"); }
+  setTimeout(poll, 100);
+}
+const send = (led, rgb) => post("/test", { led, rgb });
+for (const id of INPUTS) $(id).addEventListener("change", (event) => post("/inputs", { [id]: event.target.checked }));
+$("all").onclick = () => send(-1, $("colour").value.slice(1));
+$("one").onclick = () => send(selected, $("colour").value.slice(1));
+$("off").onclick = () => send(-1, "000000");
+$("brighten").onchange = show;
+fetch("/layout.json").then((answer) => answer.json()).then(draw).then(poll);
+</script>
+</html>

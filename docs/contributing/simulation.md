@@ -1,0 +1,79 @@
+# Run the firmware on your PC
+
+The firmware runs as a program on your PC. A page in your browser shows the 36 LEDs. You need no board.
+The page shows the frames that the firmware sends to the LEDs, after the power limit.
+
+You need Linux, a C compiler, CMake, Ninja, `dtc`, git and Python 3.12 or later.
+
+## Set up the workspace
+
+Do this one time, in the root of the repository.
+
+1. Make a virtual environment:
+
+   ```sh
+   python3 -m venv .venv-sw
+   ```
+
+2. Start the environment:
+
+   ```sh
+   . .venv-sw/bin/activate
+   ```
+
+3. Install the build tool:
+
+   ```sh
+   pip install west
+   ```
+
+4. Get Zephyr:
+
+   ```sh
+   west init -l sw
+   west update --narrow -o=--depth=1
+   west packages pip --install
+   ```
+
+## Start the simulation
+
+1. Build and start the firmware:
+
+   ```sh
+   scripts/sim_run.sh
+   ```
+
+2. Open `http://127.0.0.1:8081/` in a browser.
+3. Click **All LEDs**.
+4. Set **Offers 1.5 A or more** to on. The LEDs become brighter.
+5. Push Ctrl+C in the terminal to stop the simulation.
+
+## What the page shows
+
+- **The LEDs.** The build reads the position, the angle and the data order of each LED from the board file. A change of the
+  board file changes the page at the next build. The build stops if the board does not have 36 LEDs in one data chain.
+- **The mark on an LED.** The mark is pad 1.
+- **USB source.** These inputs are the three signals that the firmware reads from the supply circuit.
+- **Brighten for the screen.** With the default USB source, the LED budget is 46.4 mA. All 36 LEDs in one colour then get
+  the value 1 of 255. This option scales the colours on the page only.
+
+Only your PC can open the page.
+
+## Check the simulation
+
+`scripts/ci_sim.sh` runs all the checks. CI runs the same script. It installs its tools in `.venv-sw`.
+
+| Part | Script | What it checks |
+|------|--------|----------------|
+| Layout | `scripts/tests/test_sim_led_layout.py` | The LED data against the text of the board file |
+| Browser | `sw/app/sim_tests/` | The drawn LEDs (within 0.01 mm), the power limit, the inputs and the page |
+| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU |
+
+## What the simulation does not show
+
+- The colour and the brightness of a real LED.
+- The LED data signal, the Wi-Fi radio and the timing of the ESP32-C3.
+- The supply circuit. The page sets the signals of the circuit, but it does not calculate voltages.
+
+QEMU does not have Wi-Fi, SPI or GPIO signals for the ESP32-C3. It shows only that the image starts.
+The reasons for these tools are in [ADR-0041](../decisions/ADR-0041-pc-simulation.md).

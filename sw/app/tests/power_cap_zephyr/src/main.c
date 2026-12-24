@@ -372,3 +372,54 @@ ZTEST(power_cap_glue, test_tc107_c_fault_n_low_at_first_read_is_not_counted)
 	start();
 	zassert_equal(power_cap_zephyr_ctx()->store.event_count, 0U, "not counted");
 }
+
+/* ---- the frame hook (plan 30 section 5.3, SW-011) ---- */
+
+struct hook_record {
+	uint32_t calls;
+	uint32_t sends_at_call;
+	uint32_t now_ms;
+};
+
+static void recording_hook(void *user, uint32_t now_ms)
+{
+	struct hook_record *rec = user;
+	struct led_rgb f[36] = {{1U, 0U, 0U}};
+
+	rec->calls++;
+	rec->now_ms = now_ms;
+	rec->sends_at_call = led_stub.sends;
+	(void)led_out_submit(power_cap_zephyr_led_out(), f);
+}
+
+/* TC-111: the hook runs once per pass, before the poll sends a held frame again. */
+ZTEST(power_cap_glue, test_tc111_frame_hook_runs_once_per_pass_before_the_first_poll)
+{
+	struct hook_record rec = {0};
+	struct led_rgb red[36];
+	uint32_t sends;
+
+	start();
+	for (size_t i = 0U; i < ARRAY_SIZE(red); i++) {
+		red[i] = (struct led_rgb){255U, 0U, 0U};
+	}
+	(void)led_out_submit(power_cap_zephyr_led_out(), red);
+	passes(1000U);
+	power_cap_zephyr_set_frame_hook(recording_hook, &rec);
+	/* the edge changes the budget: the first poll of this pass would send the red frame again */
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "limiter fault");
+	sends = led_stub.sends;
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 1U, "once");
+	zassert_equal(rec.sends_at_call, sends, "before the first poll");
+	zassert_equal(led_stub.last[1].r, 0U, "the frame of the hook, not the red one");
+	zassert_equal(rec.now_ms, k_uptime_get_32(), "the time of the pass");
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 2U, "every pass");
+
+	power_cap_zephyr_set_frame_hook(NULL, NULL);
+	sends = led_stub.sends;
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 2U, "removed");
+	zassert_equal(led_stub.sends, sends, "no hook and no change: nothing is sent");
+}

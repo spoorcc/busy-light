@@ -507,13 +507,13 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The application firmware (everything above the hardware abstraction layer) shall build and run on a host computer in a simulator with simulated LED ring, button, network interface and persistent storage, and shall allow a test to cut power at a chosen moment.
 - **Rationale:** Owner wish 2026-11-03: simulate as much as possible on the PC. It gives repeatable tests without hardware, including power-loss tests that are hard to do on a bench (SYS-019, SYS-029). Wi-Fi radio behaviour is not simulated; it is verified on hardware.
 - **Parent:** NEED-011
-- **Acceptance criteria:** One command builds and starts the simulation in CI; a test can press the button, send push events through the network interface, read the 16 LED values, and cut and restore power at [1000] random points; the ring output of a scripted test is compared with expected frames. The list of what the simulation does not cover (radio, RF, timing of real LED drive) is documented.
+- **Acceptance criteria:** One command builds and starts the simulation in CI; a test can press the button, send push events through the network interface, read the 36 LED values, and, when the settings store exists (SYS-019), cut and restore power at [1000] random points; the simulation shows each LED at its position and rotation on the PCB, in the order of the data chain, taken from the board file; the ring output of a scripted test is compared with expected frames. The list of what the simulation does not cover (radio, RF, timing of real LED drive) is documented.
 - **Verification method:** Test
 - **Verified by:** TC-037
 - **Category:** Testability
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve ensure the layout of LEDs exactly match the pcb" to the text with two corrections (36 LEDs, power cut after the settings store); the layout clause is the condition in that answer, worded by the assistant; recorded by the assistant, `docs/journal/2026-12-24-plan-32-approval.md`)
 
 ### SYS-038 Wi-Fi range
 

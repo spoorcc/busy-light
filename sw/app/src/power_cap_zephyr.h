@@ -23,7 +23,13 @@
 int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg);
 
 /*
- * One pass of the main loop: reads the inputs, runs led_out_poll, power_cap_service (which feeds
+ * The source of the frames (plan 30 section 5.3, SW-011): called once in every pass, before the
+ * first led_out_poll, in the main loop, so it may call led_out_submit. NULL: no hook.
+ */
+void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user);
+
+/*
+ * One pass of the main loop: reads the inputs, calls the frame hook, runs led_out_poll, power_cap_service (which feeds
  * the watchdog) and led_out_poll again. A failed read counts as low, which gives DEFAULT.
  */
 void power_cap_zephyr_pass(void);

@@ -7,6 +7,7 @@ change the project: the checks, the build of the site, the order package and the
 |------|--------------|
 | [Run your first checks](first-checks.md) | Get the repository and run the checks that need no special tools. |
 | [Build and check the project](develop-and-check.md) | The firmware build, the repository checks and the CI jobs. |
+| [Run the firmware on your PC](simulation.md) | The firmware as a PC program, with the LEDs in a browser. |
 | [Run the hardware checks](run-hardware-checks.md) | The schematic and board checks, as CI runs them. |
 | [Build the site](build-the-site.md) | How to build and test the documentation site. |
 | [Project documents](documents.md) | The controlled documents and where they are. |
