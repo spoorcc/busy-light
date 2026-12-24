@@ -50,6 +50,7 @@ FLOW_CLI="$(CFLAGS_EXTRA="-g -fsanitize=address,undefined -fno-sanitize-recover=
   scripts/build_flow_tools.sh "$TWISTER_OUT-flow-tools")"
 python3 -I scripts/check_flow_corpus.py "$FLOW_CLI"
 python3 -I scripts/check_flow_annex.py "$FLOW_CLI"
+python3 -I scripts/check_flow_presets.py "$FLOW_CLI"
 
 # Zephyr's pip step refuses to run outside a virtual environment.
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then

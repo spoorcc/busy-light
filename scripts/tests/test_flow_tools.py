@@ -10,8 +10,10 @@ from pathlib import Path
 
 import check_flow_annex as annex
 import check_flow_corpus as corpus
+import check_flow_presets as presets
 import check_flow_schema as schema
 import flow_corpus_to_c
+import flow_presets_to_c
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -145,3 +147,51 @@ def test_the_flow_modules_use_no_heap(tmp_path: Path) -> None:
         found = subprocess.run(["nm", "-u", obj], capture_output=True, text=True, check=True)
         used = {line.split()[-1] for line in found.stdout.splitlines()} - {"_GLOBAL_OFFSET_TABLE_"}
         assert not {u for u in used if not u.startswith("flow_")} - allowed, module.name
+
+
+def test_the_presets_pass(cli: Path) -> None:
+    assert presets.main([str(cli)]) == 0
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        ("level-gauge", '"in_max":100', '"in_max":0', "refused: FLOW_ERR_"),
+        ("level-gauge", '{"schema"', '{ "schema"', "not in canonical form"),
+        ("jenkins-build", '"name":"Jenkins build"', '"name":"Default status"', "the same name as"),
+    ],
+)
+def test_a_wrong_preset_fails(
+    cli: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    case: tuple[str, str, str, str],
+) -> None:
+    file, old, new, want = case
+    shutil.copytree(presets.PRESETS, tmp_path / "p")
+    path = tmp_path / "p" / f"{file}.json"
+    text = path.read_text()
+    assert text.count(old) == 1
+    path.write_text(text.replace(old, new))
+    assert presets.main([str(cli), "--presets", str(tmp_path / "p")]) == 1
+    assert f"{file}.json: {want}" in capsys.readouterr().out
+
+
+def test_a_missing_preset_fails(cli: Path, tmp_path: Path) -> None:
+    assert presets.main([str(cli), "--presets", str(tmp_path)]) == 1
+
+
+def test_the_preset_source(tmp_path: Path) -> None:
+    out = tmp_path / "out.c"
+    tool = "flow_presets_to_c.py"
+    assert flow_presets_to_c.main([tool, str(tmp_path), str(out)]) != 0
+    assert flow_presets_to_c.main([tool]) != 0
+    (tmp_path / "b.json").write_text("{}")
+    (tmp_path / "a.json").write_text("[1]")
+    assert flow_presets_to_c.main([tool, str(tmp_path), str(out)]) == 0
+    text = out.read_text()
+    assert "0x5b, 0x31, 0x5d," in text
+    assert text.index('{"a", preset_0,') < text.index('{"b", preset_1,')
+    assert "flow_presets_count = 2U" in text
+    (tmp_path / "b.json").write_text('"\u00e9"', encoding="utf-8")
+    assert flow_presets_to_c.main([tool, str(tmp_path), str(out)]) != 0

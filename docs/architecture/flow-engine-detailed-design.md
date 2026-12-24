@@ -82,8 +82,9 @@ Where this table and a later section differ, **this table wins**. "Owner" marks 
 | D21 | 6.1 step 4 | Index 0 of the source table is always kept for the push endpoint. The glue reads all indices and skips the ones that return `-ENOENT` | Built in step 2 |
 | D22 | 6.2, 6.3 step 1 | The run copies one inbox entry at a time under the lock, so there is no second list. A post that arrives during a run can be handled in that run. The events are counted at the start, so a run always ends | Built in step 2 |
 | D23 | T4 | The check for heap calls is a script test on the symbols of the object files (`test_the_flow_modules_use_no_heap`). It also covers paths that no test runs | Built in step 2 |
+| D24 | Plan 30 4.6 | The files in `sw/app/src/flow/presets/` are the content of the presets: a proposal of the assistant, not approved. `default-status` and `jenkins-build` have one `map_colour` and one effect for each state of annex 11a. White 20 % is the colour `#333333`. The turn time, the tail, the pulse and the 10 s of `blink-on-failure` have no source in a requirement | Built in step 5, RV-043 finding 11 |
 
-**Still open, and not built:** all of step 3 (gated by the Q-D analysis; RV-041 A1, A2, A9 and A12 belong to it) and the parts of step 4 that need it (RV-041 A4 and A13). Presets are checked by the validator only; their golden frames (T9) need step 3.
+**Still open, and not built:** all of step 3 (gated by the Q-D analysis; RV-041 A1, A2, A9 and A12 belong to it) and the parts of step 4 that need it (RV-041 A4 and A13). The presets are checked by the validator and on the engine: the test sees which effect node gets which colour. Their golden frames (T9) need step 3.
 
 ## 3. Module architecture
 

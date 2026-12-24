@@ -630,7 +630,7 @@
 - **Procedure:** Plan 30 T9: each preset against its table (annex 11a for the default appearance).
 - **Expected result / pass criteria:** identical frames; first frame `unknown`.
 - **Automated:** yes (step 5)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level only: which effect gets which colour. The frame tables are not written and not run)
 
 ### TC-360 Flow fault indication and recovery
 

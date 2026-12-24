@@ -13,6 +13,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
 | `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
 | `flow_engine/` (`lumnal.flow_engine`) | `native_sim/native/64` | 28 | `sw/app/src/flow/flow_engine.c`, `flow_nodes_logic.c`: TC-351, TC-360, TC-361, TC-366, TC-367 (SYS-056, SYS-062, SW-015, SW-019, SW-020), a reference interpreter with random graphs |
+| `flow_presets/` (`lumnal.flow_presets`) | `native_sim/native/64` | 5 | `sw/app/src/flow/presets/` on the engine: TC-359 (SYS-061), without the LED frames |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
