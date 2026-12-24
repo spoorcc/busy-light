@@ -60,7 +60,7 @@ Throwaway programs, 2026-12-24. They are not in the repository. A, B and C ran o
 | E | 188 000 | 0. No old byte stayed after 30 496 cuts in a wipe, if the wipe was in force |
 | E with write faults, and with a second good copy | 125 000 | 0 |
 
-The first version of E lost settings in 13 % of the cuts: a new copy started inside the declared length of a damaged copy, and the next start skipped it. Plan 33 prevents this (revision 4: rules 1 and 8), and a mutant must test it. With write faults, E also lost settings when the next copy came directly after a failed one (395 of 30 000). Rule 7 prevents this.
+The first version of E lost settings in 13 % of the cuts: a new copy started inside the declared length of a damaged copy, and the next start skipped it. Plan 33 prevents this (rules 1 and 8), and a mutant must test it. With write faults, E also lost settings when the next copy came directly after a failed one (395 of 30 000). Rule 7 prevents this.
 
 Limits of this evidence: the damage model is an assumption and not a measurement. The programs of E and of the others are not the same. The cuts hit writes far more often than erases. The difference between the candidates is small in number. A and B would probably pass the 1000 cuts of SYS-019.
 
@@ -93,7 +93,7 @@ E. While the device runs it only adds small pieces, so the LEDs, the power cap a
 
 ## Verification and revisit
 
-TC-371 to TC-373 on the PC, and TC-019 with a real power switch on the board. Revisit if the settings need more than [2016] bytes, if users reach the limit of saves, if a needed Zephyr part requires its settings subsystem, or if the board test loses a setting.
+TC-371 to TC-373 on the PC, and TC-019 with a real power switch on the board. Revisit if the settings need more than [2000] bytes, if users reach the limit of saves, if a needed Zephyr part requires its settings subsystem, or if the board test loses a setting.
 
 ## Critical review notes
 

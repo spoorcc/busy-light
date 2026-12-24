@@ -2,7 +2,7 @@
 
 - **Subject:** `docs/plans/33-settings-store.md`, ADR-0042, SW-023 to SW-025, and the corrected texts of SYS-003, SYS-006, SYS-015, SYS-039 and SYS-040
 - **Type:** Design (comprehension, antagonistic, readiness)
-- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one on revision 2. No owner review. Not an approval.
+- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one each on revisions 2, 3 and 4. No owner review. Not an approval.
 - **Independent?** no for the author. The reviewers had no conversation context. The original reports are not stored; this table is the record.
 
 ## Findings on revision 1
@@ -71,6 +71,26 @@ A fresh reviewer said **NO-GO**. The assistant read the findings against the pla
 | 42 | Medium | A wipe by a newer firmware is not defined after a rollback | The wipe flag counts in all formats | Text revised |
 | 43 | Low | The content of `work` after the start is not stated | State it | Text revised |
 | 44 | Low | The answer is not defined if the light changes but the store refuses | HTTP 200, and the page shows "not saved" | Text revised |
+
+## Findings on revision 4
+
+One stateless reviewer with an own model of the rules: **NO-GO**. Clean cuts and flash errors lost nothing. Bits that a cut left half written did. "Rule" is a rule of plan 33, revision 5.
+
+| # | Severity | Finding | Resolution | Status |
+|---|----------|---------|------------|--------|
+| 45 | Critical | A start trusts a half-written image with a flag, erases on its word, and a second cut brings old settings back | Rule 16: always a new, checked image in a blank sector before an erase. `CLEARED` is not necessary any more | Text revised |
+| 46 | Critical | The number 16 above the highest good one can occur two times | Rule 5: headers in damaged sectors count | Text revised |
+| 47 | High | A cut erase can leave a sector that reads as blank | Rule 3: a mark after each complete erase, made invalid before the next one | Text revised |
+| 48 | High | The table does not repeat a failed save; "open" has no definition | 4.3 | Text revised |
+| 49 | Medium | The same choice in `FAILED` gives success and saves nothing | 4.3: it counts as a change | Text revised |
+| 50 | Medium | A test of the wipe disagrees with the rules | Section 6, two rows | Text revised |
+| 51 | Medium | The tests of the start order have no suite | `app_start.[ch]` with its suite | Text revised |
+| 52 | Medium | A damaged sector "in use" after a wipe | Rule 16 (1): only if it is clean | Text revised |
+| 53 | Medium | One wrong read without an error can erase the newest image | Rule 2: read again. Rule 7: lock if no candidate reads correctly | Text revised |
+| 54 | Low | One bit error in a complete wipe image brings the settings back | Section 7 names this risk | Accepted by the author; the owner is not asked yet |
+| 55 | Low | The first sector of an empty area is not defined | Rule 9: sector 0 | Text revised |
+
+The author then ran a draft of the core against a fake flash with half-written bits (plan section 4.6).
 
 ## Findings by the author
 
