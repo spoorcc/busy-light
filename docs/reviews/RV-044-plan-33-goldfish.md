@@ -53,7 +53,24 @@ The reviewer found no power cut that loses settings, and said **NO-GO** because 
 | 33 | Medium | SYS-040 against SYS-004: which answer without a token | HTTP 401 comes first. One body has one field; a sender of a state and a level sends two requests | Text revised |
 | 34 | Low | Unclear words in SYS-006 and SYS-015 | Jenkins node; a new random token | Text revised |
 
-Revision 3 has no review yet. A readiness check must give GO before the first code.
+Revision 3 had a readiness check on 2026-12-24 (below).
+
+## Findings on revision 3 (readiness check, 2026-12-24)
+
+A fresh reviewer said **NO-GO**. The assistant read the findings against the plan text. The reviewer repeated finding 35 in a small model; the assistant did not run it again. The column "Correction" is a proposal for revision 4.
+
+| # | Severity | Finding | Correction | Status |
+|---|----------|---------|------------|--------|
+| 35 | Critical | A power cut at the last step of a wipe can keep the old settings in the flash for ever. The empty image has no flag, so the next start keeps the old sector as its second copy | The empty image gets its own flag "wipe done". Each start erases all other sectors until they are blank | Open |
+| 36 | High | A read error of one start cancels a wipe, if a save follows | Look for the newest wipe in all sectors, and erase what is older | Open |
+| 37 | High | A damaged start of an image from a power cut can hide a later save | A sector with a damaged image gets no new image | Open |
+| 38 | High | One bad sector stops the storage of settings for ever, also after a wipe | Clean the other sectors. After a wipe: **decision of the owner** | Open (owner) |
+| 39 | High | The state table and the text do not agree on a failed wipe | One rule: a wipe tries again while a blank sector exists, then `FAILED` until the next start | Open |
+| 40 | Medium | A change at the last place can get lost between two threads | Copy and reservation are one step under the mutex | Open |
+| 41 | Medium | The CRC of the largest image does not fit in the buffer | CRC in pieces | Open |
+| 42 | Medium | A wipe by a newer firmware is not defined after a rollback | The wipe flag counts in all formats | Open |
+| 43 | Low | The content of `work` after the start is not stated | State it | Open |
+| 44 | Low | The answer is not defined if the light changes but the store refuses | HTTP 200, and the page shows "not saved" | Open |
 
 ## Findings by the author
 
