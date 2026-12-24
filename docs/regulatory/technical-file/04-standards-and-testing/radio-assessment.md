@@ -24,7 +24,7 @@ The laboratory asks for this information (clause 5.4.1). "Vendor" means that the
 | (d) Mechanism | Listen before talk, load based | Vendor |
 | (g), (h) Modes | 802.11 b, g, n; one transmit chain, one receive chain; no beamforming | Module datasheet |
 | (i) Frequency range | 2412 MHz to 2472 MHz, channels 1 to 13 | Module certificate; SYS-068 |
-| (j) Channel bandwidth | 20 MHz. 40 MHz is possible in the chip; **do not use it** | Choice of this document |
+| (j) Channel bandwidth | 20 MHz. 40 MHz is possible in the chip; **do not use it** | Owner decision, 2026-12-24 |
 | (k) Equipment | Stand-alone, one radio. Bluetooth is off | SYS-068 |
 | (l) Environment | [0] degC to [35] degC. **Power is measured at both ends of this range** | Working value of `../01-general/product-description.md` |
 | (m) Power and antenna | At most 14 dBm conducted with 3.96 dBi, so 17.96 dBm EIRP | Section 3 |
@@ -51,7 +51,7 @@ The steps are from the radio library documentation of Espressif (read on 2026-12
 
 **Why 802.11b is lower in the certificate:** probably the limit of 10 dBm in each MHz (clause 4.3.2.3.3), because this mode is narrow. The report of the module is not available, so this is an assumption.
 
-**Recommendation: one setting of 14 dBm for all modes.** It is the highest step that stays inside the certificate for each mode. The cost is 2 dB for the fast modes and less than 0.3 dB for 802.11b, compared with the certified values. The range test SYS-038 shows if this is enough. The alternative is 15 dBm with 802.11b off, but then very old access points do not work.
+**Decision of the owner (2026-12-24): one setting of 14 dBm for all modes.** It is the highest step that stays inside the certificate for each mode. The cost is 2 dB for the fast modes and less than 0.3 dB for 802.11b, compared with the certified values. The range test SYS-038 shows if this is enough. The alternative is 15 dBm with 802.11b off, but then very old access points do not work.
 
 The gain of 3.96 dBi is for the bare module. LEDs, copper and the housing change it, so the product needs its own radiated test.
 
@@ -114,6 +114,6 @@ RED Art. 10(2) asks that the unit can operate in at least one member state. The 
 
 ## 9. Points for the owner
 
-1. Agree with 14 dBm as the one setting. It becomes part of SYS-068.
-2. Agree with 20 MHz channels only.
+1. Decided on 2026-12-24: 14 dBm is the one setting (D15). Approve the complete text of SYS-068.
+2. Decided on 2026-12-24: 20 MHz channels only (D15).
 3. Ask Espressif for the reports: R-05 and R-10 cost the most to repeat (issue #49).

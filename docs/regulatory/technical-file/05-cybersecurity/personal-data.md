@@ -54,10 +54,10 @@ This is a working position. A lawyer confirms it (issue #66).
 | Principle | How the design does it | Requirements | Gap |
 |-----------|------------------------|--------------|-----|
 | Only necessary data | Presence is the only permission at Microsoft | SYS-055 | -- |
-| No history | Not stated before today | SYS-081 (Draft) | Approve SYS-081 |
+| No history | Not stated before today | SYS-081 | Test TC-397 |
 | Nothing in the clear | No credential over plain HTTP; TLS | SYS-079, SYS-034 | -- |
 | Nothing in an export | No credential, no unit name, no Wi-Fi name | SYS-059 | Addresses stay in the file; the page warns |
-| Neutral names | The default name of the unit holds no person | SYS-042, SYS-081 (Draft) | Approve SYS-081 |
+| Neutral names | The default name of the unit holds no person | SYS-042, SYS-081 | Test TC-397 |
 | Deletion | One reset removes all, except the unit passphrase | SYS-041 | Proof of the erase method |
 | Access for the user | All settings and the state are in the web interface | SYS-014, SYS-015 | Check against Data Act Art. 3(1) |
 | Information | Which data, where, who sees it | SYS-070 | Text M22 of the label and information list |
@@ -87,9 +87,9 @@ EN 18031-2 adds the mechanisms LGM, DLM and UNM to those of part 1. The text was
 
 ## 7. Points for the owner
 
-1. Approve or change SYS-081: no history, neutral default name, no hidden receiver.
+1. Approved on 2026-12-24: SYS-081 (no history, neutral default name, no hidden receiver).
 2. Confirm that the manufacturer gets no data, also not through support or an update server.
 3. State the size of the company. The Data Act has an exemption for small ones under conditions.
 4. Decide if the manual tells employers what to consider. **Recommendation: yes, one short paragraph.**
 
-All four are part of issue #61.
+Points 2 to 4 are part of issue #61.

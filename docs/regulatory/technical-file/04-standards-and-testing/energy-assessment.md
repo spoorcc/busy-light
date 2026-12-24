@@ -32,6 +32,8 @@ The current at 5 V is almost the same as at 3.3 V, because the regulator is line
 
 **Meaning:**
 
+- The weak LED of SYS-082 is not in the table. At 5 % of the working value of 15 mA it takes about 0.75 mA, so 4 mW.
+- **The laboratory must confirm that the weak LED does not end the standby state.** The regulation says that a simple light indicator is not a status display (Art. 2).
 - 2.00 W with network looks reachable, with a margin of 1 W or more.
 - A lost network is the worst case, because the radio then listens all the time. It must pass also.
 - The dark current of the LEDs is the largest unknown. It is one quick measurement on the prototype.
@@ -42,8 +44,8 @@ The current at 5 V is almost the same as at 3.3 V, because the regulator is line
 | Requirement | Carried by | Gap |
 |-------------|------------|-----|
 | Networked standby at most 2.00 W | SYS-071 (Draft) | Measurement TC-378 |
-| Goes to networked standby by itself after at most 20 min, on at delivery and after a reset | SYS-082 (Draft): 20 min without a change | Test TC-398 |
-| The user can switch this off, but not during set-up, and gets a warning about the energy | SYS-082 (Draft) | Text in the interface and in the manual |
+| Goes to networked standby by itself after at most 20 min, on at delivery and after a reset | SYS-082: 20 min without a change | Test TC-398 |
+| The user can switch this off, but not during set-up, and gets a warning about the energy | SYS-082 | Text in the interface and in the manual |
 | The user can turn off the wireless connection | not needed | The unit relies on one wireless connection |
 | Information on power, times and settings | SYS-070 (Draft) | Text M21 of the information list |
 | Technical file with the values and the method | This document | Values |
@@ -66,10 +68,10 @@ Three arguments, from strong to weak:
 2. **It is made for signals.** Annex III has an exemption for signalling. The text of the product and its advertising must agree with this.
 3. **It cannot show white.** This is not true for RGB LEDs, so do not use it.
 
-**Recommendation:** measure the flux together with the optical test (SYS-075, TC-385). Keep a cap for sold units that stays below 60 lm. It costs little: a status light does not need to light a room. The same cap makes the surface cooler (H-04) and the glare lower (H-06).
+**Decision of the owner (2026-12-24):** sold units stay below 60 lm (SYS-084, Draft). The flux is measured together with the optical test (SYS-075, TC-385). It costs little: a status light does not need to light a room. The same cap makes the surface cooler (H-04) and the glare lower (H-06).
 
 ## 5. Points for the owner
 
-1. Is a brightness limit of less than 60 lm acceptable for sold units?
-2. Answered on 2026-12-24: the ring turns off by itself, as a setting that is on by default (SYS-082, Draft). Still open: leave one weak LED on in the colour of the state? A dark ring can hide a failure (RISK-085). The regulation does not treat a simple light indicator as a status display.
+1. Decided on 2026-12-24: sold units stay below 60 lm (D17). SYS-084 (Draft) carries this. The interim cap of 850 mA is not sure to pass.
+2. Decided on 2026-12-24: the ring turns off by a timer, on by default, and one weak LED stays on (SYS-082, D12, D13).
 3. Ask the laboratory for its opinion on both scopes in the same question (issue #51).

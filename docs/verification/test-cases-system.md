@@ -825,7 +825,7 @@
 
 - **Verifies:** SYS-082
 - **Level:** System
-- **Procedure:** With a simulated clock and on one unit in real time: steady state for [21] min; repeated equal states; a rotating effect; then each event of criterion 3, and the button. Set the shortest, longest and "never" values and check the warning. Reset the unit and read the setting.
+- **Procedure:** With a simulated clock and on one unit in real time: steady state for [21] min; repeated equal states; a rotating effect; then each event of criterion 3, and the button. Set the shortest, longest and "never" values and check the warning. Reset the unit and read the setting. With the ring off, measure the brightness and colour of the LED that stays on, for each state.
 - **Expected result / pass criteria:** as SYS-082
 - **Automated:** yes, when the firmware exists
 - **Evidence:** not run
@@ -837,4 +837,13 @@
 - **Procedure:** Record the frames at the lowest, default and highest rate and with "no flashing", for each state, each device pattern and a flow with a 10 Hz blink. Send values outside the range. Change the state at random times at the highest rate.
 - **Expected result / pass criteria:** as SYS-083
 - **Automated:** yes, when the firmware exists
+- **Evidence:** not run
+
+### TC-400 Luminous flux of units for sale
+
+- **Verifies:** SYS-084
+- **Level:** Laboratory
+- **Procedure:** Measure the flux in the same session as TC-385, in the housing, at full white and at each cap of the release. Read the caps from the released image.
+- **Expected result / pass criteria:** as SYS-084
+- **Automated:** no
 - **Evidence:** not run

@@ -92,14 +92,14 @@ Levels are from EN 301 489-1, clause 9. "A" means no effect during the test. "B"
 | B-08 | Protection parts at the connector: TVS1 for the supply, a four-line part for data and CC | HW-003 | N-06, I-02, I-03, I-06 | Approved |
 | B-09 | Text in the manual: which charger, cable at most 3 m | SYS-070 | N-07, I-05 | Draft |
 | B-10 | **Reserve:** place for a ferrite in the supply | HW-017 | N-01, N-02 | Approved |
-| B-11 | Firmware sends each frame again at a fixed rate and reads its inputs more than once | SW-027, SW-011 | I-01, I-02, I-04 | Draft |
+| B-11 | Firmware sends each frame again at a fixed rate and reads its inputs more than once | SW-027, SW-011 | I-01, I-02, I-04 | Approved |
 | B-12 | Housing without metal at the outside; distance from the gap of the button to the board | none yet | I-02 | Open |
 | B-13 | Watchdog, safe start with the lowest cap and an unknown state | SW-010 | I-02, I-05 | Approved |
 | B-14 | Measurement of the hot-plug peak | HW-017 | I-06 | Approved |
 
 ## 7. What this shows
 
-1. **The LEDs do not answer.** They keep a wrong colour after a disturbance until the next frame. A state can stay for hours, so the firmware must send the frame again, also when nothing changes. SW-027 (Draft) asks for this. It costs no part.
+1. **The LEDs do not answer.** They keep a wrong colour after a disturbance until the next frame. A state can stay for hours, so the firmware must send the frame again, also when nothing changes. SW-027 asks for this. It costs no part.
 2. **The pre-scan needs two limits** (section 4).
 3. **ESD at the button is the most probable failure.** A finger with a charge touches exactly this place. The distance through the gap to the nearest copper is not known. Measure it in the model before the housing is final.
 4. **The place for a ferrite is the only reserve.** It works for the cable, not for the board. If the data line radiates too much, a higher series resistor is the first change.
@@ -114,6 +114,6 @@ Levels are from EN 301 489-1, clause 9. "A" means no effect during the test. "B"
 
 ## 9. Points for the owner
 
-1. Agree with the criteria of section 1, above all "never a false success for longer than [1] s".
-2. Approve SW-027.
+1. Decided on 2026-12-24: never a false success for longer than 1 s (D16).
+2. Approved on 2026-12-24: SW-027 (D14).
 3. Agree that the manual limits the cable to 3 m. A longer cable adds two tests.

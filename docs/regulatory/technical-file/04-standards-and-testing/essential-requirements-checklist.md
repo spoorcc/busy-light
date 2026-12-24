@@ -11,14 +11,14 @@ Status words: **Gap** = no approved requirement or a decision is missing. **Plan
 | Requirement | Applies | Project requirement | Standard | Verification | Status, missing item |
 |-------------|---------|---------------------|----------|--------------|----------------------|
 | LVD 1(a) essential characteristics marked or in a document | Yes | SYS-069, SYS-070 (Draft) | EN IEC 62368-1 | TC-376, TC-377 | Gap: issue #62 |
-| LVD 1(b), (c) safe assembly and connection; design for intended use | Yes | SYS-065, HW-031 (Draft), HW-003 | EN IEC 62368-1 | TC-372, TC-394 | Gap: issue #40 |
+| LVD 1(b), (c) safe assembly and connection; design for intended use | Yes | SYS-065 (Draft), HW-031, HW-003 | EN IEC 62368-1 | TC-372, TC-394 | Gap: issue #40 |
 | LVD 2(a) electrical contact | Yes, low | SYS-065 (Draft) | EN IEC 62368-1 | TC-372 | Gap |
 | LVD 2(b) temperature, arcs, radiation | Yes | SYS-065, SYS-066, SYS-067, SYS-075 (Draft); HW-013, SW-011 | EN IEC 62368-1, EN 62471, EN 50663 | TC-372, TC-373, TC-374, TC-385, TC-213 | Gap: issue #43, issue #47, issue #45 |
-| LVD 2(c) non-electrical dangers | Yes | MECH-017, SW-026, SYS-083 (Draft), MECH-007, SYS-057 | EN IEC 62368-1; flash references | TC-384, TC-307, TC-354, TC-395, TC-399 | Gap: issue #44, issue #46 |
+| LVD 2(c) non-electrical dangers | Yes | MECH-017 (Draft), SW-026, SYS-083, MECH-007, SYS-057 | EN IEC 62368-1; flash references | TC-384, TC-307, TC-354, TC-395, TC-399 | Gap: issue #44, issue #46 |
 | LVD 2(d) insulation | Yes, functional only | SYS-065 (Draft) | EN IEC 62368-1 | TC-372 | Gap |
 | LVD 3(a) mechanical | Yes | MECH-007 to MECH-011, MECH-017 (Draft) | EN IEC 62368-1 | TC-307 to TC-311, TC-384 | Planned |
 | LVD 3(b) environment | Yes | MECH-005, HW-013 | EN IEC 62368-1 | TC-305, TC-213 | Gap: rated ambient, issue #43 |
-| LVD 3(c) overload | Yes | HW-020, SW-011, SYS-065, HW-031 (Draft) | EN IEC 62368-1 | TC-219, TC-111, TC-372, TC-394 | Gap: issue #41, issue #70 |
+| LVD 3(c) overload | Yes | HW-020, SW-011, SYS-065 (Draft), HW-031 | EN IEC 62368-1 | TC-219, TC-111, TC-372, TC-394 | Gap: issue #41, issue #70 |
 | Health: electromagnetic fields | Yes | SYS-067 (Draft) | EN 50663 or EN IEC 62311 | TC-374 | Gap: issue #47 |
 
 Energy sources, safeguards and single faults: `../03-risk-and-safety/safety-safeguards.md`.
@@ -28,7 +28,7 @@ Energy sources, safeguards and single faults: `../03-risk-and-safety/safety-safe
 | Requirement | Applies | Project requirement | Standard | Verification | Status, missing item |
 |-------------|---------|---------------------|----------|--------------|----------------------|
 | 1(a) emission does not disturb other equipment | Yes | SYS-064 (Draft) | EN 301 489-17, EN 55032 class B, EN 300 328 for the housing | TC-371 | Gap: issue #50 |
-| 1(b) immunity to the expected disturbance | Yes | SYS-064, SW-027 (Draft), HW-003 | EN 301 489-17, EN 55035 | TC-371, TC-396 | Gap: issue #50 |
+| 1(b) immunity to the expected disturbance | Yes | SYS-064 (Draft), SW-027, HW-003 | EN 301 489-17, EN 55035 | TC-371, TC-396 | Gap: issue #50 |
 | 2 fixed installations | N/A | -- | -- | -- | Not a fixed installation |
 
 Functions, noise sources, disturbances and measures: `emc-assessment.md`.
@@ -40,7 +40,7 @@ Functions, noise sources, disturbances and measures: `emc-assessment.md`.
 | 3(2) effective and efficient use of spectrum, no harmful interference | Yes | SYS-068 (Draft), HW-005, SYS-038 | EN 300 328 V2.2.2 | TC-375, TC-205, TC-038 | Gap: issue #48, issue #49. **At full datasheet power the module exceeds 20 dBm EIRP** |
 | 3(3)(a) accessories, (b) networks, (c) Union-wide interfaces | N/A | -- | -- | -- | No delegated act names this product class *(verify)* |
 | 3(3)(d) no harm to the network or misuse of its resources | Yes | See `../05-cybersecurity/cybersecurity-risk-assessment.md` | EN 18031-1 | several | Gap: issue #52 |
-| 3(3)(e) protection of personal data and privacy | Yes | SYS-081 (Draft); see `../05-cybersecurity/personal-data.md` | EN 18031-2 | TC-397, several | Gap: issue #52, issue #61 |
+| 3(3)(e) protection of personal data and privacy | Yes | SYS-081; see `../05-cybersecurity/personal-data.md` | EN 18031-2 | TC-397, several | Gap: issue #52, issue #61 |
 | 3(3)(f) protection from fraud | N/A | -- | EN 18031-3 | -- | No transfer of money, monetary value or virtual currency |
 | 3(3)(g) emergency services, (h) users with a disability | N/A | -- | -- | -- | No delegated act names this product class *(verify)* |
 | 3(3)(i) only compliant software can be loaded | N/A today | SYS-029, SYS-043 support it | -- | -- | No delegated act in force for this class *(verify)* |
@@ -61,8 +61,8 @@ Part I and Part II have one line each per letter in `../05-cybersecurity/cyberse
 | REACH Art. 33, Annex XVII; SCIP | Yes | HW-030 (Draft) | -- | TC-382 | Gap: issue #59 |
 | WEEE Art. 14(2), 14(4), 15, 16 | Yes | SYS-069, SYS-070 (Draft) | EN 50419 | TC-376, TC-377 | Gap: issue #60 |
 | PPWR Art. 5 to 12, 15, Annex VII | Yes | none | -- | -- | Gap: packaging not designed, issue #60 |
-| (EU) 2023/826 Annex III | Not settled | SYS-071, SYS-082 (Draft) | EN 50643 | TC-378, TC-398 | Gap: issue #57 |
-| (EU) 2019/2020, (EU) 2019/2015 | Not settled | none | -- | TC-385 gives the flux | Gap: issue #58 |
+| (EU) 2023/826 Annex III | Not settled | SYS-071 (Draft), SYS-082 | EN 50643 | TC-378, TC-398 | Gap: issue #57 |
+| (EU) 2019/2020, (EU) 2019/2015 | Not settled | SYS-084 (Draft): below 60 lm | -- | TC-385, TC-400 | Gap: issue #58 |
 
 Materials: `../07-supplier-declarations/material-assessment.md`. Power and light source rules: `energy-assessment.md`.
 

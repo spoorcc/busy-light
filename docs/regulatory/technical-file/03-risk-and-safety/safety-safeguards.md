@@ -51,10 +51,10 @@
 | G-03 | Current cap in firmware | Firmware | H-02, H-04, H-05, H-06 | Scales each frame to 500 mA, 850 mA or 1350 mA | SW-011, SYS-020 | TC-111, TC-020 | Approved |
 | G-04 | Watchdog and safe start | Firmware | H-02, H-04, H-13 | A hung loop restarts in [10] s with the lowest cap and an unknown state | SW-010, SYS-011 | TC-110, TC-011 | Draft |
 | G-05 | Housing material with a flammability class | Design | H-02 | V-1 or better at the smallest wall, or a proof that no class is needed | MECH-016 | TC-383 | Draft |
-| G-06 | Board material, tracks and connector with a rating | Design | H-02, H-12 | Tracks and contacts carry the highest current; the board does not feed a flame | HW-003, HW-031 | TC-203, TC-394 | Draft |
+| G-06 | Board material, tracks and connector with a rating | Design | H-02, H-12 | Tracks and contacts carry the highest current; the board does not feed a flame | HW-003, HW-031 | TC-203, TC-394 | Approved |
 | G-07 | Heat margin of parts, surfaces and housing | Design | H-04, H-05 | Surfaces at most [60] degC; parts below their rating; housing [15] K below softening | SYS-066, HW-013, MECH-005 | TC-373, TC-213, TC-305 | Draft |
 | G-08 | Protection against a lasting over-voltage | Hardware | H-03, H-02 | **Does not exist.** TVS1 stops only short pulses | SYS-065 | TC-372 | Open |
-| G-09 | Flash limit on the final frame | Firmware | H-07 | Holds the last permitted frame when a flow asks for more than [3] flashes in one second. The user sets the rate below this limit, or "no flashing" | SYS-057, SW-026, SYS-083 | TC-354, TC-395, TC-399 | Draft |
+| G-09 | Flash limit on the final frame | Firmware | H-07 | Holds the last permitted frame when a flow asks for more than [3] flashes in one second. The user sets the rate below this limit, or "no flashing" | SYS-057, SW-026, SYS-083 | TC-354, TC-395, TC-399 | Approved |
 | G-10 | Limit for events | Firmware | H-07 | A fast source cannot drive the ring at its own rate | SW-020 | TC-367 | Approved |
 | G-11 | Diffuser | Design | H-06 | Spreads the light, so that no LED is a point source | MECH-002, SYS-075 | TC-302, TC-385 | Draft |
 | G-12 | Limit of the radio power | Firmware | H-08 | Fixed EU table; at most 20 dBm EIRP | SYS-068, SYS-067 | TC-375, TC-374 | Draft |
@@ -71,7 +71,7 @@
 **This is the most important question of a laboratory.** Firmware is not accepted as a safeguard without a special assessment *(verify)*. The figure sorts the safeguards by their kind.
 
 - **H-07, H-08 and H-13 have only firmware and words.** No hardware on the board can count flashes, limit the radio power or know if a state is true.
-- For H-07 the impact is the highest of the scale. A hardware measure was considered: a filter in the LED supply. It cannot separate a flash from a normal change of state, so it does not help. Thus the flash limit must be built and tested as a safety function. SW-026 (Draft) asks for this.
+- For H-07 the impact is the highest of the scale. A hardware measure was considered: a filter in the LED supply. It cannot separate a flash from a normal change of state, so it does not help. Thus the flash limit must be built and tested as a safety function. SW-026 asks for this.
 - For H-08 the worst case is 24.5 dBm EIRP, which is 280 mW. The exposure assessment must show the result for this case also (SYS-067, issue #47).
 - For H-13 the product is not an alarm (SYS-049). This limits the harm, and the words are important.
 - **H-03 has only words today.** The hardware safeguard G-08 does not exist.
@@ -98,7 +98,7 @@ Each line is one fault in a unit that is correct in all other points. "Expected"
 | F-13 | Water bridges the input | Current through the water; corrosion; heat | G-06, G-18, G-19 | H-12, H-02 | Distance between the pads |
 | F-14 | The unit is covered or in the sun | The surface gets hotter than calculated | G-03, G-07, G-18 | H-04, H-05 | **No temperature limit in the design** |
 | F-15 | The flash limit has an error | The ring can flash without a limit | G-10, G-15, G-18 | H-07 | SW-026 |
-| F-16 | The timer has turned the ring off, and the state is still a failure (normal use) | A person reads the dark ring as "nothing is wrong" | G-16, G-18 | H-13 | SYS-082, RISK-085: one weak LED as a reminder |
+| F-16 | The timer has turned the ring off, except one weak LED, and the state is still a failure (normal use) | A person does not see the weak LED and thinks that nothing is wrong | G-16, G-18 | H-13 | SYS-082, RISK-085: test if the weak LED is visible in a bright room |
 
 ## 6. What this shows
 

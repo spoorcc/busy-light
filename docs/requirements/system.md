@@ -817,7 +817,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Regulatory
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(b); EN 301 489-17, EN 301 489-1, EN 55032, EN 55035
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner decided the criterion of 1 s, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D16, and has not approved the complete text)
 
 ### SYS-065 Safety with any single fault
 
@@ -869,7 +869,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Regulatory
 - **Regulatory:** RED 2014/53/EU Art. 3(2), 10(2); EN 300 328 V2.2.2
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner decided 14 dBm and 20 MHz, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D15, and has not approved the complete text)
 
 ### SYS-069 Marking of the product
 
@@ -899,7 +899,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-071 Power use with the light off
 
-- **Statement:** With the ring off and the network connected, the device with its supply shall take at most [2.00] W from the mains.
+- **Statement:** With the ring off (one weak LED can stay on, SYS-082) and the network connected, the device with its supply shall take at most [2.00] W from the mains.
 - **Rationale:** Regulation (EU) 2023/826, networked standby of equipment without high network availability. The scope is not settled; designing to the limit avoids a late change. The 0.50 W limit of the regulation applies when the wireless connection is switched off by the user. The unit relies on one wireless connection, so it needs no such switch (Annex III, read). Whether showing a status is the main function, so that an active ring is not standby, is part of the open question.
 - **Parent:** NEED-011
 - **Acceptance criteria:** Measured at the mains side of a named USB-C charger over [30] min in the state ring off, network connected, and also while the network is lost and the unit searches for it. The mode, the time to reach it (SYS-082) and the values are in the user information.
@@ -1038,20 +1038,20 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** RED 2014/53/EU Art. 3(3)(e); CRA (EU) 2024/2847 Annex I Part I (2)(g); GDPR Art. 5, 25 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D14)
 
 ### SYS-082 Ring off after a time without a change
 
-- **Statement:** The device shall turn the ring off when nothing that it shows has changed for a time that the user can set, with this function on and set to [20] min at delivery and after a factory reset.
-- **Rationale:** Owner direction D10 of 2026-12-24. Regulation (EU) 2023/826 Annex III, if it applies, asks for this function, limits the default to 20 min, and lets the user switch it off after a warning. A dark ring can be read as "nothing is wrong" (hazard H-13), so each change must light the ring again.
+- **Statement:** The device shall turn the ring off, except one weak LED in the colour of the state, when nothing that it shows has changed for a time that the user can set, with this function on and set to [20] min at delivery and after a factory reset.
+- **Rationale:** Owner direction D10 of 2026-12-24. Regulation (EU) 2023/826 Annex III, if it applies, asks for this function, limits the default to 20 min, and lets the user switch it off after a warning. A dark ring can be read as "nothing is wrong" (hazard H-13), so each change must light the ring again, and one LED stays on as a reminder (owner decision D13).
 - **Parent:** NEED-011, NEED-001
-- **Acceptance criteria:** (1) The user can set [1] min to [24] h, or "never", in the web interface. (2) At each choice of more than [20] min or "never", the interface warns that the unit uses more energy. The set-up procedure does not offer this choice. (3) A new state, a new device pattern, a fault, a source error or a stale indication lights the ring within [1] s and starts the time again. A repeated equal state does not, and a moving effect alone does not. (4) A short press of the button lights the ring again and shows the present state. (5) The web interface shows the present state also when the ring is off, and it says that the ring is off by the timer. (6) After a factory reset the function is on with [20] min.
+- **Acceptance criteria:** (1) The user can set [1] min to [24] h, or "never", in the web interface. (2) At each choice of more than [20] min or "never", the interface warns that the unit uses more energy. The set-up procedure does not offer this choice. (3) A new state, a new device pattern, a fault, a source error or a stale indication lights the ring within [1] s and starts the time again. A repeated equal state does not, and a moving effect alone does not. (4) A short press of the button lights the ring again and shows the present state. (5) The web interface shows the present state also when the ring is off, and it says that the ring is off by the timer. (6) After a factory reset the function is on with [20] min. (7) The LED that stays on is steady, has at most [5] % of full brightness and follows each change of state.
 - **Verification method:** Test
 - **Verified by:** TC-398
 - **Category:** Functional
 - **Regulatory:** (EU) 2023/826 Annex III, power management for networked equipment (scope open, issue #57)
 - **Priority:** Must
-- **Status:** Draft (direction of the owner of 2026-12-24, `docs/journal/2026-12-24-ring-off-and-flash-rate.md`; the owner has not approved this text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D12, D13)
 
 ### SYS-083 Flash rate set by the user
 
@@ -1064,4 +1064,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** GPSR (EU) 2023/988 *(verify)*; flash guidance as for SYS-057 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (direction of the owner of 2026-12-24, `docs/journal/2026-12-24-ring-off-and-flash-rate.md`; the owner has not approved this text)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D12)
+
+### SYS-084 Luminous flux of units for sale
+
+- **Statement:** A unit that is supplied to another person shall give a luminous flux of less than [60] lm at each cap that its firmware can use.
+- **Rationale:** Owner decision D17 of 2026-12-24. A light source in the sense of Regulation (EU) 2019/2020 starts at 60 lm, so a unit below this value is outside its scope. Less light also gives a cooler surface (H-04) and less glare (H-06). A status light does not need to light a room.
+- **Parent:** NEED-011, SYS-001
+- **Acceptance criteria:** (1) The flux of a unit in its housing, at full white and at the highest cap in the release, is below [60] lm, with the uncertainty of the measurement and the spread of the LED bins included. (2) A release for supply does not contain a cap above the measured one. (3) The measurement is repeated when the LED, the diffuser or the cap changes.
+- **Verification method:** Test, Inspection
+- **Verified by:** TC-400
+- **Category:** Regulatory
+- **Regulatory:** Regulation (EU) 2019/2020 Art. 2 (scope open, issue #58)
+- **Priority:** Must
+- **Status:** Draft (written by the assistant for owner decision D17, `docs/journal/2026-12-24-approval-of-the-new-requirements.md`; the owner has not approved this text)

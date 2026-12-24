@@ -367,7 +367,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Safety
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(a) *(verify)*; GPSR (EU) 2023/988 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D14)
 
 ### SW-027 Repeat of the LED frame
 
@@ -380,4 +380,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Reliability
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(b)
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D14)

@@ -482,4 +482,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Safety
 - **Regulatory:** RED 2014/53/EU Art. 3(1)(a); LVD 2014/35/EU Annex I 2(b), 3(c); EN IEC 62368-1 *(verify)*
 - **Priority:** Must
-- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not approved it)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve new reqs, 2 yes, your recommendations ok"; recorded by the assistant, `docs/journal/2026-12-24-approval-of-the-new-requirements.md` D14)
