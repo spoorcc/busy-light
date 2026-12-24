@@ -815,7 +815,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** Parts fail and heat; can start RISK-068
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, 2026-12-24; the owner assesses)
 - **Mitigated by:** SYS-065
-- **Residual risk (after mitigation):** **No design measure.** Owner decision needed
+- **Residual risk (after mitigation):** **No design measure.** ADR-0042 (Proposed) waits for the decision of the owner
 - **Verified by:** TC-372. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
 
@@ -925,7 +925,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** Hot track or part, smoke, in the worst case fire
 - **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, 2026-12-24; the owner assesses)
 - **Mitigated by:** HW-031, HW-003, MECH-016, SYS-065
-- **Residual risk (after mitigation):** Not assessed
+- **Residual risk (after mitigation):** Not assessed. ADR-0042 (Proposed) makes the short less probable; TC-394 decides
 - **Verified by:** TC-394, TC-372. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
 
