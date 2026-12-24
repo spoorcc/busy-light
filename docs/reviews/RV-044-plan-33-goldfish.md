@@ -2,7 +2,7 @@
 
 - **Subject:** `docs/plans/33-settings-store.md`, ADR-0042, SW-023 to SW-025, and the corrected texts of SYS-003, SYS-006, SYS-015, SYS-039 and SYS-040
 - **Type:** Design (comprehension, antagonistic, readiness)
-- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one each on revisions 2 to 5. No owner review. Not an approval.
+- **Date:** 2026-12-24  **Reviewer(s):** stateless subagents: three on revision 1, one each on revisions 2 to 6. No owner review. Not an approval.
 - **Independent?** no for the author. The reviewers had no conversation context. The original reports are not stored; this table is the record.
 
 ## Findings on revision 1
@@ -106,6 +106,24 @@ One stateless reviewer with the draft program: **NO-GO**. "Rule" is a rule of pl
 | 61 | Medium | One stuck sector stops the erase of the sectors after it | Rule 17: erase the other ones first | Text revised |
 | 62 | Medium | One wrong bit in a header, without an error, can hide the newest image | Rules 2 and 3: scan a damaged sector again; the CRC covers the bytes that are used | Text revised |
 | 63 | Low | The mark does not fit units of 32 bytes | Section 7 | Text revised |
+
+## Findings on revision 6
+
+One stateless reviewer with the draft program and an own random test: **GO for step 1, with text corrections first**. The own test found no loss in 404 000 starts with 283 239 cuts. "Rule" is a rule of plan 33, revision 7.
+
+| # | Severity | Finding | Resolution | Status |
+|---|----------|---------|------------|--------|
+| 64 | Medium | A value that has a complete image in it can count as an image after a cut | Rule 14: such a value is refused | Text revised |
+| 65 | Medium | A cut in the last save of a newer firmware, and then a rollback, loses its settings | Rules 13, 16 and 18 keep a damaged sector of a newer format | Text revised |
+| 66 | Medium | The state can report a failed wipe before the wipe starts. The author found the same with a test of the service | 4.3, `cfg_service_state` | Text revised |
+| 67 | Medium | The random test has fewer cuts than SW-023 asks for, and does not compare all bytes after a wipe | Section 6 | Text revised |
+| 68 | Low | A sector that cannot be erased and two cuts can give the same number two times | Section 7, limit of two faults | Accepted by the author; the owner is not asked yet |
+| 69 | Low | A stuck sector after a wipe does not stop the store if there are settings of a newer format | Rules 16 and 17 | Text revised |
+| 70 | Low | It is not clear when a sector with a failed copy is used again | Rule 12 | Text revised |
+| 71 | Low | With errors, a start can erase more than 8 times and come near the watchdog time | 4.4: each sector at most one time | Text revised |
+| 72 | Low | Without a blank sector, a copy can erase the settings of a newer format too early | Rule 12: as the last one | Text revised |
+
+The implementation starts on this GO. The corrections change rules, so their tests are part of the first step.
 
 ## Findings by the author
 
