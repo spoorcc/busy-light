@@ -1,11 +1,11 @@
 --- a/sw/app/src/cfg/cfg_service.c
 +++ b/sw/app/src/cfg/cfg_service.c
-@@ -221,7 +221,7 @@
+@@ -231,7 +231,7 @@
  
- static bool unchanged(void)
+ static bool unchanged(const struct area *a)
  {
--	return work.saved && (work.len == settings_len) &&
-+	return (work.len == settings_len) &&
- 	       (memcmp(&work.slot[CFG_HEAD], settings, settings_len) == 0);
+-	return a->work.saved && (a->work.len == a->len) &&
++	return (a->work.len == a->len) &&
+ 	       (memcmp(&a->work.slot[CFG_HEAD], a->payload, a->len) == 0);
  }
  

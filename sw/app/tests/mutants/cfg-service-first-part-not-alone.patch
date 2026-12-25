@@ -1,11 +1,11 @@
 --- a/sw/app/src/cfg/cfg_service.c
 +++ b/sw/app/src/cfg/cfg_service.c
-@@ -319,7 +319,7 @@
- 		rc = check_part(work.done, n);
+@@ -330,7 +330,7 @@
+ 		rc = check_part(a, a->work.done, n);
  	} else {
  		/* the first part alone (plan 33, section 4.2) */
--		n = (work.done == 0U) ? CFG_ALIGN : MIN(rest, CFG_PIECE);
+-		n = (a->work.done == 0U) ? CFG_ALIGN : MIN(rest, CFG_PIECE);
 +		n = MIN(rest, CFG_PIECE);
- 		rc = write_part(work.done, n);
+ 		rc = write_part(a, a->work.done, n);
  	}
  	if (rc != 0) {

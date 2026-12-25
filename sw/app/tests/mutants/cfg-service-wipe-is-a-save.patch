@@ -1,11 +1,11 @@
 --- a/sw/app/src/cfg/cfg_service.c
 +++ b/sw/app/src/cfg/cfg_service.c
-@@ -228,7 +228,7 @@
- static void idle(uint32_t now_ms)
+@@ -238,7 +238,7 @@
+ static void idle(struct area *a, uint32_t now_ms)
  {
- 	if (wipe_wanted) {
--		begin(true);
-+		begin(false);
+ 	if (a->wipe_wanted) {
+-		begin(a, true);
++		begin(a, false);
  		return;
  	}
- 	if (!times.open || (!times.now && ((now_ms - times.last_ms) < QUIET_MS) &&
+ 	if (!a->times.open || (!a->times.now && ((now_ms - a->times.last_ms) < QUIET_MS) &&

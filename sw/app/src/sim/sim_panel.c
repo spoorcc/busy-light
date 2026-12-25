@@ -78,7 +78,7 @@ static void on_pass(void *user, uint32_t now_ms)
 	st.preset = flow_thread_preset();
 	st.rank = (uint32_t)mux->rank;
 	st.held = mux->held;
-	st.store = (uint32_t)cfg_service_state();
+	st.store = (uint32_t)cfg_service_state(CFG_SETTINGS);
 	st.level = (uint32_t)power_cap_level(pc);
 	st.budget_ua = power_cap_budget_ua(pc);
 	st.backoff_s = pc->store.backoff_remaining_s;
@@ -127,7 +127,7 @@ static int on_flow(char *json, size_t len)
 		sim_state_end_test();
 		/* The light changes in all cases; the page shows from the state if the choice is
 		 * not saved (plan 33 section 4.4). */
-		int saved = cfg_service_set(CFG_ID_FLOW, name, strlen(name));
+		int saved = cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, name, strlen(name));
 
 		if (saved != 0) {
 			LOG_WRN("flow %s is not saved: %d", name, saved);

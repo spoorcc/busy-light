@@ -112,6 +112,6 @@ offset="$(sed -n 's/.*cfg_partition: partition@\([0-9a-f]*\).*/0x\1/p' sw/app/bo
 cp "$flash" build-qemu/flash_settings.bin
 python3 -I scripts/sim_settings_image.py build-qemu/flash_settings.bin "$offset" level-gauge
 run_qemu build-qemu/qemu_settings.log 5 build-qemu/flash_settings.bin
-expect build-qemu/qemu_settings.log 'cfg: settings: 0, number 1, sector 0'
+expect build-qemu/qemu_settings.log 'cfg: area 0: 0, number 1, sector 0'
 expect build-qemu/qemu_settings.log 'flow: flow level-gauge'
 echo "sim: the image started the stored flow"

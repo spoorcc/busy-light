@@ -44,7 +44,7 @@ static uint32_t settle(void)
 {
 	uint32_t from = now;
 
-	while ((cfg_service_state() == CFG_PENDING) && ((now - from) < 60000U)) {
+	while ((cfg_service_state(CFG_SETTINGS) == CFG_PENDING) && ((now - from) < 60000U)) {
 		step();
 	}
 	return now - from;
@@ -53,15 +53,18 @@ static uint32_t settle(void)
 static int restart(void)
 {
 	fake_power_on(&f);
-	return cfg_service_init(&f.api);
+	return cfg_service_init(CFG_SETTINGS, &f.api);
 }
 
-static int set(const char *name) { return cfg_service_set(CFG_ID_FLOW, name, strlen(name)); }
+static int set(const char *name)
+{
+	return cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, name, strlen(name));
+}
 
 static void expect(const char *name)
 {
 	char got[33] = {0};
-	int n = cfg_service_get(CFG_ID_FLOW, got, sizeof(got) - 1U);
+	int n = cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, got, sizeof(got) - 1U);
 
 	if (name == NULL) {
 		zassert_equal(n, -ENOENT, "%d %s", n, got);
@@ -86,8 +89,9 @@ static void before(void *fixture)
 	ARG_UNUSED(fixture);
 	fake_init(&f, 0x13579BU);
 	now = 0xFFFFF000U; /* the clock goes through 0 in each test */
-	zassert_equal(cfg_service_init(&f.api), -ENOENT);
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &f.api), -ENOENT);
+	zassert_equal(cfg_service_init(CFG_CONNECTION, NULL), -EIO); /* only its own tests use it */
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 }
 
 ZTEST(cfg_service, test_save_and_start)
@@ -97,11 +101,11 @@ ZTEST(cfg_service, test_save_and_start)
 	expect(NULL);
 	zassert_ok(set("level-gauge"));
 	expect("level-gauge");
-	zassert_equal(cfg_service_state(), CFG_PENDING);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_PENDING);
 	run_ms(200U);
 	zassert_equal(f.writes, writes, "nothing before 200 ms");
 	zassert_true(settle() <= 100U);
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_ok(restart());
 	expect("level-gauge");
 	zassert_equal(f.erases, 0U);
@@ -114,7 +118,7 @@ ZTEST(cfg_service, test_equal_value)
 	zassert_ok(set("a"));
 	(void)settle();
 	zassert_ok(set("a"));
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	/* back to the saved value before the save: no write */
 	uint32_t writes = f.writes;
 
@@ -122,10 +126,10 @@ ZTEST(cfg_service, test_equal_value)
 	step();
 	zassert_ok(set("a"));
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_equal(f.writes, writes);
 	/* deleted */
-	zassert_ok(cfg_service_set(CFG_ID_FLOW, NULL, 0U));
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, NULL, 0U));
 	(void)settle();
 	zassert_ok(restart());
 	expect(NULL);
@@ -158,19 +162,19 @@ ZTEST(cfg_service, test_change_during_a_save)
 	(void)memset(big, 0x33, sizeof(big));
 	for (uint32_t steps = 20U; steps < 50U; steps++) {
 		before(NULL);
-		zassert_ok(cfg_service_set(FILLER, big, 600U));
+		zassert_ok(cfg_service_set(CFG_SETTINGS, FILLER, big, 600U));
 		zassert_ok(set("one"));
 		run_ms(steps * PASS_MS);
 		zassert_ok(set("two"));
-		zassert_equal(cfg_service_state(), CFG_PENDING);
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_PENDING);
 		expect("two");
 		uint32_t t = settle();
 
 		zassert_true(t <= 800U, "%u: %u ms", steps, t);
-		zassert_equal(cfg_service_state(), CFG_SAVED);
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 		zassert_ok(restart());
 		expect("two");
-		zassert_equal(cfg_service_get(FILLER, big, sizeof(big)), 600);
+		zassert_equal(cfg_service_get(CFG_SETTINGS, FILLER, big, sizeof(big)), 600);
 	}
 }
 
@@ -186,7 +190,7 @@ ZTEST(cfg_service, test_one_error)
 		f.fail_call = f.calls + call;
 		uint32_t t = settle();
 
-		zassert_equal(cfg_service_state(), CFG_SAVED);
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 		zassert_equal(t >= 1000U, call <= 5U, "call %u: %u ms", call, t);
 		zassert_ok(restart());
 		expect("new");
@@ -208,7 +212,7 @@ ZTEST(cfg_service, test_three_errors_then_a_change)
 		zassert_ok(set("new"));
 		uint32_t t = settle();
 
-		zassert_equal(cfg_service_state(), CFG_FAILED);
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 		zassert_true((t >= 2000U) && (t <= 2600U), "%u ms", t);
 		uint32_t writes = f.writes;
 
@@ -221,7 +225,7 @@ ZTEST(cfg_service, test_three_errors_then_a_change)
 	zassert_ok(set("new"));
 	step();
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_ok(restart());
 	expect("new");
 }
@@ -231,32 +235,33 @@ ZTEST(cfg_service, test_full)
 	uint32_t n = 0U;
 
 	(void)memset(big, 0x44, sizeof(big));
-	while (cfg_service_state() == CFG_SAVED) {
+	while (cfg_service_state(CFG_SETTINGS) == CFG_SAVED) {
 		n++;
 		(void)memcpy(big, &n, sizeof(n));
-		zassert_ok(cfg_service_set(FILLER, big, CFG_PAYLOAD_MAX - 40U));
+		zassert_ok(cfg_service_set(CFG_SETTINGS, FILLER, big, CFG_PAYLOAD_MAX - 40U));
 		(void)settle();
 	}
 	zassert_equal(n, 14U);
-	zassert_equal(cfg_service_state(), CFG_FULL);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FULL);
 	zassert_equal(set("x"), -EAGAIN);
 	expect(NULL);
-	zassert_ok(cfg_service_set(FILLER, big, CFG_PAYLOAD_MAX - 40U), "equal: no change");
+	zassert_ok(cfg_service_set(CFG_SETTINGS, FILLER, big, CFG_PAYLOAD_MAX - 40U),
+		   "equal: no change");
 	zassert_ok(restart());
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_ok(set("x"));
-	zassert_equal(cfg_service_set(FILLER + 1U, big, 100U), -ENOSPC);
+	zassert_equal(cfg_service_set(CFG_SETTINGS, FILLER + 1U, big, 100U), -ENOSPC);
 	(void)settle();
 	/* full again, then a wipe */
-	while (cfg_service_state() == CFG_SAVED) {
+	while (cfg_service_state(CFG_SETTINGS) == CFG_SAVED) {
 		n++;
 		(void)memcpy(big, &n, sizeof(n));
-		zassert_ok(cfg_service_set(FILLER, big, CFG_PAYLOAD_MAX - 40U));
+		zassert_ok(cfg_service_set(CFG_SETTINGS, FILLER, big, CFG_PAYLOAD_MAX - 40U));
 		(void)settle();
 	}
-	zassert_ok(cfg_service_wipe());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_WIPED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_WIPED);
 }
 
 /* A change at the last place, in each step: refused, or saved. */
@@ -267,7 +272,7 @@ ZTEST(cfg_service, test_change_at_the_last_place)
 	(void)memset(big, 0x55, sizeof(big));
 	for (uint32_t n = 1U; n <= 13U; n++) {
 		(void)memcpy(big, &n, sizeof(n));
-		zassert_ok(cfg_service_set(FILLER, big, CFG_PAYLOAD_MAX - 40U));
+		zassert_ok(cfg_service_set(CFG_SETTINGS, FILLER, big, CFG_PAYLOAD_MAX - 40U));
 		(void)settle();
 	}
 	zassert_equal(f.erases, CFG_SECTORS);
@@ -277,7 +282,8 @@ ZTEST(cfg_service, test_change_at_the_last_place)
 		before(NULL);
 		for (uint32_t n = 1U; n <= 13U; n++) {
 			(void)memcpy(big, &n, sizeof(n));
-			zassert_ok(cfg_service_set(FILLER, big, CFG_PAYLOAD_MAX - 40U));
+			zassert_ok(
+			    cfg_service_set(CFG_SETTINGS, FILLER, big, CFG_PAYLOAD_MAX - 40U));
 			(void)settle();
 		}
 		zassert_mem_equal(f.mem, full.mem, sizeof(f.mem));
@@ -287,7 +293,7 @@ ZTEST(cfg_service, test_change_at_the_last_place)
 
 		zassert_true((rc == 0) || (rc == -EAGAIN));
 		(void)settle();
-		zassert_not_equal(cfg_service_state(), CFG_FAILED);
+		zassert_not_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 		zassert_ok(restart());
 		expect((rc == 0) ? "more" : "last");
 	}
@@ -296,13 +302,13 @@ ZTEST(cfg_service, test_change_at_the_last_place)
 /* A wipe in each step of a save, and in RETRY and FAILED. */
 static void wipe_and_check(void)
 {
-	zassert_ok(cfg_service_wipe());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	expect(NULL);
 	zassert_equal(set("late"), -ESHUTDOWN);
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_WIPED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_WIPED);
 	zassert_equal(set("late"), -ESHUTDOWN);
-	zassert_ok(cfg_service_wipe());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	uint32_t writes = f.writes;
 
 	run_ms(3000U);
@@ -333,14 +339,14 @@ ZTEST(cfg_service, test_wipe_after_errors)
 	zassert_ok(set("secret1"));
 	f.bad_write = true;
 	run_ms(500U);
-	zassert_equal(cfg_service_state(), CFG_PENDING); /* RETRY */
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_PENDING); /* RETRY */
 	f.bad_write = false;
 	wipe_and_check();
 
 	f.bad_write = true;
 	zassert_ok(set("secret2"));
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_FAILED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 	f.bad_write = false;
 	wipe_and_check();
 }
@@ -362,7 +368,7 @@ ZTEST(cfg_service, test_order_of_the_parts)
 	f.mem[at + 32U + 16U] ^= 1U; /* a wrong bit before the check */
 	(void)settle();
 	zassert_mem_equal(&f.mem[at + 64U], blank, 32U, "no last part");
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_ok(restart());
 	expect("abc");
 }
@@ -373,20 +379,20 @@ ZTEST(cfg_service, test_wipe_directly_after_a_failed_save)
 	f.bad_write = true;
 	zassert_ok(set("secret"));
 	(void)settle();
-	zassert_equal(cfg_service_state(), CFG_FAILED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 	f.bad_write = false;
-	zassert_ok(cfg_service_wipe());
-	for (uint32_t i = 0U; (i < 100U) && (cfg_service_state() != CFG_WIPED); i++) {
-		zassert_equal(cfg_service_state(), CFG_PENDING);
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
+	for (uint32_t i = 0U; (i < 100U) && (cfg_service_state(CFG_SETTINGS) != CFG_WIPED); i++) {
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_PENDING);
 		step();
 	}
-	zassert_equal(cfg_service_state(), CFG_WIPED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_WIPED);
 }
 
 ZTEST(cfg_service, test_value_that_looks_like_an_image)
 {
 	zassert_equal(set("LMN1"), -EINVAL);
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	expect(NULL);
 }
 
@@ -396,7 +402,7 @@ ZTEST(cfg_service, test_stuck_sector)
 	(void)memset(&f.mem[5U * CFG_SECTOR_SIZE], 0, 64U);
 	fake_power_on(&f);
 	f.bad_erase = BIT(5);
-	zassert_equal(cfg_service_init(&f.api), -ENOENT);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &f.api), -ENOENT);
 	zassert_ok(set("a"));
 	(void)settle();
 	zassert_ok(restart());
@@ -409,13 +415,13 @@ ZTEST(cfg_service, test_wipe_without_a_place)
 	zassert_ok(set("secret"));
 	(void)settle();
 	f.bad_write = true;
-	zassert_ok(cfg_service_wipe());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	uint32_t t = settle();
 
-	zassert_equal(cfg_service_state(), CFG_FAILED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 	zassert_true((t >= 8000U) && (t < 10000U), "%u", t);
 	run_ms(3000U);
-	zassert_equal(cfg_service_state(), CFG_FAILED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FAILED);
 	zassert_ok(restart(), "the wipe was not reported");
 	expect("secret");
 }
@@ -428,29 +434,29 @@ ZTEST(cfg_service, test_locked_and_not_clean)
 		if (kind == 0U) {
 			fake_power_on(&f);
 			f.bad_read = BIT(3);
-			zassert_equal(cfg_service_init(&f.api), -EIO);
+			zassert_equal(cfg_service_init(CFG_SETTINGS, &f.api), -EIO);
 		} else {
-			zassert_equal(cfg_service_init(NULL), -EIO);
+			zassert_equal(cfg_service_init(CFG_SETTINGS, NULL), -EIO);
 		}
-		zassert_equal(cfg_service_state(), CFG_LOCKED);
+		zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_LOCKED);
 		expect(NULL);
 		zassert_equal(set("x"), -EROFS);
-		zassert_equal(cfg_service_wipe(), -EROFS);
+		zassert_equal(cfg_service_wipe(CFG_SETTINGS), -EROFS);
 		run_ms(3000U);
 	}
 	zassert_ok(restart());
 	expect("secret");
 
-	zassert_ok(cfg_service_wipe());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	(void)settle();
 	/* the wipe is behind the settings, in sector 0: the start must erase it */
 	fake_power_on(&f);
 	f.bad_erase = BIT(0);
-	zassert_equal(cfg_service_init(&f.api), -ENOTEMPTY);
-	zassert_equal(cfg_service_state(), CFG_UNCLEAN);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &f.api), -ENOTEMPTY);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_UNCLEAN);
 	expect(NULL);
 	zassert_equal(set("x"), -EROFS);
-	zassert_equal(cfg_service_wipe(), -EROFS);
+	zassert_equal(cfg_service_wipe(CFG_SETTINGS), -EROFS);
 	run_ms(3000U);
 	zassert_equal(restart(), -ENOENT);
 	zassert_false(in_flash("secret"));
@@ -478,13 +484,125 @@ ZTEST(cfg_service, test_damaged_records)
 	zassert_ok(restart());
 	expect("abc");
 	zassert_ok(set("abc"));
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	zassert_ok(set("abd"));
 	zassert_ok(set("abc"));
 	(void)settle();
 	zassert_true(f.writes > 0U, "the payload in the flash is not this one");
 	zassert_ok(restart());
 	expect("abc");
+}
+
+/* ---- two areas (SW-024, SW-029; plan 38, M1) ---- */
+
+static struct fake_flash g;
+
+/* One pass, with the limits of SW-024 for both areas together. True: a write of the second. */
+static bool step_both(void)
+{
+	uint32_t first = f.writes;
+	uint32_t second = g.writes;
+	uint32_t work = f.work + g.work;
+
+	now += PASS_MS;
+	cfg_service_step(now);
+	zassert_true(((f.writes - first) + (g.writes - second)) <= 1U, "two writes in a pass");
+	zassert_true(((f.work + g.work) - work) <= CFG_PIECE, "a write above 64 bytes");
+	return g.writes != second;
+}
+
+static void settle_both(void)
+{
+	for (uint32_t i = 0U; (i < 1000U) && ((cfg_service_state(CFG_SETTINGS) == CFG_PENDING) ||
+					      (cfg_service_state(CFG_CONNECTION) == CFG_PENDING));
+	     i++) {
+		(void)step_both();
+	}
+}
+
+static void second_area(void)
+{
+	fake_init(&g, 0x2468U);
+	zassert_equal(cfg_service_init(CFG_CONNECTION, &g.api), -ENOENT);
+	(void)memset(big, 0x66, sizeof(big));
+}
+
+ZTEST(cfg_service, test_two_areas_change_together)
+{
+	uint32_t from;
+
+	second_area();
+	zassert_ok(set("abc"));
+	zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, big, 1900U));
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_CONNECTION, big, sizeof(big)), -ENOENT);
+	from = now;
+	while (cfg_service_state(CFG_SETTINGS) == CFG_PENDING) {
+		(void)step_both();
+	}
+	zassert_true((now - from) < 500U, "the short one does not wait for the long one");
+	settle_both();
+	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_SAVED);
+	zassert_ok(restart());
+	fake_power_on(&g);
+	zassert_ok(cfg_service_init(CFG_CONNECTION, &g.api));
+	expect("abc");
+	zassert_equal(cfg_service_get(CFG_CONNECTION, CFG_ID_CONNECTION, big, sizeof(big)), 1900);
+}
+
+/* A power cut after each pass: each area has its old or its new value. */
+ZTEST(cfg_service, test_two_areas_and_a_power_cut)
+{
+	uint32_t old = 0U;
+	uint32_t new = 0U;
+
+	for (uint32_t passes = 0U; passes < 130U; passes++) {
+		before(NULL);
+		second_area();
+		zassert_ok(set("old"));
+		zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, big, 1000U));
+		settle_both();
+		zassert_ok(set("new"));
+		zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, big, 1900U));
+		for (uint32_t i = 0U; i < passes; i++) {
+			(void)step_both();
+		}
+		zassert_ok(restart());
+		fake_power_on(&g);
+		zassert_ok(cfg_service_init(CFG_CONNECTION, &g.api));
+		int n = cfg_service_get(CFG_CONNECTION, CFG_ID_CONNECTION, big, sizeof(big));
+		char name[4] = {0};
+
+		zassert_true((n == 1000) || (n == 1900), "%d", n);
+		old += (n == 1000) ? 1U : 0U;
+		new += (n == 1900) ? 1U : 0U;
+		zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, name, 3U), 3);
+		zassert_true((strcmp(name, "old") == 0) || (strcmp(name, "new") == 0));
+	}
+	zassert_true((old > 0U) && (new > 0U));
+}
+
+ZTEST(cfg_service, test_the_areas_do_not_share_errors_or_a_wipe)
+{
+	second_area();
+	zassert_ok(set("abc"));
+	zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, "secret", 6U));
+	g.bad_write = true;
+	settle_both();
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_FAILED);
+	g.bad_write = false;
+	zassert_ok(cfg_service_wipe(CFG_CONNECTION));
+	settle_both();
+	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_WIPED);
+	zassert_ok(set("abd"));
+	settle_both();
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
+	zassert_equal(cfg_service_init(CFG_CONNECTION, NULL), -EIO);
+	expect("abd");
+	zassert_ok(set("abe"));
+	settle_both();
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_LOCKED);
 }
 
 ZTEST_SUITE(cfg_service, NULL, NULL, before, NULL, NULL);

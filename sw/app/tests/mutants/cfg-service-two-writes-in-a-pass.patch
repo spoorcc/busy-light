@@ -1,0 +1,15 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -399,6 +399,12 @@
+ 	if (next == NULL) {
+ 		return;
+ 	}
++	for (uint32_t i = 0U; i < (uint32_t)CFG_AREAS; i++) {
++		if ((&areas[i] != next) && needs_flash(&areas[i])) {
++			rc = flash_step(&areas[i]);
++			finish_locked(&areas[i], rc, now_ms);
++		}
++	}
+ 	rc = flash_step(next); /* only the main loop writes `state` */
+ 	take();
+ 	finish_locked(next, rc, now_ms);

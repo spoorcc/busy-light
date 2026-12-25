@@ -520,6 +520,20 @@
       "description": "A failed save counts as saved, so no attempt follows."
     },
     {
+      "name": "cfg-service-two-writes-in-a-pass",
+      "patch": "cfg-service-two-writes-in-a-pass.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "Both areas write in one pass."
+    },
+    {
+      "name": "cfg-service-no-turn",
+      "patch": "cfg-service-no-turn.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The second area always goes first."
+    },
+    {
       "name": "cfg-service-no-check",
       "patch": "cfg-service-no-check.patch",
       "file": "sw/app/src/cfg/cfg_service.c",

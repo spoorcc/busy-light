@@ -1,6 +1,6 @@
 --- a/sw/app/src/app_start.c
 +++ b/sw/app/src/app_start.c
-@@ -41,7 +41,7 @@
+@@ -76,7 +76,7 @@
  	}
  	rc = flow_thread_start(preset);
  	if (rc == 0) {

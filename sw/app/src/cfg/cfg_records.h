@@ -19,7 +19,9 @@ enum cfg_id {
 	/* in the partition of the identity only (SW-027) */
 	CFG_ID_PRIVATE_KEY = 100, /* 32 bytes, P-256 */
 	CFG_ID_CERTIFICATE = 101, /* DER, up to 512 bytes */
-	CFG_ID_PUSH_TOKEN = 102	  /* 16 random bytes */
+	CFG_ID_PUSH_TOKEN = 102,  /* 16 random bytes */
+	/* in the partition of the connection only (SW-029) */
+	CFG_ID_CONNECTION = 200 /* poll/connection.h */
 };
 
 /* Length of the data, or -ENOENT, or -EMSGSIZE if it does not fit in cap. */

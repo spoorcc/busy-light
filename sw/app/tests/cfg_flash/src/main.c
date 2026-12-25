@@ -71,7 +71,7 @@ static void before(void *unused)
 	(void)memset(memory, 0x5A, memory_size);
 	(void)memset(&seen, 0, sizeof(seen));
 	zassert_ok(cfg_flash_zephyr_open(&flash));
-	zassert_equal(cfg_service_init(&flash), -ENOENT);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &flash), -ENOENT);
 	zassert_equal(seen.erases, CFG_SECTORS, "a new device has no marks");
 }
 
@@ -100,20 +100,21 @@ static void pass(void)
 
 static enum cfg_service_state settle(void)
 {
-	for (uint32_t i = 0U; (i < 1000U) && (cfg_service_state() == CFG_PENDING); i++) {
+	for (uint32_t i = 0U; (i < 1000U) && (cfg_service_state(CFG_SETTINGS) == CFG_PENDING);
+	     i++) {
 		pass();
 	}
-	return cfg_service_state();
+	return cfg_service_state(CFG_SETTINGS);
 }
 
 ZTEST(cfg_flash, test_a_setting_is_there_after_a_start)
 {
 	char back[8] = {0};
 
-	zassert_ok(cfg_service_set(CFG_ID_FLOW, "abc", 3U));
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, "abc", 3U));
 	zassert_equal(settle(), CFG_SAVED);
-	zassert_ok(cfg_service_init(&flash));
-	zassert_equal(cfg_service_get(CFG_ID_FLOW, back, sizeof(back)), 3);
+	zassert_ok(cfg_service_init(CFG_SETTINGS, &flash));
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, back, sizeof(back)), 3);
 	zassert_str_equal(back, "abc");
 }
 
@@ -127,19 +128,19 @@ ZTEST(cfg_flash, test_no_erase_in_operation)
 	while ((rc == 0) && (saves < 100U)) {
 		saves++;
 		(void)memset(value, 'a' + (int)(saves % 26U), sizeof(value));
-		rc = cfg_service_set(CFG_ID_FLOW, value, sizeof(value));
+		rc = cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, value, sizeof(value));
 		(void)settle();
 	}
 	zassert_equal(rc, -EAGAIN);
 	zassert_true(saves > 10U, "%u", saves);
-	zassert_equal(cfg_service_state(), CFG_FULL);
-	zassert_ok(cfg_service_wipe());
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_FULL);
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
 	zassert_equal(settle(), CFG_WIPED);
 	for (uint32_t i = 0U; i < 100U; i++) {
 		pass();
 	}
-	zassert_equal(cfg_service_init(&flash), -ENOENT);
-	zassert_equal(cfg_service_get(CFG_ID_FLOW, back, sizeof(back)), -ENOENT);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &flash), -ENOENT);
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, back, sizeof(back)), -ENOENT);
 	for (size_t at = AREA_START; at < (size_t)AREA_END - 8U; at++) {
 		zassert_false((memory[at] >= 'a') &&
 				  (memcmp(&memory[at], &memory[at + 1U], 7U) == 0) &&

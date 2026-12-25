@@ -126,12 +126,13 @@ static void power_cap_start(enum power_reset_cause cause)
 static void store_name(const char *name)
 {
 	fake_power_on(&f);
-	zassert_true(cfg_service_init(&f.api) <= 0);
-	zassert_ok(cfg_service_set(CFG_ID_FLOW, name, strlen(name)));
-	for (uint32_t t = 0U; (t < 10000U) && (cfg_service_state() == CFG_PENDING); t += 20U) {
+	zassert_true(cfg_service_init(CFG_SETTINGS, &f.api) <= 0);
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, name, strlen(name)));
+	for (uint32_t t = 0U; (t < 10000U) && (cfg_service_state(CFG_SETTINGS) == CFG_PENDING);
+	     t += 20U) {
 		cfg_service_step(t);
 	}
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	fake_power_on(&f);
 }
 
@@ -140,8 +141,8 @@ static void expect_name(const char *name)
 	char back[33] = {0};
 
 	fake_power_on(&f);
-	zassert_ok(cfg_service_init(&f.api));
-	zassert_equal(cfg_service_get(CFG_ID_FLOW, back, 32U), (int)strlen(name));
+	zassert_ok(cfg_service_init(CFG_SETTINGS, &f.api));
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, back, 32U), (int)strlen(name));
 	zassert_str_equal(back, name);
 }
 
@@ -206,9 +207,9 @@ ZTEST(app_start, test_the_stored_flow)
 	zassert_str_equal(flow_thread_preset(), "other");
 	zassert_equal(first_light() & 0xFFFF00U, 0U, "blue");
 	/* the frame hook saves a new choice */
-	zassert_ok(cfg_service_set(CFG_ID_FLOW, "default-status", 14U));
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, "default-status", 14U));
 	loop(1000U);
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	expect_name("default-status");
 }
 
@@ -235,9 +236,9 @@ ZTEST(app_start, test_a_name_that_no_flow_has)
 ZTEST(app_start, test_no_flash)
 {
 	zassert_ok(app_start(NULL, NULL, false, &identity));
-	zassert_equal(cfg_service_state(), CFG_LOCKED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_LOCKED);
 	zassert_equal(identity, NO_IDENTITY, "%d", identity);
-	zassert_equal(cfg_service_set(CFG_ID_FLOW, "other", 5U), -EROFS);
+	zassert_equal(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, "other", 5U), -EROFS);
 	loop(100U);
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	zassert_not_equal(flow_thread_mux()->rank, FRAME_MUX_FAULT);
@@ -253,7 +254,7 @@ ZTEST(app_start, test_no_frame_changes_during_a_save)
 	sends = led_stub.sends;
 	loop(1000U);
 	sends = led_stub.sends - sends;
-	zassert_ok(cfg_service_set(CFG_ID_FLOW, "other", 5U));
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FLOW, "other", 5U));
 	for (uint32_t i = 0U; i < 50U; i++) {
 		uint32_t writes = f.writes;
 
@@ -261,7 +262,7 @@ ZTEST(app_start, test_no_frame_changes_during_a_save)
 		zassert_true(f.writes - writes <= 1U);
 		zassert_true((led_stub.last[0].g != 0U) && (led_stub.last[0].b == 0U));
 	}
-	zassert_equal(cfg_service_state(), CFG_SAVED);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
 	sends += led_stub.sends;
 	loop(1000U);
 	zassert_equal(led_stub.sends, sends, "as many frames as with a save");

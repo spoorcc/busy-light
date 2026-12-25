@@ -62,12 +62,12 @@ int app_start(const struct cfg_flash *flash, const struct cfg_flash *id_flash, b
 	/* LEDs that were on before a warm reset go dark; it also feeds the watchdog before the
 	 * erases, which can take 4.8 s (plan 33 section 4.4). */
 	power_cap_zephyr_pass();
-	rc = cfg_service_init(flash);
+	rc = cfg_service_init(CFG_SETTINGS, flash);
 	if ((rc != 0) && (rc != -ENOENT)) {
 		LOG_ERR("settings: %d, the defaults are used", rc);
 	}
 	*identity = load_identity(id_flash);
-	if (cfg_service_get(CFG_ID_FLOW, name, NAME_MAX_LEN) > 0) {
+	if (cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, name, NAME_MAX_LEN) > 0) {
 		preset = name;
 	}
 	if (watchdog && (preset != NULL)) {
