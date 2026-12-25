@@ -1,5 +1,5 @@
---- a/sw/app/src/net/push_limit.c
-+++ b/sw/app/src/net/push_limit.c
+--- a/sw/app/src/net/net_limit.c
++++ b/sw/app/src/net/net_limit.c
 @@ -62,7 +62,7 @@
  		l->started = true;
  		l->start_ms = now;

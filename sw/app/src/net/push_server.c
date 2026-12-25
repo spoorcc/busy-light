@@ -12,8 +12,8 @@
 
 #include "flow_thread.h"
 #include "identity.h"
+#include "net_limit.h"
 #include "push_http.h"
-#include "push_limit.h"
 
 LOG_MODULE_REGISTER(push, LOG_LEVEL_INF);
 
@@ -91,14 +91,14 @@ static void note_refusal(int code)
 
 /*
  * The next call on the socket ends at this time. Without the socket options, Zephyr waits for ever
- * for a silent client; push_limit is for a client that does not stop.
+ * for a silent client; net_limit is for a client that does not stop.
  */
 static bool set_limit(int fd, uint32_t left_ms)
 {
 	struct zsock_timeval t = {.tv_sec = (int32_t)(left_ms / 1000U),
 				  .tv_usec = (int32_t)((left_ms % 1000U) * 1000U)};
 
-	push_limit_from_now(left_ms);
+	net_limit_from_now(left_ms);
 	return (left_ms > 0U) &&
 	       (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_RCVTIMEO, &t, sizeof(t)) == 0) &&
 	       (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_SNDTIMEO, &t, sizeof(t)) == 0);
@@ -185,7 +185,7 @@ static bool is_fault(int error)
 static void run(void *request, void *index, void *c)
 {
 	ARG_UNUSED(c);
-	push_limit_join(POINTER_TO_UINT(index));
+	net_limit_join(POINTER_TO_UINT(index));
 	for (;;) {
 		struct zsock_pollfd wait = {.fd = listener, .events = ZSOCK_POLLIN};
 		int fd;
@@ -194,7 +194,7 @@ static void run(void *request, void *index, void *c)
 		(void)k_mutex_lock(&turn, K_FOREVER);
 		(void)zsock_poll(&wait, 1, -1);
 		(void)k_mutex_unlock(&turn);
-		push_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+		net_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 		fd = zsock_accept(listener, NULL, NULL); /* with the handshake */
 		if (fd >= 0) {
 			serve(fd, request);

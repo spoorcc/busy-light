@@ -12,7 +12,7 @@
 
 #include "flow_thread.h"
 #include "net/identity.h"
-#include "net/push_limit.h"
+#include "net/net_limit.h"
 #include "net/push_server.h"
 
 #define TOKEN "0123456789abcdef0123456789abcdef"
@@ -55,24 +55,24 @@ static struct {
 	uint32_t closes;
 } opening;
 
-/* ---- the limit of push_limit.c, which has its own suite ---- */
+/* ---- the limit of net_limit.c, which has its own suite ---- */
 
 static bool joined[CONFIG_LUMNAL_PUSH_WORKERS];
 static bool handshake_limit;
 static uint32_t limit_ms;
 
-void push_limit_join(size_t index)
+void net_limit_join(size_t index)
 {
 	zassert_true(index < ARRAY_SIZE(joined));
 	zassert_false(joined[index]);
 	joined[index] = true;
 }
-void push_limit_from_next_read(uint32_t ms)
+void net_limit_from_next_read(uint32_t ms)
 {
 	zassert_equal(ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 	handshake_limit = true;
 }
-void push_limit_from_now(uint32_t ms) { limit_ms = ms; }
+void net_limit_from_now(uint32_t ms) { limit_ms = ms; }
 
 /* ---- the sockets ---- */
 

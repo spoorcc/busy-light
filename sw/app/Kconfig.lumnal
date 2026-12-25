@@ -267,4 +267,40 @@ config LUMNAL_PUSH_SEC_TAG
 
 endmenu
 
+menu "Poll of Jenkins (plan 38, ADR-0046)"
+
+config LUMNAL_POLL
+	bool "Ask Jenkins for the state of a job over HTTPS"
+	depends on LUMNAL_PUSH && SNTP && NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK
+	depends on MBEDTLS_HAVE_TIME_DATE && MBEDTLS_SSL_SERVER_NAME_INDICATION
+	help
+	  SYS-006, SYS-007, SW-028, SW-029. The device image has it off until the Wi-Fi plan. It needs
+	  the time limits of the push receiver.
+
+if LUMNAL_POLL
+
+config LUMNAL_POLL_LOOPBACK
+	bool "Permit a server on this PC"
+	depends on LUMNAL_SIM_PANEL
+	help
+	  Permits 127.0.0.1 and localhost, which SW-014 refuses. For the simulation only.
+
+config LUMNAL_POLL_SEC_TAG
+	int "Number of the TLS credential"
+	default 2
+
+config LUMNAL_POLL_STACK
+	int "Stack of the poll thread in bytes"
+	default 8192
+	range 4096 32768
+
+config LUMNAL_POLL_PRIORITY
+	int "Priority of the poll thread: below the push workers"
+	default 6
+	range 4 14
+
+endif
+
+endmenu
+
 endmenu

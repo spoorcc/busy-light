@@ -3,5 +3,5 @@ common:
   platform_allow: native_sim/native/64
   tags: push
 tests:
-  lumnal.push_limit:
+  lumnal.poll_cert:
     timeout: 120

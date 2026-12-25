@@ -23,12 +23,16 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
 | `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 13 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
 | `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
-| `push_limit/` (`lumnal.push_limit`) | `native_sim/native/64` | 5 | `sw/app/src/net/push_limit.c`: the time limit for a client that never stops (TC-381, RV-050) |
+| `net_limit/` (`lumnal.net_limit`) | `native_sim/native/64` | 8 | `sw/app/src/net/net_limit.c`: the time limits for a server or client that never stops, and for TCP: TC-381, TC-387 (SW-026, SW-028, RV-050) |
 | `push_server/` (`lumnal.push_server`) | `native_sim/native/64` | 8 | `sw/app/src/net/push_server.c` with sockets that fail or are slow: TC-381 (SW-026) |
 | `connection/` (`lumnal.connection`) | `native_sim/native/64` | 10 | `sw/app/src/poll/connection.c`: the rules of address, login and certificate, when the token stays, the record, 10 000 changed records: TC-388 (SW-029, SYS-030) |
 | `jenkins_body/` (`lumnal.jenkins_body`) | `native_sim/native/64` | 8 | `sw/app/src/poll/jenkins_body.c`: answers of a real Jenkins, each value, depth and cut, 10 000 changed inputs: TC-387 (SYS-007) |
 | `poll_http/` (`lumnal.poll_http`) | `native_sim/native/64` | 12 | `sw/app/src/poll/poll_http.c`: the request, the codes, three kinds of length, the limits, 10 000 changed inputs: TC-387 (SYS-007, SW-014, SW-028) |
 | `poll_plan/` (`lumnal.poll_plan`) | `native_sim/native/64` | 6 | `sw/app/src/poll/poll_plan.c`: the wait after each result, the stop after three refused logins: TC-387 (SYS-006, SYS-010, SW-028) |
+| `poll_lookup/` (`lumnal.poll_lookup`) | `native_sim/native/64` | 4 | `sw/app/src/poll/poll_lookup.c`: the address of a server, and each refused address: TC-358 (SW-014) |
+| `poll_clock/` (`lumnal.poll_clock`) | `native_sim/native/64` | 1 | `sw/app/src/poll/poll_clock.c`: when it asks for the time, and which answer is good: TC-387 (SYS-031, SW-028) |
+| `poll_cert/` (`lumnal.poll_cert`) | `native_sim/native/64` | 4 | `sw/app/src/poll/poll_cert.c`: authority, self-signed or refused, the shown name, 10 000 changed certificates: TC-387 (SYS-030, SYS-031). It needs `openssl` for the build |
+| `poll_client/` (`lumnal.poll_client`) | `native_sim/native/64` | 11 | `sw/app/src/poll/poll_client.c`: one poll with sockets that fail or are slow, an error at each step, no login after a change: TC-387, TC-358 (SYS-007, SYS-030, SW-014, SW-028) |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
@@ -42,7 +46,7 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
 The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
 

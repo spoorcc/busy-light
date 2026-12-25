@@ -34,8 +34,18 @@ target_sources(app PRIVATE
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
   target_sources(app PRIVATE src/net/push_body.c src/net/push_http.c src/net/identity.c
-                             src/net/push_limit.c src/net/push_server.c)
-  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/push_limit.h
+                             src/net/net_limit.c src/net/push_server.c)
+  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
+endif()
+
+# The poll of Jenkins (plan 38).
+if(CONFIG_LUMNAL_POLL)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/build_date.cmake)
+  target_sources(app PRIVATE src/poll/connection.c src/poll/jenkins_body.c src/poll/poll_cert.c
+                             src/poll/poll_client.c src/poll/poll_clock.c src/poll/poll_http.c
+                             src/poll/poll_lookup.c src/poll/poll_plan.c)
+  target_compile_definitions(app PRIVATE LUMNAL_BUILD_TIME=${LUMNAL_BUILD_TIME})
+  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_connect) # see src/net/net_limit.h
 endif()
 
 # The flows that ship with the firmware (SYS-061).

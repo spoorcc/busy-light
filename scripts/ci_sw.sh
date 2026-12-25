@@ -89,8 +89,8 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body net/push_http net/push_limit \
-    poll/connection poll/jenkins_body poll/poll_http poll/poll_plan \
+  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body net/push_http net/net_limit \
+    poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock \
     "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100
@@ -99,7 +99,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out|frame_mux|crc32)\.c" \
     --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/push_(body|http)\.c" \
-    --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan)\.c" \
+    --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan|poll_lookup|poll_clock)\.c" \
     --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
     --fail-under-branch 80

@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_lookup.c
++++ b/sw/app/src/poll/poll_lookup.c
+@@ -60,7 +60,7 @@
+ 			return POLL_NAME;
+ 		}
+ 	}
+-	if (address_refused(addr, self)) {
++	if (address_refused(addr, self) && (addr == 0U)) {
+ 		return POLL_ADDRESS;
+ 	}
+ 	*to = (struct net_sockaddr_in){.sin_family = NET_AF_INET, .sin_port = net_htons(port)};

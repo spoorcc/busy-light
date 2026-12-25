@@ -646,10 +646,10 @@
       "description": "cfg_store_put does not compare what it wrote."
     },
     {
-      "name": "push-limit-ignored",
-      "patch": "push-limit-ignored.patch",
-      "file": "sw/app/src/net/push_limit.c",
-      "suite": "push_limit",
+      "name": "net-limit-ignored",
+      "patch": "net-limit-ignored.patch",
+      "file": "sw/app/src/net/net_limit.c",
+      "suite": "net_limit",
       "description": "A client that sends without a pause holds a worker of the push receiver for ever."
     },
     {
@@ -714,6 +714,62 @@
       "file": "sw/app/src/poll/jenkins_body.c",
       "suite": "jenkins_body",
       "description": "A build that runs shows its result."
+    },
+    {
+      "name": "poll-address-not-checked",
+      "patch": "poll-address-not-checked.patch",
+      "file": "sw/app/src/poll/poll_lookup.c",
+      "suite": "poll_lookup",
+      "description": "A name can give a refused address, for example link-local."
+    },
+    {
+      "name": "poll-time-before-the-build",
+      "patch": "poll-time-before-the-build.patch",
+      "file": "sw/app/src/poll/poll_clock.c",
+      "suite": "poll_clock",
+      "description": "A time before the date of the build is good: an expired certificate can pass."
+    },
+    {
+      "name": "poll-asks-the-time-too-often",
+      "patch": "poll-asks-the-time-too-often.patch",
+      "file": "sw/app/src/poll/poll_clock.c",
+      "suite": "poll_clock",
+      "description": "A wrong certificate date gives a question to the time server at each poll."
+    },
+    {
+      "name": "poll-login-after-a-change",
+      "patch": "poll-login-after-a-change.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "The login goes out after the connection changed."
+    },
+    {
+      "name": "poll-timeout-by-errno",
+      "patch": "poll-timeout-by-errno.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "A silent server gives the reason \"wrong answer\"."
+    },
+    {
+      "name": "poll-old-certificate-stays",
+      "patch": "poll-old-certificate-stays.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "The credential of the last poll stays in use."
+    },
+    {
+      "name": "poll-server-certificate-as-authority",
+      "patch": "poll-server-certificate-as-authority.patch",
+      "file": "sw/app/src/poll/poll_cert.c",
+      "suite": "poll_cert",
+      "description": "A certificate that is not an authority is accepted."
+    },
+    {
+      "name": "net-limit-connect-success-after-the-end",
+      "patch": "net-limit-connect-success-after-the-end.patch",
+      "file": "sw/app/src/net/net_limit.c",
+      "suite": "net_limit",
+      "description": "A connect that ended by its limit counts as connected."
     }
   ]
 }

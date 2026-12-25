@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_client.c
++++ b/sw/app/src/poll/poll_client.c
+@@ -105,7 +105,7 @@
+  * time decides, not only errno. */
+ static bool is_timeout(int64_t end, int error)
+ {
+-	return (left(end) == 0U) || (error == EAGAIN) || (error == ETIMEDOUT);
++	return ((left(end) == 0U) && (error == 0)) || (error == EAGAIN) || (error == ETIMEDOUT);
+ }
+ 
+ static enum poll_reason send_request(int fd, size_t len, int64_t end)

@@ -346,6 +346,17 @@ int app_start(const struct app_flash *flash, bool watchdog, int *identity);
 
 **Changes in the build of step 2** (no rule of section 4 changed): `jenkins_body_state` takes `const uint8_t *body`, as `poll_http` gives it. `poll_plan_connection` and `poll_plan_flow` have no `now_ms`, because all waits count from the start of the last poll. The largest record is 1919 bytes, not 1924. `enum connection_error` has the codes of the store at its end.
 
+**Changes in the build of step 3** (no rule of section 4 changed):
+
+- `poll_lookup.[ch]` is new. The time server and Jenkins use it for the lookup and for the check of the address.
+- `sw/app/build_date.cmake` is new. It gives the date of the last commit, or `SOURCE_DATE_EPOCH`.
+- Each question to the time server has its own socket. `sntp_simple_addr` is not used: a server that sends false answers without end holds it for ever.
+- When the time limit below TLS ends a read, the TLS socket of Zephyr reports `EIO`. So the client looks at the time, not only at `errno`. A trial with a silent server found this.
+- The TCP of Zephyr has the fixed limit `NET_SOCKETS_CONNECT_TIMEOUT` (3 s). It does not use `SO_SNDTIMEO`. A build check keeps it at 3 s or less.
+- A certificate without any name is refused by Mbed TLS, so it cannot be stored.
+
+Trial of step 3 on the PC, 2026-12-25: the files of the firmware in a small program, against TLS servers with OpenSSL 3. All 24 cases gave the expected reason, two polls each: six kinds of certificate and cipher; another authority, wrong name, expired; five kinds of time server; codes 401, 404 and 302; no answer at each step; alerts without end, slow answer, headers without end, cut answer. In the wrong certificate cases, the server got no byte of the request. The server behind the redirect got no connection. The simulation tests M8 to M15 repeat this in step 4.
+
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 
 Kconfig: `LUMNAL_POLL` (needs sockets with TLS, SNTP and `LUMNAL_PUSH` for `net_limit`), `LUMNAL_POLL_LOOPBACK`, `LUMNAL_POLL_SEC_TAG` [2], `LUMNAL_POLL_STACK` [8192], `LUMNAL_POLL_PRIORITY` (one below the push workers). TLS additions: `ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `MBEDTLS_HAVE_TIME_DATE`, `MBEDTLS_SSL_SERVER_NAME_INDICATION`, `MBEDTLS_SSL_MAX_FRAGMENT_LENGTH`, `NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK`, `SNTP`. `PSA_WANT_ALG_SHA_384`, `PSA_WANT_ALG_SHA_512`, `PSA_WANT_ECC_SECP_R1_384` and the AES-256 suites for RSA and ECDSA (T10). `MBEDTLS_SSL_IN_CONTENT_LEN` [6144], TLS heap [72000]. The listener of the push receiver gets `TLS_CIPHERSUITE_LIST` with its one suite, so it does not change.

@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_clock.c
++++ b/sw/app/src/poll/poll_clock.c
+@@ -32,7 +32,7 @@
+ 	if (!again && ((now - state.set_ms) < OLD_MS)) {
+ 		return false;
+ 	}
+-	return !state.asked || ((now - state.asked_ms) >= GAP_MS);
++	return true;
+ }
+ 
+ /* One question on a new socket: a late or false answer to the last one does not arrive here. */

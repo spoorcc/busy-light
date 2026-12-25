@@ -1,0 +1,9 @@
+--- a/sw/app/src/poll/poll_client.c
++++ b/sw/app/src/poll/poll_client.c
+@@ -217,6 +217,5 @@
+ 		return POLL_TLS;
+ 	}
+ 	reason = connect_and_talk(c, &address, same, end, to);
+-	(void)tls_credential_delete(CONFIG_LUMNAL_POLL_SEC_TAG, TLS_CREDENTIAL_CA_CERTIFICATE);
+ 	return reason;
+ }

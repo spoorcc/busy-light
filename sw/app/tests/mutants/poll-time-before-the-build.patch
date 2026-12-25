@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_clock.c
++++ b/sw/app/src/poll/poll_clock.c
+@@ -49,7 +49,7 @@
+ 	/* not sntp_simple_addr: a server that sends false answers without end holds it for ever */
+ 	rc = sntp_query(&ctx, ms, &t);
+ 	sntp_close(&ctx);
+-	if ((rc != 0) || (t.seconds < (uint64_t)LUMNAL_BUILD_TIME) ||
++	if ((rc != 0) || (t.seconds == 0U) ||
+ 	    (t.seconds > ((uint64_t)LUMNAL_BUILD_TIME + (uint64_t)YEARS_20_S))) {
+ 		return false;
+ 	}
