@@ -122,6 +122,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RoHS Art. 4 *(supplier declarations)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-11-17, in the working session, with the amendment on through-hole parts; recorded by the assistant, `docs/journal/2026-11-17-p1-order-owner-decisions.md`). Shop: JLCPCB Economic PCBA (owner answer); its rules are not read yet. Open: the amendment conflicts with the rationale SYS-022 (no hand soldering, Draft) for a product.
+- **Proposed amendment (assistant, 2026-12-25; not approved):** "are soldered by hand after the shop assembly" becomes "may be fitted by the shop". Reason: the owner decided on 2026-12-24 that JLCPCB fits J1 (`docs/journal/2026-12-24-board-plan-approval.md`, item 5).
 
 ### HW-009 Design checks
 

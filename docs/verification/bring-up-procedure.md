@@ -8,6 +8,19 @@
 Use one log sheet for each board. Write the serial number, the revision text of the board, each value, the date and the equipment.
 Do not write "verified" for a value that you did not measure.
 
+## Order day
+
+**Tools:** computer, order package of the release (`scripts/fab.sh`)
+
+1. Use only the order package of a released revision. The file `NOT-FOR-ORDER.txt` must not be in it.
+2. Write the hash of `manifest.json` in the log.
+3. Do each item of `order_notes.txt`.
+4. Record each finding of the design check of the shop.
+5. Compare each part in the placement preview with the assembly drawing.
+
+   Expected result: pin 1 of each part is at its dot. Stop if a part is in the wrong direction or position.
+6. Record the total price. Ask the owner before you pay.
+
 ## Check the board before you apply power
 
 **Time:** 20 minutes for each board  **Tools:** magnifier, multimeter

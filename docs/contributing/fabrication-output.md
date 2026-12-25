@@ -86,7 +86,7 @@ A release is published only when these conditions hold (`.github/workflows/fab-r
 | `layout_rules.json` | Measured placement and copper rules | `pcb_layout_check.py`, `layout_gate.py` |
 | `panel_tabs.json` | Check of the panel tab positions | `panel_tabs.py` |
 | `fab_check.txt` | Order checks: parts with no LCSC number, must-place parts, owner waivers | `fab_check.py` |
-| `order_notes.txt` | Options to set by hand on the order page: tented vias, through-hole assembly of J1 | `scripts/order_notes.txt` |
+| `order_notes.txt` | Options to set by hand on the order page: tented vias, through-hole assembly of J1, LED bake, checks in the placement preview | `scripts/order_notes.txt` |
 | `fab_missing_lcsc.txt`, `fab_owner_waivers.txt` | Copies of the two lists in `scripts/` that the check reads | `fab.sh` |
 | `kikit_fab_warnings.txt` | The warning lines of the panel and order step, or a line that there were none | `fab.sh` |
 
