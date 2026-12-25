@@ -502,7 +502,7 @@
 
 - **Verifies:** MECH-016
 - **Level:** Analysis, then prototype
-- **Procedure:** plan 37, section 6, rows M1 and M9.
+- **Procedure:** plan 37, section 6, rows M1, M3 and M9.
 - **Expected result / pass criteria:** see acceptance criteria of MECH-016
 - **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
 - **Evidence:** none; not implemented
