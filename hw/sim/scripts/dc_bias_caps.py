@@ -8,7 +8,8 @@ DC Bias graph, "DC Bias, dC, 25degC, AC1Vrms, 1kHz"), read from the chart data o
   C3 CL21A106KAYNNNE at 5.48 V: dC -54.613 %                       -> 0.4539
   C5 CL10A225KO8NNNC at 5.48 V: dC -59.973 %                       -> 0.4003
   C6 CL10A106KP8NNNC at 3.34 V: dC -56.229 %                       -> 0.4377
-  100n CL10B104KB8NNN (X7R 50 V) at 5.61 V: 0.10187 uF of 0.10204 uF -> 0.9983 (at 5.12 V: 1.0016)
+  100n CC0603KRX7R9BB104 (Yageo, X7R 50 V, owner decision D108): 0.90 is an ASSUMPTION. The data sheet
+    has no bias curve. The Samsung part before it had 0.9983 at 5.61 V.
 The curves are typical values of the maker at 25 degC, not guaranteed limits. The retention is
 applied to
 the NOMINAL value, then the tolerance (-10 %) and the X5R temperature spread (-15 %, Samsung
@@ -49,8 +50,8 @@ CAPS = {
     "C5": ("+5V", 2.2e-6, "CL10A225KO8NNNC", 5.5),
     "C6": ("+3V3", 10e-6, "CL10A106KP8NNNC", 3.3),
 }
-C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
-RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
+C_100N = 0.1e-6  # CC0603KRX7R9BB104 X7R, 50 V
+RETENTION_100N = 0.90  # assumed at 5.5 V: the maker gives no curve, see the header
 
 
 def led_cap_count() -> int:

@@ -66,6 +66,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **ENIG finish and two basic capacitors for the first order** (HW-008, HW-028, D107 to D109): the 36 LED capacitors are Yageo CC0603KRX7R9BB104 and C34 is FH 0402B102K500NT. This saves two feeder fees. No copper changed
 - **New stored board with the new input circuit** (HW-008, HW-020, HW-021, plan 34, ADR-0043): U7 is a TPS25200. A ground frame with vias goes round the edge, except at the antenna. Each LED and each polarised part gets an orientation dot. Vias have a ring of 0.20 mm. The panel tabs are 5 mm wide. The shop package has J1 as a fitted part. The LED data track crosses the USB connector on the bottom. The board is not an order candidate and no board was built.
 - **Bring-up procedure for the new board** (`docs/verification/bring-up-procedure.md`, Draft). The site page about the USB input shows the new circuit.
 - **The firmware reads the 1.5 A signal of the new input circuit** (SW-005, SW-006, SW-009, HW-021, plan 34 step 7, ADR-0043): a low level on GPIO0 now means that the USB source permits 1.5 A or more. A high level is "default". The reaction in the interrupt follows the new direction. This firmware is not for a board with the old circuit; no such board was made.

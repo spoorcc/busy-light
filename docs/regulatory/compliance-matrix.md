@@ -233,8 +233,9 @@ Findings:
 - **F38 Info.** The new load switch permits 20 V at its input and limits its output. By calculation the parts behind it stay below their maximum at a plug-in from zero. This helps RISK-046. A loose plug has no such limit, so TC-217 stays necessary.
 - **F39 Medium.** The switch limits +5V to 5.25 to 5.55 V, and the LED maximum is 5.3 V (RISK-056). The owner accepted this for the first board. A product for sale needs a new decision.
 - **F40 Medium.** The new routing has more ground vias at the board edge and a ground frame. The project's own layout rules pass, with the waiver DEV-012. These rules are design practice. They do not show that an EMC limit is met.
-- **F41 Medium.** The surface finish is not chosen. JLCPCB describes HASL with lead as not RoHS compliant ([finish page](https://jlcpcb.com/help/article/jlcpcb-surface-finish), read 2026-12-25). Order ENIG or lead-free HASL only. ENIG also answers F9, the flatness for the 0.4 mm pads of U1.
+- **F41 Closed 2026-12-25.** The owner chose ENIG (D107). Earlier text in this file about HASL lead-free is history. The declaration of the shop for the bare board and its finish is still open (row 07). JLCPCB describes HASL with lead as not RoHS compliant ([finish page](https://jlcpcb.com/help/article/jlcpcb-surface-finish), read 2026-12-25). ENIG also answers F9, the flatness for the 0.4 mm pads of U1.
 - **F42 Medium.** Public pages show a RoHS mark for most parts, but not for all. The gaps are in `parts-status.md`. A mark on a shop page is not a declaration of the maker.
+- **F44 Info.** Two capacitors changed on 2026-12-25 (D108, D109). LCSC shows no RoHS mark for the FH part of C34; `parts-status.md` lists it as a gap. No conductor, insulation or clearance changed.
 - **F43 Info.** The shop can now fit J1 (HW-008, amended). This changes F6: the hand soldering in the project's own hands can go away, and the solder of the shop then needs the declaration.
 - **F44 Info.** Technical file: rows 01, 04 and 07 have a first draft. The standards list says "none applied", because no text was read.
 

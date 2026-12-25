@@ -9,7 +9,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import dc_bias_caps as d  # noqa: E402
 
 MIN_PROTECTION_ROOM = 3e-6  # F left on VBUS_IC for protection parts
-MIN_X7R_RETENTION = 0.99  # the 100 nF X7R part keeps its value at 5 V
+ASSUMED_X7R_RETENTION = (
+    0.90  # no curve of the maker for the 100 nF part (D108): stay at or below this
+)
 ROOM_OVER_PROTECTION = 1000  # room divided by the protection-part capacitance
 
 
@@ -63,9 +65,9 @@ def test_start_up_bound_is_above_the_populated_sum_plus_zero_spares():
 
 
 def test_100n_x7r_keeps_its_value_at_5v():
-    # 0.1 uF x 0.9983 x 0.765 = 76.4 nF
-    assert d.c_100n_low_5v() == pytest.approx(76.4e-9, rel=0.002)
-    assert d.RETENTION_100N > MIN_X7R_RETENTION
+    # 0.1 uF x 0.90 x 0.765 = 68.9 nF
+    assert d.c_100n_low_5v() == pytest.approx(68.85e-9, rel=0.002)
+    assert d.RETENTION_100N <= ASSUMED_X7R_RETENTION
 
 
 def test_spare_nominal_room_follows_the_headroom():

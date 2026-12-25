@@ -31,13 +31,13 @@ alternates:
   ws2812b:
     - {mpn: XL-2020RGBC-2812B, lcsc: C5349955, relation: similar, status: lead, check: "Read the datasheet: pin order, supply limit, current, data timing. Repeat the LED current analysis."}
   100n:
-    - {mpn: CC0603KRX7R9BB104, lcsc: C14663, relation: equal-rating, status: lead, check: "Compare the capacitance at 5 V. JLCPCB lists it as a basic part, so it saves one feeder fee."}
+    - {mpn: CL10B104KB8NNNC, lcsc: C1591, relation: equal-rating, status: lead, check: "The part before the owner decision of 2026-12-25. JLCPCB has stock, LCSC had none on that day. It costs one feeder fee."}
   100n--c-0402-1005metric:
     - {mpn: CC0402KRX7R7BB104, lcsc: C60474, relation: equal-rating, status: lead, check: "Compare the capacitance at the working voltage."}
   100n-50v--c-0402-1005metric:
     - {mpn: GRM155R71H104KE14D, lcsc: C77020, relation: equal-rating, status: lead, check: "Compare the capacitance at 20 V: C61 takes voltage spikes."}
   1n--c-0402-1005metric:
-    - {mpn: 0402B102K500NT, lcsc: C1523, relation: equal-rating, status: lead, check: "Same value, size, X7R and 50 V. JLCPCB lists it as a basic part, so it saves one feeder fee."}
+    - {mpn: CL05B102KB5NNNC, lcsc: C14442, relation: equal-rating, status: lead, check: "The part before the owner decision of 2026-12-25. It costs one feeder fee."}
   1u--c-0402-1005metric:
     - {mpn: GRM155R61E105KA12D, lcsc: C77009, relation: equal-rating, status: lead, check: "Compare the capacitance at 3.3 V."}
   10u-10v-x5r:

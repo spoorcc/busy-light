@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for CC0603KRX7R9BB104: the 36 bypass capacitors of the LEDs.
+# Filed 2026-12-25 from the data sheet linked on the LCSC page (owner decision D108, docs/journal/2026-12-25-finish-and-basic-parts.md).
+schema_version: 1
+part:
+  key: YAGEO-CC0603KRX7R9BB104
+  mpn: CC0603KRX7R9BB104
+  manufacturer: YAGEO
+  description: Multilayer ceramic capacitor, X7R, 100 nF, 50 V, 10 %, size 0603
+  selection: chosen
+  package:
+    code: '0603'
+    name: C_0603_1608Metric
+    pin_count: 2
+  used_in: [C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C35, C36, C37, C38, C39, C40, C41, C42, C43, C44, C45, C46, C47, C48, C49, C50, C51, C52, C53, C54]
+documents:
+- id: yageo-x7r-ds
+  title: Surface-Mount Ceramic Multilayer Capacitors, General Purpose and High Capacitance, X7R
+  doc_number: V.26
+  revision_date: '2024-11-19'
+  origin: manufacturer
+  url: https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf
+  file: yageo-x7r-v26.pdf
+  sha256: 61a606825ab314ea318cfb5362848a62fdffb851efa9818d642e9a541c56a648
+  pages: 29
+  retrieved_on: '2026-12-25'
+  notes: Family data sheet. It has no curve of the capacitance against the voltage.
+defaults:
+  source_document: yageo-x7r-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude/extractor}
+  extracted_on: '2026-12-25'
+  status: unverified
+claims:
+- id: YAGEO-CC0603KRX7R9BB104.nominal
+  parameter: Capacitance and rated voltage in the range table
+  category: electrical
+  typ: 100
+  unit: nF
+  source: {page: 5, locator: "Table 3, sizes from 0603, column 50 V", quote: '100 nF DA DA DA DA DA DA'}

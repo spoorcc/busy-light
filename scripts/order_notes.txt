@@ -8,6 +8,6 @@ Order notes for the shop order (JLCPCB). Set these options by hand on the order 
    TVS1, TVS2, D1 to D36 and J1 against the dots. Do not pay before each one is correct.
 5. Placement preview: the CPL point of J1 is its pad A1, 3.8 mm from the centre of its pads. The point of U9 is 2.7 mm from
    the centre of its body. Check the position of the two parts and correct it when it is wrong.
-6. Surface finish: choose it with the owner. ENIG has flat pads, and U1 has a pitch of 0.4 mm.
+6. Surface finish: ENIG (owner decision D107). ENIG has flat pads, and U1 has a pitch of 0.4 mm. Do not choose HASL.
 7. Compare the quote with the expected price before you pay. The price of the through-hole option and
    of the 0.2 mm via hole is not recorded in this repository.

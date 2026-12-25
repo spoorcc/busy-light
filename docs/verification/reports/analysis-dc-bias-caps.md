@@ -13,7 +13,9 @@ The first version of this analysis assumed a retention of 0.40 because no part-s
 | C5 | CL10A225KO8NNNC | 5.48 V | dC -60.0 % | 0.4003 |
 | C6 | CL10A106KP8NNNC | 3.34 V | dC -56.2 % | 0.4377 |
 
-| 100n (C8 to C26) | CL10B104KB8NNN (X7R, 50 V) | 5.61 V (first point at or above 5.5 V) | 0.10187 uF of 0.10204 uF at 0 V | 0.9983 |
+| 100n (C8 to C26) | CL10B104KB8NNN (X7R, 50 V) | 5.61 V (first point at or above 5.5 V) | 0.10187 uF of 0.10204 uF at 0 V | 0.9983 (part before D108, see the note) |
+
+**Note of 2026-12-25:** the 36 LED capacitors are now Yageo CC0603KRX7R9BB104 (D108). Its data sheet has no bias curve, so the script uses an assumed 0.90. One capacitor then has at least 68.9 nF at 5.5 V in the worst case (76.4 nF before).
 
 The 100 nF row was read in the same way on 2026-11-09 (141 points, 0 V to 50 V). At 5.12 V the retention is 1.0016, so the bias loss of the X7R part is negligible at 5 V; the low case is 76.4 nF (tolerance and X7R spread only). Because the real part is 0.102 uF at 0 V, the 0 V high case is not made lower by this.
 

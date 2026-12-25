@@ -11,12 +11,13 @@ Row 07 of the technical file needs a declaration from each maker.
 The bare board, its finish and the solder need one also.
 
 - Parts in the list: 33
-- Parts with a RoHS mark at LCSC: 28
+- Parts with a RoHS mark at LCSC: 27
 - Parts with a RoHS and REACH statement on a page of the maker that was read: 5
-- Parts with neither: 5 (0402WGF1000TCE, 0402WGF1002TCE, 0402WGF1003TCE, 0402WGF2200TCE, 0402WGF3003TCE)
+- Parts with neither: 6 (0402B102K500NT, 0402WGF1000TCE, 0402WGF1002TCE, 0402WGF1003TCE, 0402WGF2200TCE, 0402WGF3003TCE)
 
 | Part | Maker | Used as | RoHS mark at LCSC | Page of the maker | Declaration |
 |------|-------|---------|-------------------|-------------------|-------------|
+| 0402B102K500NT | FH | C34 | not shown | not read | not on file |
 | 0402WGF1000TCE | UNI-ROYAL | R24, R25 | not shown | not read | not on file |
 | 0402WGF1001TCE | UNI-ROYAL | R12, R31, R32 | ROHS | not read | not on file |
 | 0402WGF1002TCE | UNI-ROYAL | R9, R11, R16, R17, R23 | not shown | not read | not on file |
@@ -26,14 +27,13 @@ The bare board, its finish and the solder need one also.
 | 0402WGF3300TCE | UNI-ROYAL | R10 | ROHS | not read | not on file |
 | AC0603FR-07887KL | Yageo | R21 | ROHS3 | not read | not on file |
 | B3U-1000P | Omron | SW1 | ROHS3 | not read | not on file |
+| CC0603KRX7R9BB104 | YAGEO | C8 to C23, C35 to C54 | ROHS3 | not read | not on file |
 | CL05A105KA5NQNC | Samsung Electro-Mechanics | C7 | ROHS3 | not read | not on file |
-| CL05B102KB5NNNC | Samsung Electro-Mechanics | C34 | ROHS3 | not read | not on file |
 | CL05B104KB54PNC | Samsung Electro-Mechanics | C61 | ROHS3 | not read | not on file |
 | CL05B104KO5NNNC | Samsung Electro-Mechanics | C26, C33, C55, C60 | ROHS3 | not read | not on file |
 | CL10A106KP8NNNC | Samsung Electro-Mechanics | C6 | ROHS3 | not read | not on file |
 | CL10A225KO8NNNC | Samsung Electro-Mechanics | C5 | ROHS3 | not read | not on file |
 | CL10A475KO8NNNC | Samsung Electro-Mechanics | C2 | ROHS3 | not read | not on file |
-| CL10B104KB8NNNC | Samsung Electro-Mechanics | C8 to C23, C35 to C54 | ROHS3 | not read | not on file |
 | CL21A106KAYNNNE | Samsung Electro-Mechanics | C3 | ROHS3 | not read | not on file |
 | ERJ2RKF9103X | Panasonic | R26 | ROHS3 | not read | not on file |
 | ESP32-C3-MINI-1-H4X | Espressif | U9 | ROHS3 | not read | not on file |

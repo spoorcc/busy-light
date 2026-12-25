@@ -590,6 +590,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-208, bring-up O7
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC stays the only sensor. A solder defect at U1 that sticks CC_OK_1A5 high gives the HIGH_LOCKED budget on a 500 mA source with no independent bound (RISK-003). GPIO6 and U1 keep their handle.
+- **2026-12-25:** the owner chose ENIG for the order (D107), so the cause "uneven HASL surface" goes away. The fine pitch and the single fiducial stay. The scores are not assessed again.
 - **Status:** Open
 
 ### RISK-052 Damping link R22 above the HW-017 resistance or not placed (P1)

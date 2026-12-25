@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for 0402B102K500NT: C34, the bypass capacitor on the SENSE node of U5.
+# Filed 2026-12-25 from the data sheet linked on the LCSC page (owner decision D109, docs/journal/2026-12-25-finish-and-basic-parts.md).
+schema_version: 1
+part:
+  key: FH-0402B102K500NT
+  mpn: 0402B102K500NT
+  manufacturer: FH (Guangdong Fenghua)
+  description: Multilayer ceramic capacitor, X7R, 1 nF, 50 V, 10 %, size 0402
+  selection: chosen
+  package:
+    code: '0402'
+    name: C_0402_1005Metric
+    pin_count: 2
+  used_in: [C34]
+documents:
+- id: fh-general-ds
+  title: General Series Multi-layer Ceramic Capacitors, product specification
+  doc_number: not stated
+  revision_date: not stated
+  origin: manufacturer
+  url: https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf
+  file: fh-general-mlcc.pdf
+  sha256: 705023d3be0454148a96fc2715d249a32d8ff442e70b64d1116d3490ed1d8136
+  pages: 30
+  retrieved_on: '2026-12-25'
+  notes: Family data sheet. It has no curve of the capacitance against the voltage.
+defaults:
+  source_document: fh-general-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude/extractor}
+  extracted_on: '2026-12-25'
+  status: unverified
+claims:
+- id: FH-0402B102K500NT.nominal
+  parameter: Capacitance and rated voltage in the range table
+  category: electrical
+  typ: 1
+  unit: nF
+  source: {page: 9, locator: "Range table, size 0402, X7R, 6.3 V to 50 V", quote: '1nF CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA CA'}

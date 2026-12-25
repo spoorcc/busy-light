@@ -22,8 +22,8 @@ def test_every_claim_of_the_evidence_register_is_parsed_once() -> None:
         len(yaml.safe_load(p.read_text(encoding="utf-8"))["claims"] or [])
         for p in dg.EVIDENCE_SRC.glob("*.yaml")
     )
-    assert len(items) == sources == 535
-    assert len({c.cid for c in items}) == 535
+    assert len(items) == sources == 537
+    assert len({c.cid for c in items}) == 537
 
 
 def test_the_risk_anchor_is_the_heading_anchor_of_the_site_build() -> None:
@@ -97,7 +97,7 @@ def test_the_generated_copies_are_written(tmp_path: Path) -> None:
     dg.generate(out=tmp_path)
     assert "## Summary" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
     assert "69 risks" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
-    assert "535 claims from 41 parts" in (tmp_path / "evidence-register.md").read_text(
+    assert "537 claims from 43 parts" in (tmp_path / "evidence-register.md").read_text(
         encoding="utf-8"
     )
 
