@@ -12,7 +12,8 @@ properties:
     type: phandle-array
     required: true
     description: |
-      CC_OK_1A5 (GPIO0): high when the source advertises 1.5 A or more. Input only, no pull.
+      CC_OK_1A5 (GPIO0): active when the source advertises 1.5 A or more. The board gives a low
+      level then (HW-021), so the devicetree flag is GPIO_ACTIVE_LOW. Input only, no pull.
 
   supply-ok-gpios:
     type: phandle-array

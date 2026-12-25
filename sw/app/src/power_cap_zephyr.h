@@ -16,7 +16,7 @@
 /*
  * Configures GPIO0, GPIO6 and GPIO10 as inputs (GPIO0 without a pull), GPIO3, GPIO20 and GPIO21 as
  * inputs with the pull-down, reads the reset cause and the retained store, runs power_cap_boot,
- * installs the falling-edge interrupts, starts the watchdog, marks the inputs valid and starts
+ * installs the interrupts for the change to inactive, starts the watchdog, marks the inputs valid and starts
  * led_out (its first frame is all dark; the LED driver must be ready).
  * Returns 0 or -errno. On an error the inputs stay invalid and the level stays DEFAULT.
  */

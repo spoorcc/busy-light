@@ -81,6 +81,8 @@ static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 	power_cap_on_edge(&pc, POWER_EDGE_CC_LEAVES_HIGH);
 }
 
+/* Each input is active while its state is the good one. The interrupt comes on the change to inactive:
+ * a fall of HOLD_OK and FAULT_N, a rise of the active-low CC_OK_1A5 (HW-021). */
 static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb,
 			gpio_callback_handler_t handler)
 {
@@ -91,7 +93,7 @@ static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb
 	if (rc != 0) {
 		return rc;
 	}
-	return gpio_pin_interrupt_configure_dt(pin, GPIO_INT_EDGE_FALLING);
+	return gpio_pin_interrupt_configure_dt(pin, GPIO_INT_EDGE_TO_INACTIVE);
 }
 
 /* A second start must not keep the callbacks of the first: a GPIO driver may call every callback of

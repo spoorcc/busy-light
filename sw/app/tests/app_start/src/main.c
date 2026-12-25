@@ -47,11 +47,12 @@ static int slow_erase(void *user, uint32_t offset, size_t len)
 static void inputs_good(void)
 {
 	static const int pins[] = {0, 6, 10};
+	static const int good[] = {0, 1, 1}; /* CC_OK_1A5 is active low (HW-021) */
 	const struct device *gpio = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 
 	for (size_t i = 0U; i < ARRAY_SIZE(pins); i++) {
 		zassert_ok(gpio_pin_configure(gpio, (gpio_pin_t)pins[i], GPIO_INPUT));
-		zassert_ok(gpio_emul_input_set(gpio, (gpio_pin_t)pins[i], 1));
+		zassert_ok(gpio_emul_input_set(gpio, (gpio_pin_t)pins[i], good[i]));
 	}
 }
 

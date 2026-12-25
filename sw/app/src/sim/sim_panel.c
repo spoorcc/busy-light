@@ -37,10 +37,12 @@ static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpio
 
 /* ---- main loop side ---- */
 
-/* The emulator sees an edge only when the level changes, so setting it in each pass is harmless. */
-static void set_pin(const struct gpio_dt_spec *pin, bool level)
+/* The emulator takes the level of the pin, so an active-low input is inverted here. It sees an edge
+ * only when the level changes, so setting it in each pass is harmless. */
+static void set_pin(const struct gpio_dt_spec *pin, bool active)
 {
-	int rc = gpio_emul_input_set(pin->port, pin->pin, (int)level);
+	bool low_active = (pin->dt_flags & GPIO_ACTIVE_LOW) != 0U;
+	int rc = gpio_emul_input_set(pin->port, pin->pin, (active != low_active) ? 1 : 0);
 
 	if (rc != 0) {
 		LOG_ERR("input %u: %d", (unsigned int)pin->pin, rc);

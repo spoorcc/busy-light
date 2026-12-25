@@ -30,9 +30,10 @@ static const struct device *const gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 static struct power_cap_config pcfg;
 static struct led_out_config lcfg;
 
-static void inputs(int cc, int supply)
+/* `high`: the source advertises 1.5 A or more. The pin is low then (plan 34, HW-021). */
+static void inputs(int high, int supply)
 {
-	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, cc), 0, "cc");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, (high == 0) ? 1 : 0), 0, "cc");
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_SUPPLY, supply), 0, "supply");
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 1), 0, "no fault");
 }
@@ -263,6 +264,27 @@ ZTEST(power_cap_glue, test_tc106_edges_latch_and_budget_is_default_before_any_pa
 		      "DEFAULT at once after the CC edge");
 	passes(40U);
 	zassert_equal(power_cap_level(c), POWER_LEVEL_DEFAULT, "DEFAULT at the pass");
+}
+
+/* SW-006, SW-009, HW-021 (plan 34): the pin itself. A high level, which an open wire also gives, is
+ * "default"; a low level raises the cap; the rise of the pin lowers the cap in the interrupt. */
+ZTEST(power_cap_glue, test_tc105_a_rise_of_the_cc_pin_lowers_the_cap_at_once)
+{
+	const struct power_cap_ctx *c;
+
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 1), 0, "high: default");
+	start();
+	c = power_cap_zephyr_ctx();
+	passes(1000U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_DEFAULT, "a high pin never raises the cap");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 0), 0, "low: 1.5 A or more");
+	zassert_equal(c->cc_seq, 0U, "the fall of the pin is no loss");
+	passes(1000U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_HIGH_LOCKED, "a low pin raises the cap");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 1), 0, "back to default");
+	zassert_equal(c->cc_seq, 1U, "the rise is latched in the interrupt");
+	zassert_equal(power_cap_budget_ua(c), pcfg.budget_ua[POWER_LEVEL_DEFAULT],
+		      "DEFAULT before any pass");
 }
 
 /* TC-107, TC-109 (d): a supply fall above DEFAULT: flag and shed_seq retained from the edge. */

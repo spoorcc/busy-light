@@ -14,7 +14,7 @@ import housing_params as p  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
-EXPECTED_WC_GAP = 1.38
+EXPECTED_WC_GAP = 1.35  # concept report: 1.38 with a board outline of +-0.15 mm; +-0.20 mm since plan 34
 EPS = 0.01
 
 
@@ -161,8 +161,8 @@ def test_the_module_values_are_the_board_model() -> None:
 def test_pcb_gap_of_the_board_is_1_9_mm_nominal() -> None:
     g = ct.pcb_gap()
     assert g["nominal"] == pytest.approx(1.90)  # (65.5 - 3.2 - 58.5) / 2
-    # the worst case is recorded, not judged: (62.3 - 0.3 - (58.5 + 0.15)) / 2 - 0.3 = 1.375 mm
-    assert g["wc"] == pytest.approx(1.375)
+    # the worst case is recorded, not judged: (62.3 - 0.3 - (58.5 + 0.20)) / 2 - 0.3 = 1.35 mm
+    assert g["wc"] == pytest.approx(1.35)
     assert g["wc"] < g["rss"] < g["nominal"]
 
 
@@ -173,9 +173,9 @@ def test_pcb_gap_takes_a_housing_profile() -> None:
 
 # Centre button in the lid (plan 17, informational like the chains above)
 TILT_WALK = (14.95 - 8.3) * (0.5 + 0.2) / (2 * 12.4)  # column length x largest disc tilt
-LATERAL_LOCATED_WC = 0.4 + 0.3 + 0.075 + 0.1 + 0.65 + 0.7 + TILT_WALK + 0.3
+LATERAL_LOCATED_WC = 0.4 + 0.3 + 0.1 + 0.1 + 0.65 + 0.7 + TILT_WALK + 0.3
 LATERAL_LOCATED_RSS = (
-    0.4**2 + 0.3**2 + 0.075**2 + 0.1**2 + 0.65**2 + 0.7**2 + TILT_WALK**2 + 0.3**2
+    0.4**2 + 0.3**2 + 0.1**2 + 0.1**2 + 0.65**2 + 0.7**2 + TILT_WALK**2 + 0.3**2
 ) ** 0.5
 STOP_CHAIN_WC = 1.01
 STOP_CHAIN_RSS = 0.5311
@@ -183,10 +183,10 @@ STOP_CHAIN_RSS = 0.5311
 
 def test_located_lateral_chain_matches_hand_values() -> None:
     chain = ct.button_lateral_chain_located(ct.BUTTON_LATERAL_LOCATED)
-    assert chain["wc"] == pytest.approx(2.7127, abs=1e-4)
+    assert chain["wc"] == pytest.approx(2.7377, abs=1e-4)
     assert chain["wc"] == pytest.approx(LATERAL_LOCATED_WC)
     assert chain["rss"] == pytest.approx(LATERAL_LOCATED_RSS)
-    assert chain["rss"] == pytest.approx(1.1417, abs=1e-4)
+    assert chain["rss"] == pytest.approx(1.1436, abs=1e-4)
 
 
 def test_located_lateral_values_are_tied_to_the_housing() -> None:
@@ -203,7 +203,7 @@ def test_located_lateral_values_are_tied_to_the_housing() -> None:
 
 
 def test_module_chain_is_the_board_and_lid_part_of_the_located_chain() -> None:
-    assert pytest.approx(0.4 + 0.3 + 0.075 + 0.1 + 0.65) == ct.MODULE_LATERAL
+    assert pytest.approx(0.4 + 0.3 + 0.1 + 0.1 + 0.65) == ct.MODULE_LATERAL
 
 
 def test_stop_chain_matches_hand_values() -> None:

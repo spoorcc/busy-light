@@ -170,7 +170,7 @@ LABEL_CIRCLE_D = 21.0
 # FDM assumptions (not measured, see the report)
 TOL_FDM = 0.30  # feature size
 TOL_FDM_FINE = 0.20  # small features
-TOL_PCB_D = 0.15  # board outline
+TOL_PCB_D = 0.20  # board outline (routed edge, plan 34 L7 and the fab page read on 2026-12-24)
 TOL_PCB_T = 0.16
 TOL_PLACE = 0.30  # placement of parts
 NOZZLE = 0.4

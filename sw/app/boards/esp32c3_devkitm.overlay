@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Pins of the cap logic (plan 13 S2). GPIO0 is CC_OK_1A5 (high: advertised 1.5 A or more),
+ * Pins of the cap logic (plan 13 S2). GPIO0 is CC_OK_1A5 (active low, plan 34: low is 1.5 A or more),
  * GPIO6 is HOLD_OK (high: supply valid for the hold-off time) and GPIO10 is FAULT_N (low: the load
  * switch reports a fault); the supply is good only while both are high (ADR-0036). All without a pull in
  * the devicetree (GPIO0 must have none, SW-009). GPIO3, GPIO20 and GPIO21 are unused inputs;
@@ -15,7 +15,7 @@
 / {
 	lumnal_pins: lumnal-pins {
 		compatible = "lumnal,pins";
-		cc-ok-1a5-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
+		cc-ok-1a5-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
 		supply-ok-gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
 		fault-n-gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;
 		unused-io-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>, <&gpio0 20 GPIO_ACTIVE_HIGH>,
