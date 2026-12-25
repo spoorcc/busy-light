@@ -52,7 +52,7 @@ class Build(unittest.TestCase):
         self.assertEqual(len(refs), 133)
         for gone in ("U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3", "C24", "C25", "U10", "C59"):
             self.assertNotIn(gone, refs)
-        for new in ("R28", "C55", "C56", "TP8", "TP9", "TP10", "TP11", "TP12"):
+        for new in ("R28", "C55", "TP8", "TP9", "TP10", "TP11", "TP12"):
             self.assertIn(new, refs)
 
     def test_no_3v3_pad_comes_closer_than_3_mm_to_the_antenna_strip(self):

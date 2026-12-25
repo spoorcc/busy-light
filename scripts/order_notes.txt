@@ -1,0 +1,6 @@
+Order notes for the shop order (JLCPCB). Set these options by hand on the order page.
+1. Vias: tented vias, not filled. No via is in a solder pad.
+2. Assembly: top side only. The through-hole assembly option must be on: the shop fits J1.
+3. Remark for the shop: "Pin 1 and cathode marks are the dots on the top silkscreen."
+4. Compare the quote with the expected price before you pay. The price of the through-hole option and
+   of the 0.2 mm via hole is not recorded in this repository.

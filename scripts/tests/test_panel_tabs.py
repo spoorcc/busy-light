@@ -173,7 +173,8 @@ def test_the_features_match_the_housing_models() -> None:
     assert len(feats) == len(pt.EDGE_FEATURES)
 
 
-def test_the_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
+def test_the_tab_azimuths_are_the_ones_of_pcb_rules(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "hw" / "kicad" / "gen"))  # pcb_rules reads part_pins
     rules = load("pcb_rules", ROOT / "hw" / "kicad" / "gen" / "pcb_rules.py")
     assert rules.TAB_AZIMUTHS == TAB_AZIMUTHS
     assert (

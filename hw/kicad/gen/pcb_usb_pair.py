@@ -33,7 +33,7 @@ import pcb_rules as R
 SKEW_LIMIT = 0.5          # mm, thresholds.skew_max_mm of scripts/hwq (RQ-06); test_pcb_usb_pair.py keeps them equal
 SKEW_TARGET = 0.25        # mm: the bumps aim below the limit
 _REMOVED = []
-WIDTH = R.TRACK
+WIDTH = R.MIN_TRACK       # the neck width: a tie of the net class width (0.2 mm) does not fit between the pads of J1
 SIGHTS = (F.SIGHT, 0.05, 0.04, 0.03, 0.02, 0.01, 0.0)   # grid margins to try, in this order (pcb_fix.Fixer.route `sight`); steps of 0.01 mm
 # because the grid is 0.05 mm: a margin that is too small put a via 0.5 mm from the other line's track, 0.025 mm short (plan 22 S5)
 OUTER = ("F.Cu", "B.Cu")

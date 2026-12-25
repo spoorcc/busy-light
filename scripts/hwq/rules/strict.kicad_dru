@@ -15,7 +15,7 @@
 (rule "strict_annular_width"
 	(constraint annular_width (min 0.15mm)))
 (rule "strict_hole_size"
-	(constraint hole_size (min 0.3mm)))
+	(constraint hole_size (min 0.2mm)))
 (rule "strict_hole_to_hole"
 	(constraint hole_to_hole (min 0.45mm)))
 (rule "strict_hole_clearance"

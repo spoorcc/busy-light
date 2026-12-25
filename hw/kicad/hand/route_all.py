@@ -25,6 +25,7 @@ import pcbnew  # noqa: E402
 import kit  # noqa: E402
 import pcb_fix as F  # noqa: E402
 import pcb_rules as R  # noqa: E402
+from part_pins import U7_OUT  # noqa: E402
 
 KEY = ["/CC1_IC", "/CC2_IC", "Net-(U9-GPIO8_(strap))", "VBUS_IC", "VBUS"]
 # Routed before the long nets: pad 5 of U9 lies between pin 3 (+3V3) and the decoupling capacitor C6 of that net. When the long +3V3 net comes
@@ -34,14 +35,14 @@ SKIP = {"GND", "+5V", "/USB_DP", "/USB_DN"}
 RING = re.compile(r"^(D(\d+)|C(\d+))$")
 STUB = 0.25
 ACUTE_TOL_DEG = 0.5      # the quality gate tolerates 0.5 degrees below its 90 degree minimum corner (scripts/hwq/rules_pcb.py)
-MULTI_VIA = (("U7", "6", "+5V", 2),)             # HW-018 (3): at least two +5V vias from the output pad of the switch to the In2 plane
+MULTI_VIA = (("U7", U7_OUT, "+5V", 5),)          # HW-018 (3) and plan 34 step 1: at least five +5V vias from the output pad of the switch to the In2 plane
 VIA_APART = 1.0                                  # centre distance of two vias of one pad (mm)
 VIA_DIST = (0.85, 0.95, 1.05, 1.2, 1.4, 1.7, 2.1, 2.6)
 SAMPLE = 0.6
 WIDE_FROM = 1.1                                  # connect(): a first path longer than 1.1 x the straight distance triggers the wide search
 WIDE_REACH = 8.0                                 # middle leg of a 3-leg path up to 8 mm in that search (3 mm in the normal one)
 TP_KEEP_ID = (24.0, 53.5, 52.0, 59.0)             # x0, y0, x1, y1: bottom strip kept free of test points for the identification text of the finishing step
-EARLY_FANOUT = (("U7", "2"), ("U1", "4"))      # GND pads between two pads of one net (U7) or under a crowded part (U1): their via is placed in stage 0
+EARLY_FANOUT = (("U1", "4"),)      # GND pad under a crowded part: its via is placed in stage 0
 TP_SPACING = 2.7       # centre distance of two test points: their courtyards are 2.59 mm squares
 TP_HALF = 1.3          # half the courtyard of a test point footprint (2.59 mm)
 
@@ -61,7 +62,19 @@ TP_FAR_PENALTY = 5.0
 
 # Test points with a fixed position (mm). The free search moves a test point when other copper changes, and each new spot can give a
 # new detour finding (RQ-13). TP8 sits beside the B.Cu run of VBUS_IC near R22, where the path to R22 pad 2 is short.
-TP_PINS = {"TP8": (53.238, 36.425)}
+# TP15 (VDD_U1) sits beside R_SU1; the free search found no spot in this dense area (a GND via and the +5V track are near).
+TP_PINS = {"TP8": (53.238, 36.425), "TP15": (48.9, 48.2)}
+
+
+# Test points that must lie near other test points: ref -> (those test points, distance in mm). Plan 34 S6: a ground pad for the probe
+# clip beside the pads for the reset and the boot strap (RQ-17). They are placed after the test points that they name.
+TP_BESIDE = {"TP16": (("TP5", "TP6"), 10.0)}
+
+
+def beside_ok(ref, p, spots):
+    """True when the position `p` of the test point `ref` is near each test point of TP_BESIDE; `spots`: ref -> placed position."""
+    names, reach = TP_BESIDE.get(ref, ((), 0.0))
+    return all(n in spots and math.hypot(p[0] - spots[n][0], p[1] - spots[n][1]) <= reach for n in names)
 
 
 def tp_far_penalty(p, pad_pts):
@@ -389,9 +402,10 @@ class Router:
     # ---- stage C: test points go last, into free space beside their net
     def place_tps(self, tps):
         placed = []
+        spots_of = {}
         out = {"ok": [], "failed": []}
         R_TP = 0.75
-        for ref, fp, net in sorted(tps, key=lambda t: t[0] not in TP_PINS):     # pinned first: no other test point takes its place
+        for ref, fp, net in sorted(tps, key=lambda t: (t[0] not in TP_PINS, t[0] in TP_BESIDE)):     # pinned first: no other test point takes its place
             w = 0.25 if net in ("GND", "+5V", "+3V3") else 0.2
             anchors = []
             for n, c, dia, dr in self.model.vias:
@@ -423,7 +437,7 @@ class Router:
                         continue
                     if any(math.hypot(P[0] - q[0], P[1] - q[1]) < TP_SPACING for q in placed):
                         continue
-                    if not self.tp_clear(net, P, R_TP):
+                    if not beside_ok(ref, P, spots_of) or not self.tp_clear(net, P, R_TP):
                         continue
                     V = A
                     if kind in ("trk",) and self.model.via_gap(net, V) < kit.CL:
@@ -447,6 +461,7 @@ class Router:
             poly = round_pad_poly(P, R_TP)
             self.model.pads.append((net, poly, ref, "1", {"B.Cu"}))
             placed.append(P)
+            spots_of[ref] = P
             out["ok"].append("%s at (%.1f, %.1f) %s" % (ref, P[0], P[1], kind))
         return out
 

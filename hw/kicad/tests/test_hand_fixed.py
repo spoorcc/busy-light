@@ -15,6 +15,7 @@ try:
     import pcbnew
 
     import fixed_tracks as F
+    import pcb_rules as R
     from test_hand_flow import net, new_board
 except ImportError:
     pcbnew = None
@@ -36,6 +37,20 @@ class FixedTracks(unittest.TestCase):
                     continue
                 off = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 45
                 self.assertLess(min(off, 45 - off), 3.0, (name, a, b))
+
+    def test_the_switch_output_carries_the_limit_maximum_into_five_vias(self):
+        """Plan 34: +5V from U7 at the width of the HW-020 maximum, and at least five vias to the plane (HW-018 (3))."""
+        need = R.ipc2221_width_mm(R.I_TOP_STEP_MAX_A) - 0.01          # the IPC-2221 chart is not read closer
+        tracks = [w for name, layer, w, _ in F.TRACKS if name == "+5V" and layer == "F.Cu"]
+        self.assertTrue(tracks)
+        self.assertGreaterEqual(min(tracks), need)
+        self.assertGreaterEqual(sum(len(pts) for name, layer, _, pts in F.TRACKS if name == "+5V" and layer == "via"), 5)
+
+    def test_four_ground_vias_within_2_mm_of_the_heat_pads(self):
+        """Plan 34 L2: the thermal pad of U7 at (53.0, 31.2) and the ground pad of U8 at (26.0, 51.138)."""
+        vias = [q for name, layer, _, pts in F.TRACKS if name == "GND" and layer == "via" for q in pts]
+        for pad in ((53.0, 31.2), (26.0, 51.138)):
+            self.assertGreaterEqual(sum(math.dist(pad, v) <= 2.0 for v in vias), 4, pad)
 
     def test_draw_puts_tracks_and_vias_on_the_named_net(self):
         b = new_board()

@@ -3,7 +3,8 @@
 
 Usage (KiCad Python with pcbnew and KiKit 1.8.1):
   panel_tabs.py <board.kicad_pcb> <out.kicad_pcb> [--azimuths 45,120,215,325] [--width 5]
-                [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json]
+                [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json] [--check-only]
+`--check-only` runs the checks and writes no board; it needs no KiKit.
 
 The input board is not changed. The copy gets one `kikit:Tab` footprint per azimuth; `kikit
 panelize` with `tabs.type = annotation` (scripts/panel.json) then makes each tab from that point
@@ -303,6 +304,7 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("--min-cap-mm", type=float, default=3.0)
     p.add_argument("--min-pad-mm", type=float, default=MIN_PAD_MM)
     p.add_argument("--report", default=None)
+    p.add_argument("--check-only", action="store_true")
     args = p.parse_args(argv)
     pcbnew = _pcbnew()
     board = pcbnew.LoadBoard(args.board)
@@ -333,11 +335,12 @@ def main(argv: Sequence[str]) -> int:
     }
     rule = PadRule(other_pads(all_pads), args.min_pad_mm)
     report, fails = check_tabs(tabs, centre[2], cap_pads, args.min_cap_mm, rule)
-    # Fixed ids: KiCad saves footprints in id order and KiKit numbers the mouse bites in that order,
-    # so random ids would make the panel and its Gerbers differ from build to build.
-    pcbnew.KIID.SeedGenerator(KIID_SEED)
-    _add_annotations(board, tabs)
-    pcbnew.SaveBoard(args.out, board)
+    if not args.check_only:
+        # Fixed ids: KiCad saves footprints in id order and KiKit numbers the mouse bites in that
+        # order, so random ids would make the panel and its Gerbers differ from build to build.
+        pcbnew.KIID.SeedGenerator(KIID_SEED)
+        _add_annotations(board, tabs)
+        pcbnew.SaveBoard(args.out, board)
     doc = {
         "board": args.board,
         "centre_mm": [round(centre[0], 4), round(centre[1], 4)],

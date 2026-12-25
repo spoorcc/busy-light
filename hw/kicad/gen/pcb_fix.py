@@ -1273,7 +1273,7 @@ def pair_refs(v):
 def width_for(net, refs):
     """Width of a clean-up track: the branch width on the split main-path nets (their main path is routed and locked in
     stage 1); for the other supply nets the current-based width (NET_WIDTH; batch p1b7: +5V re-routed at 0.15 mm carried
-    the TPS2553 output), except a +5V piece whose pads (`refs`) are all LED ring cell parts, which keeps the ring stub width
+    the output of U7), except a +5V piece whose pads (`refs`) are all LED ring cell parts, which keeps the ring stub width
     (pcb_ring.STUB: the In2 plane carries the ring current); else the net's own width or the default."""
     if net in R.MAIN_PATH_NETS:
         return R.BRANCH_WIDTH

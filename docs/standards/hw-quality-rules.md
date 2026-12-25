@@ -137,15 +137,15 @@ Floors (millimetres):
 |---------|------------------|-------|-------|
 | Clearance | `min_clearance` | 0.15 | guardrails section 3 (fab 0.10 plus margin) |
 | Track width | `min_track_width` | 0.15 | owner choice 2026-11-17 (ADR-0020) |
-| Via diameter | `min_via_diameter` | 0.6 | via of the board is 0.6 / 0.3 |
-| Via annular ring | `min_via_annular_width` | 0.15 | multilayer minimum cited by ADR-0020; guardrails section 3 records 0.18 as the two-layer minimum and 0.25 as a suggestion; board ring is 0.15 |
+| Via diameter | `min_via_diameter` | 0.6 | via of the board is 0.6 / 0.2 (plan 34 L3) |
+| Via annular ring | `min_via_annular_width` | 0.15 | multilayer minimum cited by ADR-0020; guardrails section 3 records 0.18 as the two-layer minimum and 0.25 as a suggestion; board ring is 0.20 (RQ-16 asks for 0.18 at each via) |
 | Hole to hole | `min_hole_to_hole` | 0.45 | fab 0.45 (guardrails section 3); the stored board's via-to-via gap is at least 0.467, and the J1 through-hole pads (0.85 mm pitch, 0.4 mm drill) give 0.45, no margin |
 | Hole clearance | `min_hole_clearance` | 0.25 | value already in use; guardrails section 3 records 0.28 as the fab value for a plated hole to a track (suggestion 0.35), so this floor is below the fab value |
 | Copper to edge | `min_copper_edge_clearance` | 0.3 | guardrails section 3 |
 | Silk clearance | `min_silk_clearance` | 0.15 | fab 0.15, pad to silkscreen (guardrails section 3); the strict rule leaves out tracks and tented vias, which may carry silk (D96) |
 | Text height | `min_text_height` | 1.0 | fab 1.0 (guardrails section 3) |
 | Text thickness | `min_text_thickness` | 0.15 | fab silk line 0.15 (guardrails section 3) |
-| Through hole | `min_through_hole_diameter` | 0.3 | value already in use |
+| Through hole | `min_through_hole_diameter` | 0.2 | via hole of plan 34 L3; the fab page read on 2026-12-24 named no extra cost |
 
 The fab numbers come from the capability page that the guardrails record (read 2026-11-05 and 2026-11-08). They were not
 read again for this standard. **The floors are not the 20 % margin of `design-hw.md` section 2.** Several equal the fab limit

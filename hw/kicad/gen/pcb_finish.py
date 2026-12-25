@@ -11,7 +11,8 @@ Fiducials: three round 1.0 mm pads with a 2.0 mm mask opening on each side, in c
 There is no bottom map any more (owner answer 13 of 2026-11-17 replaced by the assembly drawing, D63). Identification (RV-016 row 18;
 plan 21, HW-024): one B.SilkS text "lumnal ${HW_REV}" and the title block, written by identity.py; the place is the first one
 free for the widest stamp (identity.RESERVE_STRIP_TEXT). It takes its place before the references: the board must carry it, a reference may be
-left off. No room: exit 1 (no shorter text).
+left off. No room: exit 1 (no shorter text). Orientation marks: a dot of 0.4 mm at pin 1 or the cathode of each polarised part
+(orientation_marks.py, plan 34 L1); a part without room for its dot: exit 1.
 The geometry is in pure functions (tests/test_pcb_finish.py); the DRC of the finished board is the check.
 """
 from __future__ import annotations
@@ -20,18 +21,20 @@ import math
 import sys
 from pathlib import Path
 
+import orientation_marks
+
 # Text box estimate, calibrated on the boxes that pcbnew.PCB_TEXT.GetBoundingBox() gives (KiCad 10.0.8, thickness 0.15 mm, 2026-11-29): width per
 # character 0.94 to 1.05 of the text height (0.85 at 0.8 mm), box height 1.70 for 1.0 mm text and 1.46 for 0.8 mm text. The earlier 0.8 and 1.0
 # were too small: two bottom texts 4 mm apart overlapped (DRC silk_overlap, plan 08 S4).
 CHAR_W = 1.05                      # box width per character as a share of the text height (KiCad stroke font, with spacing and stroke)
 TEXT_H = 1.85                      # box height as a share of the text height
-MARGIN = 0.25                      # mm between a text and anything else
+MARGIN = 0.19                      # mm between a text and anything else: silk_clearance (0.15 mm) of scripts/hwq/rules/strict.kicad_dru and half the stroke that `text_size` leaves out, rounded down
 Rect = tuple[float, float, float, float]
 # References on the silkscreen (DQ-07, owner decision D49); every other reference is on the Fab layer. TVS2 is the polarity part.
-KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 15)), "TVS2",
+KEY_REFS = ("J1", "SW1", "U9", *(f"TP{i}" for i in range(1, 17)), "TVS2",
             "D1", "D16", "D17", "D32",                       # the ends of the two LED arcs
             "D33", "D34", "D35", "D36",                      # the four LEDs in the middle
-            "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1")     # parts that are probed
+            "U1", "U5", "U7", "U8", "U11", "U16", "TVS1", "R22", "R_ILIM1")     # parts that are probed
 REF_HEIGHT, REF_THICKNESS = 1.0, 0.15          # mm: the text floors of the gate (thresholds.min_text_height, min_text_thickness)
 
 
@@ -423,6 +426,9 @@ def main(argv: list[str]) -> int:
             ls.AddLayer(pcbnew.B_Mask if side == "B" else pcbnew.F_Mask)
             pad.SetLayerSet(ls)
             fid_count += 1
+    marks, no_mark = orientation_marks.add_marks(b, lambda x, y: in_board(x, y, 0.5))       # plan 34 L1; before the texts, which avoid the dots
+    print(f"orientation marks: {len(marks)} placed, without room {no_mark}")
+    dots = [(x - 0.2, y - 0.2, x + 0.2, y + 0.2) for x, y in marks.values()]
     fps_all = list(b.GetFootprints())                     # the parts and the new fiducials: obstacles for the texts
     import json  # noqa: PLC0415
     skip = refs_in_silk_findings(json.load(open(argv[2], encoding="utf-8"))) if len(argv) > 2 else set()
@@ -457,6 +463,7 @@ def main(argv: list[str]) -> int:
                 continue
             boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]   # tracks and tented vias may carry silk
             boxes += [x for g in fps_all if g.GetLayerName() == f.GetLayerName() for x in drawn_boxes(g)]                      # f's own too
+            boxes += dots if side == "F" else []
             own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
             if own is None:
                 pads = obstacle_boxes(f)
@@ -502,7 +509,7 @@ def main(argv: list[str]) -> int:
         len(missing), missing, fid_count))
     print("fab reference overlaps: %d %s; identification %r: %s" % (
         len(overlaps), overlaps, identity.BOARD_TEXT, "placed" if id_pos else "NO ROOM"))
-    return 0 if id_pos is not None else 1
+    return 0 if id_pos is not None and not no_mark else 1
 
 
 if __name__ == "__main__":

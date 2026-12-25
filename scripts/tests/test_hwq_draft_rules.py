@@ -92,6 +92,13 @@ class MarkTests(unittest.TestCase):
         dot(b, 8.1, 10, layer="F.Fab")
         self.assertEqual(on_board("RQ-15", b), ["U7"])
 
+    def test_a_pad_on_the_bottom_does_not_hide_a_mark_on_the_top(self) -> None:
+        for back, found in ((True, []), (False, ["U7"])):
+            b = self.part()
+            dot(b, 8.1, 10)
+            b.footprint("TP1", 8.1, 10.4, [("1", 0, 0, "D")], back=back)
+            self.assertEqual(on_board("RQ-15", b), found, back)
+
     def test_a_mark_nearer_to_the_neighbour_does_not_count(self) -> None:
         b = self.part()
         b.footprint("D3", 6.9, 10, [("1", 0, 0, "C")])

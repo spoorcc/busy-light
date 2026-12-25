@@ -104,7 +104,7 @@ class OnTheStoredBoard(unittest.TestCase):
 
     def test_the_led_arc_ends_and_the_ics_are_named_on_the_top_silkscreen(self):
         import pcb_finish as F
-        for ref in ("D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1", "J1"):
+        for ref in ("D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U5", "U7", "U8", "U11", "U16", "TVS1", "R22", "R_ILIM1", "J1"):
             self.assertIn(ref, F.KEY_REFS)
             field = self.board.FindFootprintByReference(ref).Reference()
             self.assertTrue(field.IsVisible(), ref)

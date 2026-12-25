@@ -28,9 +28,6 @@ from hwq import gate  # noqa: E402
 from sheet_build import build_sheet  # noqa: E402
 
 POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
-# Plan 34: the output of the new U7 is pad 1; the approved policy names pad 6 of the old part. Until the owner approves
-# the new hash of the policy (HW-019), this test reads a copy with the new pad. Nothing else of the copy is different.
-OLD_SOURCE = {"net": "+5V", "ref": "U7", "pin": "6"}
 NETLIST = HERE / "data" / "board-generated.net"
 
 
@@ -42,12 +39,9 @@ class GeneratedSheet(unittest.TestCase):
         cls._tmp = tempfile.TemporaryDirectory()
         tmp = Path(cls._tmp.name)
         sch, _intent = build_sheet(tmp)   # its own process: a build mutates layout_full.PLACE
-        policy = json.loads(POLICY.read_text(encoding="utf-8"))
-        policy["rail_sources"] = [{**s, "pin": part_pins.U7_OUT} if s == OLD_SOURCE else s for s in policy["rail_sources"]]
-        (tmp / "policy.json").write_text(json.dumps(policy), encoding="utf-8")
         out = tmp / "gate.json"
         with redirect_stdout(io.StringIO()):
-            gate.main(["--policy", str(tmp / "policy.json"), "--sch", str(sch), "--netlist", str(NETLIST),
+            gate.main(["--policy", str(POLICY), "--sch", str(sch), "--netlist", str(NETLIST),
                        "--only", "sch", "--root", str(ROOT), "--out", str(out)])  # fmt: skip
         cls.report = json.loads(out.read_text(encoding="utf-8"))
         cls.sch = sch
@@ -55,6 +49,10 @@ class GeneratedSheet(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls._tmp.cleanup()
+
+    def test_the_policy_names_the_output_pad_of_u7(self):
+        sources = {(s["net"], s["ref"]): s["pin"] for s in json.loads(POLICY.read_text(encoding="utf-8"))["rail_sources"]}
+        self.assertEqual(sources[("+5V", "U7")], part_pins.U7_OUT)
 
     def rule(self, name):
         res = self.report["rules"][name]
@@ -157,7 +155,7 @@ class GeneratedSheet(unittest.TestCase):
 
     def test_sq07_one_pull_per_node_and_rail_without_a_waiver(self):
         self.rule("SQ-07")
-        self.assertEqual(self.report["rules"]["SQ-07"]["waived"], [])   # ADR-0043: R1 and R28 pull two nets, DEV-011 has no use
+        self.assertEqual(self.report["rules"]["SQ-07"]["waived"], [])   # ADR-0043: R1 and R28 pull two nets; the waiver of DEV-011 is removed
 
     def test_sq08_one_esd_array_per_connector(self):  # S2b, ADR-0035
         self.rule("SQ-08")

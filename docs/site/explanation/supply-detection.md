@@ -8,12 +8,13 @@ before it turns the LEDs up, and it must not trust the answer while the detector
 
 Two signals reach the processor:
 
-- The level from U1, through the inverter U2: high means 1.5 A or more.
-- HOLD_OK from the supervisor U5: high only after the detector supply was valid for a delay.
+- CC_OK_1A5, the level from U1: low means 1.5 A or more. High means the default current.
+- HOLD_OK from the supervisor U5: high only after the supply of U1 was valid for a delay.
 
-The first signal reads high when U1 has no supply. The firmware must ignore it while HOLD_OK is low.
+The first signal reads high when U1 has no supply or when a wire is open. High is the safe level.
+The firmware must ignore the signal while HOLD_OK is low.
 
-Background: [HW-021](repo:docs/requirements/hw.md), [ADR-0025](repo:docs/decisions/ADR-0025-u5-supervisor-replacement.md), [ADR-0036](repo:docs/decisions/ADR-0036-supply-readback-without-a-gate.md).
+Background: [HW-021](repo:docs/requirements/hw.md), [ADR-0025](repo:docs/decisions/ADR-0025-u5-supervisor-replacement.md), [ADR-0043](repo:docs/decisions/ADR-0043-load-switch-with-overvoltage-protection.md), [ADR-0036](repo:docs/decisions/ADR-0036-supply-readback-without-a-gate.md).
 
 ## Every part of this block
 

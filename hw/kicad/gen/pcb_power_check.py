@@ -23,6 +23,8 @@ from PIL import Image, ImageDraw
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
+from part_pins import U7_IN, U7_OUT
+
 RES = 0.1
 RS_OUTER = 0.0005        # ohm per square, 35 um copper (rho 1.72e-8 ohm m)
 RS_INNER = 0.00113       # 15.2 um inner copper (0.5 oz): JLCPCB stack-ups JLC04161H-7628 and -3313, read 2026-11-08; rho 1.72e-8 ohm m
@@ -43,25 +45,25 @@ def min_path_width(net, board=None):
     """Narrowest track (mm) that counts for the full-width path of a case net."""
     import pcb_rules  # noqa: PLC0415
     return WIDTH_SHARE * pcb_rules.net_width_for(net, is_stored_board(board))
-# Highest current that U7 may pass: the maximum of the HW-020 limit bracket, [1.72] A (owner answer Q12, 2026-12-04; plan 13 S1). It replaces the
+# Highest current that U7 may pass: the maximum of the HW-020 limit bracket, [1.76] A (plan 34, ADR-0043). It replaces the
 # HW-010 step limits of 1.5 A and 1.577 A, so this check is no longer tied to a gate step (`hw/sim/scripts/power_budget.py` BRACKET_MA).
-HW020_MAX_A = 1.72
+HW020_MAX_A = 1.76
 # net: (source (ref, pad or None for all pads of the ref), load (ref, pad), current A, basis)
 CASES = {
     # HW-017 (plan 08): the input path is split by the 0 ohm link R22; the two cases add up, plus R22's own resistance
     # (not known until a part is chosen, HW-017 [10] mohm)
     "VBUS": (("J1", None), ("R22", "1"), HW020_MAX_A, "J1 VBUS pins to the damping link R22; HW-020 limit maximum, HW-017"),
-    "VBUS_IC": (("R22", "2"), ("U7", "1"), HW020_MAX_A, "R22 to the TPS2553 input; HW-020 limit maximum, HW-017"),
-    "+5V": (("U7", "6"), ("U8", "1"), 1.0, "TPS2553 output to the 3V3 regulator input; analyst assumption 1.0 A"),
+    "VBUS_IC": (("R22", "2"), ("U7", U7_IN), HW020_MAX_A, "R22 to the load switch input; HW-020 limit maximum, HW-017"),
+    "+5V": (("U7", U7_OUT), ("U8", "1"), 1.0, "load switch output to the 3V3 regulator input; analyst assumption 1.0 A"),
     "+3V3": (("U8", "5"), ("U9", "3"), 0.5, "regulator output to the module; analyst assumption 0.5 A"),
 }
 
 
-# Ring supply cases (plan 08 section S item 4, current changed by plan 13 S1): U7 pin 6 to the VDD pad 4 of the end and centre LEDs. Each case carries the
+# Ring supply cases (plan 08 section S item 4, current changed by plan 13 S1): the output of U7 to the VDD pad 4 of the end and centre LEDs. Each case carries the
 # whole ring current as a point-to-point screening bound (it overstates the drop of a distributed load by about a factor of 2); a case over
 # TARGET_V is reported as within_50mv false. The key is `<net>:<name>`: the part before the colon is the net (widths, planes).
 RING_CURRENT_A = HW020_MAX_A      # the HW-020 limit maximum (power_budget.BRACKET_MA[1]); not the 540 mA figure
-RING_BASIS = "ring current at the HW-020 limit maximum from U7 pin 6 to the VDD pad of %s; point-to-point screening bound"
+RING_BASIS = "ring current at the HW-020 limit maximum from the U7 output to the VDD pad of %s; point-to-point screening bound"
 
 
 def case_net(key):
@@ -70,7 +72,7 @@ def case_net(key):
 
 
 def ring_cases():
-    """The ring cases of `profile` (None: the active one): U7 pin 6 to pad 4 of both ends of each arc and of every centre LED."""
+    """The ring cases of `profile` (None: the active one): the output of U7 to pad 4 of both ends of each arc and of every centre LED."""
     import led_cells  # noqa: PLC0415
     import mech_outline  # noqa: PLC0415
     n_arc = mech_outline.N_ARC
@@ -78,7 +80,7 @@ def ring_cases():
     arc = [c.led for c in cells if c.kind == "arc"]
     ends = [led for i in range(0, len(arc), n_arc) for led in (arc[i], arc[i + n_arc - 1])]   # both ends of each arc
     leds = ends + [c.led for c in cells if c.kind == "centre"]
-    return {"+5V:%s" % led: (("U7", "6"), (led, "4"), RING_CURRENT_A, RING_BASIS % led) for led in leds}
+    return {"+5V:%s" % led: (("U7", U7_OUT), (led, "4"), RING_CURRENT_A, RING_BASIS % led) for led in leds}
 
 
 def cases():
@@ -88,16 +90,16 @@ def cases():
 
 # Report-only far-load cases of the +3V3 net (plan 11 S3, C2): with the module rule the stored case U8 pin 5 to U9 pin 3 shrinks
 # from about 23 mm to about 8 mm of trunk, so its drop falls without any whole-net improvement. These cases keep the far loads in
-# view (U2 is the +3V3 load far from U8 by trunk length on the board netlist; U10 was removed, ADR-0036). They go to the JSON key `report`, never
+# view (U5 is the +3V3 load far from U8; U2 was removed, ADR-0043). They go to the JSON key `report`, never
 # to `nets`: neither fab.sh nor pcb_pick.power_fails_from reads them.
 REPORT_BASIS = "report only: regulator output to the +3V3 pad of %s, 0.5 A as the +3V3 case; not a gate"
-REPORT_LOADS = ("U2",)
+REPORT_LOADS = (("U5", "6"),)
 
 
 def report_cases():
     """The report-only cases of the board (`profile`: unused until plan 20 S2). Key `<net>:<load ref>`."""
     amps = CASES["+3V3"][2]
-    return {"+3V3:%s" % ref: (("U8", "5"), (ref, "5"), amps, REPORT_BASIS % ref) for ref in REPORT_LOADS}
+    return {"+3V3:%s" % ref: (("U8", "5"), (ref, pad), amps, REPORT_BASIS % ref) for ref, pad in REPORT_LOADS}
 
 
 def trunk_length_mm(board, net, src, dst):
@@ -155,13 +157,13 @@ def trunk_length_mm(board, net, src, dst):
     return None
 
 
-INPUT_PATH = ("VBUS", "VBUS_IC")      # J1 -> R22 -> U7 pin 1, in series (HW-017)
+INPUT_PATH = ("VBUS", "VBUS_IC")      # J1 -> R22 -> U7 input, in series (HW-017)
 JUMPER_MOHM = (10.0, 20.0)            # HW-017 [10] mohm; the candidate part has up to 20 mohm (fab_missing_lcsc.txt)
-INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to U7 pin 1, the link at [10] mohm (set at 1.5 A; the check now runs at HW020_MAX_A)
+INPUT_BUDGET_MV = 100.0               # HW-017 amendment (owner, 2026-11-22): J1 to the U7 input, the link at [10] mohm (set at 1.5 A; the check now runs at HW020_MAX_A)
 
 
 def input_path(nets):
-    """Drop from J1 to the TPS2553 input (RV-016 row 14: each case was gated alone, the sum by nothing): the copper drop
+    """Drop from J1 to the load switch input (RV-016 row 14: each case was gated alone, the sum by nothing): the copper drop
     of the two series cases, and with the link R22 at HW-017's [10] mohm and at 20 mohm. `within_budget`: the drop with
     the link at its [10] mohm maximum is at most INPUT_BUDGET_MV (HW-017 amendment of 2026-11-22, owner decision 7)."""
     cases = [nets.get(n) for n in INPUT_PATH]

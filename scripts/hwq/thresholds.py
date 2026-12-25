@@ -23,7 +23,7 @@ def _floors() -> dict[str, float]:
         "min_silk_clearance": 0.15,
         "min_text_height": 1.0,
         "min_text_thickness": 0.15,
-        "min_through_hole_diameter": 0.3,
+        "min_through_hole_diameter": 0.2,
     }
 
 

@@ -5,10 +5,10 @@ part:
   key: TPS2553
   mpn: TPS2553
   manufacturer: Texas Instruments
-  description: Precision adjustable current-limited power-distribution switch, active-high enable, auto-retry
-  selection: chosen
+  description: Precision adjustable current-limited power-distribution switch, active-high enable, auto-retry (the U7 of the boards before ADR-0043)
+  selection: candidate
   package: {code: DBV, name: SOT-23-6, pin_count: 6}
-  used_in: [U7]
+  used_in: []
 documents:
   - id: tps2553-ds
     title: TPS2552, TPS2552-1, TPS2553, TPS2553-1 datasheet

@@ -3,8 +3,9 @@
 
 Usage: python3 sync_netlist.py <in.kicad_pcb> <out.kicad_pcb> <netlist>
 The ring cells of the input board are drawn once (inputs/ring.kicad_pcb.src). A change of the schematic reaches the board here:
-a footprint whose part left the netlist is removed, a part of the netlist with no footprint is added (at TARGET,
-hand_place.py moves it; test points go to the bottom side), every pad gets the net of the netlist, and the signal tracks drawn in the input get the preferred width (RQ-08).
+a footprint whose part left the netlist or got another footprint is removed, a part of the netlist with no footprint is added (at TARGET,
+hand_place.py moves it; test points go to the bottom side), a changed value is written, every pad gets the net of the netlist, the signal tracks drawn in the
+input get the preferred width (RQ-08) and every via gets the size of the rules (plan 34 L3).
 """
 from __future__ import annotations
 
@@ -89,7 +90,8 @@ def sync(board, netlist):
         if name not in items:
             items[name] = pcbnew.NETINFO_ITEM(board, name)
             board.Add(items[name])
-    for ref in sorted(set(have) - set(comps)):
+    changed = {r for r in set(have) & set(comps) if str(have[r].GetFPID().GetLibItemName()) != comps[r][1].split(":", 1)[1]}
+    for ref in sorted((set(have) - set(comps)) | changed):
         fp = have.pop(ref)
         board.Remove(fp)
         _REMOVED.append(fp)                      # stays referenced: the Python wrapper would free the removed item twice
@@ -109,9 +111,12 @@ def sync(board, netlist):
         fp.SetPosition(P.vec(*TARGET))
         board.Add(fp)
         have[ref] = fp
+    for ref, fp in have.items():
+        if fp.GetValue() != comps[ref][0]:
+            fp.SetValue(comps[ref][0])
     new = {r: have[r] for r in added}
     P.set_sourcing_fields(new, comps)
-    P.set_function_fields(new, functions)
+    P.set_function_fields(have, functions)
     for ref in added:
         if ref.startswith("TP"):
             have[ref].SetExcludedFromBOM(True)
@@ -122,6 +127,10 @@ def sync(board, netlist):
                 if p.GetNumber() == pin:
                     p.SetNet(items[name])
     widen(board)
+    for v in board.GetTracks():
+        if v.GetClass() == "PCB_VIA":
+            v.SetWidth(pcbnew.PADSTACK.ALL_LAYERS, pcbnew.FromMM(R.VIA_DIA))
+            v.SetDrill(pcbnew.FromMM(R.VIA_DRILL))
     return added
 
 

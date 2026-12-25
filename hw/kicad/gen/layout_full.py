@@ -306,7 +306,7 @@ _PLACE_PLAN11 = {
     "R22": (400.0, 150.0, 0),                         # Kelvin box symbol, current pins on the upper row
 }
 # Legibility moves of the sheet (HW-019 Draft): U16 up (the net label of C34 no longer runs into it), R21 clear of the pin
-# number of U1, U2 and C56 right (room for the label CC_OUT1_N between R28 and U2).
+# number of U1.
 _PLACE_LEGIBLE = {"U16": (68, 109.46, 0), "R21": (gx(50.8), 44.45, 0),
                   "C4": (252.0, 328.0, 0), "C32": (272.0, 328.0, 0),
                   # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)

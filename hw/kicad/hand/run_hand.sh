@@ -7,15 +7,16 @@
 #   FROM=B (start at stage B with the s0.kicad_pcb of an earlier run in the work dir; the placement and the escapes are kept),
 #   FROM=C (start at stage C with the sB.kicad_pcb of an earlier run: test points and everything after)
 #   FROM=S (start at the kink remover with the sP.kicad_pcb and the sR.* files of an earlier run)
-# Input: hw/kicad/hand/inputs/ring.*.src and ring.placement.json (the board with the LED ring cells drawn, see README.md); output: <work dir>/sF.kicad_pcb
+# Input: hw/kicad/hand/inputs/ring.kicad_pcb.src and ring.placement.json (the board with the LED ring cells drawn, see README.md); output: <work dir>/sF.kicad_pcb
 D=$1; H=$(cd "$(dirname "$0")" && pwd); G=$H/../gen; PY=${PY:-python3}
 [ -n "$D" ] || { echo "usage: run_hand.sh <work dir>"; exit 2; }
 mkdir -p "$D"; cd "$D" || exit 2
 if [ "${FROM:-0}" = 0 ]; then
-\cp -f $H/inputs/ring.kicad_pro.src in.kicad_pro; \cp -f $H/inputs/ring.kicad_dru.src in.kicad_dru; \cp -f $H/inputs/ring.placement.json in.placement.json
+$PY $H/rule_files.py in > rules.log 2>&1 || { echo "run_hand: rule_files.py failed (rules.log)"; exit 1; }
+\cp -f $H/inputs/ring.placement.json in.placement.json
 \cp -f $H/inputs/ring.kicad_pcb.src ring_src.kicad_pcb          # the .src names keep the repository checks (DRC loop, project tests) off the input files
-[ -f "$NET" ] || { echo "run_hand: set NET to the netlist of the schematic (gen/run_full.sh writes kicad.net)"; exit 2; }
-$PY $G/pcb_sourcing.py ring_src.kicad_pcb $H/../board/lumnal.kicad_sch > fields.log 2>&1          # the input is a snapshot; part numbers follow the schematic
+[ -f "$NET" ] || { echo "run_hand: set NET to the netlist of the schematic (gen/run_full.sh writes kicad.net, with full.kicad_sch beside it)"; exit 2; }
+$PY $G/pcb_sourcing.py ring_src.kicad_pcb "$(dirname "$NET")/full.kicad_sch" > fields.log 2>&1          # the input is a snapshot; part numbers follow the schematic
 $PY $H/sync_netlist.py ring_src.kicad_pcb synced.kicad_pcb "$NET" > sync.log 2>&1
 $PY $H/hand_place.py synced.kicad_pcb in.kicad_pcb $H/plan.json > place.log 2>&1
 $PY $H/usb_gnd_patch.py in.kicad_pcb res.kicad_pcb --reserve ${BOX:-57.2,36.8,62.4,41.9} > res.log 2>&1
@@ -49,8 +50,9 @@ $PY $H/keep_direct.py sL.kicad_pcb sL2.kicad_pcb k.kicad_pcb > keep_sL2.log 2>&1
 $PY $H/tidy.py sL2.kicad_pcb sL3.kicad_pcb tidy3.json > tidy3.log 2>&1 && \mv -f sL3.kicad_pcb sL2.kicad_pcb            # the guard can bring back a piece that lies on another
 $PY $H/pair_match.py sL2.kicad_pcb sMa.kicad_pcb match.json > match.log 2>&1            # equal length of the two legs of the USB pair (bumps in the shorter one)
 $PY $H/widen.py sMa.kicad_pcb sW.kicad_pcb widen.json > widen.log 2>&1            # full width where the repair joined with a narrow piece and it fits
-$PY $H/usb_gnd_patch.py sW.kicad_pcb sF.kicad_pcb final.json --final > final.log 2>&1
+$PY $H/usb_gnd_patch.py sW.kicad_pcb sG.kicad_pcb final.json --final > final.log 2>&1
+$PY $H/edge_ground.py sG.kicad_pcb sF.kicad_pcb edge.json > edge.log 2>&1            # ground frame and via row at the board edge (plan 34 L4, L5)
 $PY $H/fill_zones.py sF.kicad_pcb sF.kicad_pcb > /dev/null 2>&1
-# the project and rule files of the input: a SaveBoard in the flow writes default ones (no revision variable, softer checks)
-for e in kicad_pro kicad_dru; do \cp -f $H/inputs/ring.$e.src sF.$e; done
+# the project and rule files again: a SaveBoard in the flow writes default ones (no revision variable, softer checks)
+$PY $H/rule_files.py sF >> rules.log 2>&1 || exit 1
 echo DONE > done

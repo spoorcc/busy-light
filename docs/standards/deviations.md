@@ -141,6 +141,7 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 - **Risk assessment:** both fitted, OUT1_N sinks about 0.1 mA when low (5 V over 50 kohm), inside the TUSB321 sink rating read in plan 11 S1. The waiver names exactly this node and rail; any other parallel pull still fails SQ-07.
 - **Scope & duration:** permanent while HW-021 item (4) asks for the redundant pull-up.
 - **Approved by / date:** owner, Ben Spoor, 2026-12-08 (plan 22 G0, D67)
+- **Note 2026-12-25 (assistant):** the circuit of ADR-0043 has R1 and R28 on two nets, so SQ-07 passes without a waiver. The waiver is removed from the policy file. The new policy file waits for the hash approval of the owner (HW-019). The closing of this deviation is a decision of the owner.
 
 ### DEV-012 CC2 takes a detour from receptacle pad B5 (RQ-13)
 

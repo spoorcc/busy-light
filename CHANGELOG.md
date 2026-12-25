@@ -60,6 +60,8 @@ hardware paths to current ones.
 
 ### Changed
 
+- **The board generator draws the new input circuit** (HW-008, HW-020, HW-021, plan 34 steps 5, 6 and 9, ADR-0043): U7 is a TPS25200. A ground frame with vias goes round the edge, except at the antenna. Each LED and each polarised part gets an orientation dot. Vias have a ring of 0.20 mm. The panel tabs are 5 mm wide. The shop package has J1 as a fitted part. The stored board in `hw/kicad/board/` is still the board of 2026-12-16.
+- **Bring-up procedure for the new board** (`docs/verification/bring-up-procedure.md`, Draft). The site page about the USB input shows the new circuit.
 - **The firmware reads the 1.5 A signal of the new input circuit** (SW-005, SW-006, SW-009, HW-021, plan 34 step 7, ADR-0043): a low level on GPIO0 now means that the USB source permits 1.5 A or more. A high level is "default". The reaction in the interrupt follows the new direction. This firmware is not for a board with the old circuit; no such board was made.
 - **Tolerance of the board outline in the housing check** (MECH-001, plan 34 step 8): 0.20 mm in place of 0.15 mm. The smallest calculated gap between the board and the wall is 1.35 mm. No part was measured.
 - **Jenkins and Teams guides follow the screen flow of the explanation** (SYS-014, SYS-054): each route now has a screen path (Sign in, Status, Sources, then the screen of the route) that matches [the flow of the screens](docs/site/explanation/web-interface-flow.md). The steps use the screen names of that page (Jenkins job, Push from a server, Microsoft Teams, Appearance) and say which screen Save, Done and Copy return to. The pictures are unchanged, so their labels may still show the older names until the panels are regenerated.

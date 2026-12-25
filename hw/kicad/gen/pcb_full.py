@@ -246,12 +246,12 @@ _LAYOUT_RULES = (("R_ILIM1", "U7", 15.0),
                  ("C1", "U5", 8.0),                                  # CT capacitor (ADR-0025: one 68 nF replaces the six 100 nF)
                  ("R26", "U5", 10.0), ("R27", "U5", 10.0),           # SENSE divider next to the supervisor (ADR-0025)
                  ("C33", "U5", 6.0), ("C34", "U5", 8.0),             # TPS3808 bypass: 100 nF close to VDD, 1 nF on SENSE (SBVS050N)
-                 # HW-016 (Approved): spare pad centres within [10] mm of U7 pin 6. Part centres: 7.0 + 1.48 (U7 pad 6 from the
-                 # SOT-23-6 origin) + 1.475 (1206 centre to pad centre) = 9.955 mm (plan 08 section 4.2; RV-016 row 19: 7.5 mm
+                 # HW-016 (Approved): spare pad centres within [10] mm of the output pad of U7. Part centres: 7.0 + 1.17 (pad 1 from the
+                 # WSON-6 origin) + 1.475 (1206 centre to pad centre) = 9.645 mm (plan 08 section 4.2; RV-016 row 19: 7.5 mm
                  # allowed 10.455 mm). Batch p1b3 without a rule: C4 at 24.8 mm.
                  ("C4", "U7", 7.0), ("C32", "U7", 7.0),
                  ("U8", "U9:+3V3", 8.0), ("C6", "U9:+3V3", 6.0), ("C55", "U9:+3V3", 4.0),     # 3V3 at the module pad (plan 11 C2)
-                 ("C56", "U2", 4.0),                                                            # local bypass (plan 11 C3), centre to centre
+                 ("C61", "U7", 3.0), ("C2", "U7", 6.0), ("R30", "U7", 5.0),                     # input bypass and enable resistor (plan 34)
                  ("TP11", "R22", 6.0), ("TP12", "R22", 6.0))                                   # Kelvin sense points at the shunt (plan 11 C5)
 # Plan 08 section 4.2 input path (HW-003, HW-017): the protection parts near the connector, the damping link between J1 and
 # U7. "J1:VBUS" is the nearest J1 pad centre on net VBUS (J1 is fixed). Measured on every board by pcb_layout_check.py.

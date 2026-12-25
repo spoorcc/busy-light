@@ -3,7 +3,7 @@
 
 These read the committed board file, the round 58.5 mm board of plan 08 section S since S6a. The strict gate (DRC and ERC) runs in `scripts/ci_hw.sh` and `scripts/fab.sh`, the fab
 check and the power check in `scripts/fab.sh` (the power check since 2026-11-19); this file holds the checks that no gate
-makes (sides, the spare footprints at the TPS2553 output, the damping link nets, the panel tab clearance) and runs the power
+makes (sides, the spare footprints at the output of U7, the damping link nets, the panel tab clearance) and runs the power
 check too, so the spike test suite fails on a thin supply path. Skipped without pcbnew or without the board."""
 import json
 import math
@@ -52,6 +52,13 @@ class StoredBoard(unittest.TestCase):
                  if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC}
         self.assertIn(29.25, radii)
 
+    def test_every_key_part_has_its_name_on_the_silkscreen(self):
+        """HW-008: `pcb_finish.py` hides a name that has no room; the names of the key parts may not go that way."""
+        import pcb_finish  # noqa: PLC0415
+        silk = {r for r, f in self.fps.items()
+                if f.Reference().IsVisible() and f.Reference().GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)}
+        self.assertEqual(sorted({r for r in pcb_finish.KEY_REFS if r in self.fps} - silk), [])
+
     def test_every_assembled_part_is_on_top(self):
         """HW-008 (owner answer 6): one-sided assembly. On the bottom: test points, the not-fitted spares, fiducials."""
         bottom_ok = ("TP", "FID")
@@ -60,17 +67,18 @@ class StoredBoard(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertTrue(all(self.fps[r].IsDNP() for r in dnp_bottom))
 
-    def test_hw016_spares_at_the_tps2553_output(self):
+    def test_hw016_spares_at_the_output_of_the_load_switch(self):
         """HW-016 acceptance: two 1206 footprints on +5V and GND, do-not-populate and out of the BOM, every pad centre within
-        [10] mm of U7 pin 6. Batch p1b3 (the first stored board) failed this with C4 at 24.8 mm."""
-        pin6 = self.pad("U7", "6")
+        [10] mm of the output pad of U7. Batch p1b3 (the first stored board) failed this with C4 at 24.8 mm."""
+        import part_pins
+        out = self.pad("U7", part_pins.U7_OUT)
         for ref in ("C4", "C32"):
             f = self.fps[ref]
             self.assertEqual(str(f.GetFPID().GetLibItemName()), "C_1206_3216Metric", ref)
             self.assertEqual({p.GetNumber(): p.GetNetname() for p in f.Pads()}, {"1": "+5V", "2": "GND"}, ref)
             self.assertTrue(f.IsDNP() and f.IsExcludedFromBOM(), ref)
             for num in ("1", "2"):
-                self.assertLessEqual(math.dist(self.pad(ref, num), pin6), 10.0, (ref, num))
+                self.assertLessEqual(math.dist(self.pad(ref, num), out), 10.0, (ref, num))
 
     def test_hw017_link_between_vbus_and_vbus_ic(self):
         f = self.fps["R22"]
@@ -99,7 +107,7 @@ class StoredBoard(unittest.TestCase):
         az = ",".join("%g" % a for a in pcb_rules.TAB_AZIMUTHS)
         with tempfile.TemporaryDirectory() as t:
             res = subprocess.run([sys.executable, str(ROOT / "scripts" / "panel_tabs.py"), str(BOARD), t + "/tabs.kicad_pcb",
-                                  "--azimuths", az, "--min-cap-mm", str(pcb_rules.TAB_CAP_MM)],
+                                  "--azimuths", az, "--min-cap-mm", str(pcb_rules.TAB_CAP_MM), "--check-only"],
                                  capture_output=True, text=True, check=False)
         doc = json.loads(res.stdout[res.stdout.index("{"):])
         self.assertEqual((res.returncode, doc["failures"]), (0, []))

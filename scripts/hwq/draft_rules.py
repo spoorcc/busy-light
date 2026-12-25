@@ -167,7 +167,12 @@ def rq15_marks(board: pcb.Board, root: list[Any], policy: dict[str, Any]) -> lis
                 wanted[f.ref] = str(rule["pad"])
     parts = [f for f in board.footprints if f.ref in wanted]
     pads = [(f, p, _pad_box(f, p)) for f in parts for p in f.pads]
-    open_pads = [(f, _pad_box(f, p)) for f in board.footprints for p in f.pads]
+    open_pads = [  # the marks are on the top silkscreen: a pad on the bottom does not matter
+        (f, _pad_box(f, p))
+        for f in board.footprints
+        for p in f.pads
+        if any(layer in ("F.Cu", "*.Cu") for layer in p.layers)
+    ]
     good: set[str] = set()
     for m in marks:
         x, y = m.mid

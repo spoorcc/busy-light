@@ -13,12 +13,15 @@ The current takes this path:
 3. It passes the load switch U7, which holds it at its limit.
 4. It leaves as the +5 V rail.
 
-The limit of U7 is a fault limit of one value. It does not follow what the source offers.
+U7 also protects the parts behind it against a source with a voltage that is too high.
+It limits the voltage of the +5 V rail. At a higher voltage, it switches off.
+
+The current limit of U7 is a fault limit of one value. It does not follow what the source offers.
 On a default USB source, only the firmware keeps the current low enough.
 
 The protection parts do nothing in normal use.
 
-Background: [HW-020](repo:docs/requirements/hw.md), [ADR-0035](repo:docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md).
+Background: [HW-020](repo:docs/requirements/hw.md), [ADR-0043](repo:docs/decisions/ADR-0043-load-switch-with-overvoltage-protection.md), [ADR-0035](repo:docs/decisions/ADR-0035-esd-array-usb-c-signal-lines.md).
 
 ## Try it
 
@@ -33,7 +36,7 @@ Use the controls below the circuit. The values on the right change at once.
 1. Look at *Source offers*. It starts at **Default USB**.
 2. Set *Heavy load* to **On**.
 
-About 1.45 A flows. The load switch U7 does not stop it, because its limit is higher.
+About 1.4 A flows. The load switch U7 does not stop it, because its limit is higher.
 The same current flows when the source offers 1.5 A. On a default source this overloads the source.
 Only the firmware can prevent this, and that firmware has not run on hardware.
 
@@ -44,21 +47,22 @@ Only the firmware can prevent this, and that firmware has not run on hardware.
 1. Set *Short circuit* to **On**.
 
 The current rises only to the limit of U7. The model shows one steady value inside the analysed range.
-A real TPS2553 behaves differently. It has a short current peak, heats up, turns off and tries again.
+A real TPS25200 behaves differently. It has a short current peak, heats up, turns off and tries again.
 It also reports a fault, and the +5 V and 3.3 V rails drop.
 
 ### Experiment 3: what the processor reads
 
-1. Read **CC_OK**.
+1. Read **Processor pin CC_OK_1A5**.
 2. Set *Source offers* to **1.5 A**.
-3. Read **CC_OK** again.
-4. Set *Detector supply* to **Lost**.
+3. Read the pin again.
+4. Set *Supply of U1* to **Lost**.
 
-CC_OK is low for a default source and high for a source that offers 1.5 A.
-With the detector supply lost, HOLD_OK goes low and CC_OK does not change.
-The processor must then ignore CC_OK. This control acts on U5 only, not on the supply of U1.
+The pin is high for a default source and low for a source that offers 1.5 A.
+An open wire also gives a high level, thus the processor then keeps the current low.
+With the supply lost, HOLD_OK goes low and the pin does not change.
+The processor must then ignore the pin. This control acts on U5 only, not on U1 itself.
 
-The model leaves out: the delay of U5, the 3 A level, surges, discharges and heat.
+The model leaves out: the voltage limit of U7, the delay of U5, the 3 A level, surges, discharges and heat.
 
 ## Where the values of the simulation come from
 

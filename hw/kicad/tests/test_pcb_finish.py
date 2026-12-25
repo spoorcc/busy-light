@@ -189,8 +189,8 @@ class FabReferences(unittest.TestCase):
 
     def test_the_key_references_are_the_parts_a_person_looks_for_when_measuring(self):
         """Owner 2026-12-16: the first and last LED of each arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), and the parts that are probed."""
-        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2",
-                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1"))
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 17)), "TVS2",
+                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U5", "U7", "U8", "U11", "U16", "TVS1", "R22", "R_ILIM1"))
 
     def test_text_floors_are_those_of_the_gate(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
