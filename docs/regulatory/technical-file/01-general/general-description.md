@@ -13,6 +13,8 @@ This document collects facts that other project documents already hold. It adds 
 | Radio | Wi-Fi, by the module Espressif ESP32-C3-MINI-1-H4X | ADR-0003, `sourcing/avl/esp32-c3-mini-1.yaml` |
 | Light | 36 RGB LEDs: 32 in the ring and 4 below the button | ADR-0027 |
 | Board | Round, 58.5 mm, four copper layers, parts on one side | `hw/kicad/board/README.md` |
+| Housing | Printed in PETG for the prototypes, 65.5 mm across. Not printed yet | ADR-0011, ADR-0027, ADR-0045 |
+| Accessories | Screw ring, desk stand, monitor mount. Models only | MECH-017 to MECH-019, plan 37 |
 | Input protection | Load switch TPS25200 with a current limit and an overvoltage clamp | ADR-0043 |
 | Software | Zephyr firmware with a web interface on the device and an update over the network | ADR-0002, SYS-029 |
 | Variants | One | `hw/kicad/board/` |

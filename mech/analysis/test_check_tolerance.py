@@ -14,7 +14,9 @@ import housing_params as p  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
-EXPECTED_WC_GAP = 1.35  # concept report: 1.38 with a board outline of +-0.15 mm; +-0.20 mm since plan 34
+EXPECTED_WC_GAP = (
+    1.35  # concept report: 1.38 with a board outline of +-0.15 mm; +-0.20 mm since plan 34
+)
 EPS = 0.01
 
 
@@ -25,13 +27,6 @@ def test_working_geometry_passes() -> None:
 
 def test_pcb_gap_matches_concept_report() -> None:
     assert abs(ct.pcb_gap()["wc"] - EXPECTED_WC_GAP) < EPS
-
-
-def test_small_window_fails(monkeypatch) -> None:
-    monkeypatch.setattr(p, "WIN_W", 13.2)
-    monkeypatch.setattr(p, "WIN_H", 7.3)
-    _, fail = ct.run()
-    assert any("USB-C" in f for f in fail)
 
 
 def test_thin_floor_skin_fails(monkeypatch) -> None:
@@ -50,11 +45,6 @@ def test_big_board_binds(monkeypatch) -> None:
     monkeypatch.setattr(p, "D_PCB", p.D_PCB + 3.0)  # 3 mm larger than the board
     _, fail = ct.run()
     assert any("PCB binds" in f for f in fail)
-
-
-def test_window_has_reserve_at_worst_case() -> None:
-    u = ct.usb_window()
-    assert u["slack"] - u["need_wc"] >= 0.1 - 1e-9
 
 
 def test_spigot_binds_when_clearance_small(monkeypatch) -> None:

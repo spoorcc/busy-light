@@ -109,7 +109,7 @@ How the copper is drawn, the layout rules that are checked and the gates are in 
 
 | Back of the base | Accessory ring |
 |---|---|
-| <img src="docs/verification/reports/images/housing-model-back.png" alt="Back of the base with the annular bayonet groove: three entry sectors, lock lips and stops, and the open centre for the label" width="420"> | The accessories mount on the back. The renders are not fit tests. See the [housing](docs/site/explanation/housing.md) page. |
+| <img src="docs/verification/reports/images/housing-model-back.png" alt="Back of the base with the annular bayonet groove: three entry sectors, lock lips and stops, and the open centre for the label" width="420"> | The accessories mount on the back: see [how to mount Lumnal](docs/site/how-to/mount-lumnal.md). The picture with the board still shows the USB window of before plan 37. The renders are not fit tests. See the [housing](docs/site/explanation/housing.md) page. |
 
 ## Roadmap
 

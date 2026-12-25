@@ -15,3 +15,13 @@ The limit decreases the risk. It does not remove the risk, because flashing for 
 
 - Use a steady colour for a state that stays for a long time.
 - Set an end for a blink: use `count` or `expiry_ms`.
+
+## Mounting
+
+> **WARNING:** A light that falls can cause an injury. Pull the light lightly after it clicks on an accessory.
+
+> **WARNING:** The accessories have small parts. Keep them away from small children.
+
+- Hold the light with the other hand when you put the plug in.
+- Do not pull the light by its cable.
+- Do not put the monitor mount above a vent of the monitor.

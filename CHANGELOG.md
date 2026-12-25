@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Three accessories: screw ring, desk stand and monitor mount** (MECH-017 to MECH-019, plan 37, ADR-0045): FreeCAD models that lock on the back with a turn and a release finger. The stand turns 150 degrees to each side, with the cable in a loose loop. The guide "Mount Lumnal" shows them. Nothing is printed or tested
 - **Parts and cost dashboard on the documentation site** (SYS-054, HW-029): the page `reference/parts` shows each part on the board, with its purpose, price, stock, shop links and candidates. A reader can choose 5, 10 or 30 boards and see where the money goes. The page is generated from the board file, the part records and a dated snapshot of the shop pages
 - **One design guide for all pages** (SYS-054): `DESIGN.md` has the measures, based on the public guide of IBM Carbon. The site, the web interface prototype and the simulator page share one set of design tokens. Two checks find a wrong measure, a control that is too small, low contrast and a block outside its column. Tables no longer stick out of their column, and the home page names the correct number of copper layers
 - **Tutorial: run the firmware on your PC** (SYS-037), and corrected setup, Jenkins and Teams guides. The time between polls follows SYS-006: 10 to 3600 s
@@ -66,6 +67,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **Housing: the USB plug fits, and the cable does not load the solder** (MECH-004, MECH-009, MECH-016, plan 37, ADR-0045): a flat face with a small opening replaces the large window, so a thick plug stays outside. Solid stops take the push of the plug, two spring hooks replace blocks that could not bend, and a key stops wrong assembly. The lugs of the back are longer. Model only: nothing is printed
 - **ENIG finish and two basic capacitors for the first order** (HW-008, HW-028, D107 to D109): the 36 LED capacitors are Yageo CC0603KRX7R9BB104 and C34 is FH 0402B102K500NT. This saves two feeder fees. No copper changed
 - **New stored board with the new input circuit** (HW-008, HW-020, HW-021, plan 34, ADR-0043): U7 is a TPS25200. A ground frame with vias goes round the edge, except at the antenna. Each LED and each polarised part gets an orientation dot. Vias have a ring of 0.20 mm. The panel tabs are 5 mm wide. The shop package has J1 as a fitted part. The LED data track crosses the USB connector on the bottom. The board is not an order candidate and no board was built.
 - **Bring-up procedure for the new board** (`docs/verification/bring-up-procedure.md`, Draft). The site page about the USB input shows the new circuit.

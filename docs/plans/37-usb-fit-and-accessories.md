@@ -228,3 +228,27 @@ Pass limits: overlap below 0.001 mm3 with the largest board and with the plug mo
 ## 8. Rollout / rollback and traceability
 
 New: ADR-0045, MECH-016 to MECH-019, TC-383 to TC-386, RISK-069. Amended: MECH-004, MECH-008. The `regulatory-check` skill runs after the change: the marks on the label, the accessories in the technical file, small parts, and the general product safety of the mounts. The old housing stays in the history of the repository; no housing was printed for a user.
+
+## 9. Notes of the implementation (2026-12-25)
+
+The generators of section 5 exist. The work showed errors in the concept model. The approved intent stays; these details differ from sections 4.1 to 4.8. The files `housing_params.py` and `accessory_params.py` have the values that count.
+
+| Note | Concept | Now | Reason |
+|---|---|---|---|
+| N1 | Flat face at X = 31.0, mouth 0.7 mm in front | 31.2, 0.5 mm in front | With the play of the board the mouth is at -0.07 to +1.07 mm. The approved range is [0] to [1] mm; the print decides |
+| N2 | The click edge of the turning plate bends into the foot | A separate open **clip ring** in a groove of the plate. It also has the tooth that ends the turn. The stand has 4 printed parts and the non-slip ring | The edge was solid: it could not bend by the necessary 0.7 mm |
+| N3 | The seats and recesses of the stand have flat ceilings | Slopes of 45 degrees | Print without supports |
+| N4 | Plate 4.4 mm above the desk | 4.7 mm, and 0.8 mm more from the non-slip ring. The button is 54 mm high | Space for a cable of 4.5 mm |
+| N5 | Slot for the neck of the monitor mount without a wall in front | A front wall of 4.2 mm, and a rib in the middle of the slot; the neck has a slit for it | Nothing stopped the neck to the front, and the bridge in the print was 26 mm |
+| N6 | Tongue 14 mm wide, end at 60 mm | 12 mm, 64 mm | Bridge of at most 13 mm; the pawl must reach the last tooth on a 40 mm monitor with pads |
+| N7 | Pawl on a strip 3 mm thick | Spring of 1.4 mm thick and 12.5 mm long | The thick strip would have a strain of about 3 % |
+| N8 | Sleeve of the jaw starts square | Slope of 45 degrees at its front | Print without supports |
+| N9 | Arrow 4 mm long | 2.4 mm long, 4 mm wide | The screw heads need the space |
+
+Exceptions to the limits of section 6:
+- The slot of the arm leans 40 degrees, so its ceiling is 50 degrees from the vertical, not 45. The coupon shows if it is clean.
+- The lips, the hooks and the lugs have flat undersides of up to 1.2 mm.
+- The lip of the groove has a stress of 22 MPa. That stress is in the plane of the layers, so the check uses an assumed limit of 30 MPa for it, and 20 MPa across the layers.
+- An angled plug and its cable on a monitor thinner than about 15 mm are not checked.
+
+Results: [mech-usb-and-accessories.md](../verification/reports/mech-usb-and-accessories.md).

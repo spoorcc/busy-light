@@ -25,16 +25,25 @@ Z_PCB_BOT = 5.0
 H_LED = 0.65
 D_LED = 8.0  # LED top to lid underside (MECH-002)
 
-# USB-C window (MECH-004)
-WIN_W = 14.2
-WIN_H = 8.2
+# USB-C side (MECH-004, MECH-016; ADR-0045, plan 37 section 4.1)
 # J1 (GCT USB4085, 3D model of the stored board, kicad-cli glb export 2026-12-07): shell 1.8 to
-# 5.0 mm above the board underside, 9.0 mm wide, centred on the X axis. The window is centred on it.
+# 5.0 mm above the board underside, centred on the X axis, mouth at radius 31.70 mm.
 J1_ZC_ABOVE_PCB_BOT = 3.4
 J1_HALF_W = 4.5
-WIN_ZC = 5.0 + J1_ZC_ABOVE_PCB_BOT  # Z_PCB_BOT + J1 centre, 8.4 (8.25 for the 46 mm board)
-PLUG_W = 12.35
+J1_SHELL_W = 8.94  # shell with round ends (3D model, not measured)
+J1_SHELL_H = 3.26
+J1_MOUTH_X = 31.70
+USB_ZC = 5.0 + J1_ZC_ABOVE_PCB_BOT  # Z_PCB_BOT + J1 centre, 8.4
+USB_FACE_X = 31.2  # flat outer face; the mouth stands 0.5 mm in front of it (plan 37 note N1)
+USB_FACE_Z_TOP = H_JOINT  # the face runs from the back up to the lid joint
+USB_PAD_X = 29.9  # inner face of the thicker wall behind the flat face
+USB_PAD_HALF_W = 9.0
+USB_OPEN_W = 10.6  # opening with round ends
+USB_OPEN_H = 5.0
+PLUG_W = 12.35  # envelope of the Type-C specification
 PLUG_H = 6.5
+PLUG_BODY_W = 16.0  # estimate for common cables (assumption A3 of plan 37)
+PLUG_BODY_H = 9.0
 
 # Snap hooks on the board edge (MECH-009), in the top-side keep-outs of the board
 # (mech_outline hook_keepouts: POST_AZ, HOOK_OVERLAP 0.6, POST_TANG 4.0)
@@ -43,6 +52,25 @@ HOOK_DEG = (30.0, 150.0, 270.0)  # was 60, 180, 300 on the 46 mm board
 HOOK_R = D_PCB / 2.0
 HOOK_LIP = 0.6  # lip over the board edge (was 0.8; the board keeps 0.6 mm free)
 HOOK_W = 4.0
+
+# Parts that hold the board (MECH-009, MECH-016; plan 37 section 4.2)
+LIP_DEG = (30.0, -30.0)  # solid lips beside the connector
+SPRING_DEG = (150.0, 270.0)  # spring hooks: nose at this angle
+SPRING_T = 1.0  # finger thickness, bends in the plane of the print layers
+SPRING_SPACE = 0.7  # space behind the finger
+SPRING_ARC_DEG = 24.0  # nose to root
+SPRING_Z = (2.4, 7.8)
+SPRING_BEND = 0.6  # the board bends the nose by the lip width
+STOP_DEG = (128.0, 232.0)  # solid stops for a push on the plug
+STOP_W = 6.0
+STOP_BELOW_TOP = 0.2  # stop top below the board top
+EDGE_CLEAR = 0.2  # hooks, lips, stops and key to the board edge
+USB_POST_DEG = (17.0, -17.0)  # more posts below the connector
+KEY_DEG = 90.0  # key in the notch of the board (mech_outline: notch radius 1.5)
+KEY_R = 1.3
+KEY_NOTCH_R = 1.5
+RIB_W = 1.0  # crush rib under each lip and nose
+RIB_H = 0.5
 
 # Annular bayonet on the back (MECH-007, ADR-0014)
 BAY_R_IN = 16.3
@@ -55,7 +83,8 @@ BAY_TURN_DEG = 30.0
 # at the back face in the lock sectors; a T-shaped lug head turns in behind the lip.
 BAY_LIP_W = 0.7  # radial overlap of the lip on each side of the groove
 BAY_LIP_T = 0.4  # lip thickness, one print layer pair at the bed
-BAY_LUG_ARC_DEG = 20.0  # angular size of one lug
+BAY_LUG_ARC_DEG = 26.0  # angular size of one lug (20 before plan 37: the lip stress)
+BAY_STOP_DEG = 1.0  # the solid stop ends the turn this far after the lock position
 BAY_ENTRY_DEG = 30.0  # entry sector: groove fully open
 BAY_CLEAR = 0.3  # radial clearance lug to groove (FDM)
 BAY_CLEAR_Z = 0.2  # axial clearance of the head behind the lip
@@ -159,10 +188,21 @@ Z_PAD_BOT = Z_SW_TOP + PLUNGER_GAP  # 8.3
 HOOK_CLEAR = 0.2  # hook arm to the board edge (housing.py: the arm at HOOK_R + 0.2)
 BOARD_FLOAT = 0.4  # the board can rise to the hook lip (housing.py: the lip at the board top + 0.4)
 
-# Bayonet detent (a ridge in the groove ceiling that the lug head has to pass)
-DETENT_START_DEG = 31.0  # from the start of the entry sector
-DETENT_SPAN_DEG = 2.5
-DETENT_H = 0.4  # ridge height from the ceiling; head top is 0.2 below the ceiling
+# Release finger of an accessory and its tracks in the back of the base (MECH-007, plan 37 4.3).
+# The finger bends in the plane of the print layers. Angles: housing frame, unit locked.
+NUB_R = 25.8
+NUB_HALF_R = 1.0  # radial half size of the nub
+NUB_HALF_DEG = 2.7
+NUB_H = 1.0  # above the ring
+NUB_DEG = 180.0  # locked place; the two other tracks are 120 degrees apart
+NUB_CATCH = 0.9  # depth of the straight face that blocks a turn back
+NUB_PLAY_DEG = 0.9  # nub to that face
+TRACK_DEPTH = 1.2
+TRACK_R_IN = NUB_R - NUB_HALF_R - 1.4  # 23.4, room for the bend
+TRACK_R_OUT = NUB_R + NUB_HALF_R + 0.2  # 27.0
+FINGER_T = 1.5
+FINGER_L = 17.0  # root to nub, along the arc
+FINGER_H = 4.7
 
 # Label area (MECH-006)
 LABEL_CIRCLE_D = 21.0

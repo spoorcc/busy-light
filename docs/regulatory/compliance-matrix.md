@@ -235,8 +235,30 @@ Findings:
 - **F40 Medium.** The new routing has more ground vias at the board edge and a ground frame. The project's own layout rules pass, with the waiver DEV-012. These rules are design practice. They do not show that an EMC limit is met.
 - **F41 Closed 2026-12-25.** The owner chose ENIG (D107). Earlier text in this file about HASL lead-free is history. The declaration of the shop for the bare board and its finish is still open (row 07). JLCPCB describes HASL with lead as not RoHS compliant ([finish page](https://jlcpcb.com/help/article/jlcpcb-surface-finish), read 2026-12-25). ENIG also answers F9, the flatness for the 0.4 mm pads of U1.
 - **F42 Medium.** Public pages show a RoHS mark for most parts, but not for all. The gaps are in `parts-status.md`. A mark on a shop page is not a declaration of the maker.
-- **F44 Info.** Two capacitors changed on 2026-12-25 (D108, D109). LCSC shows no RoHS mark for the FH part of C34; `parts-status.md` lists it as a gap. No conductor, insulation or clearance changed.
+- **F45 Info.** Two capacitors changed on 2026-12-25 (D108, D109). LCSC shows no RoHS mark for the FH part of C34; `parts-status.md` lists it as a gap. No conductor, insulation or clearance changed.
 - **F43 Info.** The shop can now fit J1 (HW-008, amended). This changes F6: the hand soldering in the project's own hands can go away, and the solder of the shop then needs the declaration.
 - **F44 Info.** Technical file: rows 01, 04 and 07 have a first draft. The standards list says "none applied", because no text was read.
 
 Checks behind this section: reading of plan 34, ADR-0043, RV-047, the board README, `applicability.md` and this matrix, and the shop and maker pages named above. Not run: any measurement, any standards or legal text, a check of the harmonised status, a thermal or EMC analysis. No compliance claim is made.
+
+## Regulatory check of the housing and the accessories of plan 37 (2026-12-25; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): the product can now hang on a wall or stand on a monitor, with three accessories. Radio, supply,
+data, battery, light output and market stay the same. **Nothing is printed. Nothing is measured.**
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| GPSR (EU) 2023/988, RED Art. 3(1)(a), EN 62368-1 *(verify)* | The light does not fall or tip in normal use and in foreseeable misuse | MECH-008, MECH-017, MECH-018, MECH-019 | TC-308, TC-384 to TC-386 | `docs/verification/reports/mech-usb-and-accessories.md` (model and calculation) | Open: no print test; standards not read |
+| RED Art. 3(1)(a), EN 62368-1 *(verify)* | A pull or a push on the cable causes no hazard at the connector | MECH-004, MECH-016 | TC-304, TC-383 | the same report | Open: no print test |
+| RED Art. 3(1)(a), EN 62368-1 *(verify)* | Temperature and flammability of the closed housing, also with an accessory on the back | MECH-005, HW-013 | TC-213, TC-305, with an accessory | None | Open: nothing is measured; the material of units for sale is not chosen |
+| RED Art. 3(2), EN 300 328 *(verify)* | Radio use of the finished product with each accessory | MECH-003, SYS-038 | TC-303, with an accessory | the same report (distance of the screws only) | Open: nothing is measured |
+| RoHS 2011/65/EU, REACH *(verify)* | Material data of the filaments, PETG and TPU | MECH-005 | None | None | Open: no filament is chosen and no declaration is on file |
+| GPSR, RED Annex V, labelling *(verify)* | The marks stay visible, and an accessory for sale has its own marks | MECH-006 | TC-306 | the same report (the centre stays free) | Open: no label drawing |
+
+Findings:
+- **F46 Medium.** The desk stand tips when a person pushes the button at an angle, or when the print is light. The guide says so (RISK-069). For units for sale, the instructions must also give the print fill, or the parts must be made in another way.
+- **F47 Medium.** The accessories have small parts, for example the clip ring. If the light is sold to homes, a small child can swallow one. The owner must confirm the intended use. A warning in the manual is a candidate.
+- **F48 Low.** In two of the three lock positions of the screw ring, a metal screw is in the antenna box. That can decrease the range. The arrow and the guide show the good position.
+- **F49 Info.** The largest dimension stays 65.5 mm, and the label area stays 21 mm across. An accessory has a hole of 28 mm, so the label can be read. A wall behind the screw ring hides it until the light is taken off.
+- **F50 Info.** A stronger grip on the plug helps the connector, but no standard for the forces was read. The values of MECH-016 are choices of the project.
+
+Checks behind this section: reading of plan 37, its report, `applicability.md` and this matrix. Not run: any measurement, any standards or legal text. No compliance claim is made.

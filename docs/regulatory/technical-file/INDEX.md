@@ -28,6 +28,10 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-25, housing with a new USB side and three accessories (plan 37, ADR-0045).** Regulatory check: `../compliance-matrix.md`,
+  section "Regulatory check of the housing and the accessories of plan 37". Row 02: the design data is `mech/freecad/`; no export is stored.
+  Row 03: the report `../../verification/reports/mech-usb-and-accessories.md` has a calculation of tipping and of the loads, not a test.
+  Row 06: the draft guide is `../../site/how-to/mount-lumnal.md`. Every row stays `Open`.
 - **2026-12-25, new board stored (plan 34, ADR-0043: load switch TPS25200, new routing).** Regulatory check: `../compliance-matrix.md`,
   section "Regulatory check of the stored board of plan 34". Three drafts are new: the general description (row 01), the standards list (row 04)
   and the parts status (row 07). They collect facts and gaps. They are not evidence of conformity, so every row stays `Open`.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tolerance stack and fit checks for the 65.5 mm housing of the round 58.5 mm board.
 
-MECH-004, MECH-006, MECH-007, MECH-009.
+MECH-006, MECH-007, MECH-009. The USB opening and the accessories: check_accessories.py.
 
 Run: python3 -I mech/analysis/check_tolerance.py   (standard library only)
 Analysis only. The FDM tolerances are assumptions, nothing is measured.
@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import housing_params as p  # noqa: E402
 
 RING_W_TOL = 0.45  # ring width may differ from 4.4 or 4.8 mm by this much (MECH-007)
-MIN_MARGIN = 1.0  # window to floor and to joint
 MIN_SKIN_LINES = 2.0
 MIN_WC_CLEARANCE = 0.04  # spigot clearance minus the FDM tolerance, plan 05 stack 5
 MAX_OVERHANG_DEG = 45.0  # printable overhang from the vertical
@@ -41,20 +40,6 @@ def pcb_gap(params: Any = p) -> dict[str, float]:
     wc = (d_in - params.TOL_FDM - (params.D_PCB + params.TOL_PCB_D)) / 2.0 - params.TOL_PLACE
     rs = nom - rss([params.TOL_FDM / 2, params.TOL_PCB_D / 2, params.TOL_PLACE])
     return {"nominal": nom, "wc": wc, "rss": rs}
-
-
-def usb_window() -> dict[str, float]:
-    """USB-C window against the plug envelope (MECH-004). Slack minus the placement stack."""
-    pos = [0.10, p.TOL_PLACE, p.TOL_FDM_FINE]
-    need_wc, need_rss = 2 * sum(pos), 2 * rss(pos)
-    slack = min((p.WIN_W - p.TOL_FDM) - p.PLUG_W, (p.WIN_H - p.TOL_FDM) - p.PLUG_H)
-    return {"slack": slack, "need_wc": need_wc, "need_rss": need_rss}
-
-
-def window_z() -> dict[str, float]:
-    bottom = p.WIN_ZC - p.WIN_H / 2
-    top = p.WIN_ZC + p.WIN_H / 2
-    return {"to_floor": bottom - p.FLOOR, "to_joint": p.H_JOINT - top}
 
 
 def spigot() -> dict[str, float]:
@@ -317,17 +302,6 @@ def run() -> tuple[list[str], list[str]]:
     out.append(f"Hook lip {p.HOOK_LIP:.2f} mm; WC gap minus lip {h['lip_vs_gap']:+.2f} mm")
     if h["lip_vs_gap"] <= 0:
         fail.append("hook lip does not fit in the worst-case gap")
-    u = usb_window()
-    out.append(
-        f"USB-C window {p.WIN_W} x {p.WIN_H}: slack {u['slack']:.2f}, need WC {u['need_wc']:.2f}, "
-        f"RSS {u['need_rss']:.2f}",
-    )
-    if u["slack"] < u["need_wc"]:
-        fail.append("USB-C window fails at worst case")
-    z = window_z()
-    out.append(f"Window margin to floor {z['to_floor']:.2f}, to joint {z['to_joint']:.2f} mm")
-    if min(z.values()) < MIN_MARGIN:
-        fail.append("window too close to the floor or the joint")
     sp = spigot()
     out.append(
         f"Lid spigot clearance {p.SPIGOT_CLEAR:.2f}: WC min {sp['wc_min']:+.2f}, "

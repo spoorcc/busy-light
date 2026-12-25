@@ -788,6 +788,6 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** Damage of the unit, the screen or the connector; a small, light object falls on a person
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, plan 37; the owner assesses)
 - **Mitigated by:** MECH-007, MECH-008, MECH-017, MECH-018, MECH-019
-- **Residual risk (after mitigation):** Not assessed. Nothing is printed or tested. A side pull of about 1 N at the plug tips the stand in the calculation; at the cable slot it is about 5 N.
+- **Residual risk (after mitigation):** Not assessed. Nothing is printed or tested. A side pull of about 1 N at the plug tips the stand in the calculation. The cable leaves at the foot, where a pull of 3 N does not tip it.
 - **Verified by:** TC-307, TC-308, TC-384, TC-385, TC-386. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)

@@ -504,8 +504,8 @@
 - **Level:** Analysis, then prototype
 - **Procedure:** plan 37, section 6, rows M1, M3 and M9.
 - **Expected result / pass criteria:** see acceptance criteria of MECH-016
-- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
-- **Evidence:** none; not implemented
+- **Automated:** model and calculation: `mech/freecad/housing.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
 
 ### TC-384 Desk stand
 
@@ -513,8 +513,8 @@
 - **Level:** Analysis, then prototype
 - **Procedure:** plan 37, section 6, rows M5 and M9.
 - **Expected result / pass criteria:** see acceptance criteria of MECH-017
-- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
-- **Evidence:** none; not implemented
+- **Automated:** model and calculation: `mech/freecad/accessory_desk_stand.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
 
 ### TC-385 Monitor mount
 
@@ -522,8 +522,8 @@
 - **Level:** Analysis, then prototype
 - **Procedure:** plan 37, section 6, rows M6 and M9.
 - **Expected result / pass criteria:** see acceptance criteria of MECH-018
-- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
-- **Evidence:** none; not implemented
+- **Automated:** model and calculation: `mech/freecad/accessory_monitor_mount.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
 
 ### TC-386 Screw ring
 
@@ -531,5 +531,5 @@
 - **Level:** Analysis, then prototype
 - **Procedure:** plan 37, section 6, rows M4, M7 and M9.
 - **Expected result / pass criteria:** see acceptance criteria of MECH-019
-- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
-- **Evidence:** none; not implemented
+- **Automated:** model and calculation: `mech/freecad/accessory_screw_ring.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none

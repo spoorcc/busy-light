@@ -7,7 +7,7 @@
 ## 1. Product definition inputs (drive everything below)
 | Question | Answer | Why it matters |
 |----------|--------|----------------|
-| Intended use, user (consumer / professional / industrial), environment | Status light for build servers, used on a desk in an office or home; users are consumers or professionals (owner to confirm) | GPSR, EMC environment class, ecodesign |
+| Intended use, user (consumer / professional / industrial), environment | Status light for build servers, used on a desk, on a wall or on a monitor in an office or home (accessories of plan 37, 2026-12-25); users are consumers or professionals (owner to confirm) | GPSR, EMC environment class, ecodesign |
 | Power source: USB-C 5 V (SELV) / external PSU / mains inside / battery | USB-C 5 V, at most [500] mA (SYS-020). No mains inside, no battery. The user supplies the USB source | LVD scope (50-1000 V AC, 75-1500 V DC), PSU ecodesign, battery regulation |
 | Wireless (Wi-Fi, BLE, 802.15.4, other radio)? | **Yes: Wi-Fi** (owner, 2026-11-03) | RED replaces LVD+EMCD; spectrum, cyber delegated act |
 | Network connectivity / remote update / cloud or app | **Yes, including OTA firmware update (owner, 2026-11-03): LAN/Internet data sources, web UI on device** (owner, 2026-11-03). Update path and cloud use TBD | CRA, RED 3(3)(d-f), GDPR |

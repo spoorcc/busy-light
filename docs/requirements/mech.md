@@ -116,7 +116,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session, after ADR-0014 was accepted; recorded by the assistant; values in square brackets stay open until the coupon test; [X] N is derived from the heaviest accessory)
-- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 37; the text above stays and the amendment governs where it differs):** [X] is [60] N for a straight pull. The accessory also holds a pull of [15] N away from the back at a point [20] mm outside the housing on the side of the cable. Derivation: plan 37 section 4.9.
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 37; the text above stays and the amendment governs where it differs):** [X] is [60] N for a straight pull. The accessory also holds a pull of [15] N away from the back at a point [20] mm outside the housing on the side of the cable. Derivation: plan 37 section 4.10.
 
 ### MECH-009 PCB retention and reopening
 

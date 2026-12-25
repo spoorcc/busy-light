@@ -14,7 +14,11 @@ ADR-0027): one lid section with the aperture, the full-height wall ring (no modu
 stop ring groove; six discs (recess 0 / 0.15 / 0.30 mm; plate 0.8 and 1.6 mm at 0.30 mm; the
 0.8 mm gap made by a 10.6 mm disc in the same frame); one split stop ring; three spring arm coupons
 (hub on three radial arms, thickness 0.8 / 1.0 / 1.2 mm) for the stiffness of the disc support
-(M1, open in ADR-0026). Not made: the stand-in board, the S3 coupons, the plunger length steps
+(M1, open in ADR-0026).
+Set of plan 37 (MECH-007, MECH-009, MECH-016 to MECH-018): pieces cut from the real parts, so
+housing.py and the accessory generators run first: the USB corner, a spring hook, the release finger
+with its track, the arm joint of the stand, and the tongue and the jaw of the monitor mount.
+Not made: the stand-in board, the S3 coupons, the plunger length steps
 (plan 17 section 4.6).
 """
 
@@ -119,12 +123,35 @@ def check_button_coupons(parts):
         print(f"coupons: arm {t:.1f} mm, expected {k:.2f} N/mm per arm, {3 * k:.2f} N/mm for three")
 
 
+def _step(name):
+    return Part.read(os.path.join(BUILD, f"{name}.step"))
+
+
+def mount_coupons():
+    """Pieces of the parts of plan 37, to print before the whole parts."""
+    base, ring = _step("base"), _step("screw_ring")
+    box = Part.makeBox
+    plate = _step("stand_plate").common(box(30, 26, 40, V(-15, -31, 0)))
+    arm = _step("stand_head").common(bg.sector(60.0, 25.0, (10.0, -8.0), -155.0, 70.0))
+    return {
+        "usb_corner": base.common(box(20, 36, 14, V(20, -18, 0))),
+        "spring_hook": base.common(bg.sector(40.0, 22.5, (9.0, 0.0), 138.0, 50.0)),
+        "finger_track": base.common(bg.sector(40.0, 14.0, (p.FLOOR, 0.0), 85.0, 112.0)),
+        "finger_ring": ring.common(bg.sector(40.0, 13.0, (10.0, -6.0), 86.0, 84.0)),
+        "arm_joint_plate": plate,
+        "arm_joint_arm": arm,
+        "jaw_tongue": _step("monitor_front").common(box(30, 60, 10, V(-15, 20, -2))),
+        "jaw": _step("monitor_jaw"),
+    }
+
+
 def main():
     doc = App.newDocument("lumnal_coupons")
     parts = {f"diffuser_plate_{t:.1f}mm": plate(t) for t in PLATE_T}
     parts.update({f"diffuser_spacer_{h:.0f}mm": spacer(h) for h in SPACER_H})
     parts["bayonet_floor_disc"] = bayonet_disc()
     parts.update(button_coupons())
+    parts.update(mount_coupons())
     for name, shape in parts.items():
         assert shape.isValid(), f"{name}: invalid shape"
         assert len(shape.Solids) == 1, f"{name}: {len(shape.Solids)} solids, expected 1"
