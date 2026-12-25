@@ -138,9 +138,23 @@ TP_LABEL_LEAD = 0.5      # mm that every other test pad is farther from the labe
 KEY_NEAR_MM = 2.0        # from a named part to its silkscreen name, when the name is not beside it in one of the eight directions
 
 
+NAME_SLACK = 0.5         # mm that another named part may be nearer to a name than its own part (more than this misleads)
+
+
 def near_part(box: Rect, part: Rect) -> bool:
     """True when the text `box` lies within KEY_NEAR_MM of the box of the part that it names."""
     return math.hypot(max(part[0] - box[2], 0.0, box[0] - part[2]), max(part[1] - box[3], 0.0, box[1] - part[3])) <= KEY_NEAR_MM
+
+
+def box_gap(a: Rect, b: Rect) -> float:
+    """Distance (mm) between two boxes, 0 when they touch."""
+    return math.hypot(max(b[0] - a[2], 0.0, a[0] - b[2]), max(b[1] - a[3], 0.0, a[1] - b[3]))
+
+
+def name_belongs(box: Rect, part: Rect, others: list[Rect]) -> bool:
+    """True when the name in `box` lies near its part and not nearer to another named part: a person who probes the board reads it as
+    the name of the nearest one."""
+    return near_part(box, part) and all(box_gap(box, o) > box_gap(box, part) - NAME_SLACK for o in others)
 
 
 def pad_gap(box: Rect, pos: tuple[float, float]) -> float:
@@ -279,15 +293,24 @@ def obstacle_boxes(g) -> list[Rect]:
     return out
 
 
-def drawn_boxes(g) -> list[Rect]:
+def body_box(g) -> Rect:
+    """The box that a name stands beside: `part_box`, or the box of the pads for a part with a courtyard above 8 mm (module, J1)."""
+    bx = part_box(g)
+    if max(bx[2] - bx[0], bx[3] - bx[1]) <= 8.0:
+        return bx
+    pads = obstacle_boxes(g)
+    return (min(q[0] for q in pads), min(q[1] for q in pads), max(q[2] for q in pads), max(q[3] for q in pads))
+
+
+def drawn_boxes(g, values: bool = True) -> list[Rect]:
     """Drawings of a footprint that the DRC silkscreen rule sees and `obstacle_boxes` leaves out: the courtyard lines of a large part
-    (only its pads are in) and a value text on a Fab layer."""
+    (only its pads are in) and, with `values`, a value text on a Fab layer."""
     import pcbnew  # noqa: PLC0415
     out = []
     bx = part_box(g)
     if max(bx[2] - bx[0], bx[3] - bx[1]) > 8.0:
         out += [_box_mm(d.GetBoundingBox()) for d in g.GraphicalItems() if d.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd)]
-    if g.Value().IsVisible():
+    if values and g.Value().IsVisible():
         out.append(_box_mm(g.Value().GetBoundingBox()))
     return out
 
@@ -462,20 +485,18 @@ def main(argv: list[str]) -> int:
             if f.GetAttributes() & pcbnew.FP_BOARD_ONLY:
                 continue
             boxes = [x for g in fps_all if g is not f and (g.GetLayerName() == f.GetLayerName() or g.GetReference() == "J1") for x in obstacle_boxes(g)]   # tracks and tented vias may carry silk
-            boxes += [x for g in fps_all if g.GetLayerName() == f.GetLayerName() for x in drawn_boxes(g)]                      # f's own too
+            boxes += [x for g in fps_all if g.GetLayerName() == f.GetLayerName() for x in drawn_boxes(g, values=ref not in KEY_REFS or side == "B")]   # f's own too; a value text gives way to a name (below)
             boxes += dots if side == "F" else []
-            own = part_box(f) if max(part_box(f)[2] - part_box(f)[0], part_box(f)[3] - part_box(f)[1]) <= 8.0 else None
-            if own is None:
-                pads = obstacle_boxes(f)
-                own = (min(q[0] for q in pads), min(q[1] for q in pads), max(q[2] for q in pads), max(q[3] for q in pads))
+            own = body_box(f)
             pos = None
             mine = f.GetPosition()
             others = [(g.GetPosition().x / NM, g.GetPosition().y / NM) for g in fps if g is not f and g.GetReference().startswith("TP")]
+            named = [body_box(g) for g in fps if g is not f and g.GetReference() in KEY_REFS and g.GetLayerName() == f.GetLayerName()]
             for h, t in (() if ref in skip else ((REF_HEIGHT, REF_THICKNESS),)):
                 pos = (place_label if ref in KEY_REFS else place_text)(ref, own, boxes + placed[side], lambda r: in_board((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.0)
                                  and in_board(r[0], r[1], 0.5) and in_board(r[2], r[3], 0.5)
                                  and (label_belongs(r, (mine.x / NM, mine.y / NM), others) if ref.startswith("TP")
-                                      else ref not in KEY_REFS or near_part(r, own)), h)
+                                      else ref not in KEY_REFS or name_belongs(r, own, named)), h)
                 if pos:
                     break
             t_ = f.Reference()
@@ -496,6 +517,9 @@ def main(argv: list[str]) -> int:
         return missing
 
     place_in_rounds(order, one_round, set(KEY_REFS) - skip)
+
+    names = [_box_mm(f.Reference().GetBoundingBox()) for f in fps if f.Reference().IsVisible() and f.Reference().GetLayer() == pcbnew.F_SilkS]
+    orientation_marks.move_values(b, list(marks.values()), orientation_marks.VALUE_CLEAR, names)
 
     n_designators = len(placed["F"]) + len(placed["B"]) - (id_pos is not None)
 

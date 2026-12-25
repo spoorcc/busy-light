@@ -15,6 +15,7 @@ POLICY = Path(__file__).resolve().parents[3] / "scripts" / "hwq" / "policy" / "l
 DOT_R = 0.2               # mm: dot of 0.4 mm
 PAD_CLEAR = 0.15          # mm from the dot to a pad (shop value for silkscreen)
 SPARE = 0.02              # mm above PAD_CLEAR, for the rounding of the file
+VALUE_CLEAR = DOT_R + PAD_CLEAR + SPARE     # mm that a value text keeps from the centre of a dot and from a silkscreen name
 REACH = 1.8               # mm, pad edge to the middle of the dot (the rule permits 2.0)
 STEP = 0.05
 NM = 1e6
@@ -124,11 +125,13 @@ def line_test(board, margin: float):
     return free
 
 
-def move_values(board, dots: list[tuple[float, float]], margin: float) -> list[str]:
-    """Move each value text (F.Fab, not printed) that a dot touches to the nearest place without a dot. Returns the parts moved."""
+def move_values(board, dots: list[tuple[float, float]], margin: float, names=()) -> list[str]:
+    """Move each value text (F.Fab, not printed) that a dot or a box of `names` (x0, y0, x1, y1 in mm: the silkscreen names) touches
+    to the nearest place without one. Returns the parts moved."""
     import pcbnew  # noqa: PLC0415
     lim = int(margin * NM)
     points = [pcbnew.VECTOR2I(int(round(x * NM)), int(round(y * NM))) for x, y in dots]
+    named = [pcbnew.BOX2I(pcbnew.VECTOR2I(int(x0 * NM), int(y0 * NM)), pcbnew.VECTOR2L(int((x1 - x0) * NM), int((y1 - y0) * NM))) for x0, y0, x1, y1 in names]
     steps = sorted(((i * 0.25, j * 0.25) for i in range(-20, 21) for j in range(-20, 21)), key=lambda s: (round(math.hypot(*s), 3), s))
     moved = []
     for f in board.GetFootprints():
@@ -140,7 +143,7 @@ def move_values(board, dots: list[tuple[float, float]], margin: float) -> list[s
             v.SetPosition(pcbnew.VECTOR2I(int(home.x + dx * NM), int(home.y + dy * NM)))
             box = v.GetBoundingBox()
             box.Inflate(lim)
-            if not any(box.Contains(q) for q in points):
+            if not any(box.Contains(q) for q in points) and not any(box.Intersects(n) for n in named):
                 break
         else:
             raise ValueError(f"{f.GetReference()}: no place for the value text beside the orientation marks")
@@ -174,5 +177,5 @@ def add_marks(board, inside) -> tuple[dict[str, tuple[float, float]], list[str]]
         c.SetWidth(int(DOT_R * NM))
         c.SetFilled(True)
         board.Add(c)
-    move_values(board, list(placed.values()), DOT_R + PAD_CLEAR + SPARE)
+    move_values(board, list(placed.values()), VALUE_CLEAR)
     return placed, missing

@@ -89,6 +89,13 @@ class OnABoard(unittest.TestCase):
         box.Inflate(int((O.DOT_R + O.PAD_CLEAR) * 1e6))
         self.assertFalse(box.Contains(self.k.VECTOR2I(int(x * 1e6), int(y * 1e6))))
 
+    def test_the_value_text_gives_way_to_a_silkscreen_name(self):
+        box = self.f.Value().GetBoundingBox()
+        name = tuple(v / 1e6 for v in (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom()))
+        self.assertEqual(O.move_values(self.b, [], O.VALUE_CLEAR, [name]), ["U7"])
+        self.assertFalse(self.f.Value().GetBoundingBox().Intersects(box))
+        self.assertEqual(O.move_values(self.b, [], O.VALUE_CLEAR, [name]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

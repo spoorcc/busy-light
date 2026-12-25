@@ -184,6 +184,16 @@ class LabelOwner(unittest.TestCase):
         self.assertFalse(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(16.0, 10.0)]))
 
 
+class NameOwner(unittest.TestCase):
+    def test_a_name_nearer_to_another_named_part_does_not_belong(self):
+        """The first render of the plan 34 board had "TVS1" directly below R22: near its part, but it read as the name of R22."""
+        tvs1, r22 = (50.0, 35.0, 51.5, 38.0), (44.0, 35.0, 48.5, 37.0)
+        self.assertTrue(F.near_part((44.5, 37.3, 48.4, 39.1), tvs1))
+        self.assertFalse(F.name_belongs((44.5, 37.3, 48.4, 39.1), tvs1, [r22]))
+        self.assertTrue(F.name_belongs((49.8, 38.3, 53.6, 40.1), tvs1, [r22]))
+        self.assertFalse(F.name_belongs((60.0, 38.3, 64.0, 40.1), tvs1, []))      # too far
+
+
 class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 
