@@ -791,3 +791,25 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. Nothing is printed or tested. A side pull of about 1 N at the plug tips the stand in the calculation. The cable leaves at the foot, where a pull of 3 N does not tip it.
 - **Verified by:** TC-307, TC-308, TC-384, TC-385, TC-386. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-070 The Jenkins login goes to a wrong server
+
+- **Hazard / failure mode:** Another person gets the API token of the user
+- **Cause:** A changed address or authority with the stored token; a redirect; a wrong authority; a wrong time that makes an expired certificate valid
+- **Effect:** The other person can use Jenkins with the rights of the user
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, plan 38; the owner assesses)
+- **Mitigated by:** SW-014, SW-029, SYS-030, SYS-031
+- **Residual risk (after mitigation):** Not assessed. A person with the device in hand can read the token until flash encryption is on (RISK-013). This includes an old token after a change, so the guide must tell the user to withdraw it. The guide must also recommend a Jenkins user that can only read.
+- **Verified by:** TC-030, TC-031, TC-358, TC-388. Not yet run for the poll.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-071 Polls lock the account of the user
+
+- **Hazard / failure mode:** The company locks the account after many wrong logins
+- **Cause:** A wrong or expired password in Lumnal, and a poll every few seconds
+- **Effect:** The user cannot log in at work
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 38; the owner assesses)
+- **Mitigated by:** SYS-006, SW-028 (240 s between logins, a stop after three, and a reason that the user can see)
+- **Residual risk (after mitigation):** Not assessed. Three wrong logins in 8 min still occur, and three more after each new start. An API token instead of the password avoids most of it.
+- **Verified by:** TC-387. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)

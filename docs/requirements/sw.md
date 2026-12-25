@@ -216,6 +216,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The PC simulation may contact the loopback address. The image of the device never has this option; the build check looks for it.
 
 ### SW-015 Engine resource and time budgets
 
@@ -346,6 +347,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** "The settings area" means all areas with settings, logins and certificates together: at most [64] bytes and one write in a pass for all of them.
 
 ### SW-025 Complete erase of old settings
 
@@ -359,6 +361,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The rule applies to each area that is wiped. Removing a connection is a wipe of its area.
 
 ### SW-026 Time limit of a connection
 
@@ -385,3 +388,29 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED cybersecurity, CRA *(guidance)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+
+### SW-028 Limits of a poll
+
+- **Statement:** The firmware shall do one poll at a time, shall end each poll at most [20] s after its start, whatever the server sends or does not send, shall accept at most [8] KiB of headers and [1024] bytes of body, shall follow no redirect, and shall keep the reason of the last failed poll for the user interface.
+- **Rationale:** The server is untrusted input. TLS code can read for ever from a server that never stops (RV-050 finding 1). Without the reason, a user cannot tell a wrong certificate from a server that is down.
+- **Parent:** SYS-005, SYS-006
+- **Acceptance criteria:** Servers that are silent at each step, that send slowly, and that send without end, each lose the poll within the limit. At the same time a correct push is shown within [1] s. A redirect causes no second connection. For a wrong authority, a wrong name, an expired certificate, a refused login and a job that does not exist, the interface shows a different reason.
+- **Verification method:** Test
+- **Verified by:** TC-387
+- **Category:** Robustness
+- **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`)
+
+### SW-029 Storage of a connection
+
+- **Statement:** The firmware shall store the address, the login and the certificate of a server as one record that changes completely or not at all, shall give the token to no interface and no log, and shall refuse a user without a token when the host, the port, the user or the certificate is new.
+- **Rationale:** A mixture of an old token and a new address sends the token to a wrong server (SW-014). A person who can use the interface must not be able to read the token, or to send it to their own server.
+- **Parent:** SYS-007, SYS-019, SW-014
+- **Acceptance criteria:** A power cut at each write gives the complete old or the complete new connection. A change of the host, the port, the user or the certificate with a user and an empty token field is refused. An empty user and token remove the login. A search of the log and of all answers of the interface does not find the token. After the connection is removed, no poll starts, and after the next start the flash does not have the token.
+- **Verification method:** Test
+- **Verified by:** TC-388
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2)(d)-(f) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`)

@@ -107,6 +107,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The limits [5] s to [300] s and the default [30] s did not agree with the approved flow format ([10] s to [3600] s, no default). The faster poll after a failure keeps the [15] min of SYS-010. Statement before: "The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path." Criteria before: "The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response."
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** (a) After [3] refused logins one after the other, the device stops the polls until the user saves the connection again or the device starts again; until then the connection-error indication stays. (b) While the device cannot store flows of the user, all Jenkins nodes use the one stored address, in one poll with the shortest interval. Plan 38 covers the Jenkins node only, not `src.poll`.
 
 ### SYS-007 Jenkins preset
 
@@ -119,7 +120,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`, D115):** Replace the last sentence of the statement by: "The device shall refuse an address that does not start with `https`." The user enters the address of the job as the browser shows it. Add to the criteria: a build without a result, or with the result NOT_BUILT, and a job without a build, is shown as unknown. "Within one poll interval" becomes "within one poll interval and [20] s".
 
 ### SYS-008 Value mapping
 
@@ -160,8 +162,9 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058), not by the flow; a flow cannot remove it (owner decision Q-H, 2026-12-19).
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** the text above with the amendment of plan 30. The engine has this behaviour already; plan 38 gives it real failures.
 
 ### SYS-011 Safe start state
 
@@ -425,7 +428,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`, D116):** For the first version: one certificate of at most [1480] bytes in DER form (ADR-0046) in the place of [4] certificates and [8] KiB, and no built-in public certificates. The certificate is an authority, or a certificate with the same issuer and subject. Certificate checks cannot be switched off. The upload in access point mode comes with the setup network; until then the page of the simulation takes its place.
 
 ### SYS-031 Time for certificate checks
 - **Statement:** The device shall get the current time from a network time server (configurable) and shall not accept an HTTPS server certificate while it has no valid time.
@@ -437,7 +441,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** the text above, with two additions to the criteria: the device asks for the time again after at most [24] h; a time more than [20] years after the build date is not accepted. Known limit: the time protocol has no protection, so a person on the network can give a wrong time after the build date.
 
 ### SYS-032 Level display
 

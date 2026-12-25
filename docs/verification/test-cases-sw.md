@@ -266,3 +266,21 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-027
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Real power cuts and real random numbers are not tested)
+
+### TC-387 Limits of a poll
+
+- **Verifies:** SW-028
+- **Level:** Unit / integration
+- **Procedure:** plan 38, section 6, rows M4, M5, M6, M6c, M9, M10, M11 and M12.
+- **Expected result / pass criteria:** see acceptance criteria of SW-028
+- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** none, not run
+
+### TC-388 Storage of a connection
+
+- **Verifies:** SW-029
+- **Level:** Unit / integration
+- **Procedure:** plan 38, section 6, rows M1, M2, M7, M7b, M13, M14 and M16.
+- **Expected result / pass criteria:** see acceptance criteria of SW-029
+- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** none, not run
