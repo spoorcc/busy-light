@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Checks of the PC simulation (plan 32, SYS-037, TC-037). Same script locally and in CI.
 # 1. The LED layout against the board file. 2. The simulation in a browser, built with ASan and
-# UBSan. 3. Coverage of the simulation code. 4. The ESP32-C3 image: no simulation code, boot in QEMU.
+# UBSan, with messages over TLS (plan 36). 3. Coverage of the simulation code. 4. The ESP32-C3 image: no simulation code, boot in QEMU.
 # Needs: a C compiler, cmake, ninja, dtc, libslirp0, and Chromium for Playwright
 # (python -m playwright install --with-deps chromium).
 set -euo pipefail

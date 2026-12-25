@@ -54,7 +54,20 @@ The LEDs look dark because the firmware thinks that the USB source is weak. It l
 3. Click **success**. The ring becomes green.
 4. Click **failure**. The ring blinks red.
 
-These buttons stand for messages from a build server. The firmware does not have Wi-Fi yet.
+These buttons give the state directly to the firmware.
+
+## Send a real message
+
+A build server sends its state over the network. You do the same from a second terminal. The message is encrypted, as on the device.
+
+1. Find **Push from the network** on the page.
+2. Click **Copy the command**.
+3. Open a second terminal in the folder `busy-light`.
+4. Paste the command and push Enter. The ring becomes green.
+5. Change `success` to `failure` in the command. Run it again. The ring blinks red.
+
+The token shows that you may send. The fingerprint shows that the answer comes from this firmware and not from another program.
+The firmware makes both at its first start and keeps them.
 
 ## Show a level
 
@@ -73,6 +86,8 @@ These buttons stand for messages from a build server. The firmware does not have
 |---|---|
 | `sim_run: no west workspace` | Start the environment again: `. .venv-sw/bin/activate`. Then do step 4 of "Get the code". |
 | The page does not open | Look at the terminal. The build must be complete. |
+| `push_state: no answer` | Start the firmware. Then run the command again. |
+| `push_state: the token is wrong` | Load the page again. Copy the command again. |
 | The LEDs stay dark | Set **Offers 1.5 A or more** to on. |
 
 ## Next step

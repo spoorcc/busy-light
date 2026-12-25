@@ -127,10 +127,10 @@ Add a step at the start. Send `{"state": "building"}` by HTTPS `POST`.
 Add a step at the end. Send `success`, `unstable`, `failure` or `aborted`.
 :::
 
-:::{figure} ../_art/jenkins/t4-heartbeat.svg
-:alt: The Jenkins server sends a short message to Lumnal more often than every 5 minutes.
+:::{figure} ../_art/jenkins/t4-repeat.svg
+:alt: The Jenkins server repeats the present state to Lumnal every 2 minutes.
 
-Add a timer job. Send `{"heartbeat": true}` more often than every 5 minutes.
+Add a timer job. Send the present state again every 2 minutes.
 :::
 
 ::::
@@ -139,11 +139,22 @@ Lumnal answers each message with a code:
 
 | Code | Meaning | What to do |
 |---|---|---|
-| 401 | The token is missing or wrong | Copy the token again. |
+| 200 | Lumnal accepted the message | Nothing. |
 | 400 | The message is wrong, or no flow knows the state | Send one field, with a state of the table below. |
+| 401 | The token is missing or wrong | Copy the token again. |
+| 409 | The flow has no push input | Choose another flow. |
 | 413 | The message is larger than 1 KiB | Send only the state. |
+| 429, 503 | Lumnal is busy | Wait 1 second. Send the message again. |
 
-The address for the messages is not decided, so this guide has no script yet.
+A message can get lost. Repeat the state: then the light is correct again after 2 minutes. After 5 minutes without a message, the ring
+shows that the state is old.
+
+The address of the messages is `https://<address of Lumnal>/api/v1/push`. The script [`push_state.py`](repo:scripts/push_state.py) sends
+them. It checks the fingerprint of Lumnal before it sends the token.
+
+:::{tip}
+You can send real messages now to [the firmware on your PC](../tutorials/run-the-firmware.md#send-a-real-message).
+:::
 
 ## The states
 

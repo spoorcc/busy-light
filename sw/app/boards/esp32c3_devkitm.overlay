@@ -35,10 +35,17 @@
 			reg = <0x3b0000 DT_SIZE_K(32)>;
 		};
 
-		flow_partition: partition@3b8000 {
+		/* Plan 36 (SW-027): the key, the certificate and the token of the push receiver. */
+		id_partition: partition@3b8000 {
+			compatible = "zephyr,mapped-partition";
+			label = "identity";
+			reg = <0x3b8000 DT_SIZE_K(32)>;
+		};
+
+		flow_partition: partition@3c0000 {
 			compatible = "zephyr,mapped-partition";
 			label = "flows";
-			reg = <0x3b8000 DT_SIZE_K(160)>;
+			reg = <0x3c0000 DT_SIZE_K(128)>;
 		};
 	};
 };

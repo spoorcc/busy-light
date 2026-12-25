@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Checks of the ESP32-C3 image without a board (plan 32 section 6, SYS-037):
 # 1. builds esp32c3_devkitm, prints its size, fails when code of the PC simulation is in it;
+# 1b. builds the same image with the push receiver on, without Wi-Fi (plan 36 N15), and limits the
+#    static RAM of src/net/. No device gets this image;
 # 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
 #    text of the power cap exactly once (it boots and does not reset);
 # 3. the same with settings in the flash (SW-023): it must start the stored flow.
@@ -68,6 +70,18 @@ if grep -E 'sim_state|sim_panel|led_driver_sim' <<<"$symbols"; then
   exit 1
 fi
 echo "sim: no code of the PC simulation in the target image"
+
+echo "== sim: ESP32-C3 image with the push receiver (build check only)"
+NET_RAM_MAX=28672 # plan 36 section 4.8
+west build -b esp32c3_devkitm -d build-c3-push sw/app -- -DEXTRA_CONF_FILE=push_check.conf
+net_ram="$("$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-size" -A \
+  build-c3-push/CMakeFiles/app.dir/src/net/*.obj \
+  | awk '$1 ~ /^\.(s?bss|s?data|noinit)/ { sum += $2 } END { print sum + 0 }')"
+echo "sim: static RAM of src/net/: $net_ram bytes of $NET_RAM_MAX"
+if ((net_ram == 0 || net_ram > NET_RAM_MAX)); then
+  echo "sim_target: the static RAM of src/net/ is not in its limit" >&2
+  exit 1
+fi
 
 echo "== sim: ESP32-C3 image in QEMU, $RUN_S s"
 west build -b esp32c3_devkitc/esp32c3/qemu -d build-qemu sw/app

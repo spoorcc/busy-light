@@ -15,7 +15,11 @@
 
 /* The numbers stay for ever: a stored number never gets another meaning. */
 enum cfg_id {
-	CFG_ID_FLOW = 1 /* name of the selected flow, 1 to 32 bytes, no zero at the end */
+	CFG_ID_FLOW = 1, /* name of the selected flow, 1 to 32 bytes, no zero at the end */
+	/* in the partition of the identity only (SW-027) */
+	CFG_ID_PRIVATE_KEY = 100, /* 32 bytes, P-256 */
+	CFG_ID_CERTIFICATE = 101, /* DER, up to 512 bytes */
+	CFG_ID_PUSH_TOKEN = 102	  /* 16 random bytes */
 };
 
 /* Length of the data, or -ENOENT, or -EMSGSIZE if it does not fit in cap. */

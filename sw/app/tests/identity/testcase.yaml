@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: identity
+tests:
+  lumnal.identity:
+    timeout: 300
+  lumnal.identity.no_entropy:
+    timeout: 60
+    extra_configs:
+      - CONFIG_LUMNAL_IDENTITY_ENTROPY=n

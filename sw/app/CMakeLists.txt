@@ -31,6 +31,12 @@ target_sources(app PRIVATE
   src/flow/flow_fx.c
   src/flow/flow_safety.c)
 
+# The push receiver (plan 36).
+if(CONFIG_LUMNAL_PUSH)
+  target_sources(app PRIVATE src/net/push_body.c src/net/push_http.c src/net/identity.c
+                             src/net/push_server.c)
+endif()
+
 # The flows that ship with the firmware (SYS-061).
 set(presets_c ${CMAKE_CURRENT_BINARY_DIR}/flow_presets_data.c)
 set(presets_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/flow_presets_to_c.py)

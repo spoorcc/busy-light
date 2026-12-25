@@ -3,7 +3,8 @@
  * Settings in flash that survive a power cut at any moment, and a wipe that a cut cannot undo
  * (SW-023, SW-024, SW-025; ADR-0042; the rules are in plan 33, section 4.2). Pure C.
  *
- * Only cfg_store_start erases. For a save, cfg_store_begin makes a slot in RAM. The caller then
+ * Only cfg_store_start erases. Before the main loop runs, cfg_store_put does a complete save. For a
+ * save during operation, cfg_store_begin makes a slot in RAM. The caller then
  * writes and checks it in this order: the first CFG_ALIGN bytes; the rest without the last
  * CFG_ALIGN bytes; a comparison of all that; the last CFG_ALIGN bytes; a comparison of them. If
  * something fails, cfg_store_failed. The order is important: the last part says that the slot was
@@ -54,6 +55,11 @@ int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t 
  * 0, -EINVAL (len), -ENOSPC (no place, rule 9), -EROFS (closed). */
 int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len, bool wipe,
 		    uint32_t *offset, size_t *size);
+
+/* Makes, writes and checks a slot that is not a wipe, in the order above; the payload is at
+ * slot + CFG_HEAD. After an error it tries one time more in another sector. It blocks for the
+ * complete slot, so use it only before the main loop. 0, the errors of cfg_store_begin, or -EIO. */
+int cfg_store_put(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len);
 
 /* The write or the check failed: the next slot goes to a blank sector (rule 11). */
 void cfg_store_failed(struct cfg_store *s);

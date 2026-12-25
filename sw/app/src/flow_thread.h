@@ -4,14 +4,14 @@
  * runs the engine and the effects and gives its frame to the frame_mux in the main loop.
  *
  * There is no store for the user's own flows yet (plan 31), only the name of a preset is stored
- * (SYS-019, plan 33). There is no network input yet (requirements in Draft), so only the simulation
- * panel gives values.
+ * (SYS-019, plan 33). Values come from the push receiver (plan 36) and from the simulation panel.
  */
 #ifndef LUMNAL_FLOW_THREAD_H
 #define LUMNAL_FLOW_THREAD_H
 
 #include "flow/flow_engine.h"
 #include "frame_mux.h"
+#include "net/push_body.h"
 
 /* Call it after power_cap_zephyr_init. From then on flow_thread_show gives a dark frame. */
 int flow_thread_init(void);
@@ -28,6 +28,14 @@ int flow_thread_select(const char *preset);
  * flow_engine_post.
  */
 int flow_thread_post(uint8_t kind, uint8_t port, const struct flow_value *value);
+
+/*
+ * From any thread: an event from the network (SYS-040; plan 36 section 5.2). One lock for the check
+ * and the value. 0, -EINVAL the running flow does not know the state, -ENOENT it has no push input,
+ * -EAGAIN a load runs or waits. A fault of the flow does not change the answer: the engine shows
+ * it.
+ */
+int flow_thread_push(const struct push_event *event);
 
 /* For the log and the simulation panel: the name of the running preset, and the main loop's mux. */
 const char *flow_thread_preset(void);

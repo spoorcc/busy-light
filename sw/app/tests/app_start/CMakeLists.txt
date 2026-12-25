@@ -19,4 +19,7 @@ target_sources(app PRIVATE src/main.c
   ${APP}/src/cfg/cfg_store.c ${APP}/src/cfg/cfg_records.c ${APP}/src/cfg/cfg_service.c
   ${FLOW}/flow_desc.c ${FLOW}/flow_hosts.c ${FLOW}/flow_parse.c ${FLOW}/flow_validate.c
   ${FLOW}/flow_nodes_logic.c ${FLOW}/flow_engine.c ${FLOW}/flow_fx.c ${FLOW}/flow_safety.c)
+if(CONFIG_LUMNAL_PUSH)
+  target_sources(app PRIVATE ${APP}/src/net/identity.c)
+endif()
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

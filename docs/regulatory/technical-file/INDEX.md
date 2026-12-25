@@ -28,6 +28,10 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-25, push receiver in the PC simulation (plan 36, ADR-0044).** Regulatory check: `../compliance-matrix.md`, section "Regulatory
+  check of the push receiver of plan 36". Row 02: the design is ADR-0044 and plan 36. Row 04: a test report of runs on a PC,
+  `../../verification/reports/sw-push-unit-and-simulation-tests.md`. Row 05, SBOM: Mbed TLS and TF-PSA-Crypto are new components; no list
+  exists. The image for the device does not have the receiver. Every row stays `Open`.
 - **2026-12-25, housing with a new USB side and three accessories (plan 37, ADR-0045).** Regulatory check: `../compliance-matrix.md`,
   section "Regulatory check of the housing and the accessories of plan 37". Row 02: the design data is `mech/freecad/`; no export is stored.
   Row 03: the report `../../verification/reports/mech-usb-and-accessories.md` has a calculation of tipping and of the loads, not a test.

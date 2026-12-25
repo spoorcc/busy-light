@@ -229,12 +229,13 @@ def p_send(number: int, lit: int, words: list[str]) -> str:
     return out
 
 
-def p_heartbeat(number: int) -> str:
-    """The sender repeats a short message to Lumnal more often than every 5 minutes (SYS-033)."""
+def p_repeat(number: int) -> str:
+    """The sender repeats the present state every 2 minutes, so a lost message does not stay lost
+    and the state does not become old after 5 minutes (SYS-033)."""
     out = badge(number) + server(85, FLOW_Y, 104, 120) + lumnal(405)
     for x in (160, 225, 290):
         out += arrow(x, 215, x + 45, 215)
-    return out + clock(245, 120, 32) + text(245, 190, "under 5 min", size=22, colour=ACCENT)
+    return out + clock(245, 120, 32) + text(245, 190, "2 min", size=22, colour=ACCENT)
 
 
 def p_start_build() -> str:
@@ -429,9 +430,9 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
         lambda: p_send(3, 2, ["success, unstable", "failure, aborted"]),
         "The last step of a Jenkins job sends the result of the build to Lumnal.",
     ),
-    "jenkins/t4-heartbeat": (
-        lambda: p_heartbeat(4),
-        "The Jenkins server sends a short message to Lumnal more often than every 5 minutes.",
+    "jenkins/t4-repeat": (
+        lambda: p_repeat(4),
+        "The Jenkins server repeats the present state to Lumnal every 2 minutes.",
     ),
     "jenkins/c1-start": (p_start_build, "A finger starts a build of the Jenkins job."),
     "jenkins/c2-building": (
@@ -477,9 +478,9 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
         p_state_sent,
         "Your server sends a state to Lumnal when your Teams status changes.",
     ),
-    "teams/b3-heartbeat": (
-        lambda: p_heartbeat(3),
-        "Your server sends a short message to Lumnal more often than every 5 minutes.",
+    "teams/b3-repeat": (
+        lambda: p_repeat(3),
+        "Your server repeats the present state to Lumnal every 2 minutes.",
     ),
 }
 

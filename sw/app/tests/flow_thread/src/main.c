@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The flow thread with the real engine, mux and limiter, and with presets of this test: one of them
- * is broken (plan 30 T28, T35; SYS-058, SYS-062). Time is the simulated clock of native_sim.
+ * is broken (plan 30 T28, T35; SYS-058, SYS-062). Push events of the network: plan 36 N3a, SYS-040.
+ * Time is the simulated clock of native_sim.
  */
 #include <errno.h>
 #include <string.h>
@@ -10,6 +11,7 @@
 #include <zephyr/ztest.h>
 
 #include "flow/flow_presets.h"
+#include "flow/flow_validate.h"
 #include "flow_thread.h"
 #include "led_driver_stub.h"
 #include "power_cap_zephyr.h"
@@ -25,14 +27,33 @@
 	     "\"interval_ms\":10000}}," SOLID
 #define BAD_WIRE HEAD "{\"id\":\"s\",\"type\":\"src.push\"}],\"wires\":[[\"s.x\",\"s.y\"]]}"
 
+#define OWN_STATE                                                                                  \
+	"{\"schema\":\"lumnal.flow/1\",\"name\":\"t\",\"states\":[\"meeting\"],\"nodes\":["        \
+	"{\"id\":\"s\",\"type\":\"src.push\"}," SOLID
+#define LEVEL                                                                                      \
+	HEAD                                                                                       \
+	    "{\"id\":\"s\",\"type\":\"src.push\"},{\"id\":\"l\",\"type\":\"fx.level\",\"params\":" \
+	    "{\"priority\":1,\"colour\":\"green\",\"background\":\"off\"}}],"                      \
+	    "\"wires\":[[\"s.level\",\"l.level\"]]}"
+
 #define PRESET(name, text)                                                                         \
 	{                                                                                          \
 		name, text, sizeof(text) - 1U                                                      \
 	}
-const struct flow_preset flow_presets[] = {PRESET("default-status", PUSH),
-					   PRESET("jenkins", JENKINS), PRESET("no-json", "{"),
-					   PRESET("bad-wire", BAD_WIRE)};
+const struct flow_preset flow_presets[] = {
+    PRESET("default-status", PUSH), PRESET("jenkins", JENKINS),	    PRESET("no-json", "{"),
+    PRESET("bad-wire", BAD_WIRE),   PRESET("own-state", OWN_STATE), PRESET("level", LEVEL)};
 const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
+
+static uint32_t load_ms; /* the time that a load takes */
+int __real_flow_validate(struct flow_doc *doc, struct flow_error *err);
+int __wrap_flow_validate(struct flow_doc *doc, struct flow_error *err)
+{
+	if (load_ms > 0U) {
+		k_msleep((int32_t)load_ms);
+	}
+	return __real_flow_validate(doc, err);
+}
 
 static struct led_out_ctx out;
 static struct led_rgb held[FLOW_LEDS], reference[FLOW_LEDS], sent[FLOW_LEDS];
@@ -49,6 +70,13 @@ static void main_loop(uint32_t ms)
 	for (uint32_t t = 0; t < ms; t += 20) {
 		flow_thread_show(NULL, k_uptime_get_32());
 		k_msleep(20);
+	}
+}
+/* The same, and exact: a sleep ends at a tick, so many of them take longer than their sum. */
+static void main_loop_until(int64_t end_ms)
+{
+	while (k_uptime_get() < end_ms) {
+		main_loop(20);
 	}
 }
 static uint32_t first_led(void)
@@ -157,6 +185,127 @@ ZTEST(flow_thread, test_a_thread_that_stops)
 	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FAULT);
 	k_thread_resume(flow);
 	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+}
+
+/* ---- events of the network ---- */
+
+static int push_state(const char *name)
+{
+	struct push_event e = {.kind = PUSH_STATE};
+
+	strcpy(e.state, name);
+	return flow_thread_push(&e);
+}
+static int push_level(int32_t level)
+{
+	const struct push_event e = {.kind = PUSH_LEVEL, .level = level};
+
+	return flow_thread_push(&e);
+}
+static int heartbeat(void)
+{
+	const struct push_event e = {.kind = PUSH_HEARTBEAT};
+
+	return flow_thread_push(&e);
+}
+
+ZTEST(flow_thread, test_push_states)
+{
+	zassert_ok(push_state("success"));
+	main_loop(60);
+	zassert_equal(first_led(), 0x00FF00);
+	zassert_equal(push_state("meeting"), -EINVAL, "a state of another flow");
+	zassert_equal(push_state("Success"), -EINVAL);
+	main_loop(60);
+	zassert_equal(first_led(), 0x00FF00, "a refused state changes nothing");
+	zassert_ok(push_state("unknown"));
+	main_loop(60);
+	zassert_equal(first_led(), 0x333333);
+	choose("own-state");
+	zassert_ok(push_state("meeting"));
+	zassert_ok(push_state("failure"), "a built-in state");
+}
+
+ZTEST(flow_thread, test_push_levels)
+{
+	choose("level");
+	zassert_ok(push_level(0));
+	main_loop(60);
+	zassert_equal(led_stub.last[0].g, 0);
+	zassert_ok(push_level(1000));
+	main_loop(60);
+	for (size_t i = 0; i < 32; i++) {
+		zassert_equal(led_stub.last[i].g, 255, "LED %zu: %u", i, led_stub.last[i].g);
+	}
+}
+
+ZTEST(flow_thread, test_push_without_an_input)
+{
+	choose("jenkins");
+	zassert_equal(push_state("success"), -ENOENT);
+	zassert_equal(push_state("nothing"), -ENOENT, "before the check of the state");
+	zassert_equal(heartbeat(), -ENOENT);
+}
+
+ZTEST(flow_thread, test_push_during_a_load)
+{
+	zassert_ok(push_state("success"));
+	main_loop(60);
+	zassert_ok(flow_thread_select("own-state"));
+	zassert_equal(push_state("success"), -EAGAIN, "the change waits");
+	load_ms = 100U;
+	main_loop(60);
+	zassert_equal(push_state("success"), -EAGAIN, "the load runs");
+	zassert_equal(state(FLOW_N_SRC_PUSH, "success"), -EAGAIN);
+	load_ms = 0U;
+	main_loop(100);
+	zassert_str_equal(flow_thread_preset(), "own-state");
+	zassert_ok(push_state("meeting"));
+}
+
+ZTEST(flow_thread, test_push_heartbeats)
+{
+	k_tid_t flow = NULL;
+
+	/* the 11th in one second is over the rate of the engine, but it is a sign of life */
+	for (int i = 0; i < 11; i++) {
+		zassert_ok(heartbeat());
+	}
+	main_loop(1200);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+	/* a full queue: the sender gets no error, and the light shows the fault */
+	k_thread_foreach(find_flow, &flow);
+	k_thread_suspend(flow);
+	for (int i = 0; i < 20; i++) {
+		zassert_ok(heartbeat());
+		if (i == 9) {
+			k_msleep(1000);
+		}
+	}
+	k_thread_resume(flow);
+	main_loop(100);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FAULT);
+	zassert_ok(push_state("success"), "a flow with a fault");
+	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FAULT);
+}
+
+ZTEST(flow_thread, test_push_is_a_sign_of_life)
+{
+	int64_t start = k_uptime_get();
+
+	zassert_ok(push_state("success"));
+	main_loop_until(start + 299000);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+	start = k_uptime_get();
+	zassert_ok(heartbeat());
+	main_loop_until(start + 299000);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+	main_loop_until(start + 301000);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_STALE, "SYS-033: 5 min");
+	zassert_ok(push_state("success"));
+	main_loop(1200);
 	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
 }
 

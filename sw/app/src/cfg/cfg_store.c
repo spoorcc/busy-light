@@ -638,6 +638,44 @@ int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len,
 
 void cfg_store_failed(struct cfg_store *s) { s->end = CFG_SECTOR_SIZE; }
 
+static bool put_part(const struct cfg_flash *f, uint32_t at, const uint8_t *from, size_t len)
+{
+	uint8_t back[CFG_ALIGN];
+
+	if (f->write(f->user, at, from, len) != 0) {
+		return false;
+	}
+	for (size_t i = 0U; i < len; i += CFG_ALIGN) {
+		if ((flash_read(f, at + (uint32_t)i, back, sizeof(back)) != 0) ||
+		    !same(&from[i], back, sizeof(back))) {
+			return false;
+		}
+	}
+	return true;
+}
+
+int cfg_store_put(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len)
+{
+	uint32_t at = 0U;
+	size_t size = 0U;
+
+	for (uint32_t i = 0U; i < 2U; i++) {
+		int err = cfg_store_begin(s, slot, len, false, &at, &size);
+		size_t last = size - CFG_ALIGN;
+
+		if (err != 0) {
+			return err;
+		}
+		if (put_part(s->flash, at, slot, CFG_ALIGN) &&
+		    put_part(s->flash, at + CFG_ALIGN, &slot[CFG_ALIGN], last - CFG_ALIGN) &&
+		    put_part(s->flash, at + (uint32_t)last, &slot[last], CFG_ALIGN)) {
+			return 0;
+		}
+		cfg_store_failed(s);
+	}
+	return -EIO;
+}
+
 bool cfg_store_room(const struct cfg_store *s)
 {
 	return !s->closed && (s->sequence < SEQUENCE_MAX) &&

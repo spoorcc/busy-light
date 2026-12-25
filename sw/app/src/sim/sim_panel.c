@@ -21,6 +21,7 @@
 #include "app_frame.h"
 #include "cfg/cfg_service.h"
 #include "flow_thread.h"
+#include "net/identity.h"
 #include "power_cap_zephyr.h"
 #include "sim_state.h"
 
@@ -143,6 +144,17 @@ static int on_flow_again(char *json, size_t len)
 	return 0;
 }
 
+/* What a sender needs (plan 36 section 4.6). Empty texts: there is no identity, so no receiver. */
+static int push_info(char *json, size_t len)
+{
+	const struct identity_public *id = identity_get();
+
+	return snprintf(json, len,
+			"{\"url\":\"https://" CONFIG_LUMNAL_PUSH_ADDRESS ":%d" PUSH_PATH
+			"\",\"token\":\"%s\",\"pin\":\"%s\"}",
+			CONFIG_LUMNAL_PUSH_PORT, id->token, id->pin);
+}
+
 /* The panel is for the PC of the developer: a page of another site must not reach it. The server
  * gives the headers only with the first part of a request. */
 HTTP_SERVER_REGISTER_HEADER_CAPTURE(capture_host, "Host");
@@ -174,9 +186,10 @@ static enum http_status check_headers(const struct http_request_ctx *req, bool p
 }
 
 struct panel_resource {
-	/* GET: a fixed text, or NULL for the frame. POST: the parser. */
+	/* one of the three: a fixed text (GET), a text made now (GET), or the parser (POST) */
 	const uint8_t *text;
 	size_t text_len;
+	int (*get)(char *json, size_t len);
 	int (*post)(char *json, size_t len);
 	/* one request at a time: the server refuses a second client of a resource with 409 */
 	bool started;
@@ -216,8 +229,8 @@ static void answer(struct panel_resource *r, struct http_response_ctx *rsp)
 		} else {
 			n = snprintf(r->answer, sizeof(r->answer), "{\"seq\":%d}", n);
 		}
-	} else if ((r->verdict == HTTP_200_OK) && (r->text == NULL)) {
-		n = sim_state_frame_json(r->answer, sizeof(r->answer));
+	} else if ((r->verdict == HTTP_200_OK) && (r->get != NULL)) {
+		n = r->get(r->answer, sizeof(r->answer));
 		if (n < 0) {
 			r->verdict = HTTP_500_INTERNAL_SERVER_ERROR;
 		}
@@ -260,7 +273,8 @@ static const uint8_t layout_json[] = {
 
 static struct panel_resource res_page = {.text = page_html, .text_len = sizeof(page_html)};
 static struct panel_resource res_layout = {.text = layout_json, .text_len = sizeof(layout_json)};
-static struct panel_resource res_frame;
+static struct panel_resource res_frame = {.get = sim_state_frame_json};
+static struct panel_resource res_push_info = {.get = push_info};
 static struct panel_resource res_inputs = {.post = sim_state_post_inputs};
 static struct panel_resource res_test = {.post = sim_state_post_test};
 static struct panel_resource res_test_end = {.post = on_flow_again};
@@ -280,6 +294,7 @@ static uint16_t port = PORT;
 PANEL_DETAIL(res_page, HTTP_GET, "text/html; charset=utf-8");
 PANEL_DETAIL(res_layout, HTTP_GET, "application/json");
 PANEL_DETAIL(res_frame, HTTP_GET, "application/json");
+PANEL_DETAIL(res_push_info, HTTP_GET, "application/json");
 PANEL_DETAIL(res_inputs, HTTP_POST, "application/json");
 PANEL_DETAIL(res_test, HTTP_POST, "application/json");
 PANEL_DETAIL(res_test_end, HTTP_POST, "application/json");
@@ -290,6 +305,7 @@ HTTP_SERVICE_DEFINE(sim_panel, ADDRESS, &port, CONFIG_HTTP_SERVER_MAX_CLIENTS, 4
 HTTP_RESOURCE_DEFINE(panel_page, sim_panel, "/", &res_page_detail);
 HTTP_RESOURCE_DEFINE(panel_layout, sim_panel, "/layout.json", &res_layout_detail);
 HTTP_RESOURCE_DEFINE(panel_frame, sim_panel, "/frame", &res_frame_detail);
+HTTP_RESOURCE_DEFINE(panel_push_info, sim_panel, "/push-info", &res_push_info_detail);
 HTTP_RESOURCE_DEFINE(panel_inputs, sim_panel, "/inputs", &res_inputs_detail);
 HTTP_RESOURCE_DEFINE(panel_test, sim_panel, "/test", &res_test_detail);
 HTTP_RESOURCE_DEFINE(panel_test_end, sim_panel, "/test/end", &res_test_end_detail);

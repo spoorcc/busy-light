@@ -33,5 +33,12 @@
 			label = "settings";
 			reg = <0x100000 DT_SIZE_K(32)>;
 		};
+
+		/* Plan 36 (SW-027): the key, the certificate and the token of the push receiver. */
+		id_partition: partition@108000 {
+			compatible = "zephyr,mapped-partition";
+			label = "identity";
+			reg = <0x108000 DT_SIZE_K(32)>;
+		};
 	};
 };

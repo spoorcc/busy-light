@@ -26,28 +26,28 @@
 
 - **Verifies:** SYS-003
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N5, in the PC simulation. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-003
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation: 100 messages. Not run on a board)
 
 ### TC-004 Push authentication
 
 - **Verifies:** SYS-004
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N2 and N6, in the PC simulation. The replacement of the token needs the web interface.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-004
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. The replacement of the token is not implemented)
 
 ### TC-005 Push robustness
 
 - **Verifies:** SYS-005
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N2 and N13. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-005
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation, 10 002 requests. Not run on a board)
 
 ### TC-006 REST polling
 
@@ -303,20 +303,20 @@
 
 - **Verifies:** SYS-033
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N12, in the PC simulation. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-033
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation. Not run on a board)
 
 
 ### TC-034 LAN transport protection
 
 - **Verifies:** SYS-034
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N4, N5 and N14, for the push receiver. The web interface needs its own procedure.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-034
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, only the push receiver)
 
 
 ### TC-035 User-supplied device certificate
@@ -373,10 +373,10 @@
 
 - **Verifies:** SYS-040
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N1, N2, N3a and N6.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-040
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board)
 
 
 ### TC-041 Factory reset scope

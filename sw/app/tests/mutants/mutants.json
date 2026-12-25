@@ -581,6 +581,55 @@
       "file": "sw/app/src/app_frame.c",
       "suite": "app_start",
       "description": "The main loop never saves."
+    },
+    {
+      "name": "push-rate-before-token",
+      "patch": "push-rate-before-token.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "Requests without the token use up the rate of the real sender."
+    },
+    {
+      "name": "push-body-limit",
+      "patch": "push-body-limit.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "A body of exactly 1024 bytes is refused."
+    },
+    {
+      "name": "push-deadline-ignored",
+      "patch": "push-deadline-ignored.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "Each part of a request gets the complete time limit, so a slow client holds a worker."
+    },
+    {
+      "name": "push-unknown-state-accepted",
+      "patch": "push-unknown-state-accepted.patch",
+      "file": "sw/app/src/flow_thread.c",
+      "suite": "flow_thread",
+      "description": "A state that no flow knows gives 200."
+    },
+    {
+      "name": "identity-new-at-each-start",
+      "patch": "identity-new-at-each-start.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "Each start makes a new key and token: no sender works after a power cut."
+    },
+    {
+      "name": "identity-new-after-an-error",
+      "patch": "identity-new-after-an-error.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "A read error makes a new identity over the old one."
+    },
+    {
+      "name": "cfg-put-no-compare",
+      "patch": "cfg-put-no-compare.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "cfg_store_put does not compare what it wrote."
     }
   ]
 }

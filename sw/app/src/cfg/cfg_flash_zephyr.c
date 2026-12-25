@@ -12,6 +12,10 @@ BUILD_ASSERT(PARTITION_SIZE(cfg_partition) == (CFG_SECTORS * CFG_SECTOR_SIZE),
 	     "plan 33: 8 sectors for the settings");
 BUILD_ASSERT((PARTITION_OFFSET(cfg_partition) % CFG_SECTOR_SIZE) == 0U,
 	     "the settings start at a sector");
+BUILD_ASSERT(PARTITION_SIZE(id_partition) == (CFG_SECTORS * CFG_SECTOR_SIZE),
+	     "plan 36: 8 sectors for the identity");
+BUILD_ASSERT((PARTITION_OFFSET(id_partition) % CFG_SECTOR_SIZE) == 0U,
+	     "the identity starts at a sector");
 BUILD_ASSERT(DT_PROP(FLASH_NODE, erase_block_size) == CFG_SECTOR_SIZE, "size of a sector");
 BUILD_ASSERT((CFG_ALIGN % DT_PROP(FLASH_NODE, write_block_size)) == 0U, "size of a write");
 
@@ -30,14 +34,24 @@ static int part_erase(void *user, uint32_t offset, size_t len)
 	return flash_area_erase((const struct flash_area *)user, (off_t)offset, len);
 }
 
-int cfg_flash_zephyr_open(struct cfg_flash *to)
+static int open_area(uint8_t id, struct cfg_flash *to)
 {
 	const struct flash_area *area = NULL;
-	int rc = flash_area_open(PARTITION_ID(cfg_partition), &area);
+	int rc = flash_area_open(id, &area);
 
 	if (rc != 0) {
 		return rc;
 	}
 	*to = (struct cfg_flash){part_read, part_write, part_erase, (void *)area};
 	return 0;
+}
+
+int cfg_flash_zephyr_open(struct cfg_flash *to)
+{
+	return open_area(PARTITION_ID(cfg_partition), to);
+}
+
+int cfg_flash_zephyr_open_identity(struct cfg_flash *to)
+{
+	return open_area(PARTITION_ID(id_partition), to);
 }

@@ -21,6 +21,10 @@
 #include "flow_thread.h"
 #include "led_driver_stub.h"
 #include "power_cap_zephyr.h"
+#if defined(CONFIG_LUMNAL_PUSH)
+#include "net/identity.h"
+#include "net/push_server.h"
+#endif
 
 #define FLOW_TEXT(colour)                                                                          \
 	"{\"schema\":\"lumnal.flow/1\",\"name\":\"t\",\"nodes\":["                                 \
@@ -36,12 +40,38 @@ const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
 
 static struct fake_flash f;
 static struct cfg_flash slow;
+static struct fake_flash id_flash;
+static struct cfg_flash slow_id;
+static uint32_t feeds_at_id_erase; /* the feeds before the first erase of the identity */
+static int identity;
+
+#if defined(CONFIG_LUMNAL_PUSH)
+#define NO_IDENTITY (-EIO)
+/* push_server.c needs sockets; app_start uses only its stack. */
+static K_THREAD_STACK_DEFINE(worker_stack, CONFIG_LUMNAL_PUSH_STACK);
+k_thread_stack_t *push_server_stack(size_t *size)
+{
+	*size = K_THREAD_STACK_SIZEOF(worker_stack);
+	return worker_stack;
+}
+#else
+#define NO_IDENTITY (-ENOTSUP)
+#endif
 
 /* A flash that takes 500 ms for an erase, longer than the mux waits for the flow thread. */
 static int slow_erase(void *user, uint32_t offset, size_t len)
 {
 	k_msleep(500);
 	return f.api.erase(user, offset, len);
+}
+
+static int slow_id_erase(void *user, uint32_t offset, size_t len)
+{
+	if (id_flash.erases == 0U) {
+		feeds_at_id_erase = hw_fake.wdt_feeds;
+	}
+	k_msleep(500);
+	return id_flash.api.erase(user, offset, len);
 }
 
 static void inputs_good(void)
@@ -133,6 +163,9 @@ static void before(void *unused)
 		k_thread_abort(flow);
 	}
 	fake_init(&f, 1U);
+	fake_init(&id_flash, 2U);
+	feeds_at_id_erase = 0U;
+	identity = 1;
 	power_cap_start(POWER_RESET_POWER_ON);
 }
 
@@ -140,13 +173,26 @@ ZTEST(app_start, test_a_new_device_with_a_slow_erase)
 {
 	slow = f.api;
 	slow.erase = slow_erase;
+	slow_id = id_flash.api;
+	slow_id.erase = slow_id_erase;
+	(void)memset(id_flash.mem, 0, sizeof(id_flash.mem)); /* each sector needs an erase */
 	/* LEDs that were on before a warm reset */
 	led_stub.last[0] = (struct led_rgb){255U, 255U, 255U};
-	zassert_ok(app_start(&slow, false));
+	zassert_ok(app_start(&slow, &slow_id, false, &identity));
 	zassert_equal(f.erases, CFG_SECTORS);
 	zassert_equal(led_stub.first[0].r | led_stub.first[0].g | led_stub.first[0].b, 0U);
 	zassert_true(hw_fake.wdt_feeds > 0U, "fed before the erases");
 	zassert_equal(led_stub.last[0].r, 0U, "dark during the erases");
+#if defined(CONFIG_LUMNAL_PUSH)
+	zassert_ok(identity);
+	zassert_equal(strlen(identity_get()->token), PUSH_TOKEN_LEN);
+	zassert_equal(id_flash.erases, CFG_SECTORS);
+	zassert_true(feeds_at_id_erase >= 2U, "fed between the erases of the two areas");
+	zassert_true(hw_fake.wdt_feeds > feeds_at_id_erase, "fed after them");
+#else
+	zassert_equal(identity, -ENOTSUP);
+	zassert_equal(id_flash.erases + id_flash.writes, 0U);
+#endif
 	loop(1000U); /* the higher budget */
 	zassert_equal(first_light() & 0xFF00FFU, 0U, "green");
 	zassert_str_equal(flow_thread_preset(), "default-status");
@@ -156,7 +202,7 @@ ZTEST(app_start, test_a_new_device_with_a_slow_erase)
 ZTEST(app_start, test_the_stored_flow)
 {
 	store_name("other");
-	zassert_ok(app_start(&f.api, false));
+	zassert_ok(app_start(&f.api, NULL, false, &identity));
 	zassert_str_equal(flow_thread_preset(), "other");
 	zassert_equal(first_light() & 0xFFFF00U, 0U, "blue");
 	/* the frame hook saves a new choice */
@@ -170,7 +216,7 @@ ZTEST(app_start, test_a_reset_by_the_watchdog)
 {
 	store_name("other");
 	power_cap_start(POWER_RESET_WATCHDOG);
-	zassert_ok(app_start(&f.api, power_cap_zephyr_watchdog_reset()));
+	zassert_ok(app_start(&f.api, NULL, power_cap_zephyr_watchdog_reset(), &identity));
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	loop(3000U);
 	zassert_equal(f.writes + f.erases, 0U);
@@ -180,7 +226,7 @@ ZTEST(app_start, test_a_reset_by_the_watchdog)
 ZTEST(app_start, test_a_name_that_no_flow_has)
 {
 	store_name("from-a-newer-firmware");
-	zassert_ok(app_start(&f.api, false));
+	zassert_ok(app_start(&f.api, NULL, false, &identity));
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	loop(3000U);
 	expect_name("from-a-newer-firmware");
@@ -188,8 +234,9 @@ ZTEST(app_start, test_a_name_that_no_flow_has)
 
 ZTEST(app_start, test_no_flash)
 {
-	zassert_ok(app_start(NULL, false));
+	zassert_ok(app_start(NULL, NULL, false, &identity));
 	zassert_equal(cfg_service_state(), CFG_LOCKED);
+	zassert_equal(identity, NO_IDENTITY, "%d", identity);
 	zassert_equal(cfg_service_set(CFG_ID_FLOW, "other", 5U), -EROFS);
 	loop(100U);
 	zassert_str_equal(flow_thread_preset(), "default-status");
@@ -201,7 +248,7 @@ ZTEST(app_start, test_no_frame_changes_during_a_save)
 {
 	uint32_t sends;
 
-	zassert_ok(app_start(&f.api, false));
+	zassert_ok(app_start(&f.api, NULL, false, &identity));
 	loop(2000U);
 	sends = led_stub.sends;
 	loop(1000U);

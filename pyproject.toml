@@ -83,6 +83,8 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PL"]
 # Plan 32 simulation tests: literal board dimensions, LED counts and HTTP codes; a row per HTTP case.
 "scripts/tests/test_sim_led_layout.py" = ["PLR2004"]
 "sw/app/sim_tests/*.py" = ["PLR2004", "PLR0913", "PLR0917"]
+# The example script of the push receiver: its tests compare exit codes, HTTP codes and counts.
+"scripts/tests/test_push_state.py" = ["PLR2004"]
 # Plan 13 S2 check-script tests: tree builders with many keywords.
 "scripts/tests/test_check_power_budgets.py" = ["PLR0913", "PLR0917"]
 

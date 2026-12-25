@@ -15,10 +15,10 @@
 
 - **Verifies:** SW-002
 - **Level:** Unit / integration
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate needs a board.
 - **Expected result / pass criteria:** see acceptance criteria of SW-002
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, where code takes no time. The frame rate is not measured)
 
 ### TC-103 Fuzz tests of external inputs
 
@@ -253,16 +253,16 @@
 
 - **Verifies:** SW-026
 - **Level:** Integration
-- **Procedure:** plan 36, section 6, rows N7 to N9.
+- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, and `sw/app/tests/push_server/` with sockets that fail.
 - **Expected result / pass criteria:** see acceptance criteria of SW-026
-- **Automated:** planned
-- **Evidence:** none; not implemented
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board)
 
 ### TC-382 Storage of the device identity
 
 - **Verifies:** SW-027
 - **Level:** Unit / integration
-- **Procedure:** plan 36, section 6, rows N3, N4 and N11.
+- **Procedure:** plan 36, section 6, rows N3, N3b, N4 and N11.
 - **Expected result / pass criteria:** see acceptance criteria of SW-027
-- **Automated:** planned
-- **Evidence:** none; not implemented
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Real power cuts and real random numbers are not tested)

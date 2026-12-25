@@ -32,6 +32,9 @@
   .edge { fill: none; stroke: #6f7f86; stroke-width: .15; } .usb { fill: none; stroke: #6f7f86; stroke-width: .1; }
   .led { stroke: #6f7f86; stroke-width: .1; cursor: pointer; } .led.on { stroke: var(--accent); stroke-width: .25; }
   .pad { fill: #6f7f86; pointer-events: none; }
+  .machine { font: var(--text-14)/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; background: var(--bg); border-radius: var(--radius-8); padding: var(--space-12); margin: var(--space-12) 0 var(--space-8); }
+  #no-receiver { color: #ffb4a8; }
   #lost { display: none; color: #ffb4a8; } .lost #lost { display: block; } .lost #board { opacity: .4; }
 </style>
 <main>
@@ -61,7 +64,21 @@
         <dt>Flash limit</dt><dd id="held"></dd>
         <dt>Settings</dt><dd id="store"></dd>
       </dl>
-      <p>These buttons stand for messages from the network, which the firmware does not have yet.</p>
+      <p>These buttons give a value directly to the flow. To send a real message, use the command below.</p>
+    </section>
+    <section>
+      <h2>Push from the network</h2>
+      <p id="no-receiver" role="alert" hidden>The receiver does not run. The log of the simulation gives the cause.</p>
+      <div id="receiver">
+        <dl>
+          <dt>Address</dt><dd id="push-url" class="machine"></dd>
+          <dt>Token</dt><dd id="push-token" class="machine"></dd>
+          <dt>Fingerprint</dt><dd id="push-pin" class="machine"></dd>
+        </dl>
+        <pre id="command" class="machine" tabindex="0" aria-label="Command"></pre>
+        <div class="row"><button id="copy">Copy the command</button><span id="copied" role="status"></span></div>
+        <p>Run the command in the folder of the repository. A test frame stays on the light until you go back to the flow.</p>
+      </div>
     </section>
     <section>
       <h2>USB source</h2>
@@ -190,6 +207,25 @@ $("all").onclick = () => send(-1, $("colour").value.slice(1));
 $("one").onclick = () => send(selected, $("colour").value.slice(1));
 $("off").onclick = () => send(-1, "000000");
 $("brighten").onchange = show;
+async function pushInfo() {
+  const info = await (await fetch("/push-info")).json();
+  $("no-receiver").hidden = info.token !== "";
+  $("receiver").hidden = info.token === "";
+  $("push-url").textContent = info.url;
+  $("push-token").textContent = info.token;
+  $("push-pin").textContent = info.pin;
+  $("command").textContent = `LUMNAL_TOKEN=${info.token} python3 scripts/push_state.py success --pin ${info.pin}`;
+}
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("command").textContent);
+    $("copied").textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren($("command"));
+    $("copied").textContent = "Selected: copy it with the keyboard";
+  }
+};
+pushInfo();
 fetch("/layout.json").then((answer) => answer.json()).then(draw).then(poll);
 </script>
 </html>

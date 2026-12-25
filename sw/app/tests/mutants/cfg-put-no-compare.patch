@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -647,7 +647,7 @@
+ 	}
+ 	for (size_t i = 0U; i < len; i += CFG_ALIGN) {
+ 		if ((flash_read(f, at + (uint32_t)i, back, sizeof(back)) != 0) ||
+-		    !same(&from[i], back, sizeof(back))) {
++		    false) {
+ 			return false;
+ 		}
+ 	}

@@ -1,0 +1,12 @@
+--- a/sw/app/src/net/identity.c
++++ b/sw/app/src/net/identity.c
+@@ -238,7 +238,8 @@
+ 
+ 	drop_key();
+ 	rc = (rc == 0) ? cfg_store_start(&store, flash, &slot[CFG_HEAD], &len) : rc;
+-	rc = (rc == 0) ? use_stored(&s, len) : rc;
++	rc = (rc == 0) ? -ENOENT : rc;
++	(void)use_stored;
+ 	rc = (rc == -ENOENT) ? make(&s) : rc; /* -EIO, -ENOTEMPTY: a fault, no new identity */
+ 	if (rc != 0) {
+ 		drop_key();

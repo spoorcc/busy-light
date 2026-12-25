@@ -119,7 +119,7 @@ config LUMNAL_LED_DRIVER_STUB
 
 config LUMNAL_SIM_PANEL
 	bool "Simulation panel in the browser"
-	depends on ARCH_POSIX
+	depends on ARCH_POSIX && LUMNAL_PUSH
 	help
 	  Plan 32, SYS-037. Shows the LEDs as on the PCB and sets the supply inputs. ARCH_POSIX keeps
 	  it out of every target image.
@@ -200,6 +200,70 @@ config LUMNAL_FLOW_PRIORITY
 	int "Priority of the flow thread: below the main loop, which feeds the watchdog"
 	default 2
 	range 1 14
+
+endmenu
+
+menu "Push receiver (plan 36, ADR-0044)"
+
+config LUMNAL_PUSH
+	bool "Receive push events over HTTPS"
+	depends on NET_SOCKETS_SOCKOPT_TLS && HTTP_PARSER
+	select BASE64
+	help
+	  SYS-040, SYS-034, SW-026, SW-027. The device image has it off until the Wi-Fi plan.
+
+config LUMNAL_IDENTITY_ENTROPY
+	bool "Random numbers for a new key are good at the start"
+	default y if ARCH_POSIX
+	default n
+	help
+	  ADR-0008 item 2: on the ESP32-C3 the radio must run before a key is made. Without this
+	  option the firmware makes no identity. On the PC the numbers are not random at all: a key
+	  of the simulation protects nothing.
+
+config LUMNAL_PUSH_PORT
+	int "TCP port of the receiver"
+	default 8443 if ARCH_POSIX
+	default 443
+	range 1 65535
+
+config LUMNAL_PUSH_ADDRESS
+	string "IPv4 address that the receiver listens on"
+	default "127.0.0.1" if ARCH_POSIX
+	default "0.0.0.0"
+
+config LUMNAL_PUSH_WORKERS
+	int "Requests at the same time"
+	default 2
+	range 1 4
+	help
+	  SW-026 [2].
+
+config LUMNAL_PUSH_REQUEST_MS
+	int "Time limit of a request after the handshake (ms)"
+	default 3000
+	range 500 10000
+	help
+	  SW-026: with the limit of the handshake (NET_SOCKETS_TLS_CONNECT_TIMEOUT) at most [5] s.
+
+config LUMNAL_PUSH_RATE
+	int "Requests with a valid token in one second"
+	default 10
+	range 1 100
+
+config LUMNAL_PUSH_STACK
+	int "Stack of a worker in bytes"
+	default 8192
+	range 4096 32768
+
+config LUMNAL_PUSH_PRIORITY
+	int "Priority of the workers: below the main loop and the flow thread"
+	default 5
+	range 3 14
+
+config LUMNAL_PUSH_SEC_TAG
+	int "Number of the TLS credential"
+	default 1
 
 endmenu
 

@@ -5,3 +5,6 @@ common:
 tests:
   lumnal.app_start:
     timeout: 300
+  lumnal.app_start.push:
+    timeout: 300
+    extra_args: EXTRA_CONF_FILE=push.conf

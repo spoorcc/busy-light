@@ -13,7 +13,11 @@
  * must stay valid. watchdog: the watchdog did the last reset; then the device starts with
  * default-status and keeps the stored name. Returns 0, or a negative errno of the flows: the LEDs
  * stay dark.
+ *
+ * *identity gets the result of identity_load for id_flash, or -ENOTSUP without CONFIG_LUMNAL_PUSH.
+ * It does not change the return value: the light works without an identity (SW-027).
  */
-int app_start(const struct cfg_flash *flash, bool watchdog);
+int app_start(const struct cfg_flash *flash, const struct cfg_flash *id_flash, bool watchdog,
+	      int *identity);
 
 #endif /* LUMNAL_APP_START_H */

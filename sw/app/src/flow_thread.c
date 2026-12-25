@@ -75,11 +75,26 @@ static void fx_run(void *user, const struct flow_activation *act, uint32_t now_m
 }
 static void fx_stop_all(void *user) { flow_fx_stop_all(user); }
 
-/* The lock makes sure that no post is on its way in the engine when a load starts. */
-static void set_loading(bool on)
+/* The preset that a person asked for, or NO_PRESET. From then on `loading` is set. One lock section
+ * for both: a push must not see the old flow between them. The lock also makes sure that no post is
+ * on its way in the engine when a load starts. */
+static atomic_val_t take_wanted(void)
+{
+	atomic_val_t next;
+
+	take_lock(NULL);
+	next = atomic_set(&wanted, NO_PRESET);
+	if (next != NO_PRESET) {
+		atomic_set(&loading, 1);
+	}
+	give_lock(NULL);
+	return next;
+}
+
+static void end_loading(void)
 {
 	take_lock(NULL);
-	atomic_set(&loading, (atomic_val_t)on);
+	atomic_set(&loading, 0);
 	give_lock(NULL);
 	(void)atomic_inc(&heartbeat); /* a long load is over */
 }
@@ -90,7 +105,6 @@ static void load(const struct flow_preset *preset)
 	struct flow_error err = {0};
 	int rc;
 
-	set_loading(true);
 	flow_engine_load_begin(&engine, k_uptime_get_32());
 	rc = flow_parse(preset->text, preset->len, &doc, &err);
 	rc = (rc == 0) ? flow_validate(&doc, &err) : rc;
@@ -102,7 +116,7 @@ static void load(const struct flow_preset *preset)
 		flow_engine_note_load_failure(&engine);
 		LOG_ERR("flow %s: %d %s", preset->name, rc, flow_err_name(err.code));
 	}
-	set_loading(false);
+	end_loading();
 }
 
 static void publish(uint32_t now_ms)
@@ -128,7 +142,7 @@ static void run(void *a, void *b, void *c)
 	ARG_UNUSED(b);
 	ARG_UNUSED(c);
 	for (;;) {
-		atomic_val_t next = atomic_set(&wanted, NO_PRESET);
+		atomic_val_t next = take_wanted();
 
 		if (next != NO_PRESET) {
 			load(&flow_presets[next]);
@@ -189,6 +203,65 @@ int flow_thread_post(uint8_t kind, uint8_t port, const struct flow_value *value)
 
 	take_lock(NULL);
 	rc = post_locked(kind, port, value);
+	give_lock(NULL);
+	return rc;
+}
+
+static bool knows_state(uint8_t flows, const char *name)
+{
+	bool known = strcmp(name, "unknown") == 0;
+
+	for (uint8_t i = 0U; (i < (uint8_t)CONFIG_LUMNAL_FLOW_FLOWS_ENABLED_MAX) && !known; i++) {
+		known = ((flows & BIT(i)) != 0U) &&
+			(flow_image_state_id(&engine.img, i, name) != (int32_t)FLOW_STATE_UNKNOWN);
+	}
+	return known;
+}
+
+static int push_locked(const struct push_event *event)
+{
+	struct flow_value value = {.produced_ms = k_uptime_get_32()};
+	struct flow_post one = {.value = &value};
+	struct flow_source_info info;
+	uint8_t i = 0U;
+	int rc;
+
+	if ((atomic_get(&loading) != 0) || (atomic_get(&wanted) != NO_PRESET)) {
+		return -EAGAIN;
+	}
+	while ((flow_engine_source_info(&engine, i, &info) != 0) ||
+	       (info.kind != (uint8_t)FLOW_N_SRC_PUSH)) {
+		i++;
+		if (i == (uint8_t)FLOW_SOURCES_MAX) {
+			return -ENOENT;
+		}
+	}
+	if (event->kind == PUSH_STATE) {
+		if (!knows_state(info.flows, event->state)) {
+			return -EINVAL;
+		}
+		value.type = FLOW_T_TEXT;
+		(void)memcpy(value.text, event->state, sizeof(value.text));
+	} else if (event->kind == PUSH_LEVEL) {
+		one.port = 1U;
+		value.type = FLOW_T_NUMBER;
+		value.num = event->level;
+	} else {
+		one.port = 2U;
+		value.type = FLOW_T_EVENT;
+	}
+	rc = flow_engine_post(&engine, info.id, &one, 1U);
+	/* Too many heartbeats (-EAGAIN): the sign of life arrived. A full queue (-ENOSPC): the
+	 * engine shows its fault. The sender can do nothing about either. */
+	return ((rc == -EAGAIN) || (rc == -ENOSPC)) ? 0 : rc;
+}
+
+int flow_thread_push(const struct push_event *event)
+{
+	int rc;
+
+	take_lock(NULL);
+	rc = push_locked(event);
 	give_lock(NULL);
 	return rc;
 }

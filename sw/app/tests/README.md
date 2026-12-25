@@ -14,11 +14,16 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
 | `flow_engine/` (`lumnal.flow_engine`) | `native_sim/native/64` | 28 | `sw/app/src/flow/flow_engine.c`, `flow_nodes_logic.c`: TC-351, TC-360, TC-361, TC-366, TC-367 (SYS-056, SYS-062, SW-015, SW-019, SW-020), a reference interpreter with random graphs |
 | `flow_presets/` (`lumnal.flow_presets`) | `native_sim/native/64` | 5 | `sw/app/src/flow/presets/` on the engine: TC-359 (SYS-061), without the LED frames |
-| `cfg_store/` (`lumnal.cfg_store`) | `native_sim/native/64` | 44 | `sw/app/src/cfg/cfg_store.c`: TC-371, TC-373 (SW-023, SW-025), a fake flash that cuts the power and leaves bits half written, more than 100 000 random cuts |
+| `cfg_store/` (`lumnal.cfg_store`) | `native_sim/native/64` | 47 | `sw/app/src/cfg/cfg_store.c`: TC-371, TC-373 (SW-023, SW-025), a fake flash that cuts the power and leaves bits half written, more than 100 000 random cuts |
 | `cfg_records/` (`lumnal.cfg_records`) | `native_sim/native/64` | 9 | `sw/app/src/cfg/cfg_records.c`, `crc32.c`: TC-371 (SW-023) |
 | `cfg_service/` (`lumnal.cfg_service`) | `native_sim/native/64` | 17 | `sw/app/src/cfg/cfg_service.c`: TC-371 to TC-373 (SW-023, SW-024, SW-025), the states of plan 33 section 4.3 |
-| `cfg_flash/` (`lumnal.cfg_flash`) | `native_sim/native/64` | 2 | `sw/app/src/cfg/cfg_flash_zephyr.c` with the service on the simulated flash: TC-371 to TC-373 (SW-023, SW-024, SW-025), no erase in operation |
-| `app_start/` (`lumnal.app_start`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
+| `cfg_flash/` (`lumnal.cfg_flash`) | `native_sim/native/64` | 3 | `sw/app/src/cfg/cfg_flash_zephyr.c` with the service on the simulated flash: TC-371 to TC-373 (SW-023, SW-024, SW-025), no erase in operation |
+| `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 10 | `sw/app/src/flow_thread.c`: the load, the lock and the push of a value (SYS-040) |
+| `app_start/` (`lumnal.app_start`, `.push`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
+| `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
+| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 12 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
+| `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
+| `push_server/` (`lumnal.push_server`) | `native_sim/native/64` | 8 | `sw/app/src/net/push_server.c` with sockets that fail or are slow: TC-381 (SW-026) |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
@@ -32,7 +37,7 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `push_body.c`, `push_http.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
 The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
 
@@ -45,4 +50,5 @@ What the tests do **not** show: retention of the store over a brown-out and a po
 the reset-cause mapping on the ESP32-C3, the interrupt context (the emulator calls the edge callback from the
 calling thread), the real LED driver (SW-011 criterion 8), and the target build. These are bench steps or need
 the toolchain. The records of the last runs are
-`docs/verification/reports/sw-power-cap-unit-tests.md`, `sw-flow-unit-tests.md` and `sw-settings-unit-tests.md`.
+`docs/verification/reports/sw-power-cap-unit-tests.md`, `sw-flow-unit-tests.md`, `sw-settings-unit-tests.md` and
+`sw-push-unit-and-simulation-tests.md`.

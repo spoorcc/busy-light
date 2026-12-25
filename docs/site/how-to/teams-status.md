@@ -113,10 +113,10 @@ Store the token on your server.
 When your status changes, send the state. For example: `{"state": "failure"}`.
 :::
 
-:::{figure} ../_art/teams/b3-heartbeat.svg
-:alt: Your server sends a short message to Lumnal more often than every 5 minutes.
+:::{figure} ../_art/teams/b3-repeat.svg
+:alt: Your server repeats the present state to Lumnal every 2 minutes.
 
-Send `{"heartbeat": true}` more often than every 5 minutes.
+Send the present state again every 2 minutes.
 :::
 
 ::::

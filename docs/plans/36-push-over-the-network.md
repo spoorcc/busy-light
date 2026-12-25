@@ -337,3 +337,13 @@ Mutants (each must fail a test): token compared only to the first difference is 
 ## 8. Rollout / rollback and traceability
 
 New: ADR-0044, SW-026, SW-027, RISK-068, TC-381, TC-382. Amended: SYS-005, SYS-034, SYS-040, SW-002. `CONFIG_LUMNAL_PUSH=n` gives the firmware of today. The device image does not change, apart from the reserved partition for flows, which nobody uses.
+
+## 9. As implemented (2026-12-25)
+
+- **More tests than planned:** `sw/app/tests/push_server/` runs the sockets and threads with sockets that fail or are slow. The simulation cannot cause those errors.
+- **`app_start`** takes the frame hook away while the identity loads. With the hook, the light would show a fault, because the flow thread does not run yet.
+- **`push_http`** reads the headers byte by byte, so the limit of 2048 bytes is exact.
+- **The build check** needs `CONFIG_NET_DRIVERS` and `CONFIG_NET_LOOPBACK`.
+- **`push_state.py --every`** goes on after "busy" and "no answer". It stops when Lumnal refuses the message.
+- **Test N8:** the 50 failed handshakes come one after the other. Many at once fill the queue of the port, and the next client waits 1 s or more.
+- **Results:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md`.

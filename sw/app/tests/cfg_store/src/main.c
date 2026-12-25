@@ -1110,4 +1110,107 @@ ZTEST(cfg_store, test_no_place_for_the_new_image)
 	}
 }
 
+/* ---- cfg_store_put (plan 36 N3b, SW-027) ---- */
+
+static int put_all(int id, size_t len)
+{
+	return cfg_store_put(&st, image, settings(&image[CFG_HEAD], id, len));
+}
+
+ZTEST(cfg_store, test_put_writes_a_slot_that_a_start_finds)
+{
+	zassert_equal(start(), -ENOENT);
+	for (int id = 1; id < 40; id++) {
+		size_t len = (id % 2 == 0) ? CFG_PAYLOAD_MAX : 600U;
+
+		zassert_ok(put_all(id, len), "%d", id);
+		zassert_equal(restart(), id);
+	}
+	zassert_equal(cfg_store_put(&st, image, CFG_PAYLOAD_MAX + 4U), -EINVAL);
+	st.closed = true;
+	zassert_equal(put_all(41, 600U), -EROFS);
+}
+
+/* The power goes at each moment of a second save: the first settings or the second ones. */
+ZTEST(cfg_store, test_put_and_a_power_cut)
+{
+	uint32_t before_put;
+	uint32_t all;
+	uint32_t old = 0U;
+	uint32_t new = 0U;
+
+	zassert_equal(start(), -ENOENT);
+	zassert_ok(put_all(1, 600U));
+	saved = f;
+	before_put = f.work;
+	zassert_ok(put_all(2, 600U));
+	all = f.work;
+	for (uint32_t cut = before_put; cut < all; cut++) {
+		int id;
+
+		f = saved;
+		f.api.user = &f;
+		f.seed += cut;
+		zassert_equal(start(), 1);
+		f.cut_at = f.work + (cut - before_put);
+		zassert_true(put_all(2, 600U) < 0, "cut %u", cut);
+		id = restart();
+		zassert_true((id == 1) || (id == 2), "cut %u: %d", cut, id);
+		old += (id == 1) ? 1U : 0U;
+		new += (id == 2) ? 1U : 0U;
+	}
+	/* the fake flash can complete a write that the cut stopped, so also an early cut can give 2
+	 */
+	zassert_true((old > new) && (new >= CFG_ALIGN), "%u, %u", old, new);
+}
+
+ZTEST(cfg_store, test_put_tries_another_sector)
+{
+	uint32_t calls;
+	uint32_t good = 0U;
+
+	zassert_equal(start(), -ENOENT);
+	zassert_ok(put_all(1, 600U));
+	saved = f;
+	calls = f.calls;
+	zassert_ok(put_all(2, 600U));
+	calls = f.calls - calls;
+	/* One bad call at each place: a write goes to another sector, a read is tried again. Three
+	 * bad calls stop a read, and sometimes the write of both tries. */
+	for (uint32_t i = 0U; i < (2U * calls); i++) {
+		bool one = (i % 2U) == 0U;
+		int rc;
+		int id;
+
+		f = saved;
+		f.api.user = &f;
+		zassert_equal(start(), 1);
+		f.fail_call = f.calls + 1U + (i / 2U);
+		f.fail_count = one ? 1U : 3U;
+		rc = put_all(2, 600U);
+		id = restart();
+		zassert_true((rc == 0) || (!one && (rc == -EIO)), "call %u: %d", i, rc);
+		zassert_true((id == 2) || ((id == 1) && (rc != 0)), "call %u: %d", i, id);
+		good += (rc == 0) ? 1U : 0U;
+	}
+	zassert_true(good > calls);
+	/* a byte that does not keep its value: the comparison sees it */
+	for (uint32_t at = 0U; at < 700U; at += 9U) {
+		f = saved;
+		f.api.user = &f;
+		zassert_equal(start(), 1);
+		f.drop_at = ((uint32_t)st.sector * CFG_SECTOR_SIZE) + st.end + at;
+		zassert_ok(put_all(2, 600U));
+		f.drop_at = FAKE_NEVER;
+		zassert_equal(restart(), 2, "byte %u", at);
+	}
+	/* no sector takes a write */
+	f = saved;
+	f.api.user = &f;
+	zassert_equal(start(), 1);
+	f.silent_write = true;
+	zassert_equal(put_all(2, 600U), -EIO);
+	zassert_equal(restart(), 1, "the old settings stay");
+}
+
 ZTEST_SUITE(cfg_store, NULL, NULL, before, NULL, NULL);

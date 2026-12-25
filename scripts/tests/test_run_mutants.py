@@ -75,7 +75,8 @@ def test_the_patch_applies_cleanly_and_the_mutant_compiles(name: str, tmp_path: 
     assert done.returncode == 0, done.stdout + done.stderr
     patched = tmp_path / mutant["file"]
     assert patched.read_text() != (REPO / mutant["file"]).read_text()
-    if "#include <zephyr/" in patched.read_text():
+    header = patched.with_suffix(".h")  # push_http.c gets Zephyr from its own header
+    if "#include <zephyr/" in patched.read_text() + header.read_text():
         pytest.skip("needs Zephyr: run_mutants.sh reports a mutant that does not build")
     gcc = shutil.which("gcc")
     if gcc is None:

@@ -262,3 +262,26 @@ Findings:
 - **F50 Info.** A stronger grip on the plug helps the connector, but no standard for the forces was read. The values of MECH-016 are choices of the project.
 
 Checks behind this section: reading of plan 37, its report, `applicability.md` and this matrix. Not run: any measurement, any standards or legal text. No compliance claim is made.
+
+## Regulatory check of the push receiver of plan 36 (2026-12-25; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): **connectivity**. The firmware can now accept connections from the network, and it stores a private
+key and a token. This runs only in the PC simulation. The image for the device has no network code. Radio, supply, battery, light
+output and market stay the same. Row 3 of `applicability.md` already assumes an internet-connected product, so the conformity route does not change on this evidence *(verify)*.
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| CRA Annex I Part I (2)(b), (d), EN 18031-1 *(verify)* | No common default password; only a sender with a secret can change the light | SYS-004, SW-027 | TC-004, TC-382 | `docs/verification/reports/sw-push-unit-and-simulation-tests.md` | Partly: host and simulation. The user cannot replace the token yet |
+| CRA Annex I Part I (2)(e), (f), RED Art. 3(3)(d) *(verify)* | Protected transfer and storage of secrets | SYS-034, SW-027 | TC-034, TC-382 | the same report | Partly: TLS 1.2 on the PC. The flash is not encrypted (RISK-013) |
+| CRA Annex I Part I (2)(h) to (j) *(verify)* | The device keeps its function when somebody sends wrong or many messages | SYS-005, SW-002, SW-026 | TC-005, TC-102, TC-381 | the same report | Partly: host and simulation. Nothing is measured on a board |
+| CRA Annex I Part II (1) *(verify)* | A list of the software components, with the TLS library | SYS-044 | TC-044 | None | Open: no list exists |
+| CRA Annex II, instructions for the user *(verify)* | The user knows how to check the fingerprint and how to keep the token safe | SYS-034 | TC-034 | `docs/site/how-to/connect-jenkins.md`, `docs/contributing/simulation.md` (developers) | Open: the manual for the device waits for the web interface |
+
+Findings:
+- **F51 Medium.** The product now uses Mbed TLS and TF-PSA-Crypto of Zephyr v4.5.0. They must be in the list of components, and somebody must follow their security messages for the support period of 5 years.
+- **F52 Medium.** A few clients that stop can delay a message by 10 s, and more clients can delay it longer. The owner accepted this for the first version. For units for sale, EN 18031-1 can ask for more *(verify)*. After 5 minutes the light shows that the state is old, so the user is not misled for a longer time.
+- **F53 Medium.** A person with the device in hand can read the private key and the token from the flash. This is row 5 of `applicability.md` and waits for secure boot and flash encryption (ADR-0007).
+- **F54 Info.** The image for the device makes no key, because good random numbers are not proven there. Nobody can turn this on by accident: it needs a build option.
+- **F55 Info.** The keys of the simulation protect nothing, because its random numbers repeat. The page and the developer guide are for a PC only, and the port is open only for that PC.
+- **F56 Info.** The certificate is valid to 2049 and has no name of a person. The log has the fingerprint, but not the token or the message.
+
+Checks behind this section: reading of plan 36, ADR-0008, ADR-0044, `applicability.md` and this matrix, and the runs in the report. Not run: any legal or standards text, a gap analysis against EN 18031-1, a scan for known weak points of the libraries, a penetration test. No compliance claim is made.

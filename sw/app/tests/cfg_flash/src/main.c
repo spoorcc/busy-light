@@ -16,8 +16,11 @@
 #include "cfg/cfg_flash_zephyr.h"
 #include "cfg/cfg_service.h"
 
-#define AREA_START ((off_t)PARTITION_OFFSET(cfg_partition))
-#define AREA_END (AREA_START + (off_t)PARTITION_SIZE(cfg_partition))
+/* the area that the test uses */
+#define AREA_START (area_start)
+#define AREA_END (area_start + (off_t)PARTITION_SIZE(cfg_partition))
+
+static off_t area_start = (off_t)PARTITION_OFFSET(cfg_partition);
 
 static const struct device *const dev = DEVICE_DT_GET(DT_NODELABEL(flashcontroller0));
 static struct cfg_flash flash;
@@ -64,6 +67,7 @@ static void *setup(void)
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
+	area_start = (off_t)PARTITION_OFFSET(cfg_partition);
 	(void)memset(memory, 0x5A, memory_size);
 	(void)memset(&seen, 0, sizeof(seen));
 	zassert_ok(cfg_flash_zephyr_open(&flash));
@@ -142,6 +146,27 @@ ZTEST(cfg_flash, test_no_erase_in_operation)
 				  (memory[at] <= 'z'),
 			      "SW-025: an old value at %zu", at);
 	}
+}
+
+/* Plan 36, SW-027: the identity has its own area, and nothing goes to the area of the settings. */
+ZTEST(cfg_flash, test_the_area_of_the_identity)
+{
+	static uint8_t slot[CFG_SLOT_MAX];
+	static struct cfg_store store;
+	size_t len = 0U;
+
+	(void)memset(memory, 0x5A, memory_size);
+	area_start = (off_t)PARTITION_OFFSET(id_partition);
+	zassert_true(area_start >=
+		     (off_t)(PARTITION_OFFSET(cfg_partition) + PARTITION_SIZE(cfg_partition)));
+	zassert_ok(cfg_flash_zephyr_open_identity(&flash));
+	zassert_equal(cfg_store_start(&store, &flash, &slot[CFG_HEAD], &len), -ENOENT);
+	(void)memcpy(&slot[CFG_HEAD], "one identity", 12U);
+	zassert_ok(cfg_store_put(&store, slot, 12U));
+	(void)memset(slot, 0, sizeof(slot));
+	zassert_ok(cfg_store_start(&store, &flash, &slot[CFG_HEAD], &len));
+	zassert_equal(len, 12U);
+	zassert_mem_equal(&slot[CFG_HEAD], "one identity", 12U);
 }
 
 ZTEST_SUITE(cfg_flash, NULL, setup, before, after, NULL);

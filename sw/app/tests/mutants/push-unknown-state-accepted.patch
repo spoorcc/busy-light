@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow_thread.c
++++ b/sw/app/src/flow_thread.c
+@@ -237,7 +237,7 @@
+ 		}
+ 	}
+ 	if (event->kind == PUSH_STATE) {
+-		if (!knows_state(info.flows, event->state)) {
++		if (false && !knows_state(info.flows, event->state)) {
+ 			return -EINVAL;
+ 		}
+ 		value.type = FLOW_T_TEXT;
