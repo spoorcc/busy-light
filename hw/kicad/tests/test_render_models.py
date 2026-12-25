@@ -20,6 +20,7 @@ import render_models  # noqa: E402
         "ESP32-C3-MINI-1",
         "X2QFN-12_RWB",
         "USON-10_DQA",
+        "WSON-6_DRV",
         "Texas_R-PDSO-G5_DCK-5",
     ],
 )
