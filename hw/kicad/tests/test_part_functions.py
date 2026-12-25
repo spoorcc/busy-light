@@ -55,7 +55,7 @@ class FunctionTexts(unittest.TestCase):
     def test_protection_parts_cite_an_id(self):
         protection = [r for r, p in self.parts.items() if PROTECTION.search(p[3]) or PROTECTION.search(str(p[1]))
                       or PROTECTION.search(layout_full.BOX_LIB.get(r, ""))]   # a box symbol is named ESD_<part> (ADR-0035)
-        self.assertTrue({"TVS1", "TVS2", "U16", "DZ1"} <= set(protection), protection)
+        self.assertTrue({"TVS1", "TVS2", "U16"} <= set(protection), protection)
         for ref in protection:
             with self.subTest(ref=ref):
                 self.assertRegex(self.functions[ref], ID)
@@ -71,7 +71,7 @@ class FunctionTexts(unittest.TestCase):
         self.assertEqual(
             part_functions.VISIBLE,
             {"TVS1", "U16", "R21", "R1", "R6", "R26", "R27", "R_ILIM1", "R8", "R9", "TVS2", "R12", "R11", "R10",
-             "C4", "C32", "DZ1", "R28", "R24", "R25", "R23", "R16", "R17", "R29"},
+             "C4", "C32", "R28", "R24", "R25", "R23", "R16", "R17", "R30", "R31", "R32"},
         )
 
     def test_ring_leds_and_capacitors_name_their_partner(self):

@@ -113,9 +113,13 @@ class SchematicFieldsTest(unittest.TestCase):
         self.assertEqual(self.fields("U9")["LCSC"].value, "C41349510")
 
     def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
-        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""
+        """Plan 34 (HW-020, ADR-0043): R_ILIM1 = 61.9k 0.1 %, Yageo RT0603BRE0761K9L = C326740 (part record)."""
         f = self.fields("R_ILIM1")
-        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("RT0603BRD0716K2L", "C728583"))
+        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("RT0603BRE0761K9L", "C326740"))
+
+    def test_the_load_switch_of_the_board_carries_its_fields(self):
+        f = self.fields("U7")
+        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("TPS25200DRVR", "C128401"))
 
     def test_esd_part_has_its_lcsc_number(self):
         """2026-11-18: U6 USBLC6-2P6 found as LCSC C15999 (web search); U5 is the TPS3808G01DBVR C19653 since ADR-0025 (2026-11-24)."""

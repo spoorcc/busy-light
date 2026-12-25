@@ -135,7 +135,7 @@ class Full(unittest.TestCase):
     def test_custom_symbols_are_all_in_the_custom_library(self):
         lib = (self.dir / "lumnal.kicad_sym").read_text(encoding="utf-8")
         extra = ("R_SHUNT_KELVIN",)     # plan 11 C5; the switches went with the gate (plan 13)
-        for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS2553_BOX") + extra:
+        for part in ("TPS3808G01", "CC_IC_TUSB321", "TPS25200_DRV") + extra:
             self.assertIn(f'(symbol "{part}"', lib)
         self.assertNotIn('"lumnal:', lib)
 
