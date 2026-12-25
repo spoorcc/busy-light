@@ -31,8 +31,8 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
-- **Proposed amendment (plan 36, 2026-12-25; not approved):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
 
 ### SW-003 Fuzz tests of external inputs
 
@@ -371,7 +371,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 
 ### SW-027 Storage of the device identity
 
@@ -384,4 +384,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED cybersecurity, CRA *(guidance)*
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)

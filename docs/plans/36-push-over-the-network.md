@@ -1,6 +1,6 @@
 # 36 -- Push events over the network (design doc)
 
-- **Status:** Draft, revision 3 (after the reviews of RV-048). No product code before the owner approves it.
+- **Status:** Approved (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`), revision 3 (after the reviews of RV-048).
 - **Date:** 2026-12-25  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-003, SYS-037, SYS-040 (Approved); SYS-004, SYS-005, SYS-033, SYS-034, SW-002, SW-026, SW-027 (Draft, for approval with this plan)

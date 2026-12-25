@@ -1,6 +1,6 @@
 # Mechanical Requirements
 
-- **Status:** Approved (MECH-001 to MECH-009, owner, 2026-11-07, in two steps; bracketed values stay open); MECH-015 is Approved (owner, 2026-11-28; values in square brackets stay open until the coupon test); MECH-010 to MECH-013 are Draft (assistant, 2026-12-07, from plan 09 section 4.7 and plan 17; not approved)
+- **Status:** Approved (MECH-001 to MECH-009, owner, 2026-11-07, in two steps; bracketed values stay open); MECH-016 to MECH-019 are Approved (owner, 2026-12-25); MECH-015 is Approved (owner, 2026-11-28; values in square brackets stay open until the coupon test); MECH-010 to MECH-013 are Draft (assistant, 2026-12-07, from plan 09 section 4.7 and plan 17; not approved)
 - **Version:** 0.2 (2026-11-07, assistant redraft after ADR-0003 and ADR-0011 Accepted, ADR-0014 Proposed, RV-004, RV-007; all entries stay Draft; only the owner approves)
 - **Owner:**
 
@@ -63,7 +63,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session; recorded by the assistant; values in square brackets stay open until measured)
-- **Proposed amendment (plan 37, 2026-12-25; not approved):** Replace "through a window of [14.2] x [8.2] mm" by "through an opening around the receptacle in a flat face, with the mouth of the receptacle [0] to [1] mm in front of that face". The plug body stays outside, so a body of up to [16] x [9] mm also fits. Reason: the present window is a large hole and still stops thick plugs (ADR-0045).
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 37; the text above stays and the amendment governs where it differs):** Replace "through a window of [14.2] x [8.2] mm" by "through an opening around the receptacle in a flat face, with the mouth of the receptacle [0] to [1] mm in front of that face". The plug body stays outside, so a body of up to [16] x [9] mm also fits. Reason: the present window is a large hole and still stops thick plugs (ADR-0045).
 
 ### MECH-005 Thermal and material
 
@@ -116,7 +116,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session, after ADR-0014 was accepted; recorded by the assistant; values in square brackets stay open until the coupon test; [X] N is derived from the heaviest accessory)
-- **Proposed amendment (plan 37, 2026-12-25; not approved):** [X] is [60] N for a straight pull. The accessory also holds a pull of [15] N away from the back at a point [20] mm outside the housing on the side of the cable. Derivation: plan 37 section 4.9.
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 37; the text above stays and the amendment governs where it differs):** [X] is [60] N for a straight pull. The accessory also holds a pull of [15] N away from the back at a point [20] mm outside the housing on the side of the cable. Derivation: plan 37 section 4.9.
 
 ### MECH-009 PCB retention and reopening
 
@@ -207,7 +207,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Reliability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 
 ### MECH-017 Desk stand
 
@@ -220,7 +220,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Usability
 - **Regulatory:** none
 - **Priority:** Should
-- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 
 ### MECH-018 Monitor mount
 
@@ -233,7 +233,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Usability
 - **Regulatory:** none
 - **Priority:** Should
-- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 
 ### MECH-019 Screw ring
 
@@ -246,4 +246,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Usability
 - **Regulatory:** none
 - **Priority:** Should
-- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)

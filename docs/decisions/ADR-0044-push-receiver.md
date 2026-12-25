@@ -1,6 +1,6 @@
 # ADR-0044: Receiver for push events
 
-- **Status:** Proposed (assistant, 2026-12-25; the owner decides)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-25; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`)
 - **Date:** 2026-12-25
 - **Deciders / reviewers:** Ben Spoor (owner)
 - **Related:** SYS-003, SYS-004, SYS-005, SYS-034, SYS-040, SW-002, SW-026, ADR-0008, ADR-0041, RISK-010, RISK-018; plan 36

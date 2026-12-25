@@ -1,6 +1,6 @@
 # 37 -- USB fit of the housing, and three accessories (design doc)
 
-- **Status:** Draft, revision 5 (after three reviews and the remarks of the owner on the look and the cable). No file under `mech/` changes before the owner approves it.
+- **Status:** Approved (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`), revision 5 (after three reviews and the remarks of the owner on the look and the cable).
 - **Date:** 2026-12-25  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** mech
 - **Requirements addressed:** MECH-001, MECH-003, MECH-004, MECH-006 to MECH-009 (Approved); MECH-016 to MECH-019 and the amendments of MECH-004 and MECH-008 (Draft, for approval with this plan)

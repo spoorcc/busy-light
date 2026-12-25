@@ -1,6 +1,6 @@
 # ADR-0045: USB opening of the housing and the first set of accessories
 
-- **Status:** Proposed (assistant, 2026-12-25; the owner decides)
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-25; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`)
 - **Date:** 2026-12-25
 - **Deciders / reviewers:** Ben Spoor (owner); goldfish review RV-049
 - **Related:** NEED-022, MECH-004, MECH-007, MECH-008, MECH-016 to MECH-019, ADR-0011, ADR-0014, ADR-0027, plan 37

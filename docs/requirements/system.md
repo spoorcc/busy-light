@@ -5,7 +5,7 @@
 - **Owner:** Ben Spoor
 - **Scope:** first release: Jenkins status pushed to the device and fetched from a REST API (decision of the owner, 2026-11-03).
 
-Values in [square brackets] depend on the assumptions below and are not yet agreed. Nothing here is Approved.
+Values in [square brackets] depend on the assumptions below and are not yet agreed. The status of each entry is in the entry.
 
 Entries follow `docs/templates/requirement.md`. The non-functional checklist (`docs/process/README.md` section 5) is not complete yet: open items are security update path, regulatory scope, environmental limits and EMC.
 
@@ -77,8 +77,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
-- **Proposed amendment (plan 36, 2026-12-25; not approved):** The 401 applies to each well-formed POST request to the push address. A request that is not HTTP, has another path or another method gets 400, 404 or 405, and also changes nothing. The web interface brings the replacement of the token.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** The 401 applies to each well-formed POST request to the push address. A request that is not HTTP, has another path or another method gets 400, 404 or 405, and also changes nothing. The web interface brings the replacement of the token.
 
 ### SYS-005 Push robustness
 
@@ -91,8 +91,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Robustness
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
-- **Proposed amendment (plan 36, 2026-12-25; not approved):** "Rate-exceeding" means more than [10] requests with a valid token in [1] s. The answer is HTTP 429.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** "Rate-exceeding" means more than [10] requests with a valid token in [1] s. The answer is HTTP 429.
 
 ### SYS-006 REST polling
 
@@ -464,7 +464,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058). "Push is the only configured source" means that the enabled flows contain no `src.poll` and no `src.jenkins`; the clock starts at load.
 - **Proposed amendment (detailed design of plan 30, owner answer 2026-12-19 "all sources"; text approved by the owner on 2026-12-24, "Accept and go", `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`; the base text above stays Draft):** Every `src.poll` and `src.jenkins` node also goes stale: when it has had neither a valid post nor a failed-poll report for the larger of 3 x its interval and [5] min (counted from load or its last post), the ring shows the stale indication until the next valid post. Rationale: a poller whose glue hangs without reporting an error would otherwise leave the last state on the ring (finding F15 of RV-040). Acceptance criterion to add: a fake source that posts nothing and reports no error produces the stale indication after that time (tolerance 10 s), and a valid post restores the state. Annex 6.7.
 
@@ -479,8 +479,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
-- **Proposed amendment (plan 36, 2026-12-25; not approved):** Until the web interface exists, the fingerprint is shown in the log and, in the PC simulation, on the simulation page. It is the SHA-256 of the public key (ADR-0008), in the base64 form that `curl --pinnedpubkey` takes.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Until the web interface exists, the fingerprint is shown in the log and, in the PC simulation, on the simulation page. It is the SHA-256 of the public key (ADR-0008), in the base64 form that `curl --pinnedpubkey` takes.
 
 ### SYS-035 User-supplied device certificate
 
@@ -562,7 +562,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The states of a user are now part of a flow, so the valid names depend on the enabled flows. The flow engine itself shows `unknown` for such a name, so the check is in the push endpoint, before the engine. HTTP 413 tells the sender the real reason. Statement before: "The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB." Criteria before: "Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script."
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
-- **Proposed amendment (plan 36, 2026-12-25; not approved):** Four additions. (1) The device can close the connection without an answer when a client sends a TLS record larger than [4] KiB. (2) A correct event gets HTTP 409 when no enabled flow has a push input. (3) A correct event gets HTTP 503 while a flow loads; the sender must send it again. (4) A level is a number from -1000000 to 1000000. The device rounds a fraction to the nearest whole number. It refuses an exponent. (5) A state name has 1 to 32 bytes of UTF-8, without backslash escapes.
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Four additions. (1) The device can close the connection without an answer when a client sends a TLS record larger than [4] KiB. (2) A correct event gets HTTP 409 when no enabled flow has a push input. (3) A correct event gets HTTP 503 while a flow loads; the sender must send it again. (4) A level is a number from -1000000 to 1000000. The device rounds a fraction to the nearest whole number. It refuses an exponent. (5) A state name has 1 to 32 bytes of UTF-8, without backslash escapes.
 
 ### SYS-041 Factory reset scope
 
