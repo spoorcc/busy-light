@@ -78,6 +78,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 36, 2026-12-25; not approved):** The 401 applies to each well-formed POST request to the push address. A request that is not HTTP, has another path or another method gets 400, 404 or 405, and also changes nothing. The web interface brings the replacement of the token.
 
 ### SYS-005 Push robustness
 
@@ -91,6 +92,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 36, 2026-12-25; not approved):** "Rate-exceeding" means more than [10] requests with a valid token in [1] s. The answer is HTTP 429.
 
 ### SYS-006 REST polling
 
@@ -478,6 +480,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 36, 2026-12-25; not approved):** Until the web interface exists, the fingerprint is shown in the log and, in the PC simulation, on the simulation page. It is the SHA-256 of the public key (ADR-0008), in the base64 form that `curl --pinnedpubkey` takes.
 
 ### SYS-035 User-supplied device certificate
 
@@ -559,6 +562,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** The states of a user are now part of a flow, so the valid names depend on the enabled flows. The flow engine itself shows `unknown` for such a name, so the check is in the push endpoint, before the engine. HTTP 413 tells the sender the real reason. Statement before: "The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB." Criteria before: "Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script."
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
+- **Proposed amendment (plan 36, 2026-12-25; not approved):** Four additions. (1) The device can close the connection without an answer when a client sends a TLS record larger than [4] KiB. (2) A correct event gets HTTP 409 when no enabled flow has a push input. (3) A correct event gets HTTP 503 while a flow loads; the sender must send it again. (4) A level is a number from -1000000 to 1000000. The device rounds a fraction to the nearest whole number. It refuses an exponent. (5) A state name has 1 to 32 bytes of UTF-8, without backslash escapes.
 
 ### SYS-041 Factory reset scope
 

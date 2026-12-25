@@ -497,3 +497,39 @@
 - **Expected result / pass criteria:** golden rows equal; all listed tests pass; no schematic or board byte changes.
 - **Automated:** yes (S2 and S3)
 - **Evidence:** not run (planned for S2 and S3 of plan 26)
+
+### TC-383 Loads of the USB cable
+
+- **Verifies:** MECH-016
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M1 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-016
+- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** none; not implemented
+
+### TC-384 Desk stand
+
+- **Verifies:** MECH-017
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M5 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-017
+- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** none; not implemented
+
+### TC-385 Monitor mount
+
+- **Verifies:** MECH-018
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M6 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-018
+- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** none; not implemented
+
+### TC-386 Screw ring
+
+- **Verifies:** MECH-019
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M4, M7 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-019
+- **Automated:** the model checks are planned in `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** none; not implemented

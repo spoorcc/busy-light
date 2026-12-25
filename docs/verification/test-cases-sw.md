@@ -248,3 +248,21 @@
 - **Expected result / pass criteria:** as SW-025.
 - **Automated:** yes (plan 33)
 - **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, host run)
+
+### TC-381 Time limit of a connection to the push receiver
+
+- **Verifies:** SW-026
+- **Level:** Integration
+- **Procedure:** plan 36, section 6, rows N7 to N9.
+- **Expected result / pass criteria:** see acceptance criteria of SW-026
+- **Automated:** planned
+- **Evidence:** none; not implemented
+
+### TC-382 Storage of the device identity
+
+- **Verifies:** SW-027
+- **Level:** Unit / integration
+- **Procedure:** plan 36, section 6, rows N3, N4 and N11.
+- **Expected result / pass criteria:** see acceptance criteria of SW-027
+- **Automated:** planned
+- **Evidence:** none; not implemented

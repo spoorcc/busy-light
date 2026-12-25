@@ -32,6 +32,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 36, 2026-12-25; not approved):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
 
 ### SW-003 Fuzz tests of external inputs
 
@@ -358,3 +359,29 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+
+### SW-026 Time limit of a connection
+
+- **Statement:** The push receiver shall end each connection at most [5] s after it accepted it, whatever the client sends or does not send, and shall serve a correct request while one other client keeps its connection open without a complete request.
+- **Rationale:** In the trial of 2026-12-25 one client with half a request blocked the HTTP server of Zephyr for all others (ADR-0044).
+- **Parent:** SYS-005, SW-002
+- **Acceptance criteria:** One client that sends half a request does not delay a correct request by more than [1] s. One client that stops in the TLS handshake delays it by at most [3] s. These clients, and one that does not read its answer, lose their connection within [5] s.
+- **Verification method:** Test
+- **Verified by:** TC-381
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft
+
+### SW-027 Storage of the device identity
+
+- **Statement:** The firmware shall make the device key, its certificate and the push token at the first start, shall store them together in an area separate from the settings, shall use them again at each later start, and shall not start the push receiver when they are not available.
+- **Rationale:** A new key at each start breaks the pin of the sender. A separate area can get encryption later (ADR-0007 item 6). A receiver without a stored identity would accept nobody or, worse, a guessable token.
+- **Parent:** SYS-034, SYS-004
+- **Acceptance criteria:** Two starts give the same certificate and the same token. A power cut during the first start gives a complete identity at the next start. With a damaged area, the device makes a new identity and logs that it did. With flash errors, the light works and no port is open. No log line has the token or the private key.
+- **Verification method:** Test
+- **Verified by:** TC-382
+- **Category:** Security
+- **Regulatory:** RED cybersecurity, CRA *(guidance)*
+- **Priority:** Must
+- **Status:** Draft

@@ -768,3 +768,25 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-372. The host part passed on 2026-12-24 (`docs/verification/reports/sw-settings-unit-tests.md`). The board part is not run. The times of an erase and of a write need a measurement on the board.
 - **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-068 One connection blocks the push receiver
+
+- **Hazard / failure mode:** The light keeps an old state, because a client on the network holds the receiver
+- **Cause:** A server that waits for a slow or stopped client; TLS handshakes run one at a time in Zephyr
+- **Effect:** Push events come late or not at all; after 5 min the stale indication shows (SYS-033)
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 36; the owner assesses)
+- **Mitigated by:** SW-026, SYS-033
+- **Residual risk (after mitigation):** Not assessed. A client that opens stopped handshakes all the time can still block all events (ADR-0044, plan 36 Q4).
+- **Verified by:** TC-381. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-069 The unit falls or tips from an accessory
+
+- **Hazard / failure mode:** The unit falls from a wall or a monitor, or the desk stand tips
+- **Cause:** A pull on the cable, a push on the button, a worn lug, an accessory that is not locked
+- **Effect:** Damage of the unit, the screen or the connector; a small, light object falls on a person
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, plan 37; the owner assesses)
+- **Mitigated by:** MECH-007, MECH-008, MECH-017, MECH-018, MECH-019
+- **Residual risk (after mitigation):** Not assessed. Nothing is printed or tested. A side pull of about 1 N at the plug tips the stand in the calculation; at the cable slot it is about 5 N.
+- **Verified by:** TC-307, TC-308, TC-384, TC-385, TC-386. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)

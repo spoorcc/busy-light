@@ -63,6 +63,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session; recorded by the assistant; values in square brackets stay open until measured)
+- **Proposed amendment (plan 37, 2026-12-25; not approved):** Replace "through a window of [14.2] x [8.2] mm" by "through an opening around the receptacle in a flat face, with the mouth of the receptacle [0] to [1] mm in front of that face". The plug body stays outside, so a body of up to [16] x [9] mm also fits. Reason: the present window is a large hole and still stops thick plugs (ADR-0045).
 
 ### MECH-005 Thermal and material
 
@@ -115,6 +116,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-07, in the working session, after ADR-0014 was accepted; recorded by the assistant; values in square brackets stay open until the coupon test; [X] N is derived from the heaviest accessory)
+- **Proposed amendment (plan 37, 2026-12-25; not approved):** [X] is [60] N for a straight pull. The accessory also holds a pull of [15] N away from the back at a point [20] mm outside the housing on the side of the cable. Derivation: plan 37 section 4.8.
 
 ### MECH-009 PCB retention and reopening
 
@@ -193,3 +195,55 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Should
 - **Status:** Approved (owner, Ben Spoor, 2026-11-28, in the working session, question by question; recorded by the assistant, `docs/journal/2026-11-28-owner-decisions-adr-0027-accepted.md`; "Approve as written"; values in square brackets are working values until the coupon test)
+
+### MECH-016 Loads of the USB cable
+
+- **Statement:** The housing shall carry the loads of the USB cable, so that a force of [10] N at the front end of the plug body in each direction across the plug, and a push of [20] N along the plug, do not move the receptacle more than [0.5] mm against the housing.
+- **Rationale:** Owner request 2026-12-25: the USB connector must fit well. Today nothing holds the board beside the connector, so the cable loads the solder (plan 37, D3).
+- **Parent:** SYS-028, MECH-009
+- **Acceptance criteria:** On [3] printed housings the movement stays below the limit for each load; [500] cycles of plugging leave the connector and the board undamaged.
+- **Verification method:** Test
+- **Verified by:** TC-383
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+
+### MECH-017 Desk stand
+
+- **Statement:** The desk stand shall hold the unit with its face [40] degrees from horizontal, shall let the unit turn by hand about a vertical axis, and shall not tip or slide on a desk when a person pushes the centre button with [5] N at any point inside [9] mm of its centre, in any turned position.
+- **Rationale:** Owner request 2026-12-25: a desk stand on which the unit can turn. The first concepts tipped at 1.4 N or less (plan 37, 4.6).
+- **Parent:** NEED-022
+- **Acceptance criteria:** The calculation of plan 37 M5 shows no tipping. On a printed stand on a painted desk, a push of [5] N at 8 points does not lift or move the foot, in 4 turned positions. A pull of [3] N on the cable at its slot does not lift the foot.
+- **Verification method:** Analysis and Test
+- **Verified by:** TC-384
+- **Category:** Usability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+
+### MECH-018 Monitor mount
+
+- **Statement:** The monitor mount shall hold the unit above the top edge of a monitor that is [8] mm to [40] mm thick, without tools or glue, shall cover at most [5] mm of the front, and shall stay in place when a person pushes the button with [5] N.
+- **Rationale:** Owner request 2026-12-25: a mount for the top of a monitor.
+- **Parent:** NEED-022
+- **Acceptance criteria:** The mount fits test blocks of [8], [20] and [40] mm. A push of [5] N, 10 times, moves it by at most [1] mm and leaves no mark on the block.
+- **Verification method:** Test
+- **Verified by:** TC-385
+- **Category:** Usability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
+
+### MECH-019 Screw ring
+
+- **Statement:** The screw ring shall be one part that a person fixes with [2] or [3] screws to a flat surface, shall take the unit by the turn of MECH-007, and shall keep each metal part, the screw head included, at least [15] mm from the antenna area of the module in every lock position.
+- **Rationale:** Owner request 2026-12-25: a simple ring with a screw hole. Metal near the antenna detunes it (MECH-003).
+- **Parent:** NEED-022, MECH-003
+- **Acceptance criteria:** The model shows the distance in 3 lock positions. The unit locks on a ring that is fixed to a wall, and the screw heads do not touch it.
+- **Verification method:** Inspection and Test
+- **Verified by:** TC-386
+- **Category:** Usability
+- **Regulatory:** none
+- **Priority:** Should
+- **Status:** Draft (assistant, 2026-12-25, from plan 37; not approved)
