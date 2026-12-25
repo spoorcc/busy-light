@@ -35,7 +35,7 @@ import avl  # noqa: E402
 import docs_art as art  # noqa: E402
 import docs_circuits as dc  # noqa: E402
 import docs_links as links  # noqa: E402
-import docs_requirement_refs as refs  # noqa: E402
+import docs_requirement_refs as requirement_refs  # noqa: E402
 import sourcing_market as market  # noqa: E402
 import yaml  # noqa: E402
 from docs_links import evidence_key  # noqa: E402
@@ -487,7 +487,7 @@ def record_rows(lines: list[Line]) -> list[str]:
     for x in sorted(lines, key=lambda x: dc.natural(x.refs[0])):
         key, (n, unverified) = evidence_key(x.mpn), links.facts(x.mpn)
         note = f", {unverified} not verified" if unverified else ""
-        slug = refs.slug(key)
+        slug = requirement_refs.slug(key)
         cells = [ref_list(x.refs), _cell(x.mpn)]
         cells.append(
             f"[{n} facts{note}](evidence:evidence-register.html#{slug})" if key else "none"
