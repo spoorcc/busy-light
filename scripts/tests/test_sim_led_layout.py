@@ -12,6 +12,7 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 import sim_led_layout as sll
@@ -40,7 +41,7 @@ def data() -> dict[str, object]:
     return sll.layout(TEXT, 36)
 
 
-def leds(data: dict[str, object]) -> list[dict]:
+def leds(data: dict[str, object]) -> list[dict[str, Any]]:
     result = data["leds"]
     assert isinstance(result, list)
     return result
@@ -58,7 +59,7 @@ def pad_net(ref: str, pad: str) -> str:
     return match[1]
 
 
-def test_positions_and_angles_are_the_numbers_of_the_board_file(data) -> None:
+def test_positions_and_angles_are_the_numbers_of_the_board_file(data: dict[str, Any]) -> None:
     assert len(leds(data)) == 36
     for led in leds(data):
         x, y, rot = raw_at(led["ref"])
@@ -67,7 +68,7 @@ def test_positions_and_angles_are_the_numbers_of_the_board_file(data) -> None:
         assert led["rot"] == rot
 
 
-def test_the_index_follows_the_data_nets(data) -> None:
+def test_the_index_follows_the_data_nets(data: dict[str, Any]) -> None:
     refs = [led["ref"] for led in leds(data)]
     assert [led["i"] for led in leds(data)] == list(range(36))
     for a, b in zip(refs, refs[1:], strict=False):
@@ -75,13 +76,13 @@ def test_the_index_follows_the_data_nets(data) -> None:
     assert refs == ORDER  # read from the board on 2026-12-24
 
 
-def test_the_ring_index_runs_counter_clockwise(data) -> None:
+def test_the_ring_index_runs_counter_clockwise(data: dict[str, Any]) -> None:
     angles = [math.atan2(-led["y"], led["x"]) for led in leds(data)[:32]]
     steps = [(b - a) % math.tau for a, b in zip(angles, angles[1:], strict=False)]
     assert all(0 < step < math.radians(50) for step in steps)
 
 
-def test_the_body_is_the_fab_outline_with_its_chamfer_at_pad_1(data) -> None:
+def test_the_body_is_the_fab_outline_with_its_chamfer_at_pad_1(data: dict[str, Any]) -> None:
     for led in leds(data):
         body = led["body"]
         assert len(body) == 5
@@ -93,7 +94,7 @@ def test_the_body_is_the_fab_outline_with_its_chamfer_at_pad_1(data) -> None:
         assert math.dist(middle, led["pad1"]) < 0.3
 
 
-def test_the_turn_has_the_right_sign(data) -> None:
+def test_the_turn_has_the_right_sign(data: dict[str, Any]) -> None:
     """Every ring LED stands the same way to the centre: a wrong sign breaks this."""
     turned = set()
     for led in leds(data):
@@ -103,14 +104,14 @@ def test_the_turn_has_the_right_sign(data) -> None:
     assert len(turned) == 1
 
 
-def test_data_goes_from_pad_1_towards_the_next_led(data) -> None:
+def test_data_goes_from_pad_1_towards_the_next_led(data: dict[str, Any]) -> None:
     chain = leds(data)
     for a, b in zip(chain[:15], chain[1:16], strict=True):
         here, there = (a["x"], a["y"]), (b["x"], b["y"])
         assert math.dist(a["pad1"], there) < math.dist(here, there)
 
 
-def test_the_outline_is_the_board_edge(data) -> None:
+def test_the_outline_is_the_board_edge(data: dict[str, Any]) -> None:
     arcs = re.findall(
         rf"\(gr_arc\s+\(start {NUM} {NUM}\)\s+\(mid {NUM} {NUM}\)\s+\(end {NUM} {NUM}\)"
         r'(?:(?!\(gr_).)*?\(layer "Edge.Cuts"\)',
@@ -133,7 +134,7 @@ def test_arc_flags() -> None:
     assert "0 0 0 " in sll._arc_path((1, 0), (math.sqrt(0.5), -math.sqrt(0.5)), (0, -1))
 
 
-def test_the_hash_is_the_hash_of_the_file(data, tmp_path) -> None:
+def test_the_hash_is_the_hash_of_the_file(data: dict[str, Any], tmp_path: Path) -> None:
     out = tmp_path / "layout.json"
     assert sll.main([str(BOARD), str(out)]) == 0
     written = json.loads(out.read_text())
@@ -162,7 +163,9 @@ def swap(old: str, new: str, ref: str) -> str:
         (TEXT.replace('"J1"', '"J9"'), 36, "J1"),
     ],
 )
-def test_a_board_that_does_not_fit_stops_the_build(text, count, message, tmp_path, capsys) -> None:
+def test_a_board_that_does_not_fit_stops_the_build(
+    text: str, count: int, message: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     with pytest.raises(sll.LayoutError, match=re.escape(message)):
         sll.layout(text, count)
     board = tmp_path / "x.kicad_pcb"

@@ -6,10 +6,13 @@ import csv
 import io
 import json
 import re
+from pathlib import Path
+from typing import Any
 
 import docs_bom as bom
 import docs_circuits as dc
 import pytest
+from docs_links import evidence_key
 
 
 @pytest.fixture(scope="module")
@@ -18,7 +21,7 @@ def lines() -> list[bom.Line]:
 
 
 @pytest.fixture(scope="module")
-def fees() -> dict:
+def fees() -> dict[str, Any]:
     return bom.load_fees()
 
 
@@ -43,7 +46,7 @@ def test_a_stencil_opening_is_not_a_solder_joint() -> None:
     assert parts["U7"][1] == 7  # six pins and the thermal pad, not its paste openings
 
 
-def test_the_estimate_is_the_sum_of_its_rules(fees: dict) -> None:
+def test_the_estimate_is_the_sum_of_its_rules(fees: dict[str, Any]) -> None:
     record = {"order_numbers": {"lcsc": "C1"}}
     jlc = {"stock": 9, "class": "extended", "hand_solder": False, "ladder": [[1, 0.5], [10, 0.4]]}
     one = bom.Line("a", record, refs=["R1", "R2"], joints=4, shops={"jlc": jlc})
@@ -78,12 +81,14 @@ def test_a_part_that_is_not_in_the_snapshot_stops_the_build() -> None:
         bom.load_lines(data)
 
 
-def test_no_snapshot_is_an_error(tmp_path) -> None:
+def test_no_snapshot_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="no market snapshot"):
         bom.newest_snapshot(tmp_path)
 
 
-def test_the_page_data_is_valid_and_cannot_end_its_script(lines, fees) -> None:
+def test_the_page_data_is_valid_and_cannot_end_its_script(
+    lines: list[bom.Line], fees: dict[str, Any]
+) -> None:
     changed = copy.deepcopy(lines)
     changed[0].texts = [("C1", "</script><b>x</b>")]
     page = bom.dashboard(changed, fees, bom.newest_snapshot(), "../_static/")
@@ -94,18 +99,20 @@ def test_the_page_data_is_valid_and_cannot_end_its_script(lines, fees) -> None:
     assert "</script><b>x</b>" in json.dumps(data["lines"], ensure_ascii=False)
 
 
-def test_the_board_has_one_mark_and_the_shelf_one_card_per_part(lines, fees) -> None:
+def test_the_board_has_one_mark_and_the_shelf_one_card_per_part(
+    lines: list[bom.Line], fees: dict[str, Any]
+) -> None:
     page = bom.dashboard(lines, fees, bom.newest_snapshot(), "../_static/")
     assert page.count('class="bom-mark"') == sum(len(x.refs) for x in lines)
     assert page.count('class="bom-card"') == len(lines)
 
 
-def test_no_candidate_is_called_approved(lines) -> None:
+def test_no_candidate_is_called_approved(lines: list[bom.Line]) -> None:
     assert {c["status"] for x in lines for c in x.candidates} <= {"lead", "not-suitable"}
     assert "Not suitable." in bom.table(lines)
 
 
-def test_the_csv_holds_the_quantities_of_the_board(lines) -> None:
+def test_the_csv_holds_the_quantities_of_the_board(lines: list[bom.Line]) -> None:
     rows = list(csv.DictReader(io.StringIO(bom.bom_csv(lines, bom.newest_snapshot()))))
     assert sum(int(r["Quantity"]) for r in rows) == sum(len(x.refs) for x in lines)
     assert all(r["MPN"] and r["LCSC"] and r["Read on"] for r in rows)
@@ -118,6 +125,6 @@ def test_reference_ranges() -> None:
 
 
 def test_the_evidence_key_takes_the_longest_part_name() -> None:
-    assert bom.evidence_key("WS2812B-2020-V6") == "WS2812B-2020-V6"
-    assert bom.evidence_key("TPS25200DRVR") == "TPS25200"
-    assert bom.evidence_key("0402WGF1003TCE") == ""
+    assert evidence_key("WS2812B-2020-V6") == "WS2812B-2020-V6"
+    assert evidence_key("TPS25200DRVR") == "TPS25200"
+    assert evidence_key("0402WGF1003TCE") == ""

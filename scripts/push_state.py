@@ -27,6 +27,7 @@ import sys
 import time
 from http import HTTPStatus
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 URL = "https://127.0.0.1:8443/api/v1/push"  # the simulation (scripts/sim_run.sh)
@@ -87,7 +88,7 @@ def read_pin(text: str) -> bytes:
     return pin
 
 
-def send(url: str, pin: bytes, token: str, message: dict) -> None:
+def send(url: str, pin: bytes, token: str, message: dict[str, Any]) -> None:
     """One try. Raises Refused or Unavailable."""
     parts = urlsplit(url)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -95,12 +96,14 @@ def send(url: str, pin: bytes, token: str, message: dict) -> None:
     context.check_hostname = False  # the fingerprint takes the place of the name and the authority
     context.verify_mode = ssl.CERT_NONE
     client = http.client.HTTPSConnection(
-        parts.hostname, parts.port or 443, timeout=TIMEOUT_S, context=context
+        parts.hostname or "", parts.port or 443, timeout=TIMEOUT_S, context=context
     )
     try:
         client.connect()
         try:
-            same = hmac.compare_digest(pin_of(client.sock.getpeercert(binary_form=True)), pin)
+            same = hmac.compare_digest(
+                pin_of(client.sock.getpeercert(binary_form=True) or b""), pin
+            )
         except ValueError as error:
             raise Refused(str(error)) from error
         if not same:
@@ -128,7 +131,7 @@ def send(url: str, pin: bytes, token: str, message: dict) -> None:
         raise Refused(f"{reason} (HTTP {code})")
 
 
-def deliver(url: str, pin: bytes, token: str, message: dict) -> None:
+def deliver(url: str, pin: bytes, token: str, message: dict[str, Any]) -> None:
     for left in reversed(range(TRIES)):
         try:
             return send(url, pin, token, message)
@@ -170,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     token = read_token(args.token_file)
     if args.heartbeat:
-        message: dict = {"heartbeat": True}
+        message: dict[str, Any] = {"heartbeat": True}
     elif args.level is not None:
         message = {"level": args.level}
     else:

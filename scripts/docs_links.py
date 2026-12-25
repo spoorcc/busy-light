@@ -25,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_registers as registers  # noqa: E402
+import docs_requirement_refs as refs  # noqa: E402
 import docs_trace as trace  # noqa: E402
 
 ROOT = registers.ROOT
@@ -140,7 +141,7 @@ def missing(lines: Iterable[tuple[str, list[str], str]]) -> list[str]:
 def link_parts(text: str, names: dict[str, str], base: str) -> str:
     """Each part name in running text links to its line on the parts page."""
     urls = {n: f"evidence:{base}/parts.html#part-{stem}" for n, stem in names.items()}
-    return registers.refs.link_text(text, urls, registers.claim_pattern(sorted(urls)))
+    return refs.link_text(text, urls, registers.claim_pattern(sorted(urls)))
 
 
 def link_generated(names: dict[str, str], out: Path) -> None:

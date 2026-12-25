@@ -9,9 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import flow_lin16
+import pytest
 
 
-def test_the_stored_table_is_the_output_of_the_script(capsys, monkeypatch, tmp_path) -> None:
+def test_the_stored_table_is_the_output_of_the_script(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     assert flow_lin16.main(["--check"]) == 0
     other = tmp_path / "flow_lin16.h"
     other.write_text(flow_lin16.text().replace("65535U", "65534U"), encoding="utf-8")

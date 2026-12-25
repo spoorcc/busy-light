@@ -62,7 +62,7 @@ A build server sends its state over the network. You do the same from a second t
 
 1. Find **Push from the network** on the page.
 2. Click **Copy the command**.
-3. Open a second terminal in the folder `busy-light`.
+3. Open a second terminal in the same folder.
 4. Paste the command and push Enter. The ring becomes green.
 5. Change `success` to `failure` in the command. Run it again. The ring blinks red.
 

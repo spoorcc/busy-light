@@ -72,7 +72,7 @@ def violations_of(path: Path, in_flow: bool) -> list[str]:
         elif in_flow and name.startswith("led_") and name != FLOW_LED_HEADER:
             out.append(f"{path.name}:{line}: a flow module includes {name}")
     stripped = blank_strings(code)  # an #include "led_driver.h" was checked above
-    symbols = () if allowed(path.name) else FORBIDDEN
+    symbols: tuple[str, ...] = () if allowed(path.name) else FORBIDDEN
     symbols += () if path.name in FRAME_SOURCES else FRAME_CALLS
     for symbol in symbols:
         for match in re.finditer(rf"(?<!{WORD}){symbol}(?!{WORD})", stripped):

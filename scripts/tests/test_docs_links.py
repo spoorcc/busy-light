@@ -26,7 +26,7 @@ def test_two_evidence_files_with_the_same_part_number_are_an_error(
 ) -> None:
     info = registers.part_infos()["TPS25200"]
     twin = registers.PartInfo("B", info.mpn, info.manufacturer, info.package, info.documents)
-    monkeypatch.setattr(links.registers, "part_infos", lambda: {"A": info, "B": twin})
+    monkeypatch.setattr(registers, "part_infos", lambda: {"A": info, "B": twin})
     with pytest.raises(ValueError, match="more than one evidence file"):
         links.evidence_key("TPS25200DRVR")
 

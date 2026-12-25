@@ -78,6 +78,13 @@ ALLOW: set[str] = {
     "hw/evidence/parts/murata-grm31c5c1e474je01.yaml",
     "hw/evidence/parts/murata-grm31c5c1h154je02.yaml",
     "hw/evidence/parts/tps25221.yaml",
+    "hw/evidence/parts/fh-0402b102k500nt.yaml",
+    "hw/evidence/parts/tps25200.yaml",
+    "hw/evidence/parts/yageo-cc0603krx7r9bb104.yaml",
+    # Sourcing data written by the project: documentation, as the part records of sourcing/avl/.
+    "sourcing/alternates.yaml",
+    "sourcing/material-statements.yaml",
+    "sourcing/shop-fees.yaml",
     "hw/evidence/schema/part-evidence.schema.json",
 }
 

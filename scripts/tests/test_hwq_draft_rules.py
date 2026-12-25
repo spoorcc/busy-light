@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from hwq import draft_rules as dr
+from hwq import pcb
 from hwq_fixtures import PcbBuilder, SchBuilder, write
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -212,7 +213,8 @@ class SheetTests(unittest.TestCase):
 
 class PolicyAndExitTests(unittest.TestCase):
     def test_an_empty_list_or_an_unknown_key_is_refused(self) -> None:
-        for change in ({"open_drain": []}, {"surprise": 1}):
+        changes: tuple[dict[str, Any], ...] = ({"open_drain": []}, {"surprise": 1})
+        for change in changes:
             with tempfile.TemporaryDirectory() as tmp:
                 p = Path(tmp) / "p.json"
                 p.write_text(json.dumps({**policy(), **change}), encoding="utf-8")
@@ -232,7 +234,7 @@ class PolicyAndExitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             b = PcbBuilder()
             b.footprint("U7", 10, 10, [("1", -1, 0, "A")], rot=30)
-            board = dr.pcb.load(write(Path(tmp) / "t.kicad_pcb", b.text()))
+            board = pcb.load(write(Path(tmp) / "t.kicad_pcb", b.text()))
         f = board.footprints[0]
         x, y = dr._local(f, f.pads[0].x, f.pads[0].y)
         self.assertTrue(math.isclose(x, -1, abs_tol=1e-9) and math.isclose(y, 0, abs_tol=1e-9))

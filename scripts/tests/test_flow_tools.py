@@ -142,8 +142,16 @@ def test_the_flow_modules_use_no_heap(tmp_path: Path) -> None:
     assert modules
     for module in modules:
         obj = tmp_path / (module.stem + ".o")
-        cmd = ["gcc", "-std=c11", "-Os", "-fno-stack-protector", "-U_FORTIFY_SOURCE", "-I", src]
-        subprocess.run([*cmd, "-c", module, "-o", obj], check=True)
+        cmd = [
+            "gcc",
+            "-std=c11",
+            "-Os",
+            "-fno-stack-protector",
+            "-U_FORTIFY_SOURCE",
+            "-I",
+            str(src),
+        ]
+        subprocess.run([*cmd, "-c", str(module), "-o", str(obj)], check=True)
         found = subprocess.run(["nm", "-u", obj], capture_output=True, text=True, check=True)
         used = {line.split()[-1] for line in found.stdout.splitlines()} - {"_GLOBAL_OFFSET_TABLE_"}
         assert not {u for u in used if not u.startswith("flow_")} - allowed, module.name

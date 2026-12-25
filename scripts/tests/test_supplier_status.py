@@ -12,7 +12,9 @@ def test_the_stored_list_is_up_to_date() -> None:
     assert ss.main(["--check"]) == 0
 
 
-def test_an_old_list_is_found(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_an_old_list_is_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setattr(ss, "ROOT", tmp_path)
     monkeypatch.setattr(ss, "OUT", tmp_path / "parts-status.md")
     assert ss.main(["--check"]) == 1

@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import avl
 import pytest
@@ -29,7 +30,7 @@ def test_a_valid_list_loads(tmp_path: Path) -> None:
     "change",
     [{"status": "approved"}, {"relation": "drop-in"}, {"lcsc": "1"}, {"check": " "}, {"more": 1}],
 )
-def test_a_bad_candidate_is_refused(tmp_path: Path, change: dict) -> None:
+def test_a_bad_candidate_is_refused(tmp_path: Path, change: dict[str, Any]) -> None:
     with pytest.raises(avl.AvlError):
         sm.load_alternates(_file(tmp_path, **change))
 

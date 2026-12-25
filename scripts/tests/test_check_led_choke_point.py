@@ -144,5 +144,7 @@ def test_only_the_mux_gives_frames(tmp_path: Path, call: str) -> None:
         ("frame_mux.h", "led_out.h", clcp.EXIT_OK),
     ],
 )
-def test_a_flow_module_knows_colours_only(tmp_path, name, header, result) -> None:
+def test_a_flow_module_knows_colours_only(
+    tmp_path: Path, name: str, header: str, result: int
+) -> None:
     assert check(make_tree(tmp_path, {name: f'#include "{header}"\n'})) == result

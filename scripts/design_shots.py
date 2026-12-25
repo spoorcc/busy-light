@@ -23,6 +23,7 @@ import os
 import sys
 import threading
 from pathlib import Path
+from typing import Literal
 
 from playwright.sync_api import Browser, sync_playwright
 
@@ -40,6 +41,7 @@ WORKERS = 4
 TALLEST = 4000  # px of a page in a picture; the measures cover the whole page
 SIZES = {"phone": (390, 844), "tablet": (700, 1000), "desktop": (1440, 1000)}
 
+SCHEMES: tuple[Literal["light", "dark"], ...] = ("light", "dark")
 MEASURE = (ROOT / "scripts/design_measure.js").read_text(encoding="utf-8")
 
 
@@ -52,11 +54,11 @@ def measure(browser: Browser, origin: str, page: str, out: Path | None) -> list[
     """The findings of one page over all sizes and both themes; the pictures go to `out`."""
     findings: dict[str, list[str]] = {}
     for size, (width, height) in SIZES.items():
-        for scheme in ("light", "dark"):
+        for scheme in SCHEMES:
             finger = size != "desktop"
             context = browser.new_context(
                 viewport={"width": width, "height": height},
-                color_scheme=scheme,  # type: ignore[arg-type]
+                color_scheme=scheme,
                 has_touch=finger,
                 is_mobile=finger,
                 reduced_motion="reduce",
