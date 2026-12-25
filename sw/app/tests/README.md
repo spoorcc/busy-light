@@ -21,8 +21,9 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 10 | `sw/app/src/flow_thread.c`: the load, the lock and the push of a value (SYS-040) |
 | `app_start/` (`lumnal.app_start`, `.push`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
 | `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
-| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 12 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
+| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 13 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
 | `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
+| `push_limit/` (`lumnal.push_limit`) | `native_sim/native/64` | 5 | `sw/app/src/net/push_limit.c`: the time limit for a client that never stops (TC-381, RV-050) |
 | `push_server/` (`lumnal.push_server`) | `native_sim/native/64` | 8 | `sw/app/src/net/push_server.c` with sockets that fail or are slow: TC-381 (SW-026) |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |

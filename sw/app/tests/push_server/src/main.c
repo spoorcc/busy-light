@@ -12,6 +12,7 @@
 
 #include "flow_thread.h"
 #include "net/identity.h"
+#include "net/push_limit.h"
 #include "net/push_server.h"
 
 #define TOKEN "0123456789abcdef0123456789abcdef"
@@ -53,6 +54,25 @@ static struct {
 	int calls;
 	uint32_t closes;
 } opening;
+
+/* ---- the limit of push_limit.c, which has its own suite ---- */
+
+static bool joined[CONFIG_LUMNAL_PUSH_WORKERS];
+static bool handshake_limit;
+static uint32_t limit_ms;
+
+void push_limit_join(size_t index)
+{
+	zassert_true(index < ARRAY_SIZE(joined));
+	zassert_false(joined[index]);
+	joined[index] = true;
+}
+void push_limit_from_next_read(uint32_t ms)
+{
+	zassert_equal(ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	handshake_limit = true;
+}
+void push_limit_from_now(uint32_t ms) { limit_ms = ms; }
 
 /* ---- the sockets ---- */
 
@@ -116,6 +136,7 @@ int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *valu
 		c->recv_ms = (uint32_t)((t->tv_sec * 1000) + (t->tv_usec / 1000));
 		zassert_true(c->recv_ms > 0U, "0 means: wait for ever");
 		zassert_true(c->recv_ms <= CONFIG_LUMNAL_PUSH_REQUEST_MS);
+		zassert_equal(c->recv_ms, limit_ms, "the limit for a client that never stops");
 	}
 	return 0;
 }
@@ -134,6 +155,8 @@ int __wrap_z_impl_zsock_accept(int fd, struct net_sockaddr *addr, net_socklen_t 
 	ARG_UNUSED(addr);
 	ARG_UNUSED(len);
 	zassert_equal(fd, LISTENER);
+	zassert_true(handshake_limit, "a limit before each handshake");
+	handshake_limit = false;
 	accepted++;
 	c->accepted_ms = k_uptime_get_32();
 	if (c->accept_error != 0) {

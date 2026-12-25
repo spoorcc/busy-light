@@ -630,6 +630,13 @@
       "file": "sw/app/src/cfg/cfg_store.c",
       "suite": "cfg_store",
       "description": "cfg_store_put does not compare what it wrote."
+    },
+    {
+      "name": "push-limit-ignored",
+      "patch": "push-limit-ignored.patch",
+      "file": "sw/app/src/net/push_limit.c",
+      "suite": "push_limit",
+      "description": "A client that sends without a pause holds a worker of the push receiver for ever."
     }
   ]
 }

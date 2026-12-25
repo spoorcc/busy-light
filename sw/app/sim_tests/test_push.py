@@ -373,7 +373,24 @@ def test_50_failed_handshakes(token) -> None:
     assert time.monotonic() - begin < 1.0
 
 
+def test_a_client_that_floods_the_handshake(token) -> None:
+    """Mbed TLS reads warning alerts in a loop of its own, without a look at the time (RV-050)."""
+    alerts = bytes.fromhex("150303000201 5a") * 2000
+    begin = time.monotonic()
+    ended = begin
+    with socket.create_connection((HOST, PORT), timeout=2) as client:
+        try:
+            while ended - begin < 3 * LIMIT_S:
+                client.sendall(alerts)
+                ended = time.monotonic()
+        except OSError:
+            ended = time.monotonic()
+    assert ended - begin < LIMIT_S + SLACK_S
+    assert send(token, state="success") == 200
+
+
 def test_a_client_that_never_reads(token) -> None:
+    """The answer fits in the buffers of the socket, so this does not block the send."""
     client = socket.socket()
     client.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1)
     client.settimeout(6)

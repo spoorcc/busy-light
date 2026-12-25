@@ -64,12 +64,13 @@ static bool rate_ok(const struct push_http *r)
 {
 	const struct push_http_port *port = r->port;
 	struct push_gate *g = r->gate;
-	uint32_t now = port->now_ms(port->user);
+	uint32_t now;
 	bool ok;
 
 	if (port->lock != NULL) {
 		port->lock(port->user);
 	}
+	now = port->now_ms(port->user); /* in the lock: else it can be older than window_ms */
 	if ((g->count == 0U) || ((now - g->window_ms) >= WINDOW_MS)) {
 		g->window_ms = now;
 		g->count = 0U;

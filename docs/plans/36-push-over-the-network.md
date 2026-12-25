@@ -346,4 +346,5 @@ New: ADR-0044, SW-026, SW-027, RISK-068, TC-381, TC-382. Amended: SYS-005, SYS-0
 - **The build check** needs `CONFIG_NET_DRIVERS` and `CONFIG_NET_LOOPBACK`.
 - **`push_state.py --every`** goes on after "busy" and "no answer". It stops when Lumnal refuses the message.
 - **Test N8:** the 50 failed handshakes come one after the other. Many at once fill the queue of the port, and the next client waits 1 s or more.
+- **`push_limit.c` is new** (RV-050): the time limit also holds for a client that sends without a pause. The linker puts it below the TLS code of Zephyr. A changed copy of Zephyr or Mbed TLS was the alternative, but each update of Zephyr would need that change again.
 - **Results:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md`.

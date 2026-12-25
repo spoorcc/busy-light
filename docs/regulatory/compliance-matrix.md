@@ -279,6 +279,7 @@ output and market stay the same. Row 3 of `applicability.md` already assumes an 
 Findings:
 - **F51 Medium.** The product now uses Mbed TLS and TF-PSA-Crypto of Zephyr v4.5.0. They must be in the list of components, and somebody must follow their security messages for the support period of 5 years.
 - **F52 Medium.** A few clients that stop can delay a message by 10 s, and more clients can delay it longer. The owner accepted this for the first version. For units for sale, EN 18031-1 can ask for more *(verify)*. After 5 minutes the light shows that the state is old, so the user is not misled for a longer time.
+- **F57 Medium, corrected.** A client without a token could hold the receiver for ever (RV-050 finding 1). This is a weak point of the libraries in use, and our code now limits it: follow it in each update of Zephyr.
 - **F53 Medium.** A person with the device in hand can read the private key and the token from the flash. This is row 5 of `applicability.md` and waits for secure boot and flash encryption (ADR-0007).
 - **F54 Info.** The image for the device makes no key, because good random numbers are not proven there. Nobody can turn this on by accident: it needs a build option.
 - **F55 Info.** The keys of the simulation protect nothing, because its random numbers repeat. The page and the developer guide are for a PC only, and the port is open only for that PC.

@@ -34,7 +34,8 @@ target_sources(app PRIVATE
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
   target_sources(app PRIVATE src/net/push_body.c src/net/push_http.c src/net/identity.c
-                             src/net/push_server.c)
+                             src/net/push_limit.c src/net/push_server.c)
+  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/push_limit.h
 endif()
 
 # The flows that ship with the firmware (SYS-061).

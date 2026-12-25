@@ -28,6 +28,7 @@ static struct {
 	uint32_t pushes;
 	uint32_t locks;
 	bool locked;
+	bool other_first; /* while this worker waits for the lock, the other fills the window */
 	struct push_event last;
 } fake;
 
@@ -50,6 +51,11 @@ static void lock(void *user)
 	zassert_false(fake.locked);
 	fake.locked = true;
 	fake.locks++;
+	if (fake.other_first) {
+		fake.now++;
+		gate.window_ms = fake.now;
+		gate.count = CONFIG_LUMNAL_PUSH_RATE;
+	}
 }
 static void unlock(void *user)
 {
@@ -253,6 +259,15 @@ ZTEST(push_http, test_row_6_the_rate)
 	push_gate_init(&gate, TOKEN);
 	push_http_begin(&r, &gate, &bare);
 	zassert_equal(push_http_feed(&r, (const uint8_t *)GOOD, sizeof(GOOD) - 1U), 200);
+}
+
+/* RV-050 finding 3: a time from before the lock is older than the window and opened it again. */
+ZTEST(push_http, test_the_rate_with_two_workers)
+{
+	fake.other_first = true;
+	zassert_equal(feed(GOOD, strlen(GOOD), 100U), 429);
+	fake.other_first = false;
+	zassert_equal(feed(GOOD, strlen(GOOD), 100U), 429);
 }
 
 /* A body of `len` bytes: a state with space behind it. */

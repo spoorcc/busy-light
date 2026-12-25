@@ -86,7 +86,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body net/push_http \
+  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body net/push_http net/push_limit \
     "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100

@@ -29,6 +29,7 @@ class Server(ThreadingHTTPServer):
 
     def __init__(self, folder: Path) -> None:
         self.codes: list[int | None] = []  # the next answers; None: no answer; empty: 200
+        self.raw: list[bytes] = []
         self.seen: list[tuple[str, str | None, dict]] = []
         super().__init__(("127.0.0.1", 0), Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -42,7 +43,9 @@ class Server(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802 - the name of http.server
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.raw.append(raw)
+        body = json.loads(raw)
         self.server.seen.append((self.path, self.headers["Authorization"], body))
         code = self.server.codes.pop(0) if self.server.codes else 200
         if code is None:
@@ -113,6 +116,12 @@ def run(server, pin, *args: str) -> int:
 def test_a_message(server, pin, args, body) -> None:
     assert run(server, pin, *args) == 0
     assert server.seen == [("/api/v1/push", f"Bearer {TOKEN}", body)]
+
+
+def test_letters_outside_ascii_go_without_backslashes(server, pin) -> None:
+    """The receiver refuses each backslash in the body (push_body.c)."""
+    assert run(server, pin, "café") == 0
+    assert server.raw == ['{"state": "café"}'.encode()]
 
 
 def test_the_pin_with_its_prefix(server, pin) -> None:

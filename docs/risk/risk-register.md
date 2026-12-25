@@ -773,12 +773,12 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 ### RISK-068 One connection blocks the push receiver
 
 - **Hazard / failure mode:** The light keeps an old state, because a client on the network holds the receiver
-- **Cause:** A server that waits for a slow or stopped client; TLS handshakes run one at a time in Zephyr
+- **Cause:** A server that waits for a slow or stopped client, or reads without end from a client that never stops (RV-050); TLS handshakes run one at a time in Zephyr
 - **Effect:** Push events come late or not at all; after 5 min the stale indication shows (SYS-033)
 - **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 36; the owner assesses)
 - **Mitigated by:** SW-026, SYS-033
 - **Residual risk (after mitigation):** Not assessed. A client that opens stopped handshakes all the time can still block all events (ADR-0044, plan 36 Q4). The owner accepted this for the prototype on 2026-12-25 (D112).
-- **Verified by:** TC-381. Passed on a PC on 2026-12-25 (`docs/verification/reports/sw-push-unit-and-simulation-tests.md`): 5 stopped clients delayed a message by 10 s. Not run on a board.
+- **Verified by:** TC-381. Passed on a PC on 2026-12-25 (`docs/verification/reports/sw-push-unit-and-simulation-tests.md`): 5 stopped clients delayed a message by 10 s, and a client that never stops is ended by the limit. Not run on a board.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
 
 ### RISK-069 The unit falls or tips from an accessory

@@ -13,6 +13,7 @@
 #include "flow_thread.h"
 #include "identity.h"
 #include "push_http.h"
+#include "push_limit.h"
 
 LOG_MODULE_REGISTER(push, LOG_LEVEL_INF);
 
@@ -67,10 +68,12 @@ static const struct push_http_port port = {port_now, port_push, port_lock, port_
 /* At most one line in 10 s, without anything that the client sent. */
 static void note_refusal(int code)
 {
-	uint32_t now = k_uptime_get_32();
 	uint32_t count = 0U;
+	uint32_t now;
 
 	port_lock(NULL);
+	now =
+	    k_uptime_get_32(); /* in the lock: a time from before it can be older than logged_ms */
 	refusals.count++;
 	if (!refusals.logged || ((now - refusals.logged_ms) >= LOG_EVERY_MS)) {
 		count = refusals.count;
@@ -86,12 +89,16 @@ static void note_refusal(int code)
 
 /* ---- one connection ---- */
 
-/* The next call on the socket ends at this time. Without it, Zephyr waits for ever. */
+/*
+ * The next call on the socket ends at this time. Without the socket options, Zephyr waits for ever
+ * for a silent client; push_limit is for a client that does not stop.
+ */
 static bool set_limit(int fd, uint32_t left_ms)
 {
 	struct zsock_timeval t = {.tv_sec = (int32_t)(left_ms / 1000U),
 				  .tv_usec = (int32_t)((left_ms % 1000U) * 1000U)};
 
+	push_limit_from_now(left_ms);
 	return (left_ms > 0U) &&
 	       (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_RCVTIMEO, &t, sizeof(t)) == 0) &&
 	       (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_SNDTIMEO, &t, sizeof(t)) == 0);
@@ -141,10 +148,11 @@ static void drain(int fd, const struct push_http *r)
 
 	while ((left > 0) && set_limit(fd, MIN((uint32_t)left, push_http_left(r)))) {
 		if (zsock_recv(fd, piece, sizeof(piece), 0) <= 0) {
-			return;
+			break;
 		}
 		left = (int32_t)(end - k_uptime_get_32());
 	}
+	mbedtls_platform_zeroize(piece, sizeof(piece)); /* a second request can have the token */
 }
 
 static void serve(int fd, struct push_http *r)
@@ -174,10 +182,10 @@ static bool is_fault(int error)
 	       (error == EMFILE);
 }
 
-static void run(void *request, void *b, void *c)
+static void run(void *request, void *index, void *c)
 {
-	ARG_UNUSED(b);
 	ARG_UNUSED(c);
+	push_limit_join(POINTER_TO_UINT(index));
 	for (;;) {
 		struct zsock_pollfd wait = {.fd = listener, .events = ZSOCK_POLLIN};
 		int fd;
@@ -186,6 +194,7 @@ static void run(void *request, void *b, void *c)
 		(void)k_mutex_lock(&turn, K_FOREVER);
 		(void)zsock_poll(&wait, 1, -1);
 		(void)k_mutex_unlock(&turn);
+		push_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 		fd = zsock_accept(listener, NULL, NULL); /* with the handshake */
 		if (fd >= 0) {
 			serve(fd, request);
@@ -242,8 +251,8 @@ int push_server_start(void)
 	push_gate_init(&gate, identity_get()->token);
 	for (size_t i = 0U; i < ARRAY_SIZE(threads); i++) {
 		(void)k_thread_create(&threads[i], stacks[i], K_THREAD_STACK_SIZEOF(stacks[i]), run,
-				      &requests[i], NULL, NULL, CONFIG_LUMNAL_PUSH_PRIORITY, 0U,
-				      K_NO_WAIT);
+				      &requests[i], UINT_TO_POINTER(i), NULL,
+				      CONFIG_LUMNAL_PUSH_PRIORITY, 0U, K_NO_WAIT);
 		(void)k_thread_name_set(&threads[i], "push");
 	}
 	LOG_INF("push receiver: https://%s:%d" PUSH_PATH ", fingerprint sha256//%s",

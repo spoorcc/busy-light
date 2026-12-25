@@ -108,7 +108,8 @@ def send(url: str, pin: bytes, token: str, message: dict) -> None:
         client.request(
             "POST",
             parts.path,
-            json.dumps(message),
+            # Lumnal refuses backslash escapes, so other letters go as UTF-8 (SYS-040)
+            json.dumps(message, ensure_ascii=False).encode(),
             {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         )
         code = client.getresponse().status
