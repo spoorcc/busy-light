@@ -4,7 +4,7 @@ The unit is designed to be sold in the EU one day, so the design carries the leg
 This page says which laws the project thinks apply, which evidence exists, and which does not. It is not a
 compliance statement, and it is not legal advice.
 
-**Status, 2026-12-17:** the applicability assessment is a draft with open questions. The compliance matrix has no row
+**Status, 2026-12-25:** the applicability assessment is a draft with open questions. The compliance matrix has no row
 with evidence, and the rows are open. The technical file index lists 19 items, and every item is open. No conformity
 evidence exists yet.
 
@@ -98,8 +98,11 @@ requirements, the decisions and the fabrication output. None of it is yet the ev
 
 - The conformity route for each law. The applicability assessment marks most of them *verify*.
 
-- The supplier declarations for RoHS and REACH. They belong in the technical file, section 07, and are open. Part
-  choices are in [sourcing](repo:docs/contributing/sourcing.md).
+- The supplier declarations for RoHS and REACH. None is on file. A
+  [list of each part](repo:docs/regulatory/technical-file/07-supplier-declarations/parts-status.md) shows what public pages say. The parts are on
+  [parts and cost](../reference/parts.md).
+
+- The behaviour of the new input circuit. It limits an overvoltage by calculation, and no bench test has run.
 
 - Emission and radio tests. No such test is recorded (see [radio and antenna](radio-and-antenna.md)).
 

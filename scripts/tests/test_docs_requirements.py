@@ -67,4 +67,4 @@ def test_every_test_case_the_requirements_name_has_a_link(tmp_path: Path) -> Non
     }
     urls = dr.case_urls()
     assert named <= set(urls)
-    assert len(urls) == 144
+    assert len(urls) == 148

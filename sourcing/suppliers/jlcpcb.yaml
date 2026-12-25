@@ -11,4 +11,12 @@ facts:
     source: "scripts/fab_check.py"
     read_on: "2026-12-18"
     verified: "true"
-not_read: ["PCB price", "assembly fee", "extended-part fee", "shipping", "tax"]
+  - text: "The assembly price page gives the setup, stencil, feeder, joint and hand-solder fees of Economic PCBA. The values are in sourcing/shop-fees.yaml."
+    source: "https://jlcpcb.com/help/article/pcb-assembly-price"
+    read_on: "2026-12-25"
+    verified: "true"
+  - text: "The surface-finish page calls HASL cheap, well solderable, less flat and unsuitable for fine pitch. It calls HASL with lead not RoHS compliant, and ENIG flat and good for fine pitch at a higher price."
+    source: "https://jlcpcb.com/help/article/jlcpcb-surface-finish"
+    read_on: "2026-12-25"
+    verified: "true"
+not_read: ["PCB price", "price of a surface finish", "which extended parts have no feeder fee", "shipping", "tax"]

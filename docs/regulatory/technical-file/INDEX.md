@@ -7,14 +7,14 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 
 | # | Content (typical across CRA Annex VII, RED/LVD/EMCD, RoHS) | Source in repo | Status |
 |---|------------------------------------------------------------|----------------|--------|
-| 01 | General description: product, intended use, variants, versions, photos, markets | `01-general/` | Open |
+| 01 | General description: product, intended use, variants, versions, photos, markets | `01-general/` (draft: `01-general/general-description.md`) | Open |
 | 01 | Applicability assessment, conformity route, responsible economic operator | `../applicability.md` | Open |
 | 02 | Design & manufacturing drawings, schematics, PCB layout, BOM, assembly drawings | `hw/fabrication/<rev>/`, `mech/exports/<rev>/` | Open |
 | 02 | Architecture, interface and software design descriptions; ADRs | `docs/architecture/`, `docs/decisions/` | Open |
 | 02 | Requirements and traceability (incl. regulatory requirements) | `docs/requirements/`, `../compliance-matrix.md` | Open |
 | 03 | Risk assessment: safety/hazards (LVD/GPSR), EMC, **cybersecurity risk assessment (CRA)** | `docs/risk/` | Open |
 | 03 | Photobiological (EN 62471), thermal, fire/flammability, mechanical safety analyses; flashing-light basis (guidance record only, plan 30) | `03-risk-and-safety/` (draft: `03-risk-and-safety/flow-flash-safety-basis.md`) | Open |
-| 04 | List of standards/specifications applied (with versions, full/partial application) | `04-standards-and-testing/standards-list.md` | Open |
+| 04 | List of standards/specifications applied (with versions, full/partial application) | `04-standards-and-testing/standards-list.md` (Draft: candidates only, none applied) | Open |
 | 04 | Test reports: EMC, safety, radio, EMF, environmental; pre-compliance and accredited | `04-standards-and-testing/`, `docs/verification/reports/` | Open |
 | 05 | **SBOM** (machine-readable, e.g. SPDX/CycloneDX) per release | `05-cybersecurity/sbom/` | Open |
 | 05 | Vulnerability handling process + coordinated disclosure policy + contact; `security.txt` | `05-cybersecurity/` (draft: `05-cybersecurity/vulnerability-handling.md`) | Open |
@@ -22,12 +22,16 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 05 | Evidence of conformity with CRA Annex I essential requirements; reporting procedure to CSIRT/ENISA | `05-cybersecurity/` | Open |
 | 06 | User instructions & safety information (Annex II CRA etc.), languages, installation, end-of-support date | `06-user-information-and-labelling/` | Open |
 | 06 | Labelling: type/batch/serial, manufacturer name+postal address, CE mark, WEEE symbol, ratings; label drawing | `06-user-information-and-labelling/` | Open |
-| 07 | Supplier declarations: RoHS/REACH (SVHC), material declarations, component datasheets, pre-certified module certificates & grants | `07-supplier-declarations/` | Open |
+| 07 | Supplier declarations: RoHS/REACH (SVHC), material declarations, component datasheets, pre-certified module certificates & grants | `07-supplier-declarations/` (list of gaps: `07-supplier-declarations/parts-status.md`, no declaration on file) | Open |
 | 08 | Production controls ensuring conformity (internal production control), traceability, production test, change control | `08-production-and-quality/`; board traceability: `08-production-and-quality/board-traceability.md` (HW-024, Draft pointer, 2026-12-08) | Open |
 | 08 | Records of corrective actions, field issues, vulnerability reports | `08-production-and-quality/` | Open |
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-25, new board stored (plan 34, ADR-0043: load switch TPS25200, new routing).** Regulatory check: `../compliance-matrix.md`,
+  section "Regulatory check of the stored board of plan 34". Three drafts are new: the general description (row 01), the standards list (row 04)
+  and the parts status (row 07). They collect facts and gaps. They are not evidence of conformity, so every row stays `Open`.
+  Row 02: the design data is `hw/kicad/board/`. No baseline tag exists, because the board is not ordered.
 - **2026-12-19, plan 30 (flow-based programming; Draft, not approved).** Regulatory check: `../compliance-matrix.md`, section "Regulatory check of plan 30". One guidance record was written (`03-risk-and-safety/flow-flash-safety-basis.md`); it is not evidence of conformity. Every row stays `Open`.
 - **2026-11-18, P1 board changes (HW-017 link R22, HW-010 trim T1, one-sided JLCPCB Economic PCBA, HASL lead-free).**
   Regulatory check: `../compliance-matrix.md`, section "Regulatory check of the P1 board changes (2026-11-18)". No

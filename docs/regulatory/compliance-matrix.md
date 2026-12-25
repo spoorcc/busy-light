@@ -216,3 +216,26 @@ Findings:
 - **Open questions for the owner:** Q-F (author and licence in shared flows, personal data); whether a flashing-light warning is wanted on the product label or only in the manual.
 
 Checks behind this section: reading of plan 30, `applicability.md`, this matrix and the technical-file index. Not run: any read of the standards named above, any measurement of luminance, any photobiological or flicker assessment, any CRA or GPSR legal text. No compliance claim is made.
+
+## Regulatory check of the stored board of plan 34 (2026-12-25; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): none. Radio, supply source, connectivity, data, battery and market stay the same. The input circuit
+and the routing of the board change (ADR-0043, HW-020, HW-021). **The board is not ordered and not built. Nothing is measured.**
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| RED Art. 3(1)(a), EN 62368-1 *(verify)* | A fault or an overvoltage at the input causes no hazard | HW-010, HW-017, HW-020, HW-021 | TC-210, TC-217, TC-219 | `docs/decisions/ADR-0043-load-switch-with-overvoltage-protection.md`; `hw/sim/scripts/board_supply_options.py` (calculation) | Open: calculation only; standard not read |
+| RED Art. 3(1)(b), EN 301 489-1/-17 *(verify)* | Emission and immunity, with ESD at the connector and the button | None (F2 stays open) | None | `docs/reviews/RV-047-board-plan-34-independent-review.md`; quality gate report in `hw/kicad/board/README.md` (layout rules) | Open: no requirement, no test, no pre-compliance plan |
+| RED Art. 3(2), EN 300 328 *(verify)* | Radio use of the finished product | SYS-038 | Range test | None | Open: the antenna area kept its rule; nothing is measured |
+| RoHS 2011/65/EU, EN IEC 63000 *(verify)* | Material data of each part, the bare board and the solder | HW-008, HW-029 | TC-377 (list only) | `technical-file/07-supplier-declarations/parts-status.md` | Open: no declaration on file |
+| RED Annex V, internal production control *(verify)* | The design data of a unit can be found | HW-024 | TC-220, TC-221 | `technical-file/08-production-and-quality/board-traceability.md` | Open: no release tag for this board |
+
+Findings:
+- **F38 Info.** The new load switch permits 20 V at its input and limits its output. By calculation the parts behind it stay below their maximum at a plug-in from zero. This helps RISK-046. A loose plug has no such limit, so TC-217 stays necessary.
+- **F39 Medium.** The switch limits +5V to 5.25 to 5.55 V, and the LED maximum is 5.3 V (RISK-056). The owner accepted this for the first board. A product for sale needs a new decision.
+- **F40 Medium.** The new routing has more ground vias at the board edge and a ground frame. The project's own layout rules pass, with the waiver DEV-012. These rules are design practice. They do not show that an EMC limit is met.
+- **F41 Medium.** The surface finish is not chosen. JLCPCB describes HASL with lead as not RoHS compliant ([finish page](https://jlcpcb.com/help/article/jlcpcb-surface-finish), read 2026-12-25). Order ENIG or lead-free HASL only. ENIG also answers F9, the flatness for the 0.4 mm pads of U1.
+- **F42 Medium.** Public pages show a RoHS mark for most parts, but not for all. The gaps are in `parts-status.md`. A mark on a shop page is not a declaration of the maker.
+- **F43 Info.** The shop can now fit J1 (HW-008, amended). This changes F6: the hand soldering in the project's own hands can go away, and the solder of the shop then needs the declaration.
+- **F44 Info.** Technical file: rows 01, 04 and 07 have a first draft. The standards list says "none applied", because no text was read.
+
+Checks behind this section: reading of plan 34, ADR-0043, RV-047, the board README, `applicability.md` and this matrix, and the shop and maker pages named above. Not run: any measurement, any standards or legal text, a check of the harmonised status, a thermal or EMC analysis. No compliance claim is made.

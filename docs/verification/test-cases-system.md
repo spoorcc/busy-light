@@ -658,3 +658,39 @@
 - **Expected result / pass criteria:** user flows, slots and the host list are gone; presets stay.
 - **Automated:** yes (plan 31)
 - **Evidence:** not run
+
+### TC-374 Parts page joins every source
+
+- **Verifies:** SYS-054
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_docs_bom.py`.
+- **Expected result / pass criteria:** every fitted part of the board is in one line; the cost follows its rules; a missing source stops the build; no candidate is called approved.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-375 Market snapshot and candidates
+
+- **Verifies:** HW-029
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_sourcing_market.py`, offline.
+- **Expected result / pass criteria:** each part record has a candidate or a reason; each candidate has the part number that the shop shows for its order number; a page that cannot be read is written as empty and gives an error.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-376 Parts dashboard in a browser
+
+- **Verifies:** SYS-054
+- **Level:** Integration
+- **Procedure:** `scripts/build_site.sh` runs `docs/site/browser_tests/test_parts_dashboard.py`.
+- **Expected result / pass criteria:** each part opens; the page and the generator give the same cost for 5, 10 and 30 boards; no script error; no sideways scroll at 390 px.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-377 Supplier status follows its sources
+
+- **Verifies:** HW-029
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_supplier_status.py`.
+- **Expected result / pass criteria:** the stored list equals a new list; an old list, a statement without a source and a statement for an unused part are found.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`

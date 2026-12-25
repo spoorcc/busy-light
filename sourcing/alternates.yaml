@@ -1,0 +1,80 @@
+# Candidate replacements of the parts on the board. A candidate is a lead, not an approved part.
+# Key: the file name of the part record in avl/, without .yaml. Stock and price are not here: scripts/sourcing_market.py reads them.
+# relation: same-part (the same device, other pack or grade) | same-name (another maker sells a part with the same name)
+#           | equal-rating (another maker, the same value, size and rating) | similar (same task, the board or a value can change)
+# status:   lead | not-suitable. There is no status "approved": an approved change is a new part record and an owner decision (HW-028).
+# check:    what must be read or calculated before the candidate can replace the part.
+schema_version: "1"
+checked_on: "2026-12-25"
+alternates:
+  tps25200:
+    - {mpn: TPS25200DRVT, lcsc: C2653855, relation: same-part, status: lead, check: "Small reel of the same device."}
+    - {mpn: TPS25200QDRVRQ1, lcsc: C2653854, relation: same-part, status: lead, check: "Automotive grade. On-resistance 67 mohm, not 60 mohm (TI): repeat the input drop calculation."}
+    - {mpn: TPS25221DRVR, lcsc: C2872281, relation: similar, status: not-suitable, check: "No overvoltage clamp. ADR-0043 chose the TPS25200 for its clamp."}
+    - {mpn: TPS2553DRVR, lcsc: C138719, relation: similar, status: not-suitable, check: "No overvoltage clamp. It is the part that ADR-0043 replaced."}
+  tlv75733pdbv:
+    - {mpn: TLV75733PDRVR, lcsc: C2868428, relation: same-part, status: lead, check: "Other package (WSON-6): the board changes."}
+    - {mpn: TLV75733PDBVR-MS, lcsc: C54539933, relation: same-name, status: not-suitable, check: "LCSC gives 600 mA, the TI part gives 1 A."}
+  74ahct1g125:
+    - {mpn: "74AHCT1G125GW,125", lcsc: C12495, relation: equal-rating, status: lead, check: "Compare pin order, input levels and land pattern with the Nexperia datasheet."}
+    - {mpn: 74AHCT1G125SE-7, lcsc: C151417, relation: equal-rating, status: lead, check: "Compare pin order, input levels and land pattern with the Diodes datasheet."}
+  tpd4e05u06dqar:
+    - {mpn: TPD4E05U06DQAR, lcsc: C2827646, relation: same-name, status: lead, check: "TECH PUBLIC part. Compare the capacitance and the clamp voltage with the TI datasheet."}
+    - {mpn: TPD4E05U06DQAR-MS, lcsc: C2836386, relation: same-name, status: lead, check: "MSKSEMI part. Compare the capacitance, the clamp voltage and the land pattern."}
+  tps3808g01:
+    - {mpn: TPS3808G01QDBVRQ1, lcsc: C130062, relation: same-part, status: lead, check: "Automotive grade. Compare the threshold and the delay with the timing analysis."}
+    - {mpn: SGM836-ADJXN6G/TR, lcsc: C5152490, relation: similar, status: lead, check: "Read the datasheet: pin order, threshold and delay formula. Repeat the timing analysis of C1."}
+    - {mpn: TPS3808G01DBVR-TP, lcsc: C42394092, relation: same-name, status: not-suitable, check: "LCSC gives a threshold of 1 V. The divider R26 and R27 needs 0.405 V."}
+  5m-1-1w:
+    - {mpn: "HoLR1206-1W-5mR-1%-75ppm", lcsc: C601096, relation: equal-rating, status: lead, check: "Compare the land pattern with the four-pad (Kelvin) footprint of R22."}
+    - {mpn: LMS12CF1P0R005, lcsc: C5121708, relation: equal-rating, status: not-suitable, check: "LCSC marks the part as stopped."}
+  ws2812b:
+    - {mpn: XL-2020RGBC-2812B, lcsc: C5349955, relation: similar, status: lead, check: "Read the datasheet: pin order, supply limit, current, data timing. Repeat the LED current analysis."}
+  100n:
+    - {mpn: CC0603KRX7R9BB104, lcsc: C14663, relation: equal-rating, status: lead, check: "Compare the capacitance at 5 V. JLCPCB lists it as a basic part, so it saves one feeder fee."}
+  100n--c-0402-1005metric:
+    - {mpn: CC0402KRX7R7BB104, lcsc: C60474, relation: equal-rating, status: lead, check: "Compare the capacitance at the working voltage."}
+  100n-50v--c-0402-1005metric:
+    - {mpn: GRM155R71H104KE14D, lcsc: C77020, relation: equal-rating, status: lead, check: "Compare the capacitance at 20 V: C61 takes voltage spikes."}
+  1n--c-0402-1005metric:
+    - {mpn: 0402B102K500NT, lcsc: C1523, relation: equal-rating, status: lead, check: "Same value, size, X7R and 50 V. JLCPCB lists it as a basic part, so it saves one feeder fee."}
+  1u--c-0402-1005metric:
+    - {mpn: GRM155R61E105KA12D, lcsc: C77009, relation: equal-rating, status: lead, check: "Compare the capacitance at 3.3 V."}
+  10u-10v-x5r:
+    - {mpn: GRM188R61A106KE69D, lcsc: C77044, relation: equal-rating, status: lead, check: "C6 has a capacitance analysis at its voltage. Repeat it."}
+    - {mpn: CC0603KRX5R6BB106, lcsc: C326057, relation: equal-rating, status: lead, check: "C6 has a capacitance analysis at its voltage. Repeat it."}
+  10u-25v-x5r:
+    - {mpn: GRM21BR61E106KA73L, lcsc: C84416, relation: equal-rating, status: lead, check: "C3 has a capacitance analysis at its voltage. Repeat it."}
+  4-7u-16v-x5r:
+    - {mpn: GRM188R61C475KAAJD, lcsc: C86016, relation: equal-rating, status: lead, check: "Compare the capacitance at 5 V with the analysis of C2."}
+  68n-c0g-5-50v:
+    - {mpn: C3216C0G1H683J160AA, lcsc: C2170927, relation: equal-rating, status: lead, check: "Same value, size, C0G and 5 %. The shop stock is the problem, not the part."}
+  100k--r-0402-1005metric:
+    - {mpn: RC0402FR-07100KL, lcsc: C60491, relation: equal-rating, status: lead, check: "Same value, size and 1 %."}
+  10k--r-0402-1005metric:
+    - {mpn: RC0402FR-0710KL, lcsc: C60490, relation: equal-rating, status: lead, check: "Same value, size and 1 %."}
+  1k--r-0402-1005metric:
+    - {mpn: RC0402FR-071KL, lcsc: C106235, relation: equal-rating, status: lead, check: "Same value, size and 1 %."}
+  100--r-0402-1005metric:
+    - {mpn: RC0402FR-07100RL, lcsc: C106232, relation: equal-rating, status: lead, check: "Same value, size and 1 %."}
+  330--r-0402-1005metric:
+    - {mpn: RC0402FR-07330RL, lcsc: C105875, relation: equal-rating, status: lead, check: "Same value, size and 1 %."}
+  910k-1--r-0402-1005metric:
+    - {mpn: RC0402JR-07910KL, lcsc: C163435, relation: equal-rating, status: not-suitable, check: "Tolerance 5 %. The divider of U5 needs 1 %."}
+  tvs:
+    - {mpn: PESD5V0S1BA, lcsc: C2827694, relation: same-name, status: lead, check: "TECH PUBLIC part. Compare the clamp voltage with the surge analysis."}
+    - {mpn: PESD5V0S1BA-N, lcsc: C314260, relation: same-name, status: lead, check: "BORN part. LCSC gives a higher clamp voltage. Compare it with the surge analysis."}
+  esd-diode:
+    - {mpn: JED323-3.3V-LC, lcsc: C2982319, relation: equal-rating, status: lead, check: "Compare the clamp voltage and the capacitance with the Nexperia datasheet."}
+    - {mpn: CDSOD323-T03C, lcsc: C711705, relation: equal-rating, status: lead, check: "Compare the clamp voltage and the capacitance with the Nexperia datasheet."}
+  esp32-c3-mini-1:
+    - {mpn: ESP32-C3-MINI-1-N4, lcsc: C2838502, relation: same-part, status: not-suitable, check: "Not recommended for new designs (record of 2026-12-12). Owner decision D102 chose the H4X."}
+no_candidate:
+  usb-c-receptacle: "No receptacle with the same holes was found. Another receptacle changes the board."
+  tusb321: "The TUSB320 family has the same package but another function. No candidate was found."
+  b3u-1000p: "LCSC names HX-B3U-1000P-1.6N as similar. Its order number was not found."
+  61-9k-0-1: "Other makers have the 0.1 % 0603 series. No order number for 61.9 k was found."
+  887k: "No second maker with an order number was found for 887 k in 0603."
+  300k--r-0402-1005metric: "A standard value. No order number of a second maker was read yet."
+  220--r-0402-1005metric: "A standard value. No order number of a second maker was read yet."
+  2-2u-16v-x5r: "A standard value. No order number of a second maker was read yet."

@@ -54,6 +54,8 @@ No hardware exists yet, and most of the firmware is not written.
 
 Point at a block to find it on the board. Select it to learn how it works.
 
+Looking for one part? [Parts and cost](reference/parts.md) shows each part on the board, its price and what can replace it.
+
 ```{include} _generated/board-map-home.md
 ```
 
@@ -75,7 +77,7 @@ Use the device: show a Jenkins build, or show your Teams status.
 ::::{container} card
 [Reference](reference/requirements/index.md)
 
-Look up a fact: test points, processor pins, the requirements, the risks, the evidence, the project status.
+Look up a fact: every part with its price and its candidates, test points, processor pins, the requirements, the risks, the evidence, the project status.
 ::::
 ::::{container} card
 [Explanation](explanation/system.md)
@@ -103,6 +105,7 @@ how-to/teams-status
 :caption: Reference
 :hidden:
 
+reference/parts
 reference/test-points
 reference/processor-pins
 reference/project-status

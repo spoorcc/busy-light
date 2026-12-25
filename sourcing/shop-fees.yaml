@@ -1,0 +1,17 @@
+# Assembly fees of JLCPCB (Economic PCBA), in USD, as the shop publishes them. Read by scripts/docs_bom.py for the cost estimate.
+schema_version: "1"
+shop: jlcpcb
+read_on: "2026-12-25"
+source: "https://jlcpcb.com/help/article/pcb-assembly-price"
+source_updated: "2026-10-22"
+currency: USD
+per_order:
+  setup: 8.18
+  stencil: 1.53
+  placement_confirmation: 0.45
+  hand_solder_labour: 3.58
+per_extended_part: 3.07
+per_joint:
+  machine: 0.0016
+  hand: 0.0164
+not_included: ["bare board", "surface finish", "X-ray inspection", "shipping", "import tax"]

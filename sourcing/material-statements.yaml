@@ -1,0 +1,9 @@
+schema_version: "1"
+# What the product pages of the makers say about RoHS and REACH. A page is not a declaration of the maker.
+# Read by scripts/supplier_status.py. The key is the full part number. Add only what you read on the page.
+statements:
+  TPS3808G01DBVR: {rohs: "yes", reach: "yes", read_on: "2026-12-25", source: "https://www.ti.com/product/TPS3808/part-details/TPS3808G01DBVR"}
+  TPD4E05U06DQAR: {rohs: "yes", reach: "yes", read_on: "2026-12-25", source: "https://www.ti.com/product/TPD4E05U06/part-details/TPD4E05U06DQAR"}
+  SN74AHCT1G125DCKR: {rohs: "yes", reach: "yes", read_on: "2026-12-25", source: "https://www.ti.com/product/SN74AHCT1G125/part-details/SN74AHCT1G125DCKR"}
+  TUSB321RWBR: {rohs: "yes", reach: "yes", read_on: "2026-12-25", source: "https://www.ti.com/product/TUSB321/part-details/TUSB321RWBR"}
+  TLV75733PDBVR: {rohs: "yes", reach: "yes", read_on: "2026-12-25", source: "https://www.ti.com/product/TLV757P/part-details/TLV75733PDBVR"}
