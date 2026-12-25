@@ -410,7 +410,7 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
     ),
     "jenkins/a4-interval": (
         p_interval,
-        "A clock shows 30 seconds, the default time between two questions.",
+        "A clock shows 30 seconds, an example of the time between two questions.",
     ),
     "jenkins/ax-https": (
         p_https,
@@ -426,7 +426,7 @@ PANELS: dict[str, tuple[Callable[[], str], str]] = {
         "The first step of a Jenkins job sends the state building to Lumnal.",
     ),
     "jenkins/t3-end": (
-        lambda: p_send(3, 2, ["success · unstable", "failure · aborted"]),
+        lambda: p_send(3, 2, ["success, unstable", "failure, aborted"]),
         "The last step of a Jenkins job sends the result of the build to Lumnal.",
     ),
     "jenkins/t4-heartbeat": (

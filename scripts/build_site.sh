@@ -8,3 +8,4 @@ rm -rf build/site
 python3 -m sphinx -q -W --keep-going -b html -d build/site-doctrees docs/site build/site
 scripts/build_circuitjs.sh
 python3 -m pytest -q -p no:cacheprovider docs/site/browser_tests
+python3 scripts/design_shots.py

@@ -694,3 +694,30 @@
 - **Expected result / pass criteria:** the stored list equals a new list; an old list, a statement without a source and a statement for an unused part are found.
 - **Automated:** yes
 - **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-378 Page styles use the design tokens
+
+- **Verifies:** SYS-054
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_check_design_tokens.py`.
+- **Expected result / pass criteria:** the stored styles have no finding; each kind of wrong value is found.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`
+
+### TC-379 Layout of the rendered pages
+
+- **Verifies:** SYS-054
+- **Level:** Integration
+- **Procedure:** `scripts/build_site.sh` runs `docs/site/browser_tests/test_design_shots.py` and `scripts/design_shots.py`. Then a person or an agent looks at the pictures (`DESIGN.md` section 9).
+- **Expected result / pass criteria:** no finding at 390, 700 and 1440 px, light and dark; what the pictures show is corrected.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`
+
+### TC-380 Links between a part and the project records
+
+- **Verifies:** SYS-054, HW-008
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_docs_links.py`, and `test_the_records_of_a_part_open_a_real_entry` in `docs/site/browser_tests/test_parts_dashboard.py`.
+- **Expected result / pass criteria:** each chip has one evidence file; each link from a part points at an entry that exists; a part without evidence stops the build.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`

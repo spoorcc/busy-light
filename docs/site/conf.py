@@ -11,6 +11,7 @@ import docs_art  # noqa: E402
 import docs_bom  # noqa: E402
 import docs_circuits  # noqa: E402
 import docs_howto_panels  # noqa: E402
+import docs_links  # noqa: E402
 import docs_registers  # noqa: E402
 import docs_requirements  # noqa: E402
 import docs_setup_panels  # noqa: E402
@@ -119,8 +120,10 @@ docs_setup_panels.generate()
 docs_howto_panels.generate()
 docs_requirements.generate()
 docs_trace.generate()
-docs_registers.generate()
-docs_bom.generate()
+LINES = docs_bom.load_lines()
+docs_registers.generate(fitted=docs_bom.fitted(LINES))
+docs_links.link_generated(docs_bom.part_index(LINES), docs_registers.OUT.parent)
+docs_bom.generate(repo=f"{REPOSITORY}/blob/{COMMIT}/")
 
 
 def setup(app):

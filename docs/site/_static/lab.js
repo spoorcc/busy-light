@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The live circuits of the site (plan 28, docs/design.md): theme colours, the control panel and live values.
+// The live circuits of the site (plan 28, DESIGN.md): theme colours, the control panel and live values.
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -15,9 +15,7 @@ chain above and below it: the need it serves and the tests that prove it. Select
 ```{include} ../../_generated/requirements/overview-layers.md
 ```
 
-## How well is it covered?
-
-The tiles count the links between the levels. A gap here means work that is not done yet.
+## What is still open
 
 ```{include} ../../_generated/requirements/overview-coverage.md
 ```

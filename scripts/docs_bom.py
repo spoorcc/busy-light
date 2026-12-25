@@ -12,6 +12,7 @@ Everything on the page comes from files that the project keeps for another reaso
   sourcing/shop-fees.yaml            assembly fees of the shop
   sourcing/snapshots/market-*.json   stock and price; the newest file counts
   hw/evidence/parts/                 the datasheet facts of a part
+  docs_links.py                      requirements, decisions, risks and tests that name a part
 
 At each site build generate() writes the page body and a CSV file. No price is typed by hand:
 `scripts/sourcing_market.py` refreshes the snapshot. docs/site/_static/bom.js adds the interaction.
@@ -33,13 +34,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import avl  # noqa: E402
 import docs_art as art  # noqa: E402
 import docs_circuits as dc  # noqa: E402
-import docs_registers as registers  # noqa: E402
+import docs_links as links  # noqa: E402
+import docs_requirement_refs as refs  # noqa: E402
 import sourcing_market as market  # noqa: E402
 import yaml  # noqa: E402
+from docs_links import evidence_key  # noqa: E402
 
 ROOT = dc.ROOT
 FEES = ROOT / "sourcing" / "shop-fees.yaml"
 QUANTITIES = (5, 10, 30)  # the shop makes at most 30 single boards in its economic service
+REPO = "https://github.com/spoorcc/busy-light/blob/main/"  # conf.py gives the built commit
 THIN = 10  # stock below this many times the need is low
 RELATION = {
     "same-part": "Same part, other version",
@@ -68,6 +72,10 @@ class Line:
     shops: dict[str, Any] = field(default_factory=dict)
     candidates: list[dict[str, Any]] = field(default_factory=list)
     reason: str = ""  # why there is no candidate
+
+    @property
+    def mpn(self) -> str:
+        return str(self.record["part"]["mpn"])
 
     @property
     def order(self) -> str:
@@ -167,6 +175,7 @@ def load_lines(snapshot: dict[str, Any] | None = None) -> list[Line]:
                 findings.append(f"{line.stem}: candidate {c['lcsc']} is not in the snapshot")
                 continue
             line.candidates.append({**c, "shops": shops})
+    findings += links.missing((x.stem, x.refs, x.mpn) for x in lines.values())
     if findings:
         raise ValueError("parts dashboard:\n" + "\n".join(findings))
     return list(lines.values())
@@ -236,14 +245,15 @@ def candidate_stock(c: dict[str, Any]) -> int:
     return max((int(s["stock"]) for s in c["shops"].values() if s), default=0)
 
 
-def evidence_key(mpn: str) -> str:
-    """The evidence file of a part: the longest part name in the register that starts the MPN."""
-    found = [
-        (len(i.mpn), i.key)
-        for i in registers.part_infos().values()
-        if " " not in i.mpn and mpn.split(",", maxsplit=1)[0].startswith(i.mpn.split(",")[0])
-    ]
-    return max(found)[1] if found else ""
+def fitted(lines: list[Line]) -> dict[str, tuple[str, str]]:
+    """Evidence part -> the BOM line that uses it, and its references on the board."""
+    keys = {evidence_key(x.mpn): (x.stem, ref_list(x.refs)) for x in lines}
+    return {k: v for k, v in keys.items() if k}
+
+
+def part_index(lines: list[Line]) -> dict[str, str]:
+    """Each name of a fitted part in running text -> its BOM line."""
+    return {name: x.stem for x in lines for name in links.part_names(x.mpn)}
 
 
 # ---- output ----------------------------------------------------------------------------------
@@ -253,7 +263,9 @@ def _esc(text: object) -> str:
     return html.escape(str(text), quote=True)
 
 
-def payload(lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, Any]:
+def payload(
+    lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any], repo: str = REPO
+) -> dict[str, Any]:
     def shop(entry: dict[str, Any] | None, *keys: str) -> dict[str, Any] | None:
         return {k: entry[k] for k in keys} if entry else None
 
@@ -270,6 +282,7 @@ def payload(lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any]) -
         "thin": THIN,
         "blocks": {k: v[0] for k, v in art.BLOCKS.items()},
         "relations": RELATION,
+        "kinds": links.KINDS,
         "levels": LEVELS,
         "lines": [
             {
@@ -285,7 +298,13 @@ def payload(lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any]) -
                 "joints": x.joints,
                 "hand": x.hand,
                 "lifecycle": x.record["lifecycle"],
-                "evidence": evidence_key(x.record["part"]["mpn"]),
+                "evidence": evidence_key(x.mpn),
+                "facts": links.facts(x.mpn),
+                "records": {
+                    kind: [[e.id, e.title, e.url.replace("repo:", repo)] for e in found]
+                    for kind, found in links.records(x.mpn).items()
+                    if found
+                },
                 "shops": order(x.shops),
                 "reason": x.reason,
                 "candidates": [
@@ -333,7 +352,6 @@ def card(line: Line) -> str:
     n = len(line.refs)
     price = unit_price(line.shops["jlc"]["ladder"], n * QUANTITIES[0])
     sign, words = LEVELS[supply(line)]
-    leads = sum(c["status"] == "lead" for c in line.candidates)
     search = " ".join(
         [*line.refs, *line.values, line.record["part"]["mpn"], line.record["part"]["manufacturer"]]
         + [line.order]
@@ -343,22 +361,28 @@ def card(line: Line) -> str:
         f'<button type="button" class="bom-card" id="part-{_esc(line.stem)}" '
         f'data-line="{_esc(line.stem)}" data-blocks="{" ".join(line.blocks)}" '
         f'data-level="{supply(line)}" data-search="{_esc(search.lower())}" aria-pressed="false">\n'
-        f'<span class="bom-count">{n}×</span>'
         f'<span class="bom-value">{_esc(" / ".join(line.values))}</span>'
         f'<span class="bom-mpn">{_esc(line.record["part"]["mpn"])}</span>'
         f'<span class="bom-refs">{_esc(ref_list(line.refs))}</span>'
         f'<span class="bom-cost" data-cost>{_money(price * n)} per board</span>'
-        f'<span class="bom-chip" data-chip><b aria-hidden="true">{sign}</b> {words}</span>'
-        f'<span class="bom-leads">{leads or "No"} candidate{"" if leads == 1 else "s"}</span>\n'
+        f'<span class="bom-chip" data-chip{" hidden" if supply(line) == "ok" else ""}>'
+        f'<b aria-hidden="true">{sign}</b> {words}</span>\n'
         "</button>"
     )
 
 
-def dashboard(lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any], base: str) -> str:
+def dashboard(
+    lines: list[Line],
+    fees: dict[str, Any],
+    snapshot: dict[str, Any],
+    base: str,
+    repo: str = REPO,
+) -> str:
     total = estimate(lines, fees, QUANTITIES[0])
-    placed = sum(len(x.refs) for x in lines)
     # "</" must not end the data block early
-    data = json.dumps(payload(lines, fees, snapshot), ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps(payload(lines, fees, snapshot, repo), ensure_ascii=False).replace(
+        "</", "<\\/"
+    )
     boards = "".join(
         f'<button type="button" data-boards="{q}" aria-pressed="{str(i == 0).lower()}">{q}</button>'
         for i, q in enumerate(QUANTITIES)
@@ -379,8 +403,6 @@ def dashboard(lines: list[Line], fees: dict[str, Any], snapshot: dict[str, Any],
             "```{raw} html",
             '<div class="bom" id="bom">',
             '<div class="bom-tiles">',
-            f"<div><strong>{placed}</strong><span>parts on each board</span></div>",
-            f"<div><strong>{len(lines)}</strong><span>different parts</span></div>",
             f'<div><strong data-kpi="board">{_money(total["total"] / QUANTITIES[0])}</strong>'
             "<span>per board: parts and assembly, "
             '<span data-kpi="qty">5</span> boards</span></div>',
@@ -452,7 +474,31 @@ def table(lines: list[Line]) -> str:
             alt.append("| " + " | ".join(_cell(v) for v in cells) + " |")
         if x.reason:
             alt.append(f"| {ref_list(x.refs)} | none | | | | {_cell(x.reason)} |")
-    return "\n".join(["### Parts", "", *rows, "", "### Candidates", "", *alt, ""])
+    return "\n".join(
+        ["### Parts", "", *rows, "", "### Records of each part", "", *record_rows(lines), ""]
+        + ["### Candidates", "", *alt, ""]
+    )
+
+
+def record_rows(lines: list[Line]) -> list[str]:
+    """Where the project names each part: its datasheet facts and the entries of each kind."""
+    rows = ["| Parts | Part number | Datasheet facts | " + " | ".join(links.KINDS.values()) + " |"]
+    rows.append("|---|---|---|" + "---|" * len(links.KINDS))
+    for x in sorted(lines, key=lambda x: dc.natural(x.refs[0])):
+        key, (n, unverified) = evidence_key(x.mpn), links.facts(x.mpn)
+        note = f", {unverified} not verified" if unverified else ""
+        slug = refs.slug(key)
+        cells = [ref_list(x.refs), _cell(x.mpn)]
+        cells.append(
+            f"[{n} facts{note}](evidence:evidence-register.html#{slug})" if key else "none"
+        )
+        for found in links.records(x.mpn).values():
+            urls = [
+                (e.id, e.url if e.url.startswith("repo:") else f"evidence:{e.url}") for e in found
+            ]
+            cells.append(", ".join(f"[{i}]({u})" for i, u in urls))
+        rows.append("| " + " | ".join(cells) + " |")
+    return rows
 
 
 def cost_text(lines: list[Line], fees: dict[str, Any]) -> str:
@@ -495,12 +541,12 @@ def bom_csv(lines: list[Line], snapshot: dict[str, Any]) -> str:
     return out.getvalue()
 
 
-def generate(out: Path = dc.OUT, static: Path = art.ART) -> None:
+def generate(out: Path = dc.OUT, static: Path = art.ART, repo: str = REPO) -> None:
     snapshot, fees = newest_snapshot(), load_fees()
     lines = load_lines(snapshot)
     out.mkdir(parents=True, exist_ok=True)
     static.mkdir(parents=True, exist_ok=True)
-    body = dashboard(lines, fees, snapshot, "../_static/")
+    body = dashboard(lines, fees, snapshot, "../_static/", repo)
     (out / "bom-dashboard.md").write_text(body, encoding="utf-8")
     (out / "bom-table.md").write_text(table(lines), encoding="utf-8")
     (out / "bom-cost.md").write_text(cost_text(lines, fees), encoding="utf-8")

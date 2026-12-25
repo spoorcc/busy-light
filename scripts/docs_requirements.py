@@ -220,11 +220,11 @@ def tiles(src: Path = SRC) -> str:
         return f'<div class="req-tile"><b>{n}</b><span>{_attr(label)}</span></div>'
 
     tiles_html = [tile(total, "entries")]
-    tiles_html += [tile(n, k) for k, n in sorted(status.items(), key=lambda kv: -kv[1])]
     tiles_html += [
-        tile(n, "no priority set" if k == "?" else f"{k} priority")
-        for k, n in sorted(priority.items(), key=lambda kv: -kv[1])
+        tile(n, k) for k, n in sorted(status.items(), key=lambda kv: -kv[1]) if k != "Approved"
     ]
+    if priority.get("?"):
+        tiles_html.append(tile(priority["?"], "no priority set"))
     return (
         '<div class="req-tiles">'
         + "".join(tiles_html)

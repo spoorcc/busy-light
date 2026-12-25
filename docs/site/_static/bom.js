@@ -22,6 +22,7 @@
     return node;
   };
   const link = (href, text) => el("a", { href, class: "reference" }, text);
+  const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const count = (n) => Number(n).toLocaleString("en-US");
   const money = (v) => (v >= 1 ? `$${v.toFixed(2)}` : v >= 0.01 ? `$${v.toFixed(3)}` : `$${v.toFixed(4)}`);
   const price = (ladder, n) => ladder.reduce((p, [start, v]) => (n >= start ? v : p), ladder[0][1]);
@@ -72,7 +73,7 @@
     const first = sorted.slice(0, 6);
     const rest = sorted.slice(6);
     const rows = [
-      ...first.map((l) => ({ id: l.id, name: `${l.refText} · ${l.value}`, value: perBoard(l), kind: "part" })),
+      ...first.map((l) => ({ id: l.id, name: `${l.value} (${l.refText})`, value: perBoard(l), kind: "part" })),
       { name: `${rest.length} other parts`, value: rest.reduce((s, l) => s + perBoard(l), 0), kind: "part" },
       { name: "Feeder fees for extended parts", value: e.feeders / q, kind: "fee" },
       { name: "Setup, stencil, placement check", value: e.fixed / q, kind: "fee" },
@@ -106,7 +107,7 @@
         c.shops.jlc?.class === "basic" && el("span", {}, "no feeder fee")),
       el("p", {}, c.status === "lead" ? `Before use: ${c.check}` : c.check),
       el("p", { class: "bom-links" }, link(data.sources.jlc.replace("<order number>", c.lcsc), `JLCPCB ${c.lcsc}`),
-        c.evidence && link(`evidence-register.html#${c.evidence.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, "Datasheet facts")));
+        c.evidence && link(`evidence-register.html#${slug(c.evidence)}`, "Datasheet facts")));
   };
 
   const part = (l) => {
@@ -126,8 +127,7 @@
         el("div", {}, el("strong", {}, count(enough)), el("span", {}, "boards from the JLCPCB stock"))),
       el("h4", {}, "What it does"),
       ...l.texts.map(([refs, text]) => el("p", {}, l.texts.length > 1 ? el("strong", {}, `${refs}. `) : "", text)),
-      el("p", { class: "bom-links" }, ...l.blocks.map((b) => link(`../explanation/${b}.html`, data.blocks[b])),
-        l.evidence && link(`evidence-register.html#${l.evidence.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, "Datasheet facts")),
+      el("p", { class: "bom-links" }, ...l.blocks.map((b) => link(`../explanation/${b}.html`, data.blocks[b]))),
       el("h4", {}, "Buy it"),
       el("table", { class: "bom-shops" },
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Shop"), el("th", { scope: "col" }, "Stock"), el("th", { scope: "col" }, `Each, for ${count(need)}`))),
@@ -135,6 +135,12 @@
           shopRow("LCSC", data.sources.lcsc.replace("<order number>", l.order), lcsc, need))),
       el("p", { class: "bom-note" }, `Order number ${l.order}. ${extended ? "Extended part: the shop asks a feeder fee." : "Basic part: no feeder fee."}`
         + ` Lifecycle: ${life}. RoHS mark at LCSC: ${lcsc?.rohs ?? "not shown"}.`),
+      l.evidence || Object.keys(l.records).length ? el("h4", {}, "Where the project names it") : null,
+      l.evidence && el("p", {}, link(`evidence-register.html#${slug(l.evidence)}`, `${l.facts[0]} datasheet facts`),
+        l.facts[1] ? `, ${l.facts[1]} not verified` : ""),
+      ...Object.entries(l.records).map(([kind, rows]) => el("details", { class: "bom-records" },
+        el("summary", {}, `${data.kinds[kind]} (${rows.length})`),
+        el("ul", {}, ...rows.map(([id, title, url]) => el("li", {}, link(url, id), ` ${title}`))))),
       el("h4", {}, "What can replace it"),
       l.candidates.length
         ? el("ul", { class: "bom-cands" }, ...[...l.candidates].sort((a, b) => (a.status > b.status) - (a.status < b.status)).map((c) => candidate(l, c)))
@@ -171,6 +177,7 @@
       const c = card.querySelector("[data-chip]");
       const fresh = chip(level);
       fresh.setAttribute("data-chip", "");
+      fresh.hidden = level === "ok"; // a badge only for an exception
       c.replaceWith(fresh);
     }
     for (const mark of marks) {

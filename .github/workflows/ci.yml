@@ -46,6 +46,8 @@ jobs:
       - run: python3 scripts/check_license_map.py
       - name: sourcing records against the stored schematic (plan 26 S3, ADR-0037)
         run: python3 -I scripts/check_sourcing.py
+      - name: Design tokens
+        run: python3 -I scripts/check_design_tokens.py
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy scripts

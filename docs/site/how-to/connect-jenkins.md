@@ -1,7 +1,7 @@
 # Show a Jenkins build on Lumnal
 
 :::{important}
-**Not available yet.** No hardware exists. The steps follow [draft requirements](repo:docs/requirements/system.md).
+**Not available yet.** No hardware exists, and the firmware does not have Wi-Fi. The steps follow [draft requirements](repo:docs/requirements/system.md).
 Try the [live web interface demo](../explanation/web-interface-flow.md).
 :::
 
@@ -25,7 +25,7 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 
 ## Route 1: Lumnal asks Jenkins
 
-**Screen path:** Sign in → Status → Sources → Jenkins job → Save → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-1-lumnal-asks-jenkins).
+**Screen path:** Sign in → Status → Sources → Jenkins → Save → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-1-lumnal-asks-jenkins).
 
 ::::{container} screen-flow
 
@@ -44,11 +44,11 @@ On **Status**, tap **Sources**.
 :::{figure} ../_art/flow/03-sources.png
 :alt: The Sources screen with three tiles: Jenkins, Push and Teams.
 
-Tap **Jenkins**. Lumnal opens the **Jenkins job** screen.
+Tap **Jenkins**.
 :::
 
 :::{figure} ../_art/flow/04-jenkins-job.png
-:alt: The Jenkins job screen with fields for address, job, user, token and seconds, and a Save button.
+:alt: The Jenkins job screen with fields for address, job, user, token and time between checks, and a Save button.
 
 Fill in the fields. Tap **Save**. Lumnal returns to **Sources**.
 :::
@@ -66,7 +66,7 @@ Create an API token in Jenkins.
 :::{figure} ../_art/jenkins/a3-fields.svg
 :alt: The Lumnal web page shows four fields: address, job, user name and API token.
 
-Enter the address, the job, the user and the token.
+Enter the address, the job, the user and the API token.
 :::
 
 :::{figure} ../_art/jenkins/ax-https.svg
@@ -76,16 +76,16 @@ Use `https`. Lumnal shows **Use https** for `http`.
 :::
 
 :::{figure} ../_art/jenkins/a4-interval.svg
-:alt: A clock shows 30 seconds, the default time between two questions.
+:alt: A clock shows 30 seconds, an example of the time between two questions.
 
-Set **Seconds**, the poll interval. The default is 30.
+Set **Check every (seconds)**, from 10 to 3600. The example uses 30.
 :::
 
 ::::
 
 ## Route 2: Jenkins tells Lumnal
 
-**Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
+**Screen path:** Sign in → Status → Sources → Push → Done → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).
 
 ::::{container} screen-flow
 
@@ -135,11 +135,19 @@ Add a timer job. Send `{"heartbeat": true}` more often than every 5 minutes.
 
 ::::
 
-The address of the push endpoint is not decided. This route has no script yet.
+Lumnal answers each message with a code:
+
+| Code | Meaning | What to do |
+|---|---|---|
+| 401 | The token is missing or wrong | Copy the token again. |
+| 400 | The message is wrong, or no flow knows the state | Send one field, with a state of the table below. |
+| 413 | The message is larger than 1 KiB | Send only the state. |
+
+The address for the messages is not decided, so this guide has no script yet.
 
 ## The states
 
-The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Appearance** screen. The demo shows the heading **Colours**.
+The colours and patterns are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Colours** screen.
 
 | State | Jenkins result | Default |
 |---|---|---|
@@ -209,7 +217,7 @@ The ring shows the result.
 :::{figure} ../_art/jenkins/cx-lost.svg
 :alt: The ring of Lumnal shows a connection error when no news arrives. A cross marks the failure.
 
-No news? The ring shows the connection error after three failed polls.
+Route 1: after three failed polls, the ring shows the connection error. Route 2: after 5 minutes without a message, the ring shows that the state is old.
 :::
 
 ::::

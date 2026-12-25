@@ -64,7 +64,7 @@ def test_every_test_point_is_labelled_in_the_board_figure() -> None:
     points = [r for r in NET.parts if r.startswith("TP")]
     assert points
     for ref in points:
-        assert f">{ref} · " in figure
+        assert f">{ref} " in figure
 
 
 def test_every_connected_processor_pin_is_labelled_in_the_board_figure() -> None:
@@ -78,7 +78,7 @@ def test_every_connected_processor_pin_is_labelled_in_the_board_figure() -> None
     ]
     assert pins
     for pin in pins:
-        assert f">Pin {pin} · " in figure
+        assert f">Pin {pin}, " in figure
 
 
 def test_the_led_chain_order_on_the_page_matches_the_netlist() -> None:

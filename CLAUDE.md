@@ -40,6 +40,8 @@ Run like a regulated-company project. **Read `docs/process/README.md` before doi
 13. Add an entry to `CHANGELOG.md` (Keep a Changelog, section `[Unreleased]`) for every user-visible or release-relevant change.
 14. Commit only when asked. Do not rewrite history on `main`.
 15. **Every BOM line has an approved-parts record.** Each part of a populated schematic symbol has one record in `sourcing/avl/` (manufacturer, MPN, order number per shop, lifecycle state with date and source). A part change changes its record in the same change. A part replaced for sourcing reasons needs an owner decision (HW-028, HW-026).
+16. **Pages follow `DESIGN.md`.** Before you make or change a page (site, web interface, setup, simulator), read it with skill
+    `frontend-design`. Use only its tokens. Afterwards render the page, look at the pictures and correct what you find.
 
 ## Layout
 `docs/` (process, requirements, architecture, decisions, risk, verification, reviews, plans, templates),

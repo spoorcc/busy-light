@@ -16,6 +16,7 @@ PHONE = 390
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 import docs_bom  # noqa: E402
+import docs_links  # noqa: E402
 
 LINES = docs_bom.load_lines()
 FEES = docs_bom.load_fees()
@@ -82,6 +83,29 @@ def test_the_datasheet_links_point_at_a_section_of_the_register(page: Page, orig
     page.goto(f"{origin}{PREFIX}reference/evidence-register.html")
     slugs = [re.sub(r"[^a-z0-9]+", "-", k.lower()) for k in keys]
     assert [s for s in slugs if page.locator(f'[id="{s}"]').count() == 0] == []
+
+
+def test_the_records_of_a_part_open_a_real_entry(page: Page, origin: str) -> None:  # noqa: F811
+    wanted: dict[str, set[str]] = {}
+    for line in LINES:
+        for found in docs_links.records(line.mpn).values():
+            for e in found:
+                if not e.url.startswith("repo:"):
+                    path, _, anchor = e.url.partition("#")
+                    wanted.setdefault(path, set()).add(anchor)
+    assert len(wanted) > 1
+    for path, anchors in wanted.items():
+        page.goto(f"{origin}{PREFIX}reference/{path}")
+        ids = set(page.evaluate("[...document.querySelectorAll('[id]')].map((e) => e.id)"))
+        assert anchors - ids == set(), path
+
+
+def test_a_part_shows_its_records(page: Page) -> None:
+    page.goto(page.url.split("#")[0] + "#part-U7")
+    detail = page.locator("[data-detail]")
+    detail.get_by_text("Requirements (").click()
+    expect(detail.get_by_role("link", name="HW-020")).to_be_visible()
+    expect(detail).to_contain_text("datasheet facts")
 
 
 def test_a_small_screen_does_not_scroll_sideways(browser: Browser, origin: str) -> None:  # noqa: F811
