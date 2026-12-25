@@ -36,7 +36,7 @@ STATES = {
     )
 }
 # Not pages of their own: parts of the circuit simulator, which has its own design.
-NOT_OURS = ("_static/circuitjs", "_static/sim")
+NOT_OURS = ("sim/",)
 WORKERS = 4
 TALLEST = 4000  # px of a page in a picture; the measures cover the whole page
 SIZES = {"phone": (390, 844), "tablet": (700, 1000), "desktop": (1440, 1000)}

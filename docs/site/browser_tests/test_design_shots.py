@@ -51,3 +51,11 @@ def test_a_good_page_has_no_findings(browser: Browser, tmp_path: Path) -> None: 
         '<h2 style="margin: 0 -8px; padding: 0 8px">T</h2><button style="height: 44px">Go</button>'
     )
     assert findings(browser, tmp_path, good) == ""
+
+
+def test_the_pages_of_the_circuit_simulator_are_left_out() -> None:
+    """Its real place in the built site is sim/ (scripts/build_circuitjs.sh)."""
+    assert (design_shots.SITE / "sim/circuitjs.html").is_file()
+    pages = design_shots.site_pages(design_shots.SITE)
+    assert "index.html" in pages
+    assert [p for p in pages if "circuitjs" in p] == []
