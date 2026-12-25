@@ -20,7 +20,7 @@ FLOOR_CASES: dict[str, tuple[str, str]] = {
     "track_width": ("track_width", "a track 0.10 mm wide"),
     "via_diameter": ("via_diameter", "a via of 0.5 mm with a 0.2 mm drill"),
     "annular_width": ("annular_width", "a via of 0.6 mm with a 0.4 mm drill"),
-    "hole_size": ("drill_out_of_range", "two vias with a 0.2 mm drill"),
+    "hole_size": ("drill_out_of_range", "a via with a 0.15 mm drill"),
     "hole_to_hole": ("hole_to_hole", "two holes 0.40 mm apart edge to edge"),
     "hole_clearance": ("hole_clearance", "a track 0.15 mm from an unplated hole"),
     "edge_clearance": ("copper_edge_clearance", "a track 0.05 mm from the board edge"),
@@ -154,7 +154,7 @@ def build_floor_board(folder: Path, netclass_clearance: float = 0.0, gap: float 
     b.track((5, 8), (10, 8), 0.10)  # track_width
     b.via((5, 11), 0.5, 0.2)  # via_diameter
     b.via((8, 11), 0.6, 0.4)  # annular_width
-    b.via((11, 11), 0.7, 0.2)  # hole_size
+    b.via((11, 11), 0.7, 0.15)  # hole_size
     b.via((5, 17), 0.6, 0.3)  # hole_to_hole (same net, so no copper clearance)
     b.via((5.7, 17), 0.6, 0.3)
     b.track((10.5, 12), (10.5, 16), 0.2)  # hole_clearance to the unplated hole at (10, 14)

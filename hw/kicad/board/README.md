@@ -34,10 +34,10 @@ Copper layers: [`board-pcb-layers.png`](../../../docs/verification/reports/image
   2.0 mm from its own pad and at least 0.5 mm nearer to it than to any other; a part name is at most 2.0 mm from its part when it is not
   beside it (the assistant's judgement values).
 - Orientation: `../gen/orientation_marks.py` puts one dot beside pad 1 or the cathode of each polarised part (draft rule RQ-15).
-- Tools: KiCad 10.0.8 (pcbnew and kicad-cli on the host), KiKit 1.8.1 for the panel.
+- Tools: KiCad 10.0.9 (pcbnew and kicad-cli on the host), KiKit 1.8.1 for the panel.
 - Sourcing: `../gen/pcb_sourcing.py` against the schematic.
 
-## Checks run on these files (2026-12-25, KiCad 10.0.8, host)
+## Checks run on these files (2026-12-25, KiCad 10.0.9, host)
 - Strict DRC `stitched-4l` (`scripts/ci_hw.sh`): only the tolerated classes `courtyards_overlap` 4 (U9 with four ring LEDs; DEV-004) and
   `items_not_allowed` 1 (U9 in the hook rule area; DEV-004). 0 unconnected items, 0 schematic-parity findings. Strict ERC `full`: 0 findings.
   The three finishing passes are stored as `drc_pass1.json` to `drc_pass3.json`.

@@ -68,6 +68,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **KiCad 10.0.9 in CI and for the order files** (HW-008, HW-019): the stored board was saved with 10.0.9, and 10.0.8 writes some lines in another way. The image is pinned by digest.
 - **Housing: the USB plug fits, and the cable does not load the solder** (MECH-004, MECH-009, MECH-016, plan 37, ADR-0045): a flat face with a small opening replaces the large window, so a thick plug stays outside. Solid stops take the push of the plug, two spring hooks replace blocks that could not bend, and a key stops wrong assembly. The lugs of the back are longer. Model only: nothing is printed
 - **ENIG finish and two basic capacitors for the first order** (HW-008, HW-028, D107 to D109): the 36 LED capacitors are Yageo CC0603KRX7R9BB104 and C34 is FH 0402B102K500NT. This saves two feeder fees. No copper changed
 - **New stored board with the new input circuit** (HW-008, HW-020, HW-021, plan 34, ADR-0043): U7 is a TPS25200. A ground frame with vias goes round the edge, except at the antenna. Each LED and each polarised part gets an orientation dot. Vias have a ring of 0.20 mm. The panel tabs are 5 mm wide. The shop package has J1 as a fitted part. The LED data track crosses the USB connector on the bottom. The board is not an order candidate and no board was built.
