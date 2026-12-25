@@ -95,7 +95,7 @@ flowchart LR
 
 ### 4.1 The connection
 
-One record with a version number has all fields. It changes as one (SW-029). The largest record has 1924 bytes; 1932 fit.
+One record with a version number has all fields. It changes as one (SW-029). The largest record has 1919 bytes; the store takes 1936.
 
 | Field | Rule |
 |---|---|
@@ -343,6 +343,8 @@ int app_start(const struct app_flash *flash, bool watchdog, int *identity);
 ```
 
 `enum poll_reason`: `POLL_NEVER` (0: no poll yet), `POLL_OK`, then the codes of 4.2 in the order of the table, and `POLL_ABANDONED`. `enum connection_error` from 1: `url`, `user`, `token`, `cert`, `time`, `token_again`, `cert_text` (`LMN1`), `full`, `wiped`, `locked`.
+
+**Changes in the build of step 2** (no rule of section 4 changed): `jenkins_body_state` takes `const uint8_t *body`, as `poll_http` gives it. `poll_plan_connection` and `poll_plan_flow` have no `now_ms`, because all waits count from the start of the last poll. The largest record is 1919 bytes, not 1924. `enum connection_error` has the codes of the store at its end.
 
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 

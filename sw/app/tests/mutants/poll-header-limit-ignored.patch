@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_http.c
++++ b/sw/app/src/poll/poll_http.c
+@@ -203,7 +203,7 @@
+ 		size_t n = p->head_done ? (len - at) : 1U;
+ 
+ 		if (!p->head_done) {
+-			if (p->head_len == POLL_HEAD_MAX) {
++			if (p->head_len == UINT16_MAX) {
+ 				p->failed = POLL_ANSWER;
+ 				break;
+ 			}

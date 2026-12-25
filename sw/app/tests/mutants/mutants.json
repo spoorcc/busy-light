@@ -651,6 +651,69 @@
       "file": "sw/app/src/net/push_limit.c",
       "suite": "push_limit",
       "description": "A client that sends without a pause holds a worker of the push receiver for ever."
+    },
+    {
+      "name": "poll-token-other-host",
+      "patch": "poll-token-other-host.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another host: it can go to a wrong server."
+    },
+    {
+      "name": "poll-token-other-certificate",
+      "patch": "poll-token-other-certificate.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another certificate."
+    },
+    {
+      "name": "poll-token-other-port",
+      "patch": "poll-token-other-port.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another port of the host."
+    },
+    {
+      "name": "poll-redirect-is-good",
+      "patch": "poll-redirect-is-good.patch",
+      "file": "sw/app/src/poll/poll_http.c",
+      "suite": "poll_http",
+      "description": "A redirect is read as a good answer."
+    },
+    {
+      "name": "poll-header-limit-ignored",
+      "patch": "poll-header-limit-ignored.patch",
+      "file": "sw/app/src/poll/poll_http.c",
+      "suite": "poll_http",
+      "description": "The answer can have headers without the limit of 8 KiB."
+    },
+    {
+      "name": "poll-fourth-login",
+      "patch": "poll-fourth-login.patch",
+      "file": "sw/app/src/poll/poll_plan.c",
+      "suite": "poll_plan",
+      "description": "The polls do not stop after three refused logins (RISK-071)."
+    },
+    {
+      "name": "poll-flow-after-refusal",
+      "patch": "poll-flow-after-refusal.patch",
+      "file": "sw/app/src/poll/poll_plan.c",
+      "suite": "poll_plan",
+      "description": "Another flow shortens the wait after a refused login."
+    },
+    {
+      "name": "poll-no-job-is-unknown",
+      "patch": "poll-no-job-is-unknown.patch",
+      "file": "sw/app/src/poll/jenkins_body.c",
+      "suite": "jenkins_body",
+      "description": "An address that is not a job gives the state unknown and no failure."
+    },
+    {
+      "name": "poll-running-build-ignored",
+      "patch": "poll-running-build-ignored.patch",
+      "file": "sw/app/src/poll/jenkins_body.c",
+      "suite": "jenkins_body",
+      "description": "A build that runs shows its result."
     }
   ]
 }

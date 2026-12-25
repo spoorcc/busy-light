@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/jenkins_body.c
++++ b/sw/app/src/poll/jenkins_body.c
+@@ -309,7 +309,7 @@
+ 			return false;
+ 		}
+ 	} while (take_mark(c, ','));
+-	*state = b.building ? "building" : b.result;
++	*state = b.result;
+ 	/* while a build runs, each result is good */
+ 	return b.building_seen && (b.building || (b.result != NULL)) && take(c, '}');
+ }

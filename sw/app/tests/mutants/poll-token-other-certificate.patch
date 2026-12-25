@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/connection.c
++++ b/sw/app/src/poll/connection.c
+@@ -84,7 +84,7 @@
+ {
+ 	return (a->port == b->port) && (strcmp(a->host, b->host) == 0) &&
+ 	       (strncmp(a->user, b->user, sizeof(a->user)) == 0) && (a->cert_len == b->cert_len) &&
+-	       (memcmp(a->cert, b->cert, a->cert_len) == 0);
++	       (a->cert[0] == b->cert[0]);
+ }
+ 
+ int connection_keep(struct connection *c, const struct connection *old)
