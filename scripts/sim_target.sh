@@ -52,7 +52,7 @@ if [[ -z "${ESPRESSIF_QEMU_PATH:-}" ]]; then
 fi
 QEMU="$ESPRESSIF_QEMU_PATH/qemu-system-riscv32"
 "$QEMU" --version >/dev/null || {
-  echo "sim_target: QEMU does not start (on Ubuntu it needs the package libslirp0)" >&2
+  echo "sim_target: QEMU does not start (on Ubuntu it needs the packages libslirp0, libsdl2-2.0-0 and libpixman-1-0)" >&2
   exit 1
 }
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
