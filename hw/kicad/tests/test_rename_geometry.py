@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plan 25 S3 (TC-322): the rename changed names only. Compares the stored files with the files before the rename.
+"""Plan 25 S3 (TC-322): the rename changed names only. Compares the board files before and after the rename.
 
-The "before" content comes from git at BEFORE. A shallow checkout (CI) does not have it: the test is then skipped and the
+Both sides come from git: BEFORE is the commit before the rename, AFTER the last commit with that board. Later boards have
+other copper on purpose (plan 34). A shallow checkout (CI) does not have it: the test is then skipped and the
 recorded run of the plan 25 report is the evidence. The lasting check is scripts/rename_product.py --check.
 """
 
@@ -12,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BEFORE = "d4cd48e197c8a36d4ceed6825b3d802d0803277c"
+AFTER = "30127cd1d0ea14ffb31aa5e16f8471aa880c67f8"
 OLD_KEBAB = "busy" + "-light"
 OLD_SNAKE = "busy" + "_light"
 # written here again, not imported from the rename script: the expectation must be independent of it
@@ -22,9 +24,13 @@ MAP = [(f'"{OLD_KEBAB} ${{HW_REV}}"', '"lumnal ${HW_REV}"'), (f'"{OLD_KEBAB}"', 
        ("ESP32-C3-MINI-1-N4X", "ESP32-C3-MINI-1-H4X"), ("C50390200", "C41349510")]
 
 
-def before(path: str) -> str | None:
-    res = subprocess.run(["git", "show", f"{BEFORE}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
+def at(commit: str, path: str) -> str | None:
+    res = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
     return res.stdout if res.returncode == 0 else None
+
+
+def before(path: str) -> str | None:
+    return at(BEFORE, path)
 
 
 def renamed(text: str) -> str:
@@ -33,7 +39,8 @@ def renamed(text: str) -> str:
     return text
 
 
-@unittest.skipIf(before("hw/kicad/board/sym-lib-table") is None, "NOT RUN: the commit before the rename is not in this clone")
+@unittest.skipIf(before("hw/kicad/board/sym-lib-table") is None or at(AFTER, "hw/kicad/board/sym-lib-table") is None,
+                 "NOT RUN: a commit of the comparison is not in this clone")
 class NamesOnly(unittest.TestCase):
     def test_every_stored_file_equals_the_renamed_file_from_before(self):
         listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", BEFORE, "hw/kicad/board"], cwd=ROOT,
@@ -42,9 +49,9 @@ class NamesOnly(unittest.TestCase):
         for path in listed:
             if path.endswith((".md", "run_meta.json")):
                 continue
-            new = ROOT / path.replace(f"{OLD_SNAKE}.", "lumnal.")
+            new = at(AFTER, path.replace(f"{OLD_SNAKE}.", "lumnal."))
             with self.subTest(path=path):
-                self.assertEqual(new.read_text(encoding="utf-8"), renamed(before(path)))
+                self.assertEqual(new, renamed(before(path)))
             compared += 1
         self.assertGreaterEqual(compared, 10)
 
@@ -65,8 +72,10 @@ class NamesOnly(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             old = Path(tmp) / "before.kicad_pcb"
             old.write_text(before(f"hw/kicad/board/{OLD_SNAKE}.kicad_pcb"), encoding="utf-8")
+            new = Path(tmp) / "after.kicad_pcb"
+            new.write_text(at(AFTER, "hw/kicad/board/lumnal.kicad_pcb"), encoding="utf-8")
             old_board = pcbnew.LoadBoard(str(old))
-            new_board = pcbnew.LoadBoard(str(ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_pcb"))
+            new_board = pcbnew.LoadBoard(str(new))
             self.assertEqual(copper(new_board), copper(old_board))
 
 

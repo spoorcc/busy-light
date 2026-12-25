@@ -112,7 +112,7 @@ Process rules: `docs/process/README.md`.
 
 ### HW-008 Shop manufacturability
 
-- **Statement:** All surface-mount parts shall be on one side of the board, all assembled parts shall be available in the chosen shop's parts list, and the board outline, drill and trace rules shall meet the shop's published limits. Through-hole parts (the USB-C receptacle J1) are allowed and are soldered by hand after the shop assembly. The Wi-Fi module shall be a chip revision of at least v0.3, so that secure boot v2 is supported.
+- **Statement:** All surface-mount parts shall be on one side of the board, all assembled parts shall be available in the chosen shop's parts list, and the board outline, drill and trace rules shall meet the shop's published limits. Through-hole parts (the USB-C receptacle J1) are allowed and may be fitted by the shop. The Wi-Fi module shall be a chip revision of at least v0.3, so that secure boot v2 is supported.
 - **Rationale:** SYS-022: no hand soldering. SYS-021: the extended-part fees depend on the choice.
 - **Parent:** SYS-022, SYS-021
 - **Acceptance criteria:** The shop's design check accepts the files; every BOM line shows stock and price (spike 7.4); the number of extended parts is stated in the BOM; the BOM or the module datasheet names a chip revision of at least v0.3.
@@ -122,7 +122,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RoHS Art. 4 *(supplier declarations)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-11-17, in the working session, with the amendment on through-hole parts; recorded by the assistant, `docs/journal/2026-11-17-p1-order-owner-decisions.md`). Shop: JLCPCB Economic PCBA (owner answer); its rules are not read yet. Open: the amendment conflicts with the rationale SYS-022 (no hand soldering, Draft) for a product.
-- **Proposed amendment (assistant, 2026-12-25; not approved):** "are soldered by hand after the shop assembly" becomes "may be fitted by the shop". Reason: the owner decided on 2026-12-24 that JLCPCB fits J1 (`docs/journal/2026-12-24-board-plan-approval.md`, item 5).
+- **Approved amendment, folded into the text above (owner, 2026-12-25, decision D106 in `docs/journal/2026-12-25-board-store-approval.md`):** "are soldered by hand after the shop assembly" became "may be fitted by the shop". Reason: the owner decided on 2026-12-24 that JLCPCB fits J1 (`docs/journal/2026-12-24-board-plan-approval.md`, item 5).
 
 ### HW-009 Design checks
 

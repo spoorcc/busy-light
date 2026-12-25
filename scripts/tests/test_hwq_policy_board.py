@@ -52,8 +52,8 @@ class BoardPolicyTests(unittest.TestCase):
         self.assertIn("BUTTON", p.exposed_nets)
 
     def test_policy_loads_and_dry_runs(self) -> None:
-        """The schematic group of the gate runs with this policy: the SQ-07 waiver matches its
-        finding and names an Approved deviation (else the gate refuses it). The stored sheet passes
+        """The schematic group of the gate runs with this policy. SQ-07 passes without
+        a waiver since plan 34 (DEV-011 is not used any more). The stored sheet passes
         SQ-09: the three parts that U16 replaced are gone since plan 22 S5."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "g.json"
@@ -77,7 +77,7 @@ class BoardPolicyTests(unittest.TestCase):
         self.assertNotEqual(rc, 2, "a rule did not run or a waiver was refused")
         rules = report["rules"]
         self.assertEqual(rules["SQ-07"]["status"], "PASS")
-        self.assertEqual(len(rules["SQ-07"]["waived"]), 1)
+        self.assertEqual(rules["SQ-07"]["waived"], [])
         self.assertEqual(rules["SQ-09"]["findings"], [])
 
     def test_every_name_exists_in_the_netlist(self) -> None:

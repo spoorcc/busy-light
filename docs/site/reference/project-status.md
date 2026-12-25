@@ -126,18 +126,18 @@ The project has requirements, decisions, a firmware module with host tests, a st
 
 - A scripted KiCad flow makes the full schematic: USB-C input, CC detection, ESP32-C3 module and 36 LEDs.
 
-- The **stored prototype board** is round, 58.5 mm, with 4 layers and 133 parts. It has 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P). Every assembled part is on the top side. It is stored in [`hw/kicad/board/`](repo:hw/kicad/board/README.md) (2026-12-16; ADR-0028, ADR-0035, ADR-0036).
+- The **stored prototype board** is round, 58.5 mm, with 4 layers and 135 parts. It has 32 ring LEDs in two arcs plus 4 under the centre switch (Omron B3U-1000P). Every assembled part is on the top side. It is stored in [`hw/kicad/board/`](repo:hw/kicad/board/README.md) (2026-12-25; ADR-0028, ADR-0035, ADR-0036, ADR-0043).
 
 - **The board is hand-routed by script** (`hw/kicad/hand/`): exact clearance checks, 45 degree paths and fixed tracks for the links that the search does not find. There is no autorouter.
 
 - Script checks on the board:
   - strict ERC: 0 findings;
   - strict DRC: **0 unconnected items**, with only the 4 tolerated courtyard overlaps and 1 hook-area finding (DEV-004);
-  - schematic and board match; 20 of 20 placement rules and both copper checks pass; no via in a pad;
-  - supply drops of 4.8 to 10.6 mV on the main rails (analyst currents). The far +3V3 load U2 shows 40.5 mV (report only);
+  - schematic and board match; 22 of 22 placement rules and both copper checks pass; no via in a pad;
+  - supply drops of 4.8 to 10.9 mV on the main rails (analyst currents). The far +3V3 load U5 shows 38.4 mV (report only);
   - GND reference under the USB pair ([HW-025](requirements/hardware.md#hw-025-ground-reference-under-the-usb-data-pair));
-  - all 35 rules of the quality gate, with the waivers DEV-011 and DEV-012. The two-layer evidence is a trial on the placement before the design-review changes.
-- The order package job in CI builds a NOT-FOR-ORDER package for this board: 33 BOM lines, 116 placed parts, panel 58.50 x 72.46 mm. The Gerbers have not been opened.
+  - all 35 rules of the quality gate, with the waiver DEV-012. The two-layer evidence is a trial on an earlier placement.
+- The order package job in CI builds a NOT-FOR-ORDER package for this board: 33 BOM lines, 117 placed parts, panel 58.50 x 72.46 mm. The Gerbers have not been opened.
 
 - The board carries the text `lumnal ${HW_REV}`. `fab.sh` writes the revision from git into the ordered copy. Only a clean build of an annotated `hw-x.y.z` release tag on `main`, with its release record and every gate passed, is orderable. No release exists.
 

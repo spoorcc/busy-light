@@ -190,6 +190,8 @@ class PlacementWeights(unittest.TestCase):
     def test_ic_families_and_the_test_point_row(self):
         comps, _ = pcb_full.read_netlist(str(NETLIST))
         fixed = {"U9", "J1", "SW1"}
+        self.assertEqual(pcb_full.ic_families(comps, fixed), [])       # plan 34: no two ICs of the board share a footprint
+        comps = {**comps, "U98": comps["U7"], "U99": comps["U7"]}
         ics = pcb_full.ic_families(comps, fixed)
         self.assertTrue(ics)
         self.assertTrue(all(r.startswith("U") for f in ics for r in f))
@@ -197,12 +199,13 @@ class PlacementWeights(unittest.TestCase):
         self.assertTrue(all(len({comps[r][1] for r in f}) == 1 for f in ics))
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
-        # TP1 to TP14 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6; TP13 and TP14 are UART0)
-        self.assertEqual(len(row[0]), 14)
+        # TP1 to TP14 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6; TP13 and TP14 are UART0; TP15 and TP16 plan 34)
+        self.assertEqual(len(row[0]), 16)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 
     def test_strict_ic_rule_is_a_switch_and_ics_stay_in_the_soft_families_without_it(self):
         comps, _ = pcb_full.read_netlist(str(NETLIST))
+        comps = {**comps, "U99": comps["U7"]}                          # a second IC with the same footprint
         fixed = {"U9", "J1", "SW1"}
         soft, strict = pcb_full.orientation_families(comps, fixed, strict_ics=False)
         self.assertEqual(strict, [])

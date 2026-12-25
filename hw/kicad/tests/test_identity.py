@@ -99,7 +99,7 @@ class OnTheStoredBoard(unittest.TestCase):
         fields = [f for fp in self.board.GetFootprints() for f in fp.GetFields()
                   if f.IsVisible() and f.GetLayer() == pcbnew.B_SilkS]
         self.assertEqual(len(texts) - 1, 0)
-        self.assertEqual(sorted(f.GetText() for f in fields), sorted("TP%d" % i for i in range(1, 15)))
+        self.assertEqual(sorted(f.GetText() for f in fields), sorted("TP%d" % i for i in range(1, 17)))
         self.assertGreaterEqual(len(obstacles), 100)
 
     def test_the_led_arc_ends_and_the_ics_are_named_on_the_top_silkscreen(self):

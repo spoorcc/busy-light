@@ -1,6 +1,6 @@
 # 34 -- Board changes before the first order (design doc)
 
-- **Status:** Approved, revision 3 (after two reviews, RV-046). The owner (Ben Spoor) approved it on 2026-12-24, with ADR-0043 and the four questions of section 7 (`docs/journal/2026-12-24-board-plan-approval.md`). The store of the board (step 10) needs a separate answer.
+- **Status:** Approved, revision 3 (after two reviews, RV-046). The owner (Ben Spoor) approved it on 2026-12-24, with ADR-0043 and the four questions of section 7 (`docs/journal/2026-12-24-board-plan-approval.md`). The board is stored since 2026-12-25 (step 10, decision D103).
 - **Date:** 2026-12-24  **Owner:** Ben Spoor
 - **Area:** hw
 - **Requirements addressed:** HW-008, HW-015, HW-017, HW-018, HW-020, HW-021, SW-005, SW-009; RISK-046, RISK-056

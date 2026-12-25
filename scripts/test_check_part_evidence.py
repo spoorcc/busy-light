@@ -509,7 +509,7 @@ def test_the_stored_netlist_outside_the_footprint_rule_is_a_note(
 ) -> None:
     code, out = run(pe.PARTS_DIR, monkeypatch, tmp_path, "--netlist", str(STORED_NETLIST))
     assert code == 0
-    for ref in ("C26", "C32", "C33", "C34", "DZ1", "R23", "TP7"):
+    for ref in ("C26", "C32", "C33", "C34", "R23", "TP7"):
         assert ref in out, ref
 
 
@@ -551,7 +551,6 @@ def test_the_stored_evidence_names_the_new_parts_and_the_b3u() -> None:
     assert {
         "R28",
         "C55",
-        "C56",
         "C60",
         "TP8",
         "TP9",

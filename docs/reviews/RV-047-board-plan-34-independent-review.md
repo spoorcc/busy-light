@@ -1,6 +1,6 @@
 # Review Record RV-047
 
-- **Subject:** new board of plan 34 (hand-flow run a6), schematic, netlist and trial order package. The board was not stored at the time of the review.
+- **Subject:** new board of plan 34 (hand-flow run a6), schematic, netlist and trial order package. The stored board of 2026-12-25 is run a7: run a6 with the correction of finding 5.
 - **Type:** Design
 - **Date:** 2026-12-25  **Reviewer(s):** a stateless reviewer agent (desk review); check of the findings by the assistant  **Independent?** yes for the findings; no for the check. No human reviewed the board.
 - **Plan:** `docs/plans/34-board-changes-before-order.md` step 9
@@ -23,7 +23,7 @@
 | 11 | Low | 21 signal vias have no GND via within 2 mm | `hand/edge_ground.py` reports them in the run log | Accepted for the prototype (assistant) |
 | 12 | Low | C34 is about 5 mm from pin 5 of U5 | Next route | Open |
 | 13 | Low | J1 extends 2.4 mm past the edge, on a side without a rail | Remark added to the order notes | Open (order day) |
-| 14 | Low | HW-008 still says that J1 is soldered by hand | Proposed amendment in HW-008 | Open (owner) |
+| 14 | Low | HW-008 still says that J1 is soldered by hand | HW-008 amended (owner, D106) | Corrected |
 | 15 | Low | The test pads show numbers, not functions | The bring-up procedure names the function with each number | No change |
 
 The reviewer found no wrong pinout and no wrong net. The reviewer compared the pins of U7, U1 and the LEDs with the datasheets.

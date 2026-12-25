@@ -1,36 +1,36 @@
 {
   "$schema": "https://schemas.kicad.org/drc.v1.json",
   "coordinate_units": "mm",
-  "date": "2026-12-16T21:24:05",
+  "date": "2026-12-25T06:13:44",
   "ignored_checks": [],
   "included_severities": [
     "error",
     "warning",
     "exclusion"
   ],
-  "kicad_version": "10.0.8",
+  "kicad_version": "10.0.9",
   "schematic_parity": [],
-  "source": "busy_light.kicad_pcb",
+  "source": "lumnal.kicad_pcb",
   "unconnected_items": [],
   "violations": [
     {
       "description": "Courtyards overlap",
       "items": [
         {
-          "description": "Footprint D16",
-          "pos": {
-            "x": 16.341007,
-            "y": 29.217976
-          },
-          "uuid": "1918fd74-e180-59e2-a3af-ac634925ef0c"
-        },
-        {
           "description": "Footprint U9",
           "pos": {
             "x": 22.504342,
             "y": 40.0
           },
-          "uuid": "26b86dd9-07de-5044-a414-4cd18efefcf3"
+          "uuid": "4154a452-6813-5af3-83d5-a87682bec363"
+        },
+        {
+          "description": "Footprint D18",
+          "pos": {
+            "x": 18.252414,
+            "y": 54.249298
+          },
+          "uuid": "6c4078ac-6838-567f-b9bf-e8e18d7a729b"
         }
       ],
       "severity": "error",
@@ -45,7 +45,7 @@
             "x": 22.504342,
             "y": 40.0
           },
-          "uuid": "26b86dd9-07de-5044-a414-4cd18efefcf3"
+          "uuid": "4154a452-6813-5af3-83d5-a87682bec363"
         },
         {
           "description": "Footprint D15",
@@ -68,15 +68,15 @@
             "x": 22.504342,
             "y": 40.0
           },
-          "uuid": "26b86dd9-07de-5044-a414-4cd18efefcf3"
+          "uuid": "4154a452-6813-5af3-83d5-a87682bec363"
         },
         {
-          "description": "Footprint D17",
+          "description": "Footprint D16",
           "pos": {
             "x": 16.341007,
-            "y": 50.782024
+            "y": 29.217976
           },
-          "uuid": "a82555b8-f54b-5b79-8b52-ae22ee000cf8"
+          "uuid": "9d81049b-9e94-55c1-bc99-240f4715a794"
         }
       ],
       "severity": "error",
@@ -91,15 +91,15 @@
             "x": 22.504342,
             "y": 40.0
           },
-          "uuid": "26b86dd9-07de-5044-a414-4cd18efefcf3"
+          "uuid": "4154a452-6813-5af3-83d5-a87682bec363"
         },
         {
-          "description": "Footprint D18",
+          "description": "Footprint D17",
           "pos": {
-            "x": 18.252414,
-            "y": 54.249298
+            "x": 16.341007,
+            "y": 50.782024
           },
-          "uuid": "bb3667e6-039a-5c31-9438-378916a90997"
+          "uuid": "ff50d0ed-4aaf-5ca0-91da-7f4a86bfc16a"
         }
       ],
       "severity": "error",
@@ -114,12 +114,12 @@
             "x": 22.504342,
             "y": 40.0
           },
-          "uuid": "26b86dd9-07de-5044-a414-4cd18efefcf3"
+          "uuid": "4154a452-6813-5af3-83d5-a87682bec363"
         }
       ],
       "severity": "error",
       "type": "items_not_allowed"
     }
   ],
-  "load_sentinel_findings": 139
+  "load_sentinel_findings": 141
 }

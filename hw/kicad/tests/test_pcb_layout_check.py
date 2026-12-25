@@ -406,7 +406,7 @@ class StoredBoard(unittest.TestCase):
 
     def test_the_stored_board_meets_the_rules_and_both_copper_checks(self):
         doc, code = L.build_document(self.board, L.rules_for(self.board))
-        self.assertEqual(len(doc["rules"]), 20)
+        self.assertEqual(len(doc["rules"]), 22)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 
 

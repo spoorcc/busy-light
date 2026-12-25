@@ -43,11 +43,11 @@ class StoredBoard(unittest.TestCase):
         self.assertEqual(self.info["overlap_mm2"], 0.0)
 
     def test_the_stored_board_record(self):
-        """Plan 11 S6 and plan 22 S5: 58.5 mm, 36 LEDs, no tab and no slot (ADR-0027, ADR-0028). 133 parts since the design
-        review (HW-019): U10 and C59 are gone (ADR-0036), C60, R29, TP13 and TP14 are new."""
+        """Plan 11 S6 and plan 22 S5: 58.5 mm, 36 LEDs, no tab and no slot (ADR-0027, ADR-0028). 135 parts since plan 34
+        (ADR-0043): U2, C56, DZ1 and R29 are gone, C61, R30, R31, R32, TP15 and TP16 are new."""
         self.assertEqual((self.info["r_pcb"], self.info["n_led"], self.info["tab_r"]), (29.25, 36, None))
         parts = [r for r in self.fps if not r.startswith("FID")]
-        self.assertEqual(len(parts), 133)                          # the finisher adds the fiducials FID1 and up
+        self.assertEqual(len(parts), 135)                          # the finisher adds the fiducials FID1 and up
         radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in self.board.GetDrawings()
                  if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC}
         self.assertIn(29.25, radii)
