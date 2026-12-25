@@ -12,5 +12,15 @@ four numbered questions. The owner answered: "Ja op alles" (Yes to everything).
 | 3 | <a id="D105"></a>D105 | Close deviation DEV-011? The new circuit does not need it | Closed |
 | 4 | <a id="D106"></a>D106 | May HW-008 say that JLCPCB may fit the USB connector? | Approved |
 
+Hashes of D104 (SHA-256). The question named the files; the assistant computed the hashes, and the files did not change after the question.
+
+| File | SHA-256 |
+|---|---|
+| `scripts/hwq/policy/lumnal.json` | `37ddf519b6d9e79576784cbcae1070f1a087c60d5454042eadc3c5645a3e1a88` |
+| `scripts/hwq/thresholds.py` | `a993b4e23085796fb1b4426e74def617cd3f244f295477a96766062c69f36777` |
+| `scripts/hwq/rules/strict.kicad_dru` | `52b498a05eda09d9b6ff1211cbbc9513829eac24faf83c0ccf8566185539cde6` |
+| `hw/kicad/gen/pcb_power_check.py` | `5d2dbdcd4de807324562ffbde7cac36a526079041636bca4f296c40898f61b42` |
+| `hw/kicad/gen/pcb_layout_check.py` | `8c01630f60c5d526d01d2fd8d05f9db1d47a51c2263571829167656e5a34e2e7` |
+
 **Not covered:** an order of the board, a release tag, the choice of the surface finish and the stackup, and the approval of the draft bring-up procedure.
 The store is not an approval of the board as a design.
