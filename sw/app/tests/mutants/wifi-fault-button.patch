@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_plan.c
++++ b/sw/app/src/wifi/wifi_plan.c
+@@ -216,7 +216,7 @@
+ 	case W_LOST:
+ 		return step_lost(p);
+ 	default: /* W_IDLE */
+-		return ((step.in == WI_BUTTON) && !p->fault) ? back_to_setup(p, WR_NONE) : WA_NONE;
++		return (step.in == WI_BUTTON) ? back_to_setup(p, WR_NONE) : WA_NONE;
+ 	}
+ }
+ 

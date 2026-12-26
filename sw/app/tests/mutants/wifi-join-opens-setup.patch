@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_plan.c
++++ b/sw/app/src/wifi/wifi_plan.c
+@@ -105,7 +105,7 @@
+ 	if (reason == WR_NONE) {
+ 		return WA_NONE;
+ 	}
+-	if (p->state == W_TRY) {
++	if (p->state != W_CHANGE) {
+ 		return back_to_setup(p, reason);
+ 	}
+ 	if (p->state == W_CHANGE) {

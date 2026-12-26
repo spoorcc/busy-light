@@ -9,6 +9,7 @@
 #ifndef LUMNAL_FRAME_MUX_H
 #define LUMNAL_FRAME_MUX_H
 
+#include "device_pattern.h"
 #include "flow/flow_safety.h"
 #include "led_out.h"
 
@@ -18,18 +19,6 @@
  */
 #define FRAME_MUX_STALL_MS 200U
 #define FRAME_MUX_LOADING_MS 1000U /* the same while it loads flows */
-
-/* Placeholders until SYS-018 is approved. */
-enum device_pattern {
-	DP_NONE,
-	DP_START,
-	DP_AP,
-	DP_CONNECTING,
-	DP_CONN_LOST,
-	DP_UPDATE,
-	DP_RESET,
-	DP_COUNT
-};
 
 enum frame_mux_rank {
 	FRAME_MUX_OFF,

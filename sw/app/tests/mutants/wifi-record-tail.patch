@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_record.c
++++ b/sw/app/src/wifi/wifi_record.c
+@@ -80,7 +80,7 @@
+ 		return false;
+ 	}
+ 	password = from[HEAD + ssid];
+-	return (password <= WIFI_PASSWORD_MAX) && (len == (HEAD + ssid + 1U + password)) &&
++	return (password <= WIFI_PASSWORD_MAX) && (len >= (HEAD + ssid + 1U + password)) &&
+ 	       !has_zero(&from[HEAD], ssid) && !has_zero(&from[HEAD + ssid + 1U], password);
+ }
+ 

@@ -130,7 +130,7 @@ ZTEST(flow_mux, test_precedence)
 			flow_shows(0x102030, true);
 		}
 		device.off = (bits & 1U) != 0;
-		device.pattern = (bits & 2U) != 0 ? DP_UPDATE : DP_NONE;
+		device.pattern = (bits & 2U) != 0 ? DP_RESET : DP_NONE;
 		flow.fault = (bits & 4U) != 0;
 		flow.src_error = (bits & 8U) != 0;
 		flow.src_stale = (bits & 16U) != 0;
@@ -146,8 +146,10 @@ ZTEST(flow_mux, test_precedence)
 
 ZTEST(flow_mux, test_placeholder_patterns)
 {
-	static const uint32_t want[] = {0,	  0xFFFFFF, 0xA000FF, 0xFFD000,
-					0xFF0000, 0x0000FF, 0x00FF00};
+	static const uint32_t want[] = {0,	  0xFFFFFF, 0x404040, 0xA000FF, 0xFF4000,
+					0xFFD000, 0x00FF00, 0xFF0000, 0x0000FF};
+
+	BUILD_ASSERT(ARRAY_SIZE(want) == DP_COUNT);
 
 	start(NO_LIMIT_UA, 0);
 	for (uint32_t p = DP_START; p < DP_COUNT; p++) {

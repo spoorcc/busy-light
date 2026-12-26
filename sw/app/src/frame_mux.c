@@ -31,10 +31,12 @@ static void fill_ring(struct flow_frame *f, struct led_rgb colour)
 
 static void pattern_frame(struct flow_frame *f, enum device_pattern pattern)
 {
+	/* Placeholders: the frames of plan 39 section 4.8 come with its step 6. */
 	static const struct led_rgb colours[DP_COUNT] = {
-	    [DP_START] = {0xFFU, 0xFFU, 0xFFU},	  [DP_AP] = {0xA0U, 0U, 0xFFU},
-	    [DP_CONNECTING] = {0xFFU, 0xD0U, 0U}, [DP_CONN_LOST] = {0xFFU, 0U, 0U},
-	    [DP_UPDATE] = {0U, 0U, 0xFFU},	  [DP_RESET] = {0U, 0xFFU, 0U},
+	    [DP_START] = {0xFFU, 0xFFU, 0xFFU},	  [DP_NOT_SET_UP] = {0x40U, 0x40U, 0x40U},
+	    [DP_SETUP] = {0xA0U, 0U, 0xFFU},	  [DP_SETUP_FAILED] = {0xFFU, 0x40U, 0U},
+	    [DP_CONNECTING] = {0xFFU, 0xD0U, 0U}, [DP_READY] = {0U, 0xFFU, 0U},
+	    [DP_CONN_LOST] = {0xFFU, 0U, 0U},	  [DP_RESET] = {0U, 0U, 0xFFU},
 	};
 
 	fill_ring(f, colours[pattern]);

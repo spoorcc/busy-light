@@ -847,6 +847,34 @@
       "file": "sw/app/src/net/tls/tls_lock.c",
       "suite": "tls_lock",
       "description": "Two threads can change the heap of the TLS library at the same time."
+    },
+    {
+      "name": "wifi-join-opens-setup",
+      "patch": "wifi-join-opens-setup.patch",
+      "file": "sw/app/src/wifi/wifi_plan.c",
+      "suite": "wifi_plan",
+      "description": "A configured device opens its setup network after a failed join: a false router can force it (ADR-0039)."
+    },
+    {
+      "name": "wifi-fault-button",
+      "patch": "wifi-fault-button.patch",
+      "file": "sw/app/src/wifi/wifi_plan.c",
+      "suite": "wifi_plan",
+      "description": "The button opens the setup after a flash fault."
+    },
+    {
+      "name": "wifi-loss-during-save",
+      "patch": "wifi-loss-during-save.patch",
+      "file": "sw/app/src/wifi/wifi_plan.c",
+      "suite": "wifi_plan",
+      "description": "A link that is lost during the save is not seen, so the device never joins again."
+    },
+    {
+      "name": "wifi-record-tail",
+      "patch": "wifi-record-tail.patch",
+      "file": "sw/app/src/wifi/wifi_record.c",
+      "suite": "wifi_record",
+      "description": "A record with bytes behind its end counts as good."
     }
   ]
 }

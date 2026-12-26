@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_plan.c
++++ b/sw/app/src/wifi/wifi_plan.c
+@@ -194,7 +194,7 @@
+ 		p->joined = true;
+ 	}
+ 	if (event == WE_LOST) {
+-		p->link_lost = true;
++		p->link_lost = false;
+ 	}
+ 	if (p->was_lost && ((now_ms - p->lost_ms) > WIFI_LOST_MS)) {
+ 		p->lost_ms = now_ms - WIFI_LOST_MS; /* so that the time never wraps */
