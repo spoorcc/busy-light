@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * TC-381, TC-382 (SYS-004, SYS-005, SYS-040, SW-026; plan 36 N2, N13): each row of the table of
- * answers. Every request goes in three ways: whole, byte by byte, and in pieces of 7 bytes.
+ * TC-381, TC-382 (SYS-004, SYS-005, SYS-040; plan 36 N2, N13; plan 39 N4): each row of the table of
+ * answers. The time limit, row 1, is in tests/net_server. Every request goes in three ways: whole,
+ * byte by byte, and in pieces of 7 bytes.
  */
 #include <errno.h>
 #include <stdio.h>
@@ -10,6 +11,7 @@
 
 #include <zephyr/ztest.h>
 
+#include "net/http_request.h"
 #include "net/push_config.h"
 #include "net/push_http.h"
 
@@ -20,15 +22,12 @@
 #define GOOD LINE "Host: x\r\n" AUTH "Content-Length: 19\r\n\r\n" STATE
 #define MUTANTS 10000U
 
-static struct push_http r;
-static struct push_gate gate;
+static struct http_request r;
+static uint8_t memory[PUSH_BODY_MAX];
 static struct {
 	uint32_t now;
 	int answer;
 	uint32_t pushes;
-	uint32_t locks;
-	bool locked;
-	bool other_first; /* while this worker waits for the lock, the other fills the window */
 	struct push_event last;
 } fake;
 
@@ -40,45 +39,26 @@ static uint32_t now_ms(void *user)
 static int push(void *user, const struct push_event *event)
 {
 	ARG_UNUSED(user);
-	zassert_false(fake.locked, "the lock of the gate is held during push");
 	fake.pushes++;
 	fake.last = *event;
 	return fake.answer;
 }
-static void lock(void *user)
-{
-	ARG_UNUSED(user);
-	zassert_false(fake.locked);
-	fake.locked = true;
-	fake.locks++;
-	if (fake.other_first) {
-		fake.now++;
-		gate.window_ms = fake.now;
-		gate.count = CONFIG_LUMNAL_PUSH_RATE;
-	}
-}
-static void unlock(void *user)
-{
-	ARG_UNUSED(user);
-	zassert_true(fake.locked);
-	fake.locked = false;
-}
-static const struct push_http_port port = {now_ms, push, lock, unlock, NULL};
-static const struct push_http_port bare = {now_ms, push, NULL, NULL, NULL};
+static const struct push_http_port port = {now_ms, push, NULL};
 
 /* The pieces are copies of their exact size, so that ASan sees a read behind the end. */
 static int feed(const char *text, size_t len, size_t piece)
 {
 	int code = 0;
 
-	push_http_begin(&r, &gate, &port);
+	http_request_begin(&r, push_http_route, memory, sizeof(memory));
 	for (size_t at = 0U; (at < len) && (code == 0); at += piece) {
 		size_t n = MIN(piece, len - at);
+		size_t used = 0U;
 		uint8_t *copy = malloc(n);
 
 		zassert_not_null(copy);
 		(void)memcpy(copy, &text[at], n);
-		code = push_http_feed(&r, copy, n);
+		code = http_request_feed(&r, copy, n, &used);
 		free(copy);
 	}
 	return code;
@@ -91,7 +71,7 @@ static void answers_n(const char *text, size_t len, int code, uint32_t pushes)
 	for (size_t i = 0U; i < ARRAY_SIZE(pieces); i++) {
 		uint32_t before = fake.pushes;
 
-		push_gate_init(&gate, TOKEN);
+		push_http_init(TOKEN, &port);
 		zassert_equal(feed(text, len, pieces[i]), code, "pieces of %zu: %u, not %d, for %s",
 			      pieces[i], r.code, code, text);
 		zassert_equal(fake.pushes - before, pushes, "%s", text);
@@ -106,7 +86,7 @@ static void before(void *unused)
 {
 	ARG_UNUSED(unused);
 	(void)memset(&fake, 0, sizeof(fake));
-	push_gate_init(&gate, TOKEN);
+	push_http_init(TOKEN, &port);
 }
 
 ZTEST(push_http, test_an_event)
@@ -129,27 +109,11 @@ ZTEST(push_http, test_an_event)
 		200);
 	/* what follows is not read */
 	answers(GOOD GOOD, 200);
-	zassert_equal(push_http_feed(&r, (const uint8_t *)GOOD, sizeof(GOOD) - 1U), 200);
-}
-
-ZTEST(push_http, test_row_1_the_time_limit)
-{
-	fake.now = UINT32_MAX - 100U; /* the clock starts again at 0 */
-	push_http_begin(&r, &gate, &port);
-	zassert_equal(push_http_left(&r), CONFIG_LUMNAL_PUSH_REQUEST_MS);
-	fake.now += CONFIG_LUMNAL_PUSH_REQUEST_MS - 1U;
-	/* bytes do not start it again */
-	zassert_equal(push_http_feed(&r, (const uint8_t *)"POST", 4U), 0);
-	zassert_equal(push_http_left(&r), 1U);
-	fake.now += 1U;
-	zassert_equal(push_http_left(&r), 0U);
-	fake.now += 100000U;
-	zassert_equal(push_http_left(&r), 0U);
 }
 
 ZTEST(push_http, test_row_2_not_http)
 {
-	static char big[PUSH_HEAD_MAX + 64U];
+	static char big[HTTP_REQUEST_HEAD_MAX + 64U];
 	size_t rest;
 	int n;
 
@@ -166,10 +130,10 @@ ZTEST(push_http, test_row_2_not_http)
 	/* headers of 2048 bytes, and one more */
 	for (size_t extra = 0U; extra < 2U; extra++) {
 		n = snprintf(big, sizeof(big), LINE AUTH "Content-Length: 19\r\nX: ");
-		rest = PUSH_HEAD_MAX + extra - (size_t)n - 4U;
+		rest = HTTP_REQUEST_HEAD_MAX + extra - (size_t)n - 4U;
 		(void)memset(&big[n], 'a', rest);
 		(void)strcpy(&big[(size_t)n + rest], "\r\n\r\n");
-		zassert_equal(strlen(big), PUSH_HEAD_MAX + extra);
+		zassert_equal(strlen(big), HTTP_REQUEST_HEAD_MAX + extra);
 		(void)strcat(big, STATE);
 		answers(big, (extra == 0U) ? 200 : 400);
 	}
@@ -220,7 +184,6 @@ ZTEST(push_http, test_row_5_the_token)
 		text[at + i] = 'g';
 		answers(text, 401);
 	}
-	zassert_equal(fake.locks, 0U, "a wrong token does not count for the rate");
 	/* a header behind the body changes nothing */
 	answers(LINE AUTH
 		"Transfer-Encoding: chunked\r\n\r\n12\r\n{\"heartbeat\":true}\r\n0\r\n" AUTH "\r\n",
@@ -254,20 +217,6 @@ ZTEST(push_http, test_row_6_the_rate)
 	}
 	zassert_equal(feed(GOOD, strlen(GOOD), 100U), 429);
 	zassert_equal(fake.pushes, CONFIG_LUMNAL_PUSH_RATE);
-	zassert_true(fake.locks > 0U);
-	/* without a lock */
-	push_gate_init(&gate, TOKEN);
-	push_http_begin(&r, &gate, &bare);
-	zassert_equal(push_http_feed(&r, (const uint8_t *)GOOD, sizeof(GOOD) - 1U), 200);
-}
-
-/* RV-050 finding 3: a time from before the lock is older than the window and opened it again. */
-ZTEST(push_http, test_the_rate_with_two_workers)
-{
-	fake.other_first = true;
-	zassert_equal(feed(GOOD, strlen(GOOD), 100U), 429);
-	fake.other_first = false;
-	zassert_equal(feed(GOOD, strlen(GOOD), 100U), 429);
 }
 
 /* A body of `len` bytes: a state with space behind it. */
@@ -320,7 +269,7 @@ ZTEST(push_http, test_a_part_of_a_request_has_no_answer)
 	size_t len = strlen(GOOD);
 
 	for (size_t n = 0U; n < len; n++) {
-		push_gate_init(&gate, TOKEN); /* complete headers count for the rate */
+		push_http_init(TOKEN, &port); /* complete headers count for the rate */
 		zassert_equal(feed(GOOD, n, 1000U), 0, "%zu bytes", n);
 	}
 	zassert_equal(fake.pushes, 0U);
@@ -340,15 +289,33 @@ ZTEST(push_http, test_the_text_of_the_answers)
 		   {409, "409 Conflict", ""},
 		   {413, "413 Payload Too Large", ""},
 		   {429, "429 Too Many Requests", "Retry-After: 1\r\n"},
-		   {503, "503 Service Unavailable", "Retry-After: 1\r\n"},
-		   {0, "400 Bad Request", ""}};
+		   {503, "503 Service Unavailable", "Retry-After: 1\r\n"}};
+	static const char *const requests[] = {GOOD,
+					       "nonsense\r\n\r\n",
+					       LINE "\r\n",
+					       "POST / HTTP/1.1\r\n\r\n",
+					       "GET /api/v1/push HTTP/1.1\r\n\r\n",
+					       GOOD,
+					       LINE AUTH "Content-Length: 1025\r\n\r\n",
+					       GOOD,
+					       GOOD};
+	static const int results[] = {0, 0, 0, 0, 0, -ENOENT, 0, 0, -EAGAIN};
 	char text[160];
+	char got[160];
 
+	BUILD_ASSERT(ARRAY_SIZE(all) == ARRAY_SIZE(requests));
 	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {
+		push_http_init(TOKEN, &port);
+		for (uint32_t k = 0U; (all[i].code == 429) && (k < CONFIG_LUMNAL_PUSH_RATE); k++) {
+			zassert_equal(feed(GOOD, strlen(GOOD), 100U), 200);
+		}
+		fake.answer = results[i];
+		zassert_equal(feed(requests[i], strlen(requests[i]), 100U), all[i].code);
 		(void)snprintf(text, sizeof(text),
 			       "HTTP/1.1 %s\r\n%sContent-Length: 0\r\nConnection: close\r\n\r\n",
 			       all[i].line, all[i].header);
-		zassert_str_equal(push_http_answer(all[i].code), text);
+		zassert_equal(http_answer_head(&r, got, sizeof(got)), strlen(text));
+		zassert_str_equal(got, text);
 	}
 }
 
@@ -373,7 +340,7 @@ ZTEST(push_http, test_changed_requests)
 			seed = (seed * 1664525U) + 1013904223U;
 			text[(seed >> 8) % len] = (char)(seed >> 24);
 		}
-		push_gate_init(&gate, TOKEN);
+		push_http_init(TOKEN, &port);
 		code = feed(text, len, 1U + ((seed >> 4) % 40U));
 		zassert_true((code == 0) || ((code >= 200) && (code <= 503)));
 		zassert_equal(fake.pushes - pushes, (code == 200) ? 1U : 0U);

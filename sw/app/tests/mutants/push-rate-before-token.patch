@@ -1,17 +1,20 @@
 --- a/sw/app/src/net/push_http.c
 +++ b/sw/app/src/net/push_http.c
-@@ -97,11 +97,11 @@
- 	if (p->method != (unsigned int)HTTP_POST) {
- 		return 405U;
+@@ -60,13 +60,13 @@
+ 		to->lines = "Allow: POST\r\n";
+ 		return 405;
  	}
-+	if (!rate_ok(r)) {
-+		return 429U;
++	if (!rate_ok()) {
++		to->lines = "Retry-After: 1\r\n";
++		return 429;
 +	}
- 	if (!token_ok(r)) {
- 		return 401U;
+ 	if (!token_ok(h)) {
+ 		to->lines = "WWW-Authenticate: Bearer\r\n";
+ 		return 401;
 -	}
--	if (!rate_ok(r)) {
--		return 429U;
+-	if (!rate_ok()) {
+-		to->lines = "Retry-After: 1\r\n";
+-		return 429;
  	}
- 	if (((p->flags & (unsigned int)F_CONTENTLENGTH) != 0U) &&
- 	    (p->content_length > PUSH_BODY_MAX)) {
+ 	return 0;
+ }

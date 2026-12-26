@@ -253,10 +253,10 @@
 
 - **Verifies:** SW-026
 - **Level:** Integration
-- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, and `sw/app/tests/push_server/` with sockets that fail.
+- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, with the limits of plan 39 (one connection at a time, ADR-0047), and `sw/app/tests/net_server/` with sockets that fail.
 - **Expected result / pass criteria:** see acceptance criteria of SW-026
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board); locks of the TLS library: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, two connections at a time); `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, one connection at a time). Host and simulation, not run on a board; locks of the TLS library: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`
 
 ### TC-382 Storage of the device identity
 
@@ -318,8 +318,8 @@
 - **Level:** Unit / integration
 - **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7.
 - **Expected result / pass criteria:** see acceptance criteria of SW-032
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** row N4: `scripts/ci_sw.sh`; the others are planned
+- **Evidence:** row N4 only: `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, host). N7, N12 and P7: TBD
 
 ### TC-393 Setup passphrase
 

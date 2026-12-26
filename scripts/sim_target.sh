@@ -79,7 +79,7 @@ static_ram() { # OBJECT...
 }
 
 echo "== sim: ESP32-C3 image with the push receiver (build check only)"
-NET_RAM_MAX=28672 # plan 36 section 4.8
+NET_RAM_MAX=16384 # one thread (ADR-0047, plan 39 step 1); plan 36 section 4.8 gave 28672 for two
 west build -b esp32c3_devkitm -d build-c3-push sw/app -- -DEXTRA_CONF_FILE=push_check.conf
 net_ram="$(static_ram build-c3-push/CMakeFiles/app.dir/src/net/*.obj)"
 echo "sim: static RAM of src/net/: $net_ram bytes of $NET_RAM_MAX"

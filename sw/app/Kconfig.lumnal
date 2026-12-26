@@ -232,15 +232,22 @@ config LUMNAL_PUSH_ADDRESS
 	default "127.0.0.1" if ARCH_POSIX
 	default "0.0.0.0"
 
-config LUMNAL_PUSH_WORKERS
-	int "Requests at the same time"
-	default 2
-	range 1 4
+config LUMNAL_NET_FIRST_MS
+	int "Time for the first byte after the handshake (ms)"
+	default 1000
+	range 100 5000
 	help
-	  SW-026 [2].
+	  SW-026: one client at a time, so a silent one must go soon.
+
+config LUMNAL_NET_NEXT_MS
+	int "Time for the first byte of a next request (ms)"
+	default 300
+	range 50 5000
+	help
+	  Plan 39 section 4.5: a browser sends more requests in one connection. A push does not.
 
 config LUMNAL_PUSH_REQUEST_MS
-	int "Time limit of a request after the handshake (ms)"
+	int "Time limit of all requests of a connection after the handshake (ms)"
 	default 3000
 	range 500 10000
 	help
@@ -252,12 +259,12 @@ config LUMNAL_PUSH_RATE
 	range 1 100
 
 config LUMNAL_PUSH_STACK
-	int "Stack of a worker in bytes"
+	int "Stack of the server thread in bytes"
 	default 8192
 	range 4096 32768
 
 config LUMNAL_PUSH_PRIORITY
-	int "Priority of the workers: below the main loop and the flow thread"
+	int "Priority of the server thread: below the main loop and the flow thread"
 	default 5
 	range 3 14
 
@@ -295,7 +302,7 @@ config LUMNAL_POLL_STACK
 	range 4096 32768
 
 config LUMNAL_POLL_PRIORITY
-	int "Priority of the poll thread: below the push workers"
+	int "Priority of the poll thread: below the server thread"
 	default 6
 	range 4 14
 

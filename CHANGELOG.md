@@ -69,6 +69,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **The device answers one connection at a time** (SW-002, SW-026, SW-032, ADR-0047, plan 39 step 1, on the PC): a client that stops can delay the next message by at most 5 s. A client that sends nothing after the handshake loses its connection after 1 s. The answers to a push message are the same as before. The firmware needs one thread less, and the TLS memory is 60 000 bytes in place of 72 000
 - **KiCad 10.0.9 in CI and for the order files** (HW-008, HW-019): the stored board was saved with 10.0.9, and 10.0.8 writes some lines in another way. The image is pinned by digest.
 - **Housing: the USB plug fits, and the cable does not load the solder** (MECH-004, MECH-009, MECH-016, plan 37, ADR-0045): a flat face with a small opening replaces the large window, so a thick plug stays outside. Solid stops take the push of the plug, two spring hooks replace blocks that could not bend, and a key stops wrong assembly. The lugs of the back are longer. Model only: nothing is printed
 - **ENIG finish and two basic capacitors for the first order** (HW-008, HW-028, D107 to D109): the 36 LED capacitors are Yageo CC0603KRX7R9BB104 and C34 is FH 0402B102K500NT. This saves two feeder fees. No copper changed

@@ -7,7 +7,8 @@
 #include "cfg/cfg_flash_zephyr.h"
 #include "power_cap_zephyr.h"
 #if defined(CONFIG_LUMNAL_PUSH)
-#include "net/push_server.h"
+#include "net/net_server.h"
+#include "net/push_http.h"
 #endif
 #if defined(CONFIG_LUMNAL_POLL)
 #include "poll/poll_thread.h"
@@ -71,7 +72,7 @@ int main(void)
 	}
 #endif
 #if defined(CONFIG_LUMNAL_PUSH)
-	if ((identity == 0) && (push_server_start() != 0)) {
+	if ((identity == 0) && (net_server_start(push_http_route) != 0)) {
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 		posix_exit(1); /* the same reason */
 #endif

@@ -33,8 +33,9 @@ target_sources(app PRIVATE
 
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
-  target_sources(app PRIVATE src/net/push_body.c src/net/push_http.c src/net/identity.c
-                             src/net/net_limit.c src/net/push_server.c src/net/tls/tls_lock.c)
+  target_sources(app PRIVATE src/net/http_request.c src/net/push_body.c src/net/push_http.c
+                             src/net/identity.c src/net/net_limit.c src/net/net_server.c
+                             src/net/tls/tls_lock.c)
   zephyr_include_directories(src/net/tls) # the TLS library includes its files
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
 endif()

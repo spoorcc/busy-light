@@ -14,7 +14,7 @@
 
 #if defined(CONFIG_LUMNAL_PUSH)
 #include "net/identity.h"
-#include "net/push_server.h"
+#include "net/net_server.h"
 #endif
 
 LOG_MODULE_REGISTER(app_start, LOG_LEVEL_INF);
@@ -31,7 +31,7 @@ static int load_network_areas(const struct app_flash *flash)
 
 #if defined(CONFIG_LUMNAL_PUSH)
 	size_t size = 0U;
-	k_thread_stack_t *stack = push_server_stack(&size);
+	k_thread_stack_t *stack = net_server_stack(&size);
 
 	power_cap_zephyr_set_frame_hook(NULL, NULL);
 	power_cap_zephyr_pass();

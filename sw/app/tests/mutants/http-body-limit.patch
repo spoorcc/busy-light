@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/http_request.c
++++ b/sw/app/src/net/http_request.c
+@@ -103,7 +103,7 @@
+ 	}
+ 	r->body_max = (r->handler->body_max < r->body_cap) ? r->handler->body_max : r->body_cap;
+ 	if (((p->flags & (unsigned int)F_CONTENTLENGTH) != 0U) &&
+-	    (p->content_length > r->body_max)) {
++	    (p->content_length >= r->body_max)) {
+ 		return 413U;
+ 	}
+ 	return 0U;

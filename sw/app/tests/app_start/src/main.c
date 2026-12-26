@@ -23,7 +23,7 @@
 #include "power_cap_zephyr.h"
 #if defined(CONFIG_LUMNAL_PUSH)
 #include "net/identity.h"
-#include "net/push_server.h"
+#include "net/net_server.h"
 #endif
 
 #define FLOW_TEXT(colour)                                                                          \
@@ -57,9 +57,9 @@ static const struct app_flash no_flash;
 
 #if defined(CONFIG_LUMNAL_PUSH)
 #define NO_IDENTITY (-EIO)
-/* push_server.c needs sockets; app_start uses only its stack. */
+/* net_server.c needs sockets; app_start uses only its stack. */
 static K_THREAD_STACK_DEFINE(worker_stack, CONFIG_LUMNAL_PUSH_STACK);
-k_thread_stack_t *push_server_stack(size_t *size)
+k_thread_stack_t *net_server_stack(size_t *size)
 {
 	*size = K_THREAD_STACK_SIZEOF(worker_stack);
 	return worker_stack;

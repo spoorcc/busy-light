@@ -313,18 +313,25 @@ def test_more_than_10_messages_in_a_second(sim, token) -> None:
 # ---- clients that stop or send nonsense (N7 to N10, N13) ----
 
 
-@pytest.mark.parametrize("clients", [1, 2])
-def test_a_client_with_half_a_request(token, clients) -> None:
-    stopped = [tls() for _ in range(clients)]
+def test_a_client_with_half_a_request(token) -> None:
+    """SW-026, D120: it holds the only connection until its limit."""
+    client = tls()
     begin = time.monotonic()
-    for client in stopped:
-        client.sendall(text_of(GOOD, token)[:-3])
+    client.sendall(text_of(GOOD, token)[:-3])
     assert send(token, state="success") == 200
-    delay = time.monotonic() - begin
-    assert delay < (1.0 if clients == 1 else 3.0 + SLACK_S), "with two, it waits for their limit"
-    for client in stopped:
-        assert ends_in(client, begin) < LIMIT_S + SLACK_S
-        client.close()
+    assert 2.0 < time.monotonic() - begin < 3.0 + SLACK_S
+    assert ends_in(client, begin) < LIMIT_S + SLACK_S
+    client.close()
+
+
+def test_a_silent_client(token) -> None:
+    """The first byte must come within 1 s after the handshake."""
+    client = tls()
+    begin = time.monotonic()
+    assert send(token, state="success") == 200
+    assert time.monotonic() - begin < 1.0 + SLACK_S
+    assert ends_in(client, begin) < 1.0 + SLACK_S
+    client.close()
 
 
 def test_a_client_that_stops_in_the_handshake(token) -> None:

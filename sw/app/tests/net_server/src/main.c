@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * TC-381 (SW-026; plan 36 section 4.4): the sockets and threads of the push receiver with sockets
+ * TC-381 (SW-026; plan 39 section 4.5): the sockets and the thread of the server with sockets
  * of the test, which can fail and can be slow. The real ones run in sw/app/sim_tests/test_push.py.
  */
 #include <errno.h>
@@ -13,12 +13,14 @@
 #include "flow_thread.h"
 #include "net/identity.h"
 #include "net/net_limit.h"
-#include "net/push_server.h"
+#include "net/net_server.h"
+#include "net/push_http.h"
 
 #define TOKEN "0123456789abcdef0123456789abcdef"
 #define HEAD "POST " PUSH_PATH " HTTP/1.1\r\nAuthorization: Bearer " TOKEN "\r\n"
 #define GOOD HEAD "Content-Length: 19\r\n\r\n{\"state\":\"success\"}"
 #define WRONG "GET / HTTP/1.1\r\n\r\n"
+#define PAGE "GET /page HTTP/1.1\r\n\r\n"
 #define LISTENER 7
 #define FIRST_FD 20
 #define CONNECTIONS 32U
@@ -27,16 +29,20 @@
 struct client {
 	int accept_error; /* not 0: accept fails with it */
 	const char *text;
-	size_t piece;	 /* bytes for each recv, 0: all */
-	uint32_t gap_ms; /* before each recv gives data */
-	bool ends;	 /* closes its side after the text */
-	bool chatters;	 /* sends for ever after the text */
-	size_t takes;	 /* bytes for each send, 0: all */
-	int send_error;	 /* not 0: send fails with it */
-	bool no_limit;	 /* setsockopt fails */
-	size_t at;	 /* bytes that it sent */
-	char got[256];	 /* the answer */
+	size_t piece;	  /* bytes for each recv, 0: all */
+	uint32_t gap_ms;  /* before each recv gives data */
+	bool ends;	  /* closes its side after the text */
+	bool chatters;	  /* sends for ever after the text */
+	size_t takes;	  /* bytes for each send, 0: all */
+	int send_error;	  /* not 0: send fails with it */
+	bool no_limit;	  /* setsockopt fails */
+	const char *next; /* sent after the first answer */
+	uint32_t next_ms; /* that long after it */
+	bool again;	  /* and after each other answer */
+	size_t at;	  /* bytes that it sent */
+	char got[1024];	  /* the answer */
 	size_t got_len;
+	uint32_t answers; /* calls of send since its last request */
 	uint32_t recv_ms; /* the time limits now */
 	uint32_t accepted_ms;
 	uint32_t closed_ms;
@@ -58,15 +64,15 @@ static struct {
 
 /* ---- the limit of net_limit.c, which has its own suite ---- */
 
-static bool joined[CONFIG_LUMNAL_PUSH_WORKERS];
+static bool joined;
 static bool handshake_limit;
 static uint32_t limit_ms;
 
 void net_limit_join(size_t index)
 {
-	zassert_true(index < ARRAY_SIZE(joined));
-	zassert_false(joined[index]);
-	joined[index] = true;
+	zassert_equal(index, NET_LIMIT_SERVER);
+	zassert_false(joined);
+	joined = true;
 }
 void net_limit_from_next_read(uint32_t ms)
 {
@@ -177,6 +183,14 @@ ssize_t __wrap_z_impl_zsock_recvfrom(int fd, void *to, size_t max, int flags,
 	ARG_UNUSED(flags);
 	ARG_UNUSED(addr);
 	ARG_UNUSED(len);
+	if ((n == 0U) && (c->next != NULL) && (c->answers > 0U)) {
+		c->text = c->next;
+		c->next = c->again ? c->next : NULL;
+		c->at = 0U;
+		c->gap_ms = c->next_ms;
+		c->answers = 0U;
+		n = MIN(strlen(c->text), max);
+	}
 	if ((n == 0U) && c->ends) {
 		return 0;
 	}
@@ -216,6 +230,7 @@ ssize_t __wrap_z_impl_zsock_sendto(int fd, const void *from, size_t n, int flags
 	zassert_true(c->got_len + n < sizeof(c->got));
 	(void)memcpy(&c->got[c->got_len], from, n);
 	c->got_len += n;
+	c->answers++;
 	return (ssize_t)n;
 }
 int __wrap_z_impl_zsock_close(int fd)
@@ -230,6 +245,37 @@ int __wrap_z_impl_zsock_close(int fd)
 }
 
 /* ---- the other modules ---- */
+
+/* A page beside the push, which keeps the connection open. */
+static int page_head(void *user, const struct http_head *h, struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	ARG_UNUSED(to);
+	return 0;
+}
+static int page_body(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		     struct http_answer *to)
+{
+	static const uint8_t text[] = "page";
+	static char lines[600];
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(body);
+	ARG_UNUSED(len);
+	*to = (struct http_answer){.type = "text/html", .body = text, .len = 4U, .keep = true};
+	if (h->query[0] == 'x') { /* a head that does not fit */
+		(void)memset(lines, 'a', sizeof(lines) - 1U);
+		to->lines = lines;
+	}
+	return (h->query[0] == 'e') ? 409 : 200;
+}
+static const struct http_handler *route(const struct http_head *h)
+{
+	static const struct http_handler page = {page_head, page_body, 0U, NULL};
+
+	return (strcmp(h->path, "/page") == 0) ? &page : push_http_route(h);
+}
 
 int flow_thread_push(const struct push_event *event)
 {
@@ -252,20 +298,20 @@ static void *setup(void)
 	size_t size = 0U;
 	int calls;
 
-	zassert_not_null(push_server_stack(&size));
+	zassert_not_null(net_server_stack(&size));
 	zassert_true(size >= CONFIG_LUMNAL_PUSH_STACK);
 	/* socket, three options, bind, listen and fcntl */
 	for (calls = 1; calls <= 7; calls++) {
 		opening.fail_at = calls;
 		opening.calls = 0;
 		opening.closes = 0U;
-		zassert_equal(push_server_start(), -EADDRINUSE, "call %d", calls);
+		zassert_equal(net_server_start(route), -EADDRINUSE, "call %d", calls);
 		zassert_equal(opening.closes, (calls == 1) ? 0U : 1U, "call %d", calls);
 	}
 	opening.fail_at = 0;
 	opening.calls = 0;
 	opening.closes = 0U;
-	zassert_ok(push_server_start());
+	zassert_ok(net_server_start(route));
 	zassert_equal(opening.calls, 7);
 	zassert_equal(opening.suite, 0xC02B, "only ECDHE-ECDSA-AES128-GCM-SHA256 (RFC 5289)");
 	zassert_equal(opening.closes, 0U);
@@ -306,7 +352,7 @@ static void expect_code(const struct client *c, const char *code)
 	zassert_mem_equal(&c->got[c->got_len - 4U], "\r\n\r\n", 4U, "the complete answer");
 }
 
-ZTEST(push_server, test_a_correct_message)
+ZTEST(net_server, test_a_correct_message)
 {
 	struct client *c = connect_with((struct client){.text = GOOD});
 	struct client *slow = connect_with((struct client){.text = GOOD, .piece = 1U, .takes = 1U});
@@ -318,27 +364,84 @@ ZTEST(push_server, test_a_correct_message)
 	zassert_true(open_time(c) < 50U, "no wait after a good answer");
 }
 
-ZTEST(push_server, test_a_client_that_stops_or_is_slow)
+/* The number of answers in what the client got. */
+static uint32_t count(const struct client *c)
 {
-	/* silent, one byte in 400 ms, and gone */
+	uint32_t n = 0U;
+
+	for (const char *at = c->got; (at = strstr(at, "HTTP/1.1 ")) != NULL; at++) {
+		n++;
+	}
+	return n;
+}
+
+ZTEST(net_server, test_a_client_that_stops_or_is_slow)
+{
+	/* silent, one byte in 400 ms, half a request, and gone: one after the other */
 	struct client *silent = connect_with((struct client){.text = ""});
 	struct client *slow =
 	    connect_with((struct client){.text = GOOD, .piece = 1U, .gap_ms = 400U});
-	struct client *gone;
+	struct client *half = connect_with((struct client){.text = HEAD});
+	struct client *gone = connect_with((struct client){.text = HEAD, .ends = true});
 
-	k_msleep(4000);
-	zassert_within(open_time(silent), CONFIG_LUMNAL_PUSH_REQUEST_MS, 50U);
+	k_msleep(8000);
+	zassert_within(open_time(silent), CONFIG_LUMNAL_NET_FIRST_MS, 50U);
 	zassert_within(open_time(slow), CONFIG_LUMNAL_PUSH_REQUEST_MS, 50U);
+	zassert_within(open_time(half), CONFIG_LUMNAL_PUSH_REQUEST_MS, 50U);
 	zassert_true(slow->at > 5U);
-	gone = connect_with((struct client){.text = HEAD, .ends = true});
-	k_msleep(100);
 	zassert_true(open_time(gone) < 50U);
-	zassert_equal(silent->got_len + slow->got_len + gone->got_len, 0U);
+	zassert_equal(silent->got_len + slow->got_len + half->got_len + gone->got_len, 0U);
 	zassert_equal(pushes, 0U);
 }
 
+/* Plan 39 section 4.5: a browser sends its requests in one connection. */
+ZTEST(net_server, test_more_requests_in_one_connection)
+{
+	struct client *packet = connect_with((struct client){.text = PAGE PAGE GOOD PAGE});
+	struct client *later =
+	    connect_with((struct client){.text = PAGE, .next = PAGE, .next_ms = 250U});
+	struct client *late;
+	struct client *busy;
+
+	k_msleep(1500);
+	/* a push ends the connection, and nothing behind it is read */
+	zassert_equal(count(packet), 3U);
+	zassert_equal(pushes, 1U);
+	zassert_true(open_time(packet) < 50U);
+	zassert_not_null(strstr(packet->got, "Connection: keep-alive\r\n\r\npage"));
+	/* one more in time, and then none */
+	zassert_equal(count(later), 2U);
+	zassert_within(open_time(later), 250U + CONFIG_LUMNAL_NET_NEXT_MS, 50U);
+	/* too late */
+	late = connect_with((struct client){
+	    .text = PAGE, .next = PAGE, .next_ms = CONFIG_LUMNAL_NET_NEXT_MS + 50U});
+	/* a client that never stops: SW-026 holds for the connection, not for each request */
+	busy = connect_with(
+	    (struct client){.text = PAGE, .next = PAGE, .next_ms = 280U, .again = true});
+	k_msleep(5000);
+	zassert_equal(count(late), 1U);
+	zassert_within(open_time(late), CONFIG_LUMNAL_NET_NEXT_MS, 50U);
+	zassert_within(open_time(busy), CONFIG_LUMNAL_PUSH_REQUEST_MS, 50U);
+	zassert_true(count(busy) >= 9U);
+}
+
+ZTEST(net_server, test_answers_of_a_page)
+{
+	/* a refusal that keeps the connection */
+	struct client *refused =
+	    connect_with((struct client){.text = "GET /page?e HTTP/1.1\r\n\r\n" PAGE});
+	struct client *large =
+	    connect_with((struct client){.text = "GET /page?x HTTP/1.1\r\n\r\n"});
+
+	k_msleep(1000);
+	zassert_mem_equal(refused->got, "HTTP/1.1 409", 12U);
+	zassert_equal(count(refused), 2U);
+	zassert_equal(large->got_len, 0U, "no half of an answer");
+	zassert_true(open_time(large) < 50U);
+}
+
 /* The client can read the answer before the end, but it cannot keep the connection. */
-ZTEST(push_server, test_the_end_after_a_refusal)
+ZTEST(net_server, test_the_end_after_a_refusal)
 {
 	struct client *silent = connect_with((struct client){.text = WRONG});
 	struct client *talks;
@@ -356,7 +459,7 @@ ZTEST(push_server, test_the_end_after_a_refusal)
 	zassert_true(open_time(gone) < 50U);
 }
 
-ZTEST(push_server, test_an_answer_that_does_not_arrive)
+ZTEST(net_server, test_an_answer_that_does_not_arrive)
 {
 	struct client *error = connect_with(
 	    (struct client){.text = WRONG, .send_error = ECONNRESET, .chatters = true});
@@ -366,7 +469,7 @@ ZTEST(push_server, test_an_answer_that_does_not_arrive)
 }
 
 /* Without a time limit, a call on the socket could wait for ever: so there is no call. */
-ZTEST(push_server, test_no_time_limit_no_read)
+ZTEST(net_server, test_no_time_limit_no_read)
 {
 	struct client *c = connect_with((struct client){.text = GOOD, .no_limit = true});
 
@@ -376,24 +479,27 @@ ZTEST(push_server, test_no_time_limit_no_read)
 	zassert_equal(pushes, 0U);
 }
 
-/* SW-026: a slow client holds one worker, and the other one takes the next client. */
-ZTEST(push_server, test_one_slow_client_does_not_stop_another)
+/* SW-026, D120: one client at a time; a bad one holds the others for its limit and no longer. */
+ZTEST(net_server, test_one_slow_client_and_others)
 {
-	struct client *slow = connect_with((struct client){.text = ""});
+	struct client *slow = connect_with((struct client){.text = HEAD});
 	struct client *good[5];
 
 	for (size_t i = 0U; i < ARRAY_SIZE(good); i++) {
 		good[i] = connect_with((struct client){.text = GOOD});
 	}
-	k_msleep(500);
+	k_msleep(2900);
 	zassert_equal(slow->closes, 0U);
+	zassert_equal(accepted, 1U);
+	k_msleep(600);
+	zassert_equal(slow->closes, 1U);
 	for (size_t i = 0U; i < ARRAY_SIZE(good); i++) {
 		expect_code(good[i], "200");
 	}
 }
 
 /* No memory or no place for a socket: a wait, or the thread runs all the time. Else no wait. */
-ZTEST(push_server, test_errors_of_accept)
+ZTEST(net_server, test_errors_of_accept)
 {
 	static const int faults[] = {EBADF, ENOMEM, ENOBUFS, ENFILE, EMFILE};
 	static const int normal[] = {EAGAIN, ECONNABORTED, ECONNRESET, ETIMEDOUT};
@@ -401,8 +507,6 @@ ZTEST(push_server, test_errors_of_accept)
 	struct client *c = NULL;
 
 	for (size_t i = 0U; i < ARRAY_SIZE(faults); i++) {
-		/* both workers get the error */
-		(void)connect_with((struct client){.accept_error = faults[i]});
 		(void)connect_with((struct client){.accept_error = faults[i]});
 		k_msleep(20);
 		begin = k_uptime_get_32();
@@ -423,7 +527,7 @@ ZTEST(push_server, test_errors_of_accept)
 }
 
 /* For the log lines: at most one in 10 s, also behind each other and after a long time. */
-ZTEST(push_server, test_many_refusals)
+ZTEST(net_server, test_many_refusals)
 {
 	for (uint32_t i = 0U; i < 3U; i++) {
 		(void)connect_with((struct client){.text = WRONG, .ends = true});
@@ -433,4 +537,4 @@ ZTEST(push_server, test_many_refusals)
 	zassert_equal(accepted, 6U);
 }
 
-ZTEST_SUITE(push_server, NULL, setup, before, NULL, NULL);
+ZTEST_SUITE(net_server, NULL, setup, before, NULL, NULL);

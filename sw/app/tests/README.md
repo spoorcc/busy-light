@@ -21,10 +21,11 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 14 | `sw/app/src/flow_thread.c`: the load, the lock, the push of a value (SYS-040) and the results of a poll (TC-007, TC-010; SYS-007, SYS-010) |
 | `app_start/` (`lumnal.app_start`, `.push`, `.poll`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
 | `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
-| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 13 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
+| `http_request/` (`lumnal.http_request`) | `native_sim/native/64` | 11 | `sw/app/src/net/http_request.c`: each header, limit and cut, more requests in one packet, 20 000 changed inputs: TC-392 (SW-032) |
+| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 11 | `sw/app/src/net/push_http.c` with `http_request.c`: token, rate, limits and answers, 10 000 changed inputs (SYS-004, SYS-005, SYS-040) |
 | `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
 | `net_limit/` (`lumnal.net_limit`) | `native_sim/native/64` | 8 | `sw/app/src/net/net_limit.c`: the time limits for a server or client that never stops, and for TCP: TC-381, TC-387 (SW-026, SW-028, RV-050) |
-| `push_server/` (`lumnal.push_server`) | `native_sim/native/64` | 8 | `sw/app/src/net/push_server.c` with sockets that fail or are slow: TC-381 (SW-026) |
+| `net_server/` (`lumnal.net_server`) | `native_sim/native/64` | 10 | `sw/app/src/net/net_server.c` with sockets that fail or are slow, and more requests in one connection: TC-381 (SW-026) |
 | `connection/` (`lumnal.connection`) | `native_sim/native/64` | 10 | `sw/app/src/poll/connection.c`: the rules of address, login and certificate, when the token stays, the record, 10 000 changed records: TC-388 (SW-029, SYS-030) |
 | `jenkins_body/` (`lumnal.jenkins_body`) | `native_sim/native/64` | 8 | `sw/app/src/poll/jenkins_body.c`: answers of a real Jenkins, each value, depth and cut, 10 000 changed inputs: TC-387 (SYS-007) |
 | `poll_http/` (`lumnal.poll_http`) | `native_sim/native/64` | 14 | `sw/app/src/poll/poll_http.c`: the request, the codes, three kinds of length, the limits, 10 000 changed inputs: TC-387 (SYS-007, SW-014, SW-028) |
@@ -48,7 +49,7 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `net_limit.c`, `http_request.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
 The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
 

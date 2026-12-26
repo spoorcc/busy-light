@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * The time limits of a network thread below TLS (SW-026, SW-028, RV-050): a worker of the push
- * receiver, or the poll thread.
+ * The time limits of a network thread below TLS (SW-026, SW-028, RV-050): the thread of
+ * net_server, or the poll thread.
  *
  * The limits of a Zephyr socket are not enough: Mbed TLS reads warning alerts in a loop of its own,
  * and Zephyr looks at the time only when that loop ends. A client that sends without a pause
- * holds the worker for ever. TLS reads through zsock_recvfrom in the thread of the worker, so the
+ * holds the thread for ever. TLS reads through zsock_recvfrom in the same thread, so the
  * linker puts __wrap_z_impl_zsock_recvfrom of net_limit.c in its place (sw/app/CMakeLists.txt).
  * Other threads are not limited.
  *
@@ -20,10 +20,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* The place of the poll thread, behind the workers of the push receiver. */
-#define NET_LIMIT_POLL ((size_t)CONFIG_LUMNAL_PUSH_WORKERS)
+/* The places of the threads. */
+#define NET_LIMIT_SERVER ((size_t)0)
+#define NET_LIMIT_POLL ((size_t)1)
 
-/* The calling thread takes this place: a worker, or NET_LIMIT_POLL. It has no limit yet. */
+/* The calling thread takes this place: NET_LIMIT_SERVER or NET_LIMIT_POLL. It has no limit yet. */
 void net_limit_join(size_t index);
 /* Reads of this thread fail with ETIMEDOUT from ms after its next read. For the handshake. */
 void net_limit_from_next_read(uint32_t ms);

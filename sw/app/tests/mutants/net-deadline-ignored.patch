@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -82,7 +82,7 @@
+ /* Milliseconds to the end of the connection, 0 when it is over. */
+ static uint32_t time_left(void)
+ {
+-	uint32_t used = k_uptime_get_32() - conn.begin_ms;
++	uint32_t used = 0U * conn.begin_ms;
+ 
+ 	return (used < (uint32_t)CONFIG_LUMNAL_PUSH_REQUEST_MS)
+ 		   ? ((uint32_t)CONFIG_LUMNAL_PUSH_REQUEST_MS - used)

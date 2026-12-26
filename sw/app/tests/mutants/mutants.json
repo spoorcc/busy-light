@@ -604,18 +604,32 @@
       "description": "Requests without the token use up the rate of the real sender."
     },
     {
-      "name": "push-body-limit",
-      "patch": "push-body-limit.patch",
-      "file": "sw/app/src/net/push_http.c",
-      "suite": "push_http",
-      "description": "A body of exactly 1024 bytes is refused."
+      "name": "http-body-limit",
+      "patch": "http-body-limit.patch",
+      "file": "sw/app/src/net/http_request.c",
+      "suite": "http_request",
+      "description": "A body of exactly the permitted size is refused."
     },
     {
-      "name": "push-deadline-ignored",
-      "patch": "push-deadline-ignored.patch",
-      "file": "sw/app/src/net/push_http.c",
-      "suite": "push_http",
-      "description": "Each part of a request gets the complete time limit, so a slow client holds a worker."
+      "name": "http-double-header",
+      "patch": "http-double-header.patch",
+      "file": "sw/app/src/net/http_request.c",
+      "suite": "http_request",
+      "description": "The second of two equal headers counts with the first, so two readers can see another value."
+    },
+    {
+      "name": "net-deadline-ignored",
+      "patch": "net-deadline-ignored.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "Each read gets the complete time limit, so a slow client keeps the only connection."
+    },
+    {
+      "name": "net-first-byte-limit",
+      "patch": "net-first-byte-limit.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "A silent client keeps the only connection for 3 s in place of 1 s."
     },
     {
       "name": "push-unknown-state-accepted",
