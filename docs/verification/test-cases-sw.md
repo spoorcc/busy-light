@@ -284,3 +284,57 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-029
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)
+
+### TC-389 Wi-Fi states and stored network
+
+- **Verifies:** SW-030
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N1 to N3 and P1 to P4.
+- **Expected result / pass criteria:** see acceptance criteria of SW-030
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-390 Sessions of the web interface
+
+- **Verifies:** SW-031
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10.
+- **Expected result / pass criteria:** see acceptance criteria of SW-031
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-391 Button and resets
+
+- **Verifies:** SYS-017, SYS-041
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N8, N9 and P9.
+- **Expected result / pass criteria:** see acceptance criteria of SYS-017, SYS-041
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-392 Limits of a web request
+
+- **Verifies:** SW-032
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N4, N7 and P7.
+- **Expected result / pass criteria:** see acceptance criteria of SW-032
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-393 Setup passphrase
+
+- **Verifies:** SW-033
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N10, N9 and P10.
+- **Expected result / pass criteria:** see acceptance criteria of SW-033
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-394 Content of the web pages
+
+- **Verifies:** SW-034
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows P5 and P11.
+- **Expected result / pass criteria:** see acceptance criteria of SW-034
+- **Automated:** planned
+- **Evidence:** TBD

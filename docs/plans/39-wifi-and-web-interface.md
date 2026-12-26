@@ -1,0 +1,478 @@
+# 39 -- Wi-Fi, setup and the web interface (design doc)
+
+- **Status:** Draft, revision 1. Not approved
+- **Date:** 2026-12-26  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
+- **Area:** sw
+- **Requirements addressed:** see section 8
+- **EGM review record:** RV-053. **Decision records:** ADR-0047, ADR-0048 (Proposed), ADR-0039 (Proposed since 2026-12-17)
+- **Owner decisions:** D118 to D120 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
+
+## 1. Problem definition
+
+Lumnal can receive a status (plan 36) and ask Jenkins for it (plan 38), but only in the PC simulation. The device cannot join a network, a user cannot set it up, and there is no page to change it.
+
+This plan gives the firmware:
+
+1. a setup network with a setup page on a phone, and the join to the Wi-Fi network of the user;
+2. a web interface with a password: status, light, messages, Jenkins, device;
+3. the button: light off and on, setup again, factory reset;
+4. an image for the ESP32-C3 with all of this, which CI builds and measures.
+
+**No development board is available (D119).** So all behaviour is tested in the PC simulation with a simulated radio. The Wi-Fi code for the chip is compiled and its size is measured, but it does not run anywhere. It stays off in the image of the device (section 4.10) until a board gave the measurements of section 6.4.
+
+**Out of scope, each with its own plan:**
+- User flows: store, import, export, and a change of the states and colours in a flow (plan 31). The web interface selects one of the predefined flows. So SYS-015 is met only in part.
+- Firmware update through the web interface (SYS-029), secure boot and flash encryption (SYS-043).
+- WPA2-Enterprise (SYS-036). A trial of 2026-12-26 found that Espressif's code for it does not compile together with our certificate dates. Not analysed.
+- A device certificate of the user (SYS-035). Teams (SYS-055). The LED driver of the board (ADR-0004).
+
+## 2. Constraints and assumptions
+
+- C1: All flash erases happen before the main loop, and one pass writes at most 64 bytes (SW-024).
+- C2: No heap in our code. The Wi-Fi library and the TLS library have their own.
+- C3: One request at a time (D120). A browser must work with that.
+- C4: The Wi-Fi driver of Zephyr v4.5.0 has one network interface for the station and one for the access point, accepts 5 clients, and follows the channel of the router when both run (one radio).
+- C5: The random generator of the chip is good only while the radio runs (ADR-0008 item 2). The PSA library asks the generator again for each number (`MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG`), so a number from before the radio has no effect on later ones.
+
+- A1 (**not verified**): the measured static RAM is enough at run time, with the 51 200 bytes that Zephyr reserves for the Wi-Fi library.
+- A2 (**not verified**): a TLS handshake on the ESP32-C3 takes at most [1] s, and the password hash of 4.6 at most [1.5] s.
+- A3 (**not verified**): the station can test a join while the phone stays on the setup network. Section 4.3 works when the phone loses it.
+- A4 (**not verified**): phones open the setup page without help. The address on the label is the fallback (ADR-0006).
+
+Trials on the PC, 2026-12-26. All were programs or builds outside the repository.
+
+**Static RAM.** The firmware at 2f45720 with the Wi-Fi driver, the real Espressif libraries (checksums of the Zephyr module), DHCP, name lookup and mDNS, for `esp32c3_devkitm`. The limit of the linker is 378 640 bytes, for code in RAM and data together. Nothing was run.
+
+| Image | Bytes | Free |
+|---|---|---|
+| Station only | 224 496 | 154 144 |
+| Station and access point | 228 384 | 150 256 |
+| Station, push receiver | 322 304 | 56 336 |
+| Station, push receiver, poll | 360 368 | 18 272 |
+| All: also the access point and its DHCP server | 364 272 | 14 368 |
+| All, with one push worker and a TLS heap of 60 000 | 342 640 | 36 000 |
+
+So plan 38 was wrong: it estimated that push and poll do not fit together beside Wi-Fi. They do, with little room. Flash: 807 348 bytes with everything, of 1 376 256 (75 % of a slot).
+
+**A browser and a server with one connection at a time.** Chromium, a certificate that signed itself, a page of 30 KB and five requests after it. The handshake had an extra delay.
+
+| Server | Delay | Page | Five requests | Handshakes |
+|---|---|---|---|---|
+| Closes after each answer | 1 s | 2.0 s | 10.0 s | 12 |
+| Keeps the connection for more requests | 1 s | 2.0 s | below 0.1 s | 2 |
+
+Chromium makes one extra connection and drops it. Not tried: Safari, Firefox, a phone, a real person who accepts the warning.
+
+## 3. Alternatives considered
+
+**Web server (ADR-0047):** (a) our own worker of the push receiver also serves the pages; (b) the HTTP server of Zephyr beside it; (c) the HTTP server of Zephyr for everything. **Choice: a.** Option b needs a second TLS connection and stack; option c was blocked by half a request in the trial of plan 36.
+
+**Login (ADR-0048):** (a) a session cookie after a login form; (b) HTTP Basic. **Choice: a.** With b, the browser sends the password with each request, there is no logout, and SW-018 needs a CSRF token in a session.
+
+**Radio in the tests:** (a) our own interface `wifi_port` with a simulated radio; (b) the Wi-Fi of the PC through Zephyr's `native_sim` driver, which has no access point; (c) wait for a board. **Choice: a.**
+
+**The unit passphrase:** (a) in the area of the device identity; (b) in an area of its own, as ADR-0006 item 4 says. **Choice: a.** Area b takes 32 KB of the flash that is kept for flows. In a, a factory reset writes the new key and the old passphrase as one image, so a power cut cannot lose the passphrase. This needs an amendment of ADR-0006.
+
+**Do nothing:** the device is of no use outside a PC.
+
+## 4. Technical plan
+
+### 4.1 Parts
+
+```mermaid
+flowchart LR
+  radio[wifi_port: chip or simulation] <--> wt[wifi_thread and wifi_plan]
+  btn[button] --> wt
+  wt -->|online, address| srv[net_server: one worker]
+  wt --> dns[captive_dns]
+  srv --> push[push_http]
+  srv --> web[web_api]
+  web --> login[web_login]
+  web --> cfg[cfg_service]
+  web --> flow[flow_thread]
+  web --> poll[poll_thread]
+  wt -->|pattern| mux[frame_mux]
+```
+
+*Figure: the new parts and the parts that they use. Threads: the main loop, the flow thread, one server worker, the poll thread, and the new Wi-Fi thread.*
+
+No network thread touches the LEDs or the watchdog. The Wi-Fi thread gives only the device pattern and the off state to `frame_mux`.
+
+### 4.2 States of the Wi-Fi thread
+
+`wifi_plan` is pure C: it takes an event and the time, and gives a new state and one action. "Configured" means that the settings have **both** a web password and a network.
+
+| State | Ring (4.8) | Radio | Leaves when |
+|---|---|---|---|
+| `W_IDLE` | flow | off | Button 5 s: `W_SETUP` |
+| `W_SETUP` | setup | Access point | The form is complete: `W_TRY`. [10] min without a complete setup: `W_IDLE` |
+| `W_TRY` | connecting | Access point and station | Address received: save, `W_DONE`. Refused or [30] s: `W_SETUP` with the reason; the 10 min start again |
+| `W_DONE` | flow | Access point and station | The page says "Done", or [60] s: `W_ONLINE` |
+| `W_JOIN` | connecting | Station | Address: `W_ONLINE`. Failure or [30] s: `W_LOST` |
+| `W_ONLINE` | flow | Station | Link or address lost: `W_LOST` |
+| `W_LOST` | flow; after [30] s lost: connection lost | Station | The wait is over: `W_JOIN` without a new pattern. Waits: 1, 2, 5, 10, 30, 60 s, then each 60 s |
+| `W_CHANGE` | connecting | Station | The new network gives an address: save, `W_ONLINE`. Failure or [30] s: `W_JOIN` with the old network, and the reason stays readable |
+
+- Start: configured gives `W_JOIN`, else `W_SETUP`.
+- A configured device **never** opens the setup network by itself, also not after a wrong password: someone near could force that with a false router.
+- Nothing is saved before a successful join (ADR-0039). The save writes the web password first and then the network. A power cut between them gives a device that is not configured, so setup starts again.
+- `W_LOST` does not stop the light. The flow shows "stale" by its own rules (SYS-010).
+- The poll thread runs only in `W_ONLINE`. The server runs in `W_SETUP`, `W_TRY` and `W_DONE` in setup mode, and in `W_ONLINE` in network mode.
+
+### 4.3 Setup
+
+1. The name of the setup network is `Lumnal-XXXXXX`: the last six hex digits of the MAC address. The security is WPA2-PSK with the unit passphrase (SYS-013). The device has the address 192.168.4.1. DHCP gives one address. A second client is disconnected.
+2. `captive_dns` answers each question for an IPv4 address with 192.168.4.1. All other questions get an empty answer.
+3. In setup mode, HTTP on port 80 serves the setup page. A `GET` for another path or host gets a 302 to `http://192.168.4.1/`, so that a phone shows the page.
+4. The page has the three steps of plan 29: network, Wi-Fi password, web password. The device scans when it enters `W_SETUP`, before it starts the access point, and gives at most [16] networks, strongest first. "Search again" stops nothing: a scan on other channels interrupts the phone for some seconds.
+5. The form goes to the device one time. The page asks for the state each [2] s and shows the result. When the phone lost the setup network, it joins again and sees the result, because the state stays for `W_DONE`, or for `W_SETUP` after a failure.
+6. The last screen shows the address `https://lumnal-xxxxxx.local`, the IP address and the fingerprint of the certificate, and tells the user to compare it with the warning of the browser (ADR-0008 item 3).
+
+Security types: WPA2, WPA3, WPA2/WPA3 and open. The page warns for an open network. WEP and WPA (1) are shown as "not supported".
+
+**Unit passphrase:** 16 characters of `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (32 characters without I, O, 0 and 1: 80 bits). The firmware makes it together with the device identity at the first start and writes one line to the USB console: `label: Lumnal-XXXXXX <passphrase>`. After that it writes the line again only when the button is down for [3] s within [10] s after the start (ADR-0006 item 7; this window has no other button function). No other log line and no network answer has it.
+
+### 4.4 Start
+
+1. `app_start` loads the settings. It completes a reset that started before (4.7).
+2. It loads the identity. When there is none, it starts the radio as a station without a join, waits until the driver says that it runs (at most [2] s, with passes of the main loop for the watchdog), then makes key, certificate, token and passphrase. Without a radio there is no identity: no setup network, no receiver, the light works, and the ring shows "connection lost".
+3. It loads the connection, starts the flows, the Wi-Fi thread, the poll thread and the server.
+
+`CONFIG_LUMNAL_IDENTITY_ENTROPY` goes away: `identity_load` gets a function that says if the random numbers are good.
+
+### 4.5 One server worker
+
+The worker of the push receiver becomes `net_server`. It has one connection at a time (D120). The mode decides the listener: port 80 without TLS on the address of the access point, or port 443 with TLS on the address of the station. There is never a listener without TLS on the network of the user.
+
+Limits of a connection:
+
+| Limit | Value |
+|---|---|
+| TLS handshake | 2 s (as now) |
+| First byte of the first request | [1] s |
+| All requests after the handshake | 3 s, so 5 s in total (SW-026) |
+| Wait for a next request | [300] ms. Only after a page or an answer of the web interface. A push still closes |
+| Headers; body of a push; body of the web interface | 2048; 1024; 2700 bytes |
+
+`http_request` reads the request line, the headers and the body for all paths. After the headers it asks the handler of the path, which refuses without reading the body. `push_http` keeps its rules and answers.
+
+**What D120 costs.** A client on the network that opens connections without a request holds the worker for up to 2 s each (handshake) or 1 s (first byte), and a slow one for 5 s. With one after the other it can keep push and web away. With two workers it needed two such clients. The poll and the light are not affected. SW-002 and SW-026 change to this (section 8), and RISK-010 gets the residual risk.
+
+### 4.6 Login
+
+- **Stored:** 16 random bytes of salt, the number of rounds, and PBKDF2-HMAC-SHA-256 of 32 bytes. [10 000] rounds. That is far below the usual advice for servers (600 000), because the chip is slow. The hash is only readable with the device in hand (ADR-0048).
+- **Password:** 10 to 64 bytes.
+- **Session:** at most [2]. Id and CSRF token of 16 random bytes each, in RAM only. Ends after [15] min without a request of the user, after [8] h, at logout, at a change of the password and at a restart. A third login ends the oldest.
+- **Cookies:** `__Host-s` (session) and `__Host-m` (mark, [400] days); `Secure; HttpOnly; SameSite=Strict; Path=/`.
+- **Mark (SYS-039):** 8 random bytes and the first 16 bytes of HMAC-SHA-256 over them, with a key in the settings. A new password makes a new key.
+- **Count:** five wrong passwords without a valid mark refuse all logins without a mark for 60 s. Each mark has its own count, in a table of [4]; a new mark replaces the oldest entry. A refused login does not calculate the hash.
+- **Changes:** each `POST` except login needs the session, the header `X-Lumnal-Csrf`, `Content-Type: application/json`, and an `Origin` header that is `https://` and the `Host` header. Login needs the last two.
+- The comparison of hashes, marks, session ids and CSRF tokens reads all bytes in each case.
+
+### 4.7 Button and resets
+
+GPIO5, active low. Debounce [30] ms. The function starts when the user releases the button:
+
+| Pressed for | Function | Ring during the press |
+|---|---|---|
+| below 1 s | Light off or on. The state is not saved: a restart gives on | - |
+| 1 to 5 s | Nothing | - |
+| 5 to 10 s | Not configured: the setup network starts. Configured: **setup again** | setup |
+| 10 to 20 s | **Factory reset** | reset |
+| more than 20 s | Nothing; the button can be stuck | flow |
+
+- **Setup again** (ADR-0039) removes the network, the web password and the key of the marks. Jenkins, the push token, the device key and the flow stay.
+- **Factory reset** (SYS-041) keeps only the unit passphrase.
+
+Both write one record `CFG_ID_RESET` and restart when `cfg_service_state` gives `CFG_SAVED`. The next start completes them, where erases are permitted: (1) factory reset only: wipe the area of the connection; (2) factory reset only: make a new identity with the old passphrase; (3) remove the settings: all, or the three records, together with `CFG_ID_RESET`, as one image. A power cut before 3 repeats all steps. When the record cannot be saved (`CFG_FULL`, `CFG_FAILED`), the device restarts and tries one time more; then the ring shows "connection lost" for 5 s and nothing changed.
+
+The web interface has the factory reset also, with the password.
+
+### 4.8 Ring
+
+SYS-018 has no approved frames. Proposal, each different without colour:
+
+| Pattern | Frame |
+|---|---|
+| Starting | One white LED at the top |
+| Setup | The rainbow of plan 29 on the full ring, dim and bright at 0.3 Hz |
+| Connecting | A white arc of 8 LEDs that turns one time in 2 s |
+| Connection lost | Two amber LEDs at the top and two at the bottom, steady |
+| Reset | A red ring that loses one LED at a time from 10 s to 20 s |
+
+They go through `frame_mux` as today, so the flash limit and the current limit apply. The blind test of SYS-018 needs people and the real ring.
+
+**Maximum brightness** (SYS-015) is a factor of 10 to 100 % in `frame_mux`, before the flash stage. It applies to all frames. It can only reduce the light: `led_out` keeps the last word on the current.
+
+### 4.9 Web interface
+
+One HTML file for the web interface and one for setup. `scripts/web_page.py` puts CSS and JavaScript in the file, compresses it and writes a C array with its content security policy. Limits: [20] KB each, compressed. The pages follow `DESIGN.md`, are usable at 360 px, load nothing from another server, and put all texts from the device in the page with `textContent`.
+
+Answer headers: `Content-Security-Policy: default-src 'none'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'` with the hashes of the script and the style; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`; `Cache-Control: no-store`.
+
+Network mode, all under `/api/v1/`:
+
+| Request | Body | Answer |
+|---|---|---|
+| `GET /` | | The page |
+| `GET state` | | Without a session: `{"login":true}`. With: all values of the page and the CSRF token |
+| `POST login` | `password` | 200 and the cookies; 401; 429 with `Retry-After` |
+| `POST logout` | | 200 |
+| `POST light` | `on`, `max` | Both optional |
+| `POST flow` | `name` | A predefined flow |
+| `POST device` | `name` | 1 to 32 bytes, `[A-Za-z0-9 _.-]`. Only shown; the address does not change |
+| `POST token` | | A new push token, in this answer only. The old one ends at once |
+| `POST jenkins`, `POST jenkins/remove` | as plan 38 section 4.6 | as there |
+| `POST password` | `old`, `new` | Wrong `old` counts as a wrong login. All sessions end |
+| `POST wifi` | `ssid`, `password`, `open` | 202; the change starts after the answer. The page tells the user to use the same address in the new network |
+| `GET networks` | | The last scan. `?again=1` starts a new one |
+| `POST reset` | `password` | 202, factory reset |
+
+Setup mode: `GET /`, `GET /api/v1/setup` (state, reason, address, fingerprint), `GET /api/v1/networks`, `POST /api/v1/setup` (`ssid`, `password`, `open`, `web`), `POST /api/v1/setup/done`. The `Host` header of a `POST` must be `192.168.4.1`. There is no login: the passphrase of the network protects it.
+
+- **Codes:** 400 wrong body, with `{"error":"<field>"}`; 401 no session; 403 CSRF or `Origin`; 404; 405; 413; 415; 429; 503 the change cannot be saved before a restart.
+- The page shows for each change "saved", "not yet saved" or "failed" from `store` in `state` (SYS-015).
+- It asks for `state` each [10] s while it is visible. These requests do not extend the session: they have the header `X-Lumnal-Auto: 1`.
+- The page shows the push token only as "make a new token". The first token of the device is never shown, so a sender needs a new token one time. Reason: SYS-012 lets no page show a stored secret.
+- The page has the SHA-256 of the certificate (as a browser shows it) and the pin for `curl`.
+
+**Push token:** the new token is a record in the settings, because the area of the identity cannot be written during operation without 4 KB of RAM. It has precedence over the token of the identity. SW-027 changes for this.
+
+### 4.10 Image of the device
+
+`CONFIG_LUMNAL_WIFI` selects the parts. It is on in the simulation, and on in a build check for the ESP32-C3. It is **off** in the image `build-c3`, until section 6.4 has results and the owner approves them.
+
+Kconfig changes against today: `LUMNAL_PUSH_WORKERS` goes away. `MBEDTLS_HEAP_SIZE` 60 000 (measured use with two push connections and one poll: 48 280, on the PC). `NET_MAX_CONTEXTS` [10], `NET_MAX_CONN` [10], because the listener, the connection, the poll, DHCP, DNS and mDNS each need one.
+
+RAM limits in `sim_target.sh`: `src/web`, `src/wifi` and `src/net` together [40 960] bytes; the complete image [364 000] bytes. The estimate for the new parts is 14 to 18 KB: body and answer buffers 6 KB, Wi-Fi thread 4 KB, scan list 1 KB, sessions and marks 0.5 KB, and the larger network tables 2 to 5 KB. If the limit fails, in this order: a TLS heap of 52 000, `state` in two parts, one session.
+
+SYS-026 asks for 25 % free. That is about the lowest free heap in a stress test, so only a board can show it. The static room is about 20 KB, which is 5 %. This is a warning for the platform choice (ADR-0002), not a result.
+
+**The Espressif libraries** are closed. They have the Apache-2.0 licence text in the Zephyr module. CI downloads them with `west blobs fetch hal_espressif`, which checks the SHA-256. They are not stored in the repository, and CI publishes no image with them.
+
+**Time server:** the address of the user, else the one that DHCP gives (option 42), else `pool.ntp.org`. A vendor must ask for a pool name of its own before the product is sold (finding F60).
+
+## 5. Detailed implementation plan
+
+### 5.1 Files
+
+| File | Content |
+|---|---|
+| `sw/app/src/wifi/wifi_plan.[ch]` | Pure C: 4.2 |
+| `sw/app/src/wifi/wifi_port.h`, `wifi_port_zephyr.c`, `wifi_port_sim.c` | The radio. The Zephyr file uses only `wifi_mgmt`, `net_dhcpv4`, `net_dhcpv4_server` and `net_if`, not Espressif names |
+| `sw/app/src/wifi/wifi_thread.[ch]` | Thread, scan list, mDNS name, socket for `captive_dns` |
+| `sw/app/src/wifi/wifi_record.[ch]` | Pure C: record of the network; check of the form |
+| `sw/app/src/wifi/captive_dns.[ch]` | Pure C: one question in, one answer out |
+| `sw/app/src/button/button.[ch]`, `button_zephyr.c` | Pure C: 4.7; the pin |
+| `sw/app/src/device_pattern.[ch]` | Pure C: the frames of 4.8; the placeholders in `frame_mux.c` go away |
+| `sw/app/src/reset.[ch]` | The steps at the start |
+| `sw/app/src/net/http_request.[ch]` | Pure C: the reader for all paths |
+| `sw/app/src/net/net_server.[ch]` | Replaces `push_server.[ch]` |
+| `sw/app/src/net/push_http.[ch]`, `identity.[ch]` | A handler of `http_request`; passphrase, token of the settings |
+| `sw/app/src/web/web_login.[ch]` | Sessions, marks, counts: pure C. `web_hash.c`: PSA |
+| `sw/app/src/web/web_api.[ch]`, `web_json.[ch]`, `web_page.h` | Routes and rights; texts of the answers |
+| `sw/app/src/web/jenkins_api.[ch]` | Moved from `src/sim/sim_jenkins.[ch]`; the panel uses it also |
+| `sw/app/web/setup.html`, `web.html`, `web.css`, `common.js`, `setup.js`, `web.js` | The pages |
+| `scripts/web_page.py`, `scripts/tests/test_web_page.py` | 4.9 |
+| `sw/app/src/frame_mux.[ch]`, `flow_thread.[ch]` | Maximum brightness; device state |
+| `sw/app/src/cfg/cfg_records.h`, `cfg_service.[ch]` | Records; `cfg_service_erase_now` |
+| `sw/app/src/app_start.[ch]`, `main.c` | 4.4 |
+| `sw/app/src/sim/*` | Panel: button, simulated radio, link to the web interface |
+| `sw/app/wifi_check.conf`, `boards/*`, `dts/bindings/lumnal,pins.yaml`, `Kconfig.lumnal`, `CMakeLists.txt` | Options; `button-gpios = <&gpio0 5 GPIO_ACTIVE_LOW>` |
+| `scripts/sim_target.sh`, `ci_sim.sh`, `ci_sw.sh` | Build with Wi-Fi, RAM limits, coverage of the pure files |
+| `sw/app/sim_tests/test_setup.py`, `test_web.py`, `test_button.py` | Section 6 |
+| `docs/verification/wifi-board-procedure.md` | 6.4 |
+| `docs/user/`, `docs/site/` | Setup tutorial from the real pages; web interface how-to; push and Jenkins guides |
+
+### 5.2 Records
+
+| Number | Area | Content |
+|---|---|---|
+| 2 `CFG_ID_WIFI` | settings | version 1; security (0 open, 1 WPA2/WPA3); length and SSID (1 to 32); length and password (8 to 63, or 0) |
+| 3 `CFG_ID_WEB_PASSWORD` | settings | version 1; rounds (4); salt (16); hash (32) |
+| 4 `CFG_ID_MARK_KEY` | settings | 32 random bytes |
+| 5 `CFG_ID_DEVICE_NAME` | settings | 1 to 32 |
+| 6 `CFG_ID_MAX_BRIGHTNESS` | settings | 1 byte, 10 to 100 |
+| 7 `CFG_ID_NEW_TOKEN` | settings | 16 random bytes |
+| 8 `CFG_ID_RESET` | settings | 1 byte: 1 setup again, 2 factory reset |
+| 103 `CFG_ID_PASSPHRASE` | identity | 16 characters |
+
+A record with a wrong version or length counts as absent. Together at most 330 bytes of 1936.
+
+### 5.3 Signatures
+
+```c
+/* wifi_port.h: one radio. Calls come from the Wi-Fi thread only and do not block longer than 2 s. */
+enum wifi_event { WE_NONE, WE_SCAN_DONE, WE_AP_UP, WE_JOINED, WE_REFUSED, WE_NOT_FOUND, WE_ADDRESS, WE_LOST };
+enum wifi_security { WS_OPEN, WS_PERSONAL, WS_UNSUPPORTED };
+struct wifi_net { char ssid[33]; int8_t rssi; uint8_t security; };
+struct wifi_login { char ssid[33]; char password[64]; uint8_t security; };
+struct wifi_port {
+	int (*on)(void);                                   /* the radio runs; 0 or -errno */
+	int (*scan)(void);
+	int (*ap)(const char *ssid, const char *password); /* NULL: off */
+	int (*join)(const struct wifi_login *login);       /* NULL: leave */
+	uint32_t (*address)(void);                         /* 0: none */
+	uint32_t (*time_server)(void);                     /* DHCP option 42; 0: none */
+	void (*mac)(uint8_t to[6]);
+};
+const struct wifi_port *wifi_port_get(void);
+void wifi_thread_event(enum wifi_event e);                 /* any thread, from the port */
+void wifi_thread_found(const struct wifi_net *net);        /* any thread, from the port */
+
+/* wifi_plan.h */
+enum wifi_state { W_IDLE, W_SETUP, W_TRY, W_DONE, W_JOIN, W_ONLINE, W_LOST, W_CHANGE };
+enum wifi_input { WI_TICK, WI_RADIO, WI_FORM, WI_DONE, WI_CHANGE, WI_BUTTON };
+enum wifi_action { WA_NONE, WA_SETUP, WA_JOIN_NEW, WA_SAVE, WA_JOIN, WA_ONLINE, WA_OFFLINE, WA_STOP };
+enum wifi_reason { WR_NONE, WR_REFUSED, WR_NOT_FOUND, WR_NO_ADDRESS, WR_TIMEOUT };
+struct wifi_plan { enum wifi_state state; enum wifi_reason reason; uint32_t since_ms; uint32_t lost_ms; uint8_t tries; };
+enum wifi_action wifi_plan_start(struct wifi_plan *p, bool configured, uint32_t now_ms);
+enum wifi_action wifi_plan_step(struct wifi_plan *p, enum wifi_input in, enum wifi_event e, uint32_t now_ms);
+enum device_pattern wifi_plan_pattern(const struct wifi_plan *p, uint32_t now_ms);
+
+/* wifi_thread.h */
+struct wifi_info { enum wifi_state state; enum wifi_reason reason; char ssid[33]; uint32_t address; char host[24]; };
+int wifi_thread_start(void);
+void wifi_thread_info(struct wifi_info *to);
+size_t wifi_thread_nets(struct wifi_net *to, size_t cap);
+int wifi_thread_scan(void);                                /* 0 or -EBUSY */
+int wifi_thread_setup(const struct wifi_login *l, const char *web_password); /* 0, -EINVAL, -EBUSY */
+int wifi_thread_setup_done(void);
+int wifi_thread_change(const struct wifi_login *l);
+
+/* captive_dns.h: the length of the answer, 0: send nothing */
+size_t captive_dns_answer(uint8_t *packet, size_t len, size_t cap, uint32_t address);
+
+/* button.h */
+enum button_action { BA_NONE, BA_TOGGLE, BA_SETUP, BA_FACTORY };
+struct button { bool raw, down; uint32_t edge_ms, down_ms; };
+enum button_action button_step(struct button *b, bool pressed, uint32_t now_ms);
+uint32_t button_held(const struct button *b, uint32_t now_ms); /* 0: not pressed */
+
+/* reset.h */
+int reset_request(enum button_action kind);                /* any thread: writes the record */
+int reset_complete(const struct app_flash *flash, struct reset_steps *steps); /* before the loop */
+
+/* http_request.h */
+enum http_method { HM_GET, HM_POST, HM_OTHER };
+struct http_head { enum http_method method; char path[40]; char query[16]; char host[64]; char origin[72];
+	char type[24]; char auth[48]; char cookie[160]; char csrf[33]; bool automatic; uint32_t length; };
+struct http_handler {
+	int (*head)(void *user, const struct http_head *h);              /* 0: read the body; else a code */
+	int (*body)(void *user, const struct http_head *h, char *body, size_t len); /* a code */
+	size_t body_max;
+	void *user;
+};
+void http_request_begin(struct http_request *r, const struct http_handler *(*route)(const struct http_head *));
+int http_request_feed(struct http_request *r, const uint8_t *data, size_t len, size_t *used); /* 0: more */
+
+/* web_login.h */
+enum login_result { LOGIN_OK, LOGIN_WRONG, LOGIN_WAIT };
+struct web_random { int (*get)(uint8_t *to, size_t n); };
+enum login_result web_login_try(struct web_login *w, const char *password, const char *mark, uint32_t now_ms, struct web_cookies *to);
+struct web_session *web_login_find(struct web_login *w, const char *cookie, bool automatic, uint32_t now_ms); /* NULL: none */
+void web_login_end(struct web_login *w, struct web_session *s); /* NULL: all */
+int web_hash_make(const char *password, struct web_password *to);
+bool web_hash_same(const char *password, const struct web_password *with);
+
+/* net_server.h */
+enum net_mode { NET_OFF, NET_SETUP, NET_LAN };
+int net_server_start(void);
+void net_server_mode(enum net_mode mode, uint32_t address); /* any thread; ends the connection */
+
+/* identity.h, changed */
+int identity_load(const struct cfg_flash *flash, bool renew, bool (*random_good)(void), k_thread_stack_t *stack, size_t size);
+int identity_new_token(char to[PUSH_TOKEN_LEN + 1U]);      /* any thread; saved in the settings */
+
+/* cfg_service.h, new: before the loop only; erases and blocks */
+int cfg_service_erase_now(enum cfg_area area, const struct cfg_flash *flash);
+```
+
+A header that is longer than its field, or that occurs two times, counts as wrong for that field: `http_head` then has an empty text, and the check that needs it fails.
+
+Locks: `wifi_thread` has one lock for the plan, the scan list and the form. The order is: web, wifi, poll, settings, flow. The worker is the only user of `web_login`, so it has no lock. Passwords and tokens are erased from all buffers after use.
+
+### 5.4 Order of work
+
+Each step ends with all tests, and can be merged alone. Wi-Fi is off in the image of the device in all steps.
+
+1. One worker, `http_request`, `push_http` on it. All old push tests pass; the changed limits of SW-002 and SW-026 get new values in the tests.
+2. `wifi_plan`, `wifi_record`, `wifi_thread`, the simulated radio, the panel, the start (4.4), the passphrase.
+3. Setup: `captive_dns`, setup mode, the setup page.
+4. Login and the web interface without its page: `web_login`, `web_api`, new token.
+5. The page of the web interface.
+6. Button, patterns, both resets, maximum brightness.
+7. `wifi_port_zephyr`, the ESP32-C3 build with Wi-Fi in CI, RAM and flash limits.
+8. User documents, compliance matrix, technical file, software list, risk register, evidence, code review by agents, the board procedure.
+
+## 6. Test and verification plan
+
+### 6.1 Unit tests (ztest, `native_sim`)
+
+| # | Subject | Cases | TC |
+|---|---|---|---|
+| N1 | `wifi_plan` | Each row of 4.2: each exit, each time limit one ms before and at the limit, each event in each state, time wrap at 2^32; 100 000 random events: never `W_SETUP` from a configured start without the button | TC-389 |
+| N2 | `wifi_record` | Lengths 0, 1, 32, 33 and 7, 8, 63, 64; wrong version; all 256 byte values in an SSID | TC-389 |
+| N3 | `captive_dns` | A, AAAA, two questions, compression loop, all lengths cut from 0 to the full packet; 100 000 random packets with ASan | TC-389 |
+| N4 | `http_request` | The old table of `push_http`; every cut of a request; two requests in one packet; double headers; limits one over and at the limit | TC-381, TC-392 |
+| N5 | `web_login` | SYS-039, each criterion; sessions, both time limits, third login, table of marks full | TC-390 |
+| N6 | `web_hash` | Known answers of RFC 7914 section 11; another password, salt, number of rounds | TC-390 |
+| N7 | `web_api` | Each route without session, with session and wrong CSRF, wrong `Origin`, wrong type, wrong method; no route of the table is missing in the test | TC-390 |
+| N8 | `button` | Each limit of 4.7 one ms before and at it; bounce; pressed at the start; stuck | TC-391 |
+| N9 | `reset` | A power cut at each write and each erase of both resets: old state, or complete at the next start; the passphrase is the same in all cases | TC-391 |
+| N10 | `identity` | No radio: no identity. Passphrase: 16 permitted characters, 1000 different ones; a stored identity without a passphrase (plan 36) gets one and keeps its key | TC-393 |
+| N11 | `device_pattern`, `frame_mux` | Frames against a table; brightness 10 and 100 %; flash limit | TC-018 |
+
+All pure files have 100 % line and branch coverage and mutants, as before. Existing suites follow their files.
+
+### 6.2 Simulation tests (firmware on the PC, real sockets and TLS)
+
+The simulated radio has networks with name, password and security, and can refuse, give no address, lose the link and disappear. The access point is the loopback address with ports above 1024.
+
+| # | Test | TC |
+|---|---|---|
+| P1 | Setup in Chromium at 360 px: choose, wrong password, correct password, address; restart: joins by itself | TC-389 |
+| P2 | Power cut at each saved write during setup: configured completely or not at all | TC-389 |
+| P3 | Link lost for 5 s, 5 min; router with another password: the setup network does not start | TC-389 |
+| P4 | Change of the network from the web interface: good, wrong password (back to the old one) | TC-389 |
+| P5 | Web interface in Chromium at 360 and 1100 px: login, each setting, state "saved", logout, texts with markup in SSID and job name | TC-390, TC-394 |
+| P6 | Attacks: five wrong logins, with and without a mark; CSRF from another origin; replay after logout; a plain HTTP request on the network port gives no data | TC-390 |
+| P7 | One worker: half a request, a silent client, a client that keeps the connection, ten pushes together, a push while a browser has the page open | TC-381, TC-102 |
+| P8 | New token: the old one gets 401, the new one 200, also after a restart | TC-004 |
+| P9 | Button through the panel: all rows of 4.7; both resets | TC-391 |
+| P10 | A search of the log, all answers and the flash after a factory reset for: Wi-Fi password, web password, tokens, session ids | TC-390, TC-041 |
+| P11 | The pages of the setup prototype, the web interface and the panel against `DESIGN.md` (`design_shots.py`), looked at by the assistant | TC-394 |
+
+### 6.3 Build checks
+
+`sim_target.sh` builds the image with Wi-Fi, and checks the RAM limits of 4.10, the size against 75 % of a slot, that the image has no simulated radio, and that `build-c3` has no Wi-Fi. The version of each library goes to the software list.
+
+### 6.4 Not covered without a board
+
+`docs/verification/wifi-board-procedure.md` gives the steps, commands and result fields for: join, range, setup with one iPhone and one Android phone (A3, A4), radio capture (SYS-013), lowest free heap (A1, SYS-026), times of handshake and hash (A2), stack use, LED frames during a handshake and during a flash write (SW-002), random numbers, flood of TLS alerts, poll and push together (RV-052 finding 1), power cuts. **Until then, no document says that Wi-Fi works on the device.**
+
+## 7. Risks and open questions
+
+- **The largest risk is A1.** If the heap is too small, the choices are: no poll and push at the same time, no push during the setup of the web interface, or a chip with more memory (ADR-0002). A board of about EUR 10 to 15 (estimate, no quote) answers this in one session. The assistant advises to buy one before the main board is ordered, because a change of the chip changes the board.
+- Much code without a run on the chip. The thin file `wifi_port_zephyr.c` limits this: all decisions are in tested code.
+- One worker can be blocked by a client on the network (4.5).
+- Browsers show a warning for the certificate (accepted, NEED-018). Some phones refuse `.local` names; the page also shows the IP address.
+- Whoever holds the device can take it over with the button (ADR-0039).
+- The number of rounds of the hash is low.
+
+**Questions for the owner, with the recommendation of the assistant:**
+- **Q1:** Flows of the user stay out of this plan; the page selects a predefined flow. Recommended: yes, plan 31 comes next.
+- **Q2:** The button: 5 s for "setup again" and 10 s for a factory reset, on release. Recommended: yes. It replaces the 3 s of SYS-017.
+- **Q3:** Wi-Fi stays off in the image of the device until a board gave results. Recommended: yes.
+
+## 8. Rollout, rollback and traceability
+
+**New (Draft, for approval with this plan):** SW-030 to SW-034; TC-389 to TC-394; ADR-0047, ADR-0048; RISK-072 to RISK-074.
+
+**Drafts that need approval, because this plan implements them:** SYS-012, SYS-013, SYS-014, SYS-016, SYS-017, SYS-018, SYS-041, SYS-042; ADR-0039.
+
+**Amendments for approval** (the texts are in the requirement files and ADR-0006 as "Proposed amendment (plan 39)"): SYS-012, SYS-017, SYS-018, SYS-039, SYS-041, SW-002, SW-026, SW-027; ADR-0006 items 1, 4 and 10.
+
+**Approved and used without a change:** SYS-004, SYS-015 (in part), SYS-019, SYS-034, SYS-037, SYS-057, SYS-058, SW-014, SW-018, SW-023, SW-024, SW-025, SW-029.
+
+Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

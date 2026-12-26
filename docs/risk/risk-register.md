@@ -813,3 +813,36 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. Three wrong logins in 8 min still occur, more when the server gives no answer (then at most one in 4 min), and three more after each new start. An API token instead of the password avoids most of it.
 - **Verified by:** TC-387. Run in the simulation on 2026-12-26, not on a board.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-072 Not enough memory at run time beside Wi-Fi
+
+- **Hazard / failure mode:** The device restarts, or refuses connections
+- **Cause:** The Wi-Fi library, TLS, push and poll share about 370 KB. Only the static part was measured, in a build (2026-12-26)
+- **Effect:** The light does not show the status, or the chip must change after the board is ordered
+- **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, plan 39; the owner assesses)
+- **Mitigated by:** SW-002, SYS-026, SW-032
+- **Residual risk (after mitigation):** Not assessed. Needs a board. The assistant advises to measure before the main board is ordered.
+- **Verified by:** TC-026, TC-102
+- **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
+
+### RISK-073 One client on the network blocks messages and the web interface
+
+- **Hazard / failure mode:** A client opens connections one after the other, without a request
+- **Cause:** One server worker (D120, ADR-0047)
+- **Effect:** New messages do not arrive; the flow shows "stale". The poll goes on
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 39; the owner assesses)
+- **Mitigated by:** SW-026, SYS-010
+- **Residual risk (after mitigation):** Not assessed. The client must be in the same network.
+- **Verified by:** TC-381, TC-102
+- **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
+
+### RISK-074 A person with the device in hand takes it over
+
+- **Hazard / failure mode:** A person holds the button, sets the device up again and becomes its user
+- **Cause:** The reset needs no password (ADR-0039)
+- **Effect:** The person can change what the light shows. Stored logins are not shown, but a poll with the login of the first user goes on after "setup again"
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 39; the owner assesses)
+- **Mitigated by:** SYS-017, SYS-039, SW-029
+- **Residual risk (after mitigation):** Not assessed. The first user sees that the device left the network.
+- **Verified by:** TC-391
+- **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)

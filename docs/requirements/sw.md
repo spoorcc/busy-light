@@ -33,6 +33,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 - **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Replace "at most [2] TLS sessions" by "at most [1] TLS session that a client opened" (owner decision D120). The poll can have one more session. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the criteria for heap, restarts and frame rate stay.
 
 ### SW-003 Fuzz tests of external inputs
 
@@ -375,6 +376,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** The requirement applies to all connections that the device accepts. Replace "and shall serve a correct request while one other client keeps its connection open without a complete request" by "and shall end a connection that sends no byte of a request within [1] s after the handshake" (owner decision D120). Acceptance: one client that sends half a request, or stops in the handshake, delays a correct request by at most [5] s.
 
 ### SW-027 Storage of the device identity
 
@@ -388,6 +390,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED cybersecurity, CRA *(guidance)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** (1) The setup passphrase (SW-033) is a part of the identity. (2) A push token that the user makes later is stored in the settings and has precedence over the first one. (3) The firmware makes an identity only while the radio runs (ADR-0008 item 2); without a radio there is no identity.
 
 ### SW-028 Limits of a poll
 
@@ -414,3 +417,68 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2)(d)-(f) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`)
+
+### SW-030 Wi-Fi states and stored network
+
+- **Statement:** The firmware shall join only the network that the user stored, shall try again without end after a loss with waits of at most [60] s, shall store a new network only after the device got an address in it, and shall go back to the old network when a change fails.
+- **Rationale:** A device must come back by itself after a router restart. A wrong password must not cut the device off. A false router must not open the setup network.
+- **Parent:** SYS-012, SYS-019
+- **Acceptance criteria:** For each state and event of plan 39 section 4.2 the next state is as in the table. After a loss of [5] min the device joins within [60] s after the network is back. A change to a network with a wrong password ends in the old network. No event except the button takes a device with settings to the setup network. A power cut during a save gives a device with all settings or without.
+- **Verification method:** Test
+- **Verified by:** TC-389
+- **Category:** Robustness
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-031 Sessions of the web interface
+
+- **Statement:** The web interface shall accept a change only with a session cookie that the device made at a login, a CSRF token of that session and an origin that equals the address of the page, shall keep at most [2] sessions, and shall end a session after [15] min without a request of the user, after [8] h, at logout, at a change of the password and at a restart.
+- **Rationale:** SW-018 needs a session but gives no rules for it (ADR-0048).
+- **Parent:** SYS-016, SW-018
+- **Acceptance criteria:** For each request of the interface that changes something: without a session 401; with a session and a wrong token or origin 403; nothing changed. Each end of a session is tested. An automatic request of the page does not extend a session. Random values have 128 bits.
+- **Verification method:** Test
+- **Verified by:** TC-390
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-032 Limits of a web request
+
+- **Statement:** The firmware shall read each request with fixed limits for the headers [2048 bytes], the body [2700 bytes] and the time, shall check the right to a path before it reads the body, and shall not use a header that is too long or occurs two times.
+- **Rationale:** The reader is the first code that gets data from the network (RISK-018).
+- **Parent:** SYS-005, SW-026
+- **Acceptance criteria:** Each limit is tested at its value and one over. A request without a right gets its answer before the device reads the body. Each cut of a request into parts gives the same answer. Random input gives no memory error.
+- **Verification method:** Test
+- **Verified by:** TC-392
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-033 Setup passphrase
+
+- **Statement:** The firmware shall make a setup passphrase of 16 characters from 32 different characters with the random generator of the chip while the radio runs, shall keep it through each reset and update, and shall write it only to the USB console: one time when it makes it, and again only when the button is pressed for [3] s within [10] s after a start.
+- **Rationale:** ADR-0006 items 2, 4 and 7.
+- **Parent:** SYS-013, SYS-041
+- **Acceptance criteria:** 1000 passphrases of the test are different and have only permitted characters. After both resets the passphrase is the same. No other log line, and no answer of the network, has it. A power cut during a factory reset does not change it. The quality of the random numbers needs a board.
+- **Verification method:** Test
+- **Verified by:** TC-393
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-034 Content of the web pages
+
+- **Statement:** The firmware shall serve pages that load nothing from another server, that have a content security policy without `unsafe-inline`, and that show each text from the network or the user as text.
+- **Rationale:** A network name or a job name can have markup in it.
+- **Parent:** SYS-014, SW-018
+- **Acceptance criteria:** A page in a browser with the Internet blocked works and has no error. A network name and a job name with markup are shown as text, and no script in them runs. The policy blocks a script that a test adds to the page.
+- **Verification method:** Test
+- **Verified by:** TC-394
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)

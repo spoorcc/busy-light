@@ -98,3 +98,9 @@ Answer: the AP is off in normal use and needs the long button press, so a person
 The residual risk is accepted for the first release. The label is a shared secret, not a per-session secret: anyone who has seen it can decrypt a captured join handshake of another client and read the Wi-Fi password typed during that session. WPA3-SAE (W5) would remove this; it stays a later option.
 Second objection: "80 bits is not needed; 63 characters is possible." Answer: the label must be typeable by a user; 16 characters is the longest value that keeps typing realistic, and offline guessing of 80 bits through WPA2's key derivation is not practical.
 Third objection: "Generating the secret on the device assumes a good random source." Accepted as a risk, with the host-generated fall-back in item 2.
+
+## Proposed amendment (plan 39, 2026-12-26; not approved)
+- **Item 1:** the setup network starts by itself only on a device without settings, and by a press of [5] s on such a device. A device with settings first needs "setup again" (ADR-0039).
+- **Item 4:** the passphrase is a record in the flash area of the device identity, not in an area of its own. Reason: a factory reset then writes the new key and the old passphrase as one image, and a power cut cannot lose it. An own area takes 32 KB of the flash for flows.
+- **Item 7:** the read-back needs the button for [3] s within [10] s after a start.
+- **Item 10:** no certificate upload in the setup page (plan 29, decision O6). It is in the web interface.

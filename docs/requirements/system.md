@@ -191,6 +191,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** (1) The access point starts by itself only when the device has no web password or no Wi-Fi network. On a device that has both, a press of the button starts it only after "setup again" removed them (ADR-0039). A lost or changed network never starts it. (2) After [10] min without a complete setup it stops; a press of [5] s starts it again. (3) The device stores the Wi-Fi network and the web password only after a successful join.
 
 ### SYS-013 Provisioning security
 - **Statement:** The access point shall be protected by encryption with a password that is unique to each unit, and the password shall not be derivable from information that the device broadcasts (such as its name or MAC address).
@@ -256,6 +257,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Replace the statement by "The device shall have one button. A press shorter than [1] s shall switch the light off or on. A press of [5] to [10] s shall start the setup network on a device without settings, and shall remove the Wi-Fi network and the web password on a device with settings. A press of [10] to [20] s shall reset the device to factory settings. The function shall start when the user releases the button, and the ring shall show it during the press. A longer press shall do nothing." The criteria change in the same way.
 
 ### SYS-018 Device status patterns
 
@@ -270,6 +272,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add the patterns flow fault, source error, stale and idle (annex 11 of plan 30, working frames) to the list, with the same blind test. The six device patterns have no final frames yet (Q-M); step 4 of plan 30 uses test placeholders.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Take "update in progress" out of the patterns until the update exists (SYS-029). The frames are those of plan 39 section 4.8.
 
 ### SYS-019 Configuration persistence
 
@@ -552,6 +555,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** With one count for all clients, anyone on the network could keep the owner out by five wrong passwords each minute. A count for each network address does not stop an attacker who changes the address. A new browser of the owner still waits during an attack. Statement before: "The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row." Criteria before: "A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check)."
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add: ""Setup again" with the button (ADR-0039) removes the password and makes all marks invalid. The setup passphrase stays." The values [10] characters, [60] s and [5] attempts stay.
 
 ### SYS-040 Push request format
 
@@ -582,6 +586,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add to the list of what a factory reset removes: user flows, credential slots and the approved host list (R17 of plan 30; verified by TC-370). The preset flows come from the image and stay.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add to the list of what a reset removes: the connection to Jenkins, the device name, the maximum brightness and the selected flow. The device completes a reset at its next start, before the light works.
 
 ### SYS-042 Stable device name
 
