@@ -67,7 +67,26 @@ Do this one time, in the root of the repository.
   the value 1 of 255. This option scales the colours on the page only.
   Colours that need two or three channels, for example grey, yellow and purple, stay dark on the full ring.
 
-Only your PC can open the page and the port of the push receiver (8443).
+Only your PC can open the page, the setup page (8080) and the port of the push receiver (8443).
+
+## Set up a new device
+
+The simulation starts as a device that has a network. You can also start it as a new device.
+
+1. Stop the simulation.
+2. Delete `build-sim/flash.bin`. This removes the settings of the simulation.
+3. Start it as a new device:
+
+   ```sh
+   scripts/sim_run.sh -- --new
+   ```
+
+4. Open `http://127.0.0.1:8080/` in a browser. This is the page that a phone shows in the setup network.
+5. Select `Home`. The password is `correct horse`.
+6. Make a password for the web interface, and finish the setup.
+
+The networks are simulated. In the panel, **Wi-Fi** changes what each network does, for example refuse the password.
+The web interface is not there yet: the setup ends with its address, but no page opens there.
 
 ## Send messages to the simulation
 
@@ -93,6 +112,8 @@ to protect something.
 | Layout | `scripts/tests/test_sim_led_layout.py` | The LED data against the text of the board file |
 | Browser | `sw/app/sim_tests/test_sim.py` | The drawn LEDs (within 0.01 mm), the power limit, the inputs and the page |
 | Push receiver | `sw/app/sim_tests/test_push.py` | Messages over TLS, the token, the limits, clients that stop, the certificate and old states |
+| Wi-Fi | `sw/app/sim_tests/test_wifi.py` | Join, loss and return with simulated networks |
+| Setup | `sw/app/sim_tests/test_setup.py` | The setup page in a browser and by raw requests: a wrong password, an open network, refused requests, and never HTTP and HTTPS at the same time |
 | Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token, and the section "Ask Jenkins" of the page |
 | Real Jenkins, by hand | `sw/app/sim_tests/real_jenkins.py` | A real Jenkins on the PC with seven jobs: each result, each refusal, the end of a build, and a Jenkins that stops. It needs Java and the path of `jenkins.war`. The checks of each commit do not run it |
 | ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll |

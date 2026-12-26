@@ -1,7 +1,7 @@
 # Evidence: tests of Wi-Fi, setup and the web interface on a PC (plan 39)
 
 - **Date:** 2026-12-26. **Author:** assistant. **Status:** Evidence of runs on a PC and in QEMU. Nothing ran on hardware or over Wi-Fi. This report grows with each step of plan 39.
-- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-033.
+- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-034.
 - **Environment:** Zephyr v4.5.0, host gcc, `native_sim/native/64`; Zephyr SDK 1.0.1 and Espressif QEMU for the ESP32-C3. The commands of `scripts/ci_sw.sh` and `scripts/ci_sim.sh` were run one by one, not the scripts as a whole. The simulation tests ran in four parts at the same time.
 - **Review:** no agent and no person has reviewed the code of this plan. Step 8 of the plan has a review by agents.
 
@@ -47,3 +47,24 @@ Code: `sw/app/src/wifi/`, `src/web/web_hash.[ch]`, `src/net/identity.[ch]`, `src
 | - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 13 926 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
 
 **Not run:** a real radio, the random numbers and the time of a hash on the chip, the setup page (step 3).
+
+## Step 3: the setup of a new device
+
+Code: `sw/app/src/net/setup_net.[ch]`, `net_server.[ch]`, `text_out.[ch]`, `src/web/web_setup.[ch]`, `web_json.[ch]`, `src/wifi/captive_dns.[ch]`, `wifi_thread.[ch]`, `sw/app/web/`, `scripts/web_page.py`. The radio is still simulated.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| N12 | Two interfaces of the Zephyr IP stack, one with the setup network and one with the network of the user | Without the binding to the interface, the network of the user reaches the setup page: the danger is real. With the binding it gets no answer on port 80 and 53, also with a source address of the setup network |
+| - | All suites with gcov | 553 of 553 cases passed |
+| - | All suites with ASan, LSan and UBSan | 553 of 553 cases passed |
+| - | Coverage of `captive_dns.c`, `web_json.c`, `text_out.c`, `http_request.c`, `push_body.c` | 100 % of lines and branches |
+| - | Coverage of `net_server.c`, `setup_net.c`, `wifi_thread.c`; `web_setup.c` | 100 % of lines; 144 of 145 lines. The open line is the answer 500 for a text that does not fit, which no input reached |
+| - | Mutants of this step | 9 of 9 killed |
+| N3 | Name server for the page | Passed: IPv4 and other questions, two questions, each cut, 100 000 random packets |
+| P1 | Setup of a new device in Chromium, with a wrong password first | The page told the reason and kept the form. After the correct password it showed the address, and the fingerprint of the certificate that the push receiver then used |
+| P6 in part, P11 in part | The setup page at 360 and 1100 px | No finding of the measuring script: no sideways scroll, small text, small control or low contrast. The assistant looked at the pictures. A script that the test added did not run. A network name with markup was shown as text. The page has no address of another server, and the policy permits none |
+| ADR-0048 | The ports during the change from setup to the network | The port without TLS and the port with TLS were never open at the same time |
+| - | All simulation tests | 151 of 151 passed, in five parts at the same time |
+| - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 513 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
+
+**Not run:** a phone (Android, iOS) with its own check for a sign-in page, a browser other than Chromium, a real radio, a screen reader, and a person who did not write the page.

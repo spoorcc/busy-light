@@ -199,6 +199,9 @@ static int sim_ap(const char *ssid, const char *password)
 	return 0;
 }
 
+/* The setup network is the loopback of the PC. */
+static struct net_if *sim_ap_iface(void) { return NULL; }
+
 static uint32_t sim_address(void)
 {
 	bool there;
@@ -224,6 +227,7 @@ const struct wifi_port *wifi_port_get(void)
 					      .off = sim_off,
 					      .scan = sim_scan,
 					      .ap = sim_ap,
+					      .ap_iface = sim_ap_iface,
 					      .join = sim_join,
 					      .address = sim_address,
 					      .time_server = sim_time_server,

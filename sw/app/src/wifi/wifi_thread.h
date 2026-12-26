@@ -18,6 +18,7 @@ struct wifi_info {
 	enum wifi_reason reason;       /* of the last try that failed */
 	char ssid[WIFI_SSID_MAX + 1U]; /* the network in use or in a try; empty: none */
 	uint32_t address;	       /* network order; 0: none */
+	bool scanning;
 	char host[WIFI_HOST_MAX];
 };
 

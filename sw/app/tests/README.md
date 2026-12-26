@@ -25,10 +25,15 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 11 | `sw/app/src/net/push_http.c` with `http_request.c`: token, rate, limits and answers, 10 000 changed inputs (SYS-004, SYS-005, SYS-040) |
 | `identity/` (`lumnal.identity`) | `native_sim/native/64` | 13 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers, the name in the certificate and the two copies of the passphrase: TC-382, TC-393 (SW-027, SW-033) |
 | `net_limit/` (`lumnal.net_limit`) | `native_sim/native/64` | 8 | `sw/app/src/net/net_limit.c`: the time limits for a server or client that never stops, and for TCP: TC-381, TC-387 (SW-026, SW-028, RV-050) |
-| `net_server/` (`lumnal.net_server`) | `native_sim/native/64` | 10 | `sw/app/src/net/net_server.c` with sockets that fail or are slow, and more requests in one connection: TC-381 (SW-026) |
+| `net_server/` (`lumnal.net_server`) | `native_sim/native/64` | 14 | `sw/app/src/net/net_server.c` with sockets that fail or are slow, more requests in one connection, a port that does not open, the change between setup and TLS, and clients outside the setup network: TC-381, TC-392 (SW-026, SW-032) |
+| `setup_net/` (`lumnal.setup_net`) | `native_sim/native/64` | 6 | `sw/app/src/net/setup_net.c` with two network interfaces: the network of the user cannot reach the setup page or the name server: TC-392 (SYS-042) |
+| `text_out/` (`lumnal.text_out`) | `native_sim/native/64` | 4 | `sw/app/src/net/text_out.c`: texts of the answers, JSON and UTF-8: TC-394 (SW-034) |
+| `web_json/` (`lumnal.web_json`) | `native_sim/native/64` | 5 | `sw/app/src/web/web_json.c`: the bodies that the pages send, 100 000 changed bodies: TC-389, TC-394 (SYS-012) |
+| `web_setup/` (`lumnal.web_setup`) | `native_sim/native/64` | 10 | `sw/app/src/web/web_setup.c`: each request of the setup page, and the requests that it refuses: TC-389, TC-394 (SYS-012, SYS-039) |
 | `wifi_plan/` (`lumnal.wifi_plan`) | `native_sim/native/64` | 9 | `sw/app/src/wifi/wifi_plan.c`: each state, input and time limit, 200 000 random events: TC-389 (SW-030) |
 | `wifi_record/` (`lumnal.wifi_record`) | `native_sim/native/64` | 5 | `sw/app/src/wifi/wifi_record.c`: the stored network and the form, 10 000 changed records: TC-389 (SW-030, SYS-012) |
-| `wifi_thread/` (`lumnal.wifi_thread`) | `native_sim/native/64` | 18 | `sw/app/src/wifi/wifi_thread.c`, `wifi_store.c` with the real plan and settings, a false radio and a false flash: setup, a save that fails, loss, change, start, scan: TC-389 (SW-030, SYS-012) |
+| `captive_dns/` (`lumnal.captive_dns`) | `native_sim/native/64` | 5 | `sw/app/src/wifi/captive_dns.c`: questions, cut packets, 100 000 random packets: TC-389 (SYS-012) |
+| `wifi_thread/` (`lumnal.wifi_thread`) | `native_sim/native/64` | 18 | `sw/app/src/wifi/wifi_thread.c`, `wifi_store.c` with the real plan and settings, a false radio and a false flash: setup, a save that fails, loss, change, start, scan, and which server is on: TC-389 (SW-030, SYS-012) |
 | `web_hash/` (`lumnal.web_hash`) | `native_sim/native/64` | 5 | `sw/app/src/web/web_hash.c`: the known answers of RFC 7914, the record: TC-390 (SW-031, SYS-034) |
 | `sim_wifi/` (`lumnal.sim_wifi`) | `native_sim/native/64` | 3 | `sw/app/src/sim/sim_wifi.c`: the networks of the simulated radio: TC-037 (SYS-037) |
 | `connection/` (`lumnal.connection`) | `native_sim/native/64` | 10 | `sw/app/src/poll/connection.c`: the rules of address, login and certificate, when the token stays, the record, 10 000 changed records: TC-388 (SW-029, SYS-030) |
@@ -54,7 +59,7 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `wifi_plan.c`, `wifi_record.c`, `net_limit.c`, `http_request.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `wifi_plan.c`, `wifi_record.c`, `captive_dns.c`, `web_json.c`, `text_out.c`, `net_limit.c`, `http_request.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
 The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
 

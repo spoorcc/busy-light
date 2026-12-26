@@ -34,6 +34,7 @@ target_sources(app PRIVATE
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
   target_sources(app PRIVATE src/net/http_request.c src/net/push_body.c src/net/push_http.c
+                             src/net/setup_net.c src/net/text_out.c src/wifi/captive_dns.c
                              src/net/identity.c src/net/net_limit.c src/net/net_server.c
                              src/net/tls/tls_lock.c)
   zephyr_include_directories(src/net/tls) # the TLS library includes its files
@@ -53,8 +54,20 @@ endif()
 
 # Wi-Fi and the setup (plan 39). The radio of the chip comes with step 7 of the plan.
 if(CONFIG_LUMNAL_WIFI)
-  target_sources(app PRIVATE src/web/web_hash.c src/wifi/wifi_plan.c src/wifi/wifi_record.c
-                             src/wifi/wifi_store.c src/wifi/wifi_thread.c)
+  target_sources(app PRIVATE src/web/web_hash.c src/web/web_json.c src/web/web_setup.c
+                             src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
+                             src/wifi/wifi_thread.c)
+  # The pages: one compressed file each, with its security policy.
+  set(page_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/web_page.py)
+  set(tokens ${CMAKE_CURRENT_SOURCE_DIR}/../../docs/site/_static/tokens.css)
+  set(pages_c ${CMAKE_CURRENT_BINARY_DIR}/web_pages.c)
+  file(GLOB pages CONFIGURE_DEPENDS web/*)
+  add_custom_command(
+    OUTPUT ${pages_c}
+    COMMAND ${PYTHON_EXECUTABLE} -I ${page_py} ${pages_c} setup=${CMAKE_CURRENT_SOURCE_DIR}/web/setup.html
+    DEPENDS ${pages} ${page_py} ${tokens}
+    VERBATIM)
+  target_sources(app PRIVATE ${pages_c})
 endif()
 
 # The flows that ship with the firmware (SYS-061).

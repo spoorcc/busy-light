@@ -289,10 +289,10 @@
 
 - **Verifies:** SW-030
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py` with a simulated radio.
+- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py` and `test_setup.py` with a simulated radio.
 - **Expected result / pass criteria:** see acceptance criteria of SW-030
-- **Automated:** partial. The setup page, a change of the network from the web interface, and a change of the address come with later steps
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 2 (PC, no real radio)
+- **Automated:** partial. A change of the network from the web interface, and a change of the address come with later steps
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 and 3 (PC, no real radio)
 
 ### TC-390 Sessions of the web interface
 
@@ -316,10 +316,10 @@
 
 - **Verifies:** SW-032
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7.
+- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7. N12: `sw/app/tests/setup_net/` (two interfaces of the Zephyr IP stack) and `net_server/`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-032
-- **Automated:** row N4: `scripts/ci_sw.sh`; the others are planned
-- **Evidence:** row N4 only: `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, host). N7, N12 and P7: TBD
+- **Automated:** rows N4 and N12: `scripts/ci_sw.sh`; N7 and P7 are planned
+- **Evidence:** rows N4 and N12: `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, host). N7 and P7: TBD
 
 ### TC-393 Setup passphrase
 
@@ -334,10 +334,10 @@
 
 - **Verifies:** SW-034
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows P5 and P11.
+- **Procedure:** plan 39, section 6, rows P5 and P11. Now, for the setup page: `sw/app/sim_tests/test_setup.py`, `sw/app/tests/text_out/`, `web_json/`, `web_setup/` and `scripts/tests/test_web_page.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-034
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partial: the setup page. The web interface comes with step 5
+- **Evidence:** setup page only: `docs/verification/reports/sw-wifi-and-web-tests.md` step 3 (2026-12-26, PC)
 
 ### TC-395 Supervision of the network threads
 

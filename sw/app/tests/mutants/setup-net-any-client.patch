@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/setup_net.c
++++ b/sw/app/src/net/setup_net.c
+@@ -26,7 +26,7 @@
+ 	uint32_t mask = address_of(CONFIG_LUMNAL_SETUP_MASK);
+ 
+ 	return (from->sin_family == NET_AF_INET) &&
+-	       ((from->sin_addr.s_addr & mask) == (setup_net_address() & mask));
++	       ((from->sin_addr.s_addr & mask) != 0U);
+ }
+ 
+ /* Without the interface there is no socket: the network of the user must not reach it. */

@@ -14,14 +14,17 @@
 #include "identity.h"
 #include "net_limit.h"
 #include "push_http.h"
+#include "setup_net.h"
 
 LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 
 #define BACKLOG 4
 #define PIECE 256U
-#define DRAIN_MS 200U /* so that the client reads the answer before the connection ends */
-#define ANSWER_HEAD_MAX 512U
+#define DRAIN_MS 200U	     /* so that the client reads the answer before the connection ends */
+#define ANSWER_HEAD_MAX 768U /* the page has a long security policy */
 #define FAULT_WAIT_MS 100
+#define OPEN_AGAIN_MS 1000
+#define MODE_LOOK_MS 200 /* a change of the mode while nobody connects */
 #define LOG_EVERY_MS 10000U
 
 BUILD_ASSERT((CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT + CONFIG_LUMNAL_PUSH_REQUEST_MS) <= 5000,
@@ -40,8 +43,19 @@ static K_THREAD_STACK_DEFINE(stack, CONFIG_LUMNAL_PUSH_STACK);
 static struct k_thread thread;
 static struct http_request request;
 static uint8_t body[PUSH_BODY_MAX];
-static http_route routes;
+static struct net_routes routes;
 static int listener = -1;
+
+struct mode {
+	enum net_mode mode;
+	struct net_if *iface;
+	uint32_t address;
+	uint32_t number; /* a new one for each change */
+};
+static struct k_spinlock mode_lock;
+static struct mode wanted;	    /* under the lock */
+static struct mode now;		    /* only the worker */
+static K_SEM_DEFINE(changed, 0, 1); /* a new mode, when there is no listener */
 
 static struct {
 	uint32_t count;
@@ -178,7 +192,8 @@ static bool serve_one(uint32_t first_ms)
 {
 	int code;
 
-	http_request_begin(&request, routes, body, sizeof(body));
+	http_request_begin(&request, (now.mode == NET_LAN) ? routes.lan : routes.setup, body,
+			   sizeof(body));
 	code = read_request(first_ms);
 	if (code == 0) {
 		return false;
@@ -225,36 +240,8 @@ static bool is_fault(int error)
 	       (error == EMFILE);
 }
 
-static void run(void *a, void *b, void *c)
-{
-	ARG_UNUSED(a);
-	ARG_UNUSED(b);
-	ARG_UNUSED(c);
-	net_limit_join(NET_LIMIT_SERVER);
-	for (;;) {
-		struct zsock_pollfd wait = {.fd = listener, .events = ZSOCK_POLLIN};
-		int fd;
-
-		(void)zsock_poll(&wait, 1, -1);
-		net_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
-		fd = zsock_accept(listener, NULL, NULL); /* with the handshake */
-		if (fd >= 0) {
-			serve(fd);
-		} else if (is_fault(errno)) {
-			k_msleep(FAULT_WAIT_MS);
-		} else {
-			/* a failed handshake */
-		}
-	}
-}
-
-k_thread_stack_t *net_server_stack(size_t *size)
-{
-	*size = K_THREAD_STACK_SIZEOF(stack);
-	return stack;
-}
-
-static int open_listener(void)
+/* TLS, for the network of the user. */
+static int open_tls(uint32_t address)
 {
 	static const sec_tag_t tags[] = {CONFIG_LUMNAL_PUSH_SEC_TAG};
 	/* only this one, also when the poll of Jenkins brings more suites (plan 38 section 5.2) */
@@ -263,43 +250,155 @@ static int open_listener(void)
 				       .sin_port = net_htons(CONFIG_LUMNAL_PUSH_PORT)};
 	int one = 1;
 	int fd = zsock_socket(NET_AF_INET, NET_SOCK_STREAM, NET_IPPROTO_TLS_1_2);
-	int rc = 0;
+	int rc;
 
 	if (fd < 0) {
 		return -errno;
 	}
-	errno = EINVAL; /* zsock_inet_pton does not set it */
-	if ((zsock_inet_pton(NET_AF_INET, CONFIG_LUMNAL_PUSH_ADDRESS, &addr.sin_addr) != 1) ||
-	    (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_SEC_TAG_LIST, tags, sizeof(tags)) !=
+	addr.sin_addr.s_addr = address;
+	if ((zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_SEC_TAG_LIST, tags, sizeof(tags)) !=
 	     0) ||
 	    (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_CIPHERSUITE_LIST, suites,
 			      sizeof(suites)) != 0) ||
 	    (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_REUSEADDR, &one, sizeof(one)) != 0) ||
-	    (zsock_bind(fd, (struct net_sockaddr *)&addr, sizeof(addr)) != 0) ||
-	    (zsock_listen(fd, BACKLOG) != 0) ||
+	    (zsock_bind(fd, (struct net_sockaddr *)&addr, sizeof(addr)) != 0)) {
+		rc = -errno;
+		(void)zsock_close(fd);
+		return rc;
+	}
+	return fd;
+}
+
+/* The socket, or a negative errno. */
+static int open_listener(const struct mode *m)
+{
+	int fd = (m->mode == NET_LAN)
+		     ? open_tls(m->address)
+		     : setup_net_socket(NET_SOCK_STREAM, CONFIG_LUMNAL_SETUP_PORT, m->iface);
+	int rc;
+
+	if (fd < 0) {
+		return fd;
+	}
+	if ((zsock_listen(fd, BACKLOG) != 0) ||
 	    (zsock_fcntl(fd, ZVFS_F_SETFL, ZVFS_O_NONBLOCK) != 0)) {
 		rc = -errno;
 		(void)zsock_close(fd);
 		return rc;
 	}
-	listener = fd;
-	return 0;
+	return fd;
 }
 
-int net_server_start(http_route route)
+static void note_open(int rc)
 {
-	int rc = open_listener();
+	static int before;
+	int port_of = (now.mode == NET_LAN) ? CONFIG_LUMNAL_PUSH_PORT : CONFIG_LUMNAL_SETUP_PORT;
 
-	if (rc != 0) {
-		LOG_ERR("port %d of the push receiver: %d", CONFIG_LUMNAL_PUSH_PORT, rc);
-		return rc;
+	if (rc >= 0) {
+		LOG_INF("port %d is open", port_of);
+	} else if (rc != before) {
+		LOG_ERR("port %d does not open: %d", port_of, rc);
+	} else {
+		/* the same error as before */
 	}
-	routes = route;
+	before = rc;
+}
+
+/*
+ * The listener becomes that of the wanted mode. A connection that has not ended can keep the port
+ * in use for a while, also with SO_REUSEADDR (tests/setup_net): so the worker tries it again.
+ */
+static void follow_mode(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&mode_lock);
+	struct mode m = wanted;
+
+	k_spin_unlock(&mode_lock, key);
+	if (m.number != now.number) {
+		if (listener >= 0) {
+			(void)zsock_close(listener);
+		}
+		listener = -1;
+		now = m;
+	}
+	if ((listener < 0) && (now.mode != NET_OFF)) {
+		listener = open_listener(&now);
+		note_open(listener);
+	}
+}
+
+/* A client in the setup network, or any client that made the TLS connection. */
+static void take_client(void)
+{
+	struct net_sockaddr_in from = {0};
+	net_socklen_t len = sizeof(from);
+	int fd;
+
+	if (now.mode == NET_LAN) {
+		net_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	}
+	fd = zsock_accept(listener, (struct net_sockaddr *)&from, &len); /* with the handshake */
+	if (fd < 0) {
+		if (is_fault(errno)) {
+			k_msleep(FAULT_WAIT_MS);
+		}
+		return; /* else a failed handshake */
+	}
+	if ((now.mode == NET_SETUP) && !setup_net_member(&from)) {
+		(void)zsock_close(fd);
+		return;
+	}
+	serve(fd);
+}
+
+static void run(void *a, void *b, void *c)
+{
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+	net_limit_join(NET_LIMIT_SERVER);
+	for (;;) {
+		struct zsock_pollfd wait = {.events = ZSOCK_POLLIN};
+
+		follow_mode();
+		if (listener < 0) {
+			(void)k_sem_take(&changed, K_MSEC(OPEN_AGAIN_MS));
+			continue;
+		}
+		wait.fd = listener;
+		if (zsock_poll(&wait, 1, MODE_LOOK_MS) > 0) {
+			take_client();
+		}
+	}
+}
+
+/* ---- any thread ---- */
+
+void net_server_mode(enum net_mode mode, struct net_if *iface, uint32_t address)
+{
+	k_spinlock_key_t key = k_spin_lock(&mode_lock);
+
+	/* the same again: the listener stays */
+	if ((mode != wanted.mode) || (iface != wanted.iface) || (address != wanted.address)) {
+		wanted = (struct mode){mode, iface, address, wanted.number + 1U};
+	}
+	k_spin_unlock(&mode_lock, key);
+	k_sem_give(&changed);
+}
+
+k_thread_stack_t *net_server_stack(size_t *size)
+{
+	*size = K_THREAD_STACK_SIZEOF(stack);
+	return stack;
+}
+
+void net_server_start(const struct net_routes *all)
+{
+	routes = *all;
 	push_http_init(identity_get()->token, &port);
 	(void)k_thread_create(&thread, stack, K_THREAD_STACK_SIZEOF(stack), run, NULL, NULL, NULL,
 			      CONFIG_LUMNAL_PUSH_PRIORITY, 0U, K_NO_WAIT);
 	(void)k_thread_name_set(&thread, "net");
-	LOG_INF("push receiver: https://%s:%d" PUSH_PATH ", fingerprint sha256//%s",
-		CONFIG_LUMNAL_PUSH_ADDRESS, CONFIG_LUMNAL_PUSH_PORT, identity_get()->pin);
-	return 0;
+	LOG_INF("push receiver: port %d, " PUSH_PATH ", fingerprint sha256//%s",
+		CONFIG_LUMNAL_PUSH_PORT, identity_get()->pin);
 }

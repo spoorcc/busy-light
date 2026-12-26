@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The setup page of the device (SYS-012, SW-034; plan 39 section 4.3). scripts/web_page.py makes one file of it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Lumnal</title>
+<link rel="stylesheet" href="../../../docs/site/_static/tokens.css">
+<link rel="stylesheet" href="device.css">
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<main class="page">
+<header class="bar"><img src="logo.svg" alt=""><span class="word">Lumnal</span><span class="note" id="step"></span></header>
+
+<section class="screen" id="networks" hidden>
+<h1 tabindex="-1">Choose your Wi-Fi network</h1>
+<p id="searching" role="status">Searching for networks.</p>
+<ul class="list" id="list"></ul>
+<div class="push">
+<button class="quiet" type="button" id="again">Search again</button>
+<button class="quiet" type="button" id="hidden-net">My network is not in the list</button>
+</div>
+</section>
+
+<form class="screen" id="other" hidden>
+<h1 tabindex="-1">Enter the name of the network</h1>
+<label>Network name<input type="text" id="name" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label class="check"><input type="checkbox" id="open">The network has no password</label>
+<p class="error" role="alert"></p>
+<div class="push"><button class="primary">Continue</button><button class="quiet" type="button" data-to="networks">Back</button></div>
+</form>
+
+<form class="screen" id="wifi" hidden>
+<h1 tabindex="-1">Enter the Wi-Fi password</h1>
+<label><span id="wifi-label"></span><span class="entry"><input type="password" id="password" autocomplete="off"><button type="button" class="show">Show</button></span></label>
+<p class="error" role="alert"></p>
+<div class="push"><button class="primary">Continue</button><button class="quiet" type="button" data-to="networks">Back</button></div>
+</form>
+
+<form class="screen" id="web" hidden>
+<h1 tabindex="-1">Make a password for Lumnal</h1>
+<p class="warn" id="open-warn">This network has no password. Other people near you can join it and can try to open Lumnal.</p>
+<label>New password<span class="entry"><input type="password" id="web-password" autocomplete="new-password"><button type="button" class="show">Show</button></span></label>
+<p>Use 10 characters or more. You need this password to change Lumnal later.</p>
+<p class="error" role="alert"></p>
+<div class="push"><button class="primary">Connect Lumnal</button><button class="quiet" type="button" data-to="networks">Back</button></div>
+</form>
+
+<section class="screen" id="joining" hidden>
+<h1 tabindex="-1" id="joining-to">Lumnal connects to your network</h1>
+<p id="wait">Keep this page open. This can take 30 seconds.</p>
+<p class="warn" id="gone" role="status" hidden></p>
+</section>
+
+<section class="screen" id="failed" hidden>
+<h1 tabindex="-1">Lumnal is not connected</h1>
+<p id="why" role="alert"></p>
+<div class="push"><button class="primary" type="button" id="retry">Try again</button><button class="quiet" type="button" data-to="networks">Choose another network</button></div>
+</section>
+
+<section class="screen" id="done" hidden>
+<h1 tabindex="-1">Lumnal is connected</h1>
+<p>Write down the address, or make a picture of this page.</p>
+<dl>
+<div><dt>Address in your network</dt><dd class="key" id="host"></dd></div>
+<div><dt>If that address does not open</dt><dd id="address"></dd></div>
+<div><dt>Your browser shows a warning the first time. Compare the SHA-256 fingerprint of the certificate with this one before you continue</dt><dd class="code" id="print"></dd></div>
+</dl>
+<div class="push"><button class="primary" type="button" id="finish">Finish</button></div>
+</section>
+
+<section class="screen" id="end" hidden>
+<h1 tabindex="-1">Setup is complete</h1>
+<p>Connect this phone to your own Wi-Fi network. Then open this address:</p>
+<p class="error" id="end-host"></p>
+</section>
+</main>
+<script src="setup.js"></script>
+</body>
+</html>

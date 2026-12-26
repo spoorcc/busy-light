@@ -223,6 +223,28 @@ config LUMNAL_PUSH_ADDRESS
 	default "127.0.0.1" if ARCH_POSIX
 	default "0.0.0.0"
 
+config LUMNAL_SETUP_ADDRESS
+	string "IPv4 address of the device in its setup network"
+	default "127.0.0.1" if ARCH_POSIX
+	default "192.168.4.1"
+
+config LUMNAL_SETUP_MASK
+	string "Mask of the setup network"
+	default "255.0.0.0" if ARCH_POSIX
+	default "255.255.255.0"
+
+config LUMNAL_SETUP_PORT
+	int "TCP port of the setup page"
+	default 8080 if ARCH_POSIX
+	default 80
+	range 1 65535
+
+config LUMNAL_SETUP_DNS_PORT
+	int "UDP port of the name server in the setup network"
+	default 5353 if ARCH_POSIX
+	default 53
+	range 1 65535
+
 config LUMNAL_NET_FIRST_MS
 	int "Time for the first byte after the handshake (ms)"
 	default 1000

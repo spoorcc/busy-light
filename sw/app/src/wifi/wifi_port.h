@@ -9,6 +9,8 @@
 
 #include <stdint.h>
 
+#include <zephyr/net/net_if.h>
+
 #include "wifi_plan.h"
 #include "wifi_record.h"
 
@@ -24,6 +26,7 @@ struct wifi_port {
 	int (*off)(void);
 	int (*scan)(void);
 	int (*ap)(const char *ssid, const char *password); /* NULL: off */
+	struct net_if *(*ap_iface)(void); /* of the access point; NULL: only the simulation */
 	/* NULL: leave. The events of this join have the number `attempt`. */
 	int (*join)(const struct wifi_login *login, uint32_t attempt);
 	uint32_t (*address)(void);     /* of the station, network order; 0: none */

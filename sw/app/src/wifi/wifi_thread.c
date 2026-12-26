@@ -14,6 +14,8 @@
 #include "cfg/cfg_service.h"
 #include "flow_thread.h"
 #include "net/identity.h"
+#include "net/net_server.h"
+#include "net/setup_net.h"
 #include "poll/poll_thread.h"
 #include "wifi_store.h"
 
@@ -21,6 +23,7 @@ LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
 
 #define TICK_MS 500U
 #define SAVE_LOOK_MS 50U      /* the settings are being saved */
+#define DNS_LOOK_MS 50U	      /* the setup network is on: a wait for a question and for an event */
 #define SCAN_MS 15000U	      /* a scan without an end is over */
 #define SETUP_NET 0xC0A80400U /* 192.168.4.0/24, that of the setup network */
 #define NET_MASK_24 0xFFFFFF00U
@@ -122,6 +125,7 @@ void wifi_thread_info(struct wifi_info *to)
 	to->state = plan.state;
 	to->reason = plan.reason;
 	(void)strcpy(to->ssid, form_used ? form.login.ssid : stored.ssid);
+	to->scanning = scanning || scan_wanted;
 	give();
 	to->address = port->address();
 	(void)snprintf(to->host, sizeof(to->host), "%s.local", identity_get()->host);
@@ -218,6 +222,13 @@ static void setup_network(bool on)
 	rc = port->ap(on ? id->ssid : NULL, on ? id->passphrase : NULL);
 	report("setup network", rc);
 	ap_on = on && (rc == 0);
+	if (ap_on) {
+		report("name server", setup_dns_open(port->ap_iface()));
+		net_server_mode(NET_SETUP, port->ap_iface(), setup_net_address());
+	} else {
+		setup_dns_close();
+		net_server_mode(NET_OFF, NULL, 0U);
+	}
 }
 
 static void begin_scan(void)
@@ -289,6 +300,9 @@ static void act(enum wifi_action action)
 		break;
 	case WA_JOIN_NEW:
 		poll_thread_online(false, 0U);
+		if (!ap_on) {
+			net_server_mode(NET_OFF, NULL, 0U);
+		}
 		join(&form.login);
 		break;
 	case WA_SAVE:
@@ -300,10 +314,12 @@ static void act(enum wifi_action action)
 		break;
 	case WA_ONLINE:
 		setup_network(false);
+		net_server_mode(NET_LAN, NULL, port->address());
 		poll_thread_online(true, port->time_server());
 		break;
 	case WA_OFFLINE:
 		setup_network(false);
+		net_server_mode(NET_OFF, NULL, 0U);
 		poll_thread_online(false, 0U);
 		break;
 	case WA_STOP:
@@ -375,6 +391,10 @@ static void take_message(void)
 	struct message m = {{WI_TICK, WE_NONE}, 0U};
 	uint32_t wait_ms = saving ? SAVE_LOOK_MS : TICK_MS;
 
+	if (ap_on) {
+		setup_dns_wait((k_msgq_num_used_get(&queue) == 0U) ? DNS_LOOK_MS : 0U);
+		wait_ms = 0U;
+	}
 	(void)k_msgq_get(&queue, &m, K_MSEC(wait_ms));
 	if ((m.attempt != 0U) && (m.attempt != attempt)) {
 		return; /* late, of an old join */

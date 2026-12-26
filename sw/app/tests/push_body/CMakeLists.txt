@@ -5,5 +5,6 @@ project(push_body_tests)
 
 set(APP ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_include_directories(app PRIVATE ${APP}/src)
-target_sources(app PRIVATE src/main.c ${APP}/src/net/push_body.c)
+target_sources(app PRIVATE src/main.c ${APP}/src/net/push_body.c
+  ${APP}/src/net/text_out.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_json.c
++++ b/sw/app/src/web/web_json.c
+@@ -132,7 +132,7 @@
+ 	uint32_t code;
+ 	uint32_t second;
+ 
+-	if (!take_hex(c, &code) || (code == 0U)) {
++	if (!take_hex(c, &code)) {
+ 		return false;
+ 	}
+ 	if ((code >= SURROGATE_FIRST) && (code <= SURROGATE_LAST)) {

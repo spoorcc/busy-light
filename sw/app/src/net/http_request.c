@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "flow/flow_types.h"
+#include "text_out.h"
 
 #define NONE 0xFFU
 
@@ -273,60 +274,27 @@ static const char *reason(uint16_t code)
 	return "Internal Server Error";
 }
 
-/* A text that grows. When something does not fit, len stays at cap. */
-struct text {
-	char *to;
-	size_t cap;
-	size_t len;
-};
-
-static void put(struct text *t, const char *from)
-{
-	size_t len = strlen(from);
-
-	if (len >= (t->cap - t->len)) { /* one byte for the zero */
-		t->len = t->cap;
-		return;
-	}
-	flow_copy(&t->to[t->len], len, from);
-	t->len += len;
-	t->to[t->len] = '\0';
-}
-
-static void put_number(struct text *t, size_t number)
-{
-	char digits[24] = {0};
-	size_t at = sizeof(digits) - 1U;
-	size_t rest = number;
-
-	do {
-		at--;
-		digits[at] = (char)('0' + (char)(rest % 10U));
-		rest /= 10U;
-	} while (rest > 0U);
-	put(t, &digits[at]);
-}
-
 size_t http_answer_head(const struct http_request *r, char *to, size_t cap)
 {
 	const struct http_answer *a = &r->answer;
-	struct text t = {.to = to, .cap = cap, .len = 0U};
+	struct text_out t = {.to = to, .cap = cap, .len = 0U};
 
-	put(&t, "HTTP/1.1 ");
-	put_number(&t, r->code);
-	put(&t, " ");
-	put(&t, reason(r->code));
-	put(&t, "\r\n");
+	text_put(&t, "HTTP/1.1 ");
+	text_number(&t, r->code);
+	text_put(&t, " ");
+	text_put(&t, reason(r->code));
+	text_put(&t, "\r\n");
 	if (a->lines != NULL) {
-		put(&t, a->lines);
+		text_put(&t, a->lines);
 	}
 	if (a->type != NULL) {
-		put(&t, "Content-Type: ");
-		put(&t, a->type);
-		put(&t, "\r\n");
+		text_put(&t, "Content-Type: ");
+		text_put(&t, a->type);
+		text_put(&t, "\r\n");
 	}
-	put(&t, "Content-Length: ");
-	put_number(&t, (a->type != NULL) ? a->len : 0U);
-	put(&t, a->keep ? "\r\nConnection: keep-alive\r\n\r\n" : "\r\nConnection: close\r\n\r\n");
+	text_put(&t, "Content-Length: ");
+	text_number(&t, (a->type != NULL) ? (uint32_t)a->len : 0U);
+	text_put(&t,
+		 a->keep ? "\r\nConnection: keep-alive\r\n\r\n" : "\r\nConnection: close\r\n\r\n");
 	return (t.len < cap) ? t.len : 0U;
 }

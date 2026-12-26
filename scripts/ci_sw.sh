@@ -19,7 +19,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 SRC=sw/app/src
-PURE_C=(power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records wifi/wifi_plan wifi/wifi_record net/push_body
+PURE_C=(power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records wifi/wifi_plan wifi/wifi_record
+  wifi/captive_dns net/push_body net/text_out web/web_json
   poll/connection poll/jenkins_body poll/poll_plan)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
 FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
@@ -89,7 +90,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit wifi/wifi_plan wifi/wifi_record \
+  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit net/text_out wifi/wifi_plan wifi/wifi_record wifi/captive_dns web/web_json \
     poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock \
     "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
@@ -98,8 +99,8 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out|frame_mux|crc32)\.c" \
-    --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/(http_request|push_body|push_http|net_limit)\.c" \
-    --exclude "$ROOT/$SRC/wifi/wifi_(plan|record)\.c" \
+    --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/(http_request|push_body|push_http|net_limit|text_out)\.c" \
+    --exclude "$ROOT/$SRC/(wifi/(wifi_plan|wifi_record|captive_dns)|web/web_json)\.c" \
     --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan|poll_lookup|poll_clock)\.c" \
     --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \

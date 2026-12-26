@@ -1,0 +1,20 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -310,6 +310,7 @@
+  */
+ static void follow_mode(void)
+ {
++	static uint32_t tried;
+ 	k_spinlock_key_t key = k_spin_lock(&mode_lock);
+ 	struct mode m = wanted;
+ 
+@@ -321,7 +322,8 @@
+ 		listener = -1;
+ 		now = m;
+ 	}
+-	if ((listener < 0) && (now.mode != NET_OFF)) {
++	if ((listener < 0) && (now.mode != NET_OFF) && (m.number != tried)) {
++		tried = m.number;
+ 		listener = open_listener(&now);
+ 		note_open(listener);
+ 	}

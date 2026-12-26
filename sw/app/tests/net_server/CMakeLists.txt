@@ -6,7 +6,8 @@ project(net_server_tests)
 set(APP ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_include_directories(app PRIVATE ${APP}/src)
 target_sources(app PRIVATE src/main.c ${APP}/src/net/net_server.c ${APP}/src/net/push_http.c
-  ${APP}/src/net/push_body.c ${APP}/src/net/http_request.c)
+  ${APP}/src/net/push_body.c ${APP}/src/net/http_request.c ${APP}/src/net/text_out.c
+  ${APP}/src/net/setup_net.c ${APP}/src/wifi/captive_dns.c)
 # The sockets of the test, which can fail and can be slow. The real ones run in sw/app/sim_tests.
 foreach(call socket close bind listen accept setsockopt fcntl_impl recvfrom sendto)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_${call})

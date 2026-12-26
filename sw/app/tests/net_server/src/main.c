@@ -22,11 +22,13 @@
 #define WRONG "GET / HTTP/1.1\r\n\r\n"
 #define PAGE "GET /page HTTP/1.1\r\n\r\n"
 #define LISTENER 7
+#define LOOPBACK 0x7F000001U
 #define FIRST_FD 20
 #define CONNECTIONS 32U
 
 /* The behaviour of a client, and what the receiver did with it. */
 struct client {
+	uint8_t from[4];  /* its address; 0: 127.0.0.1 */
 	int accept_error; /* not 0: accept fails with it */
 	const char *text;
 	size_t piece;	  /* bytes for each recv, 0: all */
@@ -52,6 +54,7 @@ static struct client clients[CONNECTIONS];
 static uint32_t added;
 static uint32_t accepted;
 static uint32_t pushes;
+static enum net_mode mode; /* the one that the test asked for */
 
 K_SEM_DEFINE(waiting, 0, K_SEM_MAX_LIMIT);
 
@@ -59,6 +62,7 @@ static struct {
 	int fail_at; /* the n-th call of open_listener fails, 0: none */
 	int calls;
 	uint32_t closes;
+	bool open;
 	int suite; /* the TLS cipher suite of the listener */
 } opening;
 
@@ -97,7 +101,7 @@ int __wrap_z_impl_zsock_socket(int family, int type, int proto)
 {
 	zassert_equal(family, NET_AF_INET);
 	zassert_equal(type, NET_SOCK_STREAM);
-	zassert_equal(proto, NET_IPPROTO_TLS_1_2);
+	zassert_equal(proto, (mode == NET_LAN) ? NET_IPPROTO_TLS_1_2 : NET_IPPROTO_TCP);
 	return step(LISTENER);
 }
 int __wrap_z_impl_zsock_bind(int fd, const struct net_sockaddr *addr, net_socklen_t len)
@@ -106,7 +110,8 @@ int __wrap_z_impl_zsock_bind(int fd, const struct net_sockaddr *addr, net_sockle
 
 	ARG_UNUSED(len);
 	zassert_equal(fd, LISTENER);
-	zassert_equal(net_ntohs(in->sin_port), CONFIG_LUMNAL_PUSH_PORT);
+	zassert_equal(net_ntohs(in->sin_port),
+		      (mode == NET_LAN) ? CONFIG_LUMNAL_PUSH_PORT : CONFIG_LUMNAL_SETUP_PORT);
 	zassert_equal(in->sin_addr.s4_addr[0], 127);
 	return step(0);
 }
@@ -121,7 +126,8 @@ int __wrap_z_impl_zsock_fcntl_impl(int fd, int cmd, int flags)
 	zassert_equal(fd, LISTENER);
 	zassert_equal(cmd, ZVFS_F_SETFL);
 	zassert_equal(flags, ZVFS_O_NONBLOCK);
-	return step(0);
+	opening.open = step(0) == 0;
+	return opening.open ? 0 : -1;
 }
 int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *value,
 				   net_socklen_t len)
@@ -153,18 +159,21 @@ int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int n, int timeout)
 {
 	zassert_equal(fds->fd, LISTENER);
 	zassert_equal(n, 1);
-	zassert_equal(timeout, -1);
-	(void)k_sem_take(&waiting, K_FOREVER);
-	return 1;
+	zassert_true(opening.open);
+	return (k_sem_take(&waiting, K_MSEC(timeout)) == 0) ? 1 : 0;
 }
 int __wrap_z_impl_zsock_accept(int fd, struct net_sockaddr *addr, net_socklen_t *len)
 {
 	struct client *c = &clients[accepted];
 
-	ARG_UNUSED(addr);
-	ARG_UNUSED(len);
+	struct net_sockaddr_in *in = (struct net_sockaddr_in *)addr;
+
 	zassert_equal(fd, LISTENER);
-	zassert_true(handshake_limit, "a limit before each handshake");
+	zassert_equal(handshake_limit, mode == NET_LAN, "a limit before each handshake");
+	zassert_equal(*len, sizeof(*in));
+	in->sin_family = NET_AF_INET;
+	(void)memcpy(&in->sin_addr, (c->from[0] != 0U) ? c->from : (uint8_t[]){127U, 0U, 0U, 1U},
+		     sizeof(in->sin_addr));
 	handshake_limit = false;
 	accepted++;
 	c->accepted_ms = k_uptime_get_32();
@@ -237,6 +246,7 @@ int __wrap_z_impl_zsock_close(int fd)
 {
 	if (fd == LISTENER) {
 		opening.closes++;
+		opening.open = false;
 		return 0;
 	}
 	clients[fd - FIRST_FD].closes++;
@@ -258,7 +268,7 @@ static int page_body(void *user, const struct http_head *h, const uint8_t *body,
 		     struct http_answer *to)
 {
 	static const uint8_t text[] = "page";
-	static char lines[600];
+	static char lines[800];
 
 	ARG_UNUSED(user);
 	ARG_UNUSED(body);
@@ -292,36 +302,36 @@ const struct identity_public *identity_get(void)
 
 /* ---- */
 
-/* The receiver starts one time, after each way in which that can fail. */
+static const struct http_handler *setup_route(const struct http_head *h)
+{
+	return (h->path[0] == '\0') ? NULL : route(&(struct http_head){.path = "/page"});
+}
+
+static void change(enum net_mode to)
+{
+	mode = to;
+	net_server_mode(to, NULL, (to == NET_LAN) ? net_htonl(LOOPBACK) : 0U);
+}
+
 static void *setup(void)
 {
+	static const struct net_routes routes = {route, setup_route};
 	size_t size = 0U;
-	int calls;
 
 	zassert_not_null(net_server_stack(&size));
 	zassert_true(size >= CONFIG_LUMNAL_PUSH_STACK);
-	/* socket, three options, bind, listen and fcntl */
-	for (calls = 1; calls <= 7; calls++) {
-		opening.fail_at = calls;
-		opening.calls = 0;
-		opening.closes = 0U;
-		zassert_equal(net_server_start(route), -EADDRINUSE, "call %d", calls);
-		zassert_equal(opening.closes, (calls == 1) ? 0U : 1U, "call %d", calls);
-	}
-	opening.fail_at = 0;
-	opening.calls = 0;
-	opening.closes = 0U;
-	zassert_ok(net_server_start(route));
-	zassert_equal(opening.calls, 7);
-	zassert_equal(opening.suite, 0xC02B, "only ECDHE-ECDSA-AES128-GCM-SHA256 (RFC 5289)");
-	zassert_equal(opening.closes, 0U);
+	net_server_start(&routes);
+	k_msleep(3000);
+	zassert_equal(opening.calls, 0, "no port without a network");
 	return NULL;
 }
 
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
+	change(NET_LAN);
 	k_msleep(6000); /* no connection of the test before is open */
+	zassert_true(opening.open);
 	(void)memset(clients, 0, sizeof(clients));
 	added = 0U;
 	accepted = 0U;
@@ -535,6 +545,97 @@ ZTEST(net_server, test_many_refusals)
 		k_msleep(11000);
 	}
 	zassert_equal(accepted, 6U);
+}
+
+/* Each call can fail: the socket goes away, and the worker tries it again after a second. */
+static void expect_port(enum net_mode to, int calls)
+{
+	for (int i = 1; i <= calls; i++) {
+		change(NET_OFF);
+		k_msleep(300);
+		zassert_false(opening.open);
+		opening.closes = 0U;
+		opening.calls = 0;
+		opening.fail_at = i;
+		change(to);
+		k_msleep(500);
+		zassert_false(opening.open, "call %d", i);
+		zassert_equal(opening.calls, i);
+		zassert_equal(opening.closes, (i == 1) ? 0U : 1U, "call %d", i);
+		k_msleep(700);
+		zassert_true(opening.open, "it tries again");
+		zassert_equal(opening.calls, i + calls);
+	}
+}
+
+ZTEST(net_server, test_the_port)
+{
+	/* socket, three options, bind, listen and fcntl */
+	expect_port(NET_LAN, 7);
+	zassert_equal(opening.suite, 0xC02B, "only ECDHE-ECDSA-AES128-GCM-SHA256 (RFC 5289)");
+	/* socket, one option, bind, listen and fcntl */
+	expect_port(NET_SETUP, 5);
+	/* the error stays */
+	opening.closes = 0U;
+	change(NET_OFF);
+	k_msleep(300);
+	opening.calls = 0;
+	opening.fail_at = 1;
+	change(NET_LAN);
+	for (uint32_t i = 0U; i < 3U; i++) {
+		k_msleep((i == 0U) ? 100 : 1000);
+		zassert_equal(opening.calls, 1);
+		zassert_false(opening.open);
+		opening.calls = 0;
+	}
+}
+
+ZTEST(net_server, test_the_same_mode_again)
+{
+	opening.closes = 0U;
+	change(NET_LAN);
+	k_msleep(500);
+	zassert_equal(opening.closes, 0U, "the port stays open");
+	net_server_mode(NET_LAN, NULL, net_htonl(LOOPBACK + 1U)); /* another address */
+	k_msleep(500);
+	zassert_equal(opening.closes, 1U);
+	zassert_true(opening.open);
+}
+
+ZTEST(net_server, test_a_change_waits_for_the_connection)
+{
+	struct client *slow = connect_with((struct client){.text = HEAD});
+
+	opening.closes = 0U;
+	k_msleep(500);
+	change(NET_OFF);
+	k_msleep(2300);
+	zassert_equal(slow->closes, 0U);
+	zassert_equal(opening.closes, 0U);
+	k_msleep(500);
+	zassert_equal(slow->closes, 1U);
+	zassert_false(opening.open);
+}
+
+/* Plan 39 section 4.5: only a client of the setup network, and another set of pages. */
+ZTEST(net_server, test_the_setup_network)
+{
+	struct client *member;
+	struct client *stranger;
+	struct client *silent;
+
+	change(NET_SETUP);
+	k_msleep(500);
+	zassert_true(opening.open);
+	stranger = connect_with((struct client){.text = PAGE, .from = {10U, 0U, 0U, 9U}});
+	member = connect_with((struct client){.text = "GET /any HTTP/1.1\r\n\r\n"});
+	silent = connect_with((struct client){.text = ""});
+	k_msleep(2000);
+	zassert_mem_equal(member->got, "HTTP/1.1 200", 12U);
+	zassert_equal(stranger->at, 0U, "nothing is read");
+	zassert_equal(stranger->got_len, 0U);
+	zassert_equal(stranger->closes, 1U);
+	zassert_within(open_time(silent), CONFIG_LUMNAL_NET_FIRST_MS, 50U);
 }
 
 ZTEST_SUITE(net_server, NULL, setup, before, NULL, NULL);

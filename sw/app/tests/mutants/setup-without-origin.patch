@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_setup.c
++++ b/sw/app/src/web/web_setup.c
+@@ -296,7 +296,7 @@
+ 		to->lines = "Allow: POST\r\n";
+ 		return 405;
+ 	}
+-	if ((strcmp(h->host, HOST) != 0) || (strcmp(h->origin, ORIGIN) != 0)) {
++	if (strcmp(h->host, HOST) != 0) {
+ 		return 403;
+ 	}
+ 	if ((strncmp(h->type, JSON_TYPE, type_len) != 0) ||

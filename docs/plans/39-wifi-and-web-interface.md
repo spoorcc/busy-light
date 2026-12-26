@@ -645,4 +645,19 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 
 **Approved and used without a change:** SYS-004, SYS-015 (in part), SYS-019, SYS-034, SYS-057, SYS-058, SW-014, SW-018, SW-023, SW-024, SW-029.
 
+## 9. Differences found during the implementation
+
+These do not change a requirement. The reason stands beside each.
+
+| Plan | Built | Reason |
+|---|---|---|
+| `captive_dns_answer(packet, len, cap, address)` | `captive_dns_answer(address, packet[CAPTIVE_DNS_MAX], len)` | The size is in the type; two numbers beside each other can change places |
+| `net_server_start` with one set of routes | `net_server_start` with routes for setup and for the network, and `net_server_mode` | One worker serves both (ADR-0047), never at the same time (ADR-0048) |
+| Setup routes in `web_api` | `src/web/web_setup.[ch]` | The setup has no login; its routes stay apart from those with a login |
+| Texts of the answers in `web_json` | `src/net/text_out.[ch]`; `web_json` reads the forms | Push and web use the same code |
+| Address and sockets of the setup network in `wifi_thread` | `src/net/setup_net.[ch]` | A test with two real interfaces of the IP stack (N12) needs them apart |
+| `common.js`, `web.css` | `device.css` for both pages; the script comes with step 5 | The setup page needs no shared script |
+| mDNS name with step 2 | Step 7 | It needs the real network interface |
+| A taken port ends the simulation | The server tries again each second and logs the reason | A closed connection can hold a port for some time. The device must not stay without its server |
+
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

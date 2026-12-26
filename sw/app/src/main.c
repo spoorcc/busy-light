@@ -9,11 +9,15 @@
 #if defined(CONFIG_LUMNAL_PUSH)
 #include "net/net_server.h"
 #include "net/push_http.h"
+#if !defined(CONFIG_LUMNAL_WIFI)
+#include <zephyr/net/socket.h>
+#endif
 #endif
 #if defined(CONFIG_LUMNAL_POLL)
 #include "poll/poll_thread.h"
 #endif
 #if defined(CONFIG_LUMNAL_WIFI)
+#include "web/web_setup.h"
 #include "wifi/wifi_thread.h"
 #endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
@@ -33,6 +37,22 @@ static const struct cfg_flash *opened(int rc, const struct cfg_flash *area)
 	}
 	return area;
 }
+
+#if defined(CONFIG_LUMNAL_PUSH)
+static void start_server(void)
+{
+	struct net_routes routes = {.lan = push_http_route, .setup = NULL};
+#if defined(CONFIG_LUMNAL_WIFI)
+	routes.setup = web_setup_route; /* the Wi-Fi thread gives the mode */
+#else
+	struct net_in_addr address = {0};
+
+	(void)zsock_inet_pton(NET_AF_INET, CONFIG_LUMNAL_PUSH_ADDRESS, &address);
+	net_server_mode(NET_LAN, NULL, address.s_addr);
+#endif
+	net_server_start(&routes);
+}
+#endif
 
 int main(void)
 {
@@ -86,10 +106,8 @@ int main(void)
 	}
 #endif
 #if defined(CONFIG_LUMNAL_PUSH)
-	if ((identity == 0) && (net_server_start(push_http_route) != 0)) {
-#if defined(CONFIG_LUMNAL_SIM_PANEL)
-		posix_exit(1); /* the same reason */
-#endif
+	if (identity == 0) {
+		start_server();
 	}
 #endif
 	power_cap_zephyr_run(); /* SW-010: the loop that feeds the watchdog; does not return */

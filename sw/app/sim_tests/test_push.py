@@ -29,7 +29,6 @@ from playwright.sync_api import Page, sync_playwright
 from simulation import (
     CHROMIUM,
     DARK,
-    EXE,
     FLOW,
     HIGH_UA,
     ROOT,
@@ -552,14 +551,19 @@ def test_the_receiver_is_only_on_the_loopback(sim) -> None:
     assert listening == {HOST}
 
 
-def test_a_taken_port_stops_the_start(tmp_path) -> None:
+def test_a_taken_port_is_tried_again() -> None:
     with socket.create_server((HOST, PORT)):
-        done = subprocess.run(
-            [EXE, f"--flash={tmp_path}/flash.bin"],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        )
-    assert done.returncode == 1
-    assert f"port {PORT} of the push receiver" in done.stdout + done.stderr
+        simulation = Simulation()
+        time.sleep(1.5)
+    try:
+        end = time.monotonic() + 5
+        while True:
+            try:
+                certificate()
+                break
+            except OSError:
+                assert time.monotonic() < end
+                time.sleep(0.2)
+    finally:
+        output = simulation.stop()
+    assert f"port {PORT} does not open" in output

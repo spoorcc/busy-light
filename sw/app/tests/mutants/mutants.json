@@ -931,6 +931,69 @@
       "file": "sw/app/src/poll/poll_thread.c",
       "suite": "poll_thread",
       "description": "A result over the lost network counts."
+    },
+    {
+      "name": "setup-net-without-interface",
+      "patch": "setup-net-without-interface.patch",
+      "file": "sw/app/src/net/setup_net.c",
+      "suite": "setup_net",
+      "description": "The setup sockets do not have the interface of the access point, so the network of the user reaches them."
+    },
+    {
+      "name": "setup-net-any-client",
+      "patch": "setup-net-any-client.patch",
+      "file": "sw/app/src/net/setup_net.c",
+      "suite": "net_server",
+      "description": "A client with any address gets the setup page."
+    },
+    {
+      "name": "setup-without-origin",
+      "patch": "setup-without-origin.patch",
+      "file": "sw/app/src/web/web_setup.c",
+      "suite": "web_setup",
+      "description": "A page of another site can send the setup form."
+    },
+    {
+      "name": "server-tls-port-has-setup-pages",
+      "patch": "server-tls-port-has-setup-pages.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "The setup network and the network of the user have each other's pages."
+    },
+    {
+      "name": "server-port-tried-once",
+      "patch": "server-port-tried-once.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "The server does not try a port again that it could not open."
+    },
+    {
+      "name": "dns-more-questions",
+      "patch": "dns-more-questions.patch",
+      "file": "sw/app/src/wifi/captive_dns.c",
+      "suite": "captive_dns",
+      "description": "The name server answers a packet with more than one question."
+    },
+    {
+      "name": "json-zero-byte",
+      "patch": "json-zero-byte.patch",
+      "file": "sw/app/src/web/web_json.c",
+      "suite": "web_json",
+      "description": "A zero byte in a text of the form hides what follows it."
+    },
+    {
+      "name": "json-field-two-times",
+      "patch": "json-field-two-times.patch",
+      "file": "sw/app/src/web/web_json.c",
+      "suite": "web_json",
+      "description": "The second of two members with one name counts."
+    },
+    {
+      "name": "wifi-server-stays-after-loss",
+      "patch": "wifi-server-stays-after-loss.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "The server stays open on the old address after a loss."
     }
   ]
 }

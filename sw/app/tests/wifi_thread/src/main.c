@@ -17,6 +17,8 @@
 #include "fake_flash.h"
 #include "flow_thread.h"
 #include "net/identity.h"
+#include "net/net_server.h"
+#include "net/setup_net.h"
 #include "poll/poll_thread.h"
 #include "wifi/wifi_store.h"
 #include "wifi/wifi_thread.h"
@@ -56,8 +58,14 @@ static struct {
 	bool online;
 	uint32_t time_server;
 	enum device_pattern pattern;
+	enum net_mode mode;
+	uint32_t mode_address;
+	uint32_t setups; /* changes to NET_SETUP */
+	bool dns;
 } seen;
 static bool no_random;
+static struct net_if ap_iface;
+static int dns_rc;
 
 psa_status_t __real_mbedtls_psa_external_get_random(void *context, uint8_t *p, size_t len,
 						    size_t *got);
@@ -75,6 +83,24 @@ void poll_thread_online(bool online, uint32_t dhcp_time_server)
 	seen.online = online;
 	seen.time_server = dhcp_time_server;
 }
+
+void net_server_mode(enum net_mode mode, struct net_if *iface, uint32_t address)
+{
+	seen.setups += ((mode == NET_SETUP) && (seen.mode != NET_SETUP)) ? 1U : 0U;
+	seen.mode = mode;
+	seen.mode_address = address;
+	zassert_equal_ptr(iface, (mode == NET_SETUP) ? &ap_iface : NULL);
+}
+uint32_t setup_net_address(void) { return IP(192, 168, 4, 1); }
+int setup_dns_open(struct net_if *iface)
+{
+	zassert_equal_ptr(iface, &ap_iface);
+	seen.dns = true;
+	return dns_rc;
+}
+void setup_dns_close(void) { seen.dns = false; }
+/* A phone that asks all the time. */
+void setup_dns_wait(uint32_t ms) { k_msleep(MIN((int32_t)ms, PASS / 2)); }
 
 static void check_thread(void)
 {
@@ -124,6 +150,7 @@ static int fake_off(void)
 	return 0;
 }
 
+static struct net_if *fake_ap_iface(void) { return &ap_iface; }
 static uint32_t fake_address(void) { return radio.address; }
 static uint32_t fake_time_server(void) { return IP(10, 0, 0, 9); }
 
@@ -132,6 +159,7 @@ const struct wifi_port *wifi_port_get(void)
 	static const struct wifi_port port = {.off = fake_off,
 					      .scan = fake_scan,
 					      .ap = fake_ap,
+					      .ap_iface = fake_ap_iface,
 					      .join = fake_join,
 					      .address = fake_address,
 					      .time_server = fake_time_server};
@@ -160,6 +188,21 @@ static struct wifi_info info(void)
 	return now;
 }
 
+/* ADR-0048: the page without TLS only while the setup network is on, and TLS only in the network of
+ * the user. */
+static void expect_server(enum wifi_state state)
+{
+	bool setup = radio.ap && ((state == W_SETUP) || (state == W_TRY) || (state == W_SAVE) ||
+				  (state == W_DONE));
+	enum net_mode want = setup ? NET_SETUP : ((state == W_ONLINE) ? NET_LAN : NET_OFF);
+
+	zassert_equal(seen.mode, want, "state %d", (int)state);
+	zassert_equal(seen.dns, setup);
+	zassert_equal(seen.mode_address, (want == NET_SETUP) ? setup_net_address()
+					 : (want == NET_LAN) ? radio.address
+							     : 0U);
+}
+
 static void expect(enum wifi_state state, enum wifi_reason reason)
 {
 	struct wifi_info now = info();
@@ -167,6 +210,7 @@ static void expect(enum wifi_state state, enum wifi_reason reason)
 	zassert_equal(now.state, state, "state %d", (int)now.state);
 	zassert_equal(now.reason, reason, "reason %d", (int)now.reason);
 	zassert_false(radio.misuse);
+	expect_server(state);
 }
 
 static void find(const struct k_thread *thread, void *to)
@@ -445,7 +489,9 @@ ZTEST(wifi_thread, test_the_setup_ends_after_10_min)
 ZTEST(wifi_thread, test_a_setup_network_that_does_not_start)
 {
 	fake_init(&flash, 6U);
+	dns_rc = -EADDRINUSE; /* the setup works without a name server: the label has the address */
 	restart();
+	dns_rc = 0;
 	radio.ap_rc = -EIO;
 	zassert_ok(wifi_thread_setup(&home, WEB));
 	loop(PASS);
