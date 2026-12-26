@@ -48,8 +48,9 @@ def run(page: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
 def read(out: Path) -> tuple[str, str]:
     text = out.read_text()
     data = bytes(int(b, 16) for b in re.findall(r"0x(..),", text))
-    lines = re.search(r'^\t"(.*)",$', text, re.M)[1].replace("\\r\\n", "\n")
-    return lines, gzip.decompress(data).decode()
+    lines = re.search(r'^\t"(.*)",$', text, re.M)
+    assert lines is not None
+    return lines[1].replace("\\r\\n", "\n"), gzip.decompress(data).decode()
 
 
 def digest(text: str) -> str:
