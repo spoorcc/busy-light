@@ -149,25 +149,39 @@ ZTEST(cfg_flash, test_no_erase_in_operation)
 	}
 }
 
-/* Plan 36, SW-027: the identity has its own area, and nothing goes to the area of the settings. */
-ZTEST(cfg_flash, test_the_area_of_the_identity)
+/* SW-027, SW-029: the identity and the connection have their own areas. */
+static void check_area(int (*open_it)(struct cfg_flash *to), off_t start, const char *text)
 {
 	static uint8_t slot[CFG_SLOT_MAX];
 	static struct cfg_store store;
+	size_t n = strlen(text);
 	size_t len = 0U;
 
 	(void)memset(memory, 0x5A, memory_size);
-	area_start = (off_t)PARTITION_OFFSET(id_partition);
-	zassert_true(area_start >=
-		     (off_t)(PARTITION_OFFSET(cfg_partition) + PARTITION_SIZE(cfg_partition)));
-	zassert_ok(cfg_flash_zephyr_open_identity(&flash));
+	(void)memset(&store, 0, sizeof(store));
+	area_start = start; /* a write outside of it is an error */
+	zassert_ok(open_it(&flash));
 	zassert_equal(cfg_store_start(&store, &flash, &slot[CFG_HEAD], &len), -ENOENT);
-	(void)memcpy(&slot[CFG_HEAD], "one identity", 12U);
-	zassert_ok(cfg_store_put(&store, slot, 12U));
+	(void)memset(slot, 0, sizeof(slot));
+	(void)memcpy(&slot[CFG_HEAD], text, n);
+	zassert_ok(cfg_store_put(&store, slot, n));
 	(void)memset(slot, 0, sizeof(slot));
 	zassert_ok(cfg_store_start(&store, &flash, &slot[CFG_HEAD], &len));
-	zassert_equal(len, 12U);
-	zassert_mem_equal(&slot[CFG_HEAD], "one identity", 12U);
+	zassert_equal(len, n);
+	zassert_mem_equal(&slot[CFG_HEAD], text, n);
+}
+
+ZTEST(cfg_flash, test_the_other_areas)
+{
+	const off_t start[] = {(off_t)PARTITION_OFFSET(cfg_partition),
+			       (off_t)PARTITION_OFFSET(id_partition),
+			       (off_t)PARTITION_OFFSET(conn_partition)};
+
+	for (size_t i = 1U; i < ARRAY_SIZE(start); i++) {
+		zassert_true(start[i] >= (start[i - 1U] + (off_t)PARTITION_SIZE(cfg_partition)));
+	}
+	check_area(cfg_flash_zephyr_open_identity, start[1], "one identity");
+	check_area(cfg_flash_zephyr_open_connection, start[2], "a connection");
 }
 
 ZTEST_SUITE(cfg_flash, NULL, setup, before, after, NULL);

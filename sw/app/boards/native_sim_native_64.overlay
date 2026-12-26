@@ -40,5 +40,12 @@
 			label = "identity";
 			reg = <0x108000 DT_SIZE_K(32)>;
 		};
+
+		/* Plan 38 (SW-029): the login and the certificate of the user for Jenkins. */
+		conn_partition: partition@110000 {
+			compatible = "zephyr,mapped-partition";
+			label = "connection";
+			reg = <0x110000 DT_SIZE_K(32)>;
+		};
 	};
 };

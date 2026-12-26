@@ -9,3 +9,4 @@ target_include_directories(app PRIVATE ${APP}/src)
 target_sources(app PRIVATE src/main.c ${APP}/src/crc32.c ${APP}/src/cfg/cfg_store.c
   ${APP}/src/cfg/cfg_records.c ${APP}/src/cfg/cfg_service.c ${APP}/src/cfg/cfg_flash_zephyr.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)
+target_compile_definitions(app PRIVATE CONFIG_LUMNAL_POLL=1) # all three areas

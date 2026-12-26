@@ -39,6 +39,7 @@ static struct frame_mux_flow published = {.lit = true};
 
 static atomic_t heartbeat;
 static atomic_t loading;
+static atomic_t loads; /* that are complete */
 static atomic_t wanted = ATOMIC_INIT(NO_PRESET);
 static atomic_t running = ATOMIC_INIT(NO_PRESET);
 
@@ -95,6 +96,7 @@ static void end_loading(void)
 {
 	take_lock(NULL);
 	atomic_set(&loading, 0);
+	(void)atomic_inc(&loads);
 	give_lock(NULL);
 	(void)atomic_inc(&heartbeat); /* a long load is over */
 }
@@ -265,6 +267,67 @@ int flow_thread_push(const struct push_event *event)
 	give_lock(NULL);
 	return rc;
 }
+
+uint32_t flow_thread_poll(uint32_t *load)
+{
+	struct flow_source_info info;
+	uint32_t shortest = 0U;
+
+	take_lock(NULL);
+	*load = (uint32_t)atomic_get(&loads);
+	for (uint8_t i = 0U; (i < (uint8_t)FLOW_SOURCES_MAX) && (atomic_get(&loading) == 0); i++) {
+		if ((flow_engine_source_info(&engine, i, &info) == 0) &&
+		    (info.kind == (uint8_t)FLOW_N_SRC_JENKINS) &&
+		    ((shortest == 0U) || (info.interval_ms < shortest))) {
+			shortest = info.interval_ms;
+		}
+	}
+	give_lock(NULL);
+	return shortest;
+}
+
+/* value NULL: `failures` failures. */
+static int poll_post(const struct flow_value *value, uint32_t failures)
+{
+	const struct flow_post one = {.value = value};
+	struct flow_source_info info;
+	int rc = -ENOENT;
+
+	take_lock(NULL);
+	if ((atomic_get(&loading) != 0) || (atomic_get(&wanted) != NO_PRESET)) {
+		give_lock(NULL);
+		return -EAGAIN;
+	}
+	for (uint8_t i = 0U; i < (uint8_t)FLOW_SOURCES_MAX; i++) {
+		if ((flow_engine_source_info(&engine, i, &info) != 0) ||
+		    (info.kind != (uint8_t)FLOW_N_SRC_JENKINS)) {
+			continue;
+		}
+		rc = 0;
+		for (uint32_t n = 0U; n < failures; n++) {
+			flow_engine_post_error(&engine, info.id);
+		}
+		if (value != NULL) {
+			/* only a full queue can fail, and then the engine shows its fault */
+			(void)flow_engine_post(&engine, info.id, &one, 1U);
+		}
+	}
+	give_lock(NULL);
+	return rc;
+}
+
+int flow_thread_poll_result(const char *state, uint32_t start_ms)
+{
+	struct flow_value value = {.type = FLOW_T_TEXT, .produced_ms = start_ms};
+
+	if (state == NULL) {
+		return poll_post(NULL, 1U);
+	}
+	(void)strncpy(value.text, state, FLOW_TEXT_MAX);
+	return poll_post(&value, 0U);
+}
+
+int flow_thread_poll_failed(void) { return poll_post(NULL, FLOW_ERRORS_MAX); }
 
 /* ---- the main loop ---- */
 

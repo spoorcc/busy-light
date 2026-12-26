@@ -9,6 +9,9 @@
 #if defined(CONFIG_LUMNAL_PUSH)
 #include "net/push_server.h"
 #endif
+#if defined(CONFIG_LUMNAL_POLL)
+#include "poll/poll_thread.h"
+#endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 #include <posix_board_if.h>
 
@@ -17,12 +20,23 @@
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
+static const struct cfg_flash *opened(int rc, const struct cfg_flash *area)
+{
+	if (rc != 0) {
+		LOG_ERR("an area of the flash: %d", rc);
+		return NULL;
+	}
+	return area;
+}
+
 int main(void)
 {
-	static struct cfg_flash flash; /* stays in use */
-	static struct cfg_flash id_flash;
-	const struct cfg_flash *settings = &flash;
-	const struct cfg_flash *id_area = &id_flash;
+	static struct cfg_flash settings; /* the three stay in use */
+	static struct cfg_flash id_area;
+#if defined(CONFIG_LUMNAL_POLL)
+	static struct cfg_flash connection;
+#endif
+	struct app_flash flash;
 	struct power_cap_config cfg;
 	struct led_out_config lcfg;
 	int identity;
@@ -37,21 +51,20 @@ int main(void)
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}
-	rc = cfg_flash_zephyr_open(&flash);
-	if (rc != 0) {
-		LOG_ERR("flash: %d", rc);
-		settings = NULL;
-	}
-	rc = cfg_flash_zephyr_open_identity(&id_flash);
-	if (rc != 0) {
-		LOG_ERR("flash of the identity: %d", rc);
-		id_area = NULL;
-	}
-	rc = app_start(settings, id_area, power_cap_zephyr_watchdog_reset(), &identity);
+	flash.settings = opened(cfg_flash_zephyr_open(&settings), &settings);
+	flash.identity = opened(cfg_flash_zephyr_open_identity(&id_area), &id_area);
+	flash.connection = NULL;
+#if defined(CONFIG_LUMNAL_POLL)
+	flash.connection = opened(cfg_flash_zephyr_open_connection(&connection), &connection);
+#endif
+	rc = app_start(&flash, power_cap_zephyr_watchdog_reset(), &identity);
 	if (rc != 0) {
 		LOG_ERR("flows: %d", rc); /* the LEDs stay dark */
 		return rc;
 	}
+#if defined(CONFIG_LUMNAL_POLL)
+	poll_thread_start(); /* before the panel, which changes the connection */
+#endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 	if (sim_panel_start() != 0) {
 		posix_exit(1); /* plan 32: no silent start beside another simulation */

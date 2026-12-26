@@ -770,6 +770,34 @@
       "file": "sw/app/src/net/net_limit.c",
       "suite": "net_limit",
       "description": "A connect that ended by its limit counts as connected."
+    },
+    {
+      "name": "poll-late-result-counts",
+      "patch": "poll-late-result-counts.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "A result of the old connection counts after a change."
+    },
+    {
+      "name": "poll-no-error-after-a-load",
+      "patch": "poll-no-error-after-a-load.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The polls are stopped, and a new flow shows \"unknown\" without an error."
+    },
+    {
+      "name": "poll-token-stays-in-the-copy",
+      "patch": "poll-token-stays-in-the-copy.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The copy with the token stays in RAM between two polls."
+    },
+    {
+      "name": "start-no-pass-between-areas",
+      "patch": "start-no-pass-between-areas.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The watchdog gets no feed between the erases of the identity and of the connection."
     }
   ]
 }

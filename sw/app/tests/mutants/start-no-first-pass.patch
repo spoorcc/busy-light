@@ -1,10 +1,10 @@
 --- a/sw/app/src/app_start.c
 +++ b/sw/app/src/app_start.c
-@@ -61,7 +61,6 @@
+@@ -68,7 +68,6 @@
  	power_cap_zephyr_set_frame_hook(app_frame_pass, NULL);
  	/* LEDs that were on before a warm reset go dark; it also feeds the watchdog before the
  	 * erases, which can take 4.8 s (plan 33 section 4.4). */
 -	power_cap_zephyr_pass();
- 	rc = cfg_service_init(CFG_SETTINGS, flash);
+ 	rc = cfg_service_init(CFG_SETTINGS, flash->settings);
  	if ((rc != 0) && (rc != -ENOENT)) {
  		LOG_ERR("settings: %d, the defaults are used", rc);

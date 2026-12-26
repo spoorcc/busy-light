@@ -4,7 +4,8 @@
  * runs the engine and the effects and gives its frame to the frame_mux in the main loop.
  *
  * There is no store for the user's own flows yet (plan 31), only the name of a preset is stored
- * (SYS-019, plan 33). Values come from the push receiver (plan 36) and from the simulation panel.
+ * (SYS-019, plan 33). Values come from the push receiver (plan 36), from the poll of Jenkins
+ * (plan 38) and from the simulation panel.
  */
 #ifndef LUMNAL_FLOW_THREAD_H
 #define LUMNAL_FLOW_THREAD_H
@@ -36,6 +37,17 @@ int flow_thread_post(uint8_t kind, uint8_t port, const struct flow_value *value)
  * it.
  */
 int flow_thread_push(const struct push_event *event);
+
+/* From any thread (plan 38 section 4.5): the shortest interval of the src.jenkins nodes of the
+ * running flow in milliseconds; 0: there is none, or a load runs. *load: the number of loads that
+ * are complete. */
+uint32_t flow_thread_poll(uint32_t *load);
+/* From any thread, to all src.jenkins nodes: a state (SYS-009: start_ms is the start of the
+ * request), or NULL for one failure. 0, -ENOENT there is no such node, -EAGAIN a load runs or
+ * waits. */
+int flow_thread_poll_result(const char *state, uint32_t start_ms);
+/* The same nodes show the source error at once, not after three failures. The same results. */
+int flow_thread_poll_failed(void);
 
 /* For the log and the simulation panel: the name of the running preset, and the main loop's mux. */
 const char *flow_thread_preset(void);

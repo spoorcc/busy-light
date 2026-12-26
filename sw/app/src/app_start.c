@@ -22,10 +22,10 @@ LOG_MODULE_REGISTER(app_start, LOG_LEVEL_INF);
 #define NAME_MAX_LEN 32U
 #define FIRST_FLOW_MS 40 /* the flow thread runs one time before the loop looks for it */
 
-/* The LEDs stay dark. The passes feed the watchdog, because the area of the identity can take 4.8 s
- * for its erases too. Without the hook: the mux would show the flow thread, which does not run yet,
- * as a fault. */
-static int load_identity(const struct cfg_flash *flash)
+/* The other areas. Each can take 4.8 s for its erases too, so a pass feeds the watchdog before and
+ * after each. The LEDs stay dark: without the hook, because the mux would show the flow thread,
+ * which does not run yet, as a fault. The result of identity_load. */
+static int load_network_areas(const struct app_flash *flash)
 {
 	int rc = -ENOTSUP;
 
@@ -35,20 +35,27 @@ static int load_identity(const struct cfg_flash *flash)
 
 	power_cap_zephyr_set_frame_hook(NULL, NULL);
 	power_cap_zephyr_pass();
-	rc = identity_load(flash, stack, size);
+	rc = identity_load(flash->identity, stack, size);
 	power_cap_zephyr_pass();
-	power_cap_zephyr_set_frame_hook(app_frame_pass, NULL);
 	if (rc != 0) {
 		LOG_ERR("identity: %d, no push receiver", rc);
 	}
+#if defined(CONFIG_LUMNAL_POLL)
+	int stored = cfg_service_init(CFG_CONNECTION, flash->connection);
+
+	power_cap_zephyr_pass();
+	if ((stored != 0) && (stored != -ENOENT)) {
+		LOG_ERR("connection to Jenkins: %d, there is none", stored);
+	}
+#endif
+	power_cap_zephyr_set_frame_hook(app_frame_pass, NULL);
 #else
 	ARG_UNUSED(flash);
 #endif
 	return rc;
 }
 
-int app_start(const struct cfg_flash *flash, const struct cfg_flash *id_flash, bool watchdog,
-	      int *identity)
+int app_start(const struct app_flash *flash, bool watchdog, int *identity)
 {
 	char name[NAME_MAX_LEN + 1U] = {0};
 	const char *preset = NULL;
@@ -62,11 +69,11 @@ int app_start(const struct cfg_flash *flash, const struct cfg_flash *id_flash, b
 	/* LEDs that were on before a warm reset go dark; it also feeds the watchdog before the
 	 * erases, which can take 4.8 s (plan 33 section 4.4). */
 	power_cap_zephyr_pass();
-	rc = cfg_service_init(CFG_SETTINGS, flash);
+	rc = cfg_service_init(CFG_SETTINGS, flash->settings);
 	if ((rc != 0) && (rc != -ENOENT)) {
 		LOG_ERR("settings: %d, the defaults are used", rc);
 	}
-	*identity = load_identity(id_flash);
+	*identity = load_network_areas(flash);
 	if (cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, name, NAME_MAX_LEN) > 0) {
 		preset = name;
 	}

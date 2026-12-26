@@ -40,9 +40,25 @@
 	{                                                                                          \
 		name, text, sizeof(text) - 1U                                                      \
 	}
+#define TWO_JENKINS                                                                                \
+	HEAD                                                                                       \
+	    "{\"id\":\"s\",\"type\":\"src.jenkins\",\"params\":{\"url\":\"http://a\","             \
+	    "\"interval_ms\":60000}},{\"id\":\"s2\",\"type\":\"src.jenkins\",\"params\":{"         \
+	    "\"url\":\"http://b\",\"interval_ms\":20000}},{\"id\":\"m2\",\"type\":\"map_colour\"," \
+	    "\"params\":{\"rows\":[[\"success\",\"blue\"]]}},{\"id\":\"f2\",\"type\":\"fx."        \
+	    "solid\","                                                                             \
+	    "\"params\":{\"zone\":\"arc_b\",\"priority\":1}},"                                     \
+	    "{\"id\":\"m\",\"type\":\"map_colour\",\"params\":{\"rows\":[[\"unknown\",\"#"         \
+	    "333333\"],"                                                                           \
+	    "[\"success\",\"green\"]]}},{\"id\":\"f\",\"type\":\"fx.solid\",\"params\":{\"zone\":" \
+	    "\"arc_a\",\"priority\":1}}],\"wires\":[[\"s.state\",\"m.in\"],[\"m.out\",\"f."        \
+	    "colour\"],"                                                                           \
+	    "[\"s2.state\",\"m2.in\"],[\"m2.out\",\"f2.colour\"]]}"
+
 const struct flow_preset flow_presets[] = {
-    PRESET("default-status", PUSH), PRESET("jenkins", JENKINS),	    PRESET("no-json", "{"),
-    PRESET("bad-wire", BAD_WIRE),   PRESET("own-state", OWN_STATE), PRESET("level", LEVEL)};
+    PRESET("default-status", PUSH),    PRESET("jenkins", JENKINS),     PRESET("no-json", "{"),
+    PRESET("bad-wire", BAD_WIRE),      PRESET("own-state", OWN_STATE), PRESET("level", LEVEL),
+    PRESET("two-jenkins", TWO_JENKINS)};
 const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
 
 static uint32_t load_ms; /* the time that a load takes */
@@ -307,6 +323,80 @@ ZTEST(flow_thread, test_push_is_a_sign_of_life)
 	zassert_ok(push_state("success"));
 	main_loop(1200);
 	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+}
+
+/* ---- the poll of Jenkins (plan 38 M7) ---- */
+
+ZTEST(flow_thread, test_poll_without_a_node)
+{
+	uint32_t load = 0U;
+
+	zassert_equal(flow_thread_poll(&load), 0U);
+	zassert_equal(flow_thread_poll_result("success", 0U), -ENOENT);
+	zassert_equal(flow_thread_poll_result(NULL, 0U), -ENOENT);
+	zassert_equal(flow_thread_poll_failed(), -ENOENT);
+	main_loop(60);
+	zassert_equal(first_led(), 0x333333);
+}
+
+ZTEST(flow_thread, test_poll_gives_a_state_to_two_nodes)
+{
+	uint32_t before_load = 0U;
+	uint32_t load = 0U;
+
+	(void)flow_thread_poll(&before_load);
+	choose("two-jenkins");
+	zassert_equal(flow_thread_poll(&load), 20000U, "the shortest interval");
+	zassert_equal(load, before_load + 1U);
+	zassert_ok(flow_thread_poll_result("success", k_uptime_get_32()));
+	main_loop(60);
+	zassert_equal(first_led(), 0x00FF00);
+	zassert_equal(led_stub.last[20].b, 255U);
+	zassert_equal(flow_thread_poll(&load), 20000U);
+	zassert_equal(load, before_load + 1U, "a result is not a load");
+}
+
+ZTEST(flow_thread, test_poll_failures)
+{
+	choose("two-jenkins");
+	zassert_ok(flow_thread_poll_result("success", k_uptime_get_32()));
+	for (int i = 0; i < 3; i++) {
+		main_loop(60);
+		zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW, "failure %d", i);
+		zassert_ok(flow_thread_poll_result(NULL, k_uptime_get_32()));
+	}
+	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_ERROR, "SYS-010: the third one");
+	zassert_ok(flow_thread_poll_result("unknown", k_uptime_get_32()));
+	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_FLOW);
+	zassert_ok(flow_thread_poll_failed());
+	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_ERROR, "at once");
+}
+
+ZTEST(flow_thread, test_poll_during_a_load)
+{
+	uint32_t load = 0U;
+	uint32_t after = 0U;
+
+	choose("jenkins");
+	zassert_equal(flow_thread_poll(&load), 10000U);
+	zassert_ok(flow_thread_select("two-jenkins"));
+	zassert_equal(flow_thread_poll_result("success", 0U), -EAGAIN, "the change waits");
+	load_ms = 100U;
+	main_loop(60);
+	zassert_equal(flow_thread_poll(&after), 0U, "the load runs");
+	zassert_equal(after, load);
+	zassert_equal(flow_thread_poll_result(NULL, 0U), -EAGAIN);
+	zassert_equal(flow_thread_poll_failed(), -EAGAIN);
+	load_ms = 0U;
+	main_loop(100);
+	zassert_equal(flow_thread_poll(&after), 20000U);
+	zassert_equal(after, load + 1U);
+	zassert_ok(flow_thread_poll_failed());
+	main_loop(60);
+	zassert_equal(flow_thread_mux()->rank, FRAME_MUX_ERROR, "directly after a load");
 }
 
 ZTEST_SUITE(flow_thread, NULL, setup, before, NULL, NULL);

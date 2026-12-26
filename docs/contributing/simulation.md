@@ -93,6 +93,7 @@ to protect something.
 | Layout | `scripts/tests/test_sim_led_layout.py` | The LED data against the text of the board file |
 | Browser | `sw/app/sim_tests/test_sim.py` | The drawn LEDs (within 0.01 mm), the power limit, the inputs and the page |
 | Push receiver | `sw/app/sim_tests/test_push.py` | Messages over TLS, the token, the limits, clients that stop, the certificate and old states |
+| Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token |
 | ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver compiles, and its RAM is in the limit |
 
 ## What the simulation does not show

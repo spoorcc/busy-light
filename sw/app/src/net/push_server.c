@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include <mbedtls/platform_util.h>
+#include <mbedtls/ssl_ciphersuites.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/socket.h>
 #include <zephyr/net/tls_credentials.h>
@@ -215,6 +216,8 @@ k_thread_stack_t *push_server_stack(size_t *size)
 static int open_listener(void)
 {
 	static const sec_tag_t tags[] = {CONFIG_LUMNAL_PUSH_SEC_TAG};
+	/* only this one, also when the poll of Jenkins brings more suites (plan 38 section 5.2) */
+	static const int suites[] = {MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256};
 	struct net_sockaddr_in addr = {.sin_family = NET_AF_INET,
 				       .sin_port = net_htons(CONFIG_LUMNAL_PUSH_PORT)};
 	int one = 1;
@@ -228,6 +231,8 @@ static int open_listener(void)
 	if ((zsock_inet_pton(NET_AF_INET, CONFIG_LUMNAL_PUSH_ADDRESS, &addr.sin_addr) != 1) ||
 	    (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_SEC_TAG_LIST, tags, sizeof(tags)) !=
 	     0) ||
+	    (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_CIPHERSUITE_LIST, suites,
+			      sizeof(suites)) != 0) ||
 	    (zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_REUSEADDR, &one, sizeof(one)) != 0) ||
 	    (zsock_bind(fd, (struct net_sockaddr *)&addr, sizeof(addr)) != 0) ||
 	    (zsock_listen(fd, BACKLOG) != 0) ||

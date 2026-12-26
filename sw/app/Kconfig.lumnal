@@ -119,7 +119,7 @@ config LUMNAL_LED_DRIVER_STUB
 
 config LUMNAL_SIM_PANEL
 	bool "Simulation panel in the browser"
-	depends on ARCH_POSIX && LUMNAL_PUSH
+	depends on ARCH_POSIX && LUMNAL_POLL
 	help
 	  Plan 32, SYS-037. Shows the LEDs as on the PCB and sets the supply inputs. ARCH_POSIX keeps
 	  it out of every target image.

@@ -8,7 +8,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `power_cap/` (`lumnal.power_cap`) | `native_sim/native/64` | 59 | `sw/app/src/power_cap.c`: TC-105 to TC-110 at unit level (SW-005, SW-006, SW-007, SW-008, SW-009, SW-010), explicit clock, fake store |
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
 | `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 17 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
-| `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 8 | `sw/app/src/sim/sim_state.c`: TC-037 (SYS-037), the state of the simulation panel |
+| `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 14 | `sw/app/src/sim/sim_state.c`, `sim_jenkins.c`: TC-037 (SYS-037), the state of the simulation panel and the JSON of `/jenkins` |
 | `flow_parse/` (`lumnal.flow_parse`) | `native_sim/native/64` | 13 | `sw/app/src/flow/flow_parse.c`, `flow_export.c`: TC-352, TC-353, TC-356 (SW-012, SW-013, SYS-059), the corpus and the fuzz loop |
 | `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
 | `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
@@ -18,8 +18,8 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `cfg_records/` (`lumnal.cfg_records`) | `native_sim/native/64` | 9 | `sw/app/src/cfg/cfg_records.c`, `crc32.c`: TC-371 (SW-023) |
 | `cfg_service/` (`lumnal.cfg_service`) | `native_sim/native/64` | 20 | `sw/app/src/cfg/cfg_service.c`: TC-371 to TC-373 (SW-023, SW-024, SW-025), the states of plan 33 section 4.3 |
 | `cfg_flash/` (`lumnal.cfg_flash`) | `native_sim/native/64` | 3 | `sw/app/src/cfg/cfg_flash_zephyr.c` with the service on the simulated flash: TC-371 to TC-373 (SW-023, SW-024, SW-025), no erase in operation |
-| `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 10 | `sw/app/src/flow_thread.c`: the load, the lock and the push of a value (SYS-040) |
-| `app_start/` (`lumnal.app_start`, `.push`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
+| `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 14 | `sw/app/src/flow_thread.c`: the load, the lock, the push of a value (SYS-040) and the results of a poll (TC-007, TC-010; SYS-007, SYS-010) |
+| `app_start/` (`lumnal.app_start`, `.push`, `.poll`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
 | `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
 | `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 13 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
 | `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
@@ -33,6 +33,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `poll_clock/` (`lumnal.poll_clock`) | `native_sim/native/64` | 1 | `sw/app/src/poll/poll_clock.c`: when it asks for the time, and which answer is good: TC-387 (SYS-031, SW-028) |
 | `poll_cert/` (`lumnal.poll_cert`) | `native_sim/native/64` | 4 | `sw/app/src/poll/poll_cert.c`: authority, self-signed or refused, the shown name, 10 000 changed certificates: TC-387 (SYS-030, SYS-031). It needs `openssl` for the build |
 | `poll_client/` (`lumnal.poll_client`) | `native_sim/native/64` | 11 | `sw/app/src/poll/poll_client.c`: one poll with sockets that fail or are slow, an error at each step, no login after a change: TC-387, TC-358 (SYS-007, SYS-030, SW-014, SW-028) |
+| `poll_thread/` (`lumnal.poll_thread`) | `native_sim/native/64` | 13 | `sw/app/src/poll/poll_thread.c` with the real plan and store, a false client and a false flash: times, changes and removal during a poll, three refused logins, refused connections, the start: TC-387, TC-388, TC-006, TC-010 (SYS-006, SYS-010, SW-028, SW-029) |
 | `cfg_common/` | none | none | The fake flash |
 | `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
 | `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |

@@ -357,6 +357,21 @@ int app_start(const struct app_flash *flash, bool watchdog, int *identity);
 
 Trial of step 3 on the PC, 2026-12-25: the files of the firmware in a small program, against TLS servers with OpenSSL 3. All 24 cases gave the expected reason, two polls each: six kinds of certificate and cipher; another authority, wrong name, expired; five kinds of time server; codes 401, 404 and 302; no answer at each step; alerts without end, slow answer, headers without end, cut answer. In the wrong certificate cases, the server got no byte of the request. The server behind the redirect got no connection. The simulation tests M8 to M15 repeat this in step 4.
 
+**Changes in the build of step 4** (no rule of section 4 changed):
+
+- `GET /jenkins`, `POST /jenkins` and `POST /jenkins/remove` (4.6) come in this step, not in step 5, because the simulation tests need them. Their JSON is in `sim_jenkins.[ch]`, not in `sim_state.[ch]`. The form on the page stays in step 5. One more code of refusal, `body`: the text is not the expected JSON.
+- `poll_thread_start` has no result, because nothing in it can fail. It starts before the panel.
+- The thread looks for another connection or flow each 200 ms.
+- `cert_text` can also come from the mark `LMN1` in another field of the record.
+
+Measurement for A2, 2026-12-25, on the PC: a poll of a server with RSA 4096 and the chain of 5.4 KB, while two push connections were open or made again and again. The highest use of the TLS heap was 48 280 of 72 000 bytes (`MBEDTLS_MEMORY_DEBUG`, 4 runs with 10 to 13 polls each). The build for the measurement is not in the repository. The code takes no time in the simulation, so handshakes that overlap on the device can use more. The estimate of about 63 000 bytes stays the value for the design.
+
+M8 to M15 pass in the simulation with these limits:
+- M8: the time of a change was measured one time, with an interval of 30 s.
+- M11: the time servers of M9 also have the wrong answers without end.
+- M12: the refused logins run 20 times faster, not 5 times.
+- M15: eight polls together with messages from two senders.
+
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 
 Kconfig: `LUMNAL_POLL` (needs sockets with TLS, SNTP and `LUMNAL_PUSH` for `net_limit`), `LUMNAL_POLL_LOOPBACK`, `LUMNAL_POLL_SEC_TAG` [2], `LUMNAL_POLL_STACK` [8192], `LUMNAL_POLL_PRIORITY` (one below the push workers). TLS additions: `ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `MBEDTLS_HAVE_TIME_DATE`, `MBEDTLS_SSL_SERVER_NAME_INDICATION`, `MBEDTLS_SSL_MAX_FRAGMENT_LENGTH`, `NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK`, `SNTP`. `PSA_WANT_ALG_SHA_384`, `PSA_WANT_ALG_SHA_512`, `PSA_WANT_ECC_SECP_R1_384` and the AES-256 suites for RSA and ECDSA (T10). `MBEDTLS_SSL_IN_CONTENT_LEN` [6144], TLS heap [72000]. The listener of the push receiver gets `TLS_CIPHERSUITE_LIST` with its one suite, so it does not change.

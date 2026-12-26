@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* TC-037 (SYS-037, plan 32 section 5): the state of the simulation panel. */
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <zephyr/sys/util.h>
 #include <zephyr/ztest.h>
 
+#include "sim/sim_jenkins.h"
 #include "sim/sim_state.h"
 
 static char text[256];
@@ -214,10 +216,11 @@ ZTEST(sim_state, test_tc037_the_answer_holds_status_and_36_leds_in_order)
 	    .store = 5U,
 	    .inputs = {.cc_ok_1a5 = true, .hold_ok = false, .fault_n = true}};
 	struct led_rgb f[40] = {{1U, 2U, 3U}};
-	const char *head = "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
-			   "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"store\":5,\"test\":false,"
-			   "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
-			   "\"f\":[\"010203\",\"000000\",";
+	const char *head =
+	    "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
+	    "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"store\":5,\"test\":false,"
+	    "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
+	    "\"f\":[\"010203\",\"000000\",";
 	int n;
 
 	f[35] = (struct led_rgb){0xFFU, 0U, 0x10U};
@@ -249,4 +252,134 @@ ZTEST(sim_state, test_tc037_the_longest_answer_fits_and_a_short_buffer_is_an_err
 	zassert_equal(sim_state_frame_json(buf, (size_t)n), -ENOMEM, "no room for the end");
 	zassert_equal(sim_state_frame_json(buf, 20U), -ENOMEM, NULL);
 	zassert_equal(sim_state_frame_json(buf, (size_t)n + 1U), n, "exact size");
+}
+
+/* ---- /jenkins (plan 38 M7d) ---- */
+
+static char body[SIM_JENKINS_BODY_MAX + 1U];
+static struct connection got;
+
+static int parse(const char *json)
+{
+	zassert_true(strlen(json) < sizeof(body), "test text");
+	(void)strcpy(body, json);
+	return sim_jenkins_parse(body, strlen(body), &got);
+}
+
+/* {"key":"aaa..."} with n characters */
+static const char *long_text(const char *key, size_t n, char c)
+{
+	static char text[SIM_JENKINS_BODY_MAX];
+	int at = snprintf(text, sizeof(text), "{\"%s\":\"", key);
+
+	(void)memset(&text[at], c, n);
+	(void)strcpy(&text[(size_t)at + n], "\"}");
+	return text;
+}
+
+ZTEST(sim_state, test_tc037_jenkins_requests)
+{
+	static const struct {
+		const char *key;
+		size_t max;
+		int error;
+	} limits[] = {{"url", CONNECTION_URL_MAX, -CONNECTION_URL},
+		      {"user", CONNECTION_TEXT_MAX, -CONNECTION_USER},
+		      {"token", CONNECTION_TEXT_MAX, -CONNECTION_TOKEN},
+		      {"time", CONNECTION_TEXT_MAX, -CONNECTION_TIME}};
+	static const char *const wrong[] = {"", "[]", "{", "{\"url\":5}", "{\"url\":\"a\"", "null"};
+
+	zassert_ok(parse("{\"url\":\"https://a/b\",\"user\":\"u\",\"token\":\"t\",\"time\":\"n\","
+			 "\"cert\":\"AQID\"}"));
+	zassert_str_equal(got.url, "https://a/b");
+	zassert_str_equal(got.user, "u");
+	zassert_str_equal(got.token, "t");
+	zassert_str_equal(got.time_server, "n");
+	zassert_equal(got.cert_len, 3U);
+	zassert_mem_equal(got.cert, "\1\2\3", 3U);
+	zassert_ok(parse("{\"url\":\"x\",\"cert\":\"\"}"));
+	zassert_equal(got.cert_len + strlen(got.user), 0U, "nothing of the last request");
+	for (size_t i = 0U; i < ARRAY_SIZE(limits); i++) {
+		zassert_ok(parse(long_text(limits[i].key, limits[i].max, 'a')));
+		zassert_equal(parse(long_text(limits[i].key, limits[i].max + 1U, 'a')),
+			      limits[i].error, "%s", limits[i].key);
+	}
+	for (size_t i = 0U; i < ARRAY_SIZE(wrong); i++) {
+		zassert_equal(parse(wrong[i]), -SIM_JENKINS_BODY, "%s", wrong[i]);
+	}
+	/* 4 characters are 3 bytes: 1480 bytes fit, 1482 do not */
+	zassert_ok(parse(long_text("cert", 1972U, 'A')));
+	zassert_equal(got.cert_len, 1479U);
+	zassert_equal(parse(long_text("cert", 1976U, 'A')), -CONNECTION_CERT);
+	zassert_equal(parse("{\"cert\":\"A*==\"}"), -CONNECTION_CERT);
+}
+
+ZTEST(sim_state, test_tc037_jenkins_answer)
+{
+	static char answer[SIM_JENKINS_JSON_MAX];
+	static struct poll_info info;
+	const char *want =
+	    "{\"url\":\"https://a/b\",\"user\":\"u\",\"token\":true,\"time\":\"n\",\"cert\":"
+	    "{\"name\":\"CA\",\"until\":\"2036-12-22\"},\"reason\":\"login\",\"http\":401,"
+	    "\"state\":\"\",\"age_s\":2,\"tries_left\":1,\"store\":\"pending\"}";
+	int n;
+
+	info = (struct poll_info){.url = "https://a/b",
+				  .user = "u",
+				  .time_server = "n",
+				  .token = true,
+				  .cert = {"CA", "2036-12-22"},
+				  .reason = POLL_LOGIN,
+				  .http = 401U,
+				  .age_ms = 2999U,
+				  .tries_left = 1U};
+	n = sim_jenkins_json(answer, sizeof(answer), &info, CFG_PENDING);
+	zassert_equal(n, (int)strlen(want));
+	zassert_str_equal(answer, want);
+	zassert_equal(sim_jenkins_json(answer, (size_t)n, &info, CFG_PENDING), -ENOMEM);
+
+	(void)memset(info.url, 'u', CONNECTION_URL_MAX);
+	(void)memset(info.user, 'u', CONNECTION_TEXT_MAX);
+	(void)memset(info.time_server, 't', CONNECTION_TEXT_MAX);
+	(void)memset(info.cert.name, 'n', POLL_CERT_NAME_MAX);
+	(void)memset(info.state, 's', FLOW_TEXT_MAX);
+	info.age_ms = UINT32_MAX;
+	info.http = UINT16_MAX;
+	for (int r = POLL_NEVER; r < POLL_ABANDONED; r++) {
+		info.reason = (enum poll_reason)r;
+		for (int s = CFG_SAVED; s <= CFG_UNCLEAN; s++) {
+			zassert_true(sim_jenkins_json(answer, sizeof(answer), &info,
+						      (enum cfg_service_state)s) > 0);
+			zassert_is_null(strstr(answer, "(null)"), "reason %d, store %d", r, s);
+		}
+	}
+}
+
+ZTEST(sim_state, test_tc037_jenkins_refusals)
+{
+	static const struct {
+		int rc;
+		const char *want;
+	} t[] = {{-CONNECTION_URL, "url"},
+		 {-CONNECTION_USER, "user"},
+		 {-CONNECTION_TOKEN, "token"},
+		 {-CONNECTION_CERT, "cert"},
+		 {-CONNECTION_TIME, "time"},
+		 {-CONNECTION_TOKEN_AGAIN, "token_again"},
+		 {-CONNECTION_CERT_TEXT, "cert_text"},
+		 {-CONNECTION_FULL, "full"},
+		 {-CONNECTION_WIPED, "wiped"},
+		 {-CONNECTION_LOCKED, "locked"},
+		 {-EROFS, "locked"},
+		 {-SIM_JENKINS_BODY, "body"}};
+	char answer[32];
+	char want[32];
+
+	for (size_t i = 0U; i < ARRAY_SIZE(t); i++) {
+		int n = snprintf(want, sizeof(want), "{\"error\":\"%s\"}", t[i].want);
+
+		zassert_equal(sim_jenkins_error_json(answer, sizeof(answer), t[i].rc), n);
+		zassert_str_equal(answer, want);
+	}
+	zassert_equal(sim_jenkins_error_json(answer, 5U, -CONNECTION_URL), -ENOMEM);
 }

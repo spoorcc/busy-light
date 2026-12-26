@@ -43,7 +43,8 @@ if(CONFIG_LUMNAL_POLL)
   include(${CMAKE_CURRENT_SOURCE_DIR}/build_date.cmake)
   target_sources(app PRIVATE src/poll/connection.c src/poll/jenkins_body.c src/poll/poll_cert.c
                              src/poll/poll_client.c src/poll/poll_clock.c src/poll/poll_http.c
-                             src/poll/poll_lookup.c src/poll/poll_plan.c)
+                             src/poll/poll_lookup.c src/poll/poll_plan.c
+                             src/poll/poll_thread.c)
   target_compile_definitions(app PRIVATE LUMNAL_BUILD_TIME=${LUMNAL_BUILD_TIME})
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_connect) # see src/net/net_limit.h
 endif()
@@ -77,7 +78,8 @@ if(CONFIG_LUMNAL_SIM_PANEL)
   generate_inc_file_for_target(app src/sim/panel.html ${gen_dir}/panel.html.inc)
   zephyr_linker_sources(SECTIONS src/sim/sections-rom.ld)
   target_include_directories(app PRIVATE src)
-  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_panel.c src/sim/sim_state.c)
+  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_jenkins.c src/sim/sim_panel.c
+                             src/sim/sim_state.c)
 endif()
 # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

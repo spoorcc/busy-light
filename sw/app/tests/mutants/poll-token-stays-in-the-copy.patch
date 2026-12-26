@@ -1,0 +1,10 @@
+--- a/sw/app/src/poll/poll_thread.c
++++ b/sw/app/src/poll/poll_thread.c
+@@ -214,7 +214,6 @@
+ 	if (!give_result(start_ms, reason, &answer)) {
+ 		reason = POLL_ABANDONED;
+ 	}
+-	mbedtls_platform_zeroize(&used, sizeof(used));
+ 	date_refused = reason == POLL_CERT_DATE;
+ 	poll_plan_done(&plan, start_ms, interval_ms, reason);
+ 	take();

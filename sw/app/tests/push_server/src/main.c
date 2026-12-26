@@ -53,6 +53,7 @@ static struct {
 	int fail_at; /* the n-th call of open_listener fails, 0: none */
 	int calls;
 	uint32_t closes;
+	int suite; /* the TLS cipher suite of the listener */
 } opening;
 
 /* ---- the limit of net_limit.c, which has its own suite ---- */
@@ -122,9 +123,11 @@ int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *valu
 	const struct zsock_timeval *t = value;
 	struct client *c;
 
-	ARG_UNUSED(level);
-	ARG_UNUSED(len);
 	if (fd == LISTENER) {
+		if ((level == ZSOCK_SOL_TLS) && (name == ZSOCK_TLS_CIPHERSUITE_LIST)) {
+			zassert_equal(len, sizeof(int));
+			opening.suite = *(const int *)value;
+		}
 		return step(0);
 	}
 	c = &clients[fd - FIRST_FD];
@@ -251,8 +254,8 @@ static void *setup(void)
 
 	zassert_not_null(push_server_stack(&size));
 	zassert_true(size >= CONFIG_LUMNAL_PUSH_STACK);
-	/* socket, two options, bind, listen and fcntl */
-	for (calls = 1; calls <= 6; calls++) {
+	/* socket, three options, bind, listen and fcntl */
+	for (calls = 1; calls <= 7; calls++) {
 		opening.fail_at = calls;
 		opening.calls = 0;
 		opening.closes = 0U;
@@ -263,7 +266,8 @@ static void *setup(void)
 	opening.calls = 0;
 	opening.closes = 0U;
 	zassert_ok(push_server_start());
-	zassert_equal(opening.calls, 6);
+	zassert_equal(opening.calls, 7);
+	zassert_equal(opening.suite, 0xC02B, "only ECDHE-ECDSA-AES128-GCM-SHA256 (RFC 5289)");
 	zassert_equal(opening.closes, 0U);
 	return NULL;
 }

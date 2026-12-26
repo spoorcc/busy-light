@@ -16,6 +16,10 @@ BUILD_ASSERT(PARTITION_SIZE(id_partition) == (CFG_SECTORS * CFG_SECTOR_SIZE),
 	     "plan 36: 8 sectors for the identity");
 BUILD_ASSERT((PARTITION_OFFSET(id_partition) % CFG_SECTOR_SIZE) == 0U,
 	     "the identity starts at a sector");
+BUILD_ASSERT(PARTITION_SIZE(conn_partition) == (CFG_SECTORS * CFG_SECTOR_SIZE),
+	     "plan 38: 8 sectors for the connection");
+BUILD_ASSERT((PARTITION_OFFSET(conn_partition) % CFG_SECTOR_SIZE) == 0U,
+	     "the connection starts at a sector");
 BUILD_ASSERT(DT_PROP(FLASH_NODE, erase_block_size) == CFG_SECTOR_SIZE, "size of a sector");
 BUILD_ASSERT((CFG_ALIGN % DT_PROP(FLASH_NODE, write_block_size)) == 0U, "size of a write");
 
@@ -55,3 +59,10 @@ int cfg_flash_zephyr_open_identity(struct cfg_flash *to)
 {
 	return open_area(PARTITION_ID(id_partition), to);
 }
+
+#if defined(CONFIG_LUMNAL_POLL)
+int cfg_flash_zephyr_open_connection(struct cfg_flash *to)
+{
+	return open_area(PARTITION_ID(conn_partition), to);
+}
+#endif

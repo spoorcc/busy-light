@@ -42,10 +42,17 @@
 			reg = <0x3b8000 DT_SIZE_K(32)>;
 		};
 
-		flow_partition: partition@3c0000 {
+		/* Plan 38 (SW-029): the login and the certificate of the user for Jenkins. */
+		conn_partition: partition@3c0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "connection";
+			reg = <0x3c0000 DT_SIZE_K(32)>;
+		};
+
+		flow_partition: partition@3c8000 {
 			compatible = "zephyr,mapped-partition";
 			label = "flows";
-			reg = <0x3c0000 DT_SIZE_K(128)>;
+			reg = <0x3c8000 DT_SIZE_K(96)>;
 		};
 	};
 };

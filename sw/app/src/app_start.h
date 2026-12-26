@@ -7,17 +7,23 @@
 
 #include "cfg/cfg_store.h"
 
+/* The areas of the flash (ADR-0042, ADR-0046). NULL: the area cannot be opened. */
+struct app_flash {
+	const struct cfg_flash *settings;
+	const struct cfg_flash *identity;
+	const struct cfg_flash *connection; /* used only with CONFIG_LUMNAL_POLL */
+};
+
 /*
  * Sends a dark frame, loads the settings, and starts the stored flow. An error of the settings does
- * not stop the start: the device runs with the defaults. flash: NULL if it cannot be opened; it
- * must stay valid. watchdog: the watchdog did the last reset; then the device starts with
+ * not stop the start: the device runs with the defaults. flash: the
+ * areas must stay valid. watchdog: the watchdog did the last reset; then the device starts with
  * default-status and keeps the stored name. Returns 0, or a negative errno of the flows: the LEDs
  * stay dark.
  *
- * *identity gets the result of identity_load for id_flash, or -ENOTSUP without CONFIG_LUMNAL_PUSH.
+ * *identity gets the result of identity_load, or -ENOTSUP without CONFIG_LUMNAL_PUSH.
  * It does not change the return value: the light works without an identity (SW-027).
  */
-int app_start(const struct cfg_flash *flash, const struct cfg_flash *id_flash, bool watchdog,
-	      int *identity);
+int app_start(const struct app_flash *flash, bool watchdog, int *identity);
 
 #endif /* LUMNAL_APP_START_H */

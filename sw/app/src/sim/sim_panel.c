@@ -10,6 +10,7 @@
 #include <string.h>
 #include <strings.h>
 
+#include <mbedtls/platform_util.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/gpio/gpio_emul.h>
 #include <zephyr/kernel.h>
@@ -22,7 +23,9 @@
 #include "cfg/cfg_service.h"
 #include "flow_thread.h"
 #include "net/identity.h"
+#include "poll/poll_thread.h"
 #include "power_cap_zephyr.h"
+#include "sim_jenkins.h"
 #include "sim_state.h"
 
 LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
@@ -31,6 +34,7 @@ LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 #define ADDRESS "127.0.0.1"
 #define PORT CONFIG_LUMNAL_SIM_PANEL_PORT
 #define BODY_MAX 128U
+#define ANSWER_MAX MAX(SIM_STATE_JSON_MAX, SIM_JENKINS_JSON_MAX)
 
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_hold = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
@@ -155,6 +159,31 @@ static int push_info(char *json, size_t len)
 			CONFIG_LUMNAL_PUSH_PORT, id->token, id->pin);
 }
 
+static int jenkins_info(char *json, size_t len)
+{
+	static struct poll_info info; /* only the HTTP thread */
+
+	poll_thread_info(&info);
+	return sim_jenkins_json(json, len, &info, cfg_service_state(CFG_CONNECTION));
+}
+
+static int on_jenkins(char *json, size_t len)
+{
+	static struct connection c; /* only the HTTP thread; it has the token until the end */
+	int rc = sim_jenkins_parse(json, len, &c);
+
+	rc = (rc == 0) ? poll_thread_set(&c) : rc;
+	mbedtls_platform_zeroize(&c, sizeof(c));
+	return rc;
+}
+
+static int on_jenkins_remove(char *json, size_t len)
+{
+	ARG_UNUSED(json);
+	ARG_UNUSED(len);
+	return poll_thread_remove();
+}
+
 /* The panel is for the PC of the developer: a page of another site must not reach it. The server
  * gives the headers only with the first part of a request. */
 HTTP_SERVER_REGISTER_HEADER_CAPTURE(capture_host, "Host");
@@ -186,30 +215,35 @@ static enum http_status check_headers(const struct http_request_ctx *req, bool p
 }
 
 struct panel_resource {
-	/* one of the three: a fixed text (GET), a text made now (GET), or the parser (POST) */
+	/* a fixed text (GET), or a text made now (GET), or the parser (POST), or the last two */
 	const uint8_t *text;
 	size_t text_len;
 	int (*get)(char *json, size_t len);
 	int (*post)(char *json, size_t len);
+	/* the text of a refusal by the parser; NULL: none */
+	int (*refusal)(char *json, size_t len, int rc);
+	char *body; /* with one byte more than body_max; only with a parser */
+	size_t body_max;
 	/* one request at a time: the server refuses a second client of a resource with 409 */
 	bool started;
+	bool posting;
 	enum http_status verdict;
 	size_t len;
-	char body[BODY_MAX + 1U];
-	char answer[SIM_STATE_JSON_MAX];
+	char answer[ANSWER_MAX];
 };
 
-static void take_part(struct panel_resource *r, const struct http_request_ctx *req)
+static void take_part(struct panel_resource *r, const struct http_request_ctx *req, bool post)
 {
 	if (!r->started) {
 		r->started = true;
 		r->len = 0U;
-		r->verdict = check_headers(req, r->post != NULL);
+		r->verdict = check_headers(req, post);
+		r->posting = post;
 	}
-	if ((r->post == NULL) || (r->verdict != HTTP_200_OK) || (req->data_len == 0U)) {
+	if (!r->posting || (r->verdict != HTTP_200_OK) || (req->data_len == 0U)) {
 		return;
 	}
-	if (req->data_len > (BODY_MAX - r->len)) {
+	if (req->data_len > (r->body_max - r->len)) {
 		r->verdict = HTTP_413_PAYLOAD_TOO_LARGE;
 		return;
 	}
@@ -221,11 +255,12 @@ static void answer(struct panel_resource *r, struct http_response_ctx *rsp)
 {
 	int n = 0;
 
-	if ((r->verdict == HTTP_200_OK) && (r->post != NULL)) {
+	if ((r->verdict == HTTP_200_OK) && r->posting) {
 		r->body[r->len] = '\0';
 		n = r->post(r->body, r->len);
 		if (n < 0) {
 			r->verdict = HTTP_400_BAD_REQUEST;
+			n = (r->refusal != NULL) ? r->refusal(r->answer, sizeof(r->answer), n) : 0;
 		} else {
 			n = snprintf(r->answer, sizeof(r->answer), "{\"seq\":%d}", n);
 		}
@@ -239,10 +274,20 @@ static void answer(struct panel_resource *r, struct http_response_ctx *rsp)
 	}
 	rsp->status = r->verdict;
 	rsp->final_chunk = true;
-	if (r->verdict == HTTP_200_OK) {
+	if ((r->verdict == HTTP_200_OK) || (n > 0)) {
 		rsp->body = (r->text != NULL) ? r->text : (const uint8_t *)r->answer;
 		rsp->body_len = (r->text != NULL) ? r->text_len : (size_t)n;
 	}
+}
+
+/* A body can have the token for Jenkins, so nothing of it stays (SW-029). */
+static void end_request(struct panel_resource *r)
+{
+	if (r->posting) {
+		mbedtls_platform_zeroize(r->body, r->body_max + 1U);
+	}
+	r->started = false;
+	r->posting = false;
 }
 
 static int on_request(struct http_client_ctx *client, enum http_transaction_status status,
@@ -250,16 +295,15 @@ static int on_request(struct http_client_ctx *client, enum http_transaction_stat
 {
 	struct panel_resource *r = user;
 
-	ARG_UNUSED(client);
 	if ((status == HTTP_SERVER_TRANSACTION_ABORTED) ||
 	    (status == HTTP_SERVER_TRANSACTION_COMPLETE)) {
-		r->started = false;
+		end_request(r);
 		return 0;
 	}
-	take_part(r, req);
+	take_part(r, req, client->method == HTTP_POST);
 	if (status == HTTP_SERVER_REQUEST_DATA_FINAL) {
 		answer(r, rsp);
-		r->started = false;
+		end_request(r);
 	}
 	return 0;
 }
@@ -275,31 +319,51 @@ static struct panel_resource res_page = {.text = page_html, .text_len = sizeof(p
 static struct panel_resource res_layout = {.text = layout_json, .text_len = sizeof(layout_json)};
 static struct panel_resource res_frame = {.get = sim_state_frame_json};
 static struct panel_resource res_push_info = {.get = push_info};
-static struct panel_resource res_inputs = {.post = sim_state_post_inputs};
-static struct panel_resource res_test = {.post = sim_state_post_test};
-static struct panel_resource res_test_end = {.post = on_flow_again};
-static struct panel_resource res_push = {.post = on_push};
-static struct panel_resource res_flow = {.post = on_flow};
+
+#define PANEL_POST(_name, _post)                                                                   \
+	static char _name##_body[BODY_MAX + 1U];                                                   \
+	static struct panel_resource _name = {                                                     \
+	    .post = _post, .body = _name##_body, .body_max = BODY_MAX}
+
+PANEL_POST(res_inputs, sim_state_post_inputs);
+PANEL_POST(res_test, sim_state_post_test);
+PANEL_POST(res_test_end, on_flow_again);
+PANEL_POST(res_push, on_push);
+PANEL_POST(res_flow, on_flow);
+
+static char jenkins_body[SIM_JENKINS_BODY_MAX + 1U];
+static struct panel_resource res_jenkins = {.get = jenkins_info,
+					    .post = on_jenkins,
+					    .refusal = sim_jenkins_error_json,
+					    .body = jenkins_body,
+					    .body_max = SIM_JENKINS_BODY_MAX};
+static char jenkins_remove_body[BODY_MAX + 1U];
+static struct panel_resource res_jenkins_remove = {.post = on_jenkins_remove,
+						   .refusal = sim_jenkins_error_json,
+						   .body = jenkins_remove_body,
+						   .body_max = BODY_MAX};
 
 static uint16_t port = PORT;
 
-#define PANEL_DETAIL(_name, _method, _type)                                                        \
+#define PANEL_DETAIL(_name, _methods, _type)                                                       \
 	static struct http_resource_detail_dynamic _name##_detail = {                              \
 	    .common = {.type = HTTP_RESOURCE_TYPE_DYNAMIC,                                         \
-		       .bitmask_of_supported_http_methods = BIT(_method),                          \
+		       .bitmask_of_supported_http_methods = (_methods),                            \
 		       .content_type = _type},                                                     \
 	    .cb = on_request,                                                                      \
 	    .user_data = &_name}
 
-PANEL_DETAIL(res_page, HTTP_GET, "text/html; charset=utf-8");
-PANEL_DETAIL(res_layout, HTTP_GET, "application/json");
-PANEL_DETAIL(res_frame, HTTP_GET, "application/json");
-PANEL_DETAIL(res_push_info, HTTP_GET, "application/json");
-PANEL_DETAIL(res_inputs, HTTP_POST, "application/json");
-PANEL_DETAIL(res_test, HTTP_POST, "application/json");
-PANEL_DETAIL(res_test_end, HTTP_POST, "application/json");
-PANEL_DETAIL(res_push, HTTP_POST, "application/json");
-PANEL_DETAIL(res_flow, HTTP_POST, "application/json");
+PANEL_DETAIL(res_page, BIT(HTTP_GET), "text/html; charset=utf-8");
+PANEL_DETAIL(res_layout, BIT(HTTP_GET), "application/json");
+PANEL_DETAIL(res_frame, BIT(HTTP_GET), "application/json");
+PANEL_DETAIL(res_push_info, BIT(HTTP_GET), "application/json");
+PANEL_DETAIL(res_inputs, BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_test, BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_test_end, BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_push, BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_flow, BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_jenkins, BIT(HTTP_GET) | BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_jenkins_remove, BIT(HTTP_POST), "application/json");
 
 HTTP_SERVICE_DEFINE(sim_panel, ADDRESS, &port, CONFIG_HTTP_SERVER_MAX_CLIENTS, 4, NULL, NULL, NULL);
 HTTP_RESOURCE_DEFINE(panel_page, sim_panel, "/", &res_page_detail);
@@ -311,6 +375,9 @@ HTTP_RESOURCE_DEFINE(panel_test, sim_panel, "/test", &res_test_detail);
 HTTP_RESOURCE_DEFINE(panel_test_end, sim_panel, "/test/end", &res_test_end_detail);
 HTTP_RESOURCE_DEFINE(panel_push, sim_panel, "/push", &res_push_detail);
 HTTP_RESOURCE_DEFINE(panel_flow, sim_panel, "/flow", &res_flow_detail);
+HTTP_RESOURCE_DEFINE(panel_jenkins, sim_panel, "/jenkins", &res_jenkins_detail);
+HTTP_RESOURCE_DEFINE(panel_jenkins_remove, sim_panel, "/jenkins/remove",
+		     &res_jenkins_remove_detail);
 
 /* The server retries for ever when it cannot bind, and an older simulation on the port would answer
  * in its place. So the port is tried once here. SO_REUSEADDR as the server: closed connections of
