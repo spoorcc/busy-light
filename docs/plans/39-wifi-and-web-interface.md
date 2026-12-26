@@ -5,7 +5,7 @@
 - **Area:** sw
 - **Requirements addressed:** see section 8
 - **EGM review record:** RV-053. **Decision records:** ADR-0047, ADR-0048, ADR-0049 (Proposed), ADR-0039 (Proposed since 2026-12-17)
-- **Owner decisions:** D118 to D121 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
+- **Owner decisions:** D118 to D122 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
 
 ## 1. Problem definition
 
@@ -18,7 +18,7 @@ This plan gives the firmware:
 3. the button: light off and on, setup again, factory reset;
 4. an image for the ESP32-C3 with all of this, which CI builds and measures.
 
-**No development board is available (D119).** So all behaviour is tested in the PC simulation with a simulated radio. The Wi-Fi code for the chip is compiled and its size is measured, but it does not run anywhere. It stays off in the image of the device (section 4.10) until a board gave the measurements of section 6.4.
+**No development board is available yet.** The owner ordered an ESP32-C3-DEVKITM-1-N4X, expected on 2026-12-31 (D122). Until it is here, all behaviour is tested in the PC simulation with a simulated radio. The Wi-Fi code for the chip is compiled and its size is measured, but it does not run anywhere. It stays off in the image of the device (section 4.10) until a board gave the measurements of section 6.4.
 
 **Out of scope, each with its own plan:**
 - User flows: store, import, export, and a change of the states and colours in a flow (plan 31). The web interface selects one of the predefined flows. So SYS-015 is met only in part.
@@ -629,7 +629,7 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 - **Q1:** Flows of the user stay out of this plan; the page selects a predefined flow. Recommended: yes, plan 31 comes next.
 - **Q2:** The button: 5 s for "setup again" and 10 s for a factory reset, on release. Recommended: yes. It replaces the 3 s of SYS-017.
 - **Q4:** SYS-026 wants 25 % of the heap free. The build suggests that this fails. Recommended: decide with the results of a board, and order no main board before that.
-- **Q3:** Wi-Fi must be in the product (D121). It goes on in the image of the device when a board gave results. Recommended: order an ESP32-C3-DevKitM-1 (the module family of our board) now, and an ESP32-C6-DevKitC-1 (512 KB of RAM in place of 400 KB) as the way out.
+- **Q3:** Wi-Fi must be in the product (D121). It goes on in the image of the device when a board gave results. An ESP32-C3-DEVKITM-1-N4X (the module family of our board) is ordered (D122). An ESP32-C6-DevKitC-1 (512 KB of RAM in place of 400 KB) is the way out when the memory is too small.
 
 ## 8. Rollout, rollback and traceability
 
