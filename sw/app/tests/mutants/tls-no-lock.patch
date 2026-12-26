@@ -1,0 +1,12 @@
+--- a/sw/app/src/net/tls/tls_lock.c
++++ b/sw/app/src/net/tls/tls_lock.c
+@@ -10,7 +10,8 @@
+ 
+ static int mutex_init(struct k_mutex *mutex) { return k_mutex_init(mutex); }
+ static void mutex_destroy(struct k_mutex *mutex) { ARG_UNUSED(mutex); }
+-static int mutex_lock(struct k_mutex *mutex) { return k_mutex_lock(mutex, K_FOREVER); }
++static int mutex_lock(struct k_mutex *mutex) { ARG_UNUSED(mutex);
++	return 0; }
+ static int mutex_unlock(struct k_mutex *mutex) { return k_mutex_unlock(mutex); }
+ 
+ static int condition_init(struct k_condvar *c) { return k_condvar_init(c); }

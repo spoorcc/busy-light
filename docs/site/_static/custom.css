@@ -295,7 +295,7 @@ article blockquote p { margin: 0; }
 /* long file names and identifiers wrap inside the column instead of pushing past it */
 article p, article li, article td { overflow-wrap: break-word; }
 article code { overflow-wrap: anywhere; }
-article table.docutils code.literal, article figcaption code.literal { font-size: var(--text-12); }
+article table.docutils code.literal, article figcaption code.literal, article .admonition code.literal { font-size: var(--text-12); }
 
 /* ---------- requirement hierarchy and test cases (plan 28, SYS-054) ---------- */
 

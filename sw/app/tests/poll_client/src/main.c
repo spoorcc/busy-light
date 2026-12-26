@@ -67,7 +67,7 @@ static struct {
 	uint32_t limit_ms; /* the limits now */
 	uint32_t recv_ms;
 	uint32_t send_ms;
-	bool handshake_limit;
+	uint32_t handshake_ms;
 	char got[POLL_REQUEST_MAX];
 	size_t got_len;
 	const void *request; /* the buffers of the client */
@@ -100,8 +100,8 @@ enum poll_reason poll_lookup(const char *host, uint16_t port, const struct flow_
 void net_limit_from_now(uint32_t ms) { seen.limit_ms = ms; }
 void net_limit_from_next_read(uint32_t ms)
 {
-	zassert_equal(ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
-	seen.handshake_limit = true;
+	zassert_true(ms > 0U);
+	seen.handshake_ms = ms;
 }
 void net_limit_connect(uint32_t ms) { seen.tcp_limit = ms; }
 bool net_limit_connected(void) { return !server.tcp_fails; }
@@ -197,7 +197,7 @@ int __wrap_z_impl_zsock_connect(int fd, const struct net_sockaddr *addr, net_soc
 	zassert_equal(net_ntohs(in->sin_port), 8443U);
 	zassert_equal(seen.options, 4U);
 	zassert_equal(seen.verify, ZSOCK_TLS_PEER_VERIFY_REQUIRED);
-	zassert_true(seen.handshake_limit);
+	zassert_true(seen.handshake_ms <= CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 	k_msleep((int32_t)server.connect_ms);
 	if (server.tcp_fails) {
 		errno = ETIMEDOUT;
@@ -293,6 +293,7 @@ static uint32_t poll(enum poll_reason expected, uint16_t http)
 	zassert_equal(seen.closes, seen.sockets);
 	zassert_equal(seen.deletes, seen.adds);
 	zassert_true(ms <= (POLL_TOTAL_MS + 50U), "%u ms", ms);
+	zassert_equal(answer.login, seen.request != NULL);
 	if (seen.request != NULL) {
 		const uint8_t *p = seen.request;
 
@@ -361,6 +362,20 @@ ZTEST(poll_client, test_lookup)
 	server.lookup = POLL_ADDRESS;
 	poll(POLL_ADDRESS, 0U);
 	zassert_equal(seen.sockets, 0U, "no connection to a refused address");
+}
+
+/* The handshake gets what is left (RV-052 finding 6). */
+ZTEST(poll_client, test_a_slow_lookup_and_the_handshake)
+{
+	poll(POLL_OK, 200U);
+	zassert_equal(seen.handshake_ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	server.lookup_ms = 16000U;
+	poll(POLL_OK, 200U);
+	zassert_equal(seen.tcp_limit, 3000U);
+	zassert_within(seen.handshake_ms, 1000U, 30U);
+	server.lookup_ms = 19000U;
+	poll(POLL_OK, 200U);
+	zassert_true((seen.tcp_limit + seen.handshake_ms) <= 1001U);
 }
 
 ZTEST(poll_client, test_no_connection)

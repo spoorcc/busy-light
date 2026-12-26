@@ -4,6 +4,8 @@
 # 1. builds esp32c3_devkitm, prints its size, fails when code of the PC simulation is in it;
 # 1b. builds the same image with the push receiver on, without Wi-Fi (plan 36 N15), and limits the
 #    static RAM of src/net/. No device gets this image;
+# 1c. the same with the poll of Jenkins on (plan 38 M17): limits its static RAM, and expects none of
+#    its code in the other images. Both images must have the locks of the TLS library;
 # 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
 #    text of the power cap exactly once (it boots and does not reset);
 # 3. the same with settings in the flash (SW-023): it must start the stored flow.
@@ -63,7 +65,8 @@ if grep -q '^CONFIG_LUMNAL_SIM_PANEL=y' build-c3/zephyr/.config; then
   echo "sim_target: the simulation panel is on in the target image" >&2
   exit 1
 fi
-symbols="$("$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-nm" build-c3/zephyr/zephyr.elf)"
+BIN="$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-"
+symbols="$("${BIN}nm" build-c3/zephyr/zephyr.elf)"
 grep -q ' power_cap_zephyr_run$' <<<"$symbols" # the list is a real one
 if grep -E 'sim_state|sim_panel|led_driver_sim' <<<"$symbols"; then
   echo "sim_target: code of the PC simulation is in the target image" >&2
@@ -71,20 +74,66 @@ if grep -E 'sim_state|sim_panel|led_driver_sim' <<<"$symbols"; then
 fi
 echo "sim: no code of the PC simulation in the target image"
 
+static_ram() { # OBJECT...
+  "${BIN}size" -A "$@" | awk '$1 ~ /^\.(s?bss|s?data|noinit)/ { sum += $2 } END { print sum + 0 }'
+}
+
 echo "== sim: ESP32-C3 image with the push receiver (build check only)"
 NET_RAM_MAX=28672 # plan 36 section 4.8
 west build -b esp32c3_devkitm -d build-c3-push sw/app -- -DEXTRA_CONF_FILE=push_check.conf
-net_ram="$("$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-size" -A \
-  build-c3-push/CMakeFiles/app.dir/src/net/*.obj \
-  | awk '$1 ~ /^\.(s?bss|s?data|noinit)/ { sum += $2 } END { print sum + 0 }')"
+net_ram="$(static_ram build-c3-push/CMakeFiles/app.dir/src/net/*.obj)"
 echo "sim: static RAM of src/net/: $net_ram bytes of $NET_RAM_MAX"
 if ((net_ram == 0 || net_ram > NET_RAM_MAX)); then
   echo "sim_target: the static RAM of src/net/ is not in its limit" >&2
   exit 1
 fi
 
+echo "== sim: ESP32-C3 image with the poll of Jenkins (build check only)"
+POLL_RAM_MAX=20480 # plan 38 section 4.8: src/poll/ and the second area of the store
+west build -b esp32c3_devkitm -d build-c3-poll sw/app -- \
+  "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf"
+store=CMakeFiles/app.dir/src/cfg/cfg_service.c.obj
+poll_ram="$(static_ram build-c3-poll/CMakeFiles/app.dir/src/poll/*.obj)"
+area_ram="$(($(static_ram "build-c3-poll/$store") - $(static_ram "build-c3-push/$store")))"
+echo "sim: static RAM of src/poll/ and the second area: $poll_ram + $area_ram bytes of $POLL_RAM_MAX"
+if ((poll_ram == 0 || area_ram <= 0 || poll_ram + area_ram > POLL_RAM_MAX)); then
+  echo "sim_target: the static RAM of the poll is not in its limit" >&2
+  exit 1
+fi
+for build in build-c3-push build-c3-poll; do # several threads use the TLS library (RV-052)
+  "${BIN}nm" "$build/zephyr/zephyr.elf" >"$build/names"
+  if ! grep -q ' buffer_alloc_calloc_mutexed$' "$build/names"; then
+    echo "sim_target: the TLS library has no locks in $build" >&2
+    exit 1
+  fi
+done
+echo "sim: the TLS library has its locks"
+poll_names="$("${BIN}nm" --defined-only build-c3-poll/CMakeFiles/app.dir/src/poll/*.obj \
+  | awk '$2 == "T" { print "T " $3 }')"
+poll_symbols="$("${BIN}nm" build-c3-poll/zephyr/zephyr.elf)"
+grep -q ' T poll_thread_start$' <<<"$poll_symbols" # the code is really in this image
+
+no_poll() { # BUILD...: the names are those of the image that has the code
+  local build
+  for build in "$@"; do
+    if grep '^CONFIG_LUMNAL_POLL=y' "$build/zephyr/.config" \
+      || "${BIN}nm" "$build/zephyr/zephyr.elf" | grep -wF "$poll_names"; then
+      echo "sim_target: the poll of Jenkins is in $build" >&2
+      exit 1
+    fi
+  done
+  echo "sim: no poll of Jenkins in $*"
+}
+
+no_poll build-c3 build-c3-push
+if grep '^CONFIG_LUMNAL_POLL_LOOPBACK=y' build-c3*/zephyr/.config; then
+  echo "sim_target: an image for the ESP32-C3 permits a server on the device itself" >&2
+  exit 1
+fi
+
 echo "== sim: ESP32-C3 image in QEMU, $RUN_S s"
 west build -b esp32c3_devkitc/esp32c3/qemu -d build-qemu sw/app
+no_poll build-qemu
 flash=build-qemu/zephyr/flash_image.bin
 
 run_qemu() { # LOG SECONDS FLASH_IMAGE: one start and no reset

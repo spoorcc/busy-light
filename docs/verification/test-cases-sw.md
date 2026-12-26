@@ -145,10 +145,10 @@
 
 - **Verifies:** SW-014
 - **Level:** Unit (pure cases), Integration (network cases, 1b)
-- **Procedure:** Plan 30 T10.
+- **Procedure:** Plan 30 T10; plan 38, section 6, rows M2, M6d, M7c, M10 and M13.
 - **Expected result / pass criteria:** the credential is never matched wrongly; network cases in plan 31.
 - **Automated:** yes
-- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, pure cases)
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, pure cases); `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)
 
 ### TC-361 Engine resource and time budgets
 
@@ -256,7 +256,7 @@
 - **Procedure:** plan 36, section 6, rows N2 and N7 to N9, and `sw/app/tests/push_server/` with sockets that fail.
 - **Expected result / pass criteria:** see acceptance criteria of SW-026
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board)
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board); locks of the TLS library: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`
 
 ### TC-382 Storage of the device identity
 
@@ -273,8 +273,8 @@
 - **Level:** Unit / integration
 - **Procedure:** plan 38, section 6, rows M4, M5, M6, M6c, M9, M10, M11 and M12.
 - **Expected result / pass criteria:** see acceptance criteria of SW-028
-- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** none, not run
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`; row M17 in `scripts/sim_target.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)
 
 ### TC-388 Storage of a connection
 
@@ -282,5 +282,5 @@
 - **Level:** Unit / integration
 - **Procedure:** plan 38, section 6, rows M1, M2, M7, M7b, M13, M14 and M16.
 - **Expected result / pass criteria:** see acceptance criteria of SW-029
-- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** none, not run
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)

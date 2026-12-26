@@ -14,4 +14,7 @@
  */
 int poll_clock_ready(const char *server, bool again, uint32_t limit_ms);
 
+/* The user saved the connection: the next poll asks for the time, also when there is one. */
+void poll_clock_forget(void);
+
 #endif /* LUMNAL_POLL_CLOCK_H */

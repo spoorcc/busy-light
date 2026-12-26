@@ -84,7 +84,8 @@ static bool set_options(int fd, const struct connection *c)
 static enum poll_reason open_tls(int fd, const struct connection *c,
 				 const struct net_sockaddr_in *to, int64_t end)
 {
-	uint32_t ms = MIN(TCP_MS, left(end));
+	uint32_t all = left(end);
+	uint32_t ms = MIN(TCP_MS, all);
 
 	if (ms == 0U) {
 		return POLL_CONNECT;
@@ -94,7 +95,8 @@ static enum poll_reason open_tls(int fd, const struct connection *c,
 	}
 	cert_flags = 0U;
 	net_limit_connect(ms);
-	net_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	/* what stays after TCP; at least 1 ms, because the handshake must have a limit */
+	net_limit_from_next_read(MIN(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT, MAX(all - ms, 1U)));
 	if (zsock_connect(fd, (const struct net_sockaddr *)to, sizeof(*to)) == 0) {
 		return POLL_OK;
 	}
@@ -161,6 +163,7 @@ static enum poll_reason talk(int fd, const struct connection *c, bool (*same)(vo
 	if (!same()) { /* the last thing before the login goes out */
 		return POLL_ABANDONED;
 	}
+	to->login = true;
 	reason = send_request(fd, (size_t)len, end);
 	if (reason == POLL_OK) {
 		reason = read_answer(fd, end);

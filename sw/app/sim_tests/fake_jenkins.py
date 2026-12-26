@@ -68,6 +68,8 @@ class Certificates:
         self.leaf("rsa", "rsa", "rsa")
         self.leaf("sha512", "rsa", "rsa2048", more=("-sha512",))
         self.leaf("self", None, "P-256")
+        self.leaf_of("future", "20360101000000Z", "20370101000000Z")
+        self.leaf_of("past", "20200101000000Z", "20210101000000Z", "DNS:jenkins.example")
         issuer = "rsa"
         for name in ("step1", "step2", "step3"):
             self.leaf(name, issuer, "rsa", authority=True)
@@ -125,6 +127,22 @@ class Certificates:
         for link in (f"{name}_cert.key", f"{name}.key"):
             if not (self.folder / link).exists():
                 (self.folder / link).symlink_to(f"{key}.key")
+
+    def leaf_of(self, name: str, start: str, end: str, san: str = "DNS:localhost") -> None:
+        """A leaf of "ec" for these dates, which only `openssl ca` can set."""
+        (self.folder / "ext").write_text(f"subjectAltName={san}\n")
+        (self.folder / "ca.cnf").write_text(
+            "[ca]\ndefault_ca=a\n[a]\ndatabase=index.txt\nnew_certs_dir=.\ndefault_md=sha256\n"
+            "policy=p\nrand_serial=yes\nunique_subject=no\n[p]\ncommonName=supplied\n"
+        )
+        (self.folder / "index.txt").touch()
+        self.openssl("req", "-new", "-key", "P-256.key", "-subj", f"/CN={name}", "-out", "csr")
+        self.openssl(
+            *("ca", "-batch", "-notext", "-config", "ca.cnf", "-in", "csr", "-extfile", "ext"),
+            *("-cert", "ec.pem", "-keyfile", "ec.key", "-startdate", start, "-enddate", end),
+            *("-out", f"{name}_cert.pem"),
+        )
+        (self.folder / f"{name}_cert.key").symlink_to("P-256.key")
 
 
 class Server:
@@ -251,6 +269,13 @@ def slow(tls: ssl.SSLSocket, server: Jenkins) -> None:
 
 def endless(tls: ssl.SSLSocket, server: Jenkins) -> None:
     tls.sendall(b"HTTP/1.1 200 OK\r\n")
+    while True:
+        tls.sendall(b"A: b\r\n" * 100)
+
+
+def trailers(tls: ssl.SSLSocket, server: Jenkins) -> None:
+    """The body ends, and the lines behind it do not."""
+    tls.sendall(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n")
     while True:
         tls.sendall(b"A: b\r\n" * 100)
 

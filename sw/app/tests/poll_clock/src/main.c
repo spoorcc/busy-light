@@ -192,6 +192,19 @@ ZTEST(poll_clock, test_all)
 	expect(false, 0, 1U);
 	begin();
 	expect(false, 0, 0U);
+
+	/* the user corrects the time server: the time of the old one has no value (RV-052) */
+	fake.answers[3].seconds = LAST;
+	fake.answers[4].seconds = GOOD;
+	poll_clock_forget();
+	zassert_equal(poll_clock_ready(SERVER, false, LIMIT_MS), -POLL_TIME);
+	zassert_equal(fake.questions, 3U);
+	expect(false, 0, 4U);
+	zassert_equal(fake.clock, LAST);
+	expect(false, 0, 4U);
+	poll_clock_forget();
+	expect(true, 0, 5U);
+	zassert_equal(fake.clock, GOOD);
 }
 
 ZTEST_SUITE(poll_clock, NULL, NULL, NULL, NULL, NULL);

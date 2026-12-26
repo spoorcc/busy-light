@@ -16,6 +16,7 @@
 #include "flow_thread.h"
 #include "net/net_limit.h"
 #include "poll/poll_client.h"
+#include "poll/poll_clock.h"
 #include "poll/poll_plan.h"
 #include "poll/poll_thread.h"
 
@@ -34,6 +35,7 @@ static struct {
 	const struct connection *c;
 	uint32_t calls;
 	uint32_t logins;
+	uint32_t forgets; /* of the time */
 	bool again;
 	char url[CONNECTION_URL_MAX + 1U];
 	uint32_t start_ms[CALLS_MAX];
@@ -42,6 +44,7 @@ static struct {
 
 static struct {
 	uint32_t interval_ms;
+	uint32_t looks;
 	uint32_t load;
 	int rc; /* of the two calls below */
 	uint32_t results;
@@ -52,6 +55,7 @@ static struct {
 } flow;
 
 void net_limit_join(size_t index) { client.place = index; }
+void poll_clock_forget(void) { client.forgets++; }
 
 enum poll_reason poll_client_run(const struct connection *c, bool again, bool (*same)(void),
 				 struct poll_answer *to)
@@ -70,12 +74,13 @@ enum poll_reason poll_client_run(const struct connection *c, bool again, bool (*
 	zassert_str_equal(c->token, TOKEN, "the copy does not change during a poll");
 	k_msleep((int32_t)client.after_ms);
 	*to = (struct poll_answer){(client.reason == POLL_OK) ? client.state : NULL,
-				   (client.reason == POLL_LOGIN) ? 401U : 200U};
+				   (client.reason == POLL_LOGIN) ? 401U : 200U, true};
 	return client.reason;
 }
 
 uint32_t flow_thread_poll(uint32_t *load)
 {
+	flow.looks++;
 	*load = flow.load;
 	return flow.interval_ms;
 }
@@ -207,6 +212,7 @@ ZTEST(poll_thread, test_polls_at_the_interval)
 	client.after_ms = 700U;
 	loop(100000U);
 	zassert_equal(client.calls, 4U);
+	zassert_equal(client.forgets, 1U, "once for each change");
 	zassert_true((client.start_ms[0] - start) < 60300U, "at once");
 	for (uint32_t i = 1U; i < 4U; i++) {
 		uint32_t gap = client.start_ms[i] - client.start_ms[i - 1U];
@@ -231,6 +237,23 @@ ZTEST(poll_thread, test_polls_at_the_interval)
 	flow.interval_ms = 0U;
 	loop(100000U);
 	zassert_equal(client.calls, 4U, "a flow without Jenkins");
+}
+
+/* It looks each 200 ms, not at each tick of the clock (RV-052). */
+ZTEST(poll_thread, test_the_thread_rests)
+{
+	loop(10000U);
+	zassert_between_inclusive(flow.looks, 40U, 60U, "no connection: %u", flow.looks);
+	zassert_ok(set("https://a.example/a"));
+	loop(1000U);
+	flow.looks = 0U;
+	loop(10000U);
+	zassert_between_inclusive(flow.looks, 40U, 60U, "between two polls: %u", flow.looks);
+	flow.interval_ms = 0U;
+	loop(60000U);
+	flow.looks = 0U;
+	loop(10000U);
+	zassert_between_inclusive(flow.looks, 40U, 60U, "no Jenkins: %u", flow.looks);
 }
 
 ZTEST(poll_thread, test_a_change_before_the_login)
@@ -275,18 +298,52 @@ ZTEST(poll_thread, test_late_results)
 		zassert_equal(flow.failures, 0U);
 		zassert_equal(info().tries_left, POLL_LOGINS_MAX);
 	}
-	client.after_ms = 3000U;
+}
+
+ZTEST(poll_thread, test_late_results_after_a_removal)
+{
+	static const enum poll_reason late[] = {POLL_OK, POLL_LOGIN, POLL_CERT_DATE};
+
+	for (size_t i = 0U; i < ARRAY_SIZE(late); i++) {
+		uint32_t calls = client.calls;
+
+		client.reason = late[i];
+		client.after_ms = 3000U;
+		zassert_ok(set("https://a.example/a"));
+		loop(2500U);
+		zassert_equal(client.calls, calls + 1U);
+		zassert_ok(poll_thread_remove());
+		zassert_str_equal(flow.state, "unknown");
+		flow.results = 0U;
+		flow.failures = 0U;
+		loop(60000U);
+		zassert_equal(client.calls, calls + 1U);
+		zassert_equal(flow.results, 0U);
+		zassert_equal(flow.failures, 0U);
+		zassert_equal(info().reason, POLL_NEVER);
+		zassert_equal(info().tries_left, POLL_LOGINS_MAX);
+		zassert_str_equal(info().url, "");
+		zassert_false(info().token);
+		zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_WIPED);
+		restart();
+	}
+}
+
+/* The stop of the polls does not show on the ring after a removal (RV-052). */
+ZTEST(poll_thread, test_a_removal_after_the_stop)
+{
+	client.reason = POLL_LOGIN;
 	zassert_ok(set("https://a.example/a"));
-	loop(2500U);
+	loop(482000U);
+	zassert_equal(info().tries_left, 0U);
+	zassert_equal(flow.failed_now, 1U);
+	flow.rc = -EAGAIN;
+	flow.load++; /* the error is due again, but the load runs */
+	loop(500U);
 	zassert_ok(poll_thread_remove());
-	zassert_str_equal(flow.state, "unknown");
-	flow.results = 0U;
-	loop(60000U);
-	zassert_equal(flow.results, 0U);
-	zassert_equal(info().reason, POLL_NEVER);
-	zassert_str_equal(info().url, "");
-	zassert_false(info().token);
-	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_WIPED);
+	flow.rc = 0;
+	loop(5000U);
+	zassert_equal(flow.failed_now, 1U);
 }
 
 ZTEST(poll_thread, test_three_refused_logins)
@@ -489,6 +546,10 @@ ZTEST(poll_thread, test_a_store_that_is_full)
 	zassert_true(saved > 8U, "%u", saved);
 	url[18] = (char)('a' + ((saved - 2U) % 26U));
 	zassert_str_equal(info().url, url, "the last one that was stored");
+	flow.interval_ms = 30000U;
+	loop(3000U);
+	zassert_str_equal(client.url, url, "and it is still polled");
+	flow.interval_ms = 0U;
 	zassert_ok(poll_thread_remove(), "a wipe has a place");
 	loop(3000U);
 	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_WIPED);

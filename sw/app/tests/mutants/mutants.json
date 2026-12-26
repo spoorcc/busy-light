@@ -798,6 +798,41 @@
       "file": "sw/app/src/app_start.c",
       "suite": "app_start",
       "description": "The watchdog gets no feed between the erases of the identity and of the connection."
+    },
+    {
+      "name": "poll-old-time-after-a-change",
+      "patch": "poll-old-time-after-a-change.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "A new time server is not asked while the time of the old one is there (RV-052)."
+    },
+    {
+      "name": "poll-thread-never-rests",
+      "patch": "poll-thread-never-rests.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The poll thread looks at each tick of the clock when there is nothing to poll."
+    },
+    {
+      "name": "poll-lost-login-ignored",
+      "patch": "poll-lost-login-ignored.patch",
+      "file": "sw/app/src/poll/poll_plan.c",
+      "suite": "poll_plan",
+      "description": "A login without an answer after a refused one does not lengthen the wait (RISK-071)."
+    },
+    {
+      "name": "poll-interim-body",
+      "patch": "poll-interim-body.patch",
+      "file": "sw/app/src/poll/poll_http.c",
+      "suite": "poll_http",
+      "description": "The body of a 1xx answer becomes the answer."
+    },
+    {
+      "name": "tls-no-lock",
+      "patch": "tls-no-lock.patch",
+      "file": "sw/app/src/net/tls/tls_lock.c",
+      "suite": "tls_lock",
+      "description": "Two threads can change the heap of the TLS library at the same time."
     }
   ]
 }

@@ -1,10 +1,10 @@
 --- a/sw/app/src/poll/poll_thread.c
 +++ b/sw/app/src/poll/poll_thread.c
-@@ -247,7 +247,6 @@
+@@ -251,7 +251,6 @@
  	if (planned_load != load) {
  		planned_load = load;
  		poll_plan_flow(&plan);
 -		error_due = plan.refused >= POLL_LOGINS_MAX;
  	}
  	if (error_due) {
- 		error_due = flow_thread_poll_failed() == -EAGAIN;
+ 		take(); /* one section for the check and the post */
