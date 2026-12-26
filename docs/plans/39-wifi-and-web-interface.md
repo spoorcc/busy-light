@@ -1,6 +1,6 @@
 # 39 -- Wi-Fi, setup and the web interface (design doc)
 
-- **Status:** Draft, revision 2 (after three antagonistic reviews, RV-053). Not approved
+- **Status:** Draft, revision 3 (after three antagonistic reviews and a readiness check, RV-053). Not approved
 - **Date:** 2026-12-26  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** see section 8
@@ -108,19 +108,19 @@ No network thread touches the LEDs or the watchdog. The Wi-Fi thread gives only 
 | `W_IDLE` | not set up; after a flash fault: connection lost | off | Button 5 s: `W_SETUP`. Not after a flash fault |
 | `W_SETUP` | setup, or setup failed | Access point | Form: `W_TRY`. [10] min after the last form, button press or start of the state: `W_IDLE` |
 | `W_TRY` | connecting | Access point and station | Address: `W_SAVE`. Refused, not found or [30] s: `W_SETUP` with the reason |
-| `W_SAVE` | connecting | Access point and station | Saved: `W_DONE`. Not saved, or [10] s: `W_SETUP` with the reason "not saved" |
+| `W_SAVE` | connecting | Access point and station | Saved: `W_DONE`, or `W_LOST` when the link was lost during the save, or `W_ONLINE` when the network has 192.168.4.x. Not saved, or [10] s: `W_SETUP` with the reason "not saved" |
 | `W_DONE` | ready | Access point and station | The page says "Done", or [5] min: `W_ONLINE`. Link lost: `W_LOST` |
 | `W_JOIN` | connecting; after a loss the ring of `W_LOST` | Station | Address: `W_ONLINE`. Failure or [30] s: `W_LOST` |
 | `W_ONLINE` | flow | Station | Link or address lost: `W_LOST` |
 | `W_LOST` | flow; from [30] s after the loss: connection lost | Station | The wait is over: `W_JOIN`. Waits: 1, 2, 5, 10, 30, 60 s, then each 60 s |
 | `W_CHANGE` | connecting | Station | The new network gives an address: `W_CHANGE_SAVE`. Failure or [30] s: `W_JOIN` with the old network and the reason |
-| `W_CHANGE_SAVE` | connecting | Station | Saved: `W_ONLINE`. Not saved, or [10] s: `W_JOIN` with the old network and the reason |
+| `W_CHANGE_SAVE` | connecting | Station | Saved: `W_ONLINE`, or `W_LOST` when the link was lost during the save. Not saved, or [10] s: `W_JOIN` with the old network and the reason |
 
-An input that is not in a row has no effect in that state. A button press of 5 s in `W_TRY`, `W_SAVE` or `W_DONE` does nothing.
+An input that is not in a row has no effect in that state, but the plan always remembers a lost link and a join. A join without an address in time gives the reason "no address"; no join in time gives "time over". A button press of 5 s in `W_TRY`, `W_SAVE` or `W_DONE` does nothing.
 
-- **Start:** "empty" gives `W_SETUP`, "configured" gives `W_JOIN`, "fault" gives `W_IDLE` for ever. A fault is: the settings are locked or unclean, or the record of the network or the password exists with a wrong version or length. Only a factory reset helps then.
+- **Start:** "empty" gives `W_SETUP`, "configured" gives `W_JOIN`, "fault" gives `W_IDLE` for ever. A fault is: the settings are locked or unclean, or the record of the network or the password exists with a wrong version or length, or a reset could not finish (`reset_complete` did not give 0). Only a factory reset helps then.
 - A configured device **never** opens the setup network by itself, also not after a wrong password or a flash fault: someone near could force that with a false router.
-- Nothing is saved before a successful join (ADR-0039). Web password and network go into one image of the settings. `CFG_FULL` after an accepted change counts as saved.
+- Nothing is saved before a successful join (ADR-0039). Web password, network and key of the marks go into the settings with `cfg_service_set_all`: all or none. A change of the password and of the network use it also. After "not saved", the Wi-Fi thread puts the old records back (in setup: removes them) before it leaves the state, so that a later save cannot write a refused network. `CFG_FULL` after an accepted change counts as saved.
 - `W_LOST` does not stop the light. The flow shows "stale" by its own rules (SYS-010).
 - The poll thread runs only in `W_ONLINE`. The server runs in setup mode from `W_SETUP` to `W_DONE`, and in network mode in `W_ONLINE`.
 - **Same addresses:** the network of the user can also use 192.168.4.x. Then the access point stops after the save, and the state is `W_ONLINE`. The page tells the user before the join what to do when the setup network disappears.
@@ -140,9 +140,9 @@ Security types: WPA2, WPA3, WPA2/WPA3 and open. The page warns for an open netwo
 
 ### 4.4 Start
 
-1. `app_start` loads all areas and completes a reset (4.7). **All erases are here**, before the main loop and before the current cap rises.
+1. `app_start` loads the settings, completes a reset (4.7), and then loads the connection and the identity. It feeds the watchdog before and after each area and each step of a reset. **All erases are here**, before the main loop and before the current cap rises.
 2. When one area has no passphrase and the other has it, the firmware writes it there also. When both have one and they differ, the one of the identity counts.
-3. When the identity has no key or no passphrase, it starts the radio (a scan, which also fills the list of networks), waits for the end of the scan (at most [5] s, with passes of the main loop for the watchdog), and makes what is missing. The current cap stays at DEFAULT until then. This writes in blank flash and erases nothing.
+3. When the identity has no key or no passphrase, it starts the radio (a scan, which also fills the list of networks), waits for the end of the scan (at most [5] s, with passes of the main loop for the watchdog), and makes what is missing. The current cap stays at DEFAULT from the start of `app_start` to its end (`power_cap_zephyr_hold`): without this it rises after 0.6 s. This writes in blank flash and erases nothing.
 4. Without a radio there is no new identity: no setup network, no receiver; the light works and the ring shows "connection lost". The next start tries again.
 5. It starts the flows, the Wi-Fi thread, the poll thread and the server.
 
@@ -202,7 +202,7 @@ From 5 s on, a press switches the light on, so the user always sees the ring. Th
 - **Setup again** (ADR-0039) removes the network, the web password and the key of the marks. Jenkins, the push token, the device key, the name and the flow stay.
 - **Factory reset** (SYS-041) keeps only the unit passphrase.
 
-**How a reset works.** The request is a word with a check value in the RAM that survives a restart (`.rtc_noinit`, as in `power_cap_hw.c`), and the device restarts. Nothing is written before, so a full or locked store cannot stop a reset. A power cut in these milliseconds loses the request, and nothing changed. At the start, before the main loop:
+**How a reset works.** The request is a word with a check value in the RAM that survives a restart (`.rtc_noinit`, as in `power_cap_hw.c`), and the device restarts. Nothing is written before, so a full or locked store cannot stop a reset. A power cut in these milliseconds loses the request, and nothing changed. At the start, before the main loop, `reset_hw_take` reads the word:
 
 | Step | Setup again | Factory reset |
 |---|---|---|
@@ -215,7 +215,10 @@ From 5 s on, a press switches the light on, so the user always sees the ring. Th
 **Purge** is a new operation of the store: write the new image in a blank sector, check it, then erase all other sectors. A normal save keeps the image before it, so a Wi-Fi password or a private key would stay in the flash. A power cut repeats the steps from 1, because `CFG_ID_RESET` is there until step 5. Without a blank sector, purge first erases a sector that has neither the image in use nor the last checked one (rule 12 of plan 33).
 
 - The new key is **not** a part of the reset: the start makes it in step 3 of 4.4. So a dead radio does not keep old secrets in the flash.
-- **Locked or unclean settings:** step 1 fails and is skipped. Step 4 of the factory reset then erases the area and takes the passphrase from the identity. A cut in this case can need a second press. Setup again is not possible then, and changes nothing.
+- **The word** is cleared after step 1, or after step 4 when step 1 fails. So a warm restart does not repeat a reset, and a wrong word means "no reset".
+- **Step 1 fails** (locked, unclean or full settings): the factory reset does step 4 first: erase, then write the passphrase of the identity and `CFG_ID_RESET`. Then steps 2, 3 and 5. A power cut before that write can need a second press; the settings are then empty or as before. Setup again is not possible in this case and changes nothing.
+- The server calls `reset_request` after it sent the answer to `POST reset`.
+- The identity has its own store, so step 3 uses `identity_purge`. An image without the push receiver or the poll does the same with these areas through `cfg_store`, so that no secret of another image stays.
 - **A sector that cannot be erased:** `CFG_ID_RESET` stays, each start tries again, and the ring shows "connection lost".
 
 The web interface has the factory reset also, with the password.
@@ -235,7 +238,7 @@ SYS-018 has no approved frames. Proposal, each different without colour:
 | Connection lost | Two amber LEDs at the top and two at the bottom, steady |
 | Reset | Each second LED in steady red: release now to reset |
 
-They go through `frame_mux` as today, so the flash limit and the current limit apply. The blind test of SYS-018 needs people and the real ring.
+The pattern of the button goes before the pattern of the Wi-Fi thread. They go through `frame_mux` as today, so the flash limit and the current limit apply. The blind test of SYS-018 needs people and the real ring.
 
 **Maximum brightness** (SYS-015) is a factor of 10 to 100 % in `frame_mux`, before the flash stage. It applies to all frames. It can only reduce the light: `led_out` keeps the last word on the current.
 
@@ -279,6 +282,17 @@ Setup mode: `GET /`, `GET /api/v1/setup` (state, reason, address, fingerprint), 
 
 Kconfig changes against today: `LUMNAL_PUSH_WORKERS` goes away. `MBEDTLS_HEAP_SIZE` 60 000 (measured use with two push connections and one poll: 48 280, on the PC). `REBOOT`, `ESP32_WIFI_ENABLE_WPA3_SAE`, `PSA_WANT_ALG_PBKDF2_HMAC`, `NET_HOSTNAME_DYNAMIC` on; `WIFI_STA_AUTO_DHCPV4` off (the port starts DHCP, so that "no address" is a reason of its own); `NET_DHCPV4_SERVER_OPTION_DNS_ADDRESS="192.168.4.1"` (without it a phone never asks our DNS server); `NET_DHCPV4_SERVER_ADDR_COUNT=1`; `NET_DHCPV4_OPTION_NTP_SERVER`. `NET_MAX_CONTEXTS` [10], `NET_MAX_CONN` [10], because the listener, the connection, the poll, DHCP, DNS and mDNS each need one.
 
+The address of the setup network is in options, because the simulation uses the sockets of the PC:
+
+| Option | Chip | Simulation |
+|---|---|---|
+| `LUMNAL_SETUP_ADDRESS` | 192.168.4.1 | 127.0.0.1 |
+| `LUMNAL_SETUP_MASK` | 255.255.255.0 | 255.0.0.0 |
+| `LUMNAL_SETUP_PORT` | 80 | 8080 |
+| `LUMNAL_SETUP_DNS_PORT` | 53 | 5353 |
+
+`Host`, `Origin`, the 302 and the check of the client use them, with the port when it is not 80. The simulation does not use `SO_BINDTODEVICE`.
+
 RAM limits in `sim_target.sh`: `src/web`, `src/wifi` and `src/net` together [40 960] bytes; the complete image [364 000] bytes. The estimate for the new parts is 12 to 16 KB: body and answer buffers 6 KB, Wi-Fi thread 4 KB, scan list 1 KB, sessions and marks 0.5 KB, events 0.5 KB. (The larger network tables, 3.8 KB, are in the measured 32 192 bytes.) If the limit fails, in this order: a TLS heap of 52 000, `state` in two parts, one session.
 
 SYS-026 asks for 25 % free. That is about the lowest free heap in a stress test, so only a board can show it. After the new parts, the estimate for the static room is 16 to 20 KB, which is 4 to 5 %. The limit above lets 14 640 bytes free at least. This is a warning for the platform choice (ADR-0002), not a result.
@@ -289,7 +303,7 @@ SYS-026 asks for 25 % free. That is about the lowest free heap in a stress test,
 
 ### 4.11 Supervision and events
 
-- **Threads (SW-035):** the server worker and the Wi-Fi thread each write the time in a variable in each pass, at least each [10] s. When one is older than [60] s, the main loop restarts the device, at most one time per hour. The light and its watchdog do not depend on this.
+- **Threads (SW-035):** the server worker and the Wi-Fi thread each write the time in a variable in each pass, at least each [10] s. When one is older than [60] s, the main loop restarts the device, at most one time per hour. The time since the last such restart is a word with a check value in the RAM that survives a restart; a power-on clears it. Only threads that were started are supervised. The light and its watchdog do not depend on this.
 - **Events (SW-036):** a list of [32] events in RAM with the time since the start: login good or refused, password, token, network, Jenkins or reset changed, join, loss. No text from outside and no secret. The page shows it under "Device". A restart clears it. Whether the CRA needs more is *(verify)*, in the compliance matrix.
 
 ## 5. Detailed implementation plan
@@ -299,7 +313,7 @@ SYS-026 asks for 25 % free. That is about the lowest free heap in a stress test,
 | File | Content |
 |---|---|
 | `sw/app/src/wifi/wifi_plan.[ch]` | Pure C: 4.2 |
-| `sw/app/src/wifi/wifi_port.h`, `wifi_port_zephyr.c`, `wifi_port_sim.c` | The radio. The Zephyr file uses only `wifi_mgmt`, `net_dhcpv4`, `net_dhcpv4_server` and `net_if`, not Espressif names |
+| `sw/app/src/wifi/wifi_port.h`, `wifi_port_zephyr.c`, `wifi_port_sim.c` | The radio. The Zephyr file uses only `wifi_mgmt`, `net_dhcpv4`, `net_dhcpv4_server` and `net_if`, and no Espressif names except `esp_wifi_deauth_sta` and `esp_wifi_ap_get_sta_aid` |
 | `sw/app/src/wifi/wifi_thread.[ch]` | Thread, scan list, mDNS name, socket for `captive_dns` |
 | `sw/app/src/wifi/wifi_record.[ch]` | Pure C: record of the network; check of the form |
 | `sw/app/src/wifi/captive_dns.[ch]` | Pure C: one question in, one answer out |
@@ -307,7 +321,9 @@ SYS-026 asks for 25 % free. That is about the lowest free heap in a stress test,
 | `sw/app/src/device_pattern.[ch]` | Pure C: the frames of 4.8; the placeholders in `frame_mux.c` go away |
 | `sw/app/src/reset.[ch]`, `reset_hw.c` | The steps at the start; the word in the RAM that survives, and the restart. In the simulation the program starts itself again with the same flash file, and the word is in a file beside it |
 | `sw/app/src/cfg/cfg_store.[ch]` | `cfg_store_purge` |
-| `sw/app/src/event_log.[ch]` | 4.11 |
+| `sw/app/src/event_log.[ch]`, `supervision.[ch]` | 4.11 |
+| `sw/app/src/power_cap_zephyr.[ch]` | `power_cap_zephyr_hold` |
+| `sw/app/src/poll/poll_thread.[ch]`, `poll_client.c`, `connection.c` | The online switch and the time server of DHCP. An empty time server is permitted in the form; today it is refused |
 | `sw/app/src/net/http_request.[ch]` | Pure C: the reader for all paths |
 | `sw/app/src/net/net_server.[ch]` | Replaces `push_server.[ch]`. `net_limit.[ch]` loses `LUMNAL_PUSH_WORKERS`: one place for the worker and one for the poll. `app_start.c` borrows the stack of the worker as today |
 | `sw/app/src/net/push_http.[ch]`, `identity.[ch]` | A handler of `http_request`; passphrase, token of the settings |
@@ -367,10 +383,10 @@ void wifi_thread_found(const struct wifi_net *net);          /* any thread; work
 /* wifi_plan.h */
 enum wifi_state { W_IDLE, W_SETUP, W_TRY, W_SAVE, W_DONE, W_JOIN, W_ONLINE, W_LOST, W_CHANGE, W_CHANGE_SAVE };
 enum wifi_start { WB_EMPTY, WB_CONFIGURED, WB_FAULT };
-enum wifi_input { WI_TICK, WI_RADIO, WI_FORM, WI_DONE, WI_CHANGE, WI_BUTTON, WI_SAVED, WI_NOT_SAVED };
+enum wifi_input { WI_TICK, WI_RADIO, WI_FORM, WI_DONE, WI_CHANGE, WI_BUTTON, WI_SAVED, WI_NOT_SAVED, WI_SAME_NET };
 enum wifi_action { WA_NONE, WA_SETUP, WA_JOIN_NEW, WA_SAVE, WA_JOIN, WA_ONLINE, WA_OFFLINE, WA_STOP };
 enum wifi_reason { WR_NONE, WR_REFUSED, WR_NOT_FOUND, WR_NO_ADDRESS, WR_TIMEOUT, WR_NOT_SAVED };
-struct wifi_plan { enum wifi_state state; enum wifi_reason reason; uint32_t since_ms; uint32_t lost_ms; uint8_t tries; bool fault; bool was_lost; };
+struct wifi_plan { enum wifi_state state; enum wifi_reason reason; uint32_t since_ms; uint32_t lost_ms; uint8_t tries; bool fault, was_lost, joined, link_lost, same_net; };
 enum wifi_action wifi_plan_start(struct wifi_plan *p, enum wifi_start from, uint32_t now_ms);
 enum wifi_action wifi_plan_step(struct wifi_plan *p, enum wifi_input in, enum wifi_event e, uint32_t now_ms);
 enum device_pattern wifi_plan_pattern(const struct wifi_plan *p, uint32_t now_ms);
@@ -384,6 +400,34 @@ int wifi_thread_scan(void);                                /* 0 or -EBUSY */
 int wifi_thread_setup(const struct wifi_login *l, const char *web_password); /* 0, -EINVAL, -EBUSY */
 int wifi_thread_setup_done(void);
 int wifi_thread_change(const struct wifi_login *l);
+
+/* wifi_record.h: the length, or 0 when it does not fit; 0 or -EINVAL; 0 or a reason for the page */
+size_t wifi_record_encode(const struct wifi_login *l, uint8_t *to, size_t cap);
+int wifi_record_decode(const uint8_t *from, size_t len, struct wifi_login *to);
+enum wifi_form { WF_GOOD, WF_SSID, WF_PASSWORD, WF_SECURITY };
+enum wifi_form wifi_record_check(const struct wifi_login *l);
+
+/* device_pattern.h; frame_mux.h loses its own enum */
+enum device_pattern { DP_NONE, DP_START, DP_NOT_SET_UP, DP_SETUP, DP_SETUP_FAILED, DP_CONNECTING, DP_READY, DP_CONN_LOST, DP_RESET, DP_COUNT };
+void device_pattern_frame(struct flow_frame *f, enum device_pattern p, uint32_t elapsed_ms);
+
+/* flow_thread.h, new: any thread */
+void flow_thread_light(bool on);
+void flow_thread_pattern_wifi(enum device_pattern p);
+void flow_thread_pattern_button(enum device_pattern p);     /* goes first; DP_NONE: not pressed */
+void flow_thread_max(uint8_t percent);
+
+/* poll_thread.h, new: any thread; false starts no poll and drops the result of a running one */
+void poll_thread_online(bool online, uint32_t dhcp_time_server);
+
+/* power_cap_zephyr.h, new: main thread; true: the inputs count as not valid, the watchdog is fed */
+void power_cap_zephyr_hold(bool hold);
+
+/* supervision.h */
+enum supervised { SV_SERVER, SV_WIFI, SV_COUNT };
+void supervision_start(enum supervised who);
+void supervision_alive(enum supervised who, uint32_t now_ms);
+bool supervision_step(uint32_t now_ms);                    /* true: restart now */
 
 /* captive_dns.h: the length of the answer, 0: send nothing */
 size_t captive_dns_answer(uint8_t *packet, size_t len, size_t cap, uint32_t address);
@@ -399,27 +443,46 @@ enum reset_kind { RESET_NONE, RESET_SETUP, RESET_FACTORY };
 void reset_request(enum reset_kind kind);                  /* any thread: stores the word and restarts */
 int reset_complete(const struct app_flash *flash, enum reset_kind asked); /* before the loop; 0, or -ENOTEMPTY: try again at the next start */
 
+enum reset_kind reset_hw_take(void);                       /* reads the word; a wrong one is RESET_NONE */
+void reset_hw_clear(void);
+
 /* cfg_store.h, new. 0, -ENOSPC (no blank sector could be made) or -ENOTEMPTY (a sector cannot be erased) */
 int cfg_store_purge(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len);
 
 /* event_log.h: any thread */
+enum event_kind { EV_LOGIN, EV_LOGIN_WRONG, EV_LOGIN_WAIT, EV_PASSWORD, EV_TOKEN, EV_NETWORK, EV_JENKINS, EV_RESET, EV_JOINED, EV_LOST, EV_COUNT };
+struct event { uint32_t at_s; enum event_kind kind; };
 void event_log_add(enum event_kind kind);
 size_t event_log_read(struct event *to, size_t cap);
 
-/* http_request.h */
+/* http_request.h. The parts of the reader are private; the caller only gives the memory. */
+struct http_answer { int code; const char *type; const uint8_t *body; size_t len; bool gzip; bool keep; uint32_t retry_s; char cookies[2][128]; };
 enum http_method { HM_GET, HM_POST, HM_OTHER };
 struct http_head { enum http_method method; char path[40]; char query[16]; char host[64]; char origin[72];
 	char type[24]; char auth[48]; char cookie[160]; char csrf[33]; bool automatic; uint32_t length; };
 struct http_handler {
-	int (*head)(void *user, const struct http_head *h);              /* 0: read the body; else a code */
-	int (*body)(void *user, const struct http_head *h, char *body, size_t len); /* a code */
+	int (*head)(void *user, const struct http_head *h, struct http_answer *to); /* 0: read the body; else a code */
+	int (*body)(void *user, const struct http_head *h, char *body, size_t len, struct http_answer *to); /* a code */
 	size_t body_max;
 	void *user;
 };
-void http_request_begin(struct http_request *r, const struct http_handler *(*route)(const struct http_head *));
+enum http_step { HS_LINE, HS_HEADERS, HS_BODY, HS_DONE };
+struct http_request { enum http_step step; struct http_head head; char line[256]; size_t used, total, body_len;
+	uint32_t seen; const struct http_handler *handler; const struct http_handler *(*route)(const struct http_head *);
+	char *body; struct http_answer answer; };
+void http_request_begin(struct http_request *r, const struct http_handler *(*route)(const struct http_head *), char *body);
 int http_request_feed(struct http_request *r, const uint8_t *data, size_t len, size_t *used); /* 0: more */
 
 /* web_login.h */
+#define WEB_SESSIONS 2U
+#define WEB_MARKS 4U
+struct web_password { uint32_t rounds; uint8_t salt[16]; uint8_t hash[32]; };
+struct web_cookies { char session[33]; char mark[49]; };     /* hex */
+struct web_session { bool used; uint8_t id[16], csrf[16], mark[8]; uint32_t made_ms, seen_ms; };
+struct web_count { bool used; uint8_t mark[8]; uint8_t wrong; uint32_t last_ms, until_ms; };
+struct web_login { struct web_session sessions[WEB_SESSIONS]; struct web_count marks[WEB_MARKS], others;
+	struct web_password password; uint8_t mark_key[32]; const struct web_random *random; };
+void web_login_init(struct web_login *w, const struct web_password *p, const uint8_t mark_key[32], const struct web_random *r); /* ends all sessions */
 enum login_result { LOGIN_OK, LOGIN_WRONG, LOGIN_WAIT };
 struct web_random { int (*get)(uint8_t *to, size_t n); };
 enum login_result web_login_try(struct web_login *w, const char *password, const char *mark, uint32_t now_ms, struct web_cookies *to);
@@ -429,6 +492,10 @@ void web_login_end(struct web_login *w, struct web_session *s); /* NULL: all */
 int web_hash_make(const char *password, struct web_password *to);
 bool web_hash_same(const char *password, const struct web_password *with);
 
+/* web_api.h: the handler of a path in this mode; an unknown path has a handler that gives 404 */
+const struct http_handler *web_api_route(const struct http_head *h);     /* NET_LAN, also the push */
+const struct http_handler *web_api_setup_route(const struct http_head *h); /* NET_SETUP */
+
 /* net_server.h */
 enum net_mode { NET_OFF, NET_SETUP, NET_LAN };
 int net_server_start(void);
@@ -436,9 +503,13 @@ void net_server_mode(enum net_mode mode, struct net_if *iface, uint32_t address)
 
 /* identity.h, changed */
 int identity_load(const struct cfg_flash *flash, const uint8_t mac[6], int (*radio_on)(void), k_thread_stack_t *stack, size_t size);
+int identity_purge(const struct cfg_flash *flash);         /* before identity_load: keeps only the passphrase; 0, -ENOTEMPTY, -EIO */
 int identity_new_token(char to[PUSH_TOKEN_LEN + 1U]);      /* any thread; saved in the settings */
 
-/* cfg_service.h, new: before the loop only; both erase and block */
+/* cfg_service.h, new. One section of the lock: all records or none; from NULL removes a record */
+struct cfg_change { uint16_t id; const void *from; size_t n; };
+int cfg_service_set_all(enum cfg_area area, const struct cfg_change *c, size_t n); /* any thread; errors as cfg_service_set */
+/* before the loop only; both erase and block */
 int cfg_service_wipe_now(enum cfg_area area, const struct cfg_flash *flash);
 int cfg_service_purge_now(enum cfg_area area, const struct cfg_flash *flash, const uint16_t *keep, size_t n); /* keeps the records `keep` */
 ```
@@ -452,7 +523,7 @@ A header that is longer than its field, or that occurs two times, counts as wron
 | `on`, `scan` | `NET_REQUEST_WIFI_SCAN`; `NET_EVENT_WIFI_SCAN_RESULT`, `..._DONE` | The driver starts with mode "none"; a scan starts the radio |
 | `ap(ssid)` | `NET_REQUEST_WIFI_AP_ENABLE` on the interface of the access point, address, `net_dhcpv4_server_start` | A second client: `esp_wifi_deauth_sta` |
 | `ap(NULL)` | DHCP server stop, `NET_REQUEST_WIFI_AP_DISABLE` | The station stays |
-| `join` | If joined or joining: `NET_REQUEST_WIFI_DISCONNECT`, wait for its event (at most 2 s), then `NET_REQUEST_WIFI_CONNECT` | The driver answers `-EALREADY` without this. The attempt number drops the late event |
+| `join` | If joined or joining: `NET_REQUEST_WIFI_DISCONNECT`, wait at most 2 s for `NET_EVENT_WIFI_DISCONNECT_RESULT`, or `..._CONNECT_RESULT` when it was still joining; then `NET_REQUEST_WIFI_CONNECT`. At `-EALREADY` again each 50 ms, at most 2 s | Neither event goes to the plan. The driver changes its state after the event. `WS_PERSONAL` is `WIFI_SECURITY_TYPE_WPA_AUTO_PERSONAL` |
 | `WE_JOINED`, `WE_REFUSED`, `WE_NOT_FOUND` | `NET_EVENT_WIFI_CONNECT_RESULT` with its status | Then `net_dhcpv4_start` |
 | `WE_ADDRESS` | `NET_EVENT_IPV4_DHCP_BOUND` | |
 | `WE_LOST` | `NET_EVENT_WIFI_DISCONNECT_RESULT` | |
@@ -481,7 +552,7 @@ Each step ends with all tests, and can be merged alone. Wi-Fi is off in the imag
 
 | # | Subject | Cases | TC |
 |---|---|---|---|
-| N1 | `wifi_plan` | Each row of 4.2: each exit, each time limit one ms before and at the limit, each event in each state, time wrap at 2^32; 100 000 random events: never `W_SETUP` from a configured start or a fault, for each result of the settings store | TC-389 |
+| N1 | `wifi_plan` | Each row of 4.2: each exit, each time limit one ms before and at the limit, each event in each state, time wrap at 2^32; 100 000 random events: never `W_SETUP` from a configured start or a fault, for each result of the settings store; link lost in each saving state | TC-389 |
 | N2 | `wifi_record` | Lengths 0, 1, 32, 33 and 7, 8, 63, 64; wrong version; all 256 byte values in an SSID | TC-389 |
 | N3 | `captive_dns` | A, AAAA, two questions, compression loop, all lengths cut from 0 to the full packet; 100 000 random packets with ASan | TC-389 |
 | N4 | `http_request` | The old table of `push_http`; every cut of a request; two requests in one packet; double headers; limits one over and at the limit | TC-381, TC-392 |
@@ -489,9 +560,11 @@ Each step ends with all tests, and can be merged alone. Wi-Fi is off in the imag
 | N6 | `web_hash` | Known answers of RFC 7914 section 11; another password, salt, number of rounds | TC-390 |
 | N7 | `web_api` | Each route without session, with session and wrong CSRF, wrong `Origin`, wrong type, wrong method; no route of the table is missing in the test | TC-390 |
 | N8 | `button` | Each limit of 4.7 one ms before and at it; bounce; pressed at the start; stuck | TC-391 |
-| N9 | `reset`, `cfg_store_purge` | A power cut at each write and each erase of both resets: complete at the next start; the passphrase is the same in all cases. Full, locked and unclean store; a sector that cannot be erased. After **both** resets no byte of the Wi-Fi password, web password hash, key of the marks and (factory) private key, tokens and login of Jenkins is in the raw flash | TC-391 |
+| N9 | `reset`, `cfg_store_purge` | A power cut at each write and each erase of both resets: complete at the next start, except a cut before `CFG_ID_RESET` is written in a store that was locked, unclean or full; the passphrase is the same in all cases. Full, locked and unclean store; a sector that cannot be erased. After **both** resets no byte of the Wi-Fi password, web password hash, key of the marks and (factory) private key, tokens and login of Jenkins is in the raw flash | TC-391 |
 | N10 | `identity` | No radio: no identity. Passphrase: 16 permitted characters, 1000 different ones; a damaged identity area, and damaged settings: the passphrase comes from the other copy; the name in the certificate | TC-393 |
 | N11 | `device_pattern`, `frame_mux` | Frames against a table; brightness 10 and 100 %; flash limit; a press of 5 s with the light off shows the ring | TC-018 |
+| N14 | `poll_thread`, `connection` | No poll before online and after a loss; the three sources of the time server in their order; an empty field is saved | TC-383, TC-389 |
+| N15 | `cfg_service_set_all`, `power_cap_zephyr_hold`, `app_start` | A save that is due between two records; the second record is refused; the old records after `CFG_FAILED`. No erase after `radio_on`; the cap is DEFAULT until the end of the start | TC-389, TC-393 |
 | N12 | `net_server`, two interfaces of the Zephyr IP stack in a test | A client on the wrong interface gets no answer on port 80 and 53; a wrong address is dropped. If the test network of Zephyr cannot show this, it goes to 6.4 and the owner is told | TC-392 |
 | N13 | Supervision, `event_log` | A worker and a Wi-Fi thread that hang: one restart, not two in an hour. Each event; the list is full; no secret | TC-395, TC-396 |
 
@@ -511,8 +584,8 @@ The simulated radio has networks with name, password and security, and can refus
 | P6 | Attacks: five wrong logins, with and without a mark; the same through `POST password` and `POST reset`; CSRF from another origin, in setup mode also; replay after logout; a plain HTTP request on the network port gives no data | TC-390 |
 | P7 | One worker: half a request, a silent client, a client that keeps the connection, ten pushes together, a push while a browser has the page open: each answer within 5 s, and within 1 s without another client; a hash of 0.8 s in `POST password`; a change of the mode during a handshake | TC-003, TC-381, TC-102 |
 | P8 | New token: the old one gets 401, the new one 200, also after a restart | TC-004 |
-| P9 | Button through the panel: all rows of 4.7, also with the light off; both resets; `POST reset` | TC-391 |
-| P10 | A search of the log, all answers and the flash after both resets for: Wi-Fi password, web password, tokens, session ids | TC-390, TC-041 |
+| P9 | Button through the panel: all rows of 4.7, also with the light off; both resets; `POST reset`. The `label:` line: one time at the first start, not at the second, and again after a press of 3 s that begins within 10 s, at both limits; that press has no other function | TC-391, TC-393 |
+| P10 | A search of the log, all answers and the flash after both resets for: setup passphrase (except the `label:` line), Wi-Fi password, web password, tokens, session ids | TC-390, TC-041 |
 | P11 | The setup page of the firmware, the web interface and the panel against `DESIGN.md` (`design_shots.py`), looked at by the assistant; with the Internet blocked; a script that the test adds does not run | TC-394 |
 
 ### 6.3 Build checks
@@ -521,7 +594,7 @@ The simulated radio has networks with name, password and security, and can refus
 
 ### 6.4 Not covered without a board
 
-`docs/verification/wifi-board-procedure.md` gives the steps, commands and result fields for: join, range, setup with one iPhone and one Android phone (A3, A4), radio capture (SYS-013), a client of the home network that tries 192.168.4.1, the second client, the name in the network after a new address (SYS-042), the opening of the setup page by itself, a search of the console and the flash for secrets with the real Wi-Fi library, lowest free heap (A1, SYS-026), times of handshake and hash (A2), stack use, LED frames during a handshake and during a flash write (SW-002), random numbers, flood of TLS alerts, poll and push together (RV-052 finding 1), power cuts. **Until then, no document says that Wi-Fi works on the device.**
+`docs/verification/wifi-board-procedure.md` gives the steps, commands and result fields for: join, range, setup with one iPhone and one Android phone (A3, A4), radio capture (SYS-013), a network with WPA3 only, a client of the home network that tries 192.168.4.1, the second client, the name in the network after a new address (SYS-042), the opening of the setup page by itself, a search of the console and the flash for secrets with the real Wi-Fi library, lowest free heap (A1, SYS-026), times of handshake and hash (A2), stack use, LED frames during a handshake and during a flash write (SW-002), random numbers, flood of TLS alerts, poll and push together (RV-052 finding 1), power cuts. **Until then, no document says that Wi-Fi works on the device.**
 
 ### 6.5 System requirements and their tests
 

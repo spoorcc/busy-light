@@ -587,7 +587,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add to the list of what a factory reset removes: user flows, credential slots and the approved host list (R17 of plan 30; verified by TC-370). The preset flows come from the image and stay.
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add to the list of what a reset removes: the connection to Jenkins, the device name, the maximum brightness and the selected flow. The device completes a reset at its next start, before the main loop. The new device key and push token are made as soon as the radio runs.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add to the list of what a reset removes: the connection to Jenkins, the device name, the maximum brightness and the selected flow. The device completes a reset at its next start, before the main loop. Exception: when the settings were damaged or full before the reset, a power cut in its first part can make a second press necessary. The new device key and push token are made as soon as the radio runs.
 
 ### SYS-042 Stable device name
 

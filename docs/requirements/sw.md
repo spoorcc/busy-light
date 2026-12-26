@@ -447,7 +447,7 @@ Process rules: `docs/process/README.md`.
 
 ### SW-032 Limits of a web request
 
-- **Statement:** The firmware shall read each request with fixed limits for the headers [2048 bytes], the body [2700 bytes] and the time, shall check the right to a path before it reads the body, and shall not use a header that is too long or occurs two times.
+- **Statement:** The firmware shall read each request with fixed limits for the headers [2048 bytes], the body ([1024] bytes for a push, [4096] bytes for the web interface) and the time, shall check the right to a path before it reads the body, and shall not use a header that is too long or occurs two times.
 - **Rationale:** The reader is the first code that gets data from the network (RISK-018).
 - **Parent:** SYS-005, SW-026
 - **Acceptance criteria:** Each limit is tested at its value and one over. A request without a right gets its answer before the device reads the body. Each cut of a request into parts gives the same answer. Random input gives no memory error.

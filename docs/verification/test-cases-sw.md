@@ -325,7 +325,7 @@
 
 - **Verifies:** SW-033
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N10, N9 and P10.
+- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10.
 - **Expected result / pass criteria:** see acceptance criteria of SW-033
 - **Automated:** planned
 - **Evidence:** TBD
