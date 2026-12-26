@@ -703,4 +703,6 @@ def test_the_page_says_when_the_simulation_stopped_during_a_save(
 def test_the_form_fits_on_a_phone(page, width) -> None:
     page.set_viewport_size({"width": width, "height": 800})
     expect(page.locator(SAVE)).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for font in ("", "DejaVu Sans"):  # the second one is wide
+        page.evaluate("font => { document.body.style.fontFamily = font; }", font)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), font
