@@ -86,7 +86,8 @@ The simulation starts as a device that has a network. You can also start it as a
 6. Make a password for the web interface, and finish the setup.
 
 The networks are simulated. In the panel, **Wi-Fi** changes what each network does, for example refuse the password.
-The web interface is not there yet: the setup ends with its address, but no page opens there.
+The page of the web interface is not there yet: the setup ends with its address, but no page opens there.
+Its requests work, with the login: see `sw/app/sim_tests/test_web.py`. A simulation that did not start as a new device has the password `simulation`.
 
 ## Send messages to the simulation
 
@@ -114,6 +115,7 @@ to protect something.
 | Push receiver | `sw/app/sim_tests/test_push.py` | Messages over TLS, the token, the limits, clients that stop, the certificate and old states |
 | Wi-Fi | `sw/app/sim_tests/test_wifi.py` | Join, loss and return with simulated networks |
 | Setup | `sw/app/sim_tests/test_setup.py` | The setup page in a browser and by raw requests: a wrong password, an open network, refused requests, and never HTTP and HTTPS at the same time |
+| Web interface | `sw/app/sim_tests/test_web.py` | The login, each setting, attacks, a new token, another network, and an open page beside ten messages |
 | Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token, and the section "Ask Jenkins" of the page |
 | Real Jenkins, by hand | `sw/app/sim_tests/real_jenkins.py` | A real Jenkins on the PC with seven jobs: each result, each refusal, the end of a build, and a Jenkins that stops. It needs Java and the path of `jenkins.war`. The checks of each commit do not run it |
 | ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll |

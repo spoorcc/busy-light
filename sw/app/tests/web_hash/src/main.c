@@ -42,6 +42,29 @@ static void before(void *unused)
 	next = 1U;
 }
 
+/* The value is from the module hmac of Python. */
+ZTEST(web_hash, test_a_mark)
+{
+	static const uint8_t want[] = {0xea, 0x5a, 0x99, 0x5a, 0xe7, 0xc5, 0xcc, 0x33,
+				       0x50, 0x94, 0xaa, 0xf7, 0x3a, 0x9d, 0xdb, 0xb1};
+	uint8_t key[WEB_MARK_KEY];
+	uint8_t id[WEB_MARK_ID];
+	uint8_t got[WEB_MARK_MAC];
+
+	for (size_t i = 0U; i < sizeof(key); i++) {
+		key[i] = (uint8_t)i;
+	}
+	for (size_t i = 0U; i < sizeof(id); i++) {
+		id[i] = (uint8_t)(100U + i);
+	}
+	zassert_ok(web_hash_mark(key, id, got));
+	zassert_mem_equal(got, want, sizeof(got));
+	zassert_ok(web_hash_random(id, sizeof(id)));
+	zassert_equal(id[7], 8U, "the generator of the test");
+	no_random = true;
+	zassert_equal(web_hash_random(id, sizeof(id)), -EIO);
+}
+
 ZTEST(web_hash, test_known_answers)
 {
 	/* the first 32 bytes of the 64 of the RFC */

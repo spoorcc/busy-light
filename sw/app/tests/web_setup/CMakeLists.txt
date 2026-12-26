@@ -6,5 +6,5 @@ project(web_setup_tests)
 set(APP ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_include_directories(app PRIVATE ${APP}/src)
 target_sources(app PRIVATE src/main.c ${APP}/src/net/text_out.c ${APP}/src/net/http_request.c
-  ${APP}/src/web/web_json.c ${APP}/src/web/web_setup.c ${APP}/src/wifi/wifi_record.c)
+  ${APP}/src/web/web_answer.c ${APP}/src/web/web_json.c ${APP}/src/web/web_setup.c ${APP}/src/wifi/wifi_record.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

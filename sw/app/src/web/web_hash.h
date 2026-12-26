@@ -15,6 +15,9 @@
 #define WEB_HASH_ROUNDS 10000U
 #define WEB_HASH_SALT 16U
 #define WEB_HASH_LEN 32U
+#define WEB_MARK_KEY 32U
+#define WEB_MARK_ID 8U
+#define WEB_MARK_MAC 16U
 #define WEB_HASH_RECORD (1U + 4U + WEB_HASH_SALT + WEB_HASH_LEN)
 
 struct web_password {
@@ -34,6 +37,15 @@ bool web_hash_same(const char *password, const struct web_password *with);
 /* The record CFG_ID_WEB_PASSWORD. Decode: 0 or -EINVAL. */
 void web_hash_encode(const struct web_password *p, uint8_t to[WEB_HASH_RECORD]);
 int web_hash_decode(const uint8_t *from, size_t len, struct web_password *to);
+
+/*
+ * The mark of a browser (SYS-039): the start of the HMAC-SHA-256 over its number, with a key that
+ * only the device has. 0 or -EIO.
+ */
+int web_hash_mark(const uint8_t key[WEB_MARK_KEY], const uint8_t id[WEB_MARK_ID],
+		  uint8_t to[WEB_MARK_MAC]);
+/* 0 or -EIO. */
+int web_hash_random(uint8_t *to, size_t len);
 
 struct web_salt {
 	const uint8_t *bytes;

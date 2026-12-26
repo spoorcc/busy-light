@@ -48,6 +48,13 @@ struct identity_start {
 };
 int identity_load(const struct identity_start *from, k_thread_stack_t *stack, size_t stack_size);
 
+/*
+ * A new push token (SYS-004, SW-027). It is saved in the settings and goes before the one that was
+ * made with the key. 0, -EIO, or as cfg_service_set; then the old one stays. The thread of the
+ * server only.
+ */
+int identity_new_token(void);
+
 /* One line with the setup network and its passphrase on the console, for the label. */
 void identity_print_label(void);
 

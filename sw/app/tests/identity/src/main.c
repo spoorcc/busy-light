@@ -470,4 +470,35 @@ ZTEST(identity, test_the_second_copy)
 	zassert_str_equal(identity_get()->passphrase, one.passphrase);
 }
 
+/* SW-027: the token of the user replaces the one of the identity, also after a start. */
+ZTEST(identity, test_a_new_token)
+{
+	struct identity_public one;
+	char second[PUSH_TOKEN_LEN + 1U];
+
+	zassert_ok(load());
+	one = *identity_get();
+	zassert_ok(identity_new_token());
+	(void)strcpy(second, identity_get()->token);
+	zassert_equal(strspn(second, "0123456789abcdef"), PUSH_TOKEN_LEN);
+	zassert_true(strcmp(second, one.token) != 0);
+	zassert_str_equal(identity_get()->pin, one.pin, "the certificate stays");
+	check_stable();
+	zassert_str_equal(identity_get()->token, second);
+	/* no random numbers, and no room: the token stays */
+	rnd.fail_from = rnd.calls + 1U;
+	zassert_equal(identity_new_token(), -EIO);
+	zassert_str_equal(identity_get()->token, second);
+	rnd.fail_from = 0U;
+	zassert_equal(cfg_service_init(CFG_SETTINGS, NULL), -EIO);
+	zassert_not_equal(identity_new_token(), 0);
+	zassert_str_equal(identity_get()->token, second);
+	/* a record of another length is no token */
+	new_settings();
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_NEW_TOKEN, "123456789012345", 15U));
+	fake_power_on(&f);
+	zassert_ok(load());
+	zassert_str_equal(identity_get()->token, one.token);
+}
+
 ZTEST_SUITE(identity, NULL, NULL, before, NULL, NULL);

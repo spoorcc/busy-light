@@ -249,6 +249,30 @@ static void copy_to_settings(void)
 	}
 }
 
+/* The token of the user, when there is one. */
+static void take_new_token(void)
+{
+	uint8_t raw[TOKEN_RAW];
+
+	if (cfg_service_get(CFG_SETTINGS, CFG_ID_NEW_TOKEN, raw, sizeof(raw)) == (int)sizeof(raw)) {
+		(void)bin2hex(raw, sizeof(raw), public.token, sizeof(public.token));
+	}
+	mbedtls_platform_zeroize(raw, sizeof(raw));
+}
+
+int identity_new_token(void)
+{
+	uint8_t raw[TOKEN_RAW];
+	int rc = from_psa(psa_generate_random(raw, sizeof(raw)));
+
+	rc = (rc == 0) ? cfg_service_set(CFG_SETTINGS, CFG_ID_NEW_TOKEN, raw, sizeof(raw)) : rc;
+	if (rc == 0) {
+		(void)bin2hex(raw, sizeof(raw), public.token, sizeof(public.token));
+	}
+	mbedtls_platform_zeroize(raw, sizeof(raw));
+	return rc;
+}
+
 /* ---- the two parts of the load, on the thread with the large stack ---- */
 
 static int make(struct secret *s)
@@ -374,6 +398,7 @@ int identity_load(const struct identity_start *from, k_thread_stack_t *stack, si
 	rc = (rc == -ENOENT) ? load_rest(from, stack, stack_size) : rc;
 	if (rc == 0) {
 		copy_to_settings();
+		take_new_token();
 	}
 	mbedtls_platform_zeroize(&made, sizeof(made));
 	return rc;

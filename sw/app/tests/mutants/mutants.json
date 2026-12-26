@@ -994,6 +994,104 @@
       "file": "sw/app/src/wifi/wifi_thread.c",
       "suite": "wifi_thread",
       "description": "The server stays open on the old address after a loss."
+    },
+    {
+      "name": "login-mark-not-checked",
+      "patch": "login-mark-not-checked.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "A mark that the device did not make has its own count of wrong passwords."
+    },
+    {
+      "name": "login-one-count",
+      "patch": "login-one-count.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "Wrong passwords of a stranger also lock the browser of the owner out."
+    },
+    {
+      "name": "login-no-wait",
+      "patch": "login-no-wait.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "Five wrong passwords have no wait."
+    },
+    {
+      "name": "login-page-extends-session",
+      "patch": "login-page-extends-session.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "The requests that an open page makes by itself keep the session alive."
+    },
+    {
+      "name": "login-session-never-ends",
+      "patch": "login-session-never-ends.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "A session of a busy user has no end after eight hours."
+    },
+    {
+      "name": "login-newest-session-goes",
+      "patch": "login-newest-session-goes.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "A third login ends the newest session and not the oldest."
+    },
+    {
+      "name": "web-no-session-needed",
+      "patch": "web-no-session-needed.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The state needs no login."
+    },
+    {
+      "name": "web-no-csrf",
+      "patch": "web-no-csrf.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "A change needs no token against requests of other sites."
+    },
+    {
+      "name": "web-any-origin",
+      "patch": "web-any-origin.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The origin of a change can be a name that only begins as the name of the device."
+    },
+    {
+      "name": "web-old-token-stays",
+      "patch": "web-old-token-stays.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "After a new token, the receiver still wants the old one."
+    },
+    {
+      "name": "web-sessions-stay",
+      "patch": "web-sessions-stay.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The sessions stay after another password or a reset."
+    },
+    {
+      "name": "web-network-before-answer",
+      "patch": "web-network-before-answer.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The device leaves the network before the answer."
+    },
+    {
+      "name": "token-not-stored",
+      "patch": "token-not-stored.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "A new token is lost at a restart."
+    },
+    {
+      "name": "server-work-again",
+      "patch": "server-work-again.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "The work after an answer runs again for the next connection."
     }
   ]
 }

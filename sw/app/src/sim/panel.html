@@ -296,7 +296,7 @@ async function readWifi() {
 $("wifi-home").onchange = async () => { await post("/wifi", { net: "Home", mode: $("wifi-home").value }); $("wifi-home").blur(); };
 
 // ---- Ask Jenkins (plan 38 section 4.6) ----
-// [what happened, what to do]; the names are those of sim_jenkins.c
+// [what happened, what to do]; the names are those of jenkins_api.c
 const REASONS = {
   time: ["No time of day", "Lumnal needs the time to check the certificate. Check the time server."],
   name: ["Server name not found", "Check the address of the job."],

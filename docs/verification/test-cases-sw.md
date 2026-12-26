@@ -289,19 +289,19 @@
 
 - **Verifies:** SW-030
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py` and `test_setup.py` with a simulated radio.
+- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py`, `test_setup.py` and `test_web.py` with a simulated radio.
 - **Expected result / pass criteria:** see acceptance criteria of SW-030
-- **Automated:** partial. A change of the network from the web interface, and a change of the address come with later steps
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 and 3 (PC, no real radio)
+- **Automated:** partial. A change of the address while the link stays is not tested yet
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 to 4 (PC, no real radio)
 
 ### TC-390 Sessions of the web interface
 
 - **Verifies:** SW-031
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10.
+- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10. Now: `sw/app/tests/web_login/`, `web_hash/`, `web_api/` and `sw/app/sim_tests/test_web.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-031
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partial. The page (P5), the resets, and the search of the flash after them (P10) come with later steps
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)
 
 ### TC-391 Button and resets
 
@@ -316,10 +316,10 @@
 
 - **Verifies:** SW-032
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7. N12: `sw/app/tests/setup_net/` (two interfaces of the Zephyr IP stack) and `net_server/`.
+- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7. N12: `sw/app/tests/setup_net/` (two interfaces of the Zephyr IP stack) and `net_server/`. N7: `web_api/`. P7: `sw/app/sim_tests/test_push.py` and `test_web.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-032
-- **Automated:** rows N4 and N12: `scripts/ci_sw.sh`; N7 and P7 are planned
-- **Evidence:** rows N4 and N12: `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, host). N7 and P7: TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. The time of the hash is not part of the simulation and needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, PC, not the speed)
 
 ### TC-393 Setup passphrase
 
@@ -352,7 +352,7 @@
 
 - **Verifies:** SW-036
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N13 and P5.
+- **Procedure:** plan 39, section 6, rows N13 and P5. Now: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/` and `sw/app/sim_tests/test_web.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-036
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partial. The page and the event of a reset come with later steps
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)

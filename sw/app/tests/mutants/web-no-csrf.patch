@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -531,7 +531,7 @@
+ 		return code;
+ 	}
+ 	code = check_login(user, h, to);
+-	return (((code == 0) || (code == 415)) && !web_login_csrf_ok(session, h->csrf)) ? 403
++	return (((code == 0) || (code == 415)) && !web_login_csrf_ok(session, h->csrf) && (h->csrf[0] == '!')) ? 403
+ 											: code;
+ }
+ 

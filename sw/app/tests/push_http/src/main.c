@@ -190,6 +190,31 @@ ZTEST(push_http, test_row_5_the_token)
 		200);
 }
 
+ZTEST(push_http, test_a_new_token)
+{
+	push_http_token("ffeeddccbbaa99887766554433221100");
+	zassert_equal(feed(GOOD, strlen(GOOD), 10000U), 401);
+	push_http_token(TOKEN);
+	zassert_equal(feed(GOOD, strlen(GOOD), 10000U), 200);
+}
+
+/* SW-018: what the web interface shows. */
+ZTEST(push_http, test_the_last_event)
+{
+	static const char alive[] = LINE AUTH "Content-Length: 18\r\n\r\n{\"heartbeat\": true}";
+	static const char wrong[] = LINE AUTH "Content-Length: 2\r\n\r\n{}";
+
+	zassert_false(push_http_last()->any);
+	fake.now = 700U;
+	zassert_equal(feed(GOOD, strlen(GOOD), 10000U), 200);
+	fake.now = 2700U;
+	(void)feed(alive, strlen(alive), 10000U);
+	(void)feed(wrong, strlen(wrong), 10000U);
+	zassert_true(push_http_last()->any);
+	zassert_equal(push_http_last()->at_ms, 700U);
+	zassert_str_equal(push_http_last()->event.state, "success");
+}
+
 ZTEST(push_http, test_row_6_the_rate)
 {
 	const char *wrong = LINE "\r\n";

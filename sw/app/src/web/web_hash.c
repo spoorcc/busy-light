@@ -67,6 +67,32 @@ bool web_hash_same(const char *password, const struct web_password *with)
 	return wrong == 0U;
 }
 
+int web_hash_mark(const uint8_t key[WEB_MARK_KEY], const uint8_t id[WEB_MARK_ID],
+		  uint8_t to[WEB_MARK_MAC])
+{
+	psa_key_attributes_t a = PSA_KEY_ATTRIBUTES_INIT;
+	psa_key_id_t with = PSA_KEY_ID_NULL;
+	uint8_t mac[WEB_HASH_LEN] = {0};
+	size_t len;
+	psa_status_t s;
+
+	psa_set_key_usage_flags(&a, PSA_KEY_USAGE_SIGN_MESSAGE);
+	psa_set_key_algorithm(&a, PSA_ALG_HMAC(PSA_ALG_SHA_256));
+	psa_set_key_type(&a, PSA_KEY_TYPE_HMAC);
+	s = psa_import_key(&a, key, WEB_MARK_KEY, &with);
+	s = (s == PSA_SUCCESS) ? psa_mac_compute(with, PSA_ALG_HMAC(PSA_ALG_SHA_256), id,
+						 WEB_MARK_ID, mac, sizeof(mac), &len)
+			       : s;
+	(void)psa_destroy_key(with);
+	(void)memcpy(to, mac, WEB_MARK_MAC);
+	return (s == PSA_SUCCESS) ? 0 : -EIO;
+}
+
+int web_hash_random(uint8_t *to, size_t len)
+{
+	return (psa_generate_random(to, len) == PSA_SUCCESS) ? 0 : -EIO;
+}
+
 void web_hash_encode(const struct web_password *p, uint8_t to[WEB_HASH_RECORD])
 {
 	to[0] = VERSION;

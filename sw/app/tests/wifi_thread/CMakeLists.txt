@@ -9,7 +9,7 @@ target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/cfg_common)
 # are those of the test.
 target_sources(app PRIVATE src/main.c ${APP}/tests/cfg_common/fake_flash.c ${APP}/src/crc32.c
   ${APP}/src/cfg/cfg_store.c ${APP}/src/cfg/cfg_records.c ${APP}/src/cfg/cfg_service.c
-  ${APP}/src/web/web_hash.c ${APP}/src/wifi/wifi_plan.c ${APP}/src/wifi/wifi_record.c
+  ${APP}/src/event_log.c ${APP}/src/web/web_hash.c ${APP}/src/wifi/wifi_plan.c ${APP}/src/wifi/wifi_record.c
   ${APP}/src/wifi/wifi_store.c ${APP}/src/wifi/wifi_thread.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)
 zephyr_link_libraries(-Wl,--wrap=mbedtls_psa_external_get_random)

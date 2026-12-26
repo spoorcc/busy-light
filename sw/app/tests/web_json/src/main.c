@@ -143,6 +143,36 @@ ZTEST(web_json, test_a_wrong_body)
 	}
 }
 
+ZTEST(web_json, test_a_raw_text)
+{
+	static const struct {
+		const char *body;
+		const char *want; /* NULL: wrong */
+	} all[] = {{"{\"cert\":\"AQ+/=\"}", "AQ+/="},
+		   {"{\"cert\":\"\"}", ""},
+		   {"{\"cert\":\"a\\/b\"}", NULL},
+		   {"{\"cert\":\"a b\"}", NULL},
+		   {"{\"cert\":\"a\xC3\xA9\"}", NULL},
+		   {"{\"cert\":\"ab", NULL},
+		   {"{\"cert\":5}", NULL},
+		   {"{\"cert\":\"a\x7F\"}", NULL}};
+
+	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {
+		struct web_raw raw = {0};
+		const struct web_field one = {.name = "cert", .raw = &raw};
+		const char *wrong = web_json_read((const uint8_t *)all[i].body, strlen(all[i].body),
+						  &one, 1U, &given);
+
+		if (all[i].want == NULL) {
+			zassert_equal_ptr(wrong, one.name, "%s", all[i].body);
+			continue;
+		}
+		zassert_is_null(wrong);
+		zassert_equal(raw.len, strlen(all[i].want));
+		zassert_mem_equal(raw.at, all[i].want, raw.len);
+	}
+}
+
 ZTEST(web_json, test_cuts_and_changes)
 {
 	static const char good[] =

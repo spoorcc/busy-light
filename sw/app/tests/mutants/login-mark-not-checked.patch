@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -82,7 +82,7 @@
+ 
+ 	if (!take_cookie(cookies, 'm', mark, sizeof(mark)) ||
+ 	    (web_hash_mark(w->mark_key, mark, mac) != 0) ||
+-	    !same(&mark[WEB_MARK_ID], mac, sizeof(mac))) {
++	    (id == NULL)) {
+ 		return false;
+ 	}
+ 	flow_copy(id, WEB_MARK_ID, mark);

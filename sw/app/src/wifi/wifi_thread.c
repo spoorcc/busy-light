@@ -12,6 +12,7 @@
 #include <zephyr/net/net_ip.h>
 
 #include "cfg/cfg_service.h"
+#include "event_log.h"
 #include "flow_thread.h"
 #include "net/identity.h"
 #include "net/net_server.h"
@@ -53,6 +54,7 @@ static struct wifi_login stored; /* the network in the settings; empty: none */
 static const struct wifi_port *port;
 static uint32_t attempt;
 static bool ap_on;
+static bool online; /* the network of the user is in use */
 static bool saving; /* the settings have the form, but it is not saved yet */
 
 static void take(void) { (void)k_mutex_lock(&lock, K_FOREVER); }
@@ -299,6 +301,7 @@ static void act(enum wifi_action action)
 		begin_scan();
 		break;
 	case WA_JOIN_NEW:
+		online = false;
 		poll_thread_online(false, 0U);
 		if (!ap_on) {
 			net_server_mode(NET_OFF, NULL, 0U);
@@ -315,12 +318,18 @@ static void act(enum wifi_action action)
 	case WA_ONLINE:
 		setup_network(false);
 		net_server_mode(NET_LAN, NULL, port->address());
+		online = true;
+		event_log_add(EV_JOINED);
 		poll_thread_online(true, port->time_server());
 		break;
 	case WA_OFFLINE:
 		setup_network(false);
 		net_server_mode(NET_OFF, NULL, 0U);
 		poll_thread_online(false, 0U);
+		if (online) {
+			event_log_add(EV_LOST);
+		}
+		online = false;
 		break;
 	case WA_STOP:
 		setup_network(false);
@@ -438,6 +447,7 @@ void wifi_thread_start(void)
 	drop_form();
 	scan_wanted = false;
 	ap_on = false;
+	online = false;
 	saving = false;
 	port = wifi_port_get();
 	from = wifi_store_load(&stored);

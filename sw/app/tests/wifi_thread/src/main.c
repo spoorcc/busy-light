@@ -14,6 +14,7 @@
 #include <zephyr/ztest.h>
 
 #include "cfg/cfg_service.h"
+#include "event_log.h"
 #include "fake_flash.h"
 #include "flow_thread.h"
 #include "net/identity.h"
@@ -556,6 +557,27 @@ ZTEST(wifi_thread, test_a_loss_without_an_event)
 	loop(1000U);
 	expect(W_LOST, WR_NONE);
 	zassert_false(seen.online);
+}
+
+/* SW-036: a loss and a join, one time each. */
+ZTEST(wifi_thread, test_the_events)
+{
+	struct event got[2];
+	uint16_t count;
+
+	configure();
+	zassert_equal(event_log_read(got, 1U), 1U);
+	zassert_equal(got[0].kind, EV_JOINED);
+	count = got[0].count; /* other tests joined too */
+	loop(5000U);
+	zassert_equal(event_log_read(got, 1U), 1U);
+	zassert_equal(got[0].count, count);
+	radio.address = 0U;
+	loop(3000U);
+	(void)event_log_read(got, 2U);
+	zassert_equal(got[0].kind, EV_LOST);
+	zassert_equal(got[0].count, 1U);
+	zassert_equal(got[1].kind, EV_JOINED);
 }
 
 ZTEST(wifi_thread, test_a_join_that_cannot_start)

@@ -256,6 +256,15 @@ int __wrap_z_impl_zsock_close(int fd)
 
 /* ---- the other modules ---- */
 
+static uint32_t thens;
+static uint32_t closes_at_then;
+static const struct client *asked;
+static void after_the_answer(void)
+{
+	thens++;
+	closes_at_then = asked->closes;
+}
+
 /* A page beside the push, which keeps the connection open. */
 static int page_head(void *user, const struct http_head *h, struct http_answer *to)
 {
@@ -274,6 +283,10 @@ static int page_body(void *user, const struct http_head *h, const uint8_t *body,
 	ARG_UNUSED(body);
 	ARG_UNUSED(len);
 	*to = (struct http_answer){.type = "text/html", .body = text, .len = 4U, .keep = true};
+	if (h->query[0] == 't') {
+		to->keep = false;
+		to->then = after_the_answer;
+	}
 	if (h->query[0] == 'x') { /* a head that does not fit */
 		(void)memset(lines, 'a', sizeof(lines) - 1U);
 		to->lines = lines;
@@ -451,6 +464,24 @@ ZTEST(net_server, test_answers_of_a_page)
 }
 
 /* The client can read the answer before the end, but it cannot keep the connection. */
+/* The change of the network breaks the connection, so the answer goes first. */
+ZTEST(net_server, test_work_after_the_answer)
+{
+	struct client *one = connect_with((struct client){.text = "GET /page?t HTTP/1.1\r\n\r\n"});
+
+	asked = one;
+	thens = 0U;
+	k_msleep(1000);
+	zassert_mem_equal(one->got, "HTTP/1.1 200", 12U);
+	zassert_equal(thens, 1U);
+	zassert_equal(closes_at_then, 1U);
+	(void)connect_with((struct client){.text = "GET", .ends = true}); /* no request */
+	k_msleep(1000);
+	(void)connect_with((struct client){.text = PAGE});
+	k_msleep(1000);
+	zassert_equal(thens, 1U, "not again");
+}
+
 ZTEST(net_server, test_the_end_after_a_refusal)
 {
 	struct client *silent = connect_with((struct client){.text = WRONG});

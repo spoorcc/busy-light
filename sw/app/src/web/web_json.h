@@ -13,11 +13,18 @@
 
 #define WEB_FIELDS_MAX 32U
 
-/* One of text and flag is not NULL. */
+/* A text as it stands in the body. */
+struct web_raw {
+	const uint8_t *at;
+	size_t len;
+};
+
+/* One of text, raw and flag is not NULL. */
 struct web_field {
 	const char *name;
 	char *text; /* gets the text with a zero at its end; no zero byte is in it */
 	size_t cap;
+	struct web_raw *raw; /* for a long text without an escape, such as base64 */
 	bool *flag;
 	bool optional;
 };

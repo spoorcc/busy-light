@@ -1,0 +1,13 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -62,7 +62,9 @@
+ 		(int)sizeof(r.key));
+ 	if ((r.ok != used.ok) || (memcmp(r.password, used.password, sizeof(r.password)) != 0) ||
+ 	    (memcmp(r.key, used.key, sizeof(r.key)) != 0)) {
+-		web_login_init(&login, r.ok ? &password : NULL, r.key);
++		if (!used.ok) {
++			web_login_init(&login, r.ok ? &password : NULL, r.key);
++		}
+ 		used = r;
+ 	}
+ 	mbedtls_platform_zeroize(&r, sizeof(r));

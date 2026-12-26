@@ -35,10 +35,10 @@
 
 - **Verifies:** SYS-004
 - **Level:** System
-- **Procedure:** plan 36, section 6, rows N2 and N6, in the PC simulation. The replacement of the token needs the web interface.
+- **Procedure:** plan 36, section 6, rows N2 and N6, and plan 39, section 6, row P8 (replacement of the token), in the PC simulation.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-004
 - **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. The replacement of the token is not implemented)
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation); replacement: `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)
 
 ### TC-005 Push robustness
 
@@ -143,10 +143,10 @@
 
 - **Verifies:** SYS-016
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N7 and P6. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-016
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC. Not run on a board)
 
 ### TC-017 Button
 
@@ -363,10 +363,10 @@
 
 - **Verifies:** SYS-039
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N5 and P6. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-039
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 3 and 4 (2026-12-26, PC. Not run on a board)
 
 
 ### TC-040 Push request format

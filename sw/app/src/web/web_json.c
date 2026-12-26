@@ -195,6 +195,21 @@ static bool take_text(struct cursor *c, struct target *t)
 	return true;
 }
 
+/* A text without a backslash, and only from the visible characters of ASCII. */
+static bool take_raw(struct cursor *c, struct web_raw *to)
+{
+	if (!take(c, '"')) {
+		return false;
+	}
+	to->at = &c->text[c->at];
+	while ((peek(c) > (uint8_t)' ') && (peek(c) < 0x7FU) && (peek(c) != (uint8_t)'"') &&
+	       (peek(c) != (uint8_t)'\\')) {
+		c->at++;
+	}
+	to->len = (size_t)(&c->text[c->at] - to->at);
+	return take(c, '"');
+}
+
 static bool take_flag(struct cursor *c, bool *to)
 {
 	*to = take_word(c, "true");
@@ -205,7 +220,10 @@ static bool take_value(struct cursor *c, const struct web_field *f)
 {
 	struct target t = {.to = f->text, .cap = f->cap};
 
-	if (f->text == NULL) {
+	if (f->raw != NULL) {
+		return take_raw(c, f->raw);
+	}
+	if (f->flag != NULL) {
 		return take_flag(c, f->flag);
 	}
 	return take_text(c, &t) && !t.full;

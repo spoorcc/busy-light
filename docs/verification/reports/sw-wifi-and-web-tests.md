@@ -1,7 +1,7 @@
 # Evidence: tests of Wi-Fi, setup and the web interface on a PC (plan 39)
 
 - **Date:** 2026-12-26. **Author:** assistant. **Status:** Evidence of runs on a PC and in QEMU. Nothing ran on hardware or over Wi-Fi. This report grows with each step of plan 39.
-- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-034.
+- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-034, SW-036.
 - **Environment:** Zephyr v4.5.0, host gcc, `native_sim/native/64`; Zephyr SDK 1.0.1 and Espressif QEMU for the ESP32-C3. The commands of `scripts/ci_sw.sh` and `scripts/ci_sim.sh` were run one by one, not the scripts as a whole. The simulation tests ran in four parts at the same time.
 - **Review:** no agent and no person has reviewed the code of this plan. Step 8 of the plan has a review by agents.
 
@@ -68,3 +68,26 @@ Code: `sw/app/src/net/setup_net.[ch]`, `net_server.[ch]`, `text_out.[ch]`, `src/
 | - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 513 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
 
 **Not run:** a phone (Android, iOS) with its own check for a sign-in page, a browser other than Chromium, a real radio, a screen reader, and a person who did not write the page.
+
+## Step 4: the login and the requests of the web interface
+
+Code: `sw/app/src/web/web_login.[ch]`, `web_api.[ch]`, `web_answer.[ch]`, `web_hash.[ch]`, `jenkins_api.[ch]`, `src/event_log.[ch]`, and changes in `identity.c`, `push_http.c`, `net_server.c` and `wifi_thread.c`. The page itself is step 5.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| - | All suites with gcov | 585 of 585 cases passed |
+| - | All suites with ASan, LSan and UBSan | 585 of 585 cases passed |
+| - | Coverage of `web_login.c`, `web_json.c`, `text_out.c`, `http_request.c`, `push_http.c` | 100 % of lines and branches |
+| - | Coverage of `web_api.c`, `event_log.c`, `net_server.c`; `web_answer.c`, `jenkins_api.c` | 100 % of lines; `web_answer.c` 73 of 74. The open line is the answer 500 for a text that does not fit |
+| - | Mutants of this step | 14 of 14 killed. The first run found that no test saw work that ran again after the next connection. A test for it was added |
+| N5 | Sessions, both time limits, a third login, marks, five wrong passwords | Passed |
+| N7 | Each request without a session, with only a mark, from another origin, without the token against forgery, with another type and way | 401, 403, 415 and 405, and nothing was changed |
+| P4 | Another network from the web interface | A wrong password: back in the first network, with the reason. A correct one: joined |
+| P6 | Attacks over TLS | Five wrong passwords stop a stranger for 60 s. A browser with a mark could still log in, also after a restart of the device. Cookies of before a logout did not work. Plain HTTP on the port gave no data. `POST reset` comes with step 6 |
+| P7 in part | An open page with ten push messages together; a silent client; half a request | Each answer within 5 s, and within 1 s without another client. The hash takes no time in the simulation, so its 0.8 s are not in this result |
+| P8 | A new push token | The old one got 401 and the new one 200, also after a restart |
+| P10 in part | The log and the state after logins and changes | No password, token or session id in them |
+| - | All simulation tests | 161 of 161 passed, in five parts at the same time. In an earlier run beside builds of the firmware, 29 tests in two of the parts failed or did not start in time. They passed when nothing else ran |
+| - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 577 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
+
+**Not run:** a board, a real browser with these requests (step 5), and the time of a login on the chip.

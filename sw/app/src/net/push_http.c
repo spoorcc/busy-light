@@ -17,6 +17,7 @@ static struct {
 	char token[PUSH_TOKEN_LEN + 1U];
 	uint32_t window_ms; /* start of the window */
 	uint32_t count;	    /* requests with a valid token in it */
+	struct push_last last;
 } gate;
 
 /* Reads all characters in each case, so the time does not tell how much of a wrong token is
@@ -85,6 +86,10 @@ static int give_event(void *user, const struct http_head *h, const uint8_t *body
 	}
 	rc = gate.port->push(gate.port->user, &event);
 	if (rc == 0) {
+		if (event.kind != PUSH_HEARTBEAT) {
+			gate.last =
+			    (struct push_last){event, gate.port->now_ms(gate.port->user), true};
+		}
 		return 200;
 	}
 	if (rc == -EAGAIN) {
@@ -99,8 +104,16 @@ void push_http_init(const char token[PUSH_TOKEN_LEN + 1U], const struct push_htt
 	gate.port = port;
 	gate.window_ms = 0U;
 	gate.count = 0U;
+	gate.last = (struct push_last){0};
+	push_http_token(token);
+}
+
+void push_http_token(const char token[PUSH_TOKEN_LEN + 1U])
+{
 	flow_copy(gate.token, PUSH_TOKEN_LEN, token);
 }
+
+const struct push_last *push_http_last(void) { return &gate.last; }
 
 const struct http_handler *push_http_route(const struct http_head *h)
 {

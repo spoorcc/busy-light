@@ -25,9 +25,9 @@
 #include "net/identity.h"
 #include "poll/poll_thread.h"
 #include "power_cap_zephyr.h"
-#include "sim_jenkins.h"
 #include "sim_state.h"
 #include "sim_wifi.h"
+#include "web/jenkins_api.h"
 #include "wifi/wifi_port_sim.h"
 
 LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
@@ -36,7 +36,7 @@ LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 #define ADDRESS "127.0.0.1"
 #define PORT CONFIG_LUMNAL_SIM_PANEL_PORT
 #define BODY_MAX 128U
-#define ANSWER_MAX MAX(SIM_STATE_JSON_MAX, SIM_JENKINS_JSON_MAX)
+#define ANSWER_MAX MAX(SIM_STATE_JSON_MAX, JENKINS_API_JSON_MAX)
 
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_hold = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
@@ -164,15 +164,22 @@ static int push_info(char *json, size_t len)
 static int jenkins_info(char *json, size_t len)
 {
 	static struct poll_info info; /* only the HTTP thread */
+	struct text_out t = {.to = json, .cap = len};
 
 	poll_thread_info(&info);
-	return sim_jenkins_json(json, len, &info, cfg_service_state(CFG_CONNECTION));
+	jenkins_api_info(&t, &info, cfg_service_state(CFG_CONNECTION));
+	return text_fits(&t) ? (int)t.len : -ENOMEM;
+}
+
+static int jenkins_error(char *json, size_t len, int rc)
+{
+	return snprintf(json, len, "{\"error\":\"%s\"}", jenkins_api_error(rc));
 }
 
 static int on_jenkins(char *json, size_t len)
 {
 	static struct connection c; /* only the HTTP thread; it has the token until the end */
-	int rc = sim_jenkins_parse(json, len, &c);
+	int rc = jenkins_api_parse((const uint8_t *)json, len, &c);
 
 	rc = (rc == 0) ? poll_thread_set(&c) : rc;
 	mbedtls_platform_zeroize(&c, sizeof(c));
@@ -351,15 +358,15 @@ PANEL_POST(res_test_end, on_flow_again);
 PANEL_POST(res_push, on_push);
 PANEL_POST(res_flow, on_flow);
 
-static char jenkins_body[SIM_JENKINS_BODY_MAX + 1U];
+static char jenkins_body[JENKINS_API_BODY_MAX + 1U];
 static struct panel_resource res_jenkins = {.get = jenkins_info,
 					    .post = on_jenkins,
-					    .refusal = sim_jenkins_error_json,
+					    .refusal = jenkins_error,
 					    .body = jenkins_body,
-					    .body_max = SIM_JENKINS_BODY_MAX};
+					    .body_max = JENKINS_API_BODY_MAX};
 static char jenkins_remove_body[BODY_MAX + 1U];
 static struct panel_resource res_jenkins_remove = {.post = on_jenkins_remove,
-						   .refusal = sim_jenkins_error_json,
+						   .refusal = jenkins_error,
 						   .body = jenkins_remove_body,
 						   .body_max = BODY_MAX};
 

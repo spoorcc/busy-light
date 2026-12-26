@@ -7,6 +7,7 @@
 #ifndef LUMNAL_PUSH_HTTP_H
 #define LUMNAL_PUSH_HTTP_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -26,6 +27,17 @@ struct push_http_port {
 
 /* The token and a new count of the rate. The port must stay. */
 void push_http_init(const char token[PUSH_TOKEN_LEN + 1U], const struct push_http_port *port);
+
+/* The token from now on. */
+void push_http_token(const char token[PUSH_TOKEN_LEN + 1U]);
+
+/* The last state or level that the flow took, for the web interface. Without any: any is false. */
+struct push_last {
+	struct push_event event;
+	uint32_t at_ms;
+	bool any;
+};
+const struct push_last *push_http_last(void);
 
 /* An http_route: the handler for PUSH_PATH, NULL for another address. */
 const struct http_handler *push_http_route(const struct http_head *h);

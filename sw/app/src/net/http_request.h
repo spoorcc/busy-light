@@ -39,6 +39,8 @@ struct http_answer {
 	const uint8_t *body;
 	size_t len;
 	bool keep; /* the connection can stay open for the next request */
+	/* not NULL: runs after the end of the connection; for a change that ends the network */
+	void (*then)(void);
 };
 
 struct http_handler {

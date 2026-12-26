@@ -1,0 +1,657 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * TC-016, TC-039, TC-390, TC-396 (SYS-004, SYS-015, SYS-016, SW-018, SW-031, SW-036; ADR-0048; plan
+ * 39 N7): each request of the web interface, as a complete request through http_request. The login,
+ * the hash and the JSON are real; the settings, the network, the poll and the flows are those of
+ * the test.
+ */
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <psa/crypto.h>
+#include <zephyr/kernel.h>
+#include <zephyr/net/net_ip.h>
+#include <zephyr/ztest.h>
+
+#include "cfg/cfg_service.h"
+#include "event_log.h"
+#include "flow/flow_presets.h"
+#include "flow_thread.h"
+#include "net/identity.h"
+#include "net/push_http.h"
+#include "poll/poll_thread.h"
+#include "web/web_api.h"
+#include "web/web_login.h"
+#include "wifi/wifi_thread.h"
+
+#define HOST "Host: lumnal-514d01.local\r\n"
+#define ORIGIN "Origin: https://lumnal-514d01.local\r\n"
+#define JSON "Content-Type: application/json\r\n"
+#define API "/api/v1/"
+#define GOOD "correct horse"
+#define TOKEN "00112233445566778899aabbccddeeff"
+#define NEW_TOKEN "ffeeddccbbaa99887766554433221100"
+
+const struct flow_preset flow_presets[] = {{"default-status", "", 0U}, {"level-gauge", "", 0U}};
+const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
+
+/* ---- the settings ---- */
+
+#define RECORDS 10U
+static struct {
+	uint8_t data[RECORDS][64];
+	size_t len[RECORDS];
+	int rc; /* of the next changes */
+	enum cfg_service_state state;
+	uint32_t sets;
+} cfg;
+
+int cfg_service_get(enum cfg_area area, uint16_t id, void *to, size_t cap)
+{
+	zassert_equal(area, CFG_SETTINGS);
+	if (cfg.len[id] == 0U) {
+		return -ENOENT;
+	}
+	zassert_true(cfg.len[id] <= cap);
+	(void)memcpy(to, cfg.data[id], cfg.len[id]);
+	return (int)cfg.len[id];
+}
+int cfg_service_set(enum cfg_area area, uint16_t id, const void *from, size_t n)
+{
+	zassert_equal(area, CFG_SETTINGS);
+	if (cfg.rc != 0) {
+		return cfg.rc;
+	}
+	(void)memcpy(cfg.data[id], from, n);
+	cfg.len[id] = n;
+	cfg.sets++;
+	return 0;
+}
+int cfg_service_set_all(enum cfg_area area, const struct cfg_change *c, size_t count)
+{
+	int rc = 0;
+
+	for (size_t i = 0U; (rc == 0) && (i < count); i++) {
+		rc = cfg_service_set(area, c[i].id, c[i].from, c[i].n);
+	}
+	return rc;
+}
+enum cfg_service_state cfg_service_state(enum cfg_area area)
+{
+	return (area == CFG_SETTINGS) ? cfg.state : CFG_LOCKED;
+}
+
+/* ---- the other parts ---- */
+
+static struct {
+	struct wifi_info info;
+	struct wifi_login login;
+	uint32_t changes;
+	int change_rc;
+	struct poll_info poll;
+	struct connection connection;
+	int poll_rc;
+	uint32_t removed;
+	const char *flow;
+	struct identity_public id;
+	int token_rc;
+	uint32_t pushes;
+} part;
+static bool no_random;
+
+void wifi_thread_info(struct wifi_info *to) { *to = part.info; }
+size_t wifi_thread_nets(struct wifi_net *to, size_t cap)
+{
+	ARG_UNUSED(cap);
+	to[0] = (struct wifi_net){"Home", -40, WS_PERSONAL};
+	return 1U;
+}
+int wifi_thread_scan(void) { return 0; }
+int wifi_thread_change(const struct wifi_login *l)
+{
+	part.login = *l;
+	part.changes++;
+	return part.change_rc;
+}
+void poll_thread_info(struct poll_info *to) { *to = part.poll; }
+int poll_thread_set(struct connection *c)
+{
+	part.connection = *c;
+	return part.poll_rc;
+}
+int poll_thread_remove(void)
+{
+	part.removed++;
+	return part.poll_rc;
+}
+const char *flow_thread_preset(void) { return part.flow; }
+int flow_thread_select(const char *preset)
+{
+	for (size_t i = 0U; i < flow_presets_count; i++) {
+		if (strcmp(flow_presets[i].name, preset) == 0) {
+			part.flow = flow_presets[i].name;
+		}
+	}
+	return 0;
+}
+const struct identity_public *identity_get(void) { return &part.id; }
+int identity_new_token(void)
+{
+	if (part.token_rc == 0) {
+		(void)strcpy(part.id.token, NEW_TOKEN);
+	}
+	return part.token_rc;
+}
+static uint32_t port_now(void *user)
+{
+	ARG_UNUSED(user);
+	return k_uptime_get_32();
+}
+static int port_push(void *user, const struct push_event *event)
+{
+	ARG_UNUSED(user);
+	ARG_UNUSED(event);
+	part.pushes++;
+	return 0;
+}
+
+psa_status_t __real_mbedtls_psa_external_get_random(void *context, uint8_t *p, size_t len,
+						    size_t *got);
+psa_status_t __wrap_mbedtls_psa_external_get_random(void *context, uint8_t *p, size_t len,
+						    size_t *got)
+{
+	return no_random ? PSA_ERROR_HARDWARE_FAILURE
+			 : __real_mbedtls_psa_external_get_random(context, p, len, got);
+}
+
+/* ---- requests ---- */
+
+static struct http_request request;
+static uint8_t body_room[WEB_API_BODY_MAX];
+static char head[768];
+static char answer[4096];
+static char session_id[WEB_ID_TEXT];
+static char mark[WEB_MARK_TEXT];
+static char csrf[WEB_ID_TEXT];
+
+static int send_text(const char *text)
+{
+	size_t used;
+
+	http_request_begin(&request, web_api_route, body_room, sizeof(body_room));
+	(void)http_request_feed(&request, (const uint8_t *)text, strlen(text), &used);
+	zassert_not_equal(request.code, 0U, "not complete: %s", text);
+	zassert_true(http_answer_head(&request, head, sizeof(head)) > 0U);
+	answer[0] = '\0';
+	if (request.answer.type != NULL) {
+		zassert_true(request.answer.len < sizeof(answer));
+		(void)memcpy(answer, request.answer.body, request.answer.len);
+		answer[request.answer.len] = '\0';
+	}
+	return request.code;
+}
+
+static int send_with(const char *way, const char *path, const char *headers, const char *body)
+{
+	static char text[6000];
+
+	(void)snprintf(text, sizeof(text), "%s %s HTTP/1.1\r\n%sContent-Length: %zu\r\n\r\n%s", way,
+		       path, headers, strlen(body), body);
+	return send_text(text);
+}
+
+/* As the page does it. */
+static const char *headers(void)
+{
+	static char text[400];
+
+	(void)snprintf(text, sizeof(text),
+		       HOST ORIGIN JSON "Cookie: __Host-s=%s; __Host-m=%s\r\nX-Lumnal-Csrf: %s\r\n",
+		       session_id, mark, csrf);
+	return text;
+}
+static int get(const char *path) { return send_with("GET", path, headers(), ""); }
+static int post(const char *path, const char *body)
+{
+	return send_with("POST", path, headers(), body);
+}
+
+static void take_after(const char *text, const char *key, char *to, size_t len)
+{
+	const char *at = strstr(text, key);
+
+	zassert_not_null(at, "%s in %s", key, text);
+	(void)memcpy(to, at + strlen(key), len);
+	to[len] = '\0';
+}
+
+static int log_in(const char *password)
+{
+	char body[120];
+	int code;
+
+	(void)snprintf(body, sizeof(body), "{\"password\":\"%s\"}", password);
+	code = send_with("POST", API "login", HOST ORIGIN JSON, body);
+	if (code == 200) {
+		take_after(head, "__Host-s=", session_id, 32U);
+		take_after(head, "__Host-m=", mark, 48U);
+		zassert_equal(get(API "state"), 200);
+		take_after(answer, "\"csrf\":\"", csrf, 32U);
+	}
+	return code;
+}
+
+static uint8_t newest(void)
+{
+	struct event e = {0};
+
+	zassert_equal(event_log_read(&e, 1U), 1U);
+	return e.kind;
+}
+
+static void store_password(const char *password)
+{
+	struct web_password p;
+
+	zassert_ok(web_hash_make(password, &p));
+	web_hash_encode(&p, cfg.data[CFG_ID_WEB_PASSWORD]);
+	cfg.len[CFG_ID_WEB_PASSWORD] = WEB_HASH_RECORD;
+	cfg.data[CFG_ID_MARK_KEY][0]++;
+	cfg.len[CFG_ID_MARK_KEY] = WEB_MARK_KEY;
+}
+
+static void before(void *unused)
+{
+	static const struct push_http_port port = {port_now, port_push, NULL};
+
+	ARG_UNUSED(unused);
+	zassert_equal(psa_crypto_init(), PSA_SUCCESS);
+	no_random = false;
+	(void)memset(&cfg, 0, sizeof(cfg));
+	(void)memset(&part, 0, sizeof(part));
+	store_password(GOOD);
+	part.flow = "default-status";
+	part.info = (struct wifi_info){.state = W_ONLINE,
+				       .ssid = "Home",
+				       .host = "lumnal-514d01.local",
+				       .address = net_htonl(0x0A000017U)};
+	part.id = (struct identity_public){
+	    .token = TOKEN, .pin = "pin=", .ssid = "Lumnal-514D01", .passphrase = "SECRETSECRET"};
+	push_http_init(TOKEN, &port);
+	zassert_equal(log_in(GOOD), 200);
+}
+
+/* ---- the login ---- */
+
+ZTEST(web_api, test_the_login)
+{
+	zassert_not_null(strstr(head, "Content-Type: application/json\r\n"));
+	zassert_equal(log_in(GOOD), 200);
+	zassert_equal(newest(), EV_LOGIN);
+	(void)send_with("POST", API "login", HOST ORIGIN JSON, "{\"password\":\"" GOOD "\"}");
+	zassert_not_null(strstr(head, "; Path=/; Secure; HttpOnly; SameSite=Strict\r\nSet-Cookie"));
+	zassert_not_null(strstr(
+	    head, "; Max-Age=34560000; Path=/; Secure; HttpOnly; SameSite=Strict\r\nContent"));
+	zassert_not_null(strstr(head, "Cache-Control: no-store\r\n"));
+	zassert_str_equal(answer, "{}");
+	zassert_equal(send_with("POST", API "login", HOST ORIGIN JSON, "{}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"password\"}");
+	/* another site cannot even try a password */
+	zassert_equal(send_with("POST", API "login", HOST JSON, "{\"password\":\"x\"}"), 403);
+	zassert_equal(send_with("POST", API "login", HOST JSON "Origin: https://evil.example\r\n",
+				"{\"password\":\"x\"}"),
+		      403);
+	zassert_equal(send_with("POST", API "login", HOST ORIGIN, "{\"password\":\"x\"}"), 415);
+	zassert_equal(send_with("GET", API "login", HOST, ""), 405);
+	zassert_equal(newest(), EV_LOGIN);
+	for (uint32_t i = 1U; i <= 5U; i++) {
+		zassert_equal(log_in("wrong horse"), 401);
+		zassert_equal(newest(), (i < 5U) ? EV_LOGIN_WRONG : EV_LOGIN_WAIT);
+	}
+	zassert_not_null(strstr(head, "Retry-After: 60\r\n"));
+	zassert_is_null(strstr(head, "Set-Cookie"));
+	zassert_equal(log_in(GOOD), 429);
+	zassert_not_null(strstr(head, "Retry-After: 60\r\n"));
+	/* with the mark */
+	zassert_equal(send_with("POST", API "login", headers(), "{\"password\":\"" GOOD "\"}"),
+		      200);
+	k_msleep(60000);
+	no_random = true;
+	zassert_equal(log_in(GOOD), 503);
+}
+
+ZTEST(web_api, test_the_logout)
+{
+	zassert_equal(post(API "logout", "{}"), 200);
+	zassert_not_null(strstr(head, "Set-Cookie: __Host-s=; Max-Age=0; Path=/; Secure"));
+	zassert_equal(get(API "state"), 401);
+	zassert_equal(post(API "logout", "{}"), 401);
+}
+
+/* ---- the rights: each path of the table ---- */
+
+static const struct {
+	const char *path;
+	const char *body; /* NULL: a GET */
+} paths[] = {{API "state", NULL},
+	     {API "networks", NULL},
+	     {API "logout", "{}"},
+	     {API "flow", "{\"name\":\"level-gauge\"}"},
+	     {API "device", "{\"name\":\"Desk\"}"},
+	     {API "token", "{}"},
+	     {API "jenkins", "{\"url\":\"https://a.example/job/b\"}"},
+	     {API "jenkins/remove", "{}"},
+	     {API "password", "{\"old\":\"" GOOD "\",\"new\":\"another horse\"}"},
+	     {API "wifi", "{\"ssid\":\"New\",\"password\":\"12345678\",\"open\":false}"}};
+
+static void expect_nothing(void)
+{
+	zassert_equal(cfg.sets + part.removed + part.changes, 0U);
+	zassert_equal(part.connection.url[0], '\0');
+	zassert_str_equal(part.id.token, TOKEN);
+	zassert_str_equal(part.flow, "default-status");
+	zassert_is_null(request.answer.then);
+}
+
+ZTEST(web_api, test_no_right_without_a_session)
+{
+	for (size_t i = 0U; i < ARRAY_SIZE(paths); i++) {
+		const char *way = (paths[i].body == NULL) ? "GET" : "POST";
+		const char *body = (paths[i].body == NULL) ? "" : paths[i].body;
+		char with_mark[400];
+
+		(void)snprintf(with_mark, sizeof(with_mark),
+			       HOST ORIGIN JSON "Cookie: __Host-m=%s\r\nX-Lumnal-Csrf: %s\r\n",
+			       mark, csrf);
+		zassert_equal(send_with(way, paths[i].path, HOST ORIGIN JSON, body), 401, "%zu", i);
+		zassert_equal(send_with(way, paths[i].path, with_mark, body), 401, "%zu", i);
+		zassert_equal(request.answer.len, 0U);
+		zassert_equal(send_with("PUT", paths[i].path, HOST, ""), 401);
+		expect_nothing();
+	}
+}
+
+ZTEST(web_api, test_no_change_from_another_page)
+{
+	char text[500];
+
+	for (size_t i = 0U; i < ARRAY_SIZE(paths); i++) {
+		static const struct {
+			const char *headers;
+			int code;
+		} all[] = {{HOST JSON, 403},
+			   {HOST JSON "Origin: null\r\n", 403},
+			   {HOST JSON "Origin: http://lumnal-514d01.local\r\n", 403},
+			   {HOST JSON "Origin: https://lumnal-514d01.local.evil.example\r\n", 403},
+			   {JSON "Host: \r\nOrigin: https://\r\n", 403},
+			   {HOST ORIGIN, 415},
+			   {HOST ORIGIN "Content-Type: text/plain\r\n", 415}};
+
+		if (paths[i].body == NULL) {
+			(void)snprintf(text, sizeof(text), "%s", headers());
+			zassert_equal(send_with("POST", paths[i].path, text, "{}"), 405);
+			zassert_not_null(strstr(head, "Allow: GET\r\n"));
+			continue;
+		}
+		zassert_equal(send_with("GET", paths[i].path, headers(), ""), 405);
+		zassert_not_null(strstr(head, "Allow: POST\r\n"));
+		for (size_t k = 0U; k < ARRAY_SIZE(all); k++) {
+			(void)snprintf(text, sizeof(text),
+				       "%sCookie: __Host-s=%s\r\nX-Lumnal-Csrf: %s\r\n",
+				       all[k].headers, session_id, csrf);
+			zassert_equal(send_with("POST", paths[i].path, text, paths[i].body),
+				      all[k].code, "%zu %zu", i, k);
+		}
+		(void)snprintf(text, sizeof(text), HOST ORIGIN JSON "Cookie: __Host-s=%s\r\n",
+			       session_id);
+		zassert_equal(send_with("POST", paths[i].path, text, paths[i].body), 403);
+		(void)snprintf(&text[strlen(text)], 100, "X-Lumnal-Csrf: %s\r\n", session_id);
+		zassert_equal(send_with("POST", paths[i].path, text, paths[i].body), 403);
+		expect_nothing();
+	}
+}
+
+ZTEST(web_api, test_other_paths)
+{
+	zassert_equal(get(API "setup"), 404);
+	zassert_equal(get(API), 404);
+	zassert_equal(send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n",
+				"{\"state\":\"success\"}"),
+		      200);
+	zassert_equal(part.pushes, 1U);
+	zassert_equal(send_with("POST", PUSH_PATH, headers(), "{\"state\":\"success\"}"), 401,
+		      "a session is no token");
+}
+
+ZTEST(web_api, test_an_automatic_request)
+{
+	char text[500];
+
+	(void)snprintf(text, sizeof(text), "%sX-Lumnal-Auto: 1\r\n", headers());
+	k_sleep(K_MINUTES(10));
+	zassert_equal(send_with("GET", API "state", text, ""), 200);
+	k_sleep(K_MINUTES(6));
+	zassert_equal(send_with("GET", API "state", text, ""), 401);
+}
+
+/* ---- the state ---- */
+
+ZTEST(web_api, test_the_state)
+{
+	static const char want[] =
+	    ",\"name\":\"Lumnal-514D01\",\"store\":\"saved\",\"flow\":\"default-status\","
+	    "\"flows\":[\"default-status\",\"level-gauge\"],\"push\":null,\"ssid\":\"Home\","
+	    "\"address\":\"10.0.0.23\",\"host\":\"lumnal-514d01.local\",\"reason\":\"\","
+	    "\"fingerprint\":\"00:";
+
+	zassert_equal(get(API "state"), 200);
+	zassert_not_null(strstr(answer, want), "%s", answer);
+	zassert_not_null(strstr(answer, ",\"pin\":\"pin=\",\"now\":"));
+	zassert_not_null(strstr(answer, ",\"jenkins\":{\"url\":\"\","));
+	zassert_is_null(strstr(answer, TOKEN), "no secret");
+	zassert_is_null(strstr(answer, "SECRET"));
+	zassert_not_null(strstr(head, "Cache-Control: no-store\r\n"));
+	(void)send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n",
+			"{\"state\":\"failure\"}");
+	(void)send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n",
+			"{\"heartbeat\":true}");
+	k_msleep(4500);
+	(void)get(API "state");
+	zassert_not_null(strstr(answer, ",\"push\":{\"age_s\":4,\"state\":\"failure\"}"));
+	(void)send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n", "{\"level\":-7}");
+	(void)strcpy(part.info.ssid, "\xE9");
+	(void)get(API "state");
+	zassert_not_null(strstr(answer, ",\"push\":{\"age_s\":0,\"level\":-7},\"ssid\":\"\""));
+	(void)send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n", "{\"level\":60}");
+	(void)get(API "state");
+	zassert_not_null(strstr(answer, "\"level\":60}"));
+}
+
+/* The longest texts that each part can have fit in the buffer. */
+ZTEST(web_api, test_the_longest_state)
+{
+	k_sleep(K_SECONDS(1000)); /* a time of 4 digits; the largest has 10 */
+	store_password(GOOD);
+	zassert_equal(log_in(GOOD), 200);
+	(void)memset(cfg.data[CFG_ID_DEVICE_NAME], 'n', 32U);
+	cfg.len[CFG_ID_DEVICE_NAME] = 32U;
+	cfg.state = CFG_PENDING;
+	(void)memset(part.info.ssid, 1, WIFI_SSID_MAX);
+	part.info.reason = WR_NO_ADDRESS;
+	part.info.address = UINT32_MAX;
+	(void)memset(part.id.pin, 'p', IDENTITY_PIN_LEN);
+	(void)memset(part.poll.url, 'u', CONNECTION_URL_MAX);
+	(void)memset(part.poll.user, 'u', CONNECTION_TEXT_MAX);
+	(void)memset(part.poll.time_server, 't', CONNECTION_TEXT_MAX);
+	(void)memset(part.poll.cert.name, 'n', POLL_CERT_NAME_MAX);
+	(void)memset(part.poll.state, 's', FLOW_TEXT_MAX);
+	part.poll.age_ms = UINT32_MAX;
+	part.poll.reason = POLL_PERMISSION;
+	part.poll.http = 500U;
+	for (uint32_t i = 0U; i < (EVENT_LOG_MAX * 100U); i++) {
+		event_log_add(((i / 100U) % 2U) == 0U ? EV_LOGIN : EV_LOGIN_WRONG);
+	}
+	zassert_equal(get(API "state"), 200);
+	zassert_equal(answer[request.answer.len - 1U], '}');
+	zassert_true(request.answer.len < (3584U - (6U * (EVENT_LOG_MAX + 1U))), "%zu",
+		     request.answer.len);
+}
+
+ZTEST(web_api, test_the_networks)
+{
+	zassert_equal(get(API "networks?again=1"), 200);
+	zassert_str_equal(answer,
+			  "{\"scanning\":false,\"networks\":[{\"ssid\":\"Home\",\"rssi\":-40,"
+			  "\"security\":\"personal\"}]}");
+}
+
+/* ---- the changes ---- */
+
+ZTEST(web_api, test_the_flow_and_the_name)
+{
+	static const char *const wrong[] = {"{\"name\":\"other\"}", "{\"name\":\"\"}", "{}",
+					    "{\"name\":\"123456789012345678901234567890123\"}"};
+	static const char *const wrong_names[] = {"{\"name\":\"\"}", "{\"name\":\"a<b\"}",
+						  "{\"name\":\"\\u00e9\"}"};
+
+	zassert_equal(post(API "flow", "{\"name\":\"level-gauge\"}"), 200);
+	zassert_str_equal(part.flow, "level-gauge");
+	zassert_mem_equal(cfg.data[CFG_ID_FLOW], "level-gauge", 11U);
+	for (size_t i = 0U; i < ARRAY_SIZE(wrong); i++) {
+		zassert_equal(post(API "flow", wrong[i]), 400);
+		zassert_str_equal(answer, "{\"error\":\"name\"}");
+	}
+	for (size_t i = 0U; i < ARRAY_SIZE(wrong_names); i++) {
+		zassert_equal(post(API "device", wrong_names[i]), 400);
+	}
+	zassert_equal(post(API "device", "{\"name\":\"Desk 2_a.b-c\"}"), 200);
+	(void)get(API "state");
+	zassert_not_null(strstr(answer, "\"name\":\"Desk 2_a.b-c\""));
+	cfg.rc = -EAGAIN;
+	zassert_equal(post(API "flow", "{\"name\":\"default-status\"}"), 503);
+	zassert_str_equal(part.flow, "level-gauge", "not used when it cannot be saved");
+	zassert_equal(post(API "device", "{\"name\":\"Desk\"}"), 503);
+	cfg.rc = -EINVAL; /* the mark of the store */
+	zassert_equal(post(API "device", "{\"name\":\"LMN1\"}"), 400);
+}
+
+ZTEST(web_api, test_a_new_token)
+{
+	part.token_rc = -EROFS;
+	zassert_equal(post(API "token", "{}"), 503);
+	zassert_equal(send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n",
+				"{\"heartbeat\":true}"),
+		      200);
+	part.token_rc = 0;
+	zassert_equal(post(API "token", "{}"), 200);
+	zassert_str_equal(answer, "{\"token\":\"" NEW_TOKEN "\"}");
+	zassert_equal(newest(), EV_TOKEN);
+	zassert_equal(send_with("POST", PUSH_PATH, "Authorization: Bearer " TOKEN "\r\n",
+				"{\"heartbeat\":true}"),
+		      401, "the old one ends at once");
+	zassert_equal(send_with("POST", PUSH_PATH, "Authorization: Bearer " NEW_TOKEN "\r\n",
+				"{\"heartbeat\":true}"),
+		      200);
+}
+
+ZTEST(web_api, test_jenkins)
+{
+	static const struct {
+		int rc;
+		int code;
+	} all[] = {{-CONNECTION_URL, 400},    {-CONNECTION_TOKEN_AGAIN, 400},
+		   {-CONNECTION_FULL, 503},   {-CONNECTION_WIPED, 503},
+		   {-CONNECTION_LOCKED, 503}, {-EROFS, 503}};
+
+	zassert_equal(post(API "jenkins", paths[6].body), 200);
+	zassert_str_equal(part.connection.url, "https://a.example/job/b");
+	zassert_equal(newest(), EV_JENKINS);
+	zassert_equal(post(API "jenkins", "{\"url\":5}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"url\"}");
+	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {
+		part.poll_rc = all[i].rc;
+		zassert_equal(post(API "jenkins", paths[6].body), all[i].code, "%zu", i);
+		zassert_not_null(strstr(answer, "{\"error\":\""));
+	}
+	zassert_equal(post(API "jenkins/remove", "{}"), 503);
+	part.poll_rc = 0;
+	zassert_equal(post(API "jenkins/remove", "{}"), 200);
+	zassert_equal(part.removed, 2U);
+}
+
+ZTEST(web_api, test_a_new_password)
+{
+	const char *const good = "{\"old\":\"" GOOD "\",\"new\":\"another horse\"}";
+
+	zassert_equal(post(API "password", "{\"old\":\"" GOOD "\"}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"new\"}");
+	zassert_equal(post(API "password", "{\"old\":\"" GOOD "\",\"new\":\"123456789\"}"), 400);
+	zassert_equal(post(API "password", "{\"old\":\"wrong\",\"new\":\"another horse\"}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"old\"}");
+	cfg.rc = -EAGAIN;
+	zassert_equal(post(API "password", good), 503);
+	cfg.rc = 0;
+	no_random = true;
+	zassert_equal(post(API "password", good), 503);
+	no_random = false;
+	zassert_equal(get(API "state"), 200, "nothing changed");
+	zassert_equal(post(API "password", good), 200);
+	zassert_equal(newest(), EV_PASSWORD);
+	zassert_equal(get(API "state"), 401, "all sessions end");
+	zassert_equal(log_in(GOOD), 401);
+	zassert_equal(log_in("another horse"), 200);
+	for (uint32_t i = 0U; i < 5U; i++) {
+		zassert_equal(post(API "password", "{\"old\":\"x\",\"new\":\"another horse\"}"),
+			      400);
+	}
+	zassert_equal(post(API "password", good), 429);
+	zassert_not_null(strstr(head, "Retry-After: 60\r\n"));
+}
+
+/* A setup or a reset, and a damaged record. */
+ZTEST(web_api, test_the_settings_change)
+{
+	zassert_equal(get(API "state"), 200);
+	cfg.data[CFG_ID_MARK_KEY][5]++;
+	zassert_equal(get(API "state"), 401);
+	zassert_equal(log_in(GOOD), 200);
+	cfg.data[CFG_ID_WEB_PASSWORD][0] = 9U;
+	zassert_equal(get(API "state"), 401);
+	zassert_equal(log_in(GOOD), 401, "no password, no login");
+	cfg.len[CFG_ID_WEB_PASSWORD] = 0U;
+	zassert_equal(log_in(""), 401);
+	store_password(GOOD);
+	cfg.len[CFG_ID_MARK_KEY] = 0U;
+	zassert_equal(log_in(GOOD), 401);
+}
+
+ZTEST(web_api, test_another_network)
+{
+	const char *const good = "{\"ssid\":\"New\",\"password\":\"12345678\",\"open\":false}";
+
+	zassert_equal(post(API "wifi", good), 202);
+	zassert_equal(part.changes, 0U, "not before the answer");
+	zassert_false(request.answer.keep);
+	zassert_not_null(request.answer.then);
+	request.answer.then();
+	zassert_equal(part.changes, 1U);
+	zassert_str_equal(part.login.ssid, "New");
+	zassert_equal(part.login.security, WS_PERSONAL);
+	zassert_equal(newest(), EV_NETWORK);
+	part.change_rc = -EBUSY; /* the network went away before it */
+	zassert_equal(post(API "wifi", "{\"ssid\":\"C\",\"password\":\"\",\"open\":true}"), 202);
+	event_log_add(EV_LOST);
+	request.answer.then();
+	zassert_equal(part.login.security, WS_OPEN);
+	zassert_equal(newest(), EV_LOST);
+	zassert_equal(post(API "wifi", "{\"ssid\":\"New\",\"password\":\"1\",\"open\":false}"),
+		      400);
+	zassert_str_equal(answer, "{\"error\":\"password\"}");
+	zassert_equal(post(API "wifi", "{\"ssid\":\"New\"}"), 400);
+	part.info.state = W_CHANGE;
+	zassert_equal(post(API "wifi", good), 409);
+	zassert_is_null(request.answer.then);
+}
+
+ZTEST_SUITE(web_api, NULL, NULL, before, NULL, NULL);

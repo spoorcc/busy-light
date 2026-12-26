@@ -523,7 +523,7 @@ def test_messages_and_polls_with_large_keys_together(sim, use, servers) -> None:
 # ---- M16: the section "Ask Jenkins" of the page ----
 
 PANEL = (ROOT / "sw/app/src/sim/panel.html").read_text()
-NAMES = (ROOT / "sw/app/src/sim/sim_jenkins.c").read_text()
+NAMES = (ROOT / "sw/app/src/web/jenkins_api.c").read_text()
 
 
 @pytest.fixture

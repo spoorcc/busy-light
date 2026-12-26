@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -174,7 +174,7 @@
+ 	uint8_t mark[WEB_MARK_RECORD];
+ 	uint8_t id[WEB_MARK_ID];
+ 	bool marked = w->has_password && take_mark(w, t->cookies, id);
+-	enum login_result r = check(w, marked ? count_of(w, id, t->now_ms) : &w->others, t, wait_s);
++	enum login_result r = check(w, &w->others, t, wait_s);
+ 
+ 	if (r != LOGIN_OK) {
+ 		return r;

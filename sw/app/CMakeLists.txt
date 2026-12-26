@@ -54,7 +54,9 @@ endif()
 
 # Wi-Fi and the setup (plan 39). The radio of the chip comes with step 7 of the plan.
 if(CONFIG_LUMNAL_WIFI)
-  target_sources(app PRIVATE src/web/web_hash.c src/web/web_json.c src/web/web_setup.c
+  target_sources(app PRIVATE src/event_log.c src/web/jenkins_api.c src/web/web_answer.c
+                             src/web/web_api.c src/web/web_hash.c src/web/web_json.c
+                             src/web/web_login.c src/web/web_setup.c
                              src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
                              src/wifi/wifi_thread.c)
   # The pages: one compressed file each, with its security policy.
@@ -99,7 +101,7 @@ if(CONFIG_LUMNAL_SIM_PANEL)
   generate_inc_file_for_target(app src/sim/panel.html ${gen_dir}/panel.html.inc)
   zephyr_linker_sources(SECTIONS src/sim/sections-rom.ld)
   target_include_directories(app PRIVATE src)
-  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_jenkins.c src/sim/sim_panel.c
+  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_panel.c
                              src/sim/sim_state.c src/sim/sim_wifi.c
                              src/wifi/wifi_port_sim.c)
 endif()

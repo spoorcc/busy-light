@@ -17,6 +17,7 @@
 #include "poll/poll_thread.h"
 #endif
 #if defined(CONFIG_LUMNAL_WIFI)
+#include "web/web_api.h"
 #include "web/web_setup.h"
 #include "wifi/wifi_thread.h"
 #endif
@@ -43,6 +44,7 @@ static void start_server(void)
 {
 	struct net_routes routes = {.lan = push_http_route, .setup = NULL};
 #if defined(CONFIG_LUMNAL_WIFI)
+	routes.lan = web_api_route;
 	routes.setup = web_setup_route; /* the Wi-Fi thread gives the mode */
 #else
 	struct net_in_addr address = {0};

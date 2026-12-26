@@ -658,6 +658,14 @@ These do not change a requirement. The reason stands beside each.
 | Address and sockets of the setup network in `wifi_thread` | `src/net/setup_net.[ch]` | A test with two real interfaces of the IP stack (N12) needs them apart |
 | `common.js`, `web.css` | `device.css` for both pages; the script comes with step 5 | The setup page needs no shared script |
 | mDNS name with step 2 | Step 7 | It needs the real network interface |
+| `web_login` with `uint32_t` times and its own source of random numbers | `int64_t` times; the numbers come from `web_hash_random`; `web_login_try` takes password, cookies and time in `struct web_try` | 32 bits start again after 49.7 days, and a very old session could then count as new. One type for the three values that belong together |
+| `web_login_check` | `web_login_again` | It gives the same results as a login |
+| `sim_jenkins` moved without a change | `jenkins_api.[ch]` writes and reads with `text_out` and `web_json` | One reader and one writer of JSON for all pages |
+| `web_api_setup_route` | `web_setup_route` in `web_setup.[ch]`; what both need is in `web_answer.[ch]` | See the row about the setup routes |
+| `identity_new_token(to)` | `identity_new_token()`; the token is in `identity_get()` | One place has the token |
+| A change of the network during the answer | `http_answer.then`: the server runs it after the end of the connection | The browser must get the answer before the network goes away |
+| The settings call `web_login` after a change | `web_api` compares the records of the password and the key at each request | A setup or a reset cannot forget to end the sessions |
+| An event for each wrong password | The same event again raises the number of the newest one | A stranger cannot push the other events out of the list |
 | A taken port ends the simulation | The server tries again each second and logs the reason | A closed connection can hold a port for some time. The device must not stay without its server |
 
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

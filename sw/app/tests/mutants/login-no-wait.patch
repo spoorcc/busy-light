@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -124,7 +124,7 @@
+ 	c->wrong++;
+ 	if (c->wrong >= WEB_WRONG_MAX) {
+ 		c->wrong = 0U;
+-		c->until_ms = t->now_ms + WEB_WAIT_MS;
++		c->until_ms = t->now_ms;
+ 		*wait_s = WEB_WAIT_MS / 1000;
+ 	}
+ 	return LOGIN_WRONG;

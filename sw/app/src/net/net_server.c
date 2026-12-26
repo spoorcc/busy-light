@@ -23,6 +23,11 @@ LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 #define DRAIN_MS 200U	     /* so that the client reads the answer before the connection ends */
 #define ANSWER_HEAD_MAX 768U /* the page has a long security policy */
 #define FAULT_WAIT_MS 100
+#if defined(CONFIG_LUMNAL_WIFI)
+#define BODY_MAX 4096U /* the certificate of a Jenkins server (SW-032) */
+#else
+#define BODY_MAX PUSH_BODY_MAX
+#endif
 #define OPEN_AGAIN_MS 1000
 #define MODE_LOOK_MS 200 /* a change of the mode while nobody connects */
 #define LOG_EVERY_MS 10000U
@@ -42,7 +47,7 @@ static struct connection {
 static K_THREAD_STACK_DEFINE(stack, CONFIG_LUMNAL_PUSH_STACK);
 static struct k_thread thread;
 static struct http_request request;
-static uint8_t body[PUSH_BODY_MAX];
+static uint8_t body[BODY_MAX];
 static struct net_routes routes;
 static int listener = -1;
 
@@ -187,6 +192,8 @@ static void drain(void)
 	}
 }
 
+static void (*then)(void); /* of the last answer, for the end of the connection */
+
 /* One request and its answer. True: the connection can have one more. */
 static bool serve_one(uint32_t first_ms)
 {
@@ -201,6 +208,7 @@ static bool serve_one(uint32_t first_ms)
 	if (code >= 400) {
 		note_refusal(code);
 	}
+	then = request.answer.then;
 	if (!send_answer()) {
 		return false;
 	}
@@ -221,6 +229,7 @@ static void serve(int fd)
 	conn.begin_ms = k_uptime_get_32();
 	conn.len = 0U;
 	conn.at = 0U;
+	then = NULL;
 	while (serve_one(first_ms)) {
 		first_ms = CONFIG_LUMNAL_NET_NEXT_MS;
 	}
@@ -230,6 +239,9 @@ static void serve(int fd)
 	mbedtls_platform_zeroize(&conn, sizeof(conn));
 	mbedtls_platform_zeroize(&request, sizeof(request));
 	mbedtls_platform_zeroize(body, sizeof(body));
+	if (then != NULL) {
+		then();
+	}
 }
 
 /* ---- the worker ---- */
