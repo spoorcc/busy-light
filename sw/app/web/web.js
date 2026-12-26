@@ -335,7 +335,10 @@ $("login").onsubmit = async (e) => {
   if (code === 200) { $("login-password").value = ""; refresh(false); return; }
   wrong("login", code === 401 || code === 400 ? "This password is not correct." : code === 429 ? tooMany(wait) : NO_ANSWER);
 };
-$("logout").onclick = async () => { await ask("logout", {}); logged_out(""); };
+$("logout").onclick = async () => {
+  const { code } = await ask("logout", {});
+  if (code === 200 || code === 401) { logged_out(""); } else { text("gone", "You are not logged out. Try again."); }
+};
 $("jenkins-form").onsubmit = (e) => { e.preventDefault(); saveJenkins(); };
 $("j-remove").onclick = async () => {
   if (await sure("Remove the address, the user, the token and the certificate from Lumnal?", "Remove the connection")) { change("jenkins", "jenkins/remove", {}, {}); }

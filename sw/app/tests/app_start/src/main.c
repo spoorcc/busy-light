@@ -50,8 +50,8 @@ static struct fake_flash id_flash;
 static struct cfg_flash slow_id;
 static uint32_t feeds_at_id_erase; /* the feeds before the first erase of the identity */
 static int identity;
-#if defined(CONFIG_LUMNAL_POLL)
 static struct fake_flash conn_flash;
+#if defined(CONFIG_LUMNAL_POLL)
 static struct cfg_flash slow_conn;
 static uint32_t feeds_at_conn_erase;
 static const struct app_flash slow_flash = {&slow, &slow_id, &slow_conn};
@@ -59,6 +59,7 @@ static const struct app_flash slow_flash = {&slow, &slow_id, &slow_conn};
 static const struct app_flash slow_flash = {&slow, &slow_id, NULL};
 #endif
 static const struct app_flash fast = {.settings = &f.api};
+static const struct app_flash all_areas = {&f.api, &id_flash.api, &conn_flash.api};
 static const struct app_flash no_flash;
 
 #if defined(CONFIG_LUMNAL_PUSH)
@@ -248,8 +249,8 @@ static void before(void *unused)
 	feeds_at_id_erase = 0U;
 	slow = f.api;
 	slow_id = id_flash.api;
-#if defined(CONFIG_LUMNAL_POLL)
 	fake_init(&conn_flash, 3U);
+#if defined(CONFIG_LUMNAL_POLL)
 	feeds_at_conn_erase = 0U;
 	slow_conn = conn_flash.api;
 #endif
@@ -413,13 +414,13 @@ ZTEST(app_start, test_a_factory_reset)
 	uint8_t max = 50U;
 
 	store_name("other");
-	zassert_ok(app_start(&fast, &port, false, &identity));
+	zassert_ok(app_start(&all_areas, &port, false, &identity));
 	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_MAX_BRIGHTNESS, &max, 1U));
 	loop(1000U);
 	before(NULL);
 	store_name("other");
 	fake_restart.reset = RESET_FACTORY;
-	zassert_ok(app_start(&fast, &port, false, &identity));
+	zassert_ok(app_start(&all_areas, &port, false, &identity));
 	zassert_equal(fake_restart.reset, RESET_NONE, "one time");
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	zassert_equal(event_log_read(&e, 1U), 1U);
@@ -438,7 +439,7 @@ ZTEST(app_start, test_a_reset_that_does_not_complete)
 	store_name("other");
 	f.bad_erase = 0xFFU;
 	fake_restart.reset = RESET_FACTORY;
-	zassert_ok(app_start(&fast, &port, false, &identity));
+	zassert_ok(app_start(&all_areas, &port, false, &identity));
 	loop(100U);
 	zassert_not_equal(led_stub.last[24].r, 0U);
 	zassert_equal(led_stub.last[24].b, 0U);
@@ -447,7 +448,7 @@ ZTEST(app_start, test_a_reset_that_does_not_complete)
 	f.bad_erase = 0U;
 	power_cap_start(POWER_RESET_POWER_ON);
 	before_same_flash();
-	zassert_ok(app_start(&fast, &port, false, &identity));
+	zassert_ok(app_start(&all_areas, &port, false, &identity));
 	loop(1000U);
 	zassert_equal(led_stub.last[24].r, 0U);
 	zassert_not_equal(led_stub.last[24].g, 0U);

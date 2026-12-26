@@ -185,6 +185,17 @@ def test_attacks(sim, web) -> None:
     plain.close()
 
 
+def test_the_cookies_of_another_device(sim, web) -> None:
+    """Another device had this address before. Its cookies must not lock the owner out."""
+    other = {f"session{i}": "x" * 100 for i in range(4)}
+    web.cookies = {"a": "x" * 300, **web.cookies, **other}
+    assert web.ask("GET", "state")[0] == 200
+    # the mark of the browser counts too, when a stranger blocks the login
+    stranger = Browser()
+    assert [stranger.login("wrong horse") for _ in range(5)] == [401] * 5
+    assert (stranger.login(), web.login()) == (429, 200)
+
+
 def test_five_wrong_passwords(sim, web) -> None:
     stranger = Browser()
     assert [stranger.login("wrong horse") for _ in range(5)] == [401] * 5

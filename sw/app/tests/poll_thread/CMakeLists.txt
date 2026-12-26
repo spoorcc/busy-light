@@ -18,4 +18,6 @@ add_custom_command(OUTPUT ${certs} COMMAND ${PYTHON_EXECUTABLE} -I ${make_certs}
   DEPENDS ${make_certs} VERBATIM)
 add_custom_target(certs DEPENDS ${certs})
 add_dependencies(app certs)
+# The test looks at the thread that reads the certificate.
+zephyr_ld_options(-Wl,--wrap=poll_cert_check)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

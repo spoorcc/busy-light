@@ -1,8 +1,8 @@
 # Set up Lumnal on your Wi-Fi network
 
 :::{important}
-**Preview: you cannot do this yet.** No hardware exists, and the firmware does not have Wi-Fi. The pictures show a design prototype of the setup
-page, not a device. The steps follow [draft requirements](repo:docs/requirements/system.md) and can change.
+**Preview: you cannot do this yet.** No hardware exists. The firmware has the setup page, and it was tested on a PC with a simulated radio.
+The pictures show a design prototype: some words on the real page are different. Try the real page: [Run the firmware on your PC](run-the-firmware.md).
 :::
 
 Use your phone. You do not need an app or a computer. Allow a few minutes.
@@ -23,7 +23,7 @@ What you need.
 :::{figure} ../_art/setup/01-plug.svg
 :alt: A USB-C power supply is connected to the connector of Lumnal. The LED ring is lit.
 
-Connect Lumnal to the USB-C power supply. Wait until the ring shows the setup pattern.
+Connect Lumnal to the USB-C power supply. Wait until the full ring shows the colours of the rainbow.
 :::
 
 :::{figure} ../_art/setup/02-scan.svg
@@ -41,7 +41,7 @@ Tap the name of the setup network. Enter the password from the label, if asked. 
 :::{figure} ../_art/setup/04-choose.svg
 :alt: Setup page 1 of 3 on a phone: the list of Wi-Fi networks.
 
-Tap your Wi-Fi network. Not in the list? Tap **Other network**. Tap **Continue**.
+Tap your Wi-Fi network. Not in the list? Tap **My network is not in the list**. Tap **Continue**.
 :::
 
 :::{figure} ../_art/setup/05-wifi-password.svg
@@ -65,7 +65,7 @@ Keep the setup page open until it shows **Lumnal is connected**.
 :::{figure} ../_art/setup/08-done.svg
 :alt: The setup page shows that Lumnal is connected, with its address and a Done button.
 
-Note the address. Tap **Done**.
+Make a picture of the page: it has the address and the fingerprint. Tap **Finish**.
 :::
 
 :::{figure} ../_art/setup/09-back.svg
@@ -80,7 +80,6 @@ Switch your phone back to your Wi-Fi network. Open the address. Enter the Lumnal
 
 Your browser can warn about the certificate the first time. This is expected, because Lumnal makes its own certificate.
 Before you enter the password, compare the certificate fingerprint in your browser with the one from the setup page.
-The pictures do not show this fingerprint yet.
 
 ## If something goes wrong
 
@@ -103,14 +102,14 @@ Setup page closed before the end? Hold the button for 5 seconds, then scan the l
 **The setup network is gone.** Lumnal stops it after 10 minutes without a completed setup. Hold the button for 5 seconds to start it again.
 
 **You forgot the web password.** On a Lumnal that is already set up, the same press of 5 seconds clears the web password and
-the Wi-Fi settings. Then set up Lumnal again. The owner chose this direction, but [ADR-0039](repo:docs/decisions/ADR-0039-web-password-recovery.md) is not accepted yet.
+the Wi-Fi settings. Then set up Lumnal again.
+Jenkins, the push token and the name stay ([ADR-0039](repo:docs/decisions/ADR-0039-web-password-recovery.md)).
 
-**You lost the label.** Only a USB cable and the physical Lumnal can read the setup password.
-[Procedure to be defined.]
+**You lost the label.** Connect Lumnal to a computer with a USB cable. Within 10 seconds of the start, hold the button for 3 seconds.
+Lumnal writes the password of the setup network on the USB console.
 
-The pattern of the real ring during setup is not defined yet.
+The [user guide](repo:docs/user/user-guide.md) has all patterns of the ring.
 
 ## Next step
 
 Connect Lumnal to a build server or a chat service: [Show a Jenkins build on Lumnal](../how-to/connect-jenkins.md).
-You can upload your own certificate later, under **Certificate** on the **Settings** screen.

@@ -98,7 +98,7 @@ uint32_t setup_net_address(void) { return IP(192, 168, 4, 1); }
 int setup_dns_open(struct net_if *iface)
 {
 	zassert_equal_ptr(iface, &ap_iface);
-	seen.dns = true;
+	seen.dns = dns_rc == 0;
 	return dns_rc;
 }
 void setup_dns_close(void) { seen.dns = false; }
@@ -501,7 +501,11 @@ ZTEST(wifi_thread, test_a_setup_network_that_does_not_start)
 	fake_init(&flash, 6U);
 	dns_rc = -EADDRINUSE; /* the setup works without a name server: the label has the address */
 	restart();
+	zassert_false(seen.dns);
+	loop(4000U);
 	dns_rc = 0;
+	loop(2000U);
+	zassert_true(seen.dns, "it tries again");
 	radio.ap_rc = -EIO;
 	zassert_ok(wifi_thread_setup(&home, WEB));
 	loop(PASS);
@@ -662,10 +666,14 @@ ZTEST(wifi_thread, test_the_name) { zassert_str_equal(net_hostname_get(), id.hos
 
 ZTEST(wifi_thread, test_the_events)
 {
-	struct event got[2];
+	struct event got[EVENT_LOG_MAX];
+	uint16_t losses = 0U; /* of the other tests */
 	uint16_t count;
 
 	configure();
+	for (size_t i = event_log_read(got, ARRAY_SIZE(got)); i > 0U; i--) {
+		losses = (got[i - 1U].kind == EV_LOST) ? got[i - 1U].count : losses;
+	}
 	zassert_equal(event_log_read(got, 1U), 1U);
 	zassert_equal(got[0].kind, EV_JOINED);
 	count = got[0].count; /* other tests joined too */
@@ -676,7 +684,7 @@ ZTEST(wifi_thread, test_the_events)
 	loop(3000U);
 	(void)event_log_read(got, 2U);
 	zassert_equal(got[0].kind, EV_LOST);
-	zassert_equal(got[0].count, 1U);
+	zassert_equal(got[0].count, losses + 1U);
 	zassert_equal(got[1].kind, EV_JOINED);
 }
 

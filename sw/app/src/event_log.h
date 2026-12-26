@@ -32,7 +32,9 @@ struct event {
 	uint8_t kind; /* enum event_kind */
 };
 
-/* The same event again is no new entry, so that one client cannot push all others out. */
+/* The same event again is no new entry. For the events that a stranger can cause (wrong passwords,
+ * a lost network) this is also so when only such events are between them. So nobody without the
+ * password can push the others out. */
 void event_log_add(enum event_kind kind);
 /* The newest first. The number of them. */
 size_t event_log_read(struct event *to, size_t cap);

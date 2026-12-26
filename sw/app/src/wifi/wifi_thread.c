@@ -25,7 +25,8 @@
 LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
 
 #define TICK_MS 500U
-#define SAVE_LOOK_MS 50U      /* the settings are being saved */
+#define SAVE_LOOK_MS 50U /* the settings are being saved */
+#define DNS_AGAIN_MS 5000U
 #define DNS_LOOK_MS 50U	      /* the setup network is on: a wait for a question and for an event */
 #define SCAN_MS 15000U	      /* a scan without an end is over */
 #define SETUP_NET 0xC0A80400U /* 192.168.4.0/24, that of the setup network */
@@ -56,6 +57,8 @@ static struct wifi_login stored; /* the network in the settings; empty: none */
 static const struct wifi_port *port;
 static uint32_t attempt;
 static bool ap_on;
+static bool dns_on; /* the name server of the setup network */
+static uint32_t dns_ms;
 static bool online;	/* the network of the user is in use */
 static uint32_t served; /* the address that the server and the poll know */
 static bool saving;	/* the settings have the form, but it is not saved yet */
@@ -223,11 +226,12 @@ int wifi_thread_setup_done(void)
 
 /* ---- the thread ---- */
 
-static void report(const char *what, int rc)
+static bool report(const char *what, int rc)
 {
 	if (rc != 0) {
 		LOG_ERR("radio, %s: %d", what, rc);
 	}
+	return rc == 0;
 }
 
 static void drop_form(void)
@@ -236,6 +240,12 @@ static void drop_form(void)
 	mbedtls_platform_zeroize(&form, sizeof(form));
 	form_used = false;
 	give();
+}
+
+static void open_dns(void)
+{
+	dns_ms = k_uptime_get_32();
+	dns_on = report("name server", setup_dns_open(port->ap_iface()));
 }
 
 static void setup_network(bool on)
@@ -247,10 +257,10 @@ static void setup_network(bool on)
 		return; /* a phone that is on it must not lose it */
 	}
 	rc = port->ap(on ? id->ssid : NULL, on ? id->passphrase : NULL);
-	report("setup network", rc);
+	(void)report("setup network", rc);
 	ap_on = on && (rc == 0);
 	if (ap_on) {
-		report("name server", setup_dns_open(port->ap_iface()));
+		open_dns();
 		net_server_mode(NET_SETUP, port->ap_iface(), setup_net_address());
 	} else {
 		setup_dns_close();
@@ -269,7 +279,7 @@ static void begin_scan(void)
 	net_count = 0U;
 	give();
 	rc = port->scan();
-	report("scan", rc);
+	(void)report("scan", rc);
 	if (rc != 0) {
 		take();
 		scanning = false;
@@ -281,7 +291,7 @@ static void begin_scan(void)
 static void join(const struct wifi_login *l)
 {
 	attempt = (attempt == UINT32_MAX) ? 1U : (attempt + 1U);
-	report("join", port->join(l, attempt));
+	(void)report("join", port->join(l, attempt));
 }
 
 /* The step that waits for the form is over without a save. */
@@ -328,7 +338,7 @@ static void act(enum wifi_action action)
 	switch (action) {
 	case WA_SETUP:
 		put_old_back(true);
-		report("leave", port->join(NULL, 0U));
+		(void)report("leave", port->join(NULL, 0U));
 		setup_network(true);
 		begin_scan();
 		break;
@@ -364,7 +374,7 @@ static void act(enum wifi_action action)
 		break;
 	case WA_STOP:
 		setup_network(false);
-		report("off", port->off());
+		(void)report("off", port->off());
 		break;
 	default: /* WA_NONE */
 		break;
@@ -464,6 +474,8 @@ static void run(void *from, void *b, void *c)
 	take();
 	action = wifi_plan_start(&plan, (enum wifi_start)POINTER_TO_UINT(from), k_uptime_get_32());
 	give();
+	supervision_alive(
+	    SV_WIFI); /* it is watched from here, also in the first call of the radio */
 	act(action);
 	for (;;) {
 		flow_thread_pattern_wifi(wifi_plan_pattern(&plan, k_uptime_get_32()));
@@ -475,6 +487,9 @@ static void run(void *from, void *b, void *c)
 		look_at_scan();
 		if ((plan.state == W_SETUP) && !ap_on) {
 			setup_network(true); /* it failed: again */
+		}
+		if (ap_on && !dns_on && ((k_uptime_get_32() - dns_ms) >= DNS_AGAIN_MS)) {
+			open_dns();
 		}
 	}
 }
@@ -492,7 +507,7 @@ void wifi_thread_start(void)
 	saving = false;
 	port = wifi_port_get();
 #if defined(CONFIG_NET_HOSTNAME_DYNAMIC)
-	report("name", net_hostname_set(identity_get()->host, strlen(identity_get()->host)));
+	(void)report("name", net_hostname_set(identity_get()->host, strlen(identity_get()->host)));
 #endif
 	from = wifi_store_load(&stored);
 	if ((from == WB_EMPTY) && (identity_get()->passphrase[0] == '\0')) {

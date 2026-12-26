@@ -31,6 +31,7 @@ BUILD_ASSERT(CONFIG_LUMNAL_POLL_PRIORITY > CONFIG_LUMNAL_PUSH_PRIORITY,
 
 static K_MUTEX_DEFINE(lock);
 static K_SEM_DEFINE(changed, 0, 1);
+static K_SEM_DEFINE(loaded, 0, 1);
 static K_THREAD_STACK_DEFINE(stack, CONFIG_LUMNAL_POLL_STACK);
 static struct k_thread thread;
 
@@ -316,19 +317,6 @@ static uint32_t step(void)
 	return 0U;
 }
 
-static void run(void *a, void *b, void *c)
-{
-	ARG_UNUSED(a);
-	ARG_UNUSED(b);
-	ARG_UNUSED(c);
-	net_limit_join(NET_LIMIT_POLL);
-	for (;;) {
-		uint32_t wait_ms = step(); /* K_MSEC can use its argument more than once */
-
-		(void)k_sem_take(&changed, K_MSEC(wait_ms));
-	}
-}
-
 /* The stored connection. A damaged one is as none (plan 38 section 4.7). */
 static void load_stored(void)
 {
@@ -349,10 +337,25 @@ static void load_stored(void)
 	give();
 }
 
+static void run(void *a, void *b, void *c)
+{
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+	load_stored(); /* a certificate needs more stack than the main thread has */
+	k_sem_give(&loaded);
+	net_limit_join(NET_LIMIT_POLL);
+	for (;;) {
+		uint32_t wait_ms = step(); /* K_MSEC can use its argument more than once */
+
+		(void)k_sem_take(&changed, K_MSEC(wait_ms));
+	}
+}
+
 void poll_thread_start(void)
 {
-	load_stored();
 	(void)k_thread_create(&thread, stack, K_THREAD_STACK_SIZEOF(stack), run, NULL, NULL, NULL,
 			      CONFIG_LUMNAL_POLL_PRIORITY, 0U, K_NO_WAIT);
 	(void)k_thread_name_set(&thread, "poll");
+	(void)k_sem_take(&loaded, K_FOREVER); /* nobody can change the connection before */
 }

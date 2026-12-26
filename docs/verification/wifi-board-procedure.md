@@ -1,0 +1,101 @@
+# Wi-Fi on a development board: procedure and results
+
+- **Status:** Draft (assistant, 2026-12-26). **No step was run**: the board arrives on 2026-12-31 (D122).
+- **Traces:** plan 39 section 6.4, SYS-012, SYS-013, SYS-026 (Draft), SYS-034, SYS-042, SW-002, SW-032, SW-033, RISK-072, ADR-0002.
+- **Board:** ESP32-C3-DEVKITM-1-N4X. It has no 36 LEDs, no button of ours and no supply detection. It answers questions about memory, radio and network only.
+- Values in square brackets are working values of the assistant.
+
+Write each result as observed. An empty result field means "not run". Do section 2 first: it decides if the chip is enough.
+
+## 1. Put the image on the board
+
+**Tools:** Linux computer, micro-USB cable for data, the workspace of [the simulation guide](../contributing/simulation.md)
+
+1. Get the Wi-Fi libraries of Espressif: `west blobs fetch hal_espressif`.
+2. Build the image:
+
+   ```sh
+   west build -b esp32c3_devkitm -d build-c3-measure sw/app -- \
+     -DEXTRA_DTC_OVERLAY_FILE=dev_board.overlay \
+     "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf;measure.conf"
+   ```
+
+3. Connect the board to the computer.
+4. Erase the flash: `west flash -d build-c3-measure --erase`.
+5. Open the console: `west espressif monitor`. The speed is 115200.
+
+   Expected result: a line `label: Lumnal-XXXXXX` with a password, and each 10 seconds a line `measure:`.
+
+> **NOTE:** The console shows the password of the setup network. Remove it before you share a log.
+
+**If the console stays empty:** make sure that the cable is for data. Press the button RST on the board.
+
+The line `measure:` has the lowest free memory since the start, in bytes, for two heaps: `system` (Wi-Fi library) and `tls`.
+Each 30 seconds the console also shows the used part of each stack.
+
+## 2. Memory (RISK-072, first)
+
+Do each step without a restart, so that the lowest value stays. After each step, write the last line `measure:`.
+
+| # | Step | System, lowest free | TLS, lowest free | Works? |
+|---|---|---|---|---|
+| M1 | Start, setup network on, no phone | | | |
+| M2 | Setup from a phone until **Lumnal is connected** | | | |
+| M3 | Log in to the web interface | | | |
+| M4 | 100 push messages, one after the other, with the page open | | | |
+| M5 | A poll of Jenkins each 10 s and 10 push messages at the same time, for 10 min | | | |
+| M6 | A change to another network, and back | | | |
+| M7 | The router off for 5 min, then on | | | |
+| M8 | M4 and M5 for 12 hours | | | |
+
+| Result | Decision for the owner |
+|---|---|
+| No failed allocation and no restart, and at least [25] % free in both heaps | The ESP32-C3 is enough. Turn Wi-Fi on in the image of the device |
+| It works, with less than [25] % free | Reduce buffers in the order of plan 39 section 4.10 and measure again. The owner decides about the margin (SYS-026 is a draft) |
+| Failed allocation or restart | Try a smaller TLS heap. If it fails again, the chip changes (ADR-0002), before the board is ordered |
+
+Stacks: write `main`, `sysworkq` and the three that are fullest. Each must have at least [20] % free.
+
+## 3. Time
+
+| # | Measure | Limit | Result |
+|---|---|---|---|
+| T1 | TLS handshake of a push with `curl -w '%{time_appconnect}'`, 20 times | [2] s | |
+| T2 | Answer of a login (the hash), 10 times | [2] s | |
+| T3 | Join from the start to the address, 10 times | [30] s | |
+| T4 | 10 pushes at the same time: slowest answer (SW-002) | not known, the 5 s are for the PC | |
+
+## 4. Radio and network
+
+| # | Step | Expected result | Result |
+|---|---|---|---|
+| R1 | Setup with an iPhone, and with an Android phone | The page opens by itself, or at `192.168.4.1` | |
+| R2 | A second phone joins the setup network while the first is in it | Lumnal sends it away. The first one goes on | |
+| R3 | The first phone leaves, then the second one joins | It gets an address and the page | |
+| R4 | A capture of the setup network with a second computer (SYS-013) | WPA2 or WPA3, no open network | |
+| R5 | A wrong Wi-Fi password, with WPA2 and with WPA3. Then the router off during the join | The page gives the correct reason; write the codes of the log (RV-054, T6) | |
+| R6 | A network with WPA3 only | Joins | |
+| R7 | A network with a strange name: spaces, emoji, 32 bytes | Joins | |
+| R8 | From the home network, open `192.168.4.1` during setup | No answer | |
+| R9 | `lumnal-xxxxxx.local` from a computer, also after a new address (SYS-042) | Opens within 5 s | |
+| R10 | The router gives another address | Web interface and push work on the new one | |
+| R11 | The board behind two walls | Write the signal strength and if it joins | |
+| R12 | Setup: press **Search again** while the board joins | The join and the search end; write what the log shows (RV-054, T11) | |
+
+## 5. Security and robustness
+
+| # | Step | Expected result | Result |
+|---|---|---|---|
+| S1 | Search the complete log for the Wi-Fi password, the Lumnal password and the push token | Not found | |
+| S2 | Read the flash after "set up again" and after a factory reset, and search it for the same | Not found. Include the area of the Wi-Fi library | |
+| S3 | Connect GPIO5 to GND for 6 s and for 12 s | Set up again, and factory reset: the request in RAM lives over the restart | |
+| S4 | Power off 20 times at different moments of setup and reset | Each start works | |
+| S5 | A flood of TLS alerts and of half requests for 10 min | No restart. Other clients get an answer after it | |
+| S6 | Two boards that are erased: compare the label lines and the certificates | Different (random numbers) | |
+
+> **CAUTION:** Connect only GPIO5 and GND in step S3. A wrong pin can damage the board.
+
+## 6. Not possible on this board
+
+Frames of the 36 LEDs during a handshake and a flash write (SW-002), the current limit, the real button, and the light patterns with people.
+These steps need our own board.

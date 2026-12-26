@@ -8,6 +8,8 @@
 #include "text_out.h"
 
 #define NONE 0xFFU
+#define COOKIE 4U      /* its place in `known` */
+#define COOKIE_NAME 9U /* the length of "__Host-s=" */
 
 /* The names are in lower case. The order gives the bit in `seen` and `bad`. */
 static const struct {
@@ -42,6 +44,41 @@ static bool add(char *to, size_t cap, const char *from, size_t len)
 		used++;
 	}
 	return true;
+}
+
+/* The text begins with the name of a cookie of the device. */
+static bool is_ours(const char *text)
+{
+	return (strncmp(text, "__Host-s=", COOKIE_NAME) == 0) ||
+	       (strncmp(text, "__Host-m=", COOKIE_NAME) == 0);
+}
+
+/* One byte of the cookies. A cookie that is not ours leaves the field again. */
+static bool add_cookie(struct http_request *r, char c)
+{
+	char *to = r->head.cookie;
+	char *now = &to[r->cookie_at];
+	size_t len = strlen(now);
+	bool fits = true;
+
+	if (c == ';') {
+		if (is_ours(now)) {
+			fits = add(to, sizeof(r->head.cookie), &c, 1U);
+			r->cookie_at = (uint8_t)strlen(to);
+		} else {
+			flow_clear(now, len);
+		}
+		r->cookie_skip = false;
+	} else if (!r->cookie_skip && ((c != ' ') || (len > 0U))) {
+		fits = add(to, sizeof(r->head.cookie), &c, 1U);
+		if ((len == (COOKIE_NAME - 1U)) && !is_ours(now)) {
+			flow_clear(now, COOKIE_NAME);
+			r->cookie_skip = true;
+		}
+	} else {
+		/* of another device */
+	}
+	return fits;
 }
 
 /* The word is in lower case and has the same length as the text. */
@@ -158,8 +195,17 @@ static int on_value(struct http_parser *p, const char *at, size_t len)
 			r->seen |= bit(r->present);
 		}
 	}
-	if ((r->present != NONE) && !add(field(r, r->present), known[r->present].cap, at, len)) {
+	if (r->present == COOKIE) {
+		for (size_t i = 0U; i < len; i++) {
+			if (!add_cookie(r, at[i])) {
+				r->bad |= bit(COOKIE);
+			}
+		}
+	} else if ((r->present != NONE) &&
+		   !add(field(r, r->present), known[r->present].cap, at, len)) {
 		r->bad |= bit(r->present);
+	} else {
+		/* the value is in its field, or nobody needs it */
 	}
 	return 0;
 }

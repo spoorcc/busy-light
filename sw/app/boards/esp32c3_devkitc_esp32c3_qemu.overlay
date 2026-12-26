@@ -2,3 +2,9 @@
 /* The ESP32-C3 image in Espressif QEMU (plan 32): the same pins as the dev kit. QEMU does not
  * emulate the GPIO matrix, so the inputs have no meaning there. */
 #include "esp32c3_devkitm.overlay"
+
+/ {
+	chosen {
+		zephyr,console = &uart0; /* QEMU shows this one */
+	};
+};

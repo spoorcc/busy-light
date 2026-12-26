@@ -15,7 +15,7 @@
 
 - **Verifies:** SW-002
 - **Level:** Unit / integration
-- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate needs a board.
+- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate and the lowest free heap need a board: `docs/verification/wifi-board-procedure.md`. `sw/app/tests/measure/` tests the code that measures.
 - **Expected result / pass criteria:** see acceptance criteria of SW-002
 - **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, where code takes no time. The frame rate is not measured)
@@ -356,3 +356,12 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-036
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC)
+
+### TC-397 A person follows the user documents
+
+- **Verifies:** SYS-012, SYS-017, SYS-041
+- **Level:** System, usability
+- **Procedure:** a person who did not write the text does each procedure of `docs/user/installation.md` and `docs/user/user-guide.md` on a device, without help. An observer writes each stop, question and wrong step.
+- **Expected result / pass criteria:** the person completes each procedure without help. Each wrong step gives a change of the text.
+- **Automated:** no
+- **Evidence:** none, not run: it needs a device and a person

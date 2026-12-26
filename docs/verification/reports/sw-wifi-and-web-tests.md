@@ -152,3 +152,22 @@ Code: `sw/app/src/wifi/wifi_port_zephyr.c`, `wifi_radio_esp.c`, changes in `wifi
 | - | All simulation tests | 182 of 182 passed |
 
 **Not run:** the Wi-Fi image on a chip or in QEMU, a radio, and `west blobs fetch` of all libraries. The network of the assistant refuses the libraries of the other chips. The build here used the 8 libraries of the ESP32-C3, each with a correct SHA-256, and the check of the others was off. The first run in CI must show that the fetch works. The free heap at run time is not known: the static RAM holds a heap of 55 660 bytes for the Wi-Fi library and the system, and one of 60 000 bytes for TLS. Nobody saw yet if they are large enough, so **the measurement on a board decides if this chip is enough** (RISK-072).
+
+## Step 8: the code review, the measurement image and the documents
+
+Code: the corrections of [RV-054](../../reviews/RV-054-wifi-and-web-code.md), `sw/app/src/measure.[ch]`, `measure.conf` and `dev_board.overlay`.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| - | Two reviews of the code by agents | 21 findings, two of them high. Both high ones exist only on the chip, and no test on the PC showed them. RV-054 has each resolution; four rows are open |
+| - | All suites with gcov | 675 of 681 cases passed. The 6 failed cases were two tests of `app_start`, in three builds: they opened one area of the flash, and a factory reset now needs all three. The firmware opens the three. After the correction of the tests, `app_start` passed: 38 of 38 |
+| - | All suites with ASan, LSan and UBSan | 681 of 681 cases passed, no finding |
+| - | Coverage | 7 928 of 7 956 lines, 5 507 of 5 590 branches. `measure.c` has 11 of 19 lines: the open ones write the free memory of the chip |
+| - | Mutants of this step | 12 of 12 killed. The first run found a gap in the test of a reset with a closed area; the test was extended |
+| - | All simulation tests | 185 of 185 passed |
+| 6.3 | Image for the ESP32-C3 with Wi-Fi | Builds. Static RAM 358 528 of 364 000 bytes, flash 899 668 bytes. The socket service needs 5 sockets and has 8; before the review it had 3 |
+| 6.4 | Image for the measurement on the development board | Builds. Static RAM 363 472 of 364 000 bytes, so almost no room for more |
+| - | The console | Defect that the author found: the image for our board wrote the label line to pins that our board does not connect. Now it goes to the USB of the chip, and the build checks this |
+| - | Images without Wi-Fi | Build. QEMU: booted once and ran for 20 s |
+
+**Not run:** each step of the [board procedure](../wifi-board-procedure.md), because the board arrives on 2026-12-31; the user documents with a person who did not write them (TC-397); the fetch of all Wi-Fi libraries, as in step 7. Nobody saw the console on the USB of the chip.

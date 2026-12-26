@@ -111,14 +111,26 @@ static int take_form(void *user, const struct http_head *h, const uint8_t *body,
 	return code;
 }
 
+static void finish(void) { (void)wifi_thread_setup_done(); }
+
 static int take_done(void *user, const struct http_head *h, const uint8_t *body, size_t len,
 		     struct http_answer *to)
 {
 	ARG_UNUSED(user);
 	ARG_UNUSED(h);
 	ARG_UNUSED(body);
+	struct wifi_info info;
+	int code;
+
 	ARG_UNUSED(len);
-	return web_answer_done(to, (wifi_thread_setup_done() == 0) ? 200 : 409);
+	wifi_thread_info(&info);
+	if (info.state != W_DONE) {
+		return web_answer_done(to, 409);
+	}
+	code = web_answer_done(to, 200);
+	to->keep = false;
+	to->then = finish; /* it stops this network: the phone must get the answer before */
+	return code;
 }
 
 /* ---- the page and the ways to it ---- */

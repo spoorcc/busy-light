@@ -361,12 +361,18 @@ ZTEST(reset, test_areas_that_cannot_be_opened)
 {
 	const struct app_flash no_settings = {NULL, &identity.api, &connection.api};
 	const struct app_flash only_settings = {&settings.api, NULL, NULL};
+	const struct app_flash no_connection = {&settings.api, &identity.api, NULL};
 
 	zassert_ok(reset_complete(&no_settings, RESET_NONE, &tools));
 	zassert_equal(reset_complete(&no_settings, RESET_FACTORY, &tools), -ENOTEMPTY);
-	zassert_ok(reset_complete(&only_settings, RESET_FACTORY, &tools));
+	/* the old identity and the old login can come back: it is not complete */
+	zassert_equal(reset_complete(&only_settings, RESET_FACTORY, &tools), -ENOTEMPTY);
 	zassert_false(in_flash(&settings, SECRET));
 	zassert_str_equal(value(&settings, CFG_ID_FALLBACK_PASSPHRASE), OLD);
+	zassert_equal(reset_complete(&no_connection, RESET_NONE, &tools), -ENOTEMPTY);
+	zassert_ok(reset_complete(&flash, RESET_NONE, &tools), "the next start does the rest");
+	zassert_false(in_flash(&identity, SECRET));
+	zassert_false(in_flash(&connection, SECRET));
 }
 
 ZTEST_SUITE(reset, NULL, NULL, before, NULL, NULL);

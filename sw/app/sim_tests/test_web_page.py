@@ -18,6 +18,7 @@ HOME = "https://127.0.0.1:8443/"
 PASSWORD = "simulation"  # SIM_WIFI_WEB_PASSWORD
 MEASURE = (ROOT / "scripts/design_measure.js").read_text(encoding="utf-8")
 SCRIPT = (ROOT / "sw/app/web/web.js").read_text(encoding="utf-8")
+REPEATS = 3
 SCREENS = ("light", "jenkins", "push", "networks", "device", "details")
 
 
@@ -285,6 +286,31 @@ def test_the_end_of_the_session(sim, inside) -> None:
     sim.start()
     expect(inside.locator("#login-why")).to_have_text("The session is over.", timeout=15000)
     expect(inside.locator("#gone")).to_be_hidden()
+
+
+def test_a_logout_without_an_answer(sim, inside) -> None:
+    """The session is still there, so the page must not say that it is over."""
+    inside.route("**/api/v1/logout", lambda route: route.abort())
+    inside.get_by_role("button", name="Log out").click()
+    expect(inside.locator("#gone")).to_have_text("You are not logged out. Try again.")
+    expect(inside.locator("#home")).to_be_visible()
+    inside.unroute("**/api/v1/logout")
+    inside.get_by_role("button", name="Log out").click()
+    expect(inside.locator("#login")).to_be_visible()
+
+
+def test_a_search_does_not_keep_the_session(inside) -> None:
+    """Only the question of the person counts as use, and not the repeats of the page."""
+    seen: list[str | None] = []
+
+    def answer(route) -> None:
+        seen.append(route.request.headers.get("x-lumnal-auto"))
+        route.fulfill(json={"scanning": len(seen) < REPEATS, "networks": []})
+
+    inside.route("**/api/v1/networks*", answer)
+    visit(inside, "networks")
+    expect(inside.locator("#searching")).to_contain_text("No networks found")
+    assert seen == [None, "1", "1"]
 
 
 def test_only_our_script_runs(inside) -> None:

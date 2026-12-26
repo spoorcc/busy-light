@@ -22,9 +22,11 @@ struct fake_driver {
 	int early; /* a result that comes before connect returns; -1: none */
 	int scan_rc;
 	int ap_rc;
-	bool silent;  /* it never tells the end */
-	bool no_scan; /* the scan has no end */
-	bool bridge;  /* a frame of one interface arrives at the other */
+	int ap_stop_rc;
+	bool event_lost; /* the client with the number 1 is away, without an event */
+	bool silent;	 /* it never tells the end */
+	bool no_scan;	 /* the scan has no end */
+	bool bridge;	 /* a frame of one interface arrives at the other */
 	/* what happened */
 	enum fake_state state;
 	bool ap;

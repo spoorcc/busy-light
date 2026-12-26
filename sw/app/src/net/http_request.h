@@ -18,7 +18,9 @@
 enum http_way { HTTP_WAY_GET, HTTP_WAY_POST, HTTP_WAY_OTHER };
 
 /* A header that is longer than its field, occurs two times or has a zero byte gives an empty text.
- * An address that is longer than path or query gives an empty path. */
+ * cookie: only the cookies of the device, __Host-s and __Host-m. Another device that had this
+ * address before, or an attacker, can leave others in the browser; they must not take the place of
+ * ours. An address that is longer than path or query gives an empty path. */
 struct http_head {
 	enum http_way way;
 	char path[40];
@@ -70,10 +72,12 @@ struct http_request {
 	uint16_t code;	   /* 0: not complete */
 	uint8_t seen;	   /* a bit for each known header */
 	uint8_t bad;
-	uint8_t present;  /* the header of the value that the parser reads */
-	char name[16];	  /* of the present header; longer: not interesting */
-	uint8_t name_len; /* up to sizeof(name) */
-	bool in_value;	  /* the parser reads the value of a header, not its name */
+	uint8_t present;   /* the header of the value that the parser reads */
+	char name[16];	   /* of the present header; longer: not interesting */
+	uint8_t name_len;  /* up to sizeof(name) */
+	uint8_t cookie_at; /* where the cookie of now begins in its field */
+	bool cookie_skip;  /* it is not ours */
+	bool in_value;	   /* the parser reads the value of a header, not its name */
 	bool in_query;
 	bool bad_address;
 	bool head_done;

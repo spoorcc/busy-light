@@ -88,6 +88,7 @@ static int replace(struct job *j)
 	if ((rc != -EROFS) && (rc != -ENOSPC)) {
 		return rc;
 	}
+	j->tools->pass(); /* both can take seconds */
 	rc = cfg_store_format(&j->store);
 	j->tools->pass();
 	if ((j->len > 0U) && (cfg_store_put(&j->store, j->tools->slot, j->len) != 0)) {
@@ -113,13 +114,14 @@ static int record(struct job *j)
 /* Step 2. */
 static int empty_connection(struct job *j, const struct cfg_flash *flash)
 {
-	int rc = 0;
+	int rc;
 
-	if (flash != NULL) {
-		(void)open_store(j, flash); /* the format needs what it found, not its result */
-		rc = cfg_store_format(&j->store);
-		j->tools->pass();
+	if (flash == NULL) {
+		return -EIO; /* it did not open: its old content can come back */
 	}
+	(void)open_store(j, flash); /* the format needs what it found, not its result */
+	rc = cfg_store_format(&j->store);
+	j->tools->pass();
 	return rc;
 }
 
@@ -128,15 +130,16 @@ static int reduce_identity(struct job *j, const struct cfg_flash *flash)
 {
 	int rc = 0;
 
-	if (flash != NULL) {
-		(void)open_store(j, flash);
-		j->len = 0U;
-		if (j->has_passphrase) {
-			rc = change(j, CFG_ID_PASSPHRASE, j->passphrase, PASSPHRASE_LEN);
-		}
-		rc = (rc == 0) ? replace(j) : -ENOTEMPTY;
-		j->tools->pass();
+	if (flash == NULL) {
+		return -EIO;
 	}
+	(void)open_store(j, flash);
+	j->len = 0U;
+	if (j->has_passphrase) {
+		rc = change(j, CFG_ID_PASSPHRASE, j->passphrase, PASSPHRASE_LEN);
+	}
+	rc = (rc == 0) ? replace(j) : -ENOTEMPTY;
+	j->tools->pass();
 	return rc;
 }
 

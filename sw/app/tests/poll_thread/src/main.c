@@ -170,6 +170,16 @@ static void find_poll(const struct k_thread *thread, void *to)
 }
 
 /* A new start of the device with the flash as it is. The poll thread sleeps, so it has no lock. */
+static char cert_thread[CONFIG_THREAD_MAX_NAME_LEN];
+int __real_poll_cert_check(const uint8_t *der, size_t len, struct poll_cert_info *to);
+int __wrap_poll_cert_check(const uint8_t *der, size_t len, struct poll_cert_info *to)
+{
+	if (cert_thread[0] == '\0') { /* the first one */
+		(void)k_thread_name_copy(k_current_get(), cert_thread, sizeof(cert_thread));
+	}
+	return __real_poll_cert_check(der, len, to);
+}
+
 static void restart(void)
 {
 	k_tid_t poll = NULL;
@@ -633,8 +643,12 @@ ZTEST(poll_thread, test_the_start_with_a_stored_connection)
 			zassert_ok(cfg_service_init(CFG_CONNECTION, &flash.api));
 		}
 		client.calls = 0U;
+		cert_thread[0] = '\0';
 		poll_thread_start();
 		loop(3000U);
+		/* it needs more stack than the main thread has */
+		zassert_true((damage == 1) || (strcmp(cert_thread, "poll") == 0), "%s",
+			     cert_thread);
 		zassert_equal(client.calls, (damage == 0) ? 1U : 0U);
 		zassert_str_equal(info().url, (damage == 0) ? "https://a.example/a" : "");
 		zassert_equal(info().token, damage == 0);

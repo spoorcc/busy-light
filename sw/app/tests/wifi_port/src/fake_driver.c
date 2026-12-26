@@ -131,6 +131,9 @@ static int ap_enable(const struct device *dev, struct net_if *iface,
 static int ap_disable(const struct device *dev, struct net_if *iface)
 {
 	ARG_UNUSED(dev);
+	if (drv.ap_stop_rc != 0) {
+		return drv.ap_stop_rc;
+	}
 	drv.ap = false;
 	net_if_dormant_on(iface);
 	return 0;

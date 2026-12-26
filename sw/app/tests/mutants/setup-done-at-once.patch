@@ -1,0 +1,12 @@
+--- a/sw/app/src/web/web_setup.c
++++ b/sw/app/src/web/web_setup.c
+@@ -129,7 +129,8 @@
+ 	}
+ 	code = web_answer_done(to, 200);
+ 	to->keep = false;
+-	to->then = finish; /* it stops this network: the phone must get the answer before */
++	finish();
++	to->then = NULL; /* it stops this network: the phone must get the answer before */
+ 	return code;
+ }
+ 

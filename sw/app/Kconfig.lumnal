@@ -306,6 +306,12 @@ config LUMNAL_WIFI
 	  SYS-012, SYS-013, SW-030 (plan 39). The image of the device has it off only until the
 	  memory was measured on a board (D121, D123).
 
+config LUMNAL_MEASURE
+	bool "Write the lowest free memory to the console"
+	depends on LUMNAL_PUSH && SYS_HEAP_RUNTIME_STATS && MBEDTLS_MEMORY_DEBUG
+	help
+	  For a measurement on a board (SW-002, RISK-072). Not for a product.
+
 config LUMNAL_WIFI_STACK
 	int "Stack of the Wi-Fi thread in bytes"
 	default 4096

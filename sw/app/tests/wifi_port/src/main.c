@@ -64,6 +64,8 @@ int wifi_radio_stop(void)
 	return 0;
 }
 
+bool wifi_radio_has(const uint8_t mac[6]) { return !drv.event_lost || (mac[5] != 1U); }
+
 int wifi_radio_send_away(const uint8_t mac[6])
 {
 	seen.away[seen.aways] = mac[5];
@@ -271,10 +273,59 @@ ZTEST(wifi_port, test_a_wrong_password)
 ZTEST(wifi_port, test_a_network_that_is_not_there)
 {
 	zassert_ok(port->join(&home, 3U));
-	fake_failed(WIFI_STATUS_CONN_AP_NOT_FOUND);
+	for (uint32_t i = 1U; i <= 3U; i++) {
+		zassert_equal(seen.count, 0U, "one lost beacon is no answer");
+		zassert_equal(drv.connects, i);
+		fake_failed(WIFI_STATUS_CONN_AP_NOT_FOUND);
+		run(100U);
+	}
 	run(5000U);
 	expect(WE_NOT_FOUND, 3U);
-	zassert_equal(drv.connects, 1U);
+	zassert_equal(drv.connects, 3U);
+}
+
+/* The router ends the link before there is an address. */
+ZTEST(wifi_port, test_a_loss_before_the_address)
+{
+	joined(3U);
+	for (uint32_t i = 2U; i <= 3U; i++) {
+		fake_lost();
+		run(100U);
+		zassert_equal(drv.connects, i, "again");
+		zassert_str_equal(drv.psk, "home password");
+		zassert_equal(seen.count, 0U);
+		fake_joined();
+		run(100U);
+		expect(WE_JOINED, 3U);
+	}
+	fake_lost();
+	run(5000U);
+	expect(WE_LOST, 3U);
+	zassert_equal(drv.connects, 3U);
+}
+
+/* The driver tells the end of the link when there is no link yet. */
+ZTEST(wifi_port, test_a_loss_during_the_join)
+{
+	zassert_ok(port->join(&home, 3U));
+	wifi_mgmt_raise_disconnect_result_event(drv_sta, 0);
+	drv.state = F_STARTED;
+	run(100U);
+	zassert_equal(drv.connects, 2U);
+	zassert_equal(seen.count, 0U);
+}
+
+/* A device that is not set up can have power for a month. */
+ZTEST(wifi_port, test_a_join_after_a_month)
+{
+	joined(1U);
+	zassert_ok(port->join(NULL, 0U));
+	run(100U);
+	k_sleep(K_HOURS(24 * 30));
+	seen.count = 0U;
+	zassert_ok(port->join(&home, 2U));
+	run(100U);
+	zassert_equal(drv.connects, 2U);
 }
 
 ZTEST(wifi_port, test_a_failure_without_a_reason)
@@ -310,8 +361,13 @@ ZTEST(wifi_port, test_a_result_before_the_call_returns)
 	run(100U);
 	drv.early = WIFI_STATUS_CONN_AP_NOT_FOUND;
 	zassert_ok(port->join(&home, 2U));
-	k_msleep(1);
+	run(100U);
+	fake_failed(WIFI_STATUS_CONN_AP_NOT_FOUND);
+	run(100U);
+	fake_failed(WIFI_STATUS_CONN_AP_NOT_FOUND);
+	run(100U);
 	expect(WE_NOT_FOUND, 2U);
+	zassert_equal(drv.connects, 4U);
 }
 
 /* An address of the old join, or of the setup network, is no news. */
@@ -469,6 +525,15 @@ ZTEST(wifi_port, test_the_setup_network)
 	zassert_false(server_runs());
 	drv.ap_rc = 0;
 	zassert_ok(port->ap("Lumnal-ABCDEF", "PASSPHRASEOF2345"), "and again");
+
+	/* a stop that fails is not the end of it */
+	drv.ap_stop_rc = -EIO;
+	zassert_equal(port->ap(NULL, NULL), -EIO);
+	run(100U);
+	zassert_true(drv.ap);
+	drv.ap_stop_rc = 0;
+	run(100U);
+	zassert_false(drv.ap);
 }
 
 ZTEST(wifi_port, test_one_client)
@@ -496,6 +561,19 @@ ZTEST(wifi_port, test_one_client)
 	run(100U);
 	zassert_equal(seen.aways, 5U, "its place is free");
 	zassert_true(server_runs());
+}
+
+/* The event of a client that left can be lost. */
+ZTEST(wifi_port, test_a_client_without_an_end)
+{
+	zassert_ok(port->ap("Lumnal-ABCDEF", "PASSPHRASEOF2345"));
+	fake_client(1U, true);
+	run(100U);
+	drv.event_lost = true;
+	run(100U);
+	fake_client(2U, true);
+	run(100U);
+	zassert_equal(seen.aways, 0U, "the place is free");
 }
 
 /* A client that comes at the end of the setup network has no effect on the next one. */

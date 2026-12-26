@@ -678,5 +678,12 @@ These do not change a requirement. The reason stands beside each.
 | `wifi_port` has functions for the thread and events from the driver | Also `pass`, which the Wi-Fi thread calls two times in a second | The driver tells some things too early or not at all. The port must wait and try again, and the events of the network thread must not wait |
 | One file for the chip | Also `wifi_radio_esp.c` with two calls of the Espressif library | `wifi_mgmt` can switch off the radio and send away one client only in part. The other code can then be tested on the PC |
 | The tables of AES in RAM | In flash (`MBEDTLS_AES_ROM_TABLES`) | It saves 8 KB of RAM. With the tables in RAM the image was over its limit |
+| The main thread loads the stored connection | The poll thread does it, and the start waits | The certificate needs more stack than the main thread has (RV-054) |
+| `POST /api/v1/setup/done` stops the setup network | The answer goes out first, then the network stops | The phone must get the answer (RV-054) |
+| `WE_NOT_FOUND` at the first failure | After three | One lost beacon is no answer (RV-054) |
+| One image for the development board | `build-c3-measure`, with `measure.[ch]` and `dev_board.overlay` | It writes the free memory. The USB connector of the board goes to other pins than ours |
+| The console of the image for our board on UART0 | On the USB of the chip | Our board does not connect UART0, so nobody could read the label line (SW-033) |
+
+The code review is [RV-054](../reviews/RV-054-wifi-and-web-code.md).
 
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

@@ -48,6 +48,8 @@ if(CONFIG_LUMNAL_PUSH)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
 endif()
 
+target_sources_ifdef(CONFIG_LUMNAL_MEASURE app PRIVATE src/measure.c)
+
 # The poll of Jenkins (plan 38).
 if(CONFIG_LUMNAL_POLL)
   include(${CMAKE_CURRENT_SOURCE_DIR}/build_date.cmake)

@@ -42,15 +42,17 @@ static K_MUTEX_DEFINE(lock);
 
 /* Under the lock. */
 static enum link link;
-static uint32_t link_ms; /* since when it leaves, or from when a join may start */
+static uint32_t link_ms; /* since when it leaves, or since when the driver could not start a join */
 static struct wifi_login want;
 static bool wanted;   /* a join that did not start yet */
+static bool rest;     /* the driver could not start it: not at once again */
 static bool starting; /* the driver tells a refusal two times: as an event, and to the caller */
 static int early;     /* the result of a join that came in this time; NO_RESULT: none */
 static bool refused;  /* the event of a refusal comes later */
 static uint8_t tries;
 static uint32_t attempt;
 static bool dhcp_wanted;
+static bool has_address; /* since the join */
 static bool scan_done;
 static bool scan_later;
 static struct {
@@ -62,6 +64,7 @@ static struct {
 } client;
 
 /* Only the Wi-Fi thread. */
+static bool ap_stays; /* the driver did not stop the setup network */
 static bool dhcp_on;
 static bool ap_on;
 
@@ -110,7 +113,7 @@ static void found(const struct wifi_scan_result *r)
 static void idle(void)
 {
 	link = L_IDLE;
-	link_ms = k_uptime_get_32();
+	rest = false;
 	dhcp_wanted = false;
 	if (wanted) {
 		wifi_thread_event(WE_NONE, 0U); /* so that the next join does not wait */
@@ -141,17 +144,15 @@ static void join_result(int status)
 	if (status == WIFI_STATUS_CONN_SUCCESS) {
 		link = L_UP;
 		dhcp_wanted = true;
-		forget_login();
+		has_address = false;
 		wifi_thread_event(WE_JOINED, attempt);
 		return;
 	}
 	tries++;
-	if (status == WIFI_STATUS_CONN_AP_NOT_FOUND) {
+	if ((status == WIFI_STATUS_CONN_WRONG_PASSWORD) || (tries >= TRIES)) {
 		forget_login();
-		wifi_thread_event(WE_NOT_FOUND, attempt);
-	} else if ((status == WIFI_STATUS_CONN_WRONG_PASSWORD) || (tries >= TRIES)) {
-		forget_login();
-		wifi_thread_event(WE_REFUSED, attempt);
+		wifi_thread_event(
+		    (status == WIFI_STATUS_CONN_AP_NOT_FOUND) ? WE_NOT_FOUND : WE_REFUSED, attempt);
 	} else {
 		wanted = true;
 	}
@@ -161,7 +162,12 @@ static void join_result(int status)
 static void lost(void)
 {
 	if (link == L_UP) {
-		wifi_thread_event(WE_LOST, attempt);
+		tries++;
+		if (!has_address && (tries < TRIES)) {
+			wanted = true; /* the plan still waits for the address */
+		} else {
+			wifi_thread_event(WE_LOST, attempt);
+		}
 	}
 	if (link == L_JOINING) {
 		join_result(WIFI_STATUS_CONN_FAIL);
@@ -236,6 +242,8 @@ static void on_address(uint64_t event, struct net_if *iface, void *info, size_t 
 	ARG_UNUSED(user);
 	take();
 	if ((link == L_UP) && (iface == sta())) {
+		has_address = true;
+		forget_login();
 		wifi_thread_event(WE_ADDRESS, attempt);
 	}
 	give();
@@ -273,7 +281,8 @@ static void start_join(void)
 	refused = (rc == -EALREADY) && (early == NO_RESULT);
 	if (rc != 0) {
 		link = (rc == -EALREADY) ? L_LEAVING : L_IDLE;
-		link_ms = k_uptime_get_32() + ((rc == -EALREADY) ? 0U : AGAIN_MS);
+		link_ms = k_uptime_get_32();
+		rest = rc != -EALREADY;
 		wanted = true; /* the plan has the time limit */
 	} else if (early != NO_RESULT) {
 		join_result(early);
@@ -297,11 +306,12 @@ static void follow_link(void)
 	bool scan;
 
 	take();
-	if ((link == L_LEAVING) && ((int32_t)(now - link_ms) >= (int32_t)LEAVE_MS)) {
+	if ((link == L_LEAVING) && ((now - link_ms) >= LEAVE_MS)) {
 		idle();
 	}
 	dhcp = dhcp_wanted;
-	begin = wanted && (link == L_IDLE) && ((int32_t)(now - link_ms) >= 0);
+	rest = rest && ((now - link_ms) < AGAIN_MS);
+	begin = wanted && (link == L_IDLE) && !rest;
 	scan = scan_later && (link != L_LEAVING);
 	scan_later = scan_later && !scan;
 	give();
@@ -332,11 +342,22 @@ static int dhcp_server_start(void)
 static void follow_clients(void)
 {
 	uint8_t away[AWAY_MAX][MAC_LEN];
+	uint8_t mac[MAC_LEN];
 	size_t count;
 	bool left;
+	bool there;
 	int rc;
 
 	take();
+	there = client.there;
+	(void)memcpy(mac, client.mac, sizeof(mac));
+	give();
+	/* its event can be lost: the queue of net_mgmt has an end */
+	there = there && !wifi_radio_has(mac);
+	take();
+	if (there) {
+		client_went(mac);
+	}
 	count = client.away_count;
 	(void)memcpy(away, client.away, sizeof(away));
 	client.away_count = 0U;
@@ -359,10 +380,22 @@ static void follow_clients(void)
 	}
 }
 
+/* 0: it is off. */
+static int ap_stop(void)
+{
+	int rc = net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U);
+
+	ap_stays = rc != 0;
+	return rc;
+}
+
 static void pass(void)
 {
 	follow_link();
 	follow_clients();
+	if (ap_stays) {
+		(void)ap_stop();
+	}
 }
 
 static int scan(void)
@@ -477,6 +510,7 @@ static int ap_up(const char *ssid, const char *password)
 		return rc;
 	}
 	ap_on = true;
+	ap_stays = false;
 	return 0;
 }
 
@@ -486,7 +520,7 @@ static int ap(const char *ssid, const char *password)
 		return ap_up(ssid, password);
 	}
 	ap_down();
-	return net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U);
+	return ap_stop();
 }
 
 static uint32_t address(void)

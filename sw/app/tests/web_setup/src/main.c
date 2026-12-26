@@ -337,13 +337,21 @@ ZTEST(web_setup, test_methods)
 	zassert_equal(post("/api/v1/push", HOST ORIGIN JSON, "{}"), 404);
 }
 
+/* "Done" stops the setup network, so the answer must go out before. */
 ZTEST(web_setup, test_the_end)
 {
+	wifi.info.state = W_DONE;
 	zassert_equal(post(DONE, HOST ORIGIN JSON, "{}"), 200);
-	expect_body("{}");
-	wifi.done_rc = -EBUSY;
+	zassert_mem_equal(request.answer.body, "{}", request.answer.len);
+	zassert_equal(wifi.dones, 0U);
+	zassert_not_null(strstr(head, "Connection: close\r\n"));
+	zassert_not_null(request.answer.then);
+	request.answer.then();
+	zassert_equal(wifi.dones, 1U);
+	wifi.info.state = W_SETUP;
 	zassert_equal(post(DONE, HOST ORIGIN JSON, "{}"), 409);
-	zassert_equal(wifi.dones, 2U);
+	zassert_is_null(request.answer.then);
+	zassert_equal(wifi.dones, 1U);
 }
 
 ZTEST_SUITE(web_setup, NULL, NULL, before, NULL, NULL);

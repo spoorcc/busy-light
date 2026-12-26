@@ -14,6 +14,12 @@ import check_wifi_image as image  # noqa: E402
 DRAM_USED = 367584
 OBJECTS_RAM = 4220
 USAGE = 2
+POLLS = 5
+SERVICES = """3fc8f90c 00000014 d __z_net_socket_service_dhcpv4_server
+3fcb1a6c 00000004 b __z_net_socket_service_idx_dhcpv4_server
+3fc8f920 00000014 d __z_net_socket_service_resolve_svc
+3fc8f934 00000028 d __z_net_socket_service_v4_svc
+"""
 
 ELF = """zephyr.elf  :
 section            size         addr
@@ -55,7 +61,7 @@ def test_the_button(flags: str, good: bool) -> None:
     assert image.button_has_pull_up(f"button-gpios = < &gpio0 {flags} >;   /* x */") is good
 
 
-def fake_build(tmp_path: Path, bss: int, extra: str = "") -> tuple[Path, str]:
+def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tuple[Path, str]:
     """A build folder, and tools that answer with fixed text."""
     build = tmp_path / "build"
     for part in ("web", "wifi", "net"):
@@ -64,11 +70,11 @@ def fake_build(tmp_path: Path, bss: int, extra: str = "") -> tuple[Path, str]:
         (folder / "a.c.obj").touch()
     zephyr = build / "zephyr"
     zephyr.mkdir()
-    (zephyr / ".config").write_text("CONFIG_LUMNAL_WIFI=y\n")
+    (zephyr / ".config").write_text(f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n")
     (zephyr / "zephyr.bin").write_bytes(b"x" * 100)
     (zephyr / "zephyr.dts").write_text("button-gpios = < &gpio0 0x5 0x11 >;\n")
     (tmp_path / "elf").write_text(ELF.replace("164768", str(bss)))
-    names = "\n".join(image.NEEDED) + extra
+    names = "\n".join(image.NEEDED) + extra + "\n" + SERVICES
     (tmp_path / "x-size").write_text(
         f'#!/bin/sh\ncase "$2" in *.elf) cat "{tmp_path}/elf";; *) echo ".bss.a 40000 0";; esac\n'
     )
@@ -86,6 +92,18 @@ def test_a_complete_check(tmp_path: Path) -> None:
     assert image.main([str(build)]) == USAGE
 
 
+def test_a_socket_service_that_cannot_start(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The default of Zephyr was 3: no DHCP server on the chip (RV-054)."""
+    assert image.polls_needed(SERVICES) == POLLS
+    build, prefix = fake_build(tmp_path, 160000, polls=POLLS - 1)
+    conf = tmp_path / "wifi.conf"
+    conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
+    assert image.main([str(build), prefix, str(conf)]) == 1
+    assert "CONFIG_ZVFS_POLL_MAX" in capsys.readouterr().err
+
+
 def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     build, prefix = fake_build(tmp_path, 164768, "\nsim_wifi_join")
     conf = tmp_path / "wifi.conf"
@@ -100,7 +118,7 @@ def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
 def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
     """Plan 39 section 4.10."""
     got: dict[str, str] = {}
-    for name in ("push_check", "poll_check", "wifi_check"):
+    for name in ("prj", "push_check", "poll_check", "wifi_check"):
         got |= image.options((ROOT / f"sw/app/{name}.conf").read_text())
     want = {
         "CONFIG_LUMNAL_WIFI": "y",
@@ -114,5 +132,7 @@ def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
         "CONFIG_NET_DHCPV4_OPTION_NTP_SERVER": "y",
         "CONFIG_NET_MAX_CONTEXTS": "10",
         "CONFIG_NET_MAX_CONN": "10",
+        "CONFIG_ZVFS_POLL_MAX": "8",
+        "CONFIG_LOG_PRINTK": "n",
     }
     assert {k: got.get(k) for k in want} == want

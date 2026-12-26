@@ -308,3 +308,30 @@ Findings:
 - **F62 Info.** The time has no protection (SNTP). A person on the network can make an expired certificate valid. Plan 38 section 4.4 records this as a known limit of SYS-031, and the report says it.
 
 Checks behind this section: reading of plan 38, ADR-0046, RV-052, `applicability.md` and this matrix, and the runs in the report. Not run: any legal or standards text, a gap analysis against EN 18031-1, a scan for known weak points of the libraries, a penetration test. No compliance claim is made.
+
+## Regulatory check of Wi-Fi, setup and the web interface of plan 39 (2026-12-26; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): **radio** and **connectivity**. The firmware now has code that uses the radio of the chip, with a setup network and a
+web interface. This code runs only in the PC simulation, with a simulated radio. An image for a development board builds and never ran. The image for the
+device has no Wi-Fi. `applicability.md` already assumes radio equipment that is connected to the Internet, so the conformity route does not change on this evidence *(verify)*.
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| CRA Annex I Part I (2)(b), EN 18031-1 *(verify)* | Secure by default; no common default password | SYS-013, SYS-016, SW-030, SW-033 | TC-013, TC-016, TC-389, TC-393 | `docs/verification/reports/sw-wifi-and-web-tests.md` | Partly: PC. Each unit makes its own passphrase, and the user must make a password. The random numbers need a board |
+| CRA Annex I Part I (2)(d), RED Art. 3(3)(d) *(verify)* | Access only for the user | SYS-004, SYS-039, SW-031 | TC-004, TC-039, TC-390 | the same report | Partly: PC. Sessions, a wait after five wrong passwords, a new push token |
+| CRA Annex I Part I (2)(e), (f), RED Art. 3(3)(e) *(verify)* | Protected transfer and storage | SYS-034, SW-030, SW-031 | TC-034, TC-389, TC-390 | the same report | Partly: TLS in the network of the user, WPA2 or WPA3 during setup. The flash is not encrypted (RISK-013) |
+| CRA Annex I Part I (2)(m) *(verify)* | The user can remove all data | SYS-041 | TC-391 | the same report | Partly: PC. A search of the flash found no secret after a factory reset. The area of the Wi-Fi library needs a board |
+| CRA Annex I Part I (2)(l) *(verify)* | Record of security events | SW-036 | TC-396 | the same report | Partly: 32 events in RAM, which a restart clears. If this is enough is open |
+| CRA Annex I Part I (2)(h) to (j) *(verify)* | The device keeps its function under attack | SW-032, SW-035 | TC-392, TC-395 | the same report | Partly: PC |
+| RED Art. 3(2), EN 300 328 *(verify)* | Use of the spectrum | none yet | none | None | Open: the radio never ran. The power limit of the module applies |
+| CRA Annex I Part II (1) *(verify)* | A list of the software components | SYS-044 | TC-044 | `technical-file/05-cybersecurity/software-components.md` | Partly: a list by hand of one build, not from a release |
+| CRA Annex II, instructions for the user *(verify)* | Setup, secure use, removal of data | SYS-012, SYS-017, SYS-041 | TC-397 | `docs/user/installation.md`, `docs/user/user-guide.md` | Partly: drafts. No person has tested them |
+
+Findings:
+- **F63 High.** The firmware has no update over the network (SYS-029). A weak point in the Wi-Fi library or in the IP stack stays in each unit (RISK-075). For units for sale this is a gap *(verify)*.
+- **F64 Medium.** Five libraries of Espressif are closed. We cannot read them, and we do not follow their security messages yet.
+- **F65 Medium.** Everyone who holds the device can take it over with the button. The owner accepted this direction (ADR-0039). The manual must say it.
+- **F66 Medium.** After "set up again" the login for Jenkins stays and the poll goes on. The guide says to use a factory reset before the device goes to another person.
+- **F67 Medium, corrected.** The console of the image was on two pins that our board does not connect. The passphrase could not be read over USB, as SW-033 asks. It is now on the USB of the chip. It is not tested on a board.
+- **F68 Info.** The name of the network and the last events are only visible after a login. They have no name of a person, but a network name can be personal data *(verify)*.
+
+Checks behind this section: reading of plan 39, ADR-0047 to ADR-0049, `applicability.md` and this matrix, and the runs in the report. Not run: any legal or standards text, a gap analysis against EN 18031-1, a scan for known weak points, a penetration test, a radio measurement. No compliance claim is made.

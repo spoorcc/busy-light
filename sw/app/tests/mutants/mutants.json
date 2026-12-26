@@ -1274,6 +1274,76 @@
       "file": "sw/app/src/wifi/wifi_thread.c",
       "suite": "wifi_thread",
       "description": "The server keeps an address that the router took back."
+    },
+    {
+      "name": "port-late-clock",
+      "patch": "port-late-clock.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "No join after 25 days without one."
+    },
+    {
+      "name": "port-loss-before-address",
+      "patch": "port-loss-before-address.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A loss before the address ends the attempt."
+    },
+    {
+      "name": "port-client-stays",
+      "patch": "port-client-stays.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A client whose end was lost keeps the place."
+    },
+    {
+      "name": "port-setup-goes-on",
+      "patch": "port-setup-goes-on.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A stop of the setup network that failed is not repeated."
+    },
+    {
+      "name": "cookie-of-others",
+      "patch": "cookie-of-others.patch",
+      "file": "sw/app/src/net/http_request.c",
+      "suite": "http_request",
+      "description": "A long cookie of another device pushes ours out."
+    },
+    {
+      "name": "event-flush",
+      "patch": "event-flush.patch",
+      "file": "sw/app/src/event_log.c",
+      "suite": "event_log",
+      "description": "A stranger pushes the other events out of the list."
+    },
+    {
+      "name": "reset-closed-area",
+      "patch": "reset-closed-area.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "A factory reset is complete although an area did not open."
+    },
+    {
+      "name": "poll-load-main-stack",
+      "patch": "poll-load-main-stack.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The main thread reads the stored certificate; its stack is too small."
+    },
+    {
+      "name": "setup-done-at-once",
+      "patch": "setup-done-at-once.patch",
+      "file": "sw/app/src/web/web_setup.c",
+      "suite": "web_setup",
+      "description": "The setup network stops before the answer to \"done\"."
+    },
+    {
+      "name": "setup-dns-one-try",
+      "patch": "setup-dns-one-try.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "A name server that did not start is not tried again."
     }
   ]
 }

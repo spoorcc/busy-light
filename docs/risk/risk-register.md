@@ -817,11 +817,11 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 ### RISK-072 Not enough memory at run time beside Wi-Fi
 
 - **Hazard / failure mode:** The device restarts, or refuses connections
-- **Cause:** The Wi-Fi library, TLS, push and poll share about 370 KB. Only the static part was measured, in a build (2026-12-26)
+- **Cause:** The Wi-Fi library, TLS, push and poll share about 370 KB. Only the static part was measured, in a build: 358 832 of 378 640 bytes, with heaps of 55 660 and 60 000 bytes in it (2026-12-26)
 - **Effect:** The light does not show the status, or the chip must change after the board is ordered
 - **Severity (1-5):** 4  **Likelihood (1-5):** 3  **Initial risk:** 12 (assistant estimate, plan 39; the owner assesses)
 - **Mitigated by:** SW-002, SYS-026, SW-032
-- **Residual risk (after mitigation):** Not assessed. Needs a board. The assistant advises to measure before the main board is ordered.
+- **Residual risk (after mitigation):** Not assessed. Needs a board: `docs/verification/wifi-board-procedure.md` section 2. The assistant advises to measure before the main board is ordered.
 - **Verified by:** TC-026, TC-102
 - **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
 

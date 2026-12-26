@@ -1,0 +1,11 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -117,7 +117,7 @@
+ 	int rc;
+ 
+ 	if (flash == NULL) {
+-		return -EIO; /* it did not open: its old content can come back */
++		return 0;
+ 	}
+ 	(void)open_store(j, flash); /* the format needs what it found, not its result */
+ 	rc = cfg_store_format(&j->store);

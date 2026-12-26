@@ -14,6 +14,13 @@
 #include <zephyr/dt-bindings/gpio/gpio.h>
 
 / {
+	/* SW-033: the console is the USB connector of our board, that is the USB of the chip. The pins of UART0
+	 * are unused there. A development board needs dev_board.overlay. */
+	chosen {
+		zephyr,console = &usb_serial;
+		zephyr,shell-uart = &usb_serial;
+	};
+
 	lumnal_pins: lumnal-pins {
 		compatible = "lumnal,pins";
 		cc-ok-1a5-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;

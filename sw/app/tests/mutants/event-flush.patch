@@ -1,0 +1,11 @@
+--- a/sw/app/src/event_log.c
++++ b/sw/app/src/event_log.c
+@@ -23,7 +23,7 @@
+ {
+ 	size_t i = 0U;
+ 
+-	while ((i < count) && (back(i)->kind != kind) && by_stranger(kind) &&
++	while ((i < count) && (back(i)->kind != kind) && false &&
+ 	       by_stranger(back(i)->kind)) {
+ 		i++;
+ 	}

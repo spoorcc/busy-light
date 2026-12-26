@@ -16,6 +16,7 @@ from pathlib import Path
 PARTS_MAX = 40960  # src/web, src/wifi and src/net together
 DRAM_MAX = 364000  # the complete image, of 378 640
 FLASH_MAX = 1376256  # 75 % of a slot (SYS-026)
+POLL_EVENT = 20  # struct net_socket_service_event of Zephyr v4.5.0
 ARGUMENTS = 3  # at least: one file with options
 RAM_SECTION = re.compile(r"\.(s?bss|s?data|noinit)")
 SIMULATION = ("sim_state", "sim_panel", "sim_wifi", "wifi_port_sim", "led_driver_sim")
@@ -58,6 +59,16 @@ def dram_used(size_output: str) -> int:
     return address + size - by_name[".dram0.dummy"][1]
 
 
+def polls_needed(symbols: str) -> int:
+    """What the socket service of Zephyr must wait for: the sockets of each service and its own.
+
+    With a smaller CONFIG_ZVFS_POLL_MAX its thread ends at the start, and Zephyr tells it only in
+    the log. Then there is no DHCP server, and nobody can set the device up.
+    """
+    rows = re.findall(r"^\w+ (\w+) \w __z_net_socket_service_(?!idx_)\w+$", symbols, re.MULTILINE)
+    return 1 + sum(int(size, 16) for size in rows) // POLL_EVENT
+
+
 def button_has_pull_up(dts: str) -> bool:
     """HW-007: the button has no resistor on the board. 0x10 is GPIO_PULL_UP."""
     flags = re.search(r"button-gpios = < &gpio0 0x5 (0x[0-9a-f]+) >", dts)
@@ -71,7 +82,8 @@ def run(*command: str) -> str:
 def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
     zephyr = build / "zephyr"
     elf = str(zephyr / "zephyr.elf")
-    findings = lost_options([c.read_text() for c in confs], (zephyr / ".config").read_text())
+    config = (zephyr / ".config").read_text()
+    findings = lost_options([c.read_text() for c in confs], config)
     objects = [
         str(o)
         for part in ("web", "wifi", "net")
@@ -89,9 +101,14 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
         print(f"wifi image: {what}: {size} of {limit} bytes")
         if not 0 < size <= limit:
             findings.append(f"{what} is not in its limit")
-    symbols = run(f"{prefix}nm", elf)
+    symbols = run(f"{prefix}nm", "-S", elf)
     findings += [f"code of the simulation: {s}" for s in SIMULATION if s in symbols]
     findings += [f"not in the image: {s}" for s in NEEDED if s not in symbols]
+    needed = polls_needed(symbols)
+    polls = int(options(config).get("CONFIG_ZVFS_POLL_MAX", "0"))
+    print(f"wifi image: the socket service waits for {needed} sockets of {polls}")
+    if needed > polls:
+        findings.append("the socket service cannot start: CONFIG_ZVFS_POLL_MAX")
     if not button_has_pull_up((zephyr / "zephyr.dts").read_text()):
         findings.append("the pin of the button has no pull-up")
     return findings

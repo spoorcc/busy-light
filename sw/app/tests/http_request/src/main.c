@@ -155,20 +155,20 @@ ZTEST(http_request, test_the_way_and_the_address)
 static const char *field(size_t i)
 {
 	const struct http_head *h = &fake.head;
-	const char *const all[] = {h->host,   h->origin, h->type,     h->auth,
-				   h->cookie, h->csrf,	 h->automatic};
+	const char *const all[] = {h->host, h->origin,	  h->type,  h->auth,
+				   h->csrf, h->automatic, h->cookie};
 
 	return all[i];
 }
 
+/* The cookies have their own test. */
 ZTEST(http_request, test_each_header)
 {
 	static const struct {
 		const char *name;
 		size_t cap;
-	} all[] = {{"Host", 64U},	   {"ORIGIN", 72U},  {"content-type", 32U},
-		   {"Authorization", 48U}, {"Cookie", 160U}, {"X-Lumnal-Csrf", 33U},
-		   {"x-lumnal-auto", 2U}};
+	} all[] = {{"Host", 64U},	   {"ORIGIN", 72U},	   {"content-type", 32U},
+		   {"Authorization", 48U}, {"X-Lumnal-Csrf", 33U}, {"x-lumnal-auto", 2U}};
 	char text[400];
 	char value[200];
 
@@ -210,6 +210,44 @@ ZTEST(http_request, test_each_header)
 	answers("POST /small HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nHost: x\r\n\r\n",
 		200);
 	zassert_str_equal(fake.head.host, "");
+}
+
+static void cookies(const char *sent, const char *want)
+{
+	char text[1200];
+
+	(void)snprintf(text, sizeof(text), "GET /small HTTP/1.1\r\nCookie: %s\r\n\r\n", sent);
+	answers(text, 200);
+	zassert_str_equal(fake.head.cookie, want, "%s", sent);
+}
+
+/* Cookies of another device that had this address before stay in the browser. */
+ZTEST(http_request, test_cookies)
+{
+	char other[300];
+	char text[1100];
+	char ours[128];
+	char all[200];
+
+	(void)memset(other, 'v', sizeof(other));
+	(void)memcpy(other, "id=", 3U);
+	other[sizeof(other) - 1U] = '\0';
+	(void)snprintf(ours, sizeof(ours), "__Host-s=%032d;", 5);
+	(void)snprintf(all, sizeof(all), "%s__Host-m=%048d;", ours, 7);
+	(void)snprintf(text, sizeof(text), "%s; __Host-s=%032d; %s; __Host-m=%048d; %s", other, 5,
+		       other, 7, other);
+	cookies(text, all);
+	(void)snprintf(text, sizeof(text), "__Host-s=%032d; __Host-m=%048d; a=1", 5, 7);
+	(void)strcat(all, "a=1"); /* the last one can stay when it is short */
+	cookies(text, all);
+	(void)snprintf(text, sizeof(text), "a=1; b=2;;  c=3; __Host-s=%032d; ", 5);
+	cookies(text, ours);
+	cookies("__Host-x=1; __Host-s", "__Host-s");
+	/* one of ours that is too long: none */
+	(void)snprintf(text, sizeof(text), "__Host-s=%0200d", 5);
+	cookies(text, "");
+	answers("GET /small HTTP/1.1\r\nCookie: __Host-s=1\r\nCookie: __Host-m=1\r\n\r\n", 200);
+	zassert_str_equal(fake.head.cookie, "", "two headers");
 }
 
 /* A zero byte must not cut a value, so that the rest is not seen. */

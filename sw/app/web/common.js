@@ -88,8 +88,9 @@ function row(net) {
   return item;
 }
 
-async function search(again) {
-  const { code, data } = await ask("networks" + (again ? "?again=1" : ""));
+// auto: the page asks by itself, which must not keep a session open
+async function search(again, auto) {
+  const { code, data } = await ask("networks" + (again ? "?again=1" : ""), undefined, auto ? { "X-Lumnal-Auto": "1" } : {});
   if (screen !== "networks") { return; }
   const nets = data.networks || [];
   if (code === 200) { $("list").replaceChildren(...nets.map(row)); }
@@ -98,7 +99,7 @@ async function search(again) {
   $("searching").hidden = !busy && nets.length > 0;
   $("searching").textContent = code === 0 ? LOST
     : busy ? "Searching for networks." : "No networks found. Put Lumnal near your router.";
-  if (busy) { timer = setTimeout(() => search(false), 1000); }
+  if (busy) { timer = setTimeout(() => search(false, true), 1000); }
 }
 
 $("again").onclick = () => { $("again").disabled = true; search(true); };
