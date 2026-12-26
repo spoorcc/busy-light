@@ -191,6 +191,8 @@ static int sim_join(const struct wifi_login *login, uint32_t attempt)
 
 static int sim_off(void) { return sim_join(NULL, 0U); }
 
+static void sim_pass(void) {}
+
 static int sim_scan(void)
 {
 	(void)k_work_schedule(&scan_later, K_MSEC(SCAN_MS));
@@ -230,6 +232,7 @@ const struct wifi_port *wifi_port_get(void)
 {
 	static const struct wifi_port port = {.on = sim_on,
 					      .off = sim_off,
+					      .pass = sim_pass,
 					      .scan = sim_scan,
 					      .ap = sim_ap,
 					      .ap_iface = sim_ap_iface,

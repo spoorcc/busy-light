@@ -6,6 +6,9 @@
 #    static RAM of src/net/. No device gets this image;
 # 1c. the same with the poll of Jenkins on (plan 38 M17): limits its static RAM, and expects none of
 #    its code in the other images. Both images must have the locks of the TLS library;
+# 1d. the same with Wi-Fi (plan 39 6.3): the image for a development board, with the closed Wi-Fi
+#    libraries of Espressif. west downloads them and checks their SHA-256. It checks the RAM, the
+#    size, the options and the button (check_wifi_image.py). Nothing here runs the radio;
 # 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
 #    text of the power cap exactly once (it boots and does not reset);
 # 3. the same with settings in the flash (SW-023): it must start the stored flow.
@@ -100,7 +103,18 @@ if ((poll_ram == 0 || area_ram <= 0 || poll_ram + area_ram > POLL_RAM_MAX)); the
   echo "sim_target: the static RAM of the poll is not in its limit" >&2
   exit 1
 fi
-for build in build-c3-push build-c3-poll; do # several threads use the TLS library (RV-052)
+
+echo "== sim: ESP32-C3 image with Wi-Fi (build check only)"
+west blobs fetch hal_espressif
+west build -b esp32c3_devkitm -d build-c3-wifi sw/app -- \
+  "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf"
+python3 -I scripts/check_wifi_image.py build-c3-wifi "$BIN" sw/app/{push,poll,wifi}_check.conf
+if grep -E '^CONFIG_(LUMNAL_)?WIFI=y' build-c3/zephyr/.config; then
+  echo "sim_target: Wi-Fi is in build-c3 before the memory was measured on a board (D121, D123)" >&2
+  exit 1
+fi
+
+for build in build-c3-push build-c3-poll build-c3-wifi; do # several threads use the TLS library (RV-052)
   "${BIN}nm" "$build/zephyr/zephyr.elf" >"$build/names"
   if ! grep -q ' buffer_alloc_calloc_mutexed$' "$build/names"; then
     echo "sim_target: the TLS library has no locks in $build" >&2

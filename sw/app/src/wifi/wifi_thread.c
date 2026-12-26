@@ -9,6 +9,7 @@
 #include <mbedtls/platform_util.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/net/hostname.h>
 #include <zephyr/net/net_ip.h>
 
 #include "cfg/cfg_service.h"
@@ -55,8 +56,9 @@ static struct wifi_login stored; /* the network in the settings; empty: none */
 static const struct wifi_port *port;
 static uint32_t attempt;
 static bool ap_on;
-static bool online; /* the network of the user is in use */
-static bool saving; /* the settings have the form, but it is not saved yet */
+static bool online;	/* the network of the user is in use */
+static uint32_t served; /* the address that the server and the poll know */
+static bool saving;	/* the settings have the form, but it is not saved yet */
 
 static void take(void) { (void)k_mutex_lock(&lock, K_FOREVER); }
 static void give(void) { (void)k_mutex_unlock(&lock); }
@@ -314,6 +316,13 @@ static void save(void)
 	}
 }
 
+static void serve(void)
+{
+	served = port->address();
+	net_server_mode(NET_LAN, NULL, served);
+	poll_thread_online(true, port->time_server());
+}
+
 static void act(enum wifi_action action)
 {
 	switch (action) {
@@ -340,10 +349,9 @@ static void act(enum wifi_action action)
 		break;
 	case WA_ONLINE:
 		setup_network(false);
-		net_server_mode(NET_LAN, NULL, port->address());
+		serve();
 		online = true;
 		event_log_add(EV_JOINED);
-		poll_thread_online(true, port->time_server());
 		break;
 	case WA_OFFLINE:
 		setup_network(false);
@@ -397,11 +405,19 @@ static void look_at_save(void)
 	}
 }
 
-/* An event that did not fit in the queue must not leave the device "online" for ever. */
+/* An event that did not fit in the queue must not leave the device "online" for ever. The router
+ * can also give another address while the link stays (P3 of plan 39). */
 static void look_at_address(void)
 {
-	if (((plan.state == W_ONLINE) || (plan.state == W_DONE)) && (port->address() == 0U)) {
+	uint32_t address = port->address();
+
+	if (((plan.state == W_ONLINE) || (plan.state == W_DONE)) && (address == 0U)) {
 		do_step((struct wifi_step){WI_RADIO, WE_LOST});
+	} else if (online && (address != served)) {
+		LOG_INF("a new address");
+		serve();
+	} else {
+		/* it is the same */
 	}
 }
 
@@ -453,6 +469,7 @@ static void run(void *from, void *b, void *c)
 		flow_thread_pattern_wifi(wifi_plan_pattern(&plan, k_uptime_get_32()));
 		supervision_alive(SV_WIFI);
 		take_message();
+		port->pass();
 		look_at_save();
 		look_at_address();
 		look_at_scan();
@@ -474,6 +491,9 @@ void wifi_thread_start(void)
 	online = false;
 	saving = false;
 	port = wifi_port_get();
+#if defined(CONFIG_NET_HOSTNAME_DYNAMIC)
+	report("name", net_hostname_set(identity_get()->host, strlen(identity_get()->host)));
+#endif
 	from = wifi_store_load(&stored);
 	if ((from == WB_EMPTY) && (identity_get()->passphrase[0] == '\0')) {
 		from = WB_FAULT; /* no setup network without its passphrase */

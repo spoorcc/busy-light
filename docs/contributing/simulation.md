@@ -138,7 +138,7 @@ to protect something.
 | Web interface | `sw/app/sim_tests/test_web.py`, `test_web_page.py` | The login, each setting, attacks, a new token, another network, and an open page beside ten messages; then the page in a browser at 320, 360 and 1100 px |
 | Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token, and the section "Ask Jenkins" of the page |
 | Real Jenkins, by hand | `sw/app/sim_tests/real_jenkins.py` | A real Jenkins on the PC with seven jobs: each result, each refusal, the end of a build, and a Jenkins that stops. It needs Java and the path of `jenkins.war`. The checks of each commit do not run it |
-| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll |
+| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll. A second image has Wi-Fi with the closed libraries of Espressif; its size and its options are checked, and it does not run |
 
 ## What the simulation does not show
 

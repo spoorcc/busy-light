@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -301,7 +301,7 @@
+ 		idle();
+ 	}
+ 	dhcp = dhcp_wanted;
+-	begin = wanted && (link == L_IDLE) && ((int32_t)(now - link_ms) >= 0);
++	begin = wanted && (link != L_JOINING) && ((int32_t)(now - link_ms) >= 0);
+ 	scan = scan_later && (link != L_LEAVING);
+ 	scan_later = scan_later && !scan;
+ 	give();

@@ -675,5 +675,8 @@ These do not change a requirement. The reason stands beside each.
 | `cfg_store_purge` only | Also `cfg_store_format` | A locked or full store must be erased before it takes a new image |
 | The LEDs are dark until the first flow | The pattern "starting" | SYS-018 names this state |
 | After a reset the simulation joins "Home" | It opens the setup network, as a new device does | The setup after a reset must be visible on the PC |
+| `wifi_port` has functions for the thread and events from the driver | Also `pass`, which the Wi-Fi thread calls two times in a second | The driver tells some things too early or not at all. The port must wait and try again, and the events of the network thread must not wait |
+| One file for the chip | Also `wifi_radio_esp.c` with two calls of the Espressif library | `wifi_mgmt` can switch off the radio and send away one client only in part. The other code can then be tested on the PC |
+| The tables of AES in RAM | In flash (`MBEDTLS_AES_ROM_TABLES`) | It saves 8 KB of RAM. With the tables in RAM the image was over its limit |
 
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

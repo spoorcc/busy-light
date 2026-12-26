@@ -24,6 +24,7 @@ struct wifi_port {
 	/* Starts the radio, scans, and waits at most 5 s with `pass`. 0 or a negative errno. */
 	int (*on)(void (*pass)(void));
 	int (*off)(void);
+	void (*pass)(void); /* two times in a second: the work that an event left */
 	int (*scan)(void);
 	int (*ap)(const char *ssid, const char *password); /* NULL: off */
 	struct net_if *(*ap_iface)(void); /* of the access point; NULL: only the simulation */

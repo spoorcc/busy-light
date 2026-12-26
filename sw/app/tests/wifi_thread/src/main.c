@@ -10,6 +10,7 @@
 
 #include <psa/crypto.h>
 #include <zephyr/kernel.h>
+#include <zephyr/net/hostname.h>
 #include <zephyr/net/net_ip.h>
 #include <zephyr/ztest.h>
 
@@ -52,6 +53,7 @@ static struct {
 	uint32_t leaves;
 	uint32_t scans;
 	uint32_t offs;
+	uint32_t passes;
 	bool misuse; /* a call from another thread */
 } radio;
 
@@ -151,6 +153,12 @@ static int fake_off(void)
 	return 0;
 }
 
+static void fake_pass(void)
+{
+	check_thread();
+	radio.passes++;
+}
+
 static struct net_if *fake_ap_iface(void) { return &ap_iface; }
 static uint32_t fake_address(void) { return radio.address; }
 static uint32_t fake_time_server(void) { return IP(10, 0, 0, 9); }
@@ -158,6 +166,7 @@ static uint32_t fake_time_server(void) { return IP(10, 0, 0, 9); }
 const struct wifi_port *wifi_port_get(void)
 {
 	static const struct wifi_port port = {.off = fake_off,
+					      .pass = fake_pass,
 					      .scan = fake_scan,
 					      .ap = fake_ap,
 					      .ap_iface = fake_ap_iface,
@@ -607,6 +616,50 @@ ZTEST(wifi_thread, test_a_loss_without_an_event)
 }
 
 /* SW-036: a loss and a join, one time each. */
+/* The router gives another address while the link stays (P3). */
+ZTEST(wifi_thread, test_a_new_address)
+{
+	struct event e[EVENT_LOG_MAX];
+	size_t count;
+
+	configure();
+	restart();
+	give_address(IP(10, 0, 0, 5));
+	expect(W_ONLINE, WR_NONE);
+	count = event_log_read(e, ARRAY_SIZE(e));
+	seen.online = false;
+	radio.address = IP(10, 0, 0, 77);
+	answer(WE_ADDRESS);
+	loop(PASS);
+	expect(W_ONLINE, WR_NONE); /* the server has the new one */
+	zassert_true(seen.online, "the poll starts again");
+	zassert_equal(radio.joins, 1U);
+	zassert_equal(event_log_read(e, ARRAY_SIZE(e)), count, "it was not lost");
+	seen.online = false;
+	loop(2000U);
+	zassert_false(seen.online, "one time");
+}
+
+/* The port does the work that an event left. It gets its turn in each state. */
+ZTEST(wifi_thread, test_the_turn_of_the_port)
+{
+	uint32_t before;
+
+	expect(W_SETUP, WR_NONE);
+	before = radio.passes;
+	loop(5000U);
+	zassert_true(radio.passes - before >= 9U);
+	configure();
+	restart();
+	give_address(IP(10, 0, 0, 5));
+	before = radio.passes;
+	loop(5000U);
+	zassert_true(radio.passes - before >= 9U);
+}
+
+/* SYS-042: mDNS answers for this name. */
+ZTEST(wifi_thread, test_the_name) { zassert_str_equal(net_hostname_get(), id.host); }
+
 ZTEST(wifi_thread, test_the_events)
 {
 	struct event got[2];

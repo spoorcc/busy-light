@@ -1218,6 +1218,62 @@
       "file": "sw/app/src/wifi/wifi_store.c",
       "suite": "wifi_thread",
       "description": "After a reset that failed, the device joins the old network."
+    },
+    {
+      "name": "port-join-too-early",
+      "patch": "port-join-too-early.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A new join does not wait for the end of the old one."
+    },
+    {
+      "name": "port-one-try",
+      "patch": "port-one-try.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "One failure without a reason ends the join."
+    },
+    {
+      "name": "port-refusal-is-a-try",
+      "patch": "port-refusal-is-a-try.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "The refusal of the driver counts as the end of a join."
+    },
+    {
+      "name": "port-second-client",
+      "patch": "port-second-client.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A second client stays on the setup network."
+    },
+    {
+      "name": "port-lease-stays",
+      "patch": "port-lease-stays.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "The next client of the setup network gets no address for a day."
+    },
+    {
+      "name": "port-setup-address-stays",
+      "patch": "port-setup-address-stays.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "The device keeps 192.168.4.1 after the setup."
+    },
+    {
+      "name": "port-radio-on-again",
+      "patch": "port-radio-on-again.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A late scan starts the radio again."
+    },
+    {
+      "name": "wifi-old-address",
+      "patch": "wifi-old-address.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "The server keeps an address that the router took back."
     }
   ]
 }

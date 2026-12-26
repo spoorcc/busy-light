@@ -133,3 +133,22 @@ Code: `sw/app/src/button/`, `reset.[ch]`, `restart_hw.[ch]`, `device_pattern.[ch
 | - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 581 of 16 384 bytes; of the poll: 20 365 of 20 480 bytes. QEMU: booted once and ran for 20 s |
 
 **Not run:** the button, the pull-up and a restart on the chip; that its RAM keeps the request over a restart; the blind test of the patterns with people.
+
+## Step 7: the Wi-Fi code for the chip
+
+Code: `sw/app/src/wifi/wifi_port_zephyr.c`, `wifi_radio_esp.c`, changes in `wifi_thread.c`, `sw/app/wifi_check.conf` and `scripts/check_wifi_image.py`.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| - | All suites with gcov | 674 of 674 cases passed |
+| - | All suites with ASan, LSan and UBSan | 674 of 674 cases passed, no finding |
+| - | `wifi_port_zephyr.c` on the real IP stack, DHCP server and DHCP client of Zephyr, with a false driver | 23 of 23 cases. 265 of 268 lines, 138 of 146 branches. The open lines are errors of Zephyr calls |
+| P3 in part | The router gives another address while the link stays | The server and the poll use the new one. Tested in the suite `wifi_thread`, not in the complete firmware |
+| - | Defect that the tests found | The refusal of a join by the driver can also come as a late event. The port counted it as the end of the next join. Corrected |
+| - | Mutants of this step | 8 of 8 killed |
+| 6.3 | Image for the ESP32-C3 with Wi-Fi, web interface, push and poll | Builds. Static RAM 358 832 of 364 000 bytes (378 640 exist). `src/web`, `src/wifi` and `src/net`: 31 559 of 40 960 bytes. Flash 899 812 of 1 376 256 bytes. All options are set, the button has its pull-up, and no code of the simulation is in it |
+| 6.3 | First build of this image | Static RAM 367 584 bytes: over the limit. The tables of AES went to the flash, which saves 8 KB |
+| - | Images without Wi-Fi | Build. Wi-Fi is not in them. QEMU: booted once and ran for 20 s |
+| - | All simulation tests | 182 of 182 passed |
+
+**Not run:** the Wi-Fi image on a chip or in QEMU, a radio, and `west blobs fetch` of all libraries. The network of the assistant refuses the libraries of the other chips. The build here used the 8 libraries of the ESP32-C3, each with a correct SHA-256, and the check of the others was off. The first run in CI must show that the fetch works. The free heap at run time is not known: the static RAM holds a heap of 55 660 bytes for the Wi-Fi library and the system, and one of 60 000 bytes for TLS. Nobody saw yet if they are large enough, so **the measurement on a board decides if this chip is enough** (RISK-072).

@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -270,7 +270,7 @@
+ 	rc = net_mgmt(NET_REQUEST_WIFI_CONNECT, sta(), &p, sizeof(p));
+ 	take();
+ 	starting = false;
+-	refused = (rc == -EALREADY) && (early == NO_RESULT);
++	refused = false;
+ 	if (rc != 0) {
+ 		link = (rc == -EALREADY) ? L_LEAVING : L_IDLE;
+ 		link_ms = k_uptime_get_32() + ((rc == -EALREADY) ? 0U : AGAIN_MS);

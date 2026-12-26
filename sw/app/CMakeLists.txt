@@ -59,13 +59,16 @@ if(CONFIG_LUMNAL_POLL)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_connect) # see src/net/net_limit.h
 endif()
 
-# Wi-Fi and the setup (plan 39). The radio of the chip comes with step 7 of the plan.
+# Wi-Fi and the setup (plan 39).
 if(CONFIG_LUMNAL_WIFI)
   target_sources(app PRIVATE src/web/jenkins_api.c src/web/web_answer.c
                              src/web/web_api.c src/web/web_hash.c src/web/web_json.c
                              src/web/web_login.c src/web/web_setup.c
                              src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
                              src/wifi/wifi_thread.c)
+  if(NOT CONFIG_ARCH_POSIX) # the simulation has src/wifi/wifi_port_sim.c
+    target_sources(app PRIVATE src/wifi/wifi_port_zephyr.c src/wifi/wifi_radio_esp.c)
+  endif()
   # The pages: one compressed file each, with its security policy.
   set(page_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/web_page.py)
   set(tokens ${CMAKE_CURRENT_SOURCE_DIR}/../../docs/site/_static/tokens.css)

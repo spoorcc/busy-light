@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -413,7 +413,7 @@
+ 
+ 	if (((plan.state == W_ONLINE) || (plan.state == W_DONE)) && (address == 0U)) {
+ 		do_step((struct wifi_step){WI_RADIO, WE_LOST});
+-	} else if (online && (address != served)) {
++	} else if (online && (address == 1U)) {
+ 		LOG_INF("a new address");
+ 		serve();
+ 	} else {

@@ -289,10 +289,10 @@
 
 - **Verifies:** SW-030
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py`, `test_setup.py` and `test_web.py` with a simulated radio.
+- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `wifi_port/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py`, `test_setup.py` and `test_web.py` with a simulated radio. `scripts/sim_target.sh` builds the image with the real Wi-Fi libraries.
 - **Expected result / pass criteria:** see acceptance criteria of SW-030
-- **Automated:** partial. A change of the address while the link stays is not tested yet
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 to 4 (PC, no real radio)
+- **Automated:** partial: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. A change of the address while the link stays is tested in `wifi_thread/` and not in the complete firmware. The real radio needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 to 4 and 7 (PC, no real radio)
 
 ### TC-390 Sessions of the web interface
 
