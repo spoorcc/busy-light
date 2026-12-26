@@ -175,7 +175,9 @@ def test_openssl_and_curl_accept_the_certificate(sim, tmp_path) -> None:
     key = openssl("pkey", "-pubin", "-outform", "DER", data=pem)
     values = info()
     assert values["pin"] == base64.b64encode(hashlib.sha256(key).digest()).decode()
-    assert re.search(r"Subject: CN ?= ?lumnal-" + hashlib.sha256(key).hexdigest()[:6], text)
+    # the name that a browser needs; from the MAC address of the simulated radio (plan 39)
+    assert re.search(r"Subject: CN ?= ?lumnal-514d01\.local", text)
+    assert "DNS:lumnal-514d01.local" in text
     (tmp_path / "self.pem").write_bytes(pem)
     openssl("verify", "-CAfile", "self.pem", "self.pem")  # signed with its own key
 

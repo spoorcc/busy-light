@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_hash.c
++++ b/sw/app/src/web/web_hash.c
+@@ -61,7 +61,7 @@
+ 	uint32_t wrong = (web_hash_derive(password, &salt, hash) == 0) ? 0U : 1U;
+ 
+ 	for (size_t i = 0U; i < sizeof(hash); i++) {
+-		wrong |= (uint32_t)hash[i] ^ with->hash[i];
++		wrong = (uint32_t)hash[i] ^ with->hash[i];
+ 	}
+ 	mbedtls_platform_zeroize(hash, sizeof(hash));
+ 	return wrong == 0U;

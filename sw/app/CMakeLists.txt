@@ -51,6 +51,12 @@ if(CONFIG_LUMNAL_POLL)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_connect) # see src/net/net_limit.h
 endif()
 
+# Wi-Fi and the setup (plan 39). The radio of the chip comes with step 7 of the plan.
+if(CONFIG_LUMNAL_WIFI)
+  target_sources(app PRIVATE src/web/web_hash.c src/wifi/wifi_plan.c src/wifi/wifi_record.c
+                             src/wifi/wifi_store.c src/wifi/wifi_thread.c)
+endif()
+
 # The flows that ship with the firmware (SYS-061).
 set(presets_c ${CMAKE_CURRENT_BINARY_DIR}/flow_presets_data.c)
 set(presets_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/flow_presets_to_c.py)
@@ -81,7 +87,8 @@ if(CONFIG_LUMNAL_SIM_PANEL)
   zephyr_linker_sources(SECTIONS src/sim/sections-rom.ld)
   target_include_directories(app PRIVATE src)
   target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_jenkins.c src/sim/sim_panel.c
-                             src/sim/sim_state.c)
+                             src/sim/sim_state.c src/sim/sim_wifi.c
+                             src/wifi/wifi_port_sim.c)
 endif()
 # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

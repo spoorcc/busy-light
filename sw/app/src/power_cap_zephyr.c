@@ -235,6 +235,8 @@ void power_cap_zephyr_pass(void)
 	}
 }
 
+void power_cap_zephyr_hold(bool hold) { power_cap_set_inputs_valid(&pc, !hold); }
+
 /* GCOVR_EXCL_START: the loop never returns, so no host test can run it; the pass inside it is
  * tested (power_cap_zephyr suite) and the loop itself is run by the native_sim app build. */
 void power_cap_zephyr_run(void)

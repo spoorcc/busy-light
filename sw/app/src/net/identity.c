@@ -13,9 +13,11 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/net/tls_credentials.h>
 #include <zephyr/sys/base64.h>
+#include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 
 #include "cfg/cfg_records.h"
+#include "cfg/cfg_service.h"
 
 LOG_MODULE_REGISTER(identity, LOG_LEVEL_INF);
 
@@ -23,8 +25,9 @@ LOG_MODULE_REGISTER(identity, LOG_LEVEL_INF);
 #define TOKEN_RAW (PUSH_TOKEN_LEN / 2U)
 #define SERIAL_LEN 16U
 #define HASH_LEN 32U
-#define POINT_LEN 65U /* 0x04, X, Y */
-#define NAME_LEN sizeof("CN=lumnal-000000")
+#define POINT_LEN 65U					/* 0x04, X, Y */
+#define HOST_LEN (IDENTITY_NAME_LEN + sizeof(".local")) /* with the zero */
+#define MAC_TAIL 3U					/* bytes of the MAC address in the name */
 
 /* The DER text of SubjectPublicKeyInfo of a P-256 key before the point (RFC 5480). */
 static const uint8_t spki_head[] = {0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48,
@@ -34,6 +37,7 @@ static const uint8_t spki_head[] = {0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x
 static struct cfg_store store;
 static uint8_t slot[CFG_SLOT_MAX]; /* has the key during identity_load only */
 static struct identity_public public;
+static struct identity_public made; /* names and passphrase during identity_load */
 
 /* The TLS credentials point to these. */
 static psa_key_id_t key;
@@ -102,9 +106,11 @@ static int hash_of_public_key(uint8_t hash[HASH_LEN])
 }
 
 /* The length of the DER text at the start of `cert`, or a negative errno. */
-static int write_cert(const uint8_t hash[HASH_LEN])
+static int write_cert(void)
 {
-	char name[NAME_LEN];
+	char host[HOST_LEN];
+	char name[sizeof("CN=") + HOST_LEN];
+	mbedtls_x509_san_list san = {0};
 	uint8_t serial[SERIAL_LEN];
 	mbedtls_x509write_cert w;
 	mbedtls_pk_context pk;
@@ -114,7 +120,12 @@ static int write_cert(const uint8_t hash[HASH_LEN])
 		return n;
 	}
 	serial[0] = (serial[0] & 0x7FU) | 0x40U; /* positive, and no zero byte at the start */
-	(void)snprintf(name, sizeof(name), "CN=lumnal-%02x%02x%02x", hash[0], hash[1], hash[2]);
+	/* A browser compares the name with the address that the user typed. */
+	(void)snprintf(host, sizeof(host), "%s.local", made.host);
+	(void)snprintf(name, sizeof(name), "CN=%s", host);
+	san.node.type = MBEDTLS_X509_SAN_DNS_NAME;
+	san.node.san.unstructured_name.p = (unsigned char *)host;
+	san.node.san.unstructured_name.len = strlen(host);
 	mbedtls_pk_init(&pk);
 	mbedtls_x509write_crt_init(&w);
 	mbedtls_x509write_crt_set_version(&w, MBEDTLS_X509_CRT_VERSION_3);
@@ -125,6 +136,7 @@ static int write_cert(const uint8_t hash[HASH_LEN])
 		     : n;
 	n = (n == 0) ? mbedtls_x509write_crt_set_subject_name(&w, name) : n;
 	n = (n == 0) ? mbedtls_x509write_crt_set_issuer_name(&w, name) : n;
+	n = (n == 0) ? mbedtls_x509write_crt_set_subject_alternative_name(&w, &san) : n;
 	if (n == 0) {
 		mbedtls_x509write_crt_set_subject_key(&w, &pk);
 		mbedtls_x509write_crt_set_issuer_key(&w, &pk);
@@ -155,7 +167,13 @@ static int finish(const struct secret *s, size_t cert_len)
 	if (rc != 0) {
 		return rc;
 	}
+	public = made;
 	(void)base64_encode((uint8_t *)public.pin, sizeof(public.pin), &len, hash, sizeof(hash));
+	rc = from_psa(psa_hash_compute(PSA_ALG_SHA_256, cert, cert_len, public.cert_hash,
+				       sizeof(public.cert_hash), &len));
+	if (rc != 0) {
+		return rc;
+	}
 	(void)bin2hex(s->token, sizeof(s->token), public.token, sizeof(public.token));
 	/* a second call, in a test */
 	(void)tls_credential_delete(CONFIG_LUMNAL_PUSH_SEC_TAG, TLS_CREDENTIAL_PUBLIC_CERTIFICATE);
@@ -171,11 +189,9 @@ static int finish(const struct secret *s, size_t cert_len)
 static int make_payload(struct secret *s, size_t *len, size_t *cert_len)
 {
 	uint8_t *payload = &slot[CFG_HEAD];
-	uint8_t hash[HASH_LEN];
 	int n = generate_key(s->key);
 
-	n = (n == 0) ? hash_of_public_key(hash) : n;
-	n = (n == 0) ? write_cert(hash) : n;
+	n = (n == 0) ? write_cert() : n;
 	if (n < 0) {
 		return n;
 	}
@@ -186,32 +202,79 @@ static int make_payload(struct secret *s, size_t *len, size_t *cert_len)
 	n = (n > 0)
 		? cfg_records_set(payload, (size_t)n, CFG_ID_PUSH_TOKEN, s->token, sizeof(s->token))
 		: n;
+	n = (n > 0) ? cfg_records_set(payload, (size_t)n, CFG_ID_PASSPHRASE, made.passphrase,
+				      IDENTITY_PASSPHRASE_LEN)
+		    : n;
 	*len = (n > 0) ? (size_t)n : 0U;
 	return (n > 0) ? 0 : n;
 }
 
+/* ---- the passphrase ---- */
+
+/* Without the characters that look like another one: 32, so each byte gives one without a bias. */
+static const char alphabet[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+BUILD_ASSERT(sizeof(alphabet) == (32U + 1U));
+
+/* Reads the record of an area into made.passphrase. False: there is no correct one. */
+static bool is_passphrase(int len)
+{
+	if ((len != (int)IDENTITY_PASSPHRASE_LEN) ||
+	    (strspn(made.passphrase, alphabet) != IDENTITY_PASSPHRASE_LEN)) {
+		mbedtls_platform_zeroize(made.passphrase, sizeof(made.passphrase));
+		return false;
+	}
+	return true;
+}
+
+static int new_passphrase(void)
+{
+	uint8_t raw[IDENTITY_PASSPHRASE_LEN];
+	int rc = from_psa(psa_generate_random(raw, sizeof(raw)));
+
+	for (size_t i = 0U; (rc == 0) && (i < sizeof(raw)); i++) {
+		made.passphrase[i] = alphabet[raw[i] % 32U];
+	}
+	mbedtls_platform_zeroize(raw, sizeof(raw));
+	return rc;
+}
+
+/* The second copy (ADR-0049). A settings area that takes no change is no reason to stop. */
+static void copy_to_settings(void)
+{
+	int rc = cfg_service_set(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE, public.passphrase,
+				 IDENTITY_PASSPHRASE_LEN);
+
+	if (rc != 0) {
+		LOG_ERR("the passphrase has no second copy: %d", rc);
+	}
+}
+
+/* ---- the two parts of the load, on the thread with the large stack ---- */
+
 static int make(struct secret *s)
 {
+	bool first = made.passphrase[0] == '\0';
 	size_t len = 0U;
 	size_t cert_len = 0U;
-	int rc = -EINVAL;
+	int rc = first ? new_passphrase() : 0;
 
-	if (!IS_ENABLED(CONFIG_LUMNAL_IDENTITY_ENTROPY)) {
-		return -ENOTSUP;
-	}
+	rc = (rc == 0) ? -EINVAL : rc;
 	for (uint32_t i = 0U; (i < ATTEMPTS) && (rc == -EINVAL); i++) {
 		drop_key();
 		rc = make_payload(s, &len, &cert_len);
 	}
 	rc = (rc == 0) ? cfg_store_put(&store, slot, len) : rc;
+	rc = (rc == 0) ? finish(s, cert_len) : rc;
 	if (rc == 0) {
 		LOG_WRN("new identity: each sender needs the new token and fingerprint");
-		rc = finish(s, cert_len);
+		if (first) {
+			identity_print_label();
+		}
 	}
 	return rc;
 }
 
-/* -ENOENT: the image has no complete identity. */
+/* -ENOENT: the image has no complete identity. Then its passphrase stays, when it has one. */
 static int use_stored(struct secret *s, size_t len)
 {
 	const uint8_t *payload = &slot[CFG_HEAD];
@@ -219,6 +282,10 @@ static int use_stored(struct secret *s, size_t len)
 	int n = cfg_records_get(payload, good, CFG_ID_CERTIFICATE, cert, sizeof(cert));
 	int rc;
 
+	if (!is_passphrase(cfg_records_get(payload, good, CFG_ID_PASSPHRASE, made.passphrase,
+					   IDENTITY_PASSPHRASE_LEN))) {
+		return -ENOENT; /* also an identity of a firmware before plan 39 */
+	}
 	if ((n <= 0) ||
 	    (cfg_records_get(payload, good, CFG_ID_PRIVATE_KEY, s->key, sizeof(s->key)) !=
 	     (int)sizeof(s->key)) ||
@@ -230,39 +297,38 @@ static int use_stored(struct secret *s, size_t len)
 	return (rc == 0) ? finish(s, (size_t)n) : rc;
 }
 
-static int load(const struct cfg_flash *flash)
+/* -ENOENT: something is missing, and all erases are done. */
+static int load(const struct cfg_flash *flash, struct secret *s)
 {
-	struct secret s = {0};
 	size_t len = 0U;
 	int rc = from_psa(psa_crypto_init());
 
 	drop_key();
 	rc = (rc == 0) ? cfg_store_start(&store, flash, &slot[CFG_HEAD], &len) : rc;
-	rc = (rc == 0) ? use_stored(&s, len) : rc;
-	rc = (rc == -ENOENT) ? make(&s) : rc; /* -EIO, -ENOTEMPTY: a fault, no new identity */
+	return (rc == 0) ? use_stored(s, len) : rc;
+}
+
+/* flash NULL: the second part. */
+static void run(void *flash, void *result, void *unused)
+{
+	struct secret s = {0};
+	int rc = (flash != NULL) ? load(flash, &s) : make(&s);
+
+	ARG_UNUSED(unused);
 	if (rc != 0) {
 		drop_key();
 		mbedtls_platform_zeroize(&public, sizeof(public));
 	}
 	mbedtls_platform_zeroize(&s, sizeof(s));
 	mbedtls_platform_zeroize(slot, sizeof(slot));
-	return rc;
+	*(int *)result = rc;
 }
 
-static void run(void *flash, void *result, void *unused)
-{
-	ARG_UNUSED(unused);
-	*(int *)result = load(flash);
-}
-
-int identity_load(const struct cfg_flash *flash, k_thread_stack_t *stack, size_t stack_size)
+/* The key and the signature need more stack than the main thread has. */
+static int run_part(const struct cfg_flash *flash, k_thread_stack_t *stack, size_t stack_size)
 {
 	int rc = -EIO;
 
-	if (flash == NULL) {
-		return rc;
-	}
-	/* The key and the signature need more stack than the main thread has. */
 	(void)k_thread_create(&worker, stack, stack_size, run, (void *)flash, &rc, NULL,
 			      k_thread_priority_get(k_current_get()), 0U, K_NO_WAIT);
 	(void)k_thread_join(&worker, K_FOREVER);
@@ -270,7 +336,54 @@ int identity_load(const struct cfg_flash *flash, k_thread_stack_t *stack, size_t
 	return rc;
 }
 
+static void make_names(const uint8_t mac[6])
+{
+	const uint8_t *tail = &mac[6U - MAC_TAIL];
+
+	mbedtls_platform_zeroize(&made, sizeof(made));
+	(void)snprintf(made.host, sizeof(made.host), "lumnal-%02x%02x%02x", tail[0], tail[1],
+		       tail[2]);
+	(void)snprintf(made.ssid, sizeof(made.ssid), "Lumnal-%02X%02X%02X", tail[0], tail[1],
+		       tail[2]);
+}
+
+/* What the first part did not find. */
+static int load_rest(const struct identity_start *from, k_thread_stack_t *stack, size_t stack_size)
+{
+	if (made.passphrase[0] == '\0') {
+		(void)is_passphrase(cfg_service_get(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE,
+						    made.passphrase, IDENTITY_PASSPHRASE_LEN));
+	}
+	if ((from->radio_on == NULL) || (from->radio_on() != 0)) {
+		LOG_ERR("no radio, so no random numbers for a new identity");
+		return -ENOTSUP;
+	}
+	return run_part(NULL, stack, stack_size);
+}
+
+int identity_load(const struct identity_start *from, k_thread_stack_t *stack, size_t stack_size)
+{
+	int rc;
+
+	if (from->flash == NULL) {
+		return -EIO;
+	}
+	make_names(from->mac);
+	rc = run_part(from->flash, stack, stack_size);
+	/* -EIO, -ENOTEMPTY: a fault, and no new identity */
+	rc = (rc == -ENOENT) ? load_rest(from, stack, stack_size) : rc;
+	if (rc == 0) {
+		copy_to_settings();
+	}
+	mbedtls_platform_zeroize(&made, sizeof(made));
+	return rc;
+}
+
 const struct identity_public *identity_get(void) { return &public; }
+
+/* The only place that writes the passphrase (SYS-013, ADR-0006 item 7). Not the log: the log can go
+ * to other places later. */
+void identity_print_label(void) { printk("label: %s %s\n", public.ssid, public.passphrase); }
 
 #if defined(CONFIG_ZTEST)
 const uint8_t *identity_test_slot(void) { return slot; }

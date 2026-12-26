@@ -68,6 +68,48 @@ k_thread_stack_t *net_server_stack(size_t *size)
 #define NO_IDENTITY (-ENOTSUP)
 #endif
 
+static uint32_t all_erases(void)
+{
+	uint32_t n = f.erases + id_flash.erases;
+
+#if defined(CONFIG_LUMNAL_POLL)
+	n += conn_flash.erases;
+#endif
+	return n;
+}
+
+/* ---- the radio ---- */
+static struct {
+	uint32_t calls;
+	uint32_t erases; /* at the start of the radio */
+	uint32_t feeds;	 /* during the scan */
+	int answer;
+	bool high; /* the current rose */
+} radio;
+
+/* A scan of 5 s, longer than the time after which the current rises. */
+static int radio_on(void (*pass)(void))
+{
+	uint32_t feeds = hw_fake.wdt_feeds;
+
+	radio.calls++;
+	radio.erases = all_erases();
+	for (uint32_t t = 0U; t < 5000U; t += 20U) {
+		pass();
+		radio.high |= power_cap_level(power_cap_zephyr_ctx()) != POWER_LEVEL_DEFAULT;
+		k_msleep(20);
+	}
+	radio.feeds = hw_fake.wdt_feeds - feeds;
+	return radio.answer;
+}
+
+static void radio_mac(uint8_t to[6])
+{
+	(void)memcpy(to, ((uint8_t[]){1, 2, 3, 0xA1, 0xB2, 0xC3}), 6U);
+}
+
+static const struct wifi_port port = {.on = radio_on, .mac = radio_mac};
+
 /* A flash that takes 500 ms for an erase, longer than the mux waits for the flow thread. */
 static int slow_erase(void *user, uint32_t offset, size_t len)
 {
@@ -187,11 +229,15 @@ static void before(void *unused)
 	fake_init(&f, 1U);
 	fake_init(&id_flash, 2U);
 	feeds_at_id_erase = 0U;
+	slow = f.api;
+	slow_id = id_flash.api;
 #if defined(CONFIG_LUMNAL_POLL)
 	fake_init(&conn_flash, 3U);
 	feeds_at_conn_erase = 0U;
+	slow_conn = conn_flash.api;
 #endif
 	identity = 1;
+	(void)memset(&radio, 0, sizeof(radio));
 	power_cap_start(POWER_RESET_POWER_ON);
 }
 
@@ -208,7 +254,7 @@ ZTEST(app_start, test_a_new_device_with_a_slow_erase)
 #endif
 	/* LEDs that were on before a warm reset */
 	led_stub.last[0] = (struct led_rgb){255U, 255U, 255U};
-	zassert_ok(app_start(&slow_flash, false, &identity));
+	zassert_ok(app_start(&slow_flash, &port, false, &identity));
 	zassert_equal(f.erases, CFG_SECTORS);
 	zassert_equal(led_stub.first[0].r | led_stub.first[0].g | led_stub.first[0].b, 0U);
 	zassert_true(hw_fake.wdt_feeds > 0U, "fed before the erases");
@@ -219,18 +265,27 @@ ZTEST(app_start, test_a_new_device_with_a_slow_erase)
 	zassert_equal(id_flash.erases, CFG_SECTORS);
 	zassert_true(feeds_at_id_erase >= 2U, "fed between the erases of the two areas");
 	zassert_true(hw_fake.wdt_feeds > feeds_at_id_erase, "fed after them");
+	/* plan 39 section 4.4 */
+	zassert_str_equal(identity_get()->host, "lumnal-a1b2c3");
+	zassert_equal(radio.calls, 1U);
+	zassert_equal(radio.erases, all_erases(), "no erase after the start of the radio");
+	zassert_true(radio.feeds >= 200U, "fed during the scan");
+	zassert_false(radio.high, "the current stays low");
 #else
+	zassert_equal(radio.calls, 0U);
 	zassert_equal(identity, -ENOTSUP);
 	zassert_equal(id_flash.erases + id_flash.writes, 0U);
 #endif
 #if defined(CONFIG_LUMNAL_POLL)
 	/* plan 38 M7b */
 	zassert_equal(conn_flash.erases, CFG_SECTORS);
-	zassert_true(feeds_at_conn_erase > feeds_at_id_erase, "fed between the last two areas");
-	zassert_true(hw_fake.wdt_feeds > feeds_at_conn_erase, "fed after them");
+	zassert_true(feeds_at_conn_erase >= 2U, "fed after the settings");
+	zassert_true(feeds_at_id_erase > feeds_at_conn_erase, "fed between the last two areas");
 	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_SAVED);
 #endif
+	zassert_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
 	loop(1000U); /* the higher budget */
+	zassert_not_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
 	zassert_equal(first_light() & 0xFF00FFU, 0U, "green");
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	zassert_equal(f.erases, CFG_SECTORS);
@@ -239,7 +294,7 @@ ZTEST(app_start, test_a_new_device_with_a_slow_erase)
 ZTEST(app_start, test_the_stored_flow)
 {
 	store_name("other");
-	zassert_ok(app_start(&fast, false, &identity));
+	zassert_ok(app_start(&fast, &port, false, &identity));
 	zassert_str_equal(flow_thread_preset(), "other");
 	zassert_equal(first_light() & 0xFFFF00U, 0U, "blue");
 	/* the frame hook saves a new choice */
@@ -253,7 +308,7 @@ ZTEST(app_start, test_a_reset_by_the_watchdog)
 {
 	store_name("other");
 	power_cap_start(POWER_RESET_WATCHDOG);
-	zassert_ok(app_start(&fast, power_cap_zephyr_watchdog_reset(), &identity));
+	zassert_ok(app_start(&fast, &port, power_cap_zephyr_watchdog_reset(), &identity));
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	loop(3000U);
 	zassert_equal(f.writes + f.erases, 0U);
@@ -263,7 +318,7 @@ ZTEST(app_start, test_a_reset_by_the_watchdog)
 ZTEST(app_start, test_a_name_that_no_flow_has)
 {
 	store_name("from-a-newer-firmware");
-	zassert_ok(app_start(&fast, false, &identity));
+	zassert_ok(app_start(&fast, &port, false, &identity));
 	zassert_str_equal(flow_thread_preset(), "default-status");
 	loop(3000U);
 	expect_name("from-a-newer-firmware");
@@ -271,7 +326,7 @@ ZTEST(app_start, test_a_name_that_no_flow_has)
 
 ZTEST(app_start, test_no_flash)
 {
-	zassert_ok(app_start(&no_flash, false, &identity));
+	zassert_ok(app_start(&no_flash, &port, false, &identity));
 	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_LOCKED);
 	zassert_equal(identity, NO_IDENTITY, "%d", identity);
 #if defined(CONFIG_LUMNAL_POLL)
@@ -283,12 +338,30 @@ ZTEST(app_start, test_no_flash)
 	zassert_not_equal(flow_thread_mux()->rank, FRAME_MUX_FAULT);
 }
 
+#if defined(CONFIG_LUMNAL_PUSH)
+/* ADR-0008 item 2. The light works, and the next start tries again. */
+ZTEST(app_start, test_no_radio)
+{
+	radio.answer = -EIO;
+	zassert_ok(app_start(&slow_flash, &port, false, &identity));
+	zassert_equal(identity, -ENOTSUP);
+	zassert_not_equal(first_light(), 0U);
+	power_cap_start(POWER_RESET_POWER_ON);
+	before(NULL);
+	zassert_ok(app_start(&slow_flash, NULL, false, &identity));
+	zassert_equal(identity, -ENOTSUP);
+	before(NULL);
+	zassert_ok(app_start(&slow_flash, &port, false, &identity));
+	zassert_ok(identity);
+}
+#endif
+
 /* TC-372: the frames during a save are the frames without one. */
 ZTEST(app_start, test_no_frame_changes_during_a_save)
 {
 	uint32_t sends;
 
-	zassert_ok(app_start(&fast, false, &identity));
+	zassert_ok(app_start(&fast, &port, false, &identity));
 	loop(2000U);
 	sends = led_stub.sends;
 	loop(1000U);

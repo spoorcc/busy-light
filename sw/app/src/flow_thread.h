@@ -38,6 +38,9 @@ int flow_thread_post(uint8_t kind, uint8_t port, const struct flow_value *value)
  */
 int flow_thread_push(const struct push_event *event);
 
+/* From any thread: what the ring shows in the place of the flow (plan 39 section 4.8). */
+void flow_thread_pattern_wifi(enum device_pattern p);
+
 /* From any thread (plan 38 section 4.5): the shortest interval of the src.jenkins nodes of the
  * running flow in milliseconds; 0: there is none, or a load runs. *load: the number of loads that
  * are complete. */

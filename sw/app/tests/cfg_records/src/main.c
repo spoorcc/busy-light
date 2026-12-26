@@ -165,4 +165,42 @@ ZTEST(cfg_records, test_crc32)
 	}
 }
 
+/* SW-030: a network and its password are stored together or not at all. */
+ZTEST(cfg_records, test_all_or_none)
+{
+	static uint8_t big[CFG_PAYLOAD_MAX];
+	struct cfg_change c[3] = {{2U, "network", 7U}, {3U, "password", 8U}, {1U, NULL, 0U}};
+	int len = cfg_records_set(p, 0U, 1U, "flow", 4U);
+
+	len = cfg_records_set(p, (size_t)len, 2U, "old", 3U);
+	len = cfg_records_set_all(p, (size_t)len, c, 3U);
+	zassert_equal(len, 24);
+	zassert_equal(cfg_records_check(p, 24U), 24U);
+	zassert_equal(cfg_records_get(p, 24U, 1U, to, sizeof(to)), -ENOENT);
+	zassert_equal(cfg_records_get(p, 24U, 2U, to, sizeof(to)), 7);
+	zassert_mem_equal(to, "network", 7U);
+	zassert_equal(cfg_records_get(p, 24U, 3U, to, sizeof(to)), 8);
+	/* an error in the last one: nothing changed */
+	(void)memcpy(to, p, sizeof(to));
+	c[0].from = "another";
+	c[2] = (struct cfg_change){1U, "abcdLMN1", 8U};
+	zassert_equal(cfg_records_set_all(p, 24U, c, 3U), -EINVAL);
+	zassert_mem_equal(p, to, sizeof(to));
+	/* exactly full: the old records give their room first, in each order */
+	c[1] = (struct cfg_change){3U, big, CFG_PAYLOAD_MAX - 16U};
+	c[2] = (struct cfg_change){1U, NULL, 0U};
+	zassert_equal(cfg_records_set_all(p, 24U, c, 3U), (int)CFG_PAYLOAD_MAX);
+	c[0] = (struct cfg_change){4U, big, CFG_PAYLOAD_MAX - 16U};
+	c[1] = (struct cfg_change){3U, NULL, 0U};
+	zassert_equal(cfg_records_set_all(p, CFG_PAYLOAD_MAX, c, 2U), (int)CFG_PAYLOAD_MAX);
+	/* one byte more, and a length that would go over the end of size_t */
+	(void)memcpy(to, p, sizeof(to));
+	c[0].n++;
+	zassert_equal(cfg_records_set_all(p, CFG_PAYLOAD_MAX, c, 2U), -ENOSPC);
+	c[0].n = SIZE_MAX;
+	zassert_equal(cfg_records_set_all(p, CFG_PAYLOAD_MAX, c, 2U), -ENOSPC);
+	zassert_mem_equal(p, to, sizeof(to));
+	zassert_equal(cfg_records_set_all(p, CFG_PAYLOAD_MAX, c, 0U), (int)CFG_PAYLOAD_MAX);
+}
+
 ZTEST_SUITE(cfg_records, NULL, NULL, before, NULL, NULL);

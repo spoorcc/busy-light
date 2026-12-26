@@ -43,6 +43,9 @@ int cfg_service_get(enum cfg_area area, uint16_t id, void *to, size_t cap);
  * (no room before the next start), -ESHUTDOWN (after a wipe), -EROFS (locked or not clean). */
 int cfg_service_set(enum cfg_area area, uint16_t id, const void *from, size_t n);
 
+/* Any thread. The same for more records: all of them, in one save, or none (SW-030). */
+int cfg_service_set_all(enum cfg_area area, const struct cfg_change *c, size_t count);
+
 /* Any thread. The area is empty at once. Start the device again only when the state is
  * CFG_WIPED. 0 or -EROFS. */
 int cfg_service_wipe(enum cfg_area area);

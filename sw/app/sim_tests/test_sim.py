@@ -30,6 +30,7 @@ from simulation import (
     FLOW,
     HIGH_UA,
     JSON_TYPE,
+    PENDING,
     PORT,
     ROOT,
     STALE,
@@ -223,7 +224,7 @@ def test_refused_values(sim, path, values) -> None:
 
 # ---- settings (plan 33; TC-371, TC-373): the choice of a flow stays in the flash ----
 
-SAVED, PENDING, FULL = 0, 1, 3  # enum cfg_service_state
+SAVED, FULL = 0, 3  # enum cfg_service_state
 
 
 def test_the_chosen_flow_is_there_after_a_power_cut(sim) -> None:

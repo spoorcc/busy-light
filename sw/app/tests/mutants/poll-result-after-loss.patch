@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_thread.c
++++ b/sw/app/src/poll/poll_thread.c
+@@ -183,7 +183,7 @@
+ /* Under the lock: the connection and the network are those of the running poll. */
+ static bool still(void)
+ {
+-	return (now.generation == used_generation) && (now.losses == used_losses);
++	return (now.generation == used_generation);
+ }
+ 
+ /* Asked just before the login goes out. */

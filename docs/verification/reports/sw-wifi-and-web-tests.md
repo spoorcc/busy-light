@@ -1,7 +1,7 @@
 # Evidence: tests of Wi-Fi, setup and the web interface on a PC (plan 39)
 
 - **Date:** 2026-12-26. **Author:** assistant. **Status:** Evidence of runs on a PC and in QEMU. Nothing ran on hardware or over Wi-Fi. This report grows with each step of plan 39.
-- **Basis:** plan 39 revision 4, ADR-0047, SW-002, SW-026, SW-032.
+- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-033.
 - **Environment:** Zephyr v4.5.0, host gcc, `native_sim/native/64`; Zephyr SDK 1.0.1 and Espressif QEMU for the ESP32-C3. The commands of `scripts/ci_sw.sh` and `scripts/ci_sim.sh` were run one by one, not the scripts as a whole. The simulation tests ran in four parts at the same time.
 - **Review:** no agent and no person has reviewed the code of this plan. Step 8 of the plan has a review by agents.
 
@@ -24,3 +24,26 @@ Code: `sw/app/src/net/http_request.[ch]`, `push_http.[ch]`, `net_server.[ch]`, `
 | - | Image for the ESP32-C3 in QEMU | Booted once and ran for 20 s without a reset |
 
 The tests of the time limits use the clock of the simulation or allow 0.7 s for the PC. The time of a TLS handshake on the ESP32-C3 is not known (plan 39, A2).
+
+## Step 2: the Wi-Fi thread, the start and the setup passphrase
+
+Code: `sw/app/src/wifi/`, `src/web/web_hash.[ch]`, `src/net/identity.[ch]`, `src/app_start.[ch]`, `src/cfg/cfg_records.[ch]`, `cfg_service.[ch]`, `src/poll/poll_thread.[ch]`, `src/sim/sim_wifi.[ch]`. The radio is simulated (`wifi_port_sim.c`). **No code for the radio of the ESP32-C3 exists yet.**
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| - | All suites with gcov | 519 of 519 cases passed |
+| - | All suites with ASan, LSan and UBSan | 519 of 519 cases passed |
+| - | Coverage of `wifi_plan.c`, `wifi_record.c`, `cfg_records.c`, `connection.c` | 100 % of lines and branches |
+| - | Coverage of `wifi_thread.c`, `wifi_store.c`, `web_hash.c`, `poll_thread.c`, `cfg_service.c` | 100 % of lines. Not all branches: for example, no test has a full settings area at the moment of the save |
+| - | Mutants of this step, and the changed older ones | 17 of 17 killed |
+| N1, N2 | States and records | Passed: each state and input, 200 000 random events, 10 000 changed records |
+| N6 | The hash of the web password | The two known answers of RFC 7914 section 11 are correct |
+| N10 | The passphrase | 1000 different ones, 32 characters in use. A damaged identity area and a damaged record: the same passphrase comes back from the settings. No radio: no identity |
+| N14 | The poll without a network | No poll before the network and after a loss. A result over a lost network does not count. The three time servers in their order |
+| N15 | The start and the save | No erase after the start of the radio, and the watchdog is fed during a scan of 5 s. The current stays at the low level until the end of the start. A power cut in each part of a save: all records or none. A setup or a change that is not saved leaves the old settings |
+| P3 | Loss of the network in the running simulation, 5 s and 5 min; the router refuses the password or gives no address | The device came back by itself, and never opened the setup network. A change of the address is not tested yet |
+| P9 | The label line at the first start of a new device | One time. The second start does not write it. The line after a press of the button comes with step 6 |
+| - | All simulation tests | 142 of 142 passed, in parts, each in the last run that had it |
+| - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 13 926 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
+
+**Not run:** a real radio, the random numbers and the time of a hash on the chip, the setup page (step 3).

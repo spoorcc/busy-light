@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * TC-382 (SW-027, SYS-034; ADR-0008; plan 36 N3): the key, the certificate and the token of the
- * device on a flash in RAM, with power cuts, errors and random numbers of the test.
+ * TC-382, TC-393 (SW-027, SW-033, SYS-013, SYS-034; ADR-0008, ADR-0049; plan 36 N3, plan 39 N10):
+ * the key, the certificate, the token and the unit passphrase of the device on a flash in RAM, with
+ * power cuts, errors and random numbers of the test.
  */
 #include <errno.h>
 #include <string.h>
@@ -12,11 +13,13 @@
 #include <zephyr/ztest.h>
 
 #include "cfg/cfg_records.h"
+#include "cfg/cfg_service.h"
 #include "fake_flash.h"
 #include "net/identity.h"
 
 static K_THREAD_STACK_DEFINE(stack, 16384);
 static struct fake_flash f;
+static struct fake_flash settings;
 static uint8_t cert[IDENTITY_CERT_MAX];
 static size_t cert_len;
 
@@ -46,9 +49,26 @@ psa_status_t __wrap_mbedtls_psa_external_get_random(void *context, uint8_t *p, s
 	return PSA_SUCCESS;
 }
 
-static int load(void)
+static struct {
+	uint32_t calls;
+	uint32_t erases; /* of the flash at the last call */
+	uint32_t random; /* calls of the random generator at the last call */
+	int answer;
+} radio;
+
+static int radio_on(void)
 {
-	int rc = identity_load(&f.api, stack, K_THREAD_STACK_SIZEOF(stack));
+	radio.calls++;
+	radio.erases = f.erases;
+	radio.random = rnd.calls;
+	return radio.answer;
+}
+
+static int load_with(int (*on)(void))
+{
+	const struct identity_start from = {
+	    .flash = &f.api, .mac = {0x10, 0x20, 0x30, 0xAB, 0x0C, 0xDE}, .radio_on = on};
+	int rc = identity_load(&from, stack, K_THREAD_STACK_SIZEOF(stack));
 	const uint8_t *slot = identity_test_slot();
 
 	for (size_t i = 0U; i < CFG_SLOT_MAX; i++) {
@@ -58,6 +78,7 @@ static int load(void)
 	if (rc != 0) {
 		zassert_str_equal(identity_get()->token, "");
 		zassert_str_equal(identity_get()->pin, "");
+		zassert_str_equal(identity_get()->passphrase, "");
 		return rc;
 	}
 	cert_len = sizeof(cert);
@@ -66,11 +87,21 @@ static int load(void)
 	return 0;
 }
 
+static int load(void) { return load_with(radio_on); }
+
+static void new_settings(void)
+{
+	fake_init(&settings, 7U);
+	zassert_equal(cfg_service_init(CFG_SETTINGS, &settings.api), -ENOENT);
+}
+
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
 	fake_init(&f, 77U);
+	new_settings();
 	(void)memset(&rnd, 0, sizeof(rnd));
+	(void)memset(&radio, 0, sizeof(radio));
 }
 
 /* The registered certificate is correct, and its key is the registered one. */
@@ -95,8 +126,16 @@ static void check_credentials(void)
 	zassert_equal(x.valid_from.year, 2000);
 	zassert_equal(x.valid_to.year, 2049);
 	zassert_true(mbedtls_x509_dn_gets(name, sizeof(name), &x.subject) > 0);
-	zassert_mem_equal(name, "CN=lumnal-", 10U);
-	zassert_equal(strlen(name), 16U);
+	zassert_str_equal(name, "CN=lumnal-ab0cde.local");
+	zassert_true(mbedtls_x509_crt_has_ext_type(&x, MBEDTLS_X509_EXT_SUBJECT_ALT_NAME));
+	zassert_equal(x.subject_alt_names.buf.len, 19U);
+	zassert_mem_equal(x.subject_alt_names.buf.p, "lumnal-ab0cde.local", 19U);
+	zassert_is_null(x.subject_alt_names.next);
+	zassert_str_equal(identity_get()->host, "lumnal-ab0cde");
+	zassert_str_equal(identity_get()->ssid, "Lumnal-AB0CDE");
+	zassert_ok(psa_hash_compute(PSA_ALG_SHA_256, cert, cert_len, raw, sizeof(raw), &len));
+	zassert_mem_equal(identity_get()->cert_hash, raw, sizeof(raw));
+	len = sizeof(key);
 	zassert_equal(x.subject_raw.len, x.issuer_raw.len);
 	zassert_mem_equal(x.subject_raw.p, x.issuer_raw.p, x.subject_raw.len);
 	/* signed by its own key */
@@ -111,8 +150,6 @@ static void check_credentials(void)
 	mbedtls_x509_crt_free(&x);
 }
 
-#if defined(CONFIG_LUMNAL_IDENTITY_ENTROPY)
-
 /* A start with the present flash gives the same identity. */
 static void check_stable(void)
 {
@@ -125,6 +162,7 @@ static void check_stable(void)
 	zassert_ok(load());
 	zassert_str_equal(identity_get()->token, one.token);
 	zassert_str_equal(identity_get()->pin, one.pin);
+	zassert_str_equal(identity_get()->passphrase, one.passphrase);
 	zassert_equal(cert_len, len);
 	zassert_mem_equal(cert, first, len);
 }
@@ -138,17 +176,20 @@ ZTEST(identity, test_the_first_and_the_second_start)
 	zassert_equal(strlen(id->token), PUSH_TOKEN_LEN);
 	zassert_equal(strspn(id->token, "0123456789abcdef"), PUSH_TOKEN_LEN);
 	zassert_equal(strlen(id->pin), IDENTITY_PIN_LEN);
-	zassert_true(cert_len < 320U, "%zu", cert_len);
+	zassert_true(cert_len < 420U, "%zu", cert_len);
 	check_credentials();
 	check_stable();
 	check_credentials();
 	zassert_equal(f.erases, 0U);
+	zassert_equal(radio.calls, 1U, "a stored identity needs no radio");
 	/* another device */
 	other = *id;
+	new_settings();
 	fake_init(&f, 78U);
 	zassert_ok(load());
 	zassert_true(strcmp(id->token, other.token) != 0);
 	zassert_true(strcmp(id->pin, other.pin) != 0);
+	zassert_true(strcmp(id->passphrase, other.passphrase) != 0);
 }
 
 /* The flash has the key one time. */
@@ -186,6 +227,7 @@ ZTEST(identity, test_a_power_cut_at_each_moment)
 		int rc;
 
 		fake_init(&f, 1000U + cut);
+		new_settings();
 		f.weak_bits = true;
 		f.cut_at = cut;
 		rc = load();
@@ -217,6 +259,8 @@ ZTEST(identity, test_a_damaged_area_gives_a_new_identity)
 	zassert_ok(load());
 	zassert_true(strcmp(identity_get()->token, one.token) != 0);
 	zassert_true(strcmp(identity_get()->pin, one.pin) != 0);
+	/* the label stays true: the passphrase comes from the settings (ADR-0049) */
+	zassert_str_equal(identity_get()->passphrase, one.passphrase);
 	check_credentials();
 	check_stable();
 }
@@ -224,21 +268,26 @@ ZTEST(identity, test_a_damaged_area_gives_a_new_identity)
 /* Not complete: a later firmware could store it so. */
 ZTEST(identity, test_an_image_without_each_record)
 {
-	static const uint16_t ids[] = {CFG_ID_PRIVATE_KEY, CFG_ID_CERTIFICATE, CFG_ID_PUSH_TOKEN};
+	static const uint16_t ids[] = {CFG_ID_PRIVATE_KEY, CFG_ID_CERTIFICATE, CFG_ID_PUSH_TOKEN,
+				       CFG_ID_PASSPHRASE};
 	static uint8_t slot[CFG_SLOT_MAX];
 	static struct cfg_store st;
 
 	for (size_t i = 0U; i < ARRAY_SIZE(ids); i++) {
+		struct identity_public one;
 		size_t len = 0U;
 		int n;
 
 		fake_init(&f, 90U + i);
 		zassert_ok(load());
+		one = *identity_get();
 		zassert_ok(cfg_store_start(&st, &f.api, &slot[CFG_HEAD], &len));
 		n = cfg_records_set(&slot[CFG_HEAD], len, ids[i], NULL, 0U);
 		zassert_true(n > 0);
 		zassert_ok(cfg_store_put(&st, slot, (size_t)n));
 		zassert_ok(load());
+		zassert_true(strcmp(identity_get()->pin, one.pin) != 0, "record %zu", i);
+		zassert_str_equal(identity_get()->passphrase, one.passphrase);
 		check_credentials();
 		check_stable();
 	}
@@ -248,7 +297,8 @@ ZTEST(identity, test_errors_of_the_flash)
 {
 	struct identity_public one;
 
-	zassert_equal(identity_load(NULL, stack, K_THREAD_STACK_SIZEOF(stack)), -EIO);
+	zassert_equal(
+	    identity_load(&(struct identity_start){0}, stack, K_THREAD_STACK_SIZEOF(stack)), -EIO);
 	zassert_ok(load());
 	one = *identity_get();
 	/* a fault makes no new identity, because the old one can be there again later */
@@ -295,9 +345,10 @@ ZTEST(identity, test_no_random_numbers)
 
 	zassert_ok(load());
 	all = rnd.calls;
-	zassert_true(all >= 3U);
+	zassert_true(all >= 4U);
 	for (uint32_t i = 1U; i <= all; i++) {
 		fake_init(&f, 77U);
+		new_settings();
 		rnd.calls = 0U;
 		rnd.fail_from = i;
 		zassert_true(load() < 0, "no numbers from call %u", i);
@@ -332,15 +383,91 @@ ZTEST(identity, test_many_starts)
 	}
 }
 
-#else
-
-ZTEST(identity, test_no_identity_without_random_numbers)
+/* ADR-0008 item 2 */
+ZTEST(identity, test_no_identity_without_the_radio)
 {
+	(void)memset(f.mem, 0, sizeof(f.mem)); /* each sector needs an erase */
+	radio.answer = -ETIMEDOUT;
 	zassert_equal(load(), -ENOTSUP);
+	zassert_equal(radio.calls, 1U);
+	zassert_equal(load_with(NULL), -ENOTSUP);
 	zassert_equal(rnd.calls, 0U);
-	(void)check_credentials;
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE, cert, 16U),
+		      -ENOENT);
+	/* the next start tries again: all erases are before the radio, all numbers after it */
+	fake_init(&f, 77U);
+	(void)memset(f.mem, 0, sizeof(f.mem));
+	radio.answer = 0;
+	zassert_ok(load());
+	zassert_equal(f.erases, CFG_SECTORS);
+	zassert_equal(radio.erases, CFG_SECTORS);
+	zassert_equal(radio.random, 0U);
+	zassert_true(rnd.calls > 0U);
 }
 
-#endif
+/* SYS-013: 16 characters of 32. */
+ZTEST(identity, test_the_passphrase)
+{
+	static char seen[1000][IDENTITY_PASSPHRASE_LEN + 1U];
+	uint32_t used[128] = {0};
+	uint32_t kinds = 0U;
+
+	for (size_t i = 0U; i < ARRAY_SIZE(seen); i++) {
+		fake_init(&f, 5000U + (uint32_t)i);
+		new_settings();
+		zassert_ok(load());
+		(void)strcpy(seen[i], identity_get()->passphrase);
+		zassert_equal(strlen(seen[i]), 16U);
+		zassert_equal(strspn(seen[i], "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), 16U);
+		for (size_t k = 0U; k < i; k++) {
+			zassert_true(strcmp(seen[i], seen[k]) != 0);
+		}
+		for (size_t k = 0U; k < 16U; k++) {
+			used[(uint8_t)seen[i][k]]++;
+		}
+	}
+	for (size_t c = 0U; c < ARRAY_SIZE(used); c++) {
+		kinds += (used[c] > 0U) ? 1U : 0U;
+		/* 500 of each; five times the standard deviation */
+		zassert_true((used[c] == 0U) || ((used[c] > 390U) && (used[c] < 610U)));
+	}
+	zassert_equal(kinds, 32U);
+}
+
+/* ADR-0049: two copies, and the one of the identity counts. */
+ZTEST(identity, test_the_second_copy)
+{
+	char got[IDENTITY_PASSPHRASE_LEN + 1U] = {0};
+	struct identity_public one;
+
+	zassert_ok(load());
+	one = *identity_get();
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE, got, 16U), 16);
+	zassert_str_equal(got, one.passphrase);
+	/* another one, and none */
+	for (uint32_t i = 0U; i < 2U; i++) {
+		zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE,
+					   "ABCDEFGHJKLMNPQR", (i == 0U) ? 16U : 0U));
+		fake_power_on(&f);
+		zassert_ok(load());
+		zassert_str_equal(identity_get()->passphrase, one.passphrase);
+		(void)cfg_service_get(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE, got, 16U);
+		zassert_str_equal(got, one.passphrase);
+	}
+	/* a wrong copy is no copy: too short, or with another character */
+	for (uint32_t i = 0U; i < 2U; i++) {
+		fake_init(&f, 60U + i);
+		zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE,
+					   "ABCDEFGHJKLMNPQ0", 15U + i));
+		zassert_ok(load());
+		zassert_is_null(strstr(identity_get()->passphrase, "ABCDEFGHJKLMNPQ"));
+	}
+	/* settings that take no change: the identity works */
+	one = *identity_get();
+	zassert_equal(cfg_service_init(CFG_SETTINGS, NULL), -EIO);
+	fake_power_on(&f);
+	zassert_ok(load());
+	zassert_str_equal(identity_get()->passphrase, one.passphrase);
+}
 
 ZTEST_SUITE(identity, NULL, NULL, before, NULL, NULL);

@@ -68,7 +68,7 @@ fi
 BIN="$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-"
 symbols="$("${BIN}nm" build-c3/zephyr/zephyr.elf)"
 grep -q ' power_cap_zephyr_run$' <<<"$symbols" # the list is a real one
-if grep -E 'sim_state|sim_panel|led_driver_sim' <<<"$symbols"; then
+if grep -E 'sim_state|sim_panel|sim_wifi|wifi_port_sim|led_driver_sim' <<<"$symbols"; then
   echo "sim_target: code of the PC simulation is in the target image" >&2
   exit 1
 fi

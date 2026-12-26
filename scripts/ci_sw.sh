@@ -106,7 +106,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
     --fail-under-branch 80
   # Simulation code has its own gate, so it cannot lift the figure of the product code (plan 32).
   # sim_panel.c and led_driver_sim.c are measured in scripts/ci_sim.sh.
-  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/sim/sim_(state|jenkins)\.c" --txt --fail-under-line 90 \
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/sim/sim_(state|jenkins|wifi)\.c" --txt --fail-under-line 90 \
     --fail-under-branch 80
   echo "== sw: twister with sanitizers (ASan, LSan, UBSan)"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-asan --enable-lsan \

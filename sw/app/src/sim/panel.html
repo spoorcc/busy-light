@@ -94,7 +94,7 @@
             <input id="jenkins-in-token" type="password" maxlength="64" autocomplete="new-password"></label>
           <label class="field"><span id="jenkins-cert-label"></span>
             <input id="jenkins-in-cert" type="file" accept=".pem,.crt,.cer,.der"></label>
-          <label class="field">Time server <input id="jenkins-in-time" maxlength="64" spellcheck="false"></label>
+          <label class="field">Time server (empty: automatic) <input id="jenkins-in-time" maxlength="64" spellcheck="false"></label>
           <p id="jenkins-error" class="problem" role="alert"></p>
           <div class="row after"><button>Save</button></div>
         </form>
@@ -120,6 +120,20 @@
         <div class="row"><button id="copy">Copy the command</button><span id="copied" role="status"></span></div>
         <p>Run the command in the folder of the repository. A test frame stays on the light until you go back to the flow.</p>
       </div>
+    </section>
+    <section>
+      <h2>Wi-Fi</h2>
+      <dl>
+        <dt>Device</dt><dd id="wifi-state" role="status"></dd>
+        <dt>Last error</dt><dd id="wifi-reason"></dd>
+      </dl>
+      <label>Network Home <select id="wifi-home">
+        <option value="ok">Works</option>
+        <option value="refuses">Refuses the password</option>
+        <option value="no_address">Gives no address</option>
+        <option value="gone">Is not there</option>
+      </select></label>
+      <p>The radio is simulated. The browser and the messages use the network of this computer.</p>
     </section>
     <section>
       <h2>USB source</h2>
@@ -221,7 +235,8 @@ async function poll() {
       show();
       document.body.classList.remove("lost");
       // in turn with the frames: the simulation has few connections
-      if (polls++ % 10 === 0) await readJenkins();
+      if (polls % 10 === 0) await readJenkins();
+      if (polls++ % 5 === 0) await readWifi();
     }
   } catch { document.body.classList.add("lost"); }
   setTimeout(poll, 100);
@@ -262,6 +277,24 @@ async function pushInfo() {
   $("command").textContent = `LUMNAL_TOKEN=${info.token} python3 scripts/push_state.py success --pin ${info.pin}`;
 }
 
+// ---- Wi-Fi: the names are those of sim_wifi.c ----
+const WIFI = {
+  idle: "Not connected", setup: "Setup network is open", try: "Tries the new network", save: "Saves the network", done: "Setup is complete",
+  join: "Connects", online: "Connected", lost: "Connection lost, tries again", change: "Tries another network", change_save: "Saves the network",
+};
+const WIFI_REASONS = {
+  none: "None", refused: "Password refused", not_found: "Network not found", no_address: "No address", timeout: "No answer", not_saved: "Not saved",
+};
+async function readWifi() {
+  const answer = await fetch("/wifi").catch(() => null);
+  if (!answer || !answer.ok) return;
+  const now = await answer.json();
+  setText("wifi-state", now.ssid ? `${WIFI[now.state]}: ${now.ssid}` : WIFI[now.state]);
+  setText("wifi-reason", WIFI_REASONS[now.reason]);
+  if (document.activeElement !== $("wifi-home")) $("wifi-home").value = now.nets.find((net) => net.ssid === "Home").mode;
+}
+$("wifi-home").onchange = async () => { await post("/wifi", { net: "Home", mode: $("wifi-home").value }); $("wifi-home").blur(); };
+
 // ---- Ask Jenkins (plan 38 section 4.6) ----
 // [what happened, what to do]; the names are those of sim_jenkins.c
 const REASONS = {
@@ -290,7 +323,7 @@ const REFUSALS = {
   token_again: ["token", "Enter the token again. It is stored only for the last server, user and certificate."],
   cert: ["cert", "Choose the certificate of an authority, or a server certificate that signed itself."],
   cert_text: ["cert", "Lumnal cannot store this certificate. Choose another one."],
-  time: ["time", "Enter the name of a time server, for example pool.ntp.org."],
+  time: ["time", "Enter the name of a time server, for example pool.ntp.org, or leave it empty."],
   full: [null, "The storage is full. Start the simulation again, then save. The last connection stays in use."],
   wiped: [null, "Start the simulation again, then save."],
   locked: [null, "The memory cannot be read. Nothing was changed."],
@@ -327,7 +360,7 @@ function showJenkins() {
     filled = c.url;
     field("url").value = c.url;
     field("user").value = c.user;
-    field("time").value = c.time || "pool.ntp.org";
+    field("time").value = c.time;
     $("jenkins-form").open = !there;
   }
   if (!there) return;

@@ -127,6 +127,38 @@ int cfg_records_set(uint8_t p[CFG_PAYLOAD_MAX], size_t len, uint16_t id, const v
 	return (int)(rest + size);
 }
 
+int cfg_records_set_all(uint8_t p[CFG_PAYLOAD_MAX], size_t len, const struct cfg_change *c,
+			size_t count)
+{
+	size_t size = len;
+
+	for (size_t i = 0U; i < count; i++) {
+		size -= size_at(p, len, find(c[i].id, p, len));
+	}
+	for (size_t i = 0U; i < count; i++) {
+		if (c[i].n == 0U) {
+			continue;
+		}
+		if ((c[i].n > CFG_PAYLOAD_MAX) ||
+		    (record_size(c[i].n) > (CFG_PAYLOAD_MAX - size))) {
+			return -ENOSPC;
+		}
+		if (has_magic(c[i].from, c[i].n)) {
+			return -EINVAL;
+		}
+		size += record_size(c[i].n);
+	}
+	/* No error from here on. First the old records go, so there is always room for the next. */
+	size = len;
+	for (size_t i = 0U; i < count; i++) {
+		size = (size_t)cfg_records_set(p, size, c[i].id, NULL, 0U);
+	}
+	for (size_t i = 0U; i < count; i++) {
+		size = (size_t)cfg_records_set(p, size, c[i].id, c[i].from, c[i].n);
+	}
+	return (int)size;
+}
+
 size_t cfg_records_check(const uint8_t *p, size_t len)
 {
 	size_t at = 0U;

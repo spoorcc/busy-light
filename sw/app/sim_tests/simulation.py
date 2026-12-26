@@ -20,7 +20,8 @@ URL = f"http://127.0.0.1:{PORT}/"
 JSON_TYPE = {"Content-Type": "application/json"}
 DEFAULT_UA, HIGH_UA = 46400, 396400  # docs/verification/power-budgets.json
 DARK = "000000"
-FAULT, ERROR, STALE, FLOW, IDLE = 2, 3, 4, 5, 6  # enum frame_mux_rank
+PENDING = 1  # enum cfg_service_state
+PATTERN, FAULT, ERROR, STALE, FLOW, IDLE = 1, 2, 3, 4, 5, 6  # enum frame_mux_rank
 
 
 def request(method: str, path: str, body: bytes = b"", headers: dict | None = None) -> tuple:
@@ -59,6 +60,20 @@ def wait_for(check: Callable[[dict], bool], limit_s: float = 5) -> dict:
         time.sleep(0.02)
 
 
+def wifi() -> dict:
+    status, text = request("GET", "/wifi")
+    assert status == 200, text
+    return json.loads(text)
+
+
+def wait_wifi(state: str, limit_s: float = 5) -> dict:
+    end = time.monotonic() + limit_s
+    while (now := wifi())["state"] != state:
+        assert time.monotonic() < end, f"not {state} in {limit_s} s: {now}"
+        time.sleep(0.02)
+    return now
+
+
 def show(led: int, rgb: str) -> dict:
     seq = post("/test", led=led, rgb=rgb)["seq"]
     return wait_for(lambda s: s["seq"] == seq)
@@ -82,6 +97,9 @@ class Simulation:
             assert self.process.poll() is None, self.process.communicate()[0]
             try:
                 wait_for(lambda s: s["budget_ua"] > 0)  # the first pass of the main loop is done
+                if "--new" not in self.args:
+                    wait_wifi("online")
+                    wait_for(lambda s: s["rank"] != PATTERN and s["store"] != PENDING)
                 return
             except OSError:
                 assert time.monotonic() < end, "the simulation does not answer"

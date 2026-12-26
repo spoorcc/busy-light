@@ -8,6 +8,7 @@
 #include <mbedtls/platform_util.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/net/socket.h>
 
 #include "cfg/cfg_service.h"
 #include "flow_thread.h"
@@ -18,9 +19,10 @@
 
 LOG_MODULE_REGISTER(poll, LOG_LEVEL_INF);
 
-#define LOOK_MS 200U	   /* the thread looks for another flow this often */
-#define POST_TRY_MS 20	   /* a load of a flow runs: try again */
-#define POST_LIMIT_MS 1000 /* and stop then */
+#define LOOK_MS 200U		   /* the thread looks for another flow this often */
+#define POST_TRY_MS 20		   /* a load of a flow runs: try again */
+#define POST_LIMIT_MS 1000	   /* and stop then */
+#define TIME_SERVER "pool.ntp.org" /* when neither the user nor the network gives one */
 
 BUILD_ASSERT((4U + CONNECTION_RECORD_MAX) <= CFG_PAYLOAD_MAX,
 	     "the largest connection fits in the store");
@@ -42,12 +44,16 @@ static struct {
 	const char *state;
 	int64_t done_ms; /* the end of the last poll */
 	uint8_t refused;
-} now;
+	bool online;
+	uint32_t losses;      /* goes up when the network goes */
+	uint32_t time_server; /* from DHCP; 0: none */
+} now = {.online = !IS_ENABLED(CONFIG_LUMNAL_WIFI)};
 static uint8_t record[CONNECTION_RECORD_MAX];
 
 /* Only the poll thread. */
 static struct connection used;	    /* a copy for one poll; zero between two polls */
 static uint32_t used_generation;    /* the one of the running poll */
+static uint32_t used_losses;	    /* the same */
 static uint32_t planned_generation; /* the last one that the plan knows */
 static uint32_t planned_load;
 static struct poll_plan plan;
@@ -141,6 +147,16 @@ int poll_thread_remove(void)
 	return rc;
 }
 
+void poll_thread_online(bool online, uint32_t dhcp_time_server)
+{
+	take();
+	now.losses += (now.online && !online) ? 1U : 0U;
+	now.online = online;
+	now.time_server = dhcp_time_server;
+	give();
+	k_sem_give(&changed);
+}
+
 void poll_thread_info(struct poll_info *to)
 {
 	(void)memset(to, 0, sizeof(*to));
@@ -164,19 +180,25 @@ void poll_thread_info(struct poll_info *to)
 
 /* ---- the poll thread ---- */
 
+/* Under the lock: the connection and the network are those of the running poll. */
+static bool still(void)
+{
+	return (now.generation == used_generation) && (now.losses == used_losses);
+}
+
 /* Asked just before the login goes out. */
 static bool same(void)
 {
 	bool is;
 
 	take();
-	is = now.generation == used_generation;
+	is = still();
 	give();
 	return is;
 }
 
-/* Gives the result to the flow and to the page. false: the connection changed, so the result does
- * not count. One section of the lock for the check and the post. */
+/* Gives the result to the flow and to the page. false: the connection or the network changed, so
+ * the result does not count. One section of the lock for the check and the post. */
 static bool give_result(uint32_t start_ms, enum poll_reason reason,
 			const struct poll_answer *answer)
 {
@@ -186,7 +208,7 @@ static bool give_result(uint32_t start_ms, enum poll_reason reason,
 
 	for (;;) {
 		take();
-		valid = (reason != POLL_ABANDONED) && (now.generation == used_generation);
+		valid = (reason != POLL_ABANDONED) && still();
 		rc = valid ? flow_thread_poll_result(answer->state, start_ms) : 0;
 		if ((rc != -EAGAIN) || (k_uptime_get() >= end)) {
 			break; /* with the lock */
@@ -206,6 +228,23 @@ static bool give_result(uint32_t start_ms, enum poll_reason reason,
 	}
 	give();
 	return valid;
+}
+
+/* The one of the user, else the one of the network, else a public one (plan 39 section 4.10). Under
+ * the lock. */
+static void choose_time_server(void)
+{
+	const struct net_in_addr dhcp = {.s_addr = now.time_server};
+
+	if (used.time_server[0] != '\0') {
+		return;
+	}
+	if (now.time_server != 0U) {
+		(void)zsock_inet_ntop(NET_AF_INET, &dhcp, used.time_server,
+				      sizeof(used.time_server));
+	} else {
+		(void)strcpy(used.time_server, TIME_SERVER);
+	}
 }
 
 static void poll_once(uint32_t interval_ms)
@@ -239,7 +278,7 @@ static uint32_t step(void)
 
 	take();
 	used_generation = now.generation;
-	there = now.c.url[0] != '\0';
+	there = (now.c.url[0] != '\0') && now.online;
 	give();
 	if (planned_generation != used_generation) {
 		planned_generation = used_generation;
@@ -264,9 +303,11 @@ static uint32_t step(void)
 		return (there && (interval_ms > 0U)) ? MIN(wait_ms, LOOK_MS) : LOOK_MS;
 	}
 	take();
-	there = now.generation == used_generation;
+	there = (now.generation == used_generation) && now.online;
 	if (there) {
 		used = now.c;
+		used_losses = now.losses;
+		choose_time_server();
 	}
 	give();
 	if (there) { /* else the plan must know the change first */

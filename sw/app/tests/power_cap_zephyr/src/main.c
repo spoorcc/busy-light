@@ -456,3 +456,22 @@ ZTEST(power_cap_glue, test_watchdog_reset_is_known_after_the_start)
 	start();
 	zassert_false(power_cap_zephyr_watchdog_reset());
 }
+
+/* Plan 39 section 4.4: the radio starts and makes the key at the low current. */
+ZTEST(power_cap_glue, test_the_hold_of_the_start)
+{
+	uint32_t feeds;
+
+	start();
+	power_cap_zephyr_hold(true);
+	feeds = hw_fake.wdt_feeds;
+	passes(3000U);
+	zassert_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
+	zassert_true(hw_fake.wdt_feeds >= (feeds + 150U), "the watchdog is fed");
+	power_cap_zephyr_hold(false);
+	passes(3000U);
+	zassert_not_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
+	power_cap_zephyr_hold(true);
+	power_cap_zephyr_pass();
+	zassert_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
+}

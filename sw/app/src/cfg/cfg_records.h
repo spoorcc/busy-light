@@ -15,13 +15,26 @@
 
 /* The numbers stay for ever: a stored number never gets another meaning. */
 enum cfg_id {
-	CFG_ID_FLOW = 1, /* name of the selected flow, 1 to 32 bytes, no zero at the end */
+	CFG_ID_FLOW = 1,	 /* name of the selected flow, 1 to 32 bytes, no zero at the end */
+	CFG_ID_WIFI = 2,	 /* wifi/wifi_record.h */
+	CFG_ID_WEB_PASSWORD = 3, /* web/web_hash.h */
+	CFG_ID_MARK_KEY = 4,	 /* 32 random bytes */
+	/* 5 to 8: plan 39 section 5.2 */
+	CFG_ID_FALLBACK_PASSPHRASE = 9, /* the second copy of CFG_ID_PASSPHRASE (ADR-0049) */
 	/* in the partition of the identity only (SW-027) */
 	CFG_ID_PRIVATE_KEY = 100, /* 32 bytes, P-256 */
 	CFG_ID_CERTIFICATE = 101, /* DER, up to 512 bytes */
 	CFG_ID_PUSH_TOKEN = 102,  /* 16 random bytes */
+	CFG_ID_PASSPHRASE = 103,  /* 16 characters: the one on the label */
 	/* in the partition of the connection only (SW-029) */
 	CFG_ID_CONNECTION = 200 /* poll/connection.h */
+};
+
+/* n = 0 deletes the record. */
+struct cfg_change {
+	uint16_t id;
+	const void *from;
+	size_t n;
 };
 
 /* Length of the data, or -ENOENT, or -EMSGSIZE if it does not fit in cap. */
@@ -35,6 +48,10 @@ bool cfg_records_same(const uint8_t *p, size_t len, uint16_t id, const void *wit
  * (plan 33, rule 14). The payload must have passed cfg_records_check. */
 int cfg_records_set(uint8_t p[CFG_PAYLOAD_MAX], size_t len, uint16_t id, const void *from,
 		    size_t n);
+
+/* The same for more records together: all, or none. The numbers must differ. */
+int cfg_records_set_all(uint8_t p[CFG_PAYLOAD_MAX], size_t len, const struct cfg_change *c,
+			size_t count);
 
 /* Length of the part before the first bad record: too long, or a number that occurred before. */
 size_t cfg_records_check(const uint8_t *p, size_t len);

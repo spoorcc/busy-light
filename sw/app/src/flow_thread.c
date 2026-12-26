@@ -344,11 +344,18 @@ void flow_thread_test_frame(const struct led_rgb *frame)
 }
 #endif
 
+static atomic_t pattern_wifi = ATOMIC_INIT(DP_NONE);
+
+void flow_thread_pattern_wifi(enum device_pattern p)
+{
+	(void)atomic_set(&pattern_wifi, (atomic_val_t)p);
+}
+
 static void mux_device(void *user, struct frame_mux_device *to)
 {
-	/* Off by the button (SYS-017) and the patterns (SYS-018) wait for their requirements. */
+	/* Off by the button (SYS-017) comes with step 6 of plan 39. */
 	ARG_UNUSED(user);
-	*to = (struct frame_mux_device){false, DP_NONE};
+	*to = (struct frame_mux_device){false, (enum device_pattern)atomic_get(&pattern_wifi)};
 }
 
 static bool mux_flow(void *user, struct frame_mux_flow *to)

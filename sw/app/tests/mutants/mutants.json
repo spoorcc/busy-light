@@ -811,7 +811,7 @@
       "patch": "start-no-pass-between-areas.patch",
       "file": "sw/app/src/app_start.c",
       "suite": "app_start",
-      "description": "The watchdog gets no feed between the erases of the identity and of the connection."
+      "description": "The watchdog is not fed between two areas of the flash."
     },
     {
       "name": "poll-old-time-after-a-change",
@@ -875,6 +875,62 @@
       "file": "sw/app/src/wifi/wifi_record.c",
       "suite": "wifi_record",
       "description": "A record with bytes behind its end counts as good."
+    },
+    {
+      "name": "cfg-set-all-partly",
+      "patch": "cfg-set-all-partly.patch",
+      "file": "sw/app/src/cfg/cfg_records.c",
+      "suite": "cfg_records",
+      "description": "A refused record of a group leaves the others changed."
+    },
+    {
+      "name": "identity-without-radio",
+      "patch": "identity-without-radio.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "A new key without the radio, so without good random numbers."
+    },
+    {
+      "name": "identity-new-passphrase",
+      "patch": "identity-new-passphrase.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "A new key also gives a new passphrase, so the label is wrong."
+    },
+    {
+      "name": "web-hash-compare",
+      "patch": "web-hash-compare.patch",
+      "file": "sw/app/src/web/web_hash.c",
+      "suite": "web_hash",
+      "description": "The comparison of the hash forgets the bytes before the last one."
+    },
+    {
+      "name": "start-no-hold",
+      "patch": "start-no-hold.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The current can rise during the start."
+    },
+    {
+      "name": "wifi-late-event",
+      "patch": "wifi-late-event.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "An event of an old join ends the new one."
+    },
+    {
+      "name": "wifi-refused-network-stays",
+      "patch": "wifi-refused-network-stays.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "A network that was not saved stays in the settings."
+    },
+    {
+      "name": "poll-result-after-loss",
+      "patch": "poll-result-after-loss.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "A result over the lost network counts."
     }
   ]
 }

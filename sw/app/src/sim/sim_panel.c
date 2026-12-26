@@ -27,6 +27,8 @@
 #include "power_cap_zephyr.h"
 #include "sim_jenkins.h"
 #include "sim_state.h"
+#include "sim_wifi.h"
+#include "wifi/wifi_port_sim.h"
 
 LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 
@@ -182,6 +184,24 @@ static int on_jenkins_remove(char *json, size_t len)
 	ARG_UNUSED(json);
 	ARG_UNUSED(len);
 	return poll_thread_remove();
+}
+
+static int wifi_info(char *json, size_t len)
+{
+	struct wifi_info info;
+
+	wifi_thread_info(&info);
+	return sim_wifi_json(json, len, &info);
+}
+
+static int on_wifi(char *json, size_t len)
+{
+	int rc = sim_wifi_post(json, len);
+
+	if (rc == 0) {
+		wifi_port_sim_changed();
+	}
+	return rc;
 }
 
 /* The panel is for the PC of the developer: a page of another site must not reach it. The server
@@ -343,6 +363,10 @@ static struct panel_resource res_jenkins_remove = {.post = on_jenkins_remove,
 						   .body = jenkins_remove_body,
 						   .body_max = BODY_MAX};
 
+static char wifi_body[BODY_MAX + 1U];
+static struct panel_resource res_wifi = {
+    .get = wifi_info, .post = on_wifi, .body = wifi_body, .body_max = BODY_MAX};
+
 static uint16_t port = PORT;
 
 #define PANEL_DETAIL(_name, _methods, _type)                                                       \
@@ -363,6 +387,7 @@ PANEL_DETAIL(res_test_end, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_push, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_flow, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_jenkins, BIT(HTTP_GET) | BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_wifi, BIT(HTTP_GET) | BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_jenkins_remove, BIT(HTTP_POST), "application/json");
 
 HTTP_SERVICE_DEFINE(sim_panel, ADDRESS, &port, CONFIG_HTTP_SERVER_MAX_CLIENTS, 4, NULL, NULL, NULL);
@@ -376,6 +401,7 @@ HTTP_RESOURCE_DEFINE(panel_test_end, sim_panel, "/test/end", &res_test_end_detai
 HTTP_RESOURCE_DEFINE(panel_push, sim_panel, "/push", &res_push_detail);
 HTTP_RESOURCE_DEFINE(panel_flow, sim_panel, "/flow", &res_flow_detail);
 HTTP_RESOURCE_DEFINE(panel_jenkins, sim_panel, "/jenkins", &res_jenkins_detail);
+HTTP_RESOURCE_DEFINE(panel_wifi, sim_panel, "/wifi", &res_wifi_detail);
 HTTP_RESOURCE_DEFINE(panel_jenkins_remove, sim_panel, "/jenkins/remove",
 		     &res_jenkins_remove_detail);
 

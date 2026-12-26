@@ -13,10 +13,14 @@
 #if defined(CONFIG_LUMNAL_POLL)
 #include "poll/poll_thread.h"
 #endif
+#if defined(CONFIG_LUMNAL_WIFI)
+#include "wifi/wifi_thread.h"
+#endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 #include <posix_board_if.h>
 
 #include "sim/sim_panel.h"
+#include "wifi/wifi_port_sim.h"
 #endif
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
@@ -40,6 +44,7 @@ int main(void)
 	struct app_flash flash;
 	struct power_cap_config cfg;
 	struct led_out_config lcfg;
+	const struct wifi_port *radio = NULL;
 	int identity;
 	int rc;
 
@@ -58,13 +63,22 @@ int main(void)
 #if defined(CONFIG_LUMNAL_POLL)
 	flash.connection = opened(cfg_flash_zephyr_open_connection(&connection), &connection);
 #endif
-	rc = app_start(&flash, power_cap_zephyr_watchdog_reset(), &identity);
+#if defined(CONFIG_LUMNAL_WIFI)
+	radio = wifi_port_get();
+#endif
+	rc = app_start(&flash, radio, power_cap_zephyr_watchdog_reset(), &identity);
 	if (rc != 0) {
 		LOG_ERR("flows: %d", rc); /* the LEDs stay dark */
 		return rc;
 	}
 #if defined(CONFIG_LUMNAL_POLL)
 	poll_thread_start(); /* before the panel, which changes the connection */
+#endif
+#if defined(CONFIG_LUMNAL_SIM_PANEL)
+	wifi_port_sim_set_up();
+#endif
+#if defined(CONFIG_LUMNAL_WIFI)
+	wifi_thread_start(); /* before the server */
 #endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 	if (sim_panel_start() != 0) {

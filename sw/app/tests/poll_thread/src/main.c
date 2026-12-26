@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include <zephyr/kernel.h>
+#include <zephyr/net/net_ip.h>
 #include <zephyr/ztest.h>
 
 #include "certs.h"
@@ -38,6 +39,7 @@ static struct {
 	uint32_t forgets; /* of the time */
 	bool again;
 	char url[CONNECTION_URL_MAX + 1U];
+	char time_server[CONNECTION_TEXT_MAX + 1U];
 	uint32_t start_ms[CALLS_MAX];
 	size_t place;
 } client;
@@ -65,6 +67,7 @@ enum poll_reason poll_client_run(const struct connection *c, bool again, bool (*
 	client.start_ms[client.calls % CALLS_MAX] = k_uptime_get_32();
 	client.calls++;
 	(void)strcpy(client.url, c->url);
+	(void)strcpy(client.time_server, c->time_server);
 	*to = (struct poll_answer){0};
 	k_msleep((int32_t)client.before_ms);
 	if (!same()) {
@@ -181,6 +184,25 @@ static void restart(void)
 	poll_thread_start();
 }
 
+/* One time, before the first poll_thread_online: a device that starts without a network. */
+static void *first_start(void)
+{
+	static const char *const url = "https://ci.example.com/job/a";
+
+	fake_init(&flash, 1U);
+	client.state = "success";
+	flow.interval_ms = 30000U;
+	(void)cfg_service_init(CFG_CONNECTION, &flash.api);
+	poll_thread_start();
+	zassert_ok(set(url));
+	loop(65000U);
+	zassert_equal(client.calls, 0U, "no poll before there is a network");
+	poll_thread_online(true, 0U);
+	loop(100U);
+	zassert_equal(client.calls, 1U, "at once");
+	return NULL;
+}
+
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
@@ -188,6 +210,7 @@ static void before(void *unused)
 	fake_init(&flash, 1U);
 	(void)memset(&flow, 0, sizeof(flow));
 	flow.interval_ms = 30000U;
+	poll_thread_online(true, 0U);
 	restart();
 	loop(1000U);
 	(void)memset(&client, 0, sizeof(client));
@@ -620,4 +643,69 @@ ZTEST(poll_thread, test_the_start_with_a_stored_connection)
 	zassert_ok(set("https://a.example/a"), "a damaged one can be replaced");
 }
 
-ZTEST_SUITE(poll_thread, NULL, NULL, before, NULL, NULL);
+/* N14 */
+ZTEST(poll_thread, test_a_loss_of_the_network)
+{
+	uint32_t calls;
+
+	zassert_ok(set("https://ci.example.com/job/a"));
+	loop(1000U);
+	zassert_equal(flow.results, 2U); /* "unknown" of the change, and the poll */
+	/* the network goes before the login: no login, and the result does not count */
+	client.before_ms = 500U;
+	loop(29300U);
+	zassert_equal(client.calls, 2U);
+	poll_thread_online(false, 0U);
+	loop(1000U);
+	zassert_equal(client.logins, 1U);
+	zassert_equal(info().reason, POLL_OK, "the last result stays");
+	zassert_equal(flow.results, 2U);
+	zassert_equal(flow.failures, 0U);
+	loop(300000U);
+	zassert_equal(client.calls, 2U);
+	poll_thread_online(true, 0U);
+	loop(1000U);
+	zassert_equal(client.calls, 3U, "at once after the return");
+	zassert_equal(flow.results, 3U);
+	/* the network goes after the login, and is back before the answer */
+	client.before_ms = 0U;
+	client.after_ms = 1000U;
+	loop(29300U);
+	calls = client.calls;
+	zassert_equal(calls, 4U);
+	poll_thread_online(false, 0U);
+	poll_thread_online(true, 0U);
+	loop(1000U);
+	zassert_equal(flow.results, 3U, "a result over the old network");
+	/* online again without a loss changes nothing */
+	loop(40000U);
+	calls = flow.results;
+	poll_thread_online(true, 0U);
+	loop(100U);
+	zassert_equal(flow.results, calls);
+}
+
+ZTEST(poll_thread, test_the_three_time_servers)
+{
+	static struct connection c;
+
+	fill(&c, "https://ci.example.com/job/a");
+	(void)poll_thread_set(&c);
+	poll_thread_online(true, net_htonl(0x0A000109U));
+	loop(1000U);
+	zassert_str_equal(client.time_server, "time.example.com", "that of the user");
+	fill(&c, "https://ci.example.com/job/a");
+	c.time_server[0] = '\0';
+	zassert_ok(poll_thread_set(&c));
+	loop(11000U);
+	zassert_str_equal(client.time_server, "10.0.1.9", "that of the network");
+	zassert_str_equal(info().time_server, "", "the user sees that it is automatic");
+	poll_thread_online(true, 0U);
+	loop(31000U);
+	zassert_str_equal(client.time_server, "pool.ntp.org");
+	restart();
+	loop(1000U);
+	zassert_str_equal(info().time_server, "", "saved");
+}
+
+ZTEST_SUITE(poll_thread, NULL, first_start, before, NULL, NULL);

@@ -74,7 +74,8 @@ int connection_check(struct connection *c)
 		return -CONNECTION_CERT;
 	}
 	if (!text_ok(c->time_server, sizeof(c->time_server), '!', "") ||
-	    (flow_host_normalise(c->time_server, PORT_NTP, host, sizeof(host), &port) != 0)) {
+	    ((c->time_server[0] != '\0') &&
+	     (flow_host_normalise(c->time_server, PORT_NTP, host, sizeof(host), &port) != 0))) {
 		return -CONNECTION_TIME;
 	}
 	return 0;

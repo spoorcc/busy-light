@@ -289,10 +289,10 @@
 
 - **Verifies:** SW-030
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N1 to N3 and P1 to P4.
+- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py` with a simulated radio.
 - **Expected result / pass criteria:** see acceptance criteria of SW-030
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partial. The setup page, a change of the network from the web interface, and a change of the address come with later steps
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 2 (PC, no real radio)
 
 ### TC-390 Sessions of the web interface
 
@@ -325,10 +325,10 @@
 
 - **Verifies:** SW-033
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10.
+- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10. Now: `sw/app/tests/identity/`, `app_start/`, and `test_a_new_device` in `sw/app/sim_tests/test_wifi.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-033
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partial. The resets and the second label line after a button press come with a later step. The quality of the random numbers needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 2 (PC, no real radio)
 
 ### TC-394 Content of the web pages
 

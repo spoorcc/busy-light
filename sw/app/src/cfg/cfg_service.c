@@ -121,7 +121,17 @@ int cfg_service_get(enum cfg_area area, uint16_t id, void *to, size_t cap)
 	return rc;
 }
 
-static int set_locked(struct area *a, uint16_t id, const void *from, size_t n)
+static bool all_same(const struct area *a, const struct cfg_change *c, size_t count)
+{
+	for (size_t i = 0U; i < count; i++) {
+		if (!cfg_records_same(a->payload, a->len, c[i].id, c[i].from, c[i].n)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+static int set_locked(struct area *a, const struct cfg_change *c, size_t count)
 {
 	int len;
 
@@ -131,14 +141,14 @@ static int set_locked(struct area *a, uint16_t id, const void *from, size_t n)
 	if ((a->state == ST_LOCKED) || (a->state == ST_UNCLEAN)) {
 		return -EROFS;
 	}
-	if (cfg_records_same(a->payload, a->len, id, from, n)) {
+	if (all_same(a, c, count)) {
 		a->change += (a->state == ST_FAILED) ? 1U : 0U; /* try to save again */
 		return 0;
 	}
 	if (!a->room) {
 		return -EAGAIN;
 	}
-	len = cfg_records_set(a->payload, a->len, id, from, n);
+	len = cfg_records_set_all(a->payload, a->len, c, count);
 	if (len < 0) {
 		return len;
 	}
@@ -147,14 +157,21 @@ static int set_locked(struct area *a, uint16_t id, const void *from, size_t n)
 	return 0;
 }
 
-int cfg_service_set(enum cfg_area area, uint16_t id, const void *from, size_t n)
+int cfg_service_set_all(enum cfg_area area, const struct cfg_change *c, size_t count)
 {
 	int rc;
 
 	take();
-	rc = set_locked(&areas[area], id, from, n);
+	rc = set_locked(&areas[area], c, count);
 	give();
 	return rc;
+}
+
+int cfg_service_set(enum cfg_area area, uint16_t id, const void *from, size_t n)
+{
+	const struct cfg_change c = {.id = id, .from = from, .n = n};
+
+	return cfg_service_set_all(area, &c, 1U);
 }
 
 int cfg_service_wipe(enum cfg_area area)

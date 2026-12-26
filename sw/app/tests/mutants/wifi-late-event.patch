@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -376,7 +376,7 @@
+ 	uint32_t wait_ms = saving ? SAVE_LOOK_MS : TICK_MS;
+ 
+ 	(void)k_msgq_get(&queue, &m, K_MSEC(wait_ms));
+-	if ((m.attempt != 0U) && (m.attempt != attempt)) {
++	if ((m.attempt != 0U) && (m.attempt > attempt)) {
+ 		return; /* late, of an old join */
+ 	}
+ 	if ((m.step.in == WI_RADIO) && (m.step.event == WE_SCAN_DONE)) {

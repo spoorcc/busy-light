@@ -610,4 +610,59 @@ ZTEST(cfg_service, test_the_areas_do_not_share_errors_or_a_wipe)
 	zassert_equal(cfg_service_state(CFG_CONNECTION), CFG_LOCKED);
 }
 
+/* Plan 39 N15 */
+ZTEST(cfg_service, test_more_records_together)
+{
+	struct cfg_change c[] = {{CFG_ID_WIFI, "home", 4U}, {CFG_ID_WEB_PASSWORD, "hash", 4U}};
+	char got[8] = {0};
+	uint32_t cuts = 0U;
+	uint32_t first;
+
+	zassert_ok(set("flow"));
+	(void)settle();
+	first = f.work;
+	zassert_ok(cfg_service_set_all(CFG_SETTINGS, c, 2U));
+	(void)settle();
+	/* a power cut at each moment of the save: both records or none */
+	for (uint32_t cut = 1U; cut <= (f.work - first); cut += 7U) {
+		struct fake_flash all = f;
+		bool wifi;
+		bool password;
+
+		fake_init(&f, 500U + cut);
+		zassert_equal(cfg_service_init(CFG_SETTINGS, &f.api), -ENOENT);
+		zassert_ok(set("flow"));
+		(void)settle();
+		f.cut_at = f.work + cut;
+		zassert_ok(cfg_service_set_all(CFG_SETTINGS, c, 2U));
+		run_ms(500U);
+		(void)restart();
+		expect("flow");
+		wifi = cfg_service_get(CFG_SETTINGS, CFG_ID_WIFI, got, sizeof(got)) == 4;
+		password =
+		    cfg_service_get(CFG_SETTINGS, CFG_ID_WEB_PASSWORD, got, sizeof(got)) == 4;
+		zassert_equal(wifi, password, "cut %u", cut);
+		cuts += wifi ? 0U : 1U;
+		f = all;
+		f.api.user = &f;
+	}
+	zassert_true(cuts > 10U);
+	zassert_ok(restart());
+	/* the second one is refused: the first is as before, and there is nothing to save */
+	c[0].from = "away";
+	c[1].from = "LMN1";
+	zassert_equal(cfg_service_set_all(CFG_SETTINGS, c, 2U), -EINVAL);
+	zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_WIFI, got, sizeof(got)), 4);
+	zassert_mem_equal(got, "home", 4U);
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
+	/* equal values are no change; one other value is one */
+	c[0].from = "home";
+	c[1].from = "hash";
+	zassert_ok(cfg_service_set_all(CFG_SETTINGS, c, 2U));
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_SAVED);
+	c[1].from = "hasH";
+	zassert_ok(cfg_service_set_all(CFG_SETTINGS, c, 2U));
+	zassert_equal(cfg_service_state(CFG_SETTINGS), CFG_PENDING);
+}
+
 ZTEST_SUITE(cfg_service, NULL, NULL, before, NULL, NULL);

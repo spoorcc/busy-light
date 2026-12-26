@@ -1,0 +1,10 @@
+--- a/sw/app/src/cfg/cfg_records.c
++++ b/sw/app/src/cfg/cfg_records.c
+@@ -144,6 +144,7 @@
+ 			return -ENOSPC;
+ 		}
+ 		if (has_magic(c[i].from, c[i].n)) {
++			(void)cfg_records_set(p, len, c[0].id, NULL, 0U);
+ 			return -EINVAL;
+ 		}
+ 		size += record_size(c[i].n);
