@@ -379,6 +379,22 @@ M8 to M15 pass in the simulation with these limits:
 - The page also refuses a file that is not one certificate, or that has more than 1480 bytes, before it sends anything.
 - M16 takes the reasons and most states of the storage from the test, not from the firmware. A test compares their names with `sim_jenkins.c`.
 
+**Result of step 6** (M17, Zephyr SDK 1.0.1, 2026-12-26):
+
+| Static RAM on the ESP32-C3 | Bytes |
+|---|---|
+| `src/poll/`, with the stack of 8192 | 16 313 |
+| The second area of the store | 4 036 |
+| Together, of the limit of 20 480 | 20 349 |
+| The complete image with the push receiver, `build-c3-push` | 213 296 |
+| The complete image with the push receiver and the poll, `build-c3-poll` | 251 328 |
+
+- The poll is in its limit, with 131 bytes left. A larger buffer needs a new decision about the limit.
+- The poll adds 38 032 bytes to the image. That is more than the limit counts: 12 000 bytes are the larger TLS heap, and 5 568 bytes are larger TLS contexts of Zephyr.
+- Section 4.8 estimates that the push receiver leaves about 30 KB beside Wi-Fi. So the poll and the push receiver do **not** fit together beside Wi-Fi with these sizes. This is a calculation: no image with Wi-Fi was built. The Wi-Fi plan must take one of the measures of section 4.8.
+- One time by hand, the image with the poll ran for 40 s in QEMU. It started one time and read the empty areas for the settings and the connection. QEMU has no network, so it made no poll. The use of the stack and the time of a handshake on the ESP32-C3 are not measured.
+- `poll_check.conf` is used together with `push_check.conf`.
+
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 
 Kconfig: `LUMNAL_POLL` (needs sockets with TLS, SNTP and `LUMNAL_PUSH` for `net_limit`), `LUMNAL_POLL_LOOPBACK`, `LUMNAL_POLL_SEC_TAG` [2], `LUMNAL_POLL_STACK` [8192], `LUMNAL_POLL_PRIORITY` (one below the push workers). TLS additions: `ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `MBEDTLS_HAVE_TIME_DATE`, `MBEDTLS_SSL_SERVER_NAME_INDICATION`, `MBEDTLS_SSL_MAX_FRAGMENT_LENGTH`, `NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK`, `SNTP`. `PSA_WANT_ALG_SHA_384`, `PSA_WANT_ALG_SHA_512`, `PSA_WANT_ECC_SECP_R1_384` and the AES-256 suites for RSA and ECDSA (T10). `MBEDTLS_SSL_IN_CONTENT_LEN` [6144], TLS heap [72000]. The listener of the push receiver gets `TLS_CIPHERSUITE_LIST` with its one suite, so it does not change.
