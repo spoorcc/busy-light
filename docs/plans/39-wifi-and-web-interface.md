@@ -5,7 +5,7 @@
 - **Area:** sw
 - **Requirements addressed:** see section 8
 - **EGM review record:** RV-053. **Decision records:** ADR-0047, ADR-0048, ADR-0049 (Proposed), ADR-0039 (Proposed since 2026-12-17)
-- **Owner decisions:** D118 to D120 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
+- **Owner decisions:** D118 to D121 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
 
 ## 1. Problem definition
 
@@ -278,7 +278,9 @@ Setup mode: `GET /`, `GET /api/v1/setup` (state, reason, address, fingerprint), 
 
 ### 4.10 Image of the device
 
-`CONFIG_LUMNAL_WIFI` selects the parts. It covers `src/wifi`, `src/web` and the setup mode. The button, the patterns, the resets and the maximum brightness are in every image; without Wi-Fi, "setup" does nothing. The option is on in the simulation, and on in a build check for the ESP32-C3. It is **off** in the image `build-c3`, until section 6.4 has results and the owner approves them.
+`CONFIG_LUMNAL_WIFI` selects the parts. It covers `src/wifi`, `src/web` and the setup mode. The button, the patterns, the resets and the maximum brightness are in every image; without Wi-Fi, "setup" does nothing. The option is on in the simulation, and on in a build check for the ESP32-C3. It is **off** in the image `build-c3` only until section 6.4 has results.
+
+The owner said on 2026-12-26: "Zonder wifi is het apparaat waardeloos, moet erin" (D121). So Wi-Fi is a condition for the product: no release of the device without it. When the ESP32-C3 has too little memory, the chip changes, not the function (ADR-0002, option B). From step 7 on, the image with Wi-Fi can be put on a development board.
 
 Kconfig changes against today: `LUMNAL_PUSH_WORKERS` goes away. `MBEDTLS_HEAP_SIZE` 60 000 (measured use with two push connections and one poll: 48 280, on the PC). `REBOOT`, `ESP32_WIFI_ENABLE_WPA3_SAE`, `PSA_WANT_ALG_PBKDF2_HMAC`, `NET_HOSTNAME_DYNAMIC` on; `WIFI_STA_AUTO_DHCPV4` off (the port starts DHCP, so that "no address" is a reason of its own); `NET_DHCPV4_SERVER_OPTION_DNS_ADDRESS="192.168.4.1"` (without it a phone never asks our DNS server); `NET_DHCPV4_SERVER_ADDR_COUNT=1`; `NET_DHCPV4_OPTION_NTP_SERVER`. `NET_MAX_CONTEXTS` [10], `NET_MAX_CONN` [10], because the listener, the connection, the poll, DHCP, DNS and mDNS each need one.
 
@@ -627,7 +629,7 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 - **Q1:** Flows of the user stay out of this plan; the page selects a predefined flow. Recommended: yes, plan 31 comes next.
 - **Q2:** The button: 5 s for "setup again" and 10 s for a factory reset, on release. Recommended: yes. It replaces the 3 s of SYS-017.
 - **Q4:** SYS-026 wants 25 % of the heap free. The build suggests that this fails. Recommended: decide with the results of a board, and order no main board before that.
-- **Q3:** Wi-Fi stays off in the image of the device until a board gave results. Recommended: yes.
+- **Q3:** Wi-Fi must be in the product (D121). It goes on in the image of the device when a board gave results. Recommended: order an ESP32-C3-DevKitM-1 (the module family of our board) now, and an ESP32-C6-DevKitC-1 (512 KB of RAM in place of 400 KB) as the way out.
 
 ## 8. Rollout, rollback and traceability
 
