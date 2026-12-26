@@ -15,13 +15,13 @@
 #include "connection.h"
 #include "poll_reason.h"
 
-#define POLL_HEAD_MAX 8192U
+#define POLL_HEAD_MAX 8192U /* the headers, and the lengths and trailers of the pieces */
 #define POLL_BODY_MAX 1024U
 #define POLL_REQUEST_MAX 768U /* the longest request fits */
 
 struct poll_http {
 	struct http_parser parser;
-	uint16_t head_len; /* bytes of the headers up to now, also those of a 1xx answer */
+	uint16_t other_len; /* bytes up to now that are not body, also those of a 1xx answer */
 	uint16_t body_len;
 	uint16_t status; /* of the last status line; 0: none */
 	bool head_done;

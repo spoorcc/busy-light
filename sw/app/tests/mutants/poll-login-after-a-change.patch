@@ -1,6 +1,6 @@
 --- a/sw/app/src/poll/poll_client.c
 +++ b/sw/app/src/poll/poll_client.c
-@@ -158,7 +158,7 @@
+@@ -160,7 +160,7 @@
  	if (len < 0) {
  		return POLL_ANSWER;
  	}
@@ -8,4 +8,4 @@
 +	if (!same() && (len == 0)) { /* the last thing before the login goes out */
  		return POLL_ABANDONED;
  	}
- 	reason = send_request(fd, (size_t)len, end);
+ 	to->login = true;

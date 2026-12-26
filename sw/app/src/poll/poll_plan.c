@@ -17,7 +17,7 @@ void poll_plan_flow(struct poll_plan *p)
 
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): see poll_plan.h */
 void poll_plan_done(struct poll_plan *p, uint32_t start_ms, uint32_t interval_ms,
-		    enum poll_reason reason)
+		    enum poll_reason reason, bool login)
 {
 	p->start_ms = start_ms;
 	p->polled = true;
@@ -34,6 +34,10 @@ void poll_plan_done(struct poll_plan *p, uint32_t start_ms, uint32_t interval_ms
 	} else {
 		p->wait_ms =
 		    (interval_ms < POLL_WAIT_FAILED_MS) ? interval_ms : POLL_WAIT_FAILED_MS;
+		if (login && (p->refused > 0U) && (p->wait_ms < POLL_WAIT_LOGIN_MS)) {
+			/* The server can have refused this login too, and counted it. */
+			p->wait_ms = POLL_WAIT_LOGIN_MS;
+		}
 	}
 }
 

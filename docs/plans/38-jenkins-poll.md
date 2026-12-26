@@ -150,7 +150,7 @@ Connection: close
 
 The `Authorization` line is absent when there is no user. The port is in `Host` only when it is not 443.
 
-The answer: at most [8] KiB of headers, at most [1024] bytes of body, with a length, in chunks, or until the end of the connection. The body is one JSON object. Members that we do not know are skipped, to a depth of [8].
+The answer: at most [8] KiB that is not body (headers, 1xx answers, lengths and trailers of chunks), at most [1024] bytes of body, with a length, in chunks, or until the end of the connection. The body is one JSON object. Members that we do not know are skipped, to a depth of [8].
 
 | `lastBuild` | `building` | `result` | Result of the poll |
 |---|---|---|---|
@@ -167,7 +167,9 @@ The time of the state is the start of the request (SYS-009).
 
 - Before a poll, `poll_clock` asks the time server if there is no time yet, if the time is more than [24] h old, or if the last poll failed with `cert_date`. At most one question in [10] min when there is a time already. A failure with an old time does not stop the poll.
 - The question uses `sntp_init` and `sntp_query`, not `sntp_simple`, because the lookup needs our address check. At most [3] questions, each with [2] s to wait. After a wrong answer or no answer comes the next question. All together stay in the [7] s of 4.2.
+- A saved connection forgets the time: the next poll asks for it, because the time server can be another one (RV-052).
 - A time before the date of the build, or more than [20] years after it, is refused. The date of the build comes from the last commit, so that a build can be repeated.
+- The firmware does not see if the server says that it has no time itself (leap 3, stratum 16). Zephyr does not give these fields (RV-052).
 - SNTP has no protection. A person on the network can give a wrong time after the build date. Then an expired certificate can pass, or a good one fails. This is a known limit of SYS-031.
 - The default time server is `pool.ntp.org` in the simulation. The rules of the pool ask makers of products for an own name (**verify** before a product uses it).
 
@@ -178,6 +180,7 @@ The time of the state is the start of the request (SYS-009).
 - A result that arrives after a load of another flow is still good, because there is only one address. It goes to the new flow, and a refused login always counts. When the load is not complete, the thread tries the post again for at most [1] s.
 - Next poll = start of the last poll + interval. After a failure: the smaller of the interval and [300] s (SYS-006).
 - **After `login` or `permission`:** the next try is after [240] s. This is shorter than the 300 s after which "stale" shows, so there is no false "stale". After [3] of them without a good poll between them, the polls **stop** until the user saves the connection again or Lumnal starts again. The ring stays on "source error": at the stop and after each load of a flow, the thread puts the Jenkins sources in error at once (`flow_thread_poll_failed`). A change of the flow does not shorten the wait or start the count again. Reason: many companies lock an account after wrong logins (RISK-071). SYS-006 needs an amendment for this.
+- **A login without a readable answer after a refused one** also waits at least [240] s, because the server can count it as wrong. It does not count as refused (RV-052).
 - A change of the flow (with no refused login) or of the connection: the first poll at once, but at least [2] s after the start of the last one.
 - After three failures the engine shows the source error (exists, SYS-010). With no connection stored, there is no poll and no failure. Then the ring shows "stale" after 5 min (exists).
 
@@ -395,6 +398,12 @@ M8 to M15 pass in the simulation with these limits:
 - One time by hand, the image with the poll ran for 40 s in QEMU. It started one time and read the empty areas for the settings and the connection. QEMU has no network, so it made no poll. The use of the stack and the time of a handshake on the ESP32-C3 are not measured.
 - `poll_check.conf` is used together with `push_check.conf`.
 
+**Result of step 7** (2026-12-26). Evidence: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`.
+
+- M18 passed with Jenkins 2.580.3. Folders, pipelines and single sign-on were not run.
+- Two agents reviewed the code (RV-052). Changed: locks for the TLS library, three points in the reading of the answer, the time after a change, the wait after a lost login, and tests.
+- The locks add 240 bytes to the image with the push receiver and 256 bytes to the image with both: 213 536 and 251 584 bytes. `src/poll/` stays at 16 313 bytes.
+
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 
 Kconfig: `LUMNAL_POLL` (needs sockets with TLS, SNTP and `LUMNAL_PUSH` for `net_limit`), `LUMNAL_POLL_LOOPBACK`, `LUMNAL_POLL_SEC_TAG` [2], `LUMNAL_POLL_STACK` [8192], `LUMNAL_POLL_PRIORITY` (one below the push workers). TLS additions: `ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `MBEDTLS_HAVE_TIME_DATE`, `MBEDTLS_SSL_SERVER_NAME_INDICATION`, `MBEDTLS_SSL_MAX_FRAGMENT_LENGTH`, `NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK`, `SNTP`. `PSA_WANT_ALG_SHA_384`, `PSA_WANT_ALG_SHA_512`, `PSA_WANT_ECC_SECP_R1_384` and the AES-256 suites for RSA and ECDSA (T10). `MBEDTLS_SSL_IN_CONTENT_LEN` [6144], TLS heap [72000]. The listener of the push receiver gets `TLS_CIPHERSUITE_LIST` with its one suite, so it does not change.
@@ -444,6 +453,7 @@ Mutants (each must be killed): token kept for another host, or another certifica
 ## 7. Risks and open questions
 
 - RISK-070: the login goes to a wrong server. RISK-071: polls lock the account of the user. Both are drafts in the risk register.
+- RV-052: a flow of the user with four Jenkins nodes can fill the queue of the flow engine when the polls stop. Plan 31 must solve this. A change in the microseconds between the last check and the send does not stop the login.
 - The simulation cannot show time, memory and lookup of the ESP32-C3 (A1, A2, 4.8).
 - `MBEDTLS_HAVE_TIME_DATE` is for the complete library. The push receiver does not check client certificates, so it does not change. M15 and the old tests show it.
 

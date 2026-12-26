@@ -311,6 +311,14 @@ ZTEST(sim_state, test_tc037_jenkins_requests)
 	zassert_ok(parse(long_text("cert", 1972U, 'A')));
 	zassert_equal(got.cert_len, 1479U);
 	zassert_equal(parse(long_text("cert", 1976U, 'A')), -CONNECTION_CERT);
+	for (size_t pad = 1U; pad <= 2U; pad++) { /* 1481 and 1480 bytes */
+		char text[SIM_JENKINS_BODY_MAX];
+
+		(void)strcpy(text, long_text("cert", 1976U, 'A'));
+		(void)memset(strrchr(text, 'A') + 1 - pad, '=', pad);
+		zassert_equal(parse(text), (pad == 2U) ? 0 : -CONNECTION_CERT);
+	}
+	zassert_equal(got.cert_len, 1480U);
 	zassert_equal(parse("{\"cert\":\"A*==\"}"), -CONNECTION_CERT);
 }
 

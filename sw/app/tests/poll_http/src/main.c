@@ -150,6 +150,8 @@ ZTEST(poll_http, test_three_kinds_of_length)
 	good(OK "\r\n" BODY, true);
 	good("HTTP/1.0 200 OK\r\n\r\n" BODY, true);
 	good(OK "Connection: close\r\n\r\n" BODY, true);
+	/* a proxy that offers another protocol */
+	good(OK "Upgrade: h2\r\nConnection: Upgrade, close\r\n\r\n" BODY, true);
 	good("HTTP/1.1 200\r\nContent-Length: 18\r\n\r\n" BODY, false);
 	good(GOOD "HTTP/1.1 401 Unauthorized\r\n\r\n", false); /* bytes behind the answer */
 }
@@ -248,16 +250,40 @@ ZTEST(poll_http, test_header_limit)
 	answer(big, n, false, -POLL_ANSWER);
 }
 
+/* Everything that is not body counts, also after the headers (RV-052 finding 3). */
+ZTEST(poll_http, test_limit_of_chunk_extensions_and_trailers)
+{
+	size_t n = headers_of(CHUNKED "0\r\n", 60000U);
+
+	answer(big, n, false, -POLL_ANSWER);
+	n = headers_of(CHUNKED "0\r\n", POLL_HEAD_MAX - 300U);
+	answer(big, n, false, 1);
+	n = body_of(CHUNKED "1;", 60000U);
+	answer(big, n, false, -POLL_ANSWER);
+}
+
+/* 1024 chunks of one byte: the largest number for a body that fits. */
+ZTEST(poll_http, test_many_small_chunks)
+{
+	size_t n = (size_t)snprintf(big, sizeof(big), "%s", CHUNKED);
+
+	for (size_t i = 0U; i < POLL_BODY_MAX; i++, n += 6U) {
+		(void)memcpy(&big[n], "1\r\na\r\n", 6U);
+	}
+	(void)memcpy(&big[n], "0\r\n\r\n", 5U);
+	answer(big, n + 5U, false, 1);
+	zassert_equal(p.body_len, POLL_BODY_MAX);
+}
+
 ZTEST(poll_http, test_wrong_answers)
 {
-	static const char *const bad[] = {"GET / HTTP/1.1\r\n\r\n",
-					  "<html>",
-					  "\r\n\r\nx",
-					  "HTTP/2.0 200 OK\r\nContent-Length: 0\r\n\r\n",
-					  "HTTP/1.1 abc OK\r\n\r\n",
-					  OK "Content-Length: x\r\n\r\n",
-					  OK "Content-Length: 1\r\nContent-Length: 2\r\n\r\n",
-					  CHUNKED "zz\r\n"};
+	static const char *const bad[] = {
+	    "GET / HTTP/1.1\r\n\r\n", "<html>", "\r\n\r\nx",
+	    "HTTP/2.0 200 OK\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 abc OK\r\n\r\n",
+	    OK "Content-Length: x\r\n\r\n", OK "Content-Length: 1\r\nContent-Length: 2\r\n\r\n",
+	    CHUNKED "zz\r\n",
+	    /* the body of a 1xx answer is not the answer */
+	    "HTTP/1.1 100 X\r\nContent-Length: 18\r\n\r\n" BODY OK "Content-Length: 0\r\n\r\n"};
 
 	for (size_t i = 0U; i < ARRAY_SIZE(bad); i++) {
 		answer(bad[i], strlen(bad[i]), false, -POLL_ANSWER);

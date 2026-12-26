@@ -559,9 +559,11 @@ ZTEST(cfg_service, test_two_areas_and_a_power_cut)
 		before(NULL);
 		second_area();
 		zassert_ok(set("old"));
+		(void)memset(big, 'o', sizeof(big));
 		zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, big, 1000U));
 		settle_both();
 		zassert_ok(set("new"));
+		(void)memset(big, 'n', sizeof(big));
 		zassert_ok(cfg_service_set(CFG_CONNECTION, CFG_ID_CONNECTION, big, 1900U));
 		for (uint32_t i = 0U; i < passes; i++) {
 			(void)step_both();
@@ -575,6 +577,9 @@ ZTEST(cfg_service, test_two_areas_and_a_power_cut)
 		zassert_true((n == 1000) || (n == 1900), "%d", n);
 		old += (n == 1000) ? 1U : 0U;
 		new += (n == 1900) ? 1U : 0U;
+		for (int i = 0; i < n; i++) {
+			zassert_equal(big[i], (n == 1000) ? 'o' : 'n', "a mixture");
+		}
 		zassert_equal(cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, name, 3U), 3);
 		zassert_true((strcmp(name, "old") == 0) || (strcmp(name, "new") == 0));
 	}

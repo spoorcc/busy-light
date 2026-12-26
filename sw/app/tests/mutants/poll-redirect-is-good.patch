@@ -1,9 +1,9 @@
 --- a/sw/app/src/poll/poll_http.c
 +++ b/sw/app/src/poll/poll_http.c
-@@ -137,7 +137,8 @@
- 		return 0;
+@@ -138,7 +138,8 @@
  	}
  	p->head_done = true;
+ 	parser->upgrade = 0U; /* an offer of another protocol: the body follows as always */
 -	if ((parser->http_major == 1U) && (parser->status_code != 200U)) {
 +	if ((parser->http_major == 1U) && (parser->status_code != 200U) &&
 +	    ((parser->status_code < 300U) || (parser->status_code > 399U))) {

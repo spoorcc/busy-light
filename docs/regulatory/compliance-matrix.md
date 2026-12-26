@@ -286,3 +286,25 @@ Findings:
 - **F56 Info.** The certificate is valid to 2049 and has no name of a person. The log has the fingerprint, but not the token or the message.
 
 Checks behind this section: reading of plan 36, ADR-0008, ADR-0044, `applicability.md` and this matrix, and the runs in the report. Not run: any legal or standards text, a gap analysis against EN 18031-1, a scan for known weak points of the libraries, a penetration test. No compliance claim is made.
+
+## Regulatory check of the poll of plan 38 (2026-12-26; assistant; guidance, not legal advice)
+Inputs that change (`applicability.md`): **connectivity**. The firmware can now connect to a server that the user chooses, and it stores a login
+for that server. This runs only in the PC simulation. The image for the device has no network code. Radio, supply, battery, light
+output and market stay the same. Row 3 of `applicability.md` already assumes an internet-connected product, so the conformity route does not change on this evidence *(verify)*.
+
+| Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
+|----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
+| CRA Annex I Part I (2)(e), RED Art. 3(3)(d), (e) *(verify)* | The login goes only to the server of the user, protected | SYS-007, SYS-030, SYS-031, SW-014 | TC-007, TC-030, TC-031, TC-358 | `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` | Partly: TLS 1.2 on the PC, no HTTP. Nothing ran on a board |
+| CRA Annex I Part I (2)(e), (m) *(verify)* | Stored secrets are protected, and the user can remove them | SW-029 | TC-388 | the same report | Partly: removal is tested in the simulation. The flash is not encrypted (RISK-013) |
+| CRA Annex I Part I (2)(h) to (j) *(verify)* | A wrong or slow server does not stop the device, and the device does no harm to other systems | SYS-006, SYS-010, SW-028 | TC-006, TC-010, TC-387 | the same report | Partly: host and simulation |
+| CRA Annex I Part II (1) *(verify)* | A list of the software components | SYS-044 | TC-044 | None | Open: no list exists |
+| CRA Annex II, instructions for the user *(verify)* | The user knows how to limit the rights of the login and how to withdraw it | SYS-007 | TC-007 | `docs/site/how-to/connect-jenkins.md` | Partly: a draft guide. No person has tested it |
+
+Findings:
+- **F58 Medium.** The user name of a Jenkins account can be personal data, and it goes to a server that the user or the employer chose. The address of the time server gets the network address of the user. For units for sale, the manual must say which data goes where. Whether the GDPR gives the maker duties is a question for a specialist *(verify)*.
+- **F59 Medium.** A person with the device in hand can read the login from the flash, also an old one: after a change, and after a removal until the next start. Same cause as F53. The guide recommends a user that can only read, and tells the user to withdraw the token.
+- **F60 Medium.** The default time server in the simulation is `pool.ntp.org`. The pool asks makers of products for an own name *(verify)*. A product must have one, or no default.
+- **F61 Medium, corrected.** Zephyr builds the TLS library without locks, so connections at the same time could break its memory (RV-052 finding 1). The firmware now turns them on. Follow this in each update of Zephyr. It is not tested on a board.
+- **F62 Info.** The time has no protection (SNTP). A person on the network can make an expired certificate valid. Plan 38 section 4.4 records this as a known limit of SYS-031, and the report says it.
+
+Checks behind this section: reading of plan 38, ADR-0046, RV-052, `applicability.md` and this matrix, and the runs in the report. Not run: any legal or standards text, a gap analysis against EN 18031-1, a scan for known weak points of the libraries, a penetration test. No compliance claim is made.

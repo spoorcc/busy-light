@@ -17,7 +17,9 @@ Parts marked *(verify)* depend on the ESP32-C3 documentation or on spike 7.1 and
 | Unit passphrase (80 bit) | Protects the provisioning access point (ADR-0006) | Secrets partition of the unit; also on the label | The unit, from its hardware random generator | Owner who holds the label; the unit; physical presence over USB | Label lost: read over USB with the button held |
 | Device TLS key and certificate | Identity for HTTPS on the LAN (ADR-0008) | Secrets partition of the unit | The unit | The unit only | Factory reset creates a new key; pins change (SYS-041, RISK-016) |
 | Web login password hash | Access to the web interface (SYS-039) | Settings area | User, at first setup | The unit | User resets by factory reset |
-| Push token, Jenkins token | Authentication of sources | Settings area | User | The unit; the user sees them once | User creates a new token |
+| Push token | A sender shows it to the push receiver (SW-027) | Identity area | The unit | The unit; the interface shows it to the user | Factory reset creates a new token (planned) |
+| Jenkins login (user and API token) | Lumnal shows it to the Jenkins server (SW-014, SW-029) | Connection area, not encrypted until flash encryption is on (RISK-013). An old token stays there until a later start erases it | User, in Jenkins | The unit; no interface and no log gives the token back | The user withdraws it in Jenkins and makes a new one |
+| Certificate of the authority of the Jenkins server | Lumnal checks the server with it (SYS-030). It is public | Connection area | User | Everyone | The user enters it again |
 
 ## 2. Which key signs what
 1. **Stage 1 (internal prototypes):** the development key signs all images. No eFuse is set. These units never leave the owner.

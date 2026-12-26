@@ -1,0 +1,10 @@
+--- a/sw/app/src/poll/poll_thread.c
++++ b/sw/app/src/poll/poll_thread.c
+@@ -246,7 +246,6 @@
+ 		poll_plan_connection(&plan);
+ 		date_refused = false;
+ 		error_due = false;
+-		poll_clock_forget(); /* the time server can be another one */
+ 	}
+ 	if (planned_load != load) {
+ 		planned_load = load;

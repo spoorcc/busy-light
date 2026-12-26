@@ -31,10 +31,10 @@ void poll_plan_connection(struct poll_plan *p);
 /* Another flow: poll soon, but not after a refused login. */
 void poll_plan_flow(struct poll_plan *p);
 
-/* The poll that started at start_ms gave this result. */
+/* The poll that started at start_ms gave this result. login: the login went out. */
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): the order of plan 38 section 5.2 */
 void poll_plan_done(struct poll_plan *p, uint32_t start_ms, uint32_t interval_ms,
-		    enum poll_reason reason);
+		    enum poll_reason reason, bool login);
 
 /* Milliseconds to the next poll; 0: now; POLL_STOPPED: not before poll_plan_connection. */
 uint32_t poll_plan_wait(const struct poll_plan *p, uint32_t now_ms);

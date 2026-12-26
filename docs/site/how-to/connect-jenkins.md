@@ -83,6 +83,32 @@ Set **Check every (seconds)**, from 10 to 3600. The example uses 30.
 
 ::::
 
+:::{important}
+Make a Jenkins user that can only read, and use the API token of that user. A person who has your Lumnal in their hands can read the token. Withdraw the
+token in Jenkins when you replace it, remove it or lose the device.
+:::
+
+Lumnal also needs the certificate of the authority that signed the certificate of your server. One file has at most 1480 bytes in the DER form.
+
+Jenkins must permit TLS 1.2. The address must be that of one job. For a job in a folder, copy the complete address from your browser.
+This is not tested with folders, pipelines or a server with single sign-on.
+
+If a poll fails, look at the reason:
+
+| Reason | What to do |
+|---|---|
+| No time of day | Check the time server. Lumnal needs the time to check the certificate. |
+| Server name not found, no connection, answer too late | Check the address, the server and the network. |
+| Certificate from another authority, for another name, or not valid today | Select the correct certificate, use the name in the certificate, or ask for a new certificate. |
+| Login refused | Check the user and the token. After 3 refused logins, Lumnal stops until you save again. |
+| No permission, job not found | Give the user permission to read the job. Check the address. |
+| Sent to another address | Enter the final address. Lumnal does not follow it, so your token stays with your server. |
+| Not a job | Enter the address of a job, not that of a folder, a list or one build. |
+
+:::{tip}
+You can do this now with [the firmware on your PC](../tutorials/run-the-firmware.md#ask-your-jenkins-server).
+:::
+
 ## Route 2: Jenkins tells Lumnal
 
 **Screen path:** Sign in → Status → Sources → Push → Done → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#route-2-jenkins-tells-lumnal).

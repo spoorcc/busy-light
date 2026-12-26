@@ -69,6 +69,30 @@ A build server sends its state over the network. You do the same from a second t
 The token shows that you may send. The fingerprint shows that the answer comes from this firmware and not from another program.
 The firmware makes both at its first start and keeps them.
 
+## Ask your Jenkins server
+
+Skip this part if you do not have a Jenkins server that uses `https`.
+
+:::{important}
+Make a Jenkins user that can only read, and use its API token. The firmware keeps the token in the file `build-sim/flash.bin`. The file is not encrypted.
+:::
+
+1. Sign in to Jenkins as the user that can only read.
+2. Make an API token on the security page of this user. Copy it.
+3. Ask the administrator of the server for the certificate of the authority, as one file.
+4. Select **Jenkins build** in the first list of the simulation page.
+5. Find **Ask Jenkins** on the page.
+6. Enter the address of the job, for example `https://jenkins.example.com/job/app`.
+7. Enter the user and the token.
+8. Select the certificate file.
+9. Click **Save**. After some seconds, **Last answer** shows the state of the job, and the ring shows its colour.
+10. Start a build in Jenkins. Blue light turns round the ring in less than 1 minute.
+
+If the answer is an error, the page shows what to do. After 3 refused logins the firmware does not ask again until you save the connection.
+This prevents that your company locks the account.
+
+If you replace the token or remove the connection, also withdraw the old token in Jenkins.
+
 ## Show a level
 
 1. Select **Level gauge** in the first list.
@@ -88,6 +112,8 @@ The firmware makes both at its first start and keeps them.
 | The page does not open | Look at the terminal. The build must be complete. |
 | `push_state: no answer` | Start the firmware. Then run the command again. |
 | `push_state: the token is wrong` | Load the page again. Copy the command again. |
+| **Ask Jenkins** shows "Certificate from another authority" | Select the certificate of the authority, not that of another server. |
+| **Ask Jenkins** shows "No secure connection" | The server must permit TLS 1.2. |
 | The LEDs stay dark | Set **Offers 1.5 A or more** to on. |
 
 ## Next step

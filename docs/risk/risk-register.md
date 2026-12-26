@@ -169,7 +169,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** Jenkins account misuse
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
 - **Mitigated by:** SYS-007, SYS-004
-- **Residual risk (after mitigation):** Warn only (working default); owner may forbid it.
+- **Residual risk (after mitigation):** Warn only (working default); owner may forbid it. Note of 2026-12-26: the owner approved the refusal of `http` (D117, SYS-007), and the firmware in the simulation refuses it. The owner decides about the status of this risk.
 - **Verified by:** TC-007
 - **Status:** Open
 
@@ -799,8 +799,8 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** The other person can use Jenkins with the rights of the user
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, plan 38; the owner assesses)
 - **Mitigated by:** SW-014, SW-029, SYS-030, SYS-031
-- **Residual risk (after mitigation):** Not assessed. A person with the device in hand can read the token until flash encryption is on (RISK-013). This includes an old token after a change, so the guide must tell the user to withdraw it. The guide must also recommend a Jenkins user that can only read.
-- **Verified by:** TC-030, TC-031, TC-358, TC-388. Not yet run for the poll.
+- **Residual risk (after mitigation):** Not assessed. A person with the device in hand can read the token until flash encryption is on (RISK-013). This includes an old token after a change, so the guide tells the user to withdraw it. The guide also recommends a Jenkins user that can only read. A change of the connection in the microseconds before the send does not stop the login (RV-052).
+- **Verified by:** TC-030, TC-031, TC-358, TC-388. Run in the simulation on 2026-12-26 (`docs/verification/reports/sw-poll-unit-and-simulation-tests.md`), not on a board.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
 
 ### RISK-071 Polls lock the account of the user
@@ -810,6 +810,6 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Effect:** The user cannot log in at work
 - **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 38; the owner assesses)
 - **Mitigated by:** SYS-006, SW-028 (240 s between logins, a stop after three, and a reason that the user can see)
-- **Residual risk (after mitigation):** Not assessed. Three wrong logins in 8 min still occur, and three more after each new start. An API token instead of the password avoids most of it.
-- **Verified by:** TC-387. Not yet run.
+- **Residual risk (after mitigation):** Not assessed. Three wrong logins in 8 min still occur, more when the server gives no answer (then at most one in 4 min), and three more after each new start. An API token instead of the password avoids most of it.
+- **Verified by:** TC-387. Run in the simulation on 2026-12-26, not on a board.
 - **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)

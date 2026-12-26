@@ -5,7 +5,7 @@
 # 1b. builds the same image with the push receiver on, without Wi-Fi (plan 36 N15), and limits the
 #    static RAM of src/net/. No device gets this image;
 # 1c. the same with the poll of Jenkins on (plan 38 M17): limits its static RAM, and expects none of
-#    its code in the other images;
+#    its code in the other images. Both images must have the locks of the TLS library;
 # 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
 #    text of the power cap exactly once (it boots and does not reset);
 # 3. the same with settings in the flash (SW-023): it must start the stored flow.
@@ -100,6 +100,14 @@ if ((poll_ram == 0 || area_ram <= 0 || poll_ram + area_ram > POLL_RAM_MAX)); the
   echo "sim_target: the static RAM of the poll is not in its limit" >&2
   exit 1
 fi
+for build in build-c3-push build-c3-poll; do # several threads use the TLS library (RV-052)
+  "${BIN}nm" "$build/zephyr/zephyr.elf" >"$build/names"
+  if ! grep -q ' buffer_alloc_calloc_mutexed$' "$build/names"; then
+    echo "sim_target: the TLS library has no locks in $build" >&2
+    exit 1
+  fi
+done
+echo "sim: the TLS library has its locks"
 poll_names="$("${BIN}nm" --defined-only build-c3-poll/CMakeFiles/app.dir/src/poll/*.obj \
   | awk '$2 == "T" { print "T " $3 }')"
 poll_symbols="$("${BIN}nm" build-c3-poll/zephyr/zephyr.elf)"

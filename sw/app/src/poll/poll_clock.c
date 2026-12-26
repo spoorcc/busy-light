@@ -80,6 +80,12 @@ static bool ask_server(const char *server, int64_t end)
 	return false;
 }
 
+void poll_clock_forget(void)
+{
+	state.set = false;
+	state.asked = false;
+}
+
 int poll_clock_ready(const char *server, bool again, uint32_t limit_ms)
 {
 	int64_t now = k_uptime_get();

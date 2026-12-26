@@ -137,6 +137,7 @@ static int on_head(struct http_parser *parser)
 		return 0;
 	}
 	p->head_done = true;
+	parser->upgrade = 0U; /* an offer of another protocol: the body follows as always */
 	if ((parser->http_major == 1U) && (parser->status_code != 200U)) {
 		p->failed = reason_of(parser);
 	} else if ((parser->http_major != 1U) ||
@@ -153,7 +154,7 @@ static int on_body(struct http_parser *parser, const char *at, size_t len)
 {
 	struct poll_http *p = parser->data;
 
-	if (len > (POLL_BODY_MAX - p->body_len)) {
+	if (!p->head_done || (len > (POLL_BODY_MAX - p->body_len))) { /* or a 1xx with a body */
 		p->failed = POLL_ANSWER;
 		return -1;
 	}
@@ -192,27 +193,21 @@ static void give(struct poll_http *p, const uint8_t *data, size_t len)
 
 int poll_http_feed(struct poll_http *p, const uint8_t *data, size_t len)
 {
-	size_t at = 0U;
-
 	if ((len == 0U) && open(p)) {
 		give(p, data, 0U); /* ends a body without a length */
 		p->failed = open(p) ? POLL_ANSWER : p->failed;
 	}
-	while ((at < len) && open(p)) {
-		/* The headers go in byte by byte, so their limit is exact. */
-		size_t n = p->head_done ? (len - at) : 1U;
+	/* Byte by byte, so that the limit is exact. */
+	for (size_t at = 0U; (at < len) && open(p); at++) {
+		uint16_t body_len = p->body_len;
 
-		if (!p->head_done) {
-			if (p->head_len == POLL_HEAD_MAX) {
-				p->failed = POLL_ANSWER;
-				break;
-			}
-			p->head_len++;
+		give(p, &data[at], 1U);
+		if (p->body_len == body_len) {
+			p->other_len++;
+			p->failed = (p->other_len > POLL_HEAD_MAX) ? POLL_ANSWER : p->failed;
 		}
-		give(p, &data[at], n);
-		at += n;
 	}
-	if (p->complete) {
+	if (p->complete && (p->failed == POLL_NEVER)) {
 		return 1;
 	}
 	return -(int)p->failed;

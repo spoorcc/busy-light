@@ -13,6 +13,7 @@
 #include "flow_thread.h"
 #include "net/net_limit.h"
 #include "poll_client.h"
+#include "poll_clock.h"
 #include "poll_plan.h"
 
 LOG_MODULE_REGISTER(poll, LOG_LEVEL_INF);
@@ -23,6 +24,8 @@ LOG_MODULE_REGISTER(poll, LOG_LEVEL_INF);
 
 BUILD_ASSERT((4U + CONNECTION_RECORD_MAX) <= CFG_PAYLOAD_MAX,
 	     "the largest connection fits in the store");
+BUILD_ASSERT(CONFIG_LUMNAL_POLL_PRIORITY > CONFIG_LUMNAL_PUSH_PRIORITY,
+	     "SW-028: a poll does not hold a message of the push receiver");
 
 static K_MUTEX_DEFINE(lock);
 static K_SEM_DEFINE(changed, 0, 1);
@@ -216,7 +219,7 @@ static void poll_once(uint32_t interval_ms)
 	}
 	mbedtls_platform_zeroize(&used, sizeof(used));
 	date_refused = reason == POLL_CERT_DATE;
-	poll_plan_done(&plan, start_ms, interval_ms, reason);
+	poll_plan_done(&plan, start_ms, interval_ms, reason, answer.login);
 	take();
 	if (now.generation == used_generation) {
 		now.refused = plan.refused;
@@ -243,6 +246,7 @@ static uint32_t step(void)
 		poll_plan_connection(&plan);
 		date_refused = false;
 		error_due = false;
+		poll_clock_forget(); /* the time server can be another one */
 	}
 	if (planned_load != load) {
 		planned_load = load;
@@ -250,11 +254,14 @@ static uint32_t step(void)
 		error_due = plan.refused >= POLL_LOGINS_MAX;
 	}
 	if (error_due) {
-		error_due = flow_thread_poll_failed() == -EAGAIN;
+		take(); /* one section for the check and the post */
+		error_due =
+		    (now.generation == used_generation) && (flow_thread_poll_failed() == -EAGAIN);
+		give();
 	}
 	wait_ms = poll_plan_wait(&plan, k_uptime_get_32());
 	if (!there || (interval_ms == 0U) || (wait_ms > 0U)) {
-		return MIN(MAX(wait_ms, 1U), LOOK_MS);
+		return (there && (interval_ms > 0U)) ? MIN(wait_ms, LOOK_MS) : LOOK_MS;
 	}
 	take();
 	there = now.generation == used_generation;
@@ -275,7 +282,9 @@ static void run(void *a, void *b, void *c)
 	ARG_UNUSED(c);
 	net_limit_join(NET_LIMIT_POLL);
 	for (;;) {
-		(void)k_sem_take(&changed, K_MSEC(step()));
+		uint32_t wait_ms = step(); /* K_MSEC can use its argument more than once */
+
+		(void)k_sem_take(&changed, K_MSEC(wait_ms));
 	}
 }
 

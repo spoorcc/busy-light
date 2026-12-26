@@ -27,7 +27,7 @@ ZTEST(poll_plan, test_interval)
 		p = (struct poll_plan){0};
 		zassert_equal(poll_plan_wait(&p, starts[s]), 0U, "the first poll starts at once");
 		for (size_t i = 0U; i < ARRAY_SIZE(intervals); i++) {
-			poll_plan_done(&p, starts[s], intervals[i], POLL_OK);
+			poll_plan_done(&p, starts[s], intervals[i], POLL_OK, true);
 			next_at(starts[s], intervals[i]);
 		}
 	}
@@ -41,9 +41,9 @@ ZTEST(poll_plan, test_failures)
 			if ((r == POLL_LOGIN) || (r == POLL_PERMISSION)) {
 				continue;
 			}
-			poll_plan_done(&p, starts[s], 10000U, (enum poll_reason)r);
+			poll_plan_done(&p, starts[s], 10000U, (enum poll_reason)r, (r % 2) == 0);
 			next_at(starts[s], 10000U);
-			poll_plan_done(&p, starts[s], 300001U, (enum poll_reason)r);
+			poll_plan_done(&p, starts[s], 300001U, (enum poll_reason)r, true);
 			next_at(starts[s], POLL_WAIT_FAILED_MS);
 			/* the third failure: two waits and at most 20 s for each poll */
 			zassert_true(((2U * p.wait_ms) + 20000U) <= 660000U);
@@ -57,22 +57,22 @@ ZTEST(poll_plan, test_refused_logins)
 		uint32_t t = starts[s];
 
 		p = (struct poll_plan){0};
-		poll_plan_done(&p, t, 10000U, POLL_LOGIN);
+		poll_plan_done(&p, t, 10000U, POLL_LOGIN, true);
 		next_at(t, POLL_WAIT_LOGIN_MS);
 		t += POLL_WAIT_LOGIN_MS;
-		poll_plan_done(&p, t, 3600000U, POLL_PERMISSION);
+		poll_plan_done(&p, t, 3600000U, POLL_PERMISSION, true);
 		next_at(t, POLL_WAIT_LOGIN_MS);
 		/* another failure between them does not start the count again */
 		t += POLL_WAIT_LOGIN_MS;
-		poll_plan_done(&p, t, 10000U, POLL_CONNECT);
+		poll_plan_done(&p, t, 10000U, POLL_CONNECT, false);
 		next_at(t, 10000U);
 		t += 10000U;
-		poll_plan_done(&p, t, 10000U, POLL_LOGIN);
+		poll_plan_done(&p, t, 10000U, POLL_LOGIN, true);
 		zassert_equal(poll_plan_wait(&p, t), POLL_STOPPED);
 		zassert_equal(poll_plan_wait(&p, t + 3600000U), POLL_STOPPED);
 		poll_plan_flow(&p);
 		zassert_equal(poll_plan_wait(&p, t + 3600000U), POLL_STOPPED, "another flow");
-		poll_plan_done(&p, t, 10000U, POLL_LOGIN);
+		poll_plan_done(&p, t, 10000U, POLL_LOGIN, true);
 		zassert_equal(p.refused, POLL_LOGINS_MAX);
 		poll_plan_connection(&p);
 		next_at(t, POLL_GAP_MS);
@@ -80,13 +80,30 @@ ZTEST(poll_plan, test_refused_logins)
 	}
 }
 
+/* The server can count a login that it does not answer (RV-052 finding 3 of the second lens). */
+ZTEST(poll_plan, test_a_login_without_an_answer_after_a_refused_one)
+{
+	p = (struct poll_plan){0};
+	poll_plan_done(&p, 0U, 10000U, POLL_LOGIN, true);
+	poll_plan_done(&p, 0U, 10000U, POLL_TIMEOUT, true);
+	next_at(0U, POLL_WAIT_LOGIN_MS);
+	zassert_equal(p.refused, 1U);
+	poll_plan_done(&p, 0U, 3600000U, POLL_HTTP, true);
+	next_at(0U, POLL_WAIT_FAILED_MS);
+	poll_plan_done(&p, 0U, 10000U, POLL_CONNECT, false);
+	next_at(0U, 10000U);
+	poll_plan_done(&p, 0U, 10000U, POLL_OK, true);
+	poll_plan_done(&p, 0U, 10000U, POLL_TIMEOUT, true);
+	next_at(0U, 10000U);
+}
+
 ZTEST(poll_plan, test_a_good_poll_starts_the_count_again)
 {
 	p = (struct poll_plan){0};
 	for (uint32_t i = 0U; i < 5U; i++) {
-		poll_plan_done(&p, 0U, 10000U, POLL_LOGIN);
-		poll_plan_done(&p, 0U, 10000U, POLL_LOGIN);
-		poll_plan_done(&p, 0U, 10000U, POLL_OK);
+		poll_plan_done(&p, 0U, 10000U, POLL_LOGIN, true);
+		poll_plan_done(&p, 0U, 10000U, POLL_LOGIN, true);
+		poll_plan_done(&p, 0U, 10000U, POLL_OK, true);
 		next_at(0U, 10000U);
 	}
 }
@@ -99,14 +116,14 @@ ZTEST(poll_plan, test_changes)
 		zassert_equal(poll_plan_wait(&p, starts[s]), 0U, "no poll yet");
 		poll_plan_connection(&p);
 		zassert_equal(poll_plan_wait(&p, starts[s]), 0U, "no poll yet");
-		poll_plan_done(&p, starts[s], 3600000U, POLL_OK);
+		poll_plan_done(&p, starts[s], 3600000U, POLL_OK, true);
 		poll_plan_flow(&p);
 		next_at(starts[s], POLL_GAP_MS);
-		poll_plan_done(&p, starts[s], 3600000U, POLL_OK);
+		poll_plan_done(&p, starts[s], 3600000U, POLL_OK, true);
 		poll_plan_connection(&p);
 		next_at(starts[s], POLL_GAP_MS);
 		/* a refused login: another flow does not change the wait */
-		poll_plan_done(&p, starts[s], 10000U, POLL_LOGIN);
+		poll_plan_done(&p, starts[s], 10000U, POLL_LOGIN, true);
 		poll_plan_flow(&p);
 		next_at(starts[s], POLL_WAIT_LOGIN_MS);
 	}
@@ -115,8 +132,8 @@ ZTEST(poll_plan, test_changes)
 ZTEST(poll_plan, test_abandoned)
 {
 	p = (struct poll_plan){0};
-	poll_plan_done(&p, 0U, 10000U, POLL_LOGIN);
-	poll_plan_done(&p, 100U, 10000U, POLL_ABANDONED);
+	poll_plan_done(&p, 0U, 10000U, POLL_LOGIN, true);
+	poll_plan_done(&p, 100U, 10000U, POLL_ABANDONED, true);
 	zassert_equal(p.refused, 1U, "it does not count");
 	next_at(100U, POLL_GAP_MS);
 }

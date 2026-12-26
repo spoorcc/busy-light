@@ -197,6 +197,7 @@ def test_answers_that_are_no_state(lit, use, servers, login) -> None:
     [
         ("rsa", "rsa", None),
         ("rsa", "rsa", "ECDHE-RSA-AES256-GCM-SHA384"),
+        ("ec", "ec", "ECDHE-ECDSA-AES256-GCM-SHA384"),
         ("p384", "p384", None),
         ("sha512", "rsa", None),
         ("self", "self_cert", None),
@@ -217,6 +218,8 @@ def test_a_wrong_certificate_gets_no_login(lit, use, servers) -> None:
         ("ec", "other", "authority"),
         ("self", "ec", "authority"),
         ("wrong_name", "ec", "cert_name"),
+        ("future", "ec", "cert_date"),
+        ("past", "ec", "cert_name"),  # and expired: a new time does not help
         ("long", "rsa", "tls"),
     ]:
         server = servers(name)
@@ -276,6 +279,7 @@ def test_slow_servers_and_messages_at_the_same_time(sim, use, servers) -> None:
         (servers(reply=fake.silent), "timeout"),
         (servers(reply=fake.slow), "timeout"),
         (servers(reply=fake.endless), "answer"),
+        (servers(reply=fake.trailers), "answer"),
         (servers(reply=fake.cut), "answer"),
     ]
     for server, reason in cases:
@@ -361,6 +365,7 @@ def test_the_connection_stays_until_it_is_removed(lit, use, servers) -> None:
     server = servers()
     use.poll(server.url)
     until(lambda s: s["store"] == "saved")
+    assert TOKEN.encode() in flash(lit), "so the search at the end can find it"
     lit.stop()
     lit.start()
     post("/flow", preset="jenkins-build")
@@ -414,6 +419,30 @@ def test_a_change_during_a_poll(lit, use, servers, step, remove) -> None:
         assert jenkins()["state"] == "success"
         assert len(new.requests) == 1
     assert old.connections == 1
+
+
+@pytest.mark.parametrize("step", ["time", "tcp"])
+@pytest.mark.parametrize("remove", [False, True])
+def test_a_change_before_tls(lit, use, servers, step, remove) -> None:
+    """The change comes when the poll waits for the time, or for the answer of TCP."""
+    old, full, silent = servers(), fake.FullPort(), TimeServer("silent")
+    if step == "time":
+        use.save(old.url, clock=silent)
+    else:
+        use.save(full.url)
+    time.sleep(1)
+    assert not polled(jenkins())
+    if remove:
+        assert request("POST", "/jenkins/remove", b"{}", JSON_TYPE)[0] == 200
+        time.sleep(8)
+        assert (jenkins()["url"], jenkins()["reason"]) == ("", "never")
+    else:
+        assert use.poll(servers().url)["reason"] == "ok", "it asks the new time server"
+    assert old.requests == []
+    if step == "time":
+        assert silent.questions >= 1
+    silent.close()
+    full.close()
 
 
 def test_a_change_before_the_login_sends_no_login(lit, use, servers) -> None:

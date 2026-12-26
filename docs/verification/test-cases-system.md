@@ -53,19 +53,19 @@
 
 - **Verifies:** SYS-006
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 38, section 6, rows M3, M5, M7a, M8 and M12. The interval was measured one time in the simulation, with 30 s, and with false time in the suites.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-006
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board). `src.poll` for other REST servers does not exist yet
 
 ### TC-007 Jenkins preset
 
 - **Verifies:** SYS-007
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 38, section 6, rows M3, M4, M8, M16 and M18.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-007
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`; M18 by hand
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board). Folders, pipelines and single sign-on: not run
 
 ### TC-008 Value mapping
 
@@ -89,10 +89,10 @@
 
 - **Verifies:** SYS-010
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 38, section 6, rows M5, M7, M7a and M12; plan 36, row N12, for the push receiver.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-010
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board); `docs/verification/reports/sw-push-unit-and-simulation-tests.md`
 
 ### TC-011 Safe start state
 
@@ -272,20 +272,20 @@
 
 - **Verifies:** SYS-030
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 38, section 6, rows M2, M6b, M7c, M9 and M16.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-030
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board). The page is that of the simulation, not the web interface of the device
 
 
 ### TC-031 Time for certificate checks
 
 - **Verifies:** SYS-031
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 38, section 6, rows M6, M6b, M7c and M9.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-031
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)
 
 
 ### TC-032 Level display

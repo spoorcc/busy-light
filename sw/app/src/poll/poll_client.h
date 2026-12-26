@@ -15,6 +15,7 @@
 struct poll_answer {
 	const char *state; /* a constant; NULL when the poll failed */
 	uint16_t http;	   /* the code of the answer; 0: none */
+	bool login;	   /* the login went out, perhaps only a part of it */
 };
 
 /*
