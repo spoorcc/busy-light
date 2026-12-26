@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""TC-387, TC-388, TC-006, TC-007, TC-010, TC-030, TC-031, TC-358 (plan 38 M8 to M15): the running
+"""TC-387, TC-388, TC-006, TC-007, TC-010, TC-030, TC-031, TC-358 (plan 38 M8 to M16): the running
 simulation asks servers of this test for the state of a job. See fake_jenkins.py.
 
 The names are looked up by the PC, and the code of the firmware takes no time here. So these tests
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -17,13 +18,17 @@ from concurrent.futures import ThreadPoolExecutor
 import fake_jenkins as fake
 import pytest
 from fake_jenkins import Certificates, Jenkins, TimeServer, answer, body
+from playwright.sync_api import Page, expect, sync_playwright
 from simulation import (
+    CHROMIUM,
     DARK,
     ERROR,
     FLOW,
     HIGH_UA,
     JSON_TYPE,
+    ROOT,
     STALE,
+    URL,
     Simulation,
     frame,
     post,
@@ -484,3 +489,189 @@ def test_messages_and_polls_with_large_keys_together(sim, use, servers) -> None:
         for sender in senders:
             codes = sender.result()
             assert len(codes) > 20 and set(codes) == {200}
+
+
+# ---- M16: the section "Ask Jenkins" of the page ----
+
+PANEL = (ROOT / "sw/app/src/sim/panel.html").read_text()
+NAMES = (ROOT / "sw/app/src/sim/sim_jenkins.c").read_text()
+
+
+@pytest.fixture
+def page(sim) -> Iterator[Page]:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=CHROMIUM)
+        page = browser.new_page(viewport={"width": 1100, "height": 1000})
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(URL)
+        page.wait_for_function("last !== null && connection !== null")
+        yield page
+        browser.close()
+        assert errors == []
+
+
+def pem(der: str) -> bytes:
+    return f"-----BEGIN CERTIFICATE-----\n{der}\n-----END CERTIFICATE-----\n".encode()
+
+
+def choose(page: Page, content: bytes) -> None:
+    file = {"name": "ca.pem", "mimeType": "application/x-pem-file", "buffer": content}
+    page.set_input_files("#jenkins-in-cert", file)
+
+
+def enter(page: Page, url: str, clock: TimeServer) -> None:
+    page.fill("#jenkins-in-url", url)
+    page.fill("#jenkins-in-user", USER)
+    page.fill("#jenkins-in-token", TOKEN)
+    page.fill("#jenkins-in-time", f"localhost:{clock.port}")
+
+
+SAVE = "#jenkins-form button"
+
+
+def test_the_page_saves_changes_and_removes(page, clock, certificates, servers) -> None:
+    server = servers()
+    result, error = page.locator("#jenkins-result"), page.locator("#jenkins-error")
+    enter(page, server.url, clock)
+    choose(page, pem(certificates.der("ec")))
+    page.click(SAVE)
+    expect(result).to_have_text("Not asked")
+    expect(page.locator("#jenkins-remedy")).to_contain_text("does not use Jenkins")
+    expect(page.locator("#jenkins-saved")).to_have_text("Saved")
+    page.select_option("#preset", "jenkins-build")
+    expect(result).to_have_text("success", timeout=25000)
+    expect(page.locator("#jenkins-cert")).to_contain_text(", until 20")
+
+    # the token is not in the page, now and after a new load
+    assert page.input_value("#jenkins-in-token") == ""
+    page.reload()
+    expect(result).to_have_text("success")
+    assert TOKEN not in page.content() + page.evaluate("JSON.stringify(connection)")
+    assert page.input_value("#jenkins-in-token") == ""
+    assert page.input_value("#jenkins-in-url") == server.url
+
+    # another server needs the token again; the same server does not, and DER is good also
+    page.click("#jenkins-title")
+    page.fill("#jenkins-in-url", "https://other.example/job/app")
+    page.click(SAVE)
+    expect(error).to_contain_text("Enter the token again")
+    expect(page.locator("#jenkins-in-token")).to_have_attribute("aria-invalid", "true")
+    page.wait_for_timeout(1500)  # a new state does not take away what a person typed
+    assert page.input_value("#jenkins-in-url") == "https://other.example/job/app"
+    server.reply = answer(401)
+    page.fill("#jenkins-in-url", server.url)
+    choose(page, base64.b64decode(certificates.der("ec")))
+    page.click(SAVE)
+    expect(result).to_have_text("Login refused", timeout=25000)
+    expect(page.locator("#jenkins-remedy")).to_contain_text("Tries before Lumnal stops: 2.")
+
+    page.click("#remove")
+    page.click("#remove-no")
+    assert jenkins()["url"] == server.url
+    page.click("#remove")
+    page.click("#remove-yes")
+    expect(page.locator("#jenkins-store")).to_contain_text("The connection is removed.")
+    expect(page.locator("#jenkins-form")).to_be_hidden()
+    assert jenkins()["url"] == ""
+
+
+def test_the_page_refuses_a_wrong_file_before_it_sends(page, clock, certificates) -> None:
+    sent: list[str] = []
+    page.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    error, good = page.locator("#jenkins-error"), certificates.der("ec")
+    enter(page, "https://localhost:9/job/app", clock)
+    page.click(SAVE)
+    expect(error).to_have_text("Choose the certificate file of the authority.")
+    der = base64.b64decode(good)
+    key = b"-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n"
+    for content, text in [
+        (pem(good) + key, "private key"),
+        (pem(good) * 2, "more than one certificate"),
+        (b"-----BEGIN CERTIFICATE-----\n", "no certificate"),
+        (b"hello", "not one certificate"),
+        (der + b"x", "not one certificate"),
+        (b"", "not one certificate"),
+        (bytes.fromhex("308207003082068fa003") + bytes(1786), "maximum is 1480"),
+        (bytes(70000), "too large"),
+    ]:
+        choose(page, content)
+        page.click(SAVE)
+        expect(error).to_contain_text(text)
+    assert sent == []
+
+
+def test_each_refusal_of_the_firmware_has_a_text(page, clock, certificates) -> None:
+    names = set(re.findall(r'return "(\w+)";', NAMES))
+    assert set(page.evaluate("Object.keys(REFUSALS)")) == names
+    error = page.locator("#jenkins-error")
+    choose(page, pem(certificates.der("ec")))
+    for field, value, text in [
+        ("url", "http://localhost/job/app", "https://"),
+        ("user", "a:b", "colon"),
+        ("token", "a b", "space"),
+        ("time", "a b", "time server"),
+    ]:
+        enter(page, "https://localhost:9/job/app", clock)
+        page.fill(f"#jenkins-in-{field}", value)
+        page.click(SAVE)
+        expect(error).to_contain_text(text)
+        expect(page.locator(f"#jenkins-in-{field}")).to_have_attribute("aria-invalid", "true")
+    assert jenkins()["url"] == ""
+
+
+def test_each_reason_and_storage_state_has_a_text(page) -> None:
+    """The states come from this test, not from the firmware."""
+    reasons = set(re.findall(r'\[POLL_\w+\]\s*=\s*"(\w+)"', NAMES))
+    stores = set(re.findall(r'\[CFG_\w+\]\s*=\s*"(\w+)"', NAMES))
+    assert set(page.evaluate("Object.keys(REASONS)")) == reasons - {"never", "ok"}
+    assert set(page.evaluate("Object.keys({...STORAGE, ...CLOSED})")) == stores
+    state = {
+        "url": "https://localhost/job/app",
+        "user": USER,
+        "token": True,
+        "time": "localhost",
+        "cert": {"name": "Test", "until": "2036-01-01"},
+        "reason": "ok",
+        "http": 503,
+        "state": "success",
+        "age_s": 125,
+        "tries_left": 3,
+        "store": "saved",
+    }
+
+    def shown(**changes: object) -> str:
+        text = json.dumps(state | changes)
+        page.route("**/jenkins", lambda route: route.fulfill(json=json.loads(text)))
+        page.evaluate("readJenkins()")
+        return page.locator("#jenkins").inner_text()
+
+    assert "success, 2 min ago" in shown()
+    for reason, (what, remedy) in page.evaluate("REASONS").items():
+        text = shown(reason=reason)
+        assert what in text and remedy in text, reason
+    assert "Error from the server (code 503)" in shown(reason="http")
+    assert "does not ask again until you save" in shown(reason="login", tries_left=0)
+    for store, text in page.evaluate("({...STORAGE, ...CLOSED})").items():
+        assert text in shown(store=store), store
+    text = shown(url="", store="pending")
+    assert "being removed" in text and "Enter a connection" not in text
+    text = shown(url="", store="failed")
+    assert "comes back at the next start" in text and "Enter a connection" in text
+
+
+def test_the_page_says_when_the_simulation_stopped_during_a_save(
+    page, sim, clock, certificates
+) -> None:
+    enter(page, "https://localhost:9/job/app", clock)
+    choose(page, pem(certificates.der("ec")))
+    sim.stop()
+    page.click(SAVE)
+    expect(page.locator("#jenkins-error")).to_contain_text("Nothing was saved")
+
+
+@pytest.mark.parametrize("width", [390, 320])
+def test_the_form_fits_on_a_phone(page, width) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    expect(page.locator(SAVE)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

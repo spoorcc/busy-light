@@ -34,7 +34,13 @@
   .pad { fill: #6f7f86; pointer-events: none; }
   .machine { font: var(--text-14)/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
   pre { white-space: pre-wrap; background: var(--bg); border-radius: var(--radius-8); padding: var(--space-12); margin: var(--space-12) 0 var(--space-8); }
-  #no-receiver { color: #ffb4a8; }
+  #no-receiver, .problem { color: #ffb4a8; }
+  .field { display: block; margin-top: var(--space-12); font-size: var(--text-14); }
+  .field input { display: block; width: 100%; margin-top: var(--space-4); font: var(--text-16)/1.45 system-ui, sans-serif; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-8); min-height: var(--control); padding: var(--space-4) var(--space-8); }
+  .field input[aria-invalid=true] { border-color: #ffb4a8; }
+  summary { cursor: pointer; min-height: var(--control); display: list-item; padding: var(--space-4) 0; }
+  #jenkins-now + details, .after { margin-top: var(--space-12); }
+  [hidden] { display: none !important; }
   #lost { display: none; color: #ffb4a8; } .lost #lost { display: block; } .lost #board { opacity: .4; }
 </style>
 <main>
@@ -64,7 +70,42 @@
         <dt>Flash limit</dt><dd id="held"></dd>
         <dt>Settings</dt><dd id="store"></dd>
       </dl>
-      <p>These buttons give a value directly to the flow. To send a real message, use the command below.</p>
+      <p>These buttons give a value directly to the flow. The next real message or poll replaces it.</p>
+    </section>
+    <section id="jenkins">
+      <h2>Ask Jenkins</h2>
+      <p id="jenkins-store" role="status" hidden></p>
+      <div id="jenkins-now" hidden>
+        <dl>
+          <dt>Last answer</dt><dd><span id="jenkins-result" role="status"></span><span id="jenkins-age"></span></dd>
+          <dt>Job</dt><dd id="jenkins-url" class="machine"></dd>
+          <dt>Certificate</dt><dd id="jenkins-cert"></dd>
+          <dt>Storage</dt><dd id="jenkins-saved"></dd>
+        </dl>
+        <p id="jenkins-remedy" role="status"></p>
+      </div>
+      <details id="jenkins-form">
+        <summary id="jenkins-title">Enter a connection</summary>
+        <form novalidate autocomplete="off">
+          <label class="field">Address of the job
+            <input id="jenkins-in-url" type="url" maxlength="240" placeholder="https://jenkins.example.com/job/app" spellcheck="false"></label>
+          <label class="field">User <input id="jenkins-in-user" maxlength="64" spellcheck="false"></label>
+          <label class="field"><span id="jenkins-token-label"></span>
+            <input id="jenkins-in-token" type="password" maxlength="64" autocomplete="new-password"></label>
+          <label class="field"><span id="jenkins-cert-label"></span>
+            <input id="jenkins-in-cert" type="file" accept=".pem,.crt,.cer,.der"></label>
+          <label class="field">Time server <input id="jenkins-in-time" maxlength="64" spellcheck="false"></label>
+          <p id="jenkins-error" class="problem" role="alert"></p>
+          <div class="row after"><button>Save</button></div>
+        </form>
+      </details>
+      <div id="jenkins-remove" hidden>
+        <div class="row after" id="remove-ask"><button id="remove">Remove the connection</button></div>
+        <div id="remove-sure" hidden>
+          <p>You can enter a new connection only after a new start of the simulation.</p>
+          <div class="row after"><button id="remove-yes">Remove</button><button id="remove-no">Keep</button></div>
+        </div>
+      </div>
     </section>
     <section>
       <h2>Push from the network</h2>
@@ -119,7 +160,7 @@ const RANKS = ["Device off", "Device pattern", "Flow fault", "Source error", "So
 // enum cfg_service_state
 const STORE = ["Saved", "Not saved yet", "Not saved: error of the memory", "No more changes are saved until the next start", "Reset complete: start again", "The memory cannot be read: changes are not saved", "The reset is not complete: old settings can still be in the memory, and changes are not saved"];
 const STATES = ["unknown", "building", "success", "unstable", "failure", "aborted", "meeting", "free"];
-let leds = [], shapes = [], selected = 0, last = null;
+let leds = [], shapes = [], selected = 0, last = null, polls = 0;
 
 function shape(name, attributes) {
   const element = document.createElementNS(NS, name);
@@ -161,14 +202,16 @@ function show() {
   $("budget").textContent = `${(last.budget_ua / 1000).toFixed(1)} mA`;
   $("blocked").textContent = last.locked ? "Until the next start" : last.backoff_s ? `${last.backoff_s} s` : "No";
 }
-async function post(path, body) {
+async function request(path, body) {
   // 409: another client used the address at the same moment
   for (let i = 0; i < 5; i++) {
     const answer = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (answer.status !== 409) return answer.ok;
+    if (answer.status !== 409) return answer;
     await new Promise((done) => setTimeout(done, 50));
   }
+  return new Response(null, { status: 409 });
 }
+const post = async (path, body) => (await request(path, body)).ok;
 async function poll() {
   try {
     const answer = await fetch("/frame");
@@ -177,6 +220,8 @@ async function poll() {
       for (const id of INPUTS) $(id).checked = last[id];
       show();
       document.body.classList.remove("lost");
+      // in turn with the frames: the simulation has few connections
+      if (polls++ % 10 === 0) await readJenkins();
     }
   } catch { document.body.classList.add("lost"); }
   setTimeout(poll, 100);
@@ -216,6 +261,153 @@ async function pushInfo() {
   $("push-pin").textContent = info.pin;
   $("command").textContent = `LUMNAL_TOKEN=${info.token} python3 scripts/push_state.py success --pin ${info.pin}`;
 }
+
+// ---- Ask Jenkins (plan 38 section 4.6) ----
+// [what happened, what to do]; the names are those of sim_jenkins.c
+const REASONS = {
+  time: ["No time of day", "Lumnal needs the time to check the certificate. Check the time server."],
+  name: ["Server name not found", "Check the address of the job."],
+  address: ["Address not permitted", "Lumnal does not connect to this kind of network address."],
+  connect: ["No connection", "Check that Jenkins runs and that this computer can reach it."],
+  authority: ["Certificate from another authority", "Choose the certificate of the authority that signed the server certificate."],
+  cert_name: ["Certificate for another name", "Use the server name that is in the certificate."],
+  cert_date: ["Certificate not valid today", "The server needs a new certificate, or the time server gives a wrong time."],
+  tls: ["No secure connection", "The server must support TLS 1.2."],
+  login: ["Login refused", "Check the user and the token."],
+  permission: ["No permission", "Give the user permission to read this job."],
+  not_found: ["Job not found", "Check the address. Jenkins also gives this answer when the user cannot see the job."],
+  redirect: ["Sent to another address", "Lumnal does not follow it. Enter the final address of the job."],
+  http: ["Error from the server", "Check Jenkins."],
+  not_a_job: ["Not a job", "Enter the address of a job, not that of a folder, a build or the start page."],
+  answer: ["Answer not understood", "Check that the address is that of a Jenkins job."],
+  timeout: ["Answer too late", "Check Jenkins. Lumnal tries again."],
+};
+// [field, text]
+const REFUSALS = {
+  url: ["url", "The address must start with https:// and have a path. It cannot have ? or #."],
+  user: ["user", "Enter a user and a token, or leave both empty. The user cannot have a colon or a quotation mark."],
+  token: ["token", "Enter a user and a token, or leave both empty. The token cannot have a space or a quotation mark."],
+  token_again: ["token", "Enter the token again. It is stored only for the last server, user and certificate."],
+  cert: ["cert", "Choose the certificate of an authority, or a server certificate that signed itself."],
+  cert_text: ["cert", "Lumnal cannot store this certificate. Choose another one."],
+  time: ["time", "Enter the name of a time server, for example pool.ntp.org."],
+  full: [null, "The storage is full. Start the simulation again, then save. The last connection stays in use."],
+  wiped: [null, "Start the simulation again, then save."],
+  locked: [null, "The memory cannot be read. Nothing was changed."],
+  body: [null, "The simulation did not understand the page. Load the page again."],
+};
+const STORAGE = { saved: "Saved", pending: "Not saved yet", failed: "Not saved. The last saved connection comes back at the next start",
+  full: "Saved. Start the simulation again before the next change" };
+const CLOSED = { wiped: "The connection is removed. Start the simulation again before you enter a new one.",
+  locked: "The memory cannot be read. You cannot save a connection.",
+  unclean: "The memory is not clean. The last connection can still be in it. Start the simulation again." };
+// without a connection, these are the states of a removal
+const REMOVAL = { pending: "The connection is being removed.",
+  failed: "The removal was not saved. The last connection comes back at the next start." };
+const JENKINS_FLOWS = ["jenkins-build", "meeting-and-build"];
+const CERT_MAX = 1480;
+const field = (name) => $(`jenkins-in-${name}`);
+let connection = null, filled = null;
+
+function setText(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
+function age(seconds) {
+  return seconds < 60 ? `${seconds} s ago` : `${Math.floor(seconds / 60)} min ago`;
+}
+function showJenkins() {
+  const c = connection, there = c.url !== "", closed = CLOSED[c.store] || (!there && REMOVAL[c.store]);
+  $("jenkins-store").hidden = !closed;
+  setText("jenkins-store", closed || "");
+  $("jenkins-store").classList.toggle("problem", !["wiped", "pending"].includes(c.store));
+  $("jenkins-now").hidden = $("jenkins-remove").hidden = !there;
+  $("jenkins-form").hidden = Boolean(closed) && c.store !== "failed";
+  setText("jenkins-title", there ? "Change the connection" : "Enter a connection");
+  setText("jenkins-token-label", c.token ? "Token (empty: keep the stored one)" : "Token");
+  setText("jenkins-cert-label", there ? "Certificate file (empty: keep the stored one)" : "Certificate file");
+  if (filled !== c.url) { // a new page, or another connection: not while a person types
+    filled = c.url;
+    field("url").value = c.url;
+    field("user").value = c.user;
+    field("time").value = c.time || "pool.ntp.org";
+    $("jenkins-form").open = !there;
+  }
+  if (!there) return;
+  let [result, remedy] = REASONS[c.reason] || [c.state, ""];
+  if (c.reason === "http") result += ` (code ${c.http})`;
+  if (c.reason === "never") {
+    const used = last && JENKINS_FLOWS.includes(last.preset);
+    result = used ? "Waits for the first answer" : "Not asked";
+    remedy = used ? "" : "This flow does not use Jenkins. Choose Jenkins build above.";
+  }
+  if (c.tries_left === 0) remedy += " Lumnal does not ask again until you save the connection.";
+  else if (c.tries_left < 3) remedy += ` Tries before Lumnal stops: ${c.tries_left}.`;
+  setText("jenkins-result", result);
+  $("jenkins-result").classList.toggle("problem", c.reason in REASONS);
+  setText("jenkins-remedy", remedy);
+  setText("jenkins-age", c.reason === "never" ? "" : `, ${age(c.age_s)}`);
+  setText("jenkins-url", c.url);
+  setText("jenkins-cert", `${c.cert.name}, until ${c.cert.until}`);
+  setText("jenkins-saved", STORAGE[c.store] || "");
+}
+async function readJenkins() {
+  const answer = await fetch("/jenkins").catch(() => null);
+  if (answer && answer.ok) {
+    connection = await answer.json();
+    showJenkins();
+  }
+}
+
+// The DER form in base64, or an Error with the text for the user. A private key never leaves this page.
+function certificate(bytes) {
+  const text = new TextDecoder("latin1").decode(bytes);
+  if (text.includes("PRIVATE KEY")) throw new Error("This file has a private key. Choose a file with only the certificate.");
+  if (text.includes("-----BEGIN")) {
+    const found = [...text.matchAll(/-----BEGIN CERTIFICATE-----([\sA-Za-z0-9+/=]*)-----END CERTIFICATE-----/g)];
+    if (found.length > 1) throw new Error("This file has more than one certificate. Choose a file with only that of the authority.");
+    try { bytes = Uint8Array.from(atob(found[0][1]), (c) => c.charCodeAt(0)); }
+    catch { throw new Error("This file has no certificate."); }
+  }
+  // SEQUENCE { SEQUENCE { [0] or INTEGER; a key or a key store starts in another way
+  const size = (at) => bytes[at + 1] < 0x80 ? [2, bytes[at + 1]] : bytes[at + 1] === 0x81 ? [3, bytes[at + 2]] : bytes[at + 1] === 0x82 ? [4, bytes[at + 2] * 256 + bytes[at + 3]] : [0, 0];
+  const [head, length] = size(0), inner = head + size(head)[0];
+  if (bytes[0] !== 0x30 || bytes[head] !== 0x30 || ![0xa0, 0x02].includes(bytes[inner]) || head + length !== bytes.length)
+    throw new Error("This file is not one certificate.");
+  if (bytes.length > CERT_MAX) throw new Error(`This certificate has ${bytes.length} bytes. The maximum is ${CERT_MAX}.`);
+  return btoa(String.fromCharCode(...bytes));
+}
+function refuse(name, text) {
+  $("jenkins-error").textContent = text;
+  if (name) { field(name).setAttribute("aria-invalid", "true"); field(name).focus(); }
+}
+$("jenkins-form").querySelector("form").onsubmit = async (event) => {
+  event.preventDefault();
+  $("jenkins-error").textContent = "";
+  for (const name of ["url", "user", "token", "cert", "time"]) field(name).removeAttribute("aria-invalid");
+  const value = (name) => field(name).value.trim();
+  const body = { url: value("url"), user: value("user"), token: value("token"), time: value("time"), cert: "" };
+  const file = field("cert").files[0];
+  try {
+    if (file && file.size > 65536) throw new Error("This file is too large for a certificate.");
+    if (file) body.cert = certificate(new Uint8Array(await file.arrayBuffer()));
+    else if (!connection.url) throw new Error("Choose the certificate file of the authority.");
+  } catch (error) { return refuse("cert", error.message); }
+  const answer = await request("/jenkins", body).catch(() => null);
+  if (!answer) return refuse(null, "No answer from the simulation. Nothing was saved.");
+  if (!answer.ok) return refuse(...(REFUSALS[(await answer.json().catch(() => ({}))).error] || REFUSALS.body));
+  field("token").value = field("cert").value = "";
+  filled = null;
+  await readJenkins();
+  $("jenkins-form").open = false;
+};
+function askRemove(sure) { $("remove-sure").hidden = !sure; $("remove-ask").hidden = sure; }
+$("remove").onclick = () => { askRemove(true); $("remove-no").focus(); };
+$("remove-no").onclick = () => { askRemove(false); $("remove").focus(); };
+$("remove-yes").onclick = async () => {
+  const done = await post("/jenkins/remove", {});
+  askRemove(false);
+  await readJenkins();
+  if (!done) setText("jenkins-remedy", REFUSALS.locked[1]);
+};
+
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("command").textContent);
@@ -225,7 +417,6 @@ $("copy").onclick = async () => {
     $("copied").textContent = "Selected: copy it with the keyboard";
   }
 };
-pushInfo();
-fetch("/layout.json").then((answer) => answer.json()).then(draw).then(poll);
+pushInfo().then(() => fetch("/layout.json")).then((answer) => answer.json()).then(draw).then(poll);
 </script>
 </html>

@@ -372,6 +372,13 @@ M8 to M15 pass in the simulation with these limits:
 - M12: the refused logins run 20 times faster, not 5 times.
 - M15: eight polls together with messages from two senders.
 
+**Changes in the build of step 5** (no rule of section 4 changed):
+
+- The page asks for `/jenkins` one time per second, in turn with the frames. The panel has 8 connections, and a loop of its own for `/jenkins` used too many of them when three pages were open.
+- "Remove" asks one more time, because a new connection is possible only after a new start.
+- The page also refuses a file that is not one certificate, or that has more than 1480 bytes, before it sends anything.
+- M16 takes the reasons and most states of the storage from the test, not from the firmware. A test compares their names with `sim_jenkins.c`.
+
 **Threads:** the record in RAM has one lock in `poll_thread.c`. The poll thread takes a copy at the start of a poll. `poll_thread_set` holds the lock while it replaces the record, gives it to `cfg_service_set`, and posts `unknown` to the Jenkins sources. A post that meets a load is not necessary, because a load starts with `unknown`. Order of locks: poll, then settings or flow. All buffers with the token or the `Authorization` line are erased after use.
 
 Kconfig: `LUMNAL_POLL` (needs sockets with TLS, SNTP and `LUMNAL_PUSH` for `net_limit`), `LUMNAL_POLL_LOOPBACK`, `LUMNAL_POLL_SEC_TAG` [2], `LUMNAL_POLL_STACK` [8192], `LUMNAL_POLL_PRIORITY` (one below the push workers). TLS additions: `ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `MBEDTLS_HAVE_TIME_DATE`, `MBEDTLS_SSL_SERVER_NAME_INDICATION`, `MBEDTLS_SSL_MAX_FRAGMENT_LENGTH`, `NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK`, `SNTP`. `PSA_WANT_ALG_SHA_384`, `PSA_WANT_ALG_SHA_512`, `PSA_WANT_ECC_SECP_R1_384` and the AES-256 suites for RSA and ECDSA (T10). `MBEDTLS_SSL_IN_CONTENT_LEN` [6144], TLS heap [72000]. The listener of the push receiver gets `TLS_CIPHERSUITE_LIST` with its one suite, so it does not change.
