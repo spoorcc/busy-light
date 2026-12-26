@@ -316,7 +316,7 @@
 
 - **Verifies:** SW-032
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N4, N7 and P7.
+- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7.
 - **Expected result / pass criteria:** see acceptance criteria of SW-032
 - **Automated:** planned
 - **Evidence:** TBD
@@ -336,5 +336,23 @@
 - **Level:** Unit / integration
 - **Procedure:** plan 39, section 6, rows P5 and P11.
 - **Expected result / pass criteria:** see acceptance criteria of SW-034
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-395 Supervision of the network threads
+
+- **Verifies:** SW-035
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N13.
+- **Expected result / pass criteria:** see acceptance criteria of SW-035
+- **Automated:** planned
+- **Evidence:** TBD
+
+### TC-396 List of events
+
+- **Verifies:** SW-036
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N13 and P5.
+- **Expected result / pass criteria:** see acceptance criteria of SW-036
 - **Automated:** planned
 - **Evidence:** TBD

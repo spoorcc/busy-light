@@ -846,3 +846,14 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. The first user sees that the device left the network.
 - **Verified by:** TC-391
 - **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
+
+### RISK-075 Faults in network code that we did not write
+
+- **Hazard / failure mode:** Data from the air reaches a fault in the Wi-Fi library, or in the DHCP, DNS or mDNS code of Zephyr
+- **Cause:** We do not test this code with random input. The Wi-Fi library is closed
+- **Effect:** Restart, or foreign code in the device
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, plan 39; the owner assesses)
+- **Mitigated by:** the software list and updates (SYS-029, not implemented)
+- **Residual risk (after mitigation):** Not assessed. Without an update over the network, a fault stays in the units.
+- **Verified by:** TC-389
+- **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)

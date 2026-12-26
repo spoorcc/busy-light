@@ -210,7 +210,7 @@ The buttons for a Jenkins state stay. The page says that the next poll replaces 
 
 ### 4.8 Resources
 
-RAM for the poll: thread [8] KiB, second area 4 KB, two records of 2 KB (one for the thread, one in use), buffers about 1 KB, TLS session up to 30 KB from the shared heap. The larger input buffer also costs 2 KB for each push connection. The build check for the ESP32-C3 gets a limit of [20480] bytes of static RAM for `src/poll/` and the second area. The total with Wi-Fi is not known: the push receiver alone leaves about 30 KB after the values of spike 7.1, so **both together probably do not fit beside Wi-Fi**. The Wi-Fi plan must decide: one push worker, no push during a poll, or a smaller buffer.
+RAM for the poll: thread [8] KiB, second area 4 KB, two records of 2 KB (one for the thread, one in use), buffers about 1 KB, TLS session up to 30 KB from the shared heap. The larger input buffer also costs 2 KB for each push connection. The build check for the ESP32-C3 gets a limit of [20480] bytes of static RAM for `src/poll/` and the second area. The total with Wi-Fi is not known: the push receiver alone leaves about 30 KB after the values of spike 7.1, so **both together probably do not fit beside Wi-Fi**. The Wi-Fi plan must decide: one push worker, no push during a poll, or a smaller buffer. *(Note of 2026-12-26: this estimate was wrong. A build with the Wi-Fi libraries has room for both, see `docs/verification/reports/wifi-size-and-browser-trial.md`. The use at run time is still not known.)*
 
 ### 4.9 Start
 
@@ -394,7 +394,7 @@ M8 to M15 pass in the simulation with these limits:
 
 - The poll is in its limit, with 131 bytes left. A larger buffer needs a new decision about the limit.
 - The poll adds 38 032 bytes to the image. That is more than the limit counts: 12 000 bytes are the larger TLS heap, and 5 568 bytes are larger TLS contexts of Zephyr.
-- Section 4.8 estimates that the push receiver leaves about 30 KB beside Wi-Fi. So the poll and the push receiver do **not** fit together beside Wi-Fi with these sizes. This is a calculation: no image with Wi-Fi was built. The Wi-Fi plan must take one of the measures of section 4.8.
+- Section 4.8 estimates that the push receiver leaves about 30 KB beside Wi-Fi. So the poll and the push receiver do **not** fit together beside Wi-Fi with these sizes. This is a calculation: no image with Wi-Fi was built. The Wi-Fi plan must take one of the measures of section 4.8. *(Note of 2026-12-26: this estimate was wrong. A build with the Wi-Fi libraries has room for both, see `docs/verification/reports/wifi-size-and-browser-trial.md`. The use at run time is still not known.)*
 - One time by hand, the image with the poll ran for 40 s in QEMU. It started one time and read the empty areas for the settings and the connection. QEMU has no network, so it made no poll. The use of the stack and the time of a handshake on the ESP32-C3 are not measured.
 - `poll_check.conf` is used together with `push_check.conf`.
 

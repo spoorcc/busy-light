@@ -65,6 +65,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Change of 2026-12-24:** HTTP became HTTPS, because SYS-034 and SYS-040 allow only TLS. "Update the ring" became "start to show", because the flash limit (SYS-057) can hold a change. Statement before: "The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event." Criteria before: "95 % of valid events update the ring within 1 s of receipt (measured at the ring)."
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add: "The time counts from the last byte of the request. It applies when no other client is connected. With another client, the device can accept the event up to [5] s later." Reason: one request at a time (D120, ADR-0047).
 
 ### SYS-004 Push authentication
 
@@ -257,7 +258,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Replace the statement by "The device shall have one button. A press shorter than [1] s shall switch the light off or on. A press of [5] to [10] s shall start the setup network on a device without settings, and shall remove the Wi-Fi network and the web password on a device with settings. A press of [10] to [20] s shall reset the device to factory settings. The function shall start when the user releases the button, and the ring shall show it during the press. A longer press shall do nothing." The criteria change in the same way.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Statement: "The device shall have one button. A press shorter than [1] s shall switch the light off or on. A press of [5] to [10] s shall start the setup network on a device without settings, and shall remove the Wi-Fi network and the web password on a device with settings. A press of [10] to [20] s shall reset the device to factory settings. The function shall start when the user releases the button, and the ring shall show from [5] s on what a release does." Criteria: "Each limit is tested just below and at its value. A press of 1 to 5 s or of more than 20 s changes nothing. With the light off, the ring shows the press from 5 s on. A press that begins in the first [10] s after a start has only the function of SW-033."
 
 ### SYS-018 Device status patterns
 
@@ -586,7 +587,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add to the list of what a factory reset removes: user flows, credential slots and the approved host list (R17 of plan 30; verified by TC-370). The preset flows come from the image and stay.
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add to the list of what a reset removes: the connection to Jenkins, the device name, the maximum brightness and the selected flow. The device completes a reset at its next start, before the light works.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add to the list of what a reset removes: the connection to Jenkins, the device name, the maximum brightness and the selected flow. The device completes a reset at its next start, before the main loop. The new device key and push token are made as soon as the radio runs.
 
 ### SYS-042 Stable device name
 

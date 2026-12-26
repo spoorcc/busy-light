@@ -49,7 +49,7 @@ Scores 0 to 5, judgement of the assistant.
 | **Sum (max 115)** | **95** | **52** | **77** | **74** |
 
 ## Decision (proposed)
-Option A with the values of plan 39 section 4.6: [10 000] rounds, stored beside the hash, so a later firmware can use more. A board sets the final number: the largest one that takes at most [1.5] s.
+Option A with the values of plan 39 section 4.6: [10 000] rounds, stored beside the hash, so a later firmware can use more. A board sets the final number: the largest one that takes at most [0.8] s, because a change of the password needs two hashes in one connection.
 
 ## Consequences
 - Positive: known parts, 0.5 KB of RAM, logout, no password in the browser.

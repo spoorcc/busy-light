@@ -3,12 +3,13 @@
 - **Status:** Proposed
 - **Date:** 2026-12-26
 - **Deciders / reviewers:** Ben Spoor (owner). Review by agents: RV-053
-- **Related:** SYS-005, SYS-012, SYS-014, SYS-026, SYS-034, SW-002, SW-026, SW-032, ADR-0008, ADR-0044, D120; plan 39
+- **Supersedes in part:** ADR-0044, the number of workers (two become one), when accepted
+- **Related:** SYS-003, SYS-005, SYS-012, SYS-014, SYS-026, SYS-034, SW-002, SW-026, SW-032, ADR-0008, ADR-0044, D120; plan 39
 
 ## Context and problem
 ADR-0044 gave the push receiver its own small server with two workers, because the HTTP server of Zephyr was blocked by one client with half a request.
 Now the device also needs a setup page and a web interface with a login. A build with Wi-Fi, push and poll leaves 14 368 of 378 640 bytes of static RAM (plan 39 section 2).
-With one worker and a smaller TLS heap it leaves 36 000. The owner chose one request at a time on 2026-12-26 (D120).
+With one worker and a smaller TLS heap it leaves 36 000, and 32 192 with WPA3, the password hash and larger network tables (`docs/verification/reports/wifi-size-and-browser-trial.md`). The owner chose one request at a time on 2026-12-26 (D120).
 
 Not known: the memory use at run time, and the time of a TLS handshake on the ESP32-C3. No board is available.
 
@@ -34,7 +35,7 @@ Strongest case: push never waits for a browser; Zephyr has routes and static fil
 Strongest case: least code of our own; several connections in one thread. Cons: one client with half a request blocks all (trial of 2026-12-25). Its handshake blocks its thread. We would have to change code of Zephyr.
 
 ### D. Two workers of our own
-Strongest case: as today; a browser and a sender at the same time. Cons: about 9 KB more for the worker and up to 14 KB more heap, so about 14 KB are left for all new parts together. That is less than their estimate of 14 to 18 KB.
+Strongest case: as today; a browser and a sender at the same time. Cons: about 9 KB more for the worker and up to 14 KB more heap, so about 10 KB are left for all new parts together. That is less than their estimate of 12 to 16 KB.
 
 ## Comparison
 Scores 0 to 5, judgement of the assistant.
@@ -50,12 +51,12 @@ Scores 0 to 5, judgement of the assistant.
 
 ## Decision (proposed)
 Option A. A connection of the web interface stays open for more requests, at most [300] ms between them and 5 s in total.
-A trial with Chromium needed 2 handshakes in place of 12 with this. Setup uses HTTP on the setup network only (ADR-0008 item 5).
+A trial with Chromium needed 2 handshakes in place of 12 with this. Setup uses HTTP on the setup network only (ADR-0008 item 5), with a socket that is bound to that interface, not only to its address.
 
 ## Consequences
 - Positive: about 21 KB of RAM; one reader for all input; the same limits for all clients.
 - **Negative, accepted with D120:** one client on the network can keep push and web away for as long as it sends new connections. The poll and the light go on. With two workers, two such clients did the same.
-- SW-002 and SW-026 change. A push can wait up to 5 s for another client.
+- SW-002, SW-026 and SYS-003 change. A push can wait up to 5 s for another client.
 - Later features (update upload, SYS-029) need another limit than 5 s for a session with a login.
 
 ## Verification and revisit

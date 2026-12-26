@@ -363,6 +363,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The rule applies to each area that is wiped. Removing a connection is a wipe of its area.
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add: "The firmware shall have an operation that replaces the content of an area and erases all older content (purge)." Acceptance: after a purge with a power cut at each write and each erase, and a new start, the area has the old or the new content, and after the complete reset no byte of the removed records is in the flash.
 
 ### SW-026 Time limit of a connection
 
@@ -420,10 +421,10 @@ Process rules: `docs/process/README.md`.
 
 ### SW-030 Wi-Fi states and stored network
 
-- **Statement:** The firmware shall join only the network that the user stored, shall try again without end after a loss with waits of at most [60] s, shall store a new network only after the device got an address in it, and shall go back to the old network when a change fails.
+- **Statement:** The firmware shall join only a network that the user stored or tries in the setup or the web interface, shall try again without end after a loss with waits of at most [60] s, shall store a new network only after the device got an address in it, and shall go back to the old network when a change fails.
 - **Rationale:** A device must come back by itself after a router restart. A wrong password must not cut the device off. A false router must not open the setup network.
 - **Parent:** SYS-012, SYS-019
-- **Acceptance criteria:** For each state and event of plan 39 section 4.2 the next state is as in the table. After a loss of [5] min the device joins within [60] s after the network is back. A change to a network with a wrong password ends in the old network. No event except the button takes a device with settings to the setup network. A power cut during a save gives a device with all settings or without.
+- **Acceptance criteria:** For each state and event of plan 39 section 4.2 the next state is as in the table. After a loss of [5] min the device joins within [95] s after the network is back (a wait of 60 s and a try of 30 s). A change to a network with a wrong password ends in the old network. Only the button, or a factory reset with the password, takes a device with settings to the setup network. A fault of the flash does not. A power cut during a save gives a device with all settings or without.
 - **Verification method:** Test
 - **Verified by:** TC-389
 - **Category:** Robustness
@@ -433,10 +434,10 @@ Process rules: `docs/process/README.md`.
 
 ### SW-031 Sessions of the web interface
 
-- **Statement:** The web interface shall accept a change only with a session cookie that the device made at a login, a CSRF token of that session and an origin that equals the address of the page, shall keep at most [2] sessions, and shall end a session after [15] min without a request of the user, after [8] h, at logout, at a change of the password and at a restart.
+- **Statement:** On the network of the user, the web interface shall accept a change only with a session cookie that the device made at a login, a CSRF token of that session and an origin that equals the address of the page, shall keep at most [2] sessions, and shall end a session after [15] min without a request of the user, after [8] h, at logout, at a change of the password and at a restart.
 - **Rationale:** SW-018 needs a session but gives no rules for it (ADR-0048).
 - **Parent:** SYS-016, SW-018
-- **Acceptance criteria:** For each request of the interface that changes something: without a session 401; with a session and a wrong token or origin 403; nothing changed. Each end of a session is tested. An automatic request of the page does not extend a session. Random values have 128 bits.
+- **Acceptance criteria:** For each request of the interface that changes something: without a session 401; with a session and a wrong token or origin 403; nothing changed. Each end of a session is tested. An automatic request of the page does not extend a session. In setup mode a change needs the origin `http://192.168.4.1`, and a client of another interface gets no answer. Random values have 128 bits.
 - **Verification method:** Test
 - **Verified by:** TC-390
 - **Category:** Security
@@ -462,7 +463,7 @@ Process rules: `docs/process/README.md`.
 - **Statement:** The firmware shall make a setup passphrase of 16 characters from 32 different characters with the random generator of the chip while the radio runs, shall keep it through each reset and update, and shall write it only to the USB console: one time when it makes it, and again only when the button is pressed for [3] s within [10] s after a start.
 - **Rationale:** ADR-0006 items 2, 4 and 7.
 - **Parent:** SYS-013, SYS-041
-- **Acceptance criteria:** 1000 passphrases of the test are different and have only permitted characters. After both resets the passphrase is the same. No other log line, and no answer of the network, has it. A power cut during a factory reset does not change it. The quality of the random numbers needs a board.
+- **Acceptance criteria:** 1000 passphrases of the test are different and have only permitted characters. After both resets, and after damage of one flash area, the passphrase is the same. No other log line, and no answer of the network, has it. A power cut during a factory reset does not change it. The quality of the random numbers needs a board.
 - **Verification method:** Test
 - **Verified by:** TC-393
 - **Category:** Security
@@ -480,5 +481,31 @@ Process rules: `docs/process/README.md`.
 - **Verified by:** TC-394
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-035 Supervision of the network threads
+
+- **Statement:** The firmware shall restart when the server worker or the Wi-Fi thread does not run for [60] s, at most one time in [1] h.
+- **Rationale:** The watchdog of the light does not see a network thread that hangs.
+- **Parent:** SYS-027
+- **Acceptance criteria:** A test stops each thread: the device restarts one time and works again. A second stop in the same hour gives no restart. The light goes on until the restart.
+- **Verification method:** Test
+- **Verified by:** TC-395
+- **Category:** Robustness
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Draft (plan 39, 2026-12-26; not approved)
+
+### SW-036 List of events
+
+- **Statement:** The firmware shall keep the last [32] events of logins, changes of credentials and settings, resets, and joins and losses of the network, with the time since the start, and shall show them to a user with a session.
+- **Rationale:** The owner can see that someone tried to log in or changed something.
+- **Parent:** SYS-016
+- **Acceptance criteria:** Each kind of event is in the list after its cause. The list has no password, token, network name or other text from outside.
+- **Verification method:** Test
+- **Verified by:** TC-396
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
 - **Status:** Draft (plan 39, 2026-12-26; not approved)
