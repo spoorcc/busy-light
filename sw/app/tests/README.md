@@ -7,8 +7,36 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 |-------|----------|-------|--------|
 | `power_cap/` (`lumnal.power_cap`) | `native_sim/native/64` | 59 | `sw/app/src/power_cap.c`: TC-105 to TC-110 at unit level (SW-005, SW-006, SW-007, SW-008, SW-009, SW-010), explicit clock, fake store |
 | `led_out/` (`lumnal.led_out`) | `native_sim/native/64` | 20 | `sw/app/src/led_out.c`: TC-111 (SW-011), one-LED exhaustive, 10 million random frames, a recording driver stub |
-| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 15 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
-| `mutants/` | none | none | The named mutants of plan 13 section 6 as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
+| `power_cap_zephyr/` (`lumnal.power_cap_zephyr`) | `native_sim/native/64` | 17 | `sw/app/src/power_cap_zephyr.c`, `app_config.c`: Kconfig values, pins, call order, edges, watchdog feed, `led_out` hookup. GPIO emulator; `fakes.c` replaces `power_cap_hw.c` |
+| `sim_state/` (`lumnal.sim_state`) | `native_sim/native/64` | 14 | `sw/app/src/sim/sim_state.c`, `sim_jenkins.c`: TC-037 (SYS-037), the state of the simulation panel and the JSON of `/jenkins` |
+| `flow_parse/` (`lumnal.flow_parse`) | `native_sim/native/64` | 13 | `sw/app/src/flow/flow_parse.c`, `flow_export.c`: TC-352, TC-353, TC-356 (SW-012, SW-013, SYS-059), the corpus and the fuzz loop |
+| `flow_validate/` (`lumnal.flow_validate`) | `native_sim/native/64` | 17 | `sw/app/src/flow/flow_validate.c`, `flow_desc.c`, the stored form: TC-352, TC-353, TC-364 (SW-012, SW-013, SW-017) |
+| `flow_hosts/` (`lumnal.flow_hosts`) | `native_sim/native/64` | 5 | `sw/app/src/flow/flow_hosts.c`, `flow_credentials.c`: TC-358, pure cases (SW-014) |
+| `flow_engine/` (`lumnal.flow_engine`) | `native_sim/native/64` | 28 | `sw/app/src/flow/flow_engine.c`, `flow_nodes_logic.c`: TC-351, TC-360, TC-361, TC-366, TC-367 (SYS-056, SYS-062, SW-015, SW-019, SW-020), a reference interpreter with random graphs |
+| `flow_presets/` (`lumnal.flow_presets`) | `native_sim/native/64` | 5 | `sw/app/src/flow/presets/` on the engine: TC-359 (SYS-061), without the LED frames |
+| `cfg_store/` (`lumnal.cfg_store`) | `native_sim/native/64` | 47 | `sw/app/src/cfg/cfg_store.c`: TC-371, TC-373 (SW-023, SW-025), a fake flash that cuts the power and leaves bits half written, more than 100 000 random cuts |
+| `cfg_records/` (`lumnal.cfg_records`) | `native_sim/native/64` | 9 | `sw/app/src/cfg/cfg_records.c`, `crc32.c`: TC-371 (SW-023) |
+| `cfg_service/` (`lumnal.cfg_service`) | `native_sim/native/64` | 20 | `sw/app/src/cfg/cfg_service.c`: TC-371 to TC-373 (SW-023, SW-024, SW-025), the states of plan 33 section 4.3 |
+| `cfg_flash/` (`lumnal.cfg_flash`) | `native_sim/native/64` | 3 | `sw/app/src/cfg/cfg_flash_zephyr.c` with the service on the simulated flash: TC-371 to TC-373 (SW-023, SW-024, SW-025), no erase in operation |
+| `flow_thread/` (`lumnal.flow_thread`) | `native_sim/native/64` | 14 | `sw/app/src/flow_thread.c`: the load, the lock, the push of a value (SYS-040) and the results of a poll (TC-007, TC-010; SYS-007, SYS-010) |
+| `app_start/` (`lumnal.app_start`, `.push`, `.poll`) | `native_sim/native/64` | 6 | `sw/app/src/app_start.c`, `app_frame.c` with the real service, flows and power cap: TC-371, TC-372 (SYS-019, SW-023, SW-024) |
+| `push_body/` (`lumnal.push_body`) | `native_sim/native/64` | 7 | `sw/app/src/net/push_body.c`: the JSON body, each limit and cut, 10 000 changed inputs (SYS-040, SYS-005) |
+| `push_http/` (`lumnal.push_http`) | `native_sim/native/64` | 13 | `sw/app/src/net/push_http.c`: token, limits, answers and the time limit, 10 000 changed inputs (SYS-004, SYS-005, SYS-040, SW-026) |
+| `identity/` (`lumnal.identity`, `.no_entropy`) | `native_sim/native/64` | 11 | `sw/app/src/net/identity.c` with the fake flash and chosen random numbers: TC-382 (SW-027) |
+| `net_limit/` (`lumnal.net_limit`) | `native_sim/native/64` | 8 | `sw/app/src/net/net_limit.c`: the time limits for a server or client that never stops, and for TCP: TC-381, TC-387 (SW-026, SW-028, RV-050) |
+| `push_server/` (`lumnal.push_server`) | `native_sim/native/64` | 8 | `sw/app/src/net/push_server.c` with sockets that fail or are slow: TC-381 (SW-026) |
+| `connection/` (`lumnal.connection`) | `native_sim/native/64` | 10 | `sw/app/src/poll/connection.c`: the rules of address, login and certificate, when the token stays, the record, 10 000 changed records: TC-388 (SW-029, SYS-030) |
+| `jenkins_body/` (`lumnal.jenkins_body`) | `native_sim/native/64` | 8 | `sw/app/src/poll/jenkins_body.c`: answers of a real Jenkins, each value, depth and cut, 10 000 changed inputs: TC-387 (SYS-007) |
+| `poll_http/` (`lumnal.poll_http`) | `native_sim/native/64` | 12 | `sw/app/src/poll/poll_http.c`: the request, the codes, three kinds of length, the limits, 10 000 changed inputs: TC-387 (SYS-007, SW-014, SW-028) |
+| `poll_plan/` (`lumnal.poll_plan`) | `native_sim/native/64` | 6 | `sw/app/src/poll/poll_plan.c`: the wait after each result, the stop after three refused logins: TC-387 (SYS-006, SYS-010, SW-028) |
+| `poll_lookup/` (`lumnal.poll_lookup`) | `native_sim/native/64` | 4 | `sw/app/src/poll/poll_lookup.c`: the address of a server, and each refused address: TC-358 (SW-014) |
+| `poll_clock/` (`lumnal.poll_clock`) | `native_sim/native/64` | 1 | `sw/app/src/poll/poll_clock.c`: when it asks for the time, and which answer is good: TC-387 (SYS-031, SW-028) |
+| `poll_cert/` (`lumnal.poll_cert`) | `native_sim/native/64` | 4 | `sw/app/src/poll/poll_cert.c`: authority, self-signed or refused, the shown name, 10 000 changed certificates: TC-387 (SYS-030, SYS-031). It needs `openssl` for the build |
+| `poll_client/` (`lumnal.poll_client`) | `native_sim/native/64` | 11 | `sw/app/src/poll/poll_client.c`: one poll with sockets that fail or are slow, an error at each step, no login after a change: TC-387, TC-358 (SYS-007, SYS-030, SW-014, SW-028) |
+| `poll_thread/` (`lumnal.poll_thread`) | `native_sim/native/64` | 13 | `sw/app/src/poll/poll_thread.c` with the real plan and store, a false client and a false flash: times, changes and removal during a poll, three refused logins, refused connections, the start: TC-387, TC-388, TC-006, TC-010 (SYS-006, SYS-010, SW-028, SW-029) |
+| `cfg_common/` | none | none | The fake flash |
+| `flow_corpus/`, `flow_common/` | none | none | Flow files with the expected result in the name, and shared test helpers |
+| `mutants/` | none | none | The named mutants of plan 13 section 6 and plan 30 (M1) as patches. Not a Twister suite: `scripts/run_mutants.sh` applies each patch to a scratch copy and expects a failing suite |
 
 The case counts are the `ZTEST` lines in each suite (`python3 scripts/readme_facts.py` counts them).
 
@@ -19,9 +47,11 @@ ZEPHYR_TOOLCHAIN_VARIANT=host west twister -T sw/app/tests -p native_sim/native/
 ```
 
 Extra checks in `scripts/ci_sw.sh`: gcov coverage thresholds (100 % statement and branch for `led_out.c` and
-`power_cap.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
+`power_cap.c`, `flow_parse.c`, `flow_validate.c`, `flow_hosts.c`, `flow_nodes_logic.c`, `flow_engine.c`, `cfg_store.c`, `cfg_records.c`, `push_body.c`, `push_http.c`, `connection.c`, `jenkins_body.c`, `poll_http.c`, `poll_plan.c`, `poll_lookup.c`, `poll_clock.c` and `crc32.c`; 90 % and 80 % for the other files), the sanitizers (ASan, LSan, UBSan), a host compile with
 `-Wall -Wextra -Werror`, clang-tidy, `scripts/check_led_choke_point.py` and `scripts/check_power_budgets.py`.
-The mutation check is a separate command, about 5 minutes: `scripts/run_mutants.sh`.
+The mutation check is a separate command, about 15 minutes: `scripts/run_mutants.sh`.
+
+The simulation has its own tests in `sw/app/sim_tests/` (pytest and a browser), run by `scripts/ci_sim.sh`.
 
 Each suite has its own devicetree overlay or none (`sw/app/boards/*.overlay` does not apply to a test directory);
 `power_cap_zephyr/app.overlay` includes the app overlay of `native_sim`.
@@ -29,4 +59,6 @@ Each suite has its own devicetree overlay or none (`sw/app/boards/*.overlay` doe
 What the tests do **not** show: retention of the store over a brown-out and a power-on reset, the real watchdog,
 the reset-cause mapping on the ESP32-C3, the interrupt context (the emulator calls the edge callback from the
 calling thread), the real LED driver (SW-011 criterion 8), and the target build. These are bench steps or need
-the toolchain. The record of the last run is `docs/verification/reports/sw-power-cap-unit-tests.md`.
+the toolchain. The records of the last runs are
+`docs/verification/reports/sw-power-cap-unit-tests.md`, `sw-flow-unit-tests.md`, `sw-settings-unit-tests.md` and
+`sw-push-unit-and-simulation-tests.md`.

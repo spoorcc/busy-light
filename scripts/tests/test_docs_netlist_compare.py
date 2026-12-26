@@ -20,13 +20,13 @@ def test_same_netlist_has_no_difference(tmp_path: Path) -> None:
 
 
 def test_changed_value_is_a_difference(tmp_path: Path) -> None:
-    assert '(value "16.2k 0.1%")' in TEXT
-    assert _run(tmp_path, TEXT.replace('(value "16.2k 0.1%")', '(value "15k 0.1%")')) == 1
+    assert '(value "61.9k 0.1%")' in TEXT
+    assert _run(tmp_path, TEXT.replace('(value "61.9k 0.1%")', '(value "15k 0.1%")')) == 1
 
 
 def test_changed_part_number_is_a_difference(tmp_path: Path) -> None:
-    assert "RT0603BRD0716K2L" in TEXT
-    assert _run(tmp_path, TEXT.replace("RT0603BRD0716K2L", "RT0603BRD0715KL")) == 1
+    assert "RT0603BRE0761K9L" in TEXT
+    assert _run(tmp_path, TEXT.replace("RT0603BRE0761K9L", "RT0603BRE0715KL")) == 1
 
 
 def test_moved_pin_is_a_difference(tmp_path: Path) -> None:

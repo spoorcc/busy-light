@@ -1,12 +1,12 @@
 {
  "router": "hw/kicad/hand/run_hand.sh (no autorouter), then hw/kicad/gen/run_finish.sh",
- "created": "2026-12-16T16:06:54Z",
- "flow_commit": "2d68672",
+ "created": "2026-12-25T06:14:14Z",
+ "flow_commit": "4eb570a",
  "input_board_sha256": "52bbd49234cb684beb594b3cf0a53a941143e9303a118a52c3da838df915de65",
- "hand_plan_sha256": "e6b5f3f404f1576f4b8036bf8e37a21e35470b34cc367ad9915e20de76b92696",
- "netlist_sha256": "63ad91484ce60332780f1976f6d9e9f1dde33890f02d9e9109b0383b8994d4e1",
- "routed_board_sha256": "fd07986774c1a5f24b4c79ad383afd6866511d7955f2a39fc3764b70a2c5fea3",
+ "hand_plan_sha256": "38b2d5cc08eb83bb400d4e14c569910b1f77ad37a8ccd220fa8e30d35d8f3784",
+ "netlist_sha256": "b42f6996a47ebe2e0e657b202152325bbea2a35b7759b17acd1c49ca80398f9d",
+ "routed_board_sha256": "c1033ec91b4afdc3440ed722324995cd94c9d8dfba0dfef0ae019306a2a5b067",
  "kicad_version": "10.0.8",
  "planes": "inner",
- "note": "Design-review revision (HW-019); routed board is sF.kicad_pcb of work-folder run r17."
+ "note": "Input circuit with the TPS25200 (plan 34, ADR-0043); routed board is sF.kicad_pcb of work-folder run a7."
 }

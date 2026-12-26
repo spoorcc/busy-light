@@ -62,17 +62,17 @@ class OrderBlockerReplacementsTest(unittest.TestCase):
         used |= {e.get("LCSC") for e in sourcing.SOURCING_BY_FP.values()}
         self.assertFalse(used & self.DEAD, used & self.DEAD)
 
-    def test_the_ilim_resistor_has_the_lcsc_number_and_says_what_was_not_seen(self):
-        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (JLCPCB page read 2026-12-06)."""
-        e = sourcing.SOURCING["16.2k 0.1%"]
-        self.assertEqual(e["MPN"], "RT0603BRD0716K2L")
+    def test_the_ilim_resistor_has_the_lcsc_number_and_its_page_record(self):
+        """Plan 34 (HW-020, ADR-0043): R_ILIM1 = 61.9k 0.1 %, Yageo RT0603BRE0761K9L = C326740 (part pages read 2026-12-24)."""
+        e = sourcing.SOURCING["61.9k 0.1%"]
+        self.assertEqual(e["MPN"], "RT0603BRE0761K9L")
         self.assertEqual(e["Manufacturer"], "Yageo")
-        self.assertEqual(e["LCSC"], "C728583")
-        self.assertIn("2026-12-06", e["Evidence"])
-        self.assertIn("Extended", e["Evidence"])
-        self.assertIn("stock not shown", e["Evidence"])       # no stock or price on either page: an open check, not a claim
-        f = sourcing.sourcing_fields("16.2k 0.1%", "Resistor_SMD:R_0603_1608Metric")
-        self.assertEqual((f["MPN"], f["LCSC"]), ("RT0603BRD0716K2L", "C728583"))
+        self.assertEqual(e["LCSC"], "C326740")
+        self.assertIn("2026-12-24", e["Evidence"])
+        self.assertIn("extended part", e["Evidence"])
+        self.assertIn("2,009 at JLCPCB", e["Evidence"])       # the stock on the day of the page, not a promise
+        f = sourcing.sourcing_fields("61.9k 0.1%", "Resistor_SMD:R_0603_1608Metric")
+        self.assertEqual((f["MPN"], f["LCSC"]), ("RT0603BRE0761K9L", "C326740"))
 
     def test_the_new_entries_name_their_evidence(self):
         for value in ("WS2812B", "887k"):
@@ -113,9 +113,13 @@ class SchematicFieldsTest(unittest.TestCase):
         self.assertEqual(self.fields("U9")["LCSC"].value, "C41349510")
 
     def test_the_ilim_resistor_of_the_board_carries_its_fields(self):
-        """Plan 13 S4 (HW-020, ADR-0030): R_ILIM1 = 16.2k 0.1 %, Yageo RT0603BRD0716K2L = C728583 (sourcing table)."""
+        """Plan 34 (HW-020, ADR-0043): R_ILIM1 = 61.9k 0.1 %, Yageo RT0603BRE0761K9L = C326740 (part record)."""
         f = self.fields("R_ILIM1")
-        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("RT0603BRD0716K2L", "C728583"))
+        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("RT0603BRE0761K9L", "C326740"))
+
+    def test_the_load_switch_of_the_board_carries_its_fields(self):
+        f = self.fields("U7")
+        self.assertEqual((f["MPN"].value, f["LCSC"].value), ("TPS25200DRVR", "C128401"))
 
     def test_esd_part_has_its_lcsc_number(self):
         """2026-11-18: U6 USBLC6-2P6 found as LCSC C15999 (web search); U5 is the TPS3808G01DBVR C19653 since ADR-0025 (2026-11-24)."""

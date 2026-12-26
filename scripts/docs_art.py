@@ -3,7 +3,7 @@
 """Graphics of the documentation site (plan 28): logo, ring illustration and board maps.
 
 Every position comes from the board file, every board picture is the 3D render that the repository
-already keeps (docs/verification/reports/images). Nothing is drawn by hand. Colours: docs/design.md.
+already keeps (docs/verification/reports/images). Nothing is drawn by hand. Colours: DESIGN.md.
 """
 
 from __future__ import annotations
@@ -304,11 +304,11 @@ def _rows(count: int, centre: float, span: float) -> list[float]:
 
 def _label(ref: str, values: dict[str, str]) -> str:
     """The text of a text block as it is drawn: the designator, then the value."""
-    return f"{ref} · {values[ref]}" if values.get(ref) else ref
+    return f"{ref} {values[ref]}" if values.get(ref) else ref
 
 
 def _text(ref: str, value: str, x: float, y: float, anchor: str) -> str:
-    detail = f'<tspan class="value"> · {html.escape(value)}</tspan>' if value else ""
+    detail = f'<tspan class="value" dx="14">{html.escape(value)}</tspan>' if value else ""
     return (
         f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" dominant-baseline="central">'
         f"<tspan>{html.escape(ref)}</tspan>{detail}</text>"
@@ -898,7 +898,7 @@ def testpoint_figure(net: dc.Netlist, found: dict[str, Position], base: str) -> 
                 (x, y),
                 edge - 14 if side == "left" else edge + 14,
                 row,
-                f"{ref} · {signal_name(name)}",
+                f"{ref} {signal_name(name)}",
                 short_purpose(purpose),
             )
             parts.append(_callout(label, "end" if side == "left" else "start", 44, WRAP))
@@ -938,7 +938,7 @@ def pin_figure(net: dc.Netlist, ref: str, base: str, board: Path = BOARD) -> str
             path = f"M{edge} {row} H{x} V{y}"
         _, function, name, connected = rows[pin]
         signal = function.replace("_", " ")
-        title = f"Pin {pin} · {signal}"
+        title = f"Pin {pin}, {signal}"
         detail = f"{signal_name(name)} → {connected}"
         label = Callout(path, (x, y), edge + 14, row, title, detail)
         parts.append(_callout(label, "start", 30, NO_WRAP))
@@ -948,7 +948,7 @@ def pin_figure(net: dc.Netlist, ref: str, base: str, board: Path = BOARD) -> str
 
 
 def _ramp_colour(t: float) -> str:
-    """The colour at t (0 top, 1 bottom) on the ring ramp of docs/design.md."""
+    """The colour at t (0 top, 1 bottom) on the ring ramp of DESIGN.md."""
     scaled = min(max(t, 0.0), 1.0) * (len(RAMP) - 1)
     low = int(scaled)
     high = min(low + 1, len(RAMP) - 1)

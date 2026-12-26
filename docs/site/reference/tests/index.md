@@ -6,7 +6,7 @@ Each test case has a level, a procedure, an automation state and an evidence fie
 A procedure that says "to do" is not written yet. A test case without evidence has not run. Nothing here is a
 test result unless the evidence field says so.
 
-## At a glance
+## What is still open
 
 ```{include} ../../_generated/tests/tiles.md
 ```

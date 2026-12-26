@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"s","type":"src.poll","params":{"url":"https://a.example/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","interval_ms":10000}}],"wires":[]}

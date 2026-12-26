@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/jenkins_body.c
++++ b/sw/app/src/poll/jenkins_body.c
+@@ -341,7 +341,7 @@
+ 		return -(int)POLL_ANSWER;
+ 	}
+ 	if (found == NULL) {
+-		return -(int)POLL_NOT_A_JOB;
++		found = "unknown";
+ 	}
+ 	*state = found;
+ 	return 0;

@@ -1,0 +1,13 @@
+--- a/sw/app/src/poll/poll_cert.c
++++ b/sw/app/src/poll/poll_cert.c
+@@ -73,6 +73,10 @@
+ 		put_number(&to->until[5], 2U, crt.valid_to.mon);
+ 		put_number(&to->until[8], 2U, crt.valid_to.day);
+ 		rc = 0;
++	} else if (crt.raw.len == len) {
++		rc = 0;
++	} else {
++		/* nothing */
+ 	}
+ 	mbedtls_x509_crt_free(&crt);
+ 	return rc;

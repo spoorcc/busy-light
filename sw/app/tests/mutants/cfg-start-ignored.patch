@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -261,7 +261,7 @@
+ 			return -EIO;
+ 		}
+ 		note(c, &im, behind == 1);
+-		if ((before == 1) && (behind == 1) && (im.offset == (*end + CFG_ALIGN))) {
++		if ((behind == 1) && (im.offset == (*end + CFG_ALIGN))) {
+ 			*end = offset + CFG_ALIGN;
+ 		}
+ 	}

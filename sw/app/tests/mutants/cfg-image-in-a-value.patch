@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_records.c
++++ b/sw/app/src/cfg/cfg_records.c
+@@ -106,7 +106,7 @@
+ 		if ((n > CFG_PAYLOAD_MAX) || (record_size(n) > (CFG_PAYLOAD_MAX - rest))) {
+ 			return -ENOSPC;
+ 		}
+-		if (has_magic(from, n)) {
++		if (has_magic(from, 0U)) {
+ 			return -EINVAL;
+ 		}
+ 		size = record_size(n);

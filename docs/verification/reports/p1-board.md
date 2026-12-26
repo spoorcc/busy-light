@@ -77,6 +77,13 @@ Tests: `test_board_p1.py` 8 passed, 1 failed on this host (`test_panel_tabs_keep
 and failed the same way before this change); `test_pcb_rules`, `test_pcb_layout_check`, `test_pcb_fabcheck`, `scripts/tests/test_hwq_pcb.py` pass.
 Not run: the order package (CI container job), KiKit panel, JLCPCB DFM check, bench tests, a stock and price check of R_ILIM1 and SW1.
 
+## Update 2026-12-25: the stored board has the new input circuit (plan 34, ADR-0043)
+
+The stored board is replaced (owner decision D103 in `docs/journal/2026-12-25-board-store-approval.md`). The numbers and the open items are in `hw/kicad/board/README.md`.
+In short: 135 parts, 254 vias, strict DRC with the tolerated findings only, ERC 0, schematic parity 0, quality gate 35 pass with the waiver
+DEV-012. The independent review is RV-047. Not run: the shop preview and design check, heat, EMC, antenna range, any bench measurement.
+The owner has not approved the board as a design.
+
 ## Update 2026-12-16: the stored board has the design-review changes (HW-019)
 
 The stored board is replaced (owner decision D88 in `docs/journal/2026-12-16-design-review-decisions.md`). The numbers and the open items

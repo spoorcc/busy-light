@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_fx.c
++++ b/sw/app/src/flow/flow_fx.c
+@@ -409,7 +409,7 @@
+ 	if (s->priority != other->priority) {
+ 		return s->priority > other->priority;
+ 	}
+-	return (s->seq != other->seq) ? (s->seq > other->seq) : (s->node > other->node);
++	return (s->seq != other->seq) ? (s->seq < other->seq) : (s->node > other->node);
+ }
+ 
+ bool flow_fx_render(struct flow_fx *fx, uint32_t now_ms, struct flow_frame *out)

@@ -6,20 +6,21 @@ the price, and a second source or a recorded reason why there is none.
 
 The project keeps these facts with a date and a source. Stock and price change, so a value is a snapshot of one day.
 
-## Where the facts are today
+## Where the facts are
 
-| Kind of fact | Where | Size, 2026-12-17 |
-|--------------|-------|------------------|
-| MPN, manufacturer, LCSC number and the provenance of each | `sourcing/avl/`, read by `hw/kicad/gen/sourcing.py` (schematic generator) | 34 part records: 23 by symbol value, 11 by value and footprint; the records of unused keys are in git history |
-| Parts with no LCSC number yet | `sourcing/waivers/fab_missing_lcsc.txt` | Empty since 2026-11-24 |
-| Waivers for must-place parts with no LCSC number | `sourcing/waivers/fab_owner_waivers.txt` | None (note of 2026-11-22) |
-| Live check of the BOM against the shop pages | `scripts/sourcing_check.py` | Run before an order, not in CI |
-| Snapshots of the stock and price checks | `sourcing/snapshots/sourcing-check-*.md` | Dated 2026-11-29, 2026-12-06 and 2026-12-12 |
-| Second sources of the BOM | `docs/verification/reports/second-sources-2026-12-16.md` | Draft result, 2026-12-16 |
-| Datasheet facts of a part | `hw/evidence/parts/` | See [ADR-0017](../decisions/ADR-0017-datasheet-evidence-format.md) |
-| Supplier declarations | `docs/regulatory/technical-file/07-supplier-declarations/` | Kept in the technical file |
+The folder `sourcing/` holds the facts. Its [README](../../sourcing/README.md) lists each file and gives the steps to
+refresh prices, add a candidate and change a part. The site page [Parts and cost](../site/reference/parts.md) shows
+the facts on the board.
 
-Each record names its evidence in the same line. A number that no source shows is not in the record.
+The page is generated, so a fact has one place only:
+
+- the board file gives the parts, their place and their solder joints;
+
+- the part records give the maker, the part number and the lifecycle;
+
+- the candidates file gives what can perhaps replace a part;
+
+- the newest market snapshot gives stock and price, with its date.
 
 ## The rule the project follows
 
@@ -33,61 +34,46 @@ The design standard for hardware (`docs/standards/design-hw.md`, section 5) asks
 
 - the alternates that could replace the part.
 
-## Where the project stands
+## Where the project stands, 2026-12-25
 
-The records hold the MPN, the manufacturer and the LCSC number that the schematic generator reads. The rule above is not
-yet met in full:
+- **Stock.** All 33 parts have stock at JLCPCB for 5 boards. The lowest numbers are R26 (384), U5 (490) and U1 (1009).
+  See the [check of this day](../../sourcing/snapshots/sourcing-check-2026-12-25.md).
 
-- **Lifecycle.** The records hold a lifecycle state only for the processor module, and the other parts are `unknown`.
-  The first choice of the module was recorded as NRND at a distributor on 2026-12-12. The owner decided on 2026-12-16 to
-  use its successor, the ESP32-C3-MINI-1-N4X (owner decision D85). On 2026-12-18, with no stock of the N4X at JLCPCB or
-  LCSC, the owner chose the ESP32-C3-MINI-1-H4X (owner decision D102); it is recommended in the module datasheet v2.3.
+- **Second sources.** 21 parts have a candidate with stock. 12 parts have none: C1, C5, J1, R21, R26, R30, R_ILIM1, R_SU1,
+  SW1, U1, U8 and U9. [RISK-061](../risk/risk-register.md) covers a part that stops a build.
 
-- **Second sources.** The second-sources report of 2026-12-16 lists 12 BOM lines that the same part number has at a
-  second distributor. It lists 12 more lines with a candidate alternate in stock. The other lines have no second source
-  found or checked. No alternate is approved, because no alternate datasheet has been read.
+- **Candidates are leads.** No candidate is approved. Each one names the check that comes first.
 
-- **Stock.** The records of the processor module say the stock was 0 at JLCPCB and at LCSC on 2026-12-16. On 2026-12-12
-  the supervisor part (U5) had 0 stock at JLCPCB and at LCSC, and the live check marked that line as blocking.
-  ADR-0025 records the owner's choice of that part on 2026-11-24, with a stock of 4 at JLCPCB at that date.
+- **Lifecycle.** All records say `active`, with a date and a source. For six Texas Instruments parts the source is the page of the
+  maker. For most other parts it is a shop page, which is weaker evidence.
 
-- **Alternates.** The records have no alternate field. One evidence note names a fallback part for U5 whose datasheet
-  has not been read.
+- **Not checked.** The distributors Mouser and DigiKey were not read on this day. Their last report is
+  [second sources, 2026-12-16](../verification/reports/second-sources-2026-12-16.md).
 
-These are facts of the record, not a claim about the board. The owner decides every part change.
+These are facts of the record, not a claim about the board.
 
-## The planned structure
+## How to read the cost estimate
 
-[Plan 26](../plans/26-sourcing-discipline.md) is approved as a plan on 2026-12-16. Its steps S1 to S3 are built: the folder `sourcing/` with the reports, waivers, shop records and part records,
-and the offline check `scripts/check_sourcing.py` ([index](../../sourcing/README.md)). The plan proposes:
+The estimate adds four things: the parts at the price step of the order, a feeder fee for each extended part, the fixed
+fees, and the solder joints. The fees are in `sourcing/shop-fees.yaml` with their source.
 
-- a top-level folder `sourcing/`, with one file per part, one file per shop, the dated snapshots and the waivers;
+A small order pays mostly fees. A basic part has no feeder fee, so a change to a basic part can save more than a cheaper
+part. The estimate does not contain the bare board, its surface finish, shipping or import tax.
 
-- a part is identified by its manufacturer and MPN. The order number is an attribute of each shop, so no shop is built
-  into the record format;
+## Limits
 
-- a lifecycle field with a state, the date of the check and its source;
+- Stock and price are evidence with a date, not a gate. An old snapshot does not stop an order.
 
-- one offline check that ties the records to the stored schematic. The check has no network access.
+- A shop is chosen by an ADR after a real quote.
 
-The plan keeps these limits:
+- Only public data is stored. No account data and no order numbers of past purchases.
 
-- stock and price are evidence with a date, not a gate. An order is not blocked by an old snapshot;
-
-- no shop is chosen by the plan. A shop is chosen by an ADR after a real quote;
-
-- only public data is stored. No account data and no order numbers of past purchases.
-
-The decision record for the folder, ADR-0037, is drafted in the plan and not yet written.
+- The scripts read public part pages. They do not use the internal interfaces of a shop.
 
 ## Who decides
 
 The owner decides part changes, lifecycle decisions and the choice of shop. The assistant finds the facts and records
-the dates and sources.
-
-Today no gate reads the lifecycle state or the second sources. The order check (`fab_check.py`) fails a package only
-when a BOM line has no LCSC number and no owner waiver. The plan would add a check of the records, but not a gate on
-stock or price.
+the dates and sources. The decision about this structure is [ADR-0037](../decisions/ADR-0037-sourcing-folder-and-part-records.md).
 
 See also [the fabrication output](fabrication-output.md), which says where the order numbers are read
 when a package is made.

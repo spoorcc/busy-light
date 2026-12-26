@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"g","type":"fx.gradient","params":{"zone":"ring","priority":1,"stops":["red","blue"],"turn_ms":99}}],"wires":[]}

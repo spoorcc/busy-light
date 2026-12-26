@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_thread.c
++++ b/sw/app/src/poll/poll_thread.c
+@@ -183,7 +183,7 @@
+ 
+ 	for (;;) {
+ 		take();
+-		valid = (reason != POLL_ABANDONED) && (now.generation == used_generation);
++		valid = reason != POLL_ABANDONED;
+ 		rc = valid ? flow_thread_poll_result(answer->state, start_ms) : 0;
+ 		if ((rc != -EAGAIN) || (k_uptime_get() >= end)) {
+ 			break; /* with the lock */

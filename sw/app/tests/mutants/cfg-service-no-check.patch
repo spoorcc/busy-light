@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -341,7 +341,7 @@
+ 		return (int)a->state;
+ 	}
+ 	a->work.done = 0U;
+-	return (a->state == ST_WRITE) ? (int)ST_CHECK : (int)ST_CLOSE;
++	return (int)ST_CLOSE;
+ }
+ 
+ static void finish_locked(struct area *a, int rc, uint32_t now_ms)

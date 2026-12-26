@@ -474,20 +474,13 @@ def coverage(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[s
     sys_free = [r for r in sys_reqs if not any(c[:2] in ("SW", "HW", "ME") for c in kids[r.id])]
     no_test = [r for r in sys_reqs + domain if not links[r.id]]
     case_list = list(tcs.values())
-    written = [c for c in case_list if c.procedure_state == "written"]
-    automated = [c for c in case_list if c.automated_state == "yes"]
-    passed = [c for c in case_list if c.evidence_state == "pass"]
+    # only what is still open: a number that asks for no action is not on the page
     tiles = [
-        _tile(len(reqs), "requirements and needs"),
-        _tile(len(needs) - len(need_free), "needs with a system requirement"),
-        _tile(len(need_free), "needs without one yet"),
-        _tile(len(sys_reqs) - len(sys_free), "system requirements with a domain requirement"),
-        _tile(len(sys_reqs) + len(domain) - len(no_test), "requirements with a test case"),
+        _tile(len(need_free), "needs without a system requirement"),
+        _tile(len(sys_free), "system requirements without a domain requirement"),
         _tile(len(no_test), "requirements without a test case"),
-        _tile(len(case_list), "test cases"),
-        _tile(len(written), "test cases with a written procedure"),
-        _tile(len(automated), "test cases that run automatically"),
-        _tile(len(passed), "test cases with a recorded pass"),
+        _tile(sum(c.procedure_state != "written" for c in case_list), "test procedures to write"),
+        _tile(sum(c.evidence_state != "pass" for c in case_list), "test cases without a pass"),
     ]
     return '<div class="req-tiles">' + "".join(tiles) + "</div>"
 
@@ -497,7 +490,9 @@ def tree(reqs: dict[str, Req], tcs: dict[str, Case], links: dict[str, list[str]]
     kids = children(reqs)
 
     def chips(r: Req) -> str:
-        out = [_chip("Status", r.status.capitalize(), f"req-status-{r.status}")]
+        out = []
+        if r.status != "approved":  # the normal state needs no badge
+            out.append(_chip("Status", r.status.capitalize(), f"req-status-{r.status}"))
         if r.priority:
             out.append(_chip("Priority", r.priority.capitalize(), f"req-priority-{r.priority}"))
         return "".join(out)
@@ -695,15 +690,10 @@ def case_tiles(tcs: dict[str, Case]) -> str:
         return sum(1 for c in case_list if pred(c))
 
     written = n(lambda c: c.procedure_state == "written")
-    automated = n(lambda c: c.automated_state == "yes")
     passed = n(lambda c: c.evidence_state == "pass")
     tiles = [
-        _tile(len(case_list), "test cases"),
-        _tile(written, "with a written procedure"),
-        _tile(len(case_list) - written, "with the procedure still to do"),
-        _tile(automated, "that run automatically"),
-        _tile(passed, "with a recorded pass"),
-        _tile(n(lambda c: c.evidence_state == "open"), "with no evidence yet"),
+        _tile(len(case_list) - written, f"of {len(case_list)} procedures to write"),
+        _tile(len(case_list) - passed, "test cases without a pass"),
     ]
     bar = _bar(
         [

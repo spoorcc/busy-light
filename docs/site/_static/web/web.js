@@ -21,10 +21,10 @@
     { id: "login", title: "Sign in", note: "Web password (SYS-016)", x: 30, y: 260, start: true },
     { id: "status", title: "Status", note: "State and last valid update (SYS-015)", x: 300, y: 260 },
     { id: "sources", title: "Sources", note: "Where the state comes from", x: 580, y: 140 },
-    { id: "jenkins", title: "Jenkins job", note: "Address, job, token, poll interval (SYS-007)", x: 800, y: 20 },
-    { id: "push", title: "Push from a server", note: "Access token (SYS-004)", x: 800, y: 160 },
-    { id: "teams", title: "Microsoft Teams", note: "Not available yet (SYS-055, Draft)", x: 800, y: 300, todo: true },
-    { id: "appearance", title: "Appearance", note: "Colour and pattern of each state (SYS-002)", x: 580, y: 400 },
+    { id: "jenkins", title: "Jenkins", note: "Address, job, token, poll interval (SYS-007)", x: 800, y: 20 },
+    { id: "push", title: "Push", note: "Access token (SYS-004)", x: 800, y: 160 },
+    { id: "teams", title: "Teams", note: "Not available yet (SYS-055, Draft)", x: 800, y: 300, todo: true },
+    { id: "appearance", title: "Colours", note: "Colour and pattern of each state (SYS-002)", x: 580, y: 400 },
     { id: "settings", title: "Settings", note: "Device name, brightness, Advanced (SYS-015)", x: 300, y: 60 }
   ];
   var EDGES = [
@@ -186,7 +186,7 @@
   });
   function validatePoll() {
     var value = Number(document.getElementById("poll").value);
-    var ok = Number.isInteger(value) && value >= 5 && value <= 300;
+    var ok = Number.isInteger(value) && value >= 10 && value <= 3600;
     document.getElementById("poll-error").hidden = ok;
     return ok;
   }

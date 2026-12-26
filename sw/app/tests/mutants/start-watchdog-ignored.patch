@@ -1,0 +1,11 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -70,7 +70,7 @@
+ 	if (cfg_service_get(CFG_SETTINGS, CFG_ID_FLOW, name, NAME_MAX_LEN) > 0) {
+ 		preset = name;
+ 	}
+-	if (watchdog && (preset != NULL)) {
++	if (watchdog && (preset == name + 1)) {
+ 		LOG_WRN("reset by the watchdog: default flow, not %s", name);
+ 		preset = NULL;
+ 	}

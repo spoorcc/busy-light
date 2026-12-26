@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Checks of the ESP32-C3 image without a board (plan 32 section 6, SYS-037):
+# 1. builds esp32c3_devkitm, prints its size, fails when code of the PC simulation is in it;
+# 1b. builds the same image with the push receiver on, without Wi-Fi (plan 36 N15), and limits the
+#    static RAM of src/net/. No device gets this image;
+# 2. builds esp32c3_devkitc/esp32c3/qemu, runs it for 20 s in Espressif QEMU and expects the start
+#    text of the power cap exactly once (it boots and does not reset);
+# 3. the same with settings in the flash (SW-023): it must start the stored flow.
+# QEMU has no Wi-Fi, SPI, RMT or GPIO matrix: this shows nothing about LEDs, inputs or the network.
+# Needs a west workspace. Downloads the pinned Zephyr SDK and QEMU once to $SIM_TOOLS
+# (default ~/.cache/lumnal-sim), unless ZEPHYR_SDK_INSTALL_DIR / ESPRESSIF_QEMU_PATH are set.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+TOOLS="${SIM_TOOLS:-$HOME/.cache/lumnal-sim}"
+RUN_S=20
+SDK=1.0.1
+SDK_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$SDK"
+QEMU_TAG=esp-develop-9.2.2-20261109
+QEMU_FILE=qemu-riscv32-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz
+
+fetch() { # URL SHA256 FOLDER: download, check, unpack
+  local file
+  file="$(mktemp)"
+  curl -sSL --fail --retry 3 -o "$file" "$1"
+  echo "$2  $file" | sha256sum -c --quiet -
+  mkdir -p "$3"
+  tar -xf "$file" -C "$3"
+  rm -f "$file"
+}
+
+if [[ ! -d .west ]] || ! command -v west >/dev/null; then
+  echo "sim_target: no west workspace. Do the setup in docs/contributing/simulation.md first." >&2
+  exit 2
+fi
+if [[ -z "${ZEPHYR_SDK_INSTALL_DIR:-}" ]]; then
+  export ZEPHYR_SDK_INSTALL_DIR="$TOOLS/zephyr-sdk-$SDK"
+  if [[ ! -d "$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf" ]]; then
+    fetch "$SDK_URL/zephyr-sdk-${SDK}_linux-x86_64_minimal.tar.xz" \
+      ca9bc0ff66fafca1dac9d592a36d953cf16d096a9d09b1c0357f021cf9f6a7eb "$TOOLS"
+    fetch "$SDK_URL/toolchain_gnu_linux-x86_64_riscv64-zephyr-elf.tar.xz" \
+      01750834c471fbdb335c1b8b8aee17010a1968938957db85640c366235771a38 "$ZEPHYR_SDK_INSTALL_DIR/gnu"
+  fi
+fi
+if [[ -z "${ESPRESSIF_QEMU_PATH:-}" ]]; then
+  export ESPRESSIF_QEMU_PATH="$TOOLS/$QEMU_TAG/qemu/bin"
+  if [[ ! -x "$ESPRESSIF_QEMU_PATH/qemu-system-riscv32" ]]; then
+    fetch "https://github.com/espressif/qemu/releases/download/$QEMU_TAG/$QEMU_FILE" \
+      afa59465495295b8aa4f804768983fa30b0bbf33d0f68a047f9caa436b9164c0 "$TOOLS/$QEMU_TAG"
+  fi
+fi
+QEMU="$ESPRESSIF_QEMU_PATH/qemu-system-riscv32"
+"$QEMU" --version >/dev/null || {
+  echo "sim_target: QEMU does not start (on Ubuntu it needs the packages libslirp0, libsdl2-2.0-0 and libpixman-1-0)" >&2
+  exit 1
+}
+export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+
+echo "== sim: ESP32-C3 image (esp32c3_devkitm), with its size"
+west build -b esp32c3_devkitm -d build-c3 sw/app
+if grep -q '^CONFIG_LUMNAL_SIM_PANEL=y' build-c3/zephyr/.config; then
+  echo "sim_target: the simulation panel is on in the target image" >&2
+  exit 1
+fi
+symbols="$("$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-nm" build-c3/zephyr/zephyr.elf)"
+grep -q ' power_cap_zephyr_run$' <<<"$symbols" # the list is a real one
+if grep -E 'sim_state|sim_panel|led_driver_sim' <<<"$symbols"; then
+  echo "sim_target: code of the PC simulation is in the target image" >&2
+  exit 1
+fi
+echo "sim: no code of the PC simulation in the target image"
+
+echo "== sim: ESP32-C3 image with the push receiver (build check only)"
+NET_RAM_MAX=28672 # plan 36 section 4.8
+west build -b esp32c3_devkitm -d build-c3-push sw/app -- -DEXTRA_CONF_FILE=push_check.conf
+net_ram="$("$ZEPHYR_SDK_INSTALL_DIR/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-size" -A \
+  build-c3-push/CMakeFiles/app.dir/src/net/*.obj \
+  | awk '$1 ~ /^\.(s?bss|s?data|noinit)/ { sum += $2 } END { print sum + 0 }')"
+echo "sim: static RAM of src/net/: $net_ram bytes of $NET_RAM_MAX"
+if ((net_ram == 0 || net_ram > NET_RAM_MAX)); then
+  echo "sim_target: the static RAM of src/net/ is not in its limit" >&2
+  exit 1
+fi
+
+echo "== sim: ESP32-C3 image in QEMU, $RUN_S s"
+west build -b esp32c3_devkitc/esp32c3/qemu -d build-qemu sw/app
+flash=build-qemu/zephyr/flash_image.bin
+
+run_qemu() { # LOG SECONDS FLASH_IMAGE: one start and no reset
+  local rc=0 starts
+  timeout "$2" "$QEMU" -nographic -icount 3 -machine esp32c3 \
+    -drive "file=$3,if=mtd,format=raw" </dev/null >"$1" 2>&1 || rc=$?
+  starts="$(grep -c 'power cap started' "$1" || true)"
+  if [[ $rc -ne 124 || $starts -ne 1 ]]; then
+    cat "$1"
+    echo "sim_target: expected one start in $2 s, got $starts (exit code $rc)" >&2
+    exit 1
+  fi
+}
+
+expect() { # LOG TEXT
+  grep -qF "$2" "$1" || { cat "$1"; echo "sim_target: no '$2' in $1" >&2; exit 1; }
+}
+
+run_qemu build-qemu/qemu.log "$RUN_S" "$flash"
+expect build-qemu/qemu.log 'flow: flow default-status'
+echo "sim: the image booted once and ran for $RUN_S s without a reset"
+
+# The address of cfg_partition in sw/app/boards/esp32c3_devkitm.overlay.
+offset="$(sed -n 's/.*cfg_partition: partition@\([0-9a-f]*\).*/0x\1/p' sw/app/boards/esp32c3_devkitm.overlay)"
+cp "$flash" build-qemu/flash_settings.bin
+python3 -I scripts/sim_settings_image.py build-qemu/flash_settings.bin "$offset" level-gauge
+run_qemu build-qemu/qemu_settings.log 5 build-qemu/flash_settings.bin
+expect build-qemu/qemu_settings.log 'cfg: area 0: 0, number 1, sector 0'
+expect build-qemu/qemu_settings.log 'flow: flow level-gauge'
+echo "sim: the image started the stored flow"

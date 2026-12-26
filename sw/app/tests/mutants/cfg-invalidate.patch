@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -329,7 +329,7 @@
+ 	const struct cfg_flash *f = s->flash;
+ 	uint32_t at = address(sector, 0U);
+ 
+-	if (is_word(f, at, ready) == 1) {
++	if (false) {
+ 		(void)f->write(f->user, at + WORD_SIZE, zeros, sizeof(zeros));
+ 	}
+ 	if ((f->erase(f->user, at, CFG_SECTOR_SIZE) != 0) || (is_blank(f, at) != 1) ||

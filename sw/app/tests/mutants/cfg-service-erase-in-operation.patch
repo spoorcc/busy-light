@@ -1,0 +1,10 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -399,6 +399,7 @@
+ 	if (next == NULL) {
+ 		return;
+ 	}
++	(void)next->store.flash->erase(next->store.flash->user, 0U, 0U);
+ 	rc = flash_step(next); /* only the main loop writes `state` */
+ 	take();
+ 	finish_locked(next, rc, now_ms);

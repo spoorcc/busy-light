@@ -1,0 +1,11 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -81,7 +81,7 @@
+ 		m->heartbeat = health.heartbeat;
+ 		m->heartbeat_ms = now_ms;
+ 	}
+-	limit = health.loading ? FRAME_MUX_LOADING_MS : FRAME_MUX_STALL_MS;
++	limit = health.loading ? UINT32_MAX : FRAME_MUX_STALL_MS;
+ 	if (m->cfg.flow(m->cfg.user, &m->flow)) {
+ 		m->misses = 0U;
+ 	} else if (m->misses < FRAME_MUX_MISSES) {

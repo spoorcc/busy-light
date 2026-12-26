@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_plan.c
++++ b/sw/app/src/poll/poll_plan.c
+@@ -41,7 +41,7 @@
+ {
+ 	uint32_t gone = now_ms - p->start_ms;
+ 
+-	if (p->refused >= POLL_LOGINS_MAX) {
++	if (p->refused > POLL_LOGINS_MAX) {
+ 		return POLL_STOPPED;
+ 	}
+ 	return (!p->polled || (gone >= p->wait_ms)) ? 0U : (p->wait_ms - gone);

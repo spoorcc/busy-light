@@ -54,3 +54,5 @@ docs/site/_art/*
 !docs/site/_art/logo.svg
 # Captures of the web prototype (scripts/docs_flow_shots.js), committed because CI has no browser
 !docs/site/_art/flow/
+# Pictures of the accessories (mech/render_accessory_images.sh), committed because the docs build has no FreeCAD
+!docs/site/_art/mount/

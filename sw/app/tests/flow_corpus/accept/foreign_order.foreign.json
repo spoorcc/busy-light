@@ -1,0 +1,2 @@
+{ "wires" : [["m.out","fx.colour"],["p.state","m.in"]],
+	"nodes":[{"params":{"priority":3,"zone":"ring"},"type":"fx.solid","id":"fx"},{"params":{"rows":[["mine","#00ff00"],["failure","none"]]},"id":"m","type":"map_colour"},{"id":"p","type":"src.push","params":{}}],"states":["mine"],"description":"","version":"1.0","name":"Foreign","schema":"lumnal.flow/1"}

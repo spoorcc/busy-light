@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -546,7 +546,7 @@
+ 
+ 	s->sector = im->sector;
+ 	s->end = c->end[im->sector];
+-	if ((im->offset != (CFG_MARK + CFG_ALIGN)) || ((c->damaged & bit(im->sector)) != 0U)) {
++	if (im->offset != (CFG_MARK + CFG_ALIGN)) {
+ 		if (!copy(s, c, im, NULL)) {
+ 			return -ENOTEMPTY;
+ 		}

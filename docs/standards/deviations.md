@@ -134,13 +134,14 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 
 ### DEV-011 Redundant pull-up R1 with R28 on CC_OUT1_N (SQ-07)
 
-- **Status:** Approved (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant)
+- **Status:** **Closed** (owner, 2026-12-25, decision D105 in `docs/journal/2026-12-25-board-store-approval.md`: the circuit of ADR-0043 has R1 and R28 on two nets). Before: Approved (owner, Ben Spoor, 2026-12-08, plan 22 gate G0, decision D67 in `docs/journal/2026-12-08-plan-22-hardware-gate.md`; recorded by the assistant)
 - **Rule / requirement deviated from:** hardware quality rule SQ-07 (`docs/standards/hw-quality-rules.md`: one pull resistor per node and rail; two need a waiver that names SQ-07)
 - **Location:** schematic `hw/kicad/board/busy_light.kicad_sch`, R1 and R28 (100 kohm each) between `CC_OUT1_N` and `VBUS_IC`; generator `hw/kicad/gen/layout_full.py` (R28 added by plan 11 C1); gate finding `where` = `CC_OUT1_N/VBUS_IC`; policy waiver `{"rule": "SQ-07", "where": "CC_OUT1_N/VBUS_IC", "dev": "DEV-011"}`
 - **Justification:** the second resistor is deliberate. R1 is the single point of failure of the only level signal of the CC detection (plan 13 section 3); HW-021 (Approved) item (4) tests "R1 open with R28 present (OUT1 stays high)" and "R1 and R28 open". Removing R28 would break an Approved acceptance criterion.
 - **Risk assessment:** both fitted, OUT1_N sinks about 0.1 mA when low (5 V over 50 kohm), inside the TUSB321 sink rating read in plan 11 S1. The waiver names exactly this node and rail; any other parallel pull still fails SQ-07.
 - **Scope & duration:** permanent while HW-021 item (4) asks for the redundant pull-up.
 - **Approved by / date:** owner, Ben Spoor, 2026-12-08 (plan 22 G0, D67)
+- **Note 2026-12-25 (assistant):** the circuit of ADR-0043 has R1 and R28 on two nets, so SQ-07 passes without a waiver. The waiver is removed from the policy file.
 
 ### DEV-012 CC2 takes a detour from receptacle pad B5 (RQ-13)
 

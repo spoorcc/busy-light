@@ -1,9 +1,9 @@
 # Flow engine and light composition: detailed design (increment 1a, element ARCH-020)
 
-- **Status:** Draft, revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Not approved. Process step 6 (detailed design). Readiness for steps 1 and 2: **NO-GO until annex revision 4 is approved** (section 13); no GO is claimed.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Accept and go"; recorded by the assistant, `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`). Section 8 numbers: Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`). **Revision 4 (2026-12-24): section 2.2 replaces the parts of this document that it names**. Earlier: revision 3 (revision 2 after goldfish round 1, `docs/reviews/RV-040-flow-detailed-design-goldfish.md`; revision 3 applies the owner answers of `docs/journal/2026-12-19-plan-30-detailed-design-decisions.md` and annex revision 4). Revision 3 has not been re-reviewed. Process step 6 (detailed design). Readiness for steps 1 and 2: the round on revision 3 (RV-043) gave **NO-GO**; no GO is claimed.
 - **Date:** 2026-12-19  **Author:** the assistant (Elephant), for the owner Ben Spoor
-- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 3, Draft), ADR-0040 (Accepted)
-- **Requirements:** SYS-056 to SYS-063, SW-012 to SW-022, SW-011, SW-015 (Approved); SYS-057 numbers still open (Q-D)
+- **Implements the design of:** `docs/plans/30-flow-programming.md` (Approved), annex `docs/schema/lumnal-flow-1-nodes.md` (revision 5), ADR-0040 (Accepted)
+- **Requirements:** SYS-056 to SYS-063, SW-012 to SW-022, SW-011, SW-015 (Approved)
 - **Scope:** increment 1a only (pure C that runs on the PC; plan 30 section 1). Increment 1b (network glue, store, page) and increment 2 (editor) are not designed here.
 - **Not run:** no code was written and no test was run. The sizes in section 4 and the flash-count result in section 2 (F2) were computed with throw-away programs in the session scratchpad; they are design estimates, not target measurements (spike T13 is not run).
 
@@ -52,6 +52,53 @@ Found while detailing the design. Severity as in the process (Critical, High, Me
 | F15 | All sources | Annex 6.7 (b); SYS-033 amendment proposed (Draft); section 6.2 and 10 |
 
 Findings F2, F3, F13 and F14 are safety findings and block step 3 together with the open analysis of Q-D. F4, F5, F7, F17 and F18 need annex revision 4; F16 needs a change of plan 5.2. None of the findings changes an Approved requirement text. F2 may change the bracketed numbers of SYS-057, which the requirement already says the analysis confirms or changes.
+
+### 2.2 Revision 4: resolutions of RV-041 and RV-043 for steps 1, 2 and 5
+
+Where this table and a later section differ, **this table wins**. "Owner" marks an answer of `docs/journal/2026-12-19-plan-30-readiness-decisions.md`. The other rows are design decisions of the assistant; the owner can override each one.
+
+| # | Replaces | Resolution | Source |
+|---|----------|------------|--------|
+| D1 | 4.2, 6.1, 10 | **Build in place, one image.** `_begin` stops all effects and the running image. `_add` checks one document against the set limits and builds its nodes, cells and parameters directly into the image. `_commit` builds the consumer index and the source table and runs the initial pass. A failure at any point leaves no flow running, sets `load_failed`, and shows rank 3. The glue reads each document from its stored compact form into one transient `flow_doc`. The signatures of plan 5.2 stay; its comment "a failure leaves the running image unchanged" no longer holds | Owner |
+| D2 | 6.2, annex 6.7 | Push staleness applies to every set with a `src.push` node | Owner |
+| D3 | annex 8 | `src.poll` gets the output `state`, last in port order. It follows the posted text when that names a state, else `unknown` | Owner; the "names a state" rule is the assistant's reading |
+| D4 | 6.3, 6.5 | The engine does not render. The flow thread calls `flow_engine_run`, then `flow_fx_render`, then publishes. The engine knows no type of `flow_fx.h` | RV-043 |
+| D5 | 6.3 step 4, 6.4 | **Effect port.** `flow_engine_config.fx` is a small table with `run(user, act, now)` and `stop_all(user)`. An activation holds node index, type, flow, decoded parameters and a copy of the input cells. The engine keeps one ordered list of at most [16] activations per run, `fx.off` included; there is no mask. Step 3 turns an activation into a `struct flow_fx_cmd` | RV-043, A17 |
+| D6 | 6.3 step 5 | One pass covers one flow. The counter is read at the start of a run and after each pass. Annex 6 rule 8 says which flow is faulted | RV-043 |
+| D7 | 6.4 | An evaluator returns one of three results: not computed, computed and held, computed and emitted. Only the last one wakes consumers | RV-041 R3 |
+| D8 | 6.2 | `post_error` writes only the inbox. The drain sets `ok`, `state` and `error` in the flow thread | RV-041 R6 |
+| D9 | 5.1 | The parser keeps the text offset of each node and reads the node again in the second phase. No table of parameter ranges exists | RV-043 |
+| D10 | 5.2 | The parser checks the presence of top-level keys and resolves port names. The document cannot show either. Annex 12 gives the one precedence list | RV-043 |
+| D11 | 3.1, 5.2 | `flow_validate` uses `flow_hosts` for the URL. `flow_hosts` moves to step 1 and the CLI links it | RV-043 |
+| D12 | 4.1 | Step 2 asserts the size of the engine plus a fixed reserve of [5168] bytes (the other rows of 4.3) against `LUMNAL_FLOW_RAM_MAX`. Step 4 replaces the reserve by the real sizes | RV-041 R14 |
+| D13 | 4.3 | Arena record of a node: one 32-bit word per parameter in table order. An integer, boolean or enum is the value or its default. Any other kind is the arena offset of `length (2), bytes`, padded to 4, or 0 when absent | RV-041 R2 |
+| D14 | 5.2 | Per-flow limits are the set limits applied to one flow. `flow_validate` runs `flow_set_add` on an empty accumulator. `flow_set_end` has no work left and is not built | RV-041 R12 |
+| D15 | plan 5.1 | The CLI takes several files and then checks them as one set, and `--compact` reads the stored form. So every code of annex 12 has a corpus file, as SW-012 asks | RV-043 |
+| D16 | plan 5.1 | `flow_cred_match(slot, scheme, authority)` of plan 5.2 stands, and `flow_host_refused` also refuses 0.0.0.0/8, reserved addresses and broadcast | RV-043 |
+| D17 | F17, 4.3 | A `rows` record has at most 561 bytes | RV-043 |
+| D18 | 4.3, 6.1, 6.3 | **No consumer index and no dirty bits.** A pass goes once over the nodes of one flow in topological order. A node runs when one of its input cells was emitted in this pass. The result is the same and the tables are not needed. `struct flow_engine` has 12 216 bytes on the 64-bit host | Built in step 2 |
+| D19 | 6.2, plan 5.2 | `flow_engine_post` takes an array of posts, and all of them are seen in one pass. With one call per port, a run between the calls would show `unknown` for one tick, because a `value` alone gives the state `unknown` | Built in step 2 |
+| D20 | 6.2 | The number of a user-named state is different in each flow. A post to a `state` port therefore takes a built-in state by number, or any state by name. A flow that does not know the name gets `unknown` | Built in step 2 |
+| D21 | 6.1 step 4 | Index 0 of the source table is always kept for the push endpoint. The glue reads all indices and skips the ones that return `-ENOENT` | Built in step 2 |
+| D22 | 6.2, 6.3 step 1 | The run copies one inbox entry at a time under the lock, so there is no second list. A post that arrives during a run can be handled in that run. The events are counted at the start, so a run always ends | Built in step 2 |
+| D23 | T4 | The check for heap calls is a script test on the symbols of the object files (`test_the_flow_modules_use_no_heap`). It also covers paths that no test runs | Built in step 2 |
+| D24 | Plan 30 4.6 | The files in `sw/app/src/flow/presets/` are the content of the presets: a proposal of the assistant that the owner approved on 2026-12-24. `default-status` and `jenkins-build` have one `map_colour` and one effect for each state of annex 11a. White 20 % is the colour `#333333`. The turn time, the tail, the pulse and the 10 s of `blink-on-failure` have no source in a requirement | Built in step 5, RV-043 finding 11 |
+| D25 | 8, annex 10 r6 | The flash numbers of the analysis: ratio 9/8, floor 66 of 65535, 6 changes, 16-bit table (512 bytes). They are constants in `flow_config.h` and not Kconfig options, so no build can weaken them | Owner approval, 2026-12-24 |
+| D26 | 7 | `flow_fx` implements the effect port of the engine directly (`flow_fx_run`). There is no `flow_fx_apply` with a command struct. A slot belongs to a node and stays used after the end of its effect, so that an equal value does not start it again (annex 9, rule 2). `flow_fx_set_index_map` is not built: the logical order is the data order of the board | Built in step 3 |
+| D27 | 7 | `flow_fx_render` returns true when an effect covers an LED. This replaces `flow_fx_any_opaque` and the "frame differs" result; the mux compares frames | Built in step 3 |
+| D28 | 8 | `flow_safety_filter(s, now, holdable, in)` leaves the frame and its reference in `s->out`. On a hold nothing is fed to the detectors: the LEDs do not change (RV-041 A2) | Built in step 3 |
+| D29 | 8 | Times are 16 bits for all 80 detectors. A gap of 1000 ms or more between two calls drops all changes, so an old time cannot come back (RV-041 A12) | Built in step 3 |
+| D30 | 8 | A flow frame after a device indication can be held, for at most 1000 ms. The alternative "never hold across a change of rank" would let a flapping source break the limit (RV-041 A9) | Built in step 3 |
+| D31 | 8 | A change has the time at which the step is reached. A light that moves in two steps reaches a larger step later. So a meter with a larger step can see 7 changes in one second, and never 8 (analysis, section 6). The alternative, the time of the peak, gives 6 for every meter, but it holds a pulse of 360 ms, which the owner approved | Assistant, step 3; accepted by the owner, 2026-12-24 |
+| D32 | 4.1, D12 | The reserve is gone. `flow_thread.c` checks the real sizes and the stack of the thread against `LUMNAL_FLOW_RAM_MAX` | Built in step 4 |
+| D33 | 6.5, 9 | A flow thread without a heartbeat for [200] ms gives the fault indication, not after 3 ticks (60 ms), so a short burst of other threads does not show a fault (RV-041 A13). A load may take [1000] ms (A4). Three ticks without the lock still give the fault | Assistant, step 4 |
+| D34 | 9 | After a miss of the lock the mux works on with its last copy of the block, so device off and the indications do not wait for the flow thread | Assistant, step 4 |
+| D35 | 9, table | The pulses of fault, error and stale have a reference (their peak). Without it the limiter makes the pulse flat at a small budget | Assistant, step 4 |
+| D36 | Annex 11, idle | The dark phase of `fx.blink` counts as shown. By the text of the annex, the idle light of the centre showed between two flashes of `failure`. This changes an approved rule | Owner, 2026-12-24 |
+| D37 | 9 | Before the first block of the flow thread the LEDs are dark and not idle, so that the first light is `unknown` (SYS-061) | Built in step 4 |
+| D38 | 5.3 | A test frame of the simulation panel replaces the block of the flow thread, so it passes the flash stage and the limiter like a flow | Built in step 4 |
+
+**Open (found in step 4, owner decision needed):** with the default USB source the limiter leaves 3.2 mA for the light. A ring of two or three colours then goes **dark**: the fault, the stale source, and the states `unknown`, `unstable` and `aborted`. The source error shows as red. The test `test_indications_on_the_default_source` records this. A user cannot see the difference between a fault and a device that is off.
 
 ## 3. Module architecture
 
@@ -261,7 +308,7 @@ Cost: at most 16 slots x 32 LEDs = 512 effect evaluations per tick, each a few i
 
 ## 8. Flash safety stage (`flow_safety`)
 
-Normative definition: annex 10 revision 4. This section is the implementation design.
+Normative definition: annex 10 revision 6. **Superseded where rows D25 to D31 of section 2.2 or the annex differ:** the numbers, the table, the signature and the trial copies.
 
 **State.** 8 region detectors (`ring`, `arc_a`, `arc_b`, `centre` x `y`, `red`) with 32-bit timestamp rings, 72 LED detectors (36 LEDs x `y`, `red`) with 16-bit timestamp rings (ages stay below 1000 ms because every call purges, so 16-bit subtraction is wrap-safe), the previous output frame and its reference. Each ring holds `FLOW_SAFETY_RING` ([8]) entries, a static assert requires it to exceed `FLOW_SAFETY_MAX_CHANGES`. The `lin[]` table (256 bytes, flash) is generated by a script kept beside it and checked by a test against the sRGB formula.
 
@@ -320,7 +367,7 @@ No path in this table leaves a flow output visible after a fault of that flow: r
 
 ## 11. Configuration, build and CI
 
-- **Kconfig (`Kconfig.lumnal`):** `LUMNAL_FLOW_NODES_MAX` [64], `_WIRES_MAX` [128], `_FLOWS_STORED_MAX` [8], `_FLOWS_ENABLED_MAX` [4], `_ARENA_MAX` [6144], `_POOL_MAX` [2048], `_FX_MAX` [16], `_POLL_MAX` [4], `_MANUAL_MAX` [4], `_QUEUE` [16], `_TICK_MS` [20], `_EVENT_BUDGET_US` [2000], `_TICK_BUDGET_US` [5000], `_FLASH_MAX_CHANGES` [6] (F2), `_FLASH_WINDOW_MS` [1000], `_FLASH_PP_Y` [10], `_FLASH_PP_R` [5], `_RAM_MAX` [24576]. Each has a `range` where F11 needs one. No Kconfig value is a rule: the annex rules do not move (plan 5, increment 0).
+- **Kconfig (`Kconfig.lumnal`):** `LUMNAL_FLOW_NODES_MAX` [64], `_WIRES_MAX` [128], `_FLOWS_STORED_MAX` [8], `_FLOWS_ENABLED_MAX` [4], `_ARENA_MAX` [6144], `_POOL_MAX` [2048], `_FX_MAX` [16], `_POLL_MAX` [4], `_MANUAL_MAX` [4], `_QUEUE` [16], `_TICK_MS` [20], `_EVENT_BUDGET_US` [2000], `_TICK_BUDGET_US` [5000], `_RAM_MAX` [24576]. Each has a `range` where F11 needs one. No Kconfig value is a rule: the annex rules do not move (plan 5, increment 0).
 - **Host build:** `ci_sw.sh` `PURE_C` gets the modules of plan 5.1. The CLI `flow_validate_cli` (plan 5.1) builds without Zephyr and also serves as the oracle for the corpus and the preset checks.
 - **Coverage:** 100 % statement and branch for `flow_validate.c`, `flow_parse.c`, `flow_safety.c`, `flow_hosts.c` (plan 5.1); 90 % and 80 % for the rest of `flow/`. The `switch` of 6.4 is covered by the per-node unit tests (T3), the property test (T4) and the golden presets (T9).
 - **Sanitizers:** the existing ASan, LSan and UBSan run. The no-heap check of T4 uses the `--wrap` method of plan 5; if it is not usable on `native_sim` the replacement is recorded by step 2.
@@ -383,9 +430,9 @@ SYS-060, SW-016, SW-018, SW-022 and the store part of SW-017 are increment 1b an
 
 | Item | Decided by | Blocks |
 |------|------------|--------|
-| F2 value of the change limit, the flash standard, thresholds and the final numbers (Q-D analysis) | Owner, with the analysis | Steps 3 and 4, SYS-057 numbers |
-| Text of annex revision 4 (drafted, Draft) | Owner approves the text | Step 1 |
-| SYS-033 amendment (all sources), proposed as Draft | Owner approves the text | Release; not step 1 or 2 |
+| F2 value of the change limit, thresholds and final numbers (Q-D analysis) | Decided by the owner, 2026-12-24 (`docs/journal/2026-12-24-flash-limit-and-settings-approval.md`). Open: a standard for a status light, and a luminance measurement | Release |
+| Text of annex revisions 4 and 5 | Approved by the owner, 2026-12-24 | none |
+| SYS-033 amendment (all sources) | Text approved by the owner, 2026-12-24. The base text of SYS-033 is Draft | Release |
 | System RAM peak of the loading path (25.1 KiB with one transient document) | Owner, after the spike and with plan 31 | Plan 31 |
 | F1, F6, F8, F9, F10, F11, F19, F20 | Decided here (Design); the owner reviews this document | none; the owner may override |
 | Q-L, Q-M, Q-I, spike numbers | As in plan 30 | As in plan 30 |

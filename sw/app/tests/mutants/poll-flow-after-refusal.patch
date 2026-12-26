@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_plan.c
++++ b/sw/app/src/poll/poll_plan.c
+@@ -10,7 +10,7 @@
+ 
+ void poll_plan_flow(struct poll_plan *p)
+ {
+-	if (p->refused == 0U) {
++	if (p->refused < POLL_LOGINS_MAX) {
+ 		p->wait_ms = POLL_GAP_MS;
+ 	}
+ }

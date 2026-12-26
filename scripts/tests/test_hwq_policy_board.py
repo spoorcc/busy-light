@@ -20,9 +20,8 @@ POLICY = ROOT / "scripts" / "hwq" / "policy" / "lumnal.json"
 NET = ROOT / "hw" / "kicad" / "tests" / "data" / "board.net"
 SCH = ROOT / "hw" / "kicad" / "board" / "lumnal.kicad_sch"
 STORED_NET = NET
-# Waivers the owner approved (plan 22 G0, D67, D68); a new one needs an owner decision.
+# Waivers the owner approved (plan 22 G0, D68); a new one needs an owner decision.
 APPROVED_WAIVERS = {
-    ("SQ-07", "CC_OUT1_N/VBUS_IC", "DEV-011"),
     ("RQ-13", "CC2:J1.B5-U16.6", "DEV-012"),
 }
 REMOVED_NETS = {"VDD_U14", "VDD_U15"}  # rails of the removed U14 and U15 (layout_full gate nets)
@@ -53,8 +52,8 @@ class BoardPolicyTests(unittest.TestCase):
         self.assertIn("BUTTON", p.exposed_nets)
 
     def test_policy_loads_and_dry_runs(self) -> None:
-        """The schematic group of the gate runs with this policy: the SQ-07 waiver matches its
-        finding and names an Approved deviation (else the gate refuses it). The stored sheet passes
+        """The schematic group of the gate runs with this policy. SQ-07 passes without
+        a waiver since plan 34 (DEV-011 is not used any more). The stored sheet passes
         SQ-09: the three parts that U16 replaced are gone since plan 22 S5."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "g.json"
@@ -78,7 +77,7 @@ class BoardPolicyTests(unittest.TestCase):
         self.assertNotEqual(rc, 2, "a rule did not run or a waiver was refused")
         rules = report["rules"]
         self.assertEqual(rules["SQ-07"]["status"], "PASS")
-        self.assertEqual(len(rules["SQ-07"]["waived"]), 1)
+        self.assertEqual(rules["SQ-07"]["waived"], [])
         self.assertEqual(rules["SQ-09"]["findings"], [])
 
     def test_every_name_exists_in_the_netlist(self) -> None:

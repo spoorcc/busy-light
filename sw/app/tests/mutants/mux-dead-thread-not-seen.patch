@@ -1,0 +1,11 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -89,7 +89,7 @@
+ 	} else {
+ 		/* counted enough */
+ 	}
+-	return (m->misses >= FRAME_MUX_MISSES) || ((now_ms - m->heartbeat_ms) >= limit);
++	return (m->misses >= FRAME_MUX_MISSES) || (limit == 0U);
+ }
+ 
+ static enum frame_mux_rank choose(const struct frame_mux *m, const struct frame_mux_device *device,

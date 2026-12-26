@@ -31,7 +31,8 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
 
 ### SW-003 Fuzz tests of external inputs
 
@@ -76,6 +77,8 @@ Process rules: `docs/process/README.md`.
 - **Approved amendment, folded into the text above (2026-11-06, goldfish review RV-010 finding 26; status Proposed: owner approved 2026-11-07):** The count is the normative criterion: "at least [6] consecutive equal reads". The time of [500] ms is derived (6 reads at [100] ms span 5 intervals) and is not a separate criterion. If the read period changes, the count stays and criterion (1) of the earlier proposal (the [700] ms within the rising edge of HOLD_OK_RB) is recomputed from the new period. Not run: no firmware.
 - **Approved amendment, folded into the text above (owner decisions of 2026-11-07; text approved by the owner 2026-11-07):** Criterion 3, value table: default, or HOLD_OK_RB low, gives step 1; a 1.5 A and a 3 A advertisement both give step 2 until the thermal test TC-213 shows that step 3 is safe in the housing; step 3 is then unlocked by a documented change of this table. ADR-0010 open point 3 is updated to match. **Single input (RV-011 findings 8 and 9, approved 2026-11-07):** after the deletion of CC_OK_3A the firmware reads one advertised-current bit, CC_OK_1A5 (high: the source advertises 1.5 A or more; low: default), so 1.5 A and 3 A cannot be told apart by design, and step 3 is not reached until the table is changed. Criterion 4 is replaced by: "An unknown state gives step 1: HOLD_OK_RB low; a gate-enable readback (EN2 or EN3) high while its select output is low; EN2 and EN3 both high. These states cannot occur when the hardware works and are counted and logged." The wording "an input combination that the CC IC cannot output" is removed. SW-009: FAULT_N is no longer read (GPIO4 is reserved for the orientation sensor); the sentence "It shall ignore FAULT_N while HOLD_OK_RB is low" is removed when HW-010 is amended. Not run: no firmware.
 - **Approved amendment, folded into the text above (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex):** Statement replaced (annex text). Clause fates, the amendment governs where it differs from the criteria above: (1) start at the lowest step: Changed (DEFAULT cap). (2) read every [100] ms; count only while HOLD_OK_RB high; restart on change or when it goes low: Changed (samples are taken at every loop pass (at least every [100] ms), counted reads are at least [100] ms apart (the old code counted one read per call and never used the period); a sample that differs restarts the count). (3) at least [6] consecutive equal reads ([500] ms derived): Kept (the count is normative). (4) (1) selected within [700] ms of the rising edge of HOLD_OK_RB: Changed ([850] ms (RV-024 12-TD-12, 12-TD-2): counted reads are at least [100] ms apart and loop passes at most [50] ms apart, so a counted read follows the previous one after at most `read_period_ms + frame_ms - 1` = 149 ms, and the worst case from the rising edge is `(frame_ms - 1) + (stable_reads - 1) x (read_period_ms + frame_ms - 1)` = 49 + 5 x 149 = 794 ms as a bound candidate (assistant arithmetic; a reviewer's search over pass spacings of at most [50] ms found 795 ms, so S1 derives the bound by an exhaustive search over the fake-clock model and sets the bracket from it, [850] ms until then); the 612 ms of the Approved text assumed one read per 100 ms and no loop bound. With the hold-off of up to [600] ms (HW-021 (3)) the raise stays inside the [2] s of SYS-020 (about 1.4 s)). (5) (2) after every falling edge the select outputs go low and a new count starts: Changed ("the cap goes to DEFAULT"; no select outputs). (6) (3) table: default or HOLD_OK_RB low gives step 1; 1.5 A and 3 A give step 2 until TC-213, then step 3 by a documented table change: Changed (DEFAULT; HIGH_LOCKED until TC-213; HIGH by a documented change). (7) (4) unknown state: HOLD_OK_RB low; EN2 or EN3 high with its select low; EN2 and EN3 both high: Changed (only "GATE_OK_RB low" and "inputs not yet valid" remain; EN readbacks and selects are removed). (8) "an unreadable or unknown value gives the lowest step": Changed (gives DEFAULT (GATE_OK_RB low, inputs not valid)). (9) "if the read period changes the count stays and the [700] ms is recomputed": Kept (`read_period_ms` is a configuration field). (10) "Draft 1 clause: at least [500] ms after power-up": not in the Approved text (not added (plan section 4)).
+- **Approved exception (owner, 2026-12-24, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`; plan 33, Q1):** At a start that erases the settings area (SW-024), the [850] ms of clause (4) count from the end of the erase. The cap stays DEFAULT until then.
+- **Approved amendment (owner, 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; plan 34 and ADR-0043; the text above stays and the amendment governs where it differs):** "CC_OK_1A5 high" becomes "CC_OK_1A5 active". Active is a low level at the processor pin (GPIO0).
 
 ### SW-006 Reduce load before lowering the current step
 
@@ -144,6 +147,7 @@ Process rules: `docs/process/README.md`.
 - **Approved amendment, folded into the text above (owner decision of 2026-11-07, ADR-0018 option E; text approved by the owner 2026-11-07):** The hold-off readback becomes GATE_OK_RB = gate ok AND no limiter fault (an AND gate on the former HOLD_OK_RB pin). Everywhere SW-009, SW-005, SW-006 and SW-007 say HOLD_OK_RB they mean this signal. The sentence "It shall ignore FAULT_N while HOLD_OK_RB is low" is removed. The acceptance criterion "FAULT_N low and HOLD_OK_RB low gives no fault action" is replaced by: "with the gate open, a forced FAULT_N low makes GATE_OK_RB fall, the LED load is within the lowest-step budget within [X] ms, and the select outputs go low." Not run: no firmware.
 - **Approved amendment, folded into the text above (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex):** Statement replaced (annex text). Clause fates, the amendment governs where it differs from the criteria above: (1) read the hold-off and gate-enable state back: Changed (GATE_OK_RB only; EN2 and EN3 readbacks removed). (2) shed to the lowest-step budget within [X] ms of a falling edge of HOLD_OK_RB, EN2 or EN3 (edge-triggered, latency at most [1] ms, edge latched): Changed (to the DEFAULT budget within [X] ms of a falling edge of GATE_OK_RB; **the meaning of [X] changes**: it is the SW-006 bound of [100] ms, the chain being latch [1] + main-loop bound [50] = [51] ms (the cap in force follows the latch); the rail hold-up derivation of [X] (about 0.07 ms at 100 uF) is dropped as the source of [X]; TC-109 measures the chain and the loop). (3) do not count a brown-out during a hold-off toward SW-007: Kept. (4) treat CC_OK as valid only while HOLD_OK_RB is high: Kept. (5) when the gate state input is not readable the firmware assumes the gate closed and uses the lowest step: Changed (inputs not valid (before GPIO0 and GPIO6 are configured as inputs) give DEFAULT). (6) closing sentence: a processor reset after a gate closure is expected and is not prevented (SYS-020): Kept (SYS-020 criterion (7)). (7) TC-109 bench item: measure the fall of the 5 V and 3V3 rails after a VBUS dip at full white and at the lowest-step load, and set [X] from the hold-up: Changed (the measurement stays as a record (it shows whether a reset can come before the shed); it no longer sets [X]). (8) a fall of GATE_OK_RB while above DEFAULT counts as an event for SW-007: New (A.9). (9) GATE_OK_RB is gate ok AND no limiter fault: Changed (supply valid AND no limiter fault (U10 stays)). (10) never drive both select outputs: Dropped (no select outputs). (11) GPIO20 and GPIO21 inputs without pull before reading the EN readbacks: Dropped (no readbacks; replaced below). (12) **GPIO0 and GPIO6 are inputs, GPIO0 without any pull, never outputs** (ADR-0024 proposed change 2, criterion (e)): Kept as an amendment folded in (GPIO0 is now the only level input). (13) console and logs over USB-Serial-JTAG, uart0 not enabled; criteria (a) devicetree and Kconfig, (c) no UART activity on GPIO21: Kept (HW-006 test pads were dropped, so this rule must stay). (14) criterion (b) IO_MUX reads of GPIO20 and GPIO21; (d) unit test for GPIO_INPUT on the readbacks: Changed (applied to GPIO0 and GPIO6 (criterion (e))). (15) unused pins GPIO3, GPIO10, GPIO20, GPIO21: New (configured as inputs with the internal pull-down so that they do not float, never as outputs (design choice; they are unconnected); verified by TC-109 (e)).
 - **Approved amendment (owner, 2026-12-16, "Accept them", decision D90 in `docs/journal/2026-12-16-design-review-decisions.md`; ADR-0036 Accepted; recorded by the assistant; the text above stays and the amendment governs where it differs):** GATE_OK_RB is no longer one input. Wherever SW-005 to SW-009 say GATE_OK_RB they mean: HOLD_OK (GPIO6) high AND FAULT_N (GPIO10) high; a falling edge of GATE_OK_RB is a falling edge of either line. The pin clause becomes: "It shall configure GPIO0, GPIO6 and GPIO10 as inputs only, GPIO0 without any pull, and never as outputs, and GPIO3, GPIO20 and GPIO21 as inputs with the internal pull-down."
+- **Approved amendment (owner, 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; plan 34 and ADR-0043; the text above stays and the amendment governs where it differs):** "CC_OK_1A5 high" becomes "CC_OK_1A5 active". Active is a low level at the processor pin (GPIO0). "GPIO0 without any pull" stays: the pull-ups are on the board.
 
 ### SW-010 Restart of a hung firmware returns the current limit to the lowest step
 
@@ -212,6 +216,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA Annex I Part I (2)(d)-(f) *(verify)*; RED Art. 3(3)(d), (e) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The PC simulation may contact the loopback address. The image of the device never has this option; the build check looks for it.
 
 ### SW-015 Engine resource and time budgets
 
@@ -316,3 +321,96 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED Art. 3(3)(d) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+
+### SW-023 Atomic change of settings
+
+- **Statement:** The firmware shall store all settings together as one image with a sequence number and a CRC-32, shall never write to or erase the last good image before a newer good image exists, and shall start with the newest good image or with the defaults.
+- **Rationale:** SYS-019 asks for the old or the new settings after a power cut, never a mixture (ADR-0042).
+- **Parent:** SYS-019
+- **Acceptance criteria:** A power cut at each byte of a save and at 64 points of each erase, and 100 000 random cuts, always give the complete old or the complete new settings at the next start. A save that fails leaves the old image valid, and the firmware reports the settings as not saved.
+- **Verification method:** Test
+- **Verified by:** TC-371
+- **Category:** Reliability
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+
+### SW-024 No flash erase during operation
+
+- **Statement:** The firmware shall erase the settings area only at start, before it raises the cap above DEFAULT and while the LEDs are dark, and shall write at most [64] bytes to the settings area in one pass of the main loop.
+- **Rationale:** The processor stops during an erase. It then cannot react to a weaker USB source (SW-006) and cannot run the main loop in time (SW-011).
+- **Parent:** SW-006, SW-011, SYS-019
+- **Acceptance criteria:** A test records each erase and write with the state of the device: no erase after the first pass of the operating loop, no write above [64] bytes, and at most one write in a pass. On the board, one write keeps the loop period of SW-011 and the interrupt time of SW-009.
+- **Verification method:** Test
+- **Verified by:** TC-372
+- **Category:** Safety
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** "The settings area" means all areas with settings, logins and certificates together: at most [64] bytes and one write in a pass for all of them.
+
+### SW-025 Complete erase of old settings
+
+- **Statement:** After the firmware reports that a wipe is in force, the next start that no power cut interrupts and that has no flash error shall leave no byte of an earlier setting in the settings area. Until then, the firmware shall use the defaults and refuse changes. A power cut before that report shall leave the complete old settings or a wipe in force.
+- **Rationale:** Old images stay in the other sectors. They can hold a Wi-Fi password (SYS-041).
+- **Parent:** SYS-041
+- **Acceptance criteria:** After a wipe in force, a cut at each step of the start and one more start, the settings area holds no byte of the earlier images. A cut at each byte before the report gives one of the two states and never a mixture.
+- **Verification method:** Test
+- **Verified by:** TC-373
+- **Category:** Security
+- **Regulatory:** TBD
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The rule applies to each area that is wiped. Removing a connection is a wipe of its area.
+
+### SW-026 Time limit of a connection
+
+- **Statement:** The push receiver shall end each connection at most [5] s after it accepted it, whatever the client sends or does not send, and shall serve a correct request while one other client keeps its connection open without a complete request.
+- **Rationale:** In the trial of 2026-12-25 one client with half a request blocked the HTTP server of Zephyr for all others (ADR-0044).
+- **Parent:** SYS-005, SW-002
+- **Acceptance criteria:** One client that sends half a request does not delay a correct request by more than [1] s. One client that stops in the TLS handshake delays it by at most [3] s. These clients, and one that does not read its answer, lose their connection within [5] s.
+- **Verification method:** Test
+- **Verified by:** TC-381
+- **Category:** Robustness
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+
+### SW-027 Storage of the device identity
+
+- **Statement:** The firmware shall make the device key, its certificate and the push token at the first start, shall store them together in an area separate from the settings, shall use them again at each later start, and shall not start the push receiver when they are not available.
+- **Rationale:** A new key at each start breaks the pin of the sender. A separate area can get encryption later (ADR-0007 item 6). A receiver without a stored identity would accept nobody or, worse, a guessable token.
+- **Parent:** SYS-034, SYS-004
+- **Acceptance criteria:** Two starts give the same certificate and the same token. A power cut during the first start gives a complete identity at the next start. With a damaged area, the device makes a new identity and logs that it did. With flash errors, the light works and no port is open. No log line has the token or the private key.
+- **Verification method:** Test
+- **Verified by:** TC-382
+- **Category:** Security
+- **Regulatory:** RED cybersecurity, CRA *(guidance)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+
+### SW-028 Limits of a poll
+
+- **Statement:** The firmware shall do one poll at a time, shall end each poll at most [20] s after its start, whatever the server sends or does not send, shall accept at most [8] KiB of headers and [1024] bytes of body, shall follow no redirect, and shall keep the reason of the last failed poll for the user interface.
+- **Rationale:** The server is untrusted input. TLS code can read for ever from a server that never stops (RV-050 finding 1). Without the reason, a user cannot tell a wrong certificate from a server that is down.
+- **Parent:** SYS-005, SYS-006
+- **Acceptance criteria:** Servers that are silent at each step, that send slowly, and that send without end, each lose the poll within the limit. At the same time a correct push is shown within [1] s. A redirect causes no second connection. For a wrong authority, a wrong name, an expired certificate, a refused login and a job that does not exist, the interface shows a different reason.
+- **Verification method:** Test
+- **Verified by:** TC-387
+- **Category:** Robustness
+- **Regulatory:** CRA Annex I Part I (2)(h)-(j) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`)
+
+### SW-029 Storage of a connection
+
+- **Statement:** The firmware shall store the address, the login and the certificate of a server as one record that changes completely or not at all, shall give the token to no interface and no log, and shall refuse a user without a token when the host, the port, the user or the certificate is new.
+- **Rationale:** A mixture of an old token and a new address sends the token to a wrong server (SW-014). A person who can use the interface must not be able to read the token, or to send it to their own server.
+- **Parent:** SYS-007, SYS-019, SW-014
+- **Acceptance criteria:** A power cut at each write gives the complete old or the complete new connection. A change of the host, the port, the user or the certificate with a user and an empty token field is refused. An empty user and token remove the login. A search of the log and of all answers of the interface does not find the token. After the connection is removed, no poll starts, and after the next start the flash does not have the token.
+- **Verification method:** Test
+- **Verified by:** TC-388
+- **Category:** Security
+- **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2)(d)-(f) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`)

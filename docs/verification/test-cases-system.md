@@ -26,28 +26,28 @@
 
 - **Verifies:** SYS-003
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N5, in the PC simulation. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-003
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation: 100 messages. Not run on a board)
 
 ### TC-004 Push authentication
 
 - **Verifies:** SYS-004
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N2 and N6, in the PC simulation. The replacement of the token needs the web interface.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-004
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. The replacement of the token is not implemented)
 
 ### TC-005 Push robustness
 
 - **Verifies:** SYS-005
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N2 and N13. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-005
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation, 10 002 requests. Not run on a board)
 
 ### TC-006 REST polling
 
@@ -303,20 +303,20 @@
 
 - **Verifies:** SYS-033
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N12, in the PC simulation. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-033
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation. Not run on a board)
 
 
 ### TC-034 LAN transport protection
 
 - **Verifies:** SYS-034
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N4, N5 and N14, for the push receiver. The web interface needs its own procedure.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-034
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, only the push receiver)
 
 
 ### TC-035 User-supplied device certificate
@@ -343,9 +343,9 @@
 
 - **Verifies:** SYS-037
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** Run `scripts/ci_sim.sh` (plan 32 section 6). Covers the start command, the LED values, the PCB layout and the expected frames. The button, push events, stored settings and the power cut are added by later plans.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-037
-- **Automated:** TBD
+- **Automated:** partly (CI job `simulation`)
 - **Evidence:** TBD
 
 
@@ -373,10 +373,10 @@
 
 - **Verifies:** SYS-040
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, rows N1, N2, N3a and N6.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-040
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board)
 
 
 ### TC-041 Factory reset scope
@@ -585,16 +585,16 @@
 - **Procedure:** Suites `flow_engine`, `flow_fx` (plan 30 T3, T4, T5, T7): each node for normal, edge and invalid inputs; effect arithmetic of annex section 9; lifetime rules 1 to 6; priority and transparency; random valid graphs against a reference interpreter.
 - **Expected result / pass criteria:** exact outputs and frames; each node once per event; no heap call after init.
 - **Automated:** yes (`sw/app/tests/flow_engine`, `flow_fx`; step 2 and 3 of plan 30)
-- **Evidence:** not run (no code yet)
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine, nodes and effects, host run)
 
 ### TC-354 Flash limit on the composed output
 
 - **Verifies:** SYS-057
 - **Level:** Unit on the host, and Analysis
 - **Procedure:** Suite `flow_safety` (plan 30 T6): 10 Hz blink, event-driven toggling, rotation, gradient scroll, overlapping zones, red alternation, steady frames, device indications, release from a hold. Analysis: the open work of `flow-flash-safety-basis.md` section 4.
-- **Expected result / pass criteria:** never more than [3] flashes per second in any region on the output; steady frames and device indications pass unchanged; the analysis confirms or changes the numbers.
-- **Automated:** yes for the test (step 3, after the analysis gate); no for the analysis
-- **Evidence:** not run
+- **Expected result / pass criteria:** never more than 3 flashes per second in any region or at any LED on the output; steady frames and device indications pass unchanged.
+- **Automated:** yes for the test; no for the analysis
+- **Evidence:** suite `flow_safety`, 10 cases passed on `native_sim` (2026-12-24), 100 % of the lines and branches of `flow_safety.c`; analysis `docs/verification/reports/analysis-flash-limit.md`. Not run: the light after the limiter, hardware
 
 ### TC-355 Precedence of device indications and the single output point
 
@@ -602,8 +602,8 @@
 - **Level:** Integration on the host
 - **Procedure:** Suites `flow_mux` and `led_out` with the real limiter (plan 30 T8, T16, T24): precedence list; reference frame set and cleared; one safety call per tick; `check_led_choke_point.py` and its negative tests.
 - **Expected result / pass criteria:** the order of SYS-058 in every combination; a flow without error handling still shows the error and stale indications; the choke rules fail on their fixtures.
-- **Automated:** yes (step 4)
-- **Evidence:** not run
+- **Automated:** yes
+- **Evidence:** suites `flow_mux` (11 cases) and `flow_thread` (4), and `scripts/tests/test_check_led_choke_point.py`, passed on `native_sim` (2026-12-24, `docs/verification/reports/sw-flow-unit-tests.md`). Not run: hardware
 
 ### TC-356 Export of a flow
 
@@ -612,7 +612,7 @@
 - **Procedure:** Plan 30 T11: repeat export, foreign file round trip, compact form round trip and byte golden vector, search of the output for secrets.
 - **Expected result / pass criteria:** byte-identical; no secret.
 - **Automated:** yes (step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-357 Import is disabled and summarised
 
@@ -630,7 +630,7 @@
 - **Procedure:** Plan 30 T9: each preset against its table (annex 11a for the default appearance).
 - **Expected result / pass criteria:** identical frames; first frame `unknown`.
 - **Automated:** yes (step 5)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level and golden frame tables, 11 cases passed. Not run: hardware)
 
 ### TC-360 Flow fault indication and recovery
 
@@ -639,7 +639,7 @@
 - **Procedure:** Plan 30 T21, T22: time overrun, queue overflow, internal error; boot-loop guard; restore presets.
 - **Expected result / pass criteria:** fault indication at the first fault; no stale success; other flows keep running.
 - **Automated:** yes
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, time overrun and queue overflow, engine level; the indication and the boot-loop guard are not built)
 
 ### TC-363 Flow documentation
 
@@ -658,3 +658,66 @@
 - **Expected result / pass criteria:** user flows, slots and the host list are gone; presets stay.
 - **Automated:** yes (plan 31)
 - **Evidence:** not run
+
+### TC-374 Parts page joins every source
+
+- **Verifies:** SYS-054
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_docs_bom.py`.
+- **Expected result / pass criteria:** every fitted part of the board is in one line; the cost follows its rules; a missing source stops the build; no candidate is called approved.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-375 Market snapshot and candidates
+
+- **Verifies:** HW-029
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_sourcing_market.py`, offline.
+- **Expected result / pass criteria:** each part record has a candidate or a reason; each candidate has the part number that the shop shows for its order number; a page that cannot be read is written as empty and gives an error.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-376 Parts dashboard in a browser
+
+- **Verifies:** SYS-054
+- **Level:** Integration
+- **Procedure:** `scripts/build_site.sh` runs `docs/site/browser_tests/test_parts_dashboard.py`.
+- **Expected result / pass criteria:** each part opens; the page and the generator give the same cost for 5, 10 and 30 boards; no script error; no sideways scroll at 390 px.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-377 Supplier status follows its sources
+
+- **Verifies:** HW-029
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_supplier_status.py`.
+- **Expected result / pass criteria:** the stored list equals a new list; an old list, a statement without a source and a statement for an unused part are found.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-parts-dashboard.md`
+
+### TC-378 Page styles use the design tokens
+
+- **Verifies:** SYS-054
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_check_design_tokens.py`.
+- **Expected result / pass criteria:** the stored styles have no finding; each kind of wrong value is found.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`
+
+### TC-379 Layout of the rendered pages
+
+- **Verifies:** SYS-054
+- **Level:** Integration
+- **Procedure:** `scripts/build_site.sh` runs `docs/site/browser_tests/test_design_shots.py` and `scripts/design_shots.py`. Then a person or an agent looks at the pictures (`DESIGN.md` section 9).
+- **Expected result / pass criteria:** no finding at 390, 700 and 1440 px, light and dark; what the pictures show is corrected.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`
+
+### TC-380 Links between a part and the project records
+
+- **Verifies:** SYS-054, HW-008
+- **Level:** Unit
+- **Procedure:** `python3 -m pytest scripts/tests/test_docs_links.py`, and `test_the_records_of_a_part_open_a_real_entry` in `docs/site/browser_tests/test_parts_dashboard.py`.
+- **Expected result / pass criteria:** each chip has one evidence file; each link from a part points at an entry that exists; a part without evidence stops the build.
+- **Automated:** yes
+- **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`

@@ -4,10 +4,13 @@
 # 1. Structural checks (no Zephyr needed): the LED choke point and the approved budget table.
 # 2. Host compile of the pure C modules with -Wall -Wextra -Werror, and clang-tidy (sw/.clang-tidy).
 # 3. Twister unit tests under sw/app/tests on native_sim, with gcov coverage, then again with the
-#    sanitizers (ASan, LSan, UBSan). Coverage thresholds: 100 % statement and branch for led_out.c
-#    and power_cap.c, 90 % statement and 80 % branch for the other files under sw/app/src that a
+#    sanitizers (ASan, LSan, UBSan). Coverage thresholds: 100 % statement and branch for led_out.c,
+#    power_cap.c, the push receiver's push_body.c and push_http.c, the pure files of src/poll, and the core of the settings
+#    store (cfg_store.c, cfg_records.c, crc32.c), 90 % statement and 80 % branch for the other files under sw/app/src that a
 #    suite builds (verification-strategy.md; plan 13 section 6).
 # 4. The application build for native_sim.
+# The flow format has its own checks after step 2: the validator is built for the host and compared
+# with the corpus, the annex and the JSON schema (plan 30 T23, T25, T31).
 # The target build (esp32c3_devkitm) is NOT in CI: it needs the RISC-V toolchain (see
 # docs/verification/reports/sw-target-build-*.md). The mutation check is a separate command
 # (scripts/run_mutants.sh, about 15 minutes) and does not run here.
@@ -16,7 +19,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 SRC=sw/app/src
-PURE_C=(power_cap led_out)
+PURE_C=(power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body
+  poll/connection poll/jenkins_body poll/poll_plan)
+# Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
+FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
+FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
+for m in "${FLOW_C[@]}"; do PURE_C+=("flow/$m"); done
 TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
 
 echo "== sw: structural checks"
@@ -39,6 +47,14 @@ else
   exit 1
 fi
 
+echo "== sw: flow format (host build of the validator)"
+FLOW_CLI="$(CFLAGS_EXTRA="-g -fsanitize=address,undefined -fno-sanitize-recover=all" \
+  scripts/build_flow_tools.sh "$TWISTER_OUT-flow-tools")"
+python3 -I scripts/check_flow_corpus.py "$FLOW_CLI"
+python3 -I scripts/check_flow_annex.py "$FLOW_CLI"
+python3 -I scripts/check_flow_presets.py "$FLOW_CLI"
+python3 scripts/flow_lin16.py --check
+
 # Zephyr's pip step refuses to run outside a virtual environment.
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then
   python3 -m venv "$ROOT/.venv-sw"
@@ -46,9 +62,20 @@ if [[ -z "${VIRTUAL_ENV:-}" ]]; then
   source "$ROOT/.venv-sw/bin/activate"
 fi
 python3 -m pip install --quiet west gcovr
+python3 -m pip install --quiet -r scripts/requirements-ci.txt
+python3 scripts/check_flow_schema.py
 [[ -d .west ]] || west init -l sw
 west update --narrow -o=--depth=1
 west packages pip --install
+
+echo "== sw: host compile and clang-tidy of push_http.c and poll_http.c (they need http_parser of Zephyr)"
+ZEPHYR_INCLUDE="$(west topdir)/zephyr/include"
+for m in net/push_http poll/poll_http; do
+  "$CC" -std=c11 -Wall -Wextra -Wconversion -Wpedantic -Werror -fsyntax-only -I "$SRC" \
+    -isystem "$ZEPHYR_INCLUDE" "$SRC/$m.c"
+  clang-tidy --config-file=sw/.clang-tidy "$SRC/$m.c" -- -std=c11 -I "$SRC" \
+    -isystem "$ZEPHYR_INCLUDE"
+done
 
 if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/tests/*/sample.yaml" >/dev/null; then
   echo "== sw: twister with coverage"
@@ -62,14 +89,23 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # gap counts.
   gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
-  for m in "${PURE_C[@]}"; do
+  for m in power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/push_body net/push_http net/net_limit \
+    poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock \
+    "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100
   done
   # The other files that a suite builds from sw/app/src (power_cap_zephyr_run is excluded in the
   # source with GCOVR_EXCL_START: it never returns).
-  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out)\.c" \
-    --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --txt --fail-under-line 90 \
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(power_cap|led_out|frame_mux|crc32)\.c" \
+    --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/push_(body|http)\.c" \
+    --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan|poll_lookup|poll_clock)\.c" \
+    --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \
+    --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
+    --fail-under-branch 80
+  # Simulation code has its own gate, so it cannot lift the figure of the product code (plan 32).
+  # sim_panel.c and led_driver_sim.c are measured in scripts/ci_sim.sh.
+  gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/sim/sim_(state|jenkins)\.c" --txt --fail-under-line 90 \
     --fail-under-branch 80
   echo "== sw: twister with sanitizers (ASan, LSan, UBSan)"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-asan --enable-lsan \

@@ -1,0 +1,11 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -76,7 +76,7 @@
+ 	}
+ 	rc = flow_thread_start(preset);
+ 	if (rc == 0) {
+-		k_msleep(FIRST_FLOW_MS);
++		k_msleep(0);
+ 	}
+ 	return rc;
+ }

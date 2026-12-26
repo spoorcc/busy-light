@@ -1,0 +1,1247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lumnal.flow/1",
+  "description": "Format of one flow. This file documents what a schema can express. The normative text is lumnal-flow-1-nodes.md, and the C validator is the oracle.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "lumnal.flow/1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9 _.-]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9 _.-]*$"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9 _.-]*$"
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9 _.-]*$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 16,
+      "pattern": "^[A-Za-z0-9 _.-]*$"
+    },
+    "states": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/id"
+          },
+          {
+            "not": {
+              "enum": [
+                "unknown",
+                "building",
+                "success",
+                "unstable",
+                "failure",
+                "aborted"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "src.push"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "src.poll"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^https?://[^@/?#\"\\\\]+([/?#][ !#-\\[\\]-~]*)?$"
+                  },
+                  "interval_ms": {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 3600000
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^(/([ !#-.0-\\[\\]-}]|~[01])*){0,8}$"
+                  },
+                  "credential": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,15}$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "interval_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "src.jenkins"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^https?://[^@/?#\"\\\\]+([/?#][ !#-\\[\\]-~]*)?$"
+                  },
+                  "interval_ms": {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 3600000
+                  },
+                  "credential": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,15}$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "interval_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "src.timer"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "interval_ms": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 3600000
+                  },
+                  "once": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "interval_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "src.manual"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "cmp"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "eq",
+                      "ne",
+                      "lt",
+                      "le",
+                      "gt",
+                      "ge"
+                    ]
+                  },
+                  "value": {
+                    "$ref": "#/$defs/constant"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "op"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "in_range"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "and"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "or"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "not"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "edge"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "enum": [
+                      "rise",
+                      "fall",
+                      "both"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "map_state"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "$ref": "#/$defs/constant"
+                        },
+                        {
+                          "$ref": "#/$defs/id"
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "rows"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "map_colour"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/colour"
+                            },
+                            {
+                              "const": "none"
+                            }
+                          ]
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "rows"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "scale"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "in_min": {
+                    "type": "integer",
+                    "minimum": -1073741824,
+                    "maximum": 1073741824
+                  },
+                  "in_max": {
+                    "type": "integer",
+                    "minimum": -1073741824,
+                    "maximum": 1073741824
+                  },
+                  "out_min": {
+                    "type": "integer",
+                    "minimum": -1073741824,
+                    "maximum": 1073741824
+                  },
+                  "out_max": {
+                    "type": "integer",
+                    "minimum": -1073741824,
+                    "maximum": 1073741824
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "in_min",
+                  "in_max"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "math"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "add",
+                      "sub",
+                      "mul",
+                      "min",
+                      "max"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "op"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "hyst"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "high",
+                  "low"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "latch"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "delay"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "delay_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "delay_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "debounce"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "stable_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "stable_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "stale"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "after_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "after_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "latest"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "select"
+              },
+              "params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.solid"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.fade"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "duration_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  },
+                  "curve": {
+                    "enum": [
+                      "linear",
+                      "ease"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority",
+                  "duration_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.blink"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "on_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  },
+                  "off_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority",
+                  "on_ms",
+                  "off_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.pulse"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "period_ms": {
+                    "type": "integer",
+                    "minimum": 360,
+                    "maximum": 3600000
+                  },
+                  "min_percent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority",
+                  "period_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.gradient"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "stops": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "$ref": "#/$defs/colour"
+                    }
+                  },
+                  "turn_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3600000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority",
+                  "stops"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.rotate"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "turn_ms": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 3600000
+                  },
+                  "tail": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority",
+                  "turn_ms"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.level"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "expiry_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "colour": {
+                    "$ref": "#/$defs/colour"
+                  },
+                  "background": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/colour"
+                      },
+                      {
+                        "const": "none"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "priority",
+                  "colour"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "const": "fx.off"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "ring",
+                      "arc_a",
+                      "arc_b",
+                      "centre"
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "zone",
+                  "priority"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "wires": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,15}\\.[a-z]+$"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "nodes",
+    "wires"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(red|green|blue|yellow|orange|white|purple|cyan|off|#[0-9a-f]{6})$"
+    },
+    "constant": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[ !#-\\[\\]-~]*$"
+        }
+      ]
+    }
+  }
+}

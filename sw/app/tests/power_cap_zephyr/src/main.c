@@ -30,9 +30,10 @@ static const struct device *const gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 static struct power_cap_config pcfg;
 static struct led_out_config lcfg;
 
-static void inputs(int cc, int supply)
+/* `high`: the source advertises 1.5 A or more. The pin is low then (plan 34, HW-021). */
+static void inputs(int high, int supply)
 {
-	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, cc), 0, "cc");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, (high == 0) ? 1 : 0), 0, "cc");
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_SUPPLY, supply), 0, "supply");
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 1), 0, "no fault");
 }
@@ -265,6 +266,27 @@ ZTEST(power_cap_glue, test_tc106_edges_latch_and_budget_is_default_before_any_pa
 	zassert_equal(power_cap_level(c), POWER_LEVEL_DEFAULT, "DEFAULT at the pass");
 }
 
+/* SW-006, SW-009, HW-021 (plan 34): the pin itself. A high level, which an open wire also gives, is
+ * "default"; a low level raises the cap; the rise of the pin lowers the cap in the interrupt. */
+ZTEST(power_cap_glue, test_tc105_a_rise_of_the_cc_pin_lowers_the_cap_at_once)
+{
+	const struct power_cap_ctx *c;
+
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 1), 0, "high: default");
+	start();
+	c = power_cap_zephyr_ctx();
+	passes(1000U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_DEFAULT, "a high pin never raises the cap");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 0), 0, "low: 1.5 A or more");
+	zassert_equal(c->cc_seq, 0U, "the fall of the pin is no loss");
+	passes(1000U);
+	zassert_equal(power_cap_level(c), POWER_LEVEL_HIGH_LOCKED, "a low pin raises the cap");
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_CC, 1), 0, "back to default");
+	zassert_equal(c->cc_seq, 1U, "the rise is latched in the interrupt");
+	zassert_equal(power_cap_budget_ua(c), pcfg.budget_ua[POWER_LEVEL_DEFAULT],
+		      "DEFAULT before any pass");
+}
+
 /* TC-107, TC-109 (d): a supply fall above DEFAULT: flag and shed_seq retained from the edge. */
 ZTEST(power_cap_glue, test_tc107_supply_fall_writes_the_retained_store_from_the_edge)
 {
@@ -371,4 +393,66 @@ ZTEST(power_cap_glue, test_tc107_c_fault_n_low_at_first_read_is_not_counted)
 	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "fault");
 	start();
 	zassert_equal(power_cap_zephyr_ctx()->store.event_count, 0U, "not counted");
+}
+
+/* ---- the frame hook (plan 30 section 5.3, SW-011) ---- */
+
+struct hook_record {
+	uint32_t calls;
+	uint32_t sends_at_call;
+	uint32_t now_ms;
+};
+
+static void recording_hook(void *user, uint32_t now_ms)
+{
+	struct hook_record *rec = user;
+	struct led_rgb f[36] = {{1U, 0U, 0U}};
+
+	rec->calls++;
+	rec->now_ms = now_ms;
+	rec->sends_at_call = led_stub.sends;
+	(void)led_out_submit(power_cap_zephyr_led_out(), f);
+}
+
+/* TC-111: the hook runs once per pass, before the poll sends a held frame again. */
+ZTEST(power_cap_glue, test_tc111_frame_hook_runs_once_per_pass_before_the_first_poll)
+{
+	struct hook_record rec = {0};
+	struct led_rgb red[36];
+	uint32_t sends;
+
+	start();
+	for (size_t i = 0U; i < ARRAY_SIZE(red); i++) {
+		red[i] = (struct led_rgb){255U, 0U, 0U};
+	}
+	(void)led_out_submit(power_cap_zephyr_led_out(), red);
+	passes(1000U);
+	power_cap_zephyr_set_frame_hook(recording_hook, &rec);
+	/* the edge changes the budget: the first poll of this pass would send the red frame again */
+	zassert_equal(gpio_emul_input_set(gpio_dev, PIN_FAULT, 0), 0, "limiter fault");
+	sends = led_stub.sends;
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 1U, "once");
+	zassert_equal(rec.sends_at_call, sends, "before the first poll");
+	zassert_equal(led_stub.last[1].r, 0U, "the frame of the hook, not the red one");
+	zassert_equal(rec.now_ms, k_uptime_get_32(), "the time of the pass");
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 2U, "every pass");
+
+	power_cap_zephyr_set_frame_hook(NULL, NULL);
+	sends = led_stub.sends;
+	power_cap_zephyr_pass();
+	zassert_equal(rec.calls, 2U, "removed");
+	zassert_equal(led_stub.sends, sends, "no hook and no change: nothing is sent");
+}
+
+/* Plan 33 section 4.4: after a reset by the watchdog the device does not use the stored flow. */
+ZTEST(power_cap_glue, test_watchdog_reset_is_known_after_the_start)
+{
+	hw_fake.cause = POWER_RESET_WATCHDOG;
+	start();
+	zassert_true(power_cap_zephyr_watchdog_reset());
+	hw_fake.cause = POWER_RESET_POWER_ON;
+	start();
+	zassert_false(power_cap_zephyr_watchdog_reset());
 }

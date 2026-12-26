@@ -58,7 +58,7 @@ def browser() -> Iterator[Browser]:
 
 
 class Sim:
-    """One circuit in the simulator. A missing label reads 0 V there, so every label is checked."""
+    """One circuit in the simulator. A missing label reads 0 V there, so an unknown name fails."""
 
     def __init__(self, page: Page, origin: str, circuit: docs_sim.Circuit, text: str | None = None):
         self.page, self.index = page, circuit.index()
@@ -67,12 +67,13 @@ class Sim:
         page.wait_for_function(
             "() => window.CircuitJS1 && CircuitJS1.getTime() > 0.001", timeout=20000
         )
-        labels = {e.label for e in circuit.elements if e.label}
+        self.labels = labels = {e.label for e in circuit.elements if e.label}
         found = page.evaluate("() => CircuitJS1.getElements().map(e => e.getType())")
         assert len(found) == len(circuit.drawn()), "the circuit did not load whole"
         assert found.count("LabeledNodeElm") >= len(labels)
 
     def volt(self, label: str) -> float:
+        assert label in self.labels, f"the circuit has no node {label}"
         return float(self.page.evaluate("n => CircuitJS1.getNodeVoltage(n)", label))
 
     def current(self, element: str) -> float:
@@ -125,7 +126,7 @@ def test_usb_e1_the_load_switch_passes_an_overload(
     sim = usb(page, origin)
     if advertised == "1.5 A":
         sim.click("SW_CC")
-        assert sim.volt("CC_OK") > 2.475
+        assert sim.volt("CC_IO") < 0.4
     idle = sim.current("R22")
     sim.click("SW_LOAD")
     assert idle < 0.2
@@ -135,7 +136,7 @@ def test_usb_e1_the_load_switch_passes_an_overload(
 def test_usb_e2_a_short_circuit_stops_at_the_limit(page: Page, origin: str) -> None:
     sim = usb(page, origin)
     sim.click("SW_SHORT")
-    assert 1.465 <= sim.current("R22") <= 1.701
+    assert 1.426 <= sim.current("R22") <= 1.718  # power_budget.u7_bracket (HW-020)
     assert sim.volt("RAIL_5V") < 1.0
     sim.click("SW_SHORT")
     assert sim.volt("RAIL_5V") == pytest.approx(5.0, abs=0.1)
@@ -143,13 +144,13 @@ def test_usb_e2_a_short_circuit_stops_at_the_limit(page: Page, origin: str) -> N
 
 def test_usb_e3_what_the_processor_reads(page: Page, origin: str) -> None:
     sim = usb(page, origin)
-    assert sim.volt("CC_OK") < 0.4
+    assert sim.volt("CC_IO") > 2.475  # active low (HW-021): high is a default source
     assert sim.volt("HOLD_OK") > 2.475
     sim.click("SW_CC")
-    assert sim.volt("CC_OK") > 2.475
+    assert sim.volt("CC_IO") < 0.4
     sim.click("SW_SUPPLY")
     assert sim.volt("HOLD_OK") < 0.4
-    assert sim.volt("CC_OK") > 2.475
+    assert sim.volt("CC_IO") < 0.4
 
 
 def test_led_e1_and_e3_drive_the_line(page: Page, origin: str) -> None:
@@ -239,13 +240,13 @@ def _set(page: Page, control: str, option: str) -> None:
 
 def test_the_usb_panel_drives_the_circuit(page: Page, origin: str) -> None:
     _panel(page, origin, "usb-input")
-    _shows(page, "CC_OK", "LOW")
-    _set(page, "Source offers", "1.5 A")
     _shows(page, "CC_OK", "HIGH")
-    _set(page, "Detector supply", "Lost")
+    _set(page, "Source offers", "1.5 A")
+    _shows(page, "CC_OK", "LOW")
+    _set(page, "Supply of U1", "Lost")
     _shows(page, "HOLD_OK", "LOW")
     _set(page, "Short circuit", "On")
-    _shows(page, "Current drawn", "1.58 A")
+    _shows(page, "Current drawn", "1.57 A")
     page.get_by_role("button", name="Reset").click()
     _shows(page, "HOLD_OK", "HIGH")
 

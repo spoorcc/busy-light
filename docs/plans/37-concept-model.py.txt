@@ -1,0 +1,346 @@
+"""Concept models for plan 37 (throwaway). Units mm."""
+import os,sys,math,json
+R='/home/user/busy-light'; os.chdir(R)
+sys.path[:0]=['mech/analysis','mech/freecad']
+import FreeCAD as App, Part
+import housing_params as p
+p.BAY_LUG_ARC_DEG=26.0
+import bayonet_geometry as bg
+bg.LOCK_DEG=p.BAY_LUG_ARC_DEG+3.0   # solid stop 1 degree after the locked lug
+V=App.Vector
+OUT=os.environ['MECH_BUILD_DIR']
+base=Part.read(OUT+'/base.step'); lid=Part.read(OUT+'/lid.step'); disc=Part.read(OUT+'/disc.step')
+def cyl(r,h,x=0,y=0,z=0,d=V(0,0,1)): return Part.makeCylinder(r,h,V(x,y,z),d)
+def box(x0,y0,z0,x1,y1,z1): return Part.makeBox(x1-x0,y1-y0,z1-z0,V(x0,y0,z0))
+def rz(s,a): s=s.copy(); s.rotate(V(0,0,0),V(0,0,1),a); return s
+def fil(s,rad,sel):
+    es=[e for e in s.Edges if sel(e)]
+    for R_ in(rad,rad*.7,rad*.4):
+        try:
+            q=s.makeFillet(R_,es)
+            if q.isValid() and q.Volume>0: return q
+        except Exception: pass
+    print('fillet failed',rad,len(es)); return s
+def polarbox(r0,r1,hw,z0,z1,az): return rz(box(r0,-hw,z0,r1,hw,z1),az)
+def stadium(x0,x1,w,h,zc):
+    r=h/2; s=box(x0,-w/2+r,zc-r,x1,w/2-r,zc+r)
+    for y in(-w/2+r,w/2-r): s=s.fuse(cyl(r,x1-x0,x0,y,zc,V(1,0,0)))
+    return s
+R_OUT=p.D_OUT/2; R_IN=R_OUT-p.WALL; ZC=p.WIN_ZC; MOUTH=31.70
+# ---- housing: USB side, second shape
+MOUTH=31.70; FACE=31.0; Z0,Z1=-1.0,14.0      # flat down to the back, so that an angled plug can point to the back
+wall=cyl(R_OUT,p.H_JOINT-p.FLOOR,z=p.FLOOR).cut(cyl(R_IN,40))
+# groove with lugs of 26 degrees: rebuild it, without the ridge (the nub replaces it)
+b2=base.fuse(cyl(21.5,p.FLOOR).cut(cyl(15.8,p.FLOOR)))
+import types
+dh=p.DETENT_H; p.DETENT_H=0.0001; b2=b2.cut(bg.groove_cut()); p.DETENT_H=dh
+b2=b2.fuse(wall.common(box(28,-9.5,p.FLOOR,40,9.5,p.H_JOINT)))
+b2=b2.fuse(box(29.9,-9.0,p.FLOOR,31.5,9.0,p.H_JOINT))
+b2=b2.cut(box(FACE,-10.8,Z0,40,10.8,Z1)).cut(stadium(29,MOUTH+1,10.6,5.0,ZC))
+zt=p.Z_PCB_TOP+.4
+# remove the solid hooks at 150 and 270 (posts stay)
+for a in(150,270):
+    b2=b2.cut(polarbox(28.3,R_IN-.001,2.6,p.FLOOR,9.0,a).common(cyl(R_IN-.001,20)))
+    b2=b2.fuse(polarbox(26.25,28.25,2,p.FLOOR-.2,p.Z_PCB_BOT,a))
+for a in(17,-17): b2=b2.fuse(polarbox(p.POST_R-1,p.POST_R+1,2,p.FLOOR-.2,p.Z_PCB_BOT,a))
+def lip(a):
+    return polarbox(p.HOOK_R+.2,R_IN+.2,2,p.FLOOR,zt,a).fuse(polarbox(p.HOOK_R-.6,R_IN+.2,2,zt,zt+.8,a))
+b2=b2.fuse(lip(-30))
+# solid stops for a push on the plug, below the top of the board
+STOPS=(128,232)
+for a in STOPS: b2=b2.fuse(polarbox(p.HOOK_R+.2,R_IN+.2,3,p.FLOOR-.1,p.Z_PCB_TOP-.2,a))
+# spring hooks along the wall: finger bends in the plane of the layers
+FT=1.0; FL=24.0      # degrees of free length, 12.5 mm
+def finger(a):
+    f=bg.sector(29.45+FT,29.45,(5.4,2.4),a-4,FL+4).fuse(bg.sector(R_IN+.2,29.45,(5.4,2.4),a+FL,5))
+    return f.fuse(polarbox(28.65,29.9,2,zt,7.8,a))
+for a in(150,270): b2=b2.fuse(finger(a))
+b2=b2.fuse(rz(cyl(1.3,p.Z_PCB_TOP-p.FLOOR+.2,29.25,0,p.FLOOR-.2),90)).fuse(polarbox(29.25,R_IN+.2,1.3,p.FLOOR,p.Z_PCB_TOP,90))
+# track for the nub of the release finger (back face, 3x). The finger bends in the plane of the layers
+NUB_R=25.8; NUB_DR=1.0; NUB_DA=2.7; NUB_AZ=180.0      # locked nub, housing angle
+TR_IN=NUB_R-NUB_DR-1.4; TR_OUT=NUB_R+NUB_DR+.2; TR_D=1.2
+def bump():
+    """narrow place in the track: slope of 6 degrees, then a straight face 0.9 degree before the nub"""
+    a1=NUB_AZ-NUB_DA-.9; a0=a1-3.0; am=a0-6.0; ri=NUB_R+NUB_DR-.9
+    f=lambda r_,a_: V(r_*math.cos(math.radians(a_)),r_*math.sin(math.radians(a_)),0)
+    pts=[f(TR_OUT+.6,am),f(ri,a0),f(ri,a1),f(TR_OUT+.6,a1),f(TR_OUT+.6,am)]
+    return Part.Face(Part.makePolygon(pts)).extrude(V(0,0,TR_D+.05))
+trk=bg.sector(TR_OUT,TR_IN,(TR_D,0),NUB_AZ-30-NUB_DA-2,30+2*NUB_DA+4).cut(bump())
+for k in range(3): b2=b2.cut(rz(trk,120*k))
+b2=b2.removeSplitter()
+# ---- accessories; frame: mating face z=0, body below
+def lugs():
+    return bg.accessory_ring(r_inner=14.0,r_outer=22.0,thick=1.0)
+FING_T=1.5; FING_L=17.0; FING_H=4.7
+def tabbed(body,t,rout,rpad):
+    """release finger: arc strip outside the lugs, nub up at its end, thumb pad at the edge. Frame before the turn."""
+    az=NUB_AZ-30; fl=math.degrees(FING_L/NUB_R); r0,r1=NUB_R-FING_T/2,NUB_R+FING_T/2
+    end=az+NUB_DA+9
+    gap=bg.sector(r0,r0-1.4,(t+2,-t-1),az-fl,end-az+fl).fuse(bg.sector(r1+1.35,r1-.01,(t+2,-t-1),az-fl,end-az+fl))
+    gap=gap.fuse(bg.sector(r1,r0,(t+2,-t-1),end-1,1.6))
+    pad_cut=bg.sector(rout+9,r0-1.4,(t+2,-t-1),az-4.5,end-az+4.5+1.2)
+    b=body.cut(gap).cut(pad_cut)
+    fin=bg.sector(r1,r0,(FING_H,-t),az-fl-3,end-1.2-az+fl+3).fuse(bg.sector(rpad,r0,(FING_H,-t),az-3.0,end-1.2-az+3.0))
+    fin=fil(fin.removeSplitter(),1.2,lambda e: abs(e.Vertexes[0].Point.z-e.Vertexes[-1].Point.z)>4 and math.hypot(e.CenterOfMass.x,e.CenterOfMass.y)>rpad-.05)
+    nub=bg.sector(NUB_R+NUB_DR,NUB_R-NUB_DR,(1.0+t-FING_H+.1,-t+FING_H-.1),az-NUB_DA,2*NUB_DA)
+    return b.fuse(fin).fuse(nub).removeSplitter()
+T=30.0
+def wall_ring():
+    t=5.0; ro=R_OUT
+    b=cyl(ro,t,z=-t).cut(cyl(14,t+2,z=-t-1)).fuse(lugs())
+    b=tabbed(b,t,ro,R_OUT+1.6)
+    for k in(0,75,285):
+        a=math.radians(-T+k); x,y=25.8*math.cos(a),25.8*math.sin(a)
+        b=b.cut(cyl(2.1,20,x,y,-10)).cut(Part.makeCone(2.1,4.2,2.1,V(x,y,-2.4),V(0,0,1))).cut(cyl(4.2,3,x,y,-.31))
+    return b.removeSplitter()
+def head(arm,w=16.0,t=5.0):
+    ro=24.5+3.5
+    b=cyl(ro,t,z=-t).cut(cyl(14,t+2,z=-t-1)).fuse(lugs())
+    return tabbed(b,t,ro,29.6),0
+wr=wall_ring()
+def unit(s): return [('base',b2),('lid',lid),('disc',disc)]
+# head: arm at azimuth such that the USB (housing az 0) after the turn is where we want it
+def head_arm(length,arm_az):
+    b,az=head(length)
+    a=box(20,-9,-5,length,9,0).cut(box(0,-20,-1.001,R_OUT+1.5,20,1))   # 1 mm clear of the housing back? arm sits behind
+    arm=rz(box(20,-9,-5,length,9,-0.0),arm_az)
+    b=b.fuse(arm.cut(cyl(14,20,z=-10)))
+    return b.removeSplitter()
+T=30.0   # accessory in the locked position is turned by +30 relative to the housing
+def place(s,tilt,h,yaw=0,x=0):
+    """accessory frame -> stand: +Z of the unit looks to the viewer (-Y), housing az0 points down"""
+    m=App.Placement()
+    s=s.copy()
+    s.rotate(V(0,0,0),V(0,0,1),-90)                    # az 0 -> -Y (down)
+    s.rotate(V(0,0,0),V(1,0,0),tilt)                   # tilt back
+    s.translate(V(0,x,h)); return s
+parts={}
+parts['housing2']=b2
+parts['wall_ring']=wr
+# stand: cable down
+ARM=47.0
+hs=head_arm(ARM,-T-90)      # in lock the arm points to housing az 0 (down)
+
+# cable clip in the arm: an open slot from the side, low on the arm
+parts['stand_head']=hs
+FOOT_R=48.0; TILT=40.0       # face angle to the desk: 90 is upright
+def chook(x,y,z0,z1,open_az):
+    c=cyl(4.3,z1-z0,x,y,z0).cut(cyl(2.5,z1-z0+2,x,y,z0-1))
+    m_=box(0,-1.7,z0-1,9,1.7,z1+1); m_.rotate(V(0,0,0),V(0,0,1),open_az); m_.translate(V(x,y,0)); c=c.cut(m_)
+    for s_ in(-1,1):
+        a_=math.radians(open_az+s_*42); c=c.fuse(cyl(.95,z1-z0,x+3.4*math.cos(a_),y+3.4*math.sin(a_),z0))
+    return c
+DZ=4.0; FH=7+DZ       # the plate stands 4 mm higher than in the last concept: the cable passes below it
+foot=cyl(FOOT_R,FH)
+foot=foot.common(fil(cyl(FOOT_R,FH),4.0,lambda e: len(e.Vertexes)==1 and e.Vertexes[0].Point.z>FH-.1))
+foot=foot.cut(Part.makeCone(25.3,30.3,5,V(0,0,2.01+DZ))).cut(cyl(25.3,3,z=DZ-.5)).cut(cyl(27.0,1.9+DZ,z=-.01))
+rotor=Part.makeCone(25,30,5,V(0,0,2)).fuse(cyl(25,2.1)).fuse(cyl(26.0,1.2,z=.4)).fuse(cyl(30,4,z=7))
+rotor=rotor.cut(cyl(20,1.2,z=-.2))
+for q in(45,135): rotor=rotor.cut(rz(box(-27,-1,-1,-21,1,4),q)).cut(rz(box(21,-1,-1,27,1,4),q))
+rotor=rotor.common(fil(cyl(30,11),2.0,lambda e: len(e.Vertexes)==1 and e.Vertexes[0].Point.z>10.9))
+rotor=rotor.fuse(bg.sector(26.7,25.9,(1.2,.4),86,8)).removeSplitter()
+HOLE_Y=10.5; HOLE_R=10.0          # hole for the cable; a plug goes through it
+rotor=rotor.cut(cyl(HOLE_R,20,0,HOLE_Y,-2)).removeSplitter()
+rotor=fil(rotor,2.0,lambda e: abs(e.CenterOfMass.z-11)<.01 and len(e.Vertexes)==1 and abs(e.CenterOfMass.y-HOLE_Y)<.1)
+rotor.translate(V(0,0,DZ))
+foot=foot.fuse(bg.sector(27.2,26.25,(1.88+DZ,0),-116,52)).cut(cyl(46,.8,z=-.01).cut(cyl(37,2,z=-1)))
+# channel at the rear, open below, with two round noses that hold the cable
+foot=foot.cut(box(-2.6,20,-1,2.6,60,2.4)).cut(cyl(2.6,40,0,20,2.4,V(0,1,0)))
+for s_ in(-1,1): foot=foot.fuse(cyl(1.1,5,s_*3.0,38,1.9,V(0,1,0)))
+def place_stand(s):
+    s=s.copy(); # housing az -90 (the arm) is -Y; the cable leaves sideways
+    s.rotate(V(0,0,0),V(1,0,0),TILT)                 # face to the viewer (-Y) and up
+    L=ARM; th=math.radians(TILT)
+    # arm end (0,-L,-2.5) goes to z=8
+    ey=-L*math.cos(th)+2.5*math.sin(th); ez=-L*math.sin(th)-2.5*math.cos(th)
+    s.translate(V(0,-ey-22,-ez+3.5+DZ)); return s
+slot=place_stand(rz(box(28,-9.15,-5.15,ARM+.2,9.15,.15),-90))
+rotor=rotor.cut(slot).removeSplitter()
+foot=foot.removeSplitter(); rotor=rotor.removeSplitter()
+parts['foot']=foot; parts['rotor']=rotor
+# monitor mount, second shape
+def drop(rc,L,hw,t0,yc=31.0):
+    """disc of radius rc that flows with a hollow curve into a neck of half width hw at distance L (-Y)"""
+    r=(hw*hw+yc*yc-rc*rc)/(2*(rc-hw)); cx=hw+r
+    k=rc/(rc+r); tx,ty=cx*k,-yc*k
+    mx,my=cx-r*math.cos(math.atan2(yc-yc*k,cx-tx)/2),-yc+r*math.sin(math.atan2(yc-yc*k,cx-tx)/2)
+    e=[Part.Arc(V(tx,ty,0),V(0,rc,0),V(-tx,ty,0)).toShape(),Part.Arc(V(-tx,ty,0),V(-mx,my,0),V(-hw,-yc,0)).toShape(),
+       Part.makeLine(V(-hw,-yc,0),V(-hw,-L,0)),Part.makeLine(V(-hw,-L,0),V(hw,-L,0)),Part.makeLine(V(hw,-L,0),V(hw,-yc,0)),
+       Part.Arc(V(hw,-yc,0),V(mx,my,0),V(tx,ty,0)).toShape()]
+    return Part.Face(Part.Wire(e)).extrude(V(0,0,t0))
+ARM_M=35.5; NECK=13.0
+def monitor_head():
+    d=drop(27.5,ARM_M,NECK,5.0); d.translate(V(0,0,-5))
+    d=fil(d,1.8,lambda e: all(abs(v.Point.z+5)<1e-3 for v in e.Vertexes) and max(v.Point.y for v in e.Vertexes)>-ARM_M+1e-3)
+    d.rotate(V(0,0,0),V(0,0,1),90-T-90)       # neck (-Y) to azimuth -90-T
+    b=d.cut(cyl(14,20,z=-10)).fuse(lugs())
+    return tabbed(b,5.0,27.5,29.6).removeSplitter()
+hm=monitor_head(); parts['monitor_head']=hm
+def pill(hw,y0,y1,z0,z1,rad):
+    """plan view: rounded rectangle"""
+    b=box(-hw,y0,z0,hw,y1,z1); return fil(b,rad,lambda e: abs(e.Vertexes[0].Point.z-e.Vertexes[-1].Point.z)>1)
+# saddle: one oval pod behind the light, and a front lip whose lower edge follows the circle of the light
+ZL=1.5+ARM_M; RL=42.0; HW=math.sqrt(RL*RL-ZL*ZL)
+def oval(hx,hy,z0,z1,y0):
+    e=Part.Ellipse(V(0,0,0),hx,hy).toShape(); s=Part.Face(Part.Wire(e)).extrude(V(0,0,z1-z0)); s.translate(V(0,y0,z0)); return s
+lens=cyl(RL,2.2,0,0,0,V(0,1,0)); lens.translate(V(0,-2.2,ZL)); lens=lens.common(box(-30,-3,-8,30,3,2.6))
+RI=35.0; SP=29.0
+band=rz(cyl(1,1),0)
+band=bg.sector(RL,RI,(2.2,0),-90-SP,2*SP); rm=(RL+RI)/2
+for s_ in(-1,1):
+    a_=math.radians(-90+s_*SP); band=band.fuse(cyl((RL-RI)/2,2.2,rm*math.cos(a_),rm*math.sin(a_)))
+band=band.removeSplitter(); band=fil(band,1.0,lambda e: abs(e.CenterOfMass.z-2.2)<.01)
+band.rotate(V(0,0,0),V(1,0,0),90); band.translate(V(0,0,ZL))      # front face to -Y
+plate=box(-18.0,-.05,0,18.0,3.2,2.6)
+pod=oval(18.0,10.7,0,10.4,3.1).common(box(-30,3.1,-1,30,30,30))
+pod=fil(pod,4.0,lambda e: min(v.Point.z for v in e.Vertexes)>10.3 and e.CenterOfMass.y>3.5)
+front=band.fuse(plate).fuse(pod).removeSplitter()
+front=front.cut(box(-13.15,2.95,1.35,13.15,8.15,20))
+tong=pill(7,2,60,.0,4.0,6.9).cut(box(-8,1,-1,8,9,9))
+tong=fil(tong,1.4,lambda e: abs(e.CenterOfMass.z-4)<.01 and e.CenterOfMass.y>9.5)
+for i in range(21): tong=tong.cut(box(-3,17+2*i,-1,3,18+2*i,.8))
+front=front.fuse(tong).removeSplitter()
+# jaw: round paddle that flows into a round sleeve; the teeth and the spring are below, out of sight
+pp=drop(15.0,18.0,10.5,2.6,17.0); pp.rotate(V(0,0,0),V(1,0,0),-90)      # neck (-Y) -> +Z, thickness +Y
+pp.translate(V(0,0,-17.0))
+sl=box(-10.5,0,-3.2,10.5,15,7.6)
+sl=fil(sl,8.5,lambda e: abs(e.Vertexes[0].Point.z-e.Vertexes[-1].Point.z)>5 and e.Vertexes[0].Point.y>14)
+sl=fil(sl,3.0,lambda e: min(v.Point.z for v in e.Vertexes)>7.5 and e.CenterOfMass.y>.1)
+sl=fil(sl,1.6,lambda e: max(v.Point.z for v in e.Vertexes)<-3.1 and e.CenterOfMass.y>.1)
+
+OFF=6.0; sl.translate(V(0,OFF,0)); sl=sl.fuse(box(-10.5,0,-3.2,10.5,OFF+3,-.2)).fuse(pp).removeSplitter()
+sl=fil(sl,1.1,lambda e: abs(e.CenterOfMass.y-2.6)<.01 and e.CenterOfMass.z<-6)
+sl=sl.cut(box(-7.25,-1,-.2,7.25,30,4.25)).cut(box(-20,-1,-.2,20,OFF,9))
+sl=sl.cut(box(-3.8,4+OFF,-6,-3.1,30,0)).cut(box(3.1,4+OFF,-6,3.8,30,0)).fuse(box(-2.6,10.65+OFF,-.5,2.6,11.35+OFF,.6))
+lipj=fil(box(-3.1,11+OFF,-3.2,3.1,16.5+OFF,-1.6),2.9,lambda e: abs(e.CenterOfMass.y-16.5-OFF)<.01 and abs(e.CenterOfMass.x)>3)
+yc=17.0; xc=14.9
+gus=Part.Face(Part.makePolygon([V(10.3,yc-10.2,0),V(xc+3.04,yc-3.04,0),V(xc,yc,0),V(10.3,yc,0),V(10.3,yc-10.2,0)])).extrude(V(0,0,5.0)); gus.translate(V(0,0,-2.0))
+sl=sl.fuse(gus.cut(cyl(2.5,9,xc,yc,-4)).fuse(chook(xc,yc,-2.0,3.0,90))).removeSplitter()
+sl=sl.cut(box(-3.1,11+OFF,-9,3.1,16.5+OFF,-3.2)).fuse(lipj).removeSplitter()
+front=front.removeSplitter()
+parts['monitor_front']=front; parts['monitor_jaw']=sl
+def place_mon(s):
+    s=s.copy(); s.rotate(V(0,0,0),V(0,0,1),0)         # housing az -90 is -Y already: arm down
+    s.rotate(V(0,0,0),V(1,0,0),90); s.translate(V(0,3,1.5+ARM_M)); return s
+for n,s in parts.items():
+    bb=s.BoundBox
+    print(n,'valid',s.isValid(),'solids',len(s.Solids),'vol',round(s.Volume),'box',[round(v,1) for v in(bb.XLength,bb.YLength,bb.ZLength)])
+# checks
+locked=bg.turned(wr,T); print('locked overlap',round(b2.common(locked).Volume,3),'entry overlap (tab bends)',round(b2.common(wr).Volume,3))
+print('pull 0.5',round(b2.common(bg.turned(wr,T,-.5)).Volume,2),'turn back 2.5deg',round(b2.common(bg.turned(wr,T-2.5)).Volume,2),'turn on 3deg',round(b2.common(bg.turned(wr,T+3)).Volume,2))
+for q_ in range(0,31,3): print('turn',q_,round(b2.common(bg.turned(wr,q_)).Volume,2),end=' ')
+print()
+print('stand arm zmin',place_stand(bg.turned(hs,T)).BoundBox.ZMin,'button z',place_stand(cyl(.1,.1,z=p.Z_LID_TOP)).BoundBox.Center)
+board=cyl(29.25,1.6,z=5).cut(rz(cyl(1.5,9,29.25,0,2),90)); print('board',round(b2.common(board).Volume,3))
+j1=box(22.5,-4.5,6.8,31.7,4.5,10); print('j1',round(b2.common(j1).Volume,3))
+for n in('lid','disc'): print(n,round(b2.common({'lid':lid,'disc':disc}[n]).Volume,3))
+plug=stadium(MOUTH,MOUTH+25,12.35,6.5,ZC).fuse(stadium(MOUTH-6.6,MOUTH,8.3,2.5,ZC)); print('plug',round(b2.common(plug).Volume,3))
+big=box(MOUTH,-8.0,ZC-4.5,MOUTH+25,8.0,ZC+4.5); print('16x9 plug body',round(b2.common(big).Volume,3), 'old window',round(base.common(big).Volume,2))
+for n,s in list(parts.items())+[('lid',lid),('disc',disc),('board',board),('j1',j1),('plug',plug),('old',base),('wr_locked',locked)]:
+    s.exportBrep(OUT+'/c_'+n+'.brep')
+
+def ov(n,a,b): print('overlap',n,round(a.common(b).Volume,3))
+S1={'housing2':b2,'lid':lid,'disc':disc,'plug':plug}
+su={k:place_stand(v) for k,v in S1.items()}; sh=place_stand(bg.turned(hs,T))
+mu={k:place_mon(v) for k,v in S1.items()}; mh=place_mon(bg.turned(hm,T))
+for k in su: ov('stand '+k+'/head',su[k],sh); ov('stand '+k+'/rotor',su[k],rotor); ov('stand '+k+'/foot',su[k],foot)
+ov('head/rotor',sh,rotor); ov('head/foot',sh,foot); ov('rotor/foot',rotor,foot)
+jaw=sl.copy(); jaw.translate(V(0,24.4,0))
+for k in mu: ov('mon '+k+'/head',mu[k],mh); ov('mon '+k+'/front',mu[k],front)
+for dx,dy,dz in((0,.15,0),(0,-.15,0),(.15,0,0),(-.15,0,0),(0,0,-.1)):
+    q=mh.copy(); q.translate(V(dx,dy,dz)); front=front.cut(q)
+front=front.removeSplitter(); parts['monitor_front']=front; print('front solids',len(front.Solids),front.isValid())
+ov('mhead/front',mh,front)
+for d_ in(8.4,20.4,40.4):
+    q=sl.copy(); q.translate(V(0,d_,0)); print('jaw at',d_,'front',round(q.common(front).Volume,2),'head',round(q.common(mh).Volume,2),'unit',round(q.common(mu['housing2']).Volume,2)); 
+bb=su['housing2'].BoundBox; print('stand unit z',bb.ZMin,bb.ZMax,'y',bb.YMin,bb.YMax,'plug zmin',su['plug'].BoundBox.ZMin)
+print('mon unit z',mu['housing2'].BoundBox.ZMin,mu['housing2'].BoundBox.ZMax)
+glow=None
+for a0 in(24.5,204.5):
+    q=bg.sector(28.2,23.6,(.25,p.Z_LID_TOP-.05),a0-3,137.0); glow=q if glow is None else glow.fuse(q)
+allp={'S_'+k:v for k,v in su.items()}; allp.update(S_head=sh,S_rotor=rotor,S_foot=foot)
+allp.update({'M_'+k:v for k,v in mu.items()}); allp.update(M_head=mh,M_front=front,M_jaw=jaw)
+def angled():
+    b_=box(MOUTH,-5.45,ZC-14.5,MOUTH+6.5+4.0,5.45,ZC+3.25); b_=fil(b_,3.0,lambda e: abs(e.Vertexes[0].Point.x-e.Vertexes[-1].Point.x)<.01)
+    return b_.fuse(stadium(MOUTH-6.6,MOUTH,8.3,2.5,ZC))
+CX=MOUTH+5.2
+def cable(pts,d=3.8):
+    b_=Part.BSplineCurve(); b_.interpolate(pts)
+    w_=Part.Wire(b_.toShape()); cir=Part.Wire(Part.makeCircle(d/2,pts[0],b_.tangent(b_.FirstParameter)[0]))
+    ks=[b_.curvature(b_.FirstParameter+(b_.LastParameter-b_.FirstParameter)*i/200) for i in range(201)]
+    print('cable min bend radius',round(1/max(ks),1)); return w_.makePipe(cir)
+def pt(f,z_): return f(cyl(.01,.01,CX,0,ZC+z_)).BoundBox.Center
+ap=angled(); print('angled plug/base',round(ap.common(b2).Volume,3))
+sa,ma=place_stand(ap),place_mon(ap)
+p0,p1=pt(place_stand,-14.5),pt(place_stand,-19)
+sc=cable([p0,p1,V(33.5,38.5,16),V(19,43,18.5),V(5.5,31,25.5),V(0,15,21),V(0,HOLE_Y+1.5,13),V(0,18,4.6),V(0,28,2.4),V(0,45,2.4),V(1,60,2.1),V(6,85,2.0)])
+jy=24.4; m0,m1=pt(place_mon,-14.5),pt(place_mon,-18.5)
+mc=cable([m0,m1,V(27,35.5,20),V(xc+.2,jy+yc+.2,3.4),V(xc,jy+yc+.2,-2.4),V(xc-.2,jy+yc-1.2,-14),V(xc,jy+yc-4,-60)])
+for n_,a_,b__ in(('stand plug/head',sa,sh),('stand plug/rotor',sa,rotor),('stand cable/foot',sc,foot),('stand cable/rotor',sc,rotor),('mon plug/head',ma,mh),('mon plug/front',ma,front),('mon cable/jaw',mc,jaw),('mon cable/front',mc,front),('stand cable/unit',sc,su['housing2']),('stand cable/head',sc,sh)): ov(n_,a_,b__)
+allp.update(S_ap=sa,S_cab=sc,M_ap=ma,M_cab=mc)
+allp.update(H_glow=glow,S_glow=place_stand(glow),M_glow=place_mon(glow))
+allp.update(H_new=b2,H_old=base,H_lid=lid,H_disc=disc,H_board=board,H_j1=stadium(22.5,31.7,8.94,3.26,ZC),H_plug=plug,W_ring=wr,W_locked=locked,W_entry=wr)
+for i in range(3):
+    pass
+mesh={}
+for n,s in allp.items():
+    v,t=s.tessellate(.06); mesh[n]={'v':[[q.x,q.y,q.z] for q in v],'t':[list(q) for q in t]}
+json.dump(mesh,open(OUT+'/concept.json','w'))
+# masses, stand
+rho=1.27e-3
+def m(s,f=1.0): return s.Volume*rho*f
+def com(s):
+    q=s.Solids; w=sum(a.Volume for a in q); v=V(0,0,0)
+    for a in q: v=v+a.CenterOfMass*(a.Volume/w)
+    return v
+uz=com(place_stand(b2)); print('unit com',uz)
+mu_=m(b2)+m(lid)+m(disc)+12; mh_=m(hs); mr=m(rotor); mf=m(foot)
+print('mass g unit,head,rotor,foot',[round(x,1) for x in(mu_,mh_,mr,mf)])
+c=[(mu_,uz),(mh_,com(sh)),(mr,com(rotor)),(mf,com(foot))]
+M=sum(a for a,_ in c); cx=sum(a*q.y for a,q in c)/M; cz=sum(a*q.z for a,q in c)/M; print('total',M,'com y',cx,'z',cz)
+
+W_=M*9.81e-3
+import itertools
+c0=place_stand(cyl(.01,.01,z=p.Z_DISC_TOP)).BoundBox.Center; th=math.radians(TILT)
+print('button point',c0,'rmin rotor',rotor.CenterOfMass if hasattr(rotor,'CenterOfMass') else '')
+for infill in(1.0,.5):
+  Wt=(12+(M-12)*infill)*9.81e-3
+  for yaw in(0,45,90):
+    cy=math.cos(math.radians(yaw)); y=c0.y; h=c0.z
+    # all positions turn with the head about the foot axis: worst edge = foot radius along the push
+    # force F: horizontal F sin(th) backward, down F cos(th)
+    # moment about rear edge y=+R: tip = F sin th h ; hold = W (R-cy) + F cos th (R - y)
+    f=Wt*(FOOT_R-cx)/(math.sin(th)*h-math.cos(th)*(FOOT_R-y))
+    print('infill',infill,'yaw',yaw,'button force that tips N',round(f,2),'(negative: never)'); break
+  print('  cable pull at desk side, plug height',round(su['plug'].BoundBox.Center.z,1),'N',round(Wt*FOOT_R/su['plug'].BoundBox.Center.z,2))
+
+ant=box(-29.0,-6.6,6.6,-22.4,6.6,9.0)
+abox=box(-43.5,-21.6,-8.4,-7.4,21.6,24)
+for k in(0,75,285):
+    a=math.radians(k); s=cyl(4.2,30,25.8*math.cos(a),25.8*math.sin(a),-30.0)
+    print('screw to 15 mm box',round(s.distToShape(abox)[0],1),'screw',k,'to antenna mm',round(s.distToShape(ant)[0],1))
+print('j1 shell in opening',round(b2.common(stadium(22.5,31.7,8.94,3.26,ZC)).Volume,3),'gap',round(b2.distToShape(stadium(30.2,31.7,8.94,3.26,ZC))[0],2))
+for k in(1,2):
+    print('lock pos',k,round(b2.common(rz(bg.turned(hm,T),120*k)).Volume,3))
+print('largest dim',max(b2.BoundBox.XLength,b2.BoundBox.YLength))
+
+print('--- stand push')
+import itertools
+RS=46.0
+for infill in(1.0,.5):
+    masses=[(m(b2)+m(lid)+m(disc)+12,uz),(m(hs)*infill,com(sh)),(m(rotor)*infill,com(rotor)),(m(foot)*infill,com(foot))]
+    W=sum(a for a,_ in masses)*9.81e-3; cx=sum(a*c.x for a,c in masses)/sum(a for a,_ in masses); cy=sum(a*c.y for a,c in masses)/sum(a for a,_ in masses)
+    c0=place_stand(cyl(.01,.01,z=p.Z_DISC_TOP)).BoundBox.Center
+    n0=(place_stand(cyl(.01,.01,z=p.Z_DISC_TOP-10)).BoundBox.Center-c0); n0.normalize()
+    for tilt,off in((0,0),(0,9),(15,0),(15,9)):
+        worst=1e9
+        for fa in range(0,360,10):
+            for ta in range(0,360,30):
+                u=V(1,0,0); w=n0.cross(u); f=math.radians(fa); q=c0+(u*math.cos(f)+w*math.sin(f))*off
+                g=math.radians(ta); d=n0*math.cos(math.radians(tilt))+(u*math.cos(g)+w*math.sin(g))*math.sin(math.radians(tilt))
+                for ph in range(0,360,10):
+                    e=V(math.cos(math.radians(ph)),math.sin(math.radians(ph)),0)
+                    # moment about the tangent line at e*RS: positive holds
+                    hold=W*(RS-(cx*e.x+cy*e.y)); tip=5*((d.x*e.x+d.y*e.y)*q.z+(-d.z)*(q.x*e.x+q.y*e.y-RS))
+                    worst=min(worst,hold-tip)
+        print('infill',infill,'W N',round(W,2),'button z',round(c0.z,1),'tilt',tilt,'off',off,'reserve Nmm',round(worst,1))

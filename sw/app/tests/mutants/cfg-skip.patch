@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -573,7 +573,7 @@
+ 	if (highest_number(flash, &c, &s->sequence) != 0) {
+ 		return -EIO;
+ 	}
+-	s->sequence += (c.damaged != 0U) ? DAMAGED_SKIP : 0U;
++	s->sequence += 0U;
+ 	while ((i < CANDIDATES) && (c.candidate[i].sequence > c.wipe.sequence) && (rc == 0)) {
+ 		for (uint32_t n = 0U; (n < READS) && (rc == 0); n++) {
+ 			rc = load(flash, &c.candidate[i], payload);

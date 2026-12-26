@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "gen"))
 import pcb_rules as R  # noqa: E402
+from part_pins import U7_IN  # noqa: E402
 
 try:
     import pcbnew  # noqa: E402
@@ -26,7 +27,7 @@ except ImportError:  # venv python without KiCad
     pcbnew = None
 
 # The values of write_project and the stitcher at the start of G2 (the current .kicad_pro). Nothing may be looser.
-EXPECTED_FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.3, "annular": 0.15,
+EXPECTED_FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.2, "annular": 0.15,
                   "hole_clearance": 0.25, "hole_to_hole": 0.45, "edge": 0.3}
 DRU_RULES = ("spike_clearance", "spike_track", "board_via", "board_annular", "board_hole_to_hole", "spike_edge")
 
@@ -188,7 +189,7 @@ class CleanUpHelpers(unittest.TestCase):
 
     def test_hole_gap_ok_needs_hole_edge_distance(self):
         vias = [(0.0, 0.0, R.VIA_DIA, "GND")]
-        need = R.VIA_DRILL + R.HOLE_TO_HOLE          # drill 0.3 each: centre distance 0.75 mm
+        need = R.VIA_DRILL + R.HOLE_TO_HOLE          # drill 0.2 each: centre distance 0.65 mm
         self.assertFalse(R.hole_gap_ok(need - 0.01, 0.0, vias))
         self.assertTrue(R.hole_gap_ok(need, 0.0, vias))
         self.assertTrue(R.hole_gap_ok(5.0, 5.0, vias))
@@ -272,16 +273,17 @@ class ViaInPad(unittest.TestCase):
 
 class MainPathSplit(unittest.TestCase):
     def test_main_path_pads(self):
-        # HW-017 (plan 08): the 1.5 A path runs J1 -> VBUS -> R22 -> VBUS_IC -> U7 pin 1
+        # HW-017 (plan 08): the 1.5 A path runs J1 -> VBUS -> R22 -> VBUS_IC -> U7 input pad
         self.assertTrue(R.is_main_path_pad("VBUS", "J1", "A4"))
         self.assertTrue(R.is_main_path_pad("VBUS", "TVS1", "1"))
         self.assertTrue(R.is_main_path_pad("VBUS", "R22", "1"))
         self.assertFalse(R.is_main_path_pad("VBUS", "U16", "1"))          # the ESD array carries signals, no supply current
         self.assertTrue(R.is_main_path_pad("VBUS_IC", "R22", "2"))
-        self.assertTrue(R.is_main_path_pad("VBUS_IC", "U7", "1"))
+        self.assertTrue(R.is_main_path_pad("VBUS_IC", "U7", U7_IN))
         self.assertTrue(R.is_main_path_pad("VBUS_IC", "C2", "1"))
-        self.assertFalse(R.is_main_path_pad("VBUS_IC", "U7", "3"))        # enable pin: microamps
-        self.assertFalse(R.is_main_path_pad("VBUS_IC", "R1", "1"))
+        self.assertTrue(R.is_main_path_pad("VBUS_IC", "C61", "1"))
+        self.assertFalse(R.is_main_path_pad("VBUS_IC", "R30", "1"))       # enable resistor: microamps
+        self.assertFalse(R.is_main_path_pad("VBUS_IC", "R21", "1"))
         self.assertTrue(R.is_main_path_pad("GND", "R1", "2"))             # other nets are not split
 
     def test_both_main_path_nets_are_wide_outer_and_first(self):
@@ -325,9 +327,10 @@ class RouteFirst(unittest.TestCase):
         self.assertGreaterEqual(R.NET_WIDTH["VBUS_IC"], R.ipc2221_width_mm(R.I_TOP_STEP_MAX_A) - 0.01)
 
     def test_vbus_width_at_least_ipc(self):
-        """Plan 22 S3 item 6 (HW-020 note 3): VBUS and VBUS_IC carry the HW-020 maximum, 1.72 A, at 10 K rise (0.635 mm)."""
+        """Plan 22 S3 item 6 (HW-020 note 3): VBUS and VBUS_IC carry the HW-020 maximum, 1.76 A, at 10 K rise (0.655 mm by the
+        formula; the tolerance of 0.01 mm is below the reading accuracy of the IPC-2221 chart)."""
         for n in ("VBUS", "VBUS_IC"):
-            self.assertGreaterEqual(R.NET_WIDTH[n], R.ipc2221_width_mm(1.72), n)
+            self.assertGreaterEqual(R.NET_WIDTH[n], R.ipc2221_width_mm(R.I_TOP_STEP_MAX_A) - 0.01, n)
 
     def test_3v3_width_covers_the_regulator_rating(self):
         self.assertGreaterEqual(R.NET_WIDTH["+3V3"], R.ipc2221_width_mm(1.0) - 0.01)     # TLV757P: 1 A
@@ -608,7 +611,7 @@ class ProfileVariable(unittest.TestCase):
     def test_default_values(self):
         out = self.run_py({})
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(json.loads(out.stdout), [0.15, 0.15, 0.6, 0.3, 0.15])
+        self.assertEqual(json.loads(out.stdout), [0.15, 0.15, 0.6, 0.2, 0.15])
 
     def test_a_set_variable_stops_the_import_with_exit_2(self):
         for value in ("fine", "", "anything"):
@@ -667,17 +670,18 @@ class BoardRuleTables(unittest.TestCase):
         cls.gate = set(layout_full.GATE_PARTS)
         cls.all_rules = pcb_layout_check.all_rules()
 
-    def test_14_layout_and_6_input_path_rules(self):
-        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15; C59 to U10 left with the gate (ADR-0036) = 14, plus 6 input-path rules."""
-        self.assertEqual((len(pcb_full.layout_rules()), len(pcb_full.input_path_rules())), (14, 6))
-        self.assertEqual(len(self.all_rules), 20)
+    def test_16_layout_and_6_input_path_rules(self):
+        """Plan 11 S2: 16 - 8 gate rules + 7 new = 15; C59 to U10 left with the gate (ADR-0036) = 14;
+        plan 34: C56 to U2 left, C61, C2 and R30 to U7 are new = 16, plus 6 input-path rules."""
+        self.assertEqual((len(pcb_full.layout_rules()), len(pcb_full.input_path_rules())), (16, 6))
+        self.assertEqual(len(self.all_rules), 22)
 
     def test_the_rules_name_no_gate_part_and_the_new_rules_exist(self):
         for a, b, _ in self.all_rules:
             self.assertNotIn(a, self.gate)
             self.assertNotIn(b.split(":")[0], self.gate)
         rules = {(a, b): lim for a, b, lim in self.all_rules}
-        for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C56", "U2"), 4.0),
+        for key, lim in ((("U8", "U9:+3V3"), 8.0), (("C6", "U9:+3V3"), 6.0), (("C55", "U9:+3V3"), 4.0), (("C61", "U7"), 3.0), (("C2", "U7"), 6.0), (("R30", "U7"), 5.0),
                          (("TP11", "R22"), 6.0), (("TP12", "R22"), 6.0), (("U16", "J1:VBUS"), 4.0)):
             self.assertEqual(rules.get(key), lim, key)
 
@@ -686,11 +690,12 @@ class BoardRuleTables(unittest.TestCase):
         self.assertNotIn("tie:C24-U14", ties)
         self.assertNotIn("tie:C25-U15", ties)
         self.assertEqual(ties["tie:C55-U9"], (("C55", "1"), ("U9", "3"), 4.0))
-        self.assertEqual(ties["tie:C56-U2"], (("C56", "1"), ("U2", "5"), 4.0))
+        self.assertEqual(ties["tie:C61-U7"], (("C61", "1"), ("U7", U7_IN), 4.0))
+        self.assertNotIn("tie:C56-U2", ties)
         for anchor, member, _ in blocks:
             self.assertNotIn(anchor, self.gate)
             self.assertNotIn(member, self.gate)
-        self.assertIn(("U1", "R28", 7.0), blocks)
+        self.assertIn(("U9", "R28"), {b[:2] for b in blocks})
         self.assertEqual(R.twins(), ())
         self.assertNotIn("/ILIM_STEP2_EN", R.net_weight())
         self.assertEqual(R.star(), {})

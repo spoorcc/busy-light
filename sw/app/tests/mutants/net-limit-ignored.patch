@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_limit.c
++++ b/sw/app/src/net/net_limit.c
+@@ -62,7 +62,7 @@
+ 		l->started = true;
+ 		l->start_ms = now;
+ 	}
+-	return (now - l->start_ms) >= l->ms;
++	return (now - l->start_ms) >= UINT32_MAX;
+ }
+ 
+ /* The linker gives these names. */

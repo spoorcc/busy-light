@@ -3,7 +3,7 @@
 (plan 21, ADR-0034): the revision is `${HW_REV}`, filled in at fab time.
 
 Sections: USB-C input, CC detection and the ADR-0016 gate, hold-off supervisor, current-limit switch
-(TPS2553), 3.3 V regulator, ESP32-C3 module, button, buffers, test points, LED chain.
+(TPS25200), 3.3 V regulator, ESP32-C3 module, button, buffers, test points, LED chain.
 Every connection that is drawn is also recorded as intent (bind); run_full.sh compares the intent
 with the netlist that kicad-cli exports from the drawn sheet. Placeholders and facts not read from a
 datasheet are labelled in the sheet and in docs/verification/reports/spike-full-board-schematic.md.
@@ -27,6 +27,7 @@ import led_cells as LC
 import lib_tables
 import mech_outline as MO
 import part_functions
+import part_pins
 import write_sch as w
 from sourcing import sourcing_fields
 
@@ -54,7 +55,6 @@ C = ("Device", "C", "Capacitor_SMD:C_0603_1608Metric")
 C0805 = ("Device", "C", "Capacitor_SMD:C_0805_2012Metric")
 C1206 = ("Device", "C", "Capacitor_SMD:C_1206_3216Metric")
 TVS = ("Device", "D_TVS", "Diode_SMD:D_SOD-323")
-G04 = ("74xGxx", "74LVC1G04", "Package_TO_SOT_SMD:Texas_R-PDSO-G5_DCK-5")   # ADR-0023: SC-70 (DCK) for one-sided placement
 G11 = ("74xGxx", "74LVC1G11", "Package_TO_SOT_SMD:SOT-363_SC-70-6")
 ZENER = ("Device", "D_Zener", "Diode_SMD:D_SOD-323")   # ADR-0023: SOD-323 (pin 1 K, pin 2 A)
 AHCT125 = ("74xGxx", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-353_SC-70-5")
@@ -65,7 +65,7 @@ TP = ("Connector", "TestPoint", "TestPoint:TestPoint_Pad_D1.5mm")
 LED_DOUT, LED_VSS, LED_DIN, LED_VDD = "1", "2", "3", "4"
 LED = ("LED", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm")   # 2020 package per ADR-0004; the part number is still open
 
-ILIM1_VALUE = "16.2k 0.1%"     # plan 13: step 1 only, the single ILIM resistor of the no-gate design
+ILIM1_VALUE = "61.9k 0.1%"     # ADR-0043: limit 1427 to 1718 mA with the TPS25200 (hw/sim/scripts/load_switch.py)
 SW1_PART = ("Switch", "SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P", "B3U-1000P")      # plan 11 C8, ADR-0026; LCSC C231329
 R22_KELVIN_FP = "CUSTOM:R_1206_Kelvin"   # box symbol drawn from custom_fp.R22_KELVIN_PINS (plan 11 C5)
 
@@ -76,17 +76,19 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "U16": (None, None, "CUSTOM:USON-10_DQA", "TPD4E05U06DQAR"),   # box symbol (BOXES), generated footprint (custom_fp)
     "U1": (None, None, "CUSTOM:X2QFN-12_RWB", "TUSB321"),   # generated footprint, no X2QFN footprint in the KiCad libraries
     "R21": (*R, "887k"), "R1": (*R0402, "100k"),
-    "U2": (*G04, "74LVC1G04"),
     "R_ILIM1": (*R, ILIM1_VALUE),     # plan 13: step 1 only, the single ILIM resistor of the no-gate design (HW-020)
     "U5": (None, None, "Package_TO_SOT_SMD:SOT-23-6", "TPS3808G01"),   # ADR-0025 option B (owner decision 2026-11-24)
-    "R26": (*R0402, "910k 1%"), "R27": (*R0402, "100k"),   # SENSE divider from VBUS_IC: 910 k / 100 k (931 k is not stocked, see ADR-0025)
-    "R6": (*R0402, "100k"),   # HOLD_OK pull-up to VDD_U1 (ADR-0024, ADR-0025; owner 2026-11-24: 100 k)
+    "R26": (*R0402, "910k 1%"), "R27": (*R0402, "100k"),   # SENSE divider from VDD_U1: 910 k / 100 k (931 k is not stocked, see ADR-0025)
+    "R6": (*R0402, "100k"),   # HOLD_OK pull-up to +3V3 (plan 34; the output of U5 is open drain)
     "C33": (*C0402, "100n"), "C34": (*C0402, "1n"),   # TPS3808 bypass (SBVS050N 7.3.1 and table 5-1): 100 nF close to VDD, 1 nF on SENSE (owner 2026-11-24)
     # ADR-0024: GPIO0 series resistor (owner decision 2) and CC protection (owner decision 4, P3): ESD diode at the connector,
     # 100 ohm in series to the CC IC
     "R23": (*R0402, "10k"), "R24": (*R0402, "100"), "R25": (*R0402, "100"),
     "C1": (*C1206, "68n C0G 5% 50V"),   # ADR-0025: one 68 nF C0G on CT replaces the six 100 nF (hold-off 221.8 to 572.7 ms)
-    "U7": (None, None, "Package_TO_SOT_SMD:SOT-23-6", "TPS2553"),
+    "U7": (None, None, f"CUSTOM:{custom_fp.WSON6_NAME}", "TPS25200"),   # ADR-0043 option A; generated footprint (TI drawing DRV0006A)
+    "R30": (*R0402, "300k"),            # ADR-0043: limits the current into the enable pin at an input above 7 V
+    "C61": (*C0402, "100n 50V"),        # at the input pin of U7
+    "R31": (*R0402, "1k"), "R32": (*R0402, "1k"),   # plan 34 S3: a pin driven by error cannot fight an open-drain output
     "C2": (*C, "4.7u 16V X5R"), "C3": (*C0805, "10u 25V X5R"), "R8": (*R0402, "100k"),   # ADR-0024: pull-up of the open-drain FAULT_N of U7 (3V3)
     "U8": (None, None, "Package_TO_SOT_SMD:SOT-23-5", "TLV75733PDBV"),   # ADR-0019 option A
     "C5": (*C, "2.2u 16V X5R"), "C6": (*C, "10u 10V X5R"),
@@ -97,11 +99,9 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
     "U11": (*AHCT125, "74AHCT1G125"),
     "R10": (*R0402, "330"), "R11": (*R0402, "10k"), "C4": (*C1206, "DNP spare"), "C32": (*C1206, "DNP spare"),   # HW-016: two spare 1206 footprints on +5V (bottom side, not fitted)
     "R22": (None, None, R22_KELVIN_FP, "5m 1% 1W"),   # HW-017: 5 mohm current-sense link VBUS -> VBUS_IC, four-pin Kelvin footprint (plan 11 C5)
-   
-    # supply-pin protection (HW-010 amendment, owner 2026-11-07): series resistor, 100 nF and 5.1 V zener per 6 V pin
-    "R_SU1": (*R0402, "470"),
+    # supply of U1 behind the load switch (ADR-0043): series resistor and 100 nF, no zener
+    "R_SU1": (*R0402, "220"),
     "C26": (*C0402, "100n"),
-    "DZ1": (*ZENER, "BZT52C5V1S"),
 }
 
 
@@ -109,9 +109,10 @@ _STATIC_PARTS = {  # ref: (lib, part, footprint, value)
 # resistors, bypass capacitors, supply-pin protection and the two readbacks). None is drawn; the tests check their absence.
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
-# Plan 11 additions: redundant CC pull-up (R28), local bypass of the module and U2, five test points, the Kelvin shunt.
-TEST_POINTS_PLAN11 = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OK_1A5"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
-                    ("TP12", "TP_KS_VBUS_IC"), ("TP13", "TP_TXD0"), ("TP14", "TP_RXD0"))
+# Plan 11 additions: second CC pull-up (R28), local bypass of the module, the test points, the Kelvin shunt.
+TEST_POINTS_PLAN11 = (("TP8", "TP_VBUS_IC"), ("TP9", "TP_CC_OUT1_N"), ("TP10", "TP_GND2"), ("TP11", "TP_KS_VBUS"),
+                    ("TP12", "TP_KS_VBUS_IC"), ("TP13", "TP_TXD0"), ("TP14", "TP_RXD0"),
+                    ("TP15", "TP_VDD_U1"), ("TP16", "TP_GND3"))   # plan 34 S4
 
 
 def build_parts():
@@ -125,9 +126,8 @@ def build_parts():
         parts[f"TP{i}"] = (*TP, n)
     parts["R16"] = (*R0402, "10k")
     parts["R17"] = (*R0402, "10k")
-    parts["R28"] = (*R0402, "100k")                              # parallel to R1 (plan 11 C1)
-    parts["R29"] = (*R0402, "180k")          # lower leg under R6: HOLD_OK goes straight to GPIO6 (ADR-0036), 0.64 x VDD_U1
-    for ref in ("C55", "C56", "C60"):
+    parts["R28"] = (*R0402, "100k")                              # on the GPIO0 side of R23: an open R1 or R23 reads "default" (plan 34)
+    for ref in ("C55", "C60"):
         parts[ref] = (*C0402, "100n")                            # as C33 (plan 11 C3)
     for ref, name in TEST_POINTS_PLAN11:
         parts[ref] = (*TP, name)
@@ -142,7 +142,6 @@ FUNCTIONS = part_functions.build(
 FUNCTION_TEXT = {
     'C32': (4.0, -4.0, 'left'),
     'C4': (-4.0, 0.0, 'right'),
-    'DZ1': (2.0, -4.0, 'left'),
     'R1': (0.0, 6.0, 'left'),
     'R10': (0.0, 6.0, 'right'),
     'R11': (-2.0, 0.0, 'right'),
@@ -150,19 +149,19 @@ FUNCTION_TEXT = {
     'R16': (0.0, 8.0, 'left'),
     'R17': (0.0, 8.0, 'left'),
     'R21': (2.0, -4.0, 'left'),
-    'R23': (0.0, 6.0, 'left'),
+    'R23': (0.0, 7.8, 'left'),
     'R24': (-10.0, 4.0, 'right'),
     'R25': (0.0, 16.0, 'right'),
     'R26': (-18.5, 0.0, 'right'),
     'R27': (-2.0, 0.0, 'right'),
-    'R28': (0.0, -10.0, 'right'),
-    'R29': (0.0, 10.0, 'left'),
+    'R28': (0.0, 8.0, 'left'),
+    'R30': (2.0, -7.0, 'left'),
     'R6': (2.0, -4.0, 'left'),
     'R8': (2.0, -2.0, 'left'),
     'R9': (-2.0, -2.0, 'right'),
     'R_ILIM1': (-3.0, 3.0, 'right'),
     'TVS1': (-8.0, -4.0, 'right'),
-    'TVS2': (-2.0, 0.0, 'right'),
+    'TVS2': (2.54, 9.0, 'left'),
     'U16': (-4.0, -15.5, 'left'),
 }
 FUNCTION_TEXT_DEFAULT = (0.0, 5.08, "left")
@@ -191,6 +190,7 @@ S = L.SIZE
 #   U9 ESP32-C3-MINI-1: Espressif datasheet v2.2, table 3-1 (page 11); the nine centre pads are all pin 49 (figure 3-1).
 U9_GND = ("1", "2", "11", "14") + tuple(str(n) for n in range(36, 54))
 PAD = {
+    "U7": part_pins.U7,
     "U1": {"CC1": "1", "CC2": "2", "PORT": "4", "VBUS_DET": "5", "GND": "10", "VDD": "12"},
     "U9": {"GPIO0": "12", "GPIO1": "13", "GPIO2": "5", "GPIO3": "6", "GPIO4": "18", "GPIO5": "19",
            "GPIO6": "20", "GPIO7": "21", "GPIO8": "22", "GPIO9": "23", "GPIO10": "16",
@@ -229,10 +229,10 @@ BOXES = {
         ("6", "VDD", "top", 0, "power_in"), ("2", "GND", "bottom", 0, "power_in"),
         ("1", "RESET", "right", 2.54, "open_collector"), ("4", "CT", "right", -5.08, "passive"),
         ("5", "SENSE", "left", 2.54, "passive"), ("3", "MR", "left", -2.54, "passive")]),
-    "U7": L.box_symbol("TPS2553_BOX", [
-        ("1", "IN", "top", -2.54, "power_in"), ("3", "EN", "top", 2.54, "input"),
-        ("2", "GND", "bottom", 0, "power_in"), ("5", "ILIM", "left", 5.08, "passive"),
-        ("6", "OUT", "right", 2.54, "power_out"), ("4", "FAULT", "right", -2.54, "open_collector")]),
+    "U7": L.box_symbol("TPS25200_DRV", _numbered("U7", [
+        ("IN", "IN", "top", -2.54, "power_in"), ("EN", "EN", "top", 2.54, "input"),
+        ("5", "GND", "bottom", -2.54, "power_in"), ("7", "PAD", "bottom", 2.54, "passive"), ("ILIM", "ILIM", "left", 5.08, "passive"),
+        ("OUT", "OUT", "right", 2.54, "power_out"), ("FAULT", "FAULT", "right", -2.54, "open_collector")])),
     "U8": L.box_symbol("TLV75733P_DBV", [
         ("1", "IN", "left", 0, "power_in"), ("3", "EN", "left", -2.54, "input"),
         ("5", "OUT", "right", 0, "power_out"), ("4", "NC", "right", -2.54, "no_connect"),
@@ -252,7 +252,7 @@ BOXES = {
         ("GPIO6", "GPIO6", "right", -12.7, "bidirectional"), ("GPIO7", "GPIO7", "right", -17.78, "bidirectional")]),
         half_w=22.86, half_h=33.02, hide_numbers=True),
 }
-BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U7": "TPS2553_BOX", "U8": "TLV75733P_DBV", "U9": "ESP32_C3_MINI_1"}
+BOX_LIB = {"U1": "CC_IC_TUSB321", "U5": "TPS3808G01", "U7": "TPS25200_DRV", "U8": "TLV75733P_DBV", "U9": "ESP32_C3_MINI_1"}
 
 
 def r22_kelvin_symbol():
@@ -285,44 +285,40 @@ SHEET = {"paper": "A2", "per_row": 9, "rows": (190.0, 223.0, 268.0, 301.0)}   # 
 PLACE = {
     "J1": (30, 78.74, 0), "TVS1": (57.15, 63.5, 0), "U16": (68, 118, 0),
     "U1": (gx(50.8), 71.12, 0), "R21": (gx(50.8) + 2.54, 49.53, 0), "R1": (gx(76.2), 62.23, 0),
-    "U2": (gx(104.14), 66.04, 0),
     "U5": (gx(50.8), 137.16, 0), "R6": (gx(76.2), 130.81, 0), "C1": (gx(78.74), 146.05, 0),
     "R26": (gx(26.67), 126.0, 0), "R27": (gx(26.67), 146.05, 0),
     "C33": (gx(63.5), 124.46, 0), "C34": (gx(15.24), 136.0, 0),
-    "U7": (330.0, 38.1, 0), "R_ILIM1": (BUSX_FULL, 45.72, 0), "C2": (296.0, 20.0, 0),
-    "C3": (350.5, 24.0, 0), "R8": (364.0, 36.83, 0),
+    "U7": (330.0, 49.53, 0), "C61": (270.0, 34.29, 0), "R_ILIM1": (BUSX_FULL, 57.15, 0), "C2": (300.0, 34.29, 0),
+    "C3": (350.5, 35.56, 0), "R8": (364.0, 48.26, 0),
     "U8": (335.0, 100.0, 0), "C5": (317.0, 103.81, 0), "C6": (353.0, 103.81, 0),
     "U9": (85.0, 222.0, 0), "R9": (48.0, 225.81, 0), "C7": (43.0, 233.43, 0),
     "TVS2": (148.0, 193.81, 90), "R12": (158.0, 190.0, 90),
     "SW1": (174.0, 190.0, 0),
     "U11": (158.0, 266.0, 0), "R11": (138.0, 269.81, 0),
     "R10": (203.0, 190.0, 90), "C4": (206.0, 205.0, 0), "C32": (218.0, 205.0, 0),
-    "R_SU1": (290.0, 143.0, 90), "C26": (306.0, 149.0, 0), "DZ1": (316.0, 149.0, 270),
+    "R_SU1": (290.0, 143.0, 90), "C26": (306.0, 149.0, 0),
     "R22": (385.0, 143.0, 90),   # HW-017 damping link
 }
 # plan 11 S2: placements of the new parts (assistant's choice; free sheet area, checked by ERC and the drawn-sheet tests)
 _PLACE_PLAN11 = {
-    "R28": (gx(88.9), 62.23, 0),                      # beside R1, same nets
     "C55": (100.0, 182.0, 0),                         # above U9, +3V3 pad
-    "C56": (gx(118.11), 52.07, 0),                    # beside U2 (+3V3 pin 5)
     "C60": (190.0, 259.0, 0),                         # beside U11 (+5V pin 5)
     "R22": (400.0, 150.0, 0),                         # Kelvin box symbol, current pins on the upper row
 }
 # Legibility moves of the sheet (HW-019 Draft): U16 up (the net label of C34 no longer runs into it), R21 clear of the pin
-# number of U1, U2 and C56 right (room for the label CC_OUT1_N between R28 and U2).
-_PLACE_LEGIBLE = {"U16": (68, 109.46, 0), "R21": (gx(50.8), 44.45, 0), "U2": (gx(104.14) + 14.0, 66.04, 0),
-                  "C56": (gx(118.11) + 14.0, 52.07, 0),
+# number of U1.
+_PLACE_LEGIBLE = {"U16": (68, 109.46, 0), "R21": (gx(50.8), 44.45, 0),
                   "C4": (252.0, 328.0, 0), "C32": (272.0, 328.0, 0),
                   # the regulator, the test points, the supply protection and R22 move up by 14 mm (the area between U7 and U8 was empty)
                   "U8": (335.0, 86.0, 0), "C5": (317.0, 89.81, 0), "C6": (353.0, 89.81, 0),
-                  "R_SU1": (290.0, 129.0, 90), "C26": (306.0, 135.0, 0), "DZ1": (316.0, 135.0, 270), "R22": (416.0, 88.0, 0)}   # the spares below the LED block: at 205 mm C32 sat under D17 and its +5V arrow on the GND symbol of D17
+                  "R_SU1": (290.0, 129.0, 90), "C26": (306.0, 135.0, 0), "R22": (416.0, 88.0, 0)}   # the spares below the LED block: at 205 mm C32 sat under D17 and its +5V arrow on the GND symbol of D17
 PLACE.update(_PLACE_PLAN11)
 PLACE.update(_PLACE_LEGIBLE)
 TEXT = {
     "J1": (-7.62, 26.0, "left"), "TVS1": (-3.81, -5.5, "left"), "U16": (6.0, 8.0, "left"),
     "U1": (-7.62, 20.5, "left"), "U5": (-5.08, 19.5, "left"), "U7": (-7.62, 17.0, "left"),
     "U8": (-7.62, 15.0, "left"), "U9": (-22.86, -40.0, "left"),
-    "U2": (3.81, 7.62, "left"), "U11": (3.81, 8.89, "left"),
+    "U11": (3.81, 8.89, "left"),
     "R_ILIM1": (-2.54, -1.27, "right"),
     "R12": (-3.81, -4.5, "left"), "TVS2": (2.54, 3.0, "left"), "SW1": (-5.08, -7.5, "left"),
     "R10": (-3.81, -4.5, "left"),
@@ -338,7 +334,7 @@ _TEXT_LEGIBLE = {
     "R22": (-5.08, 9.0, "left"), "R_SU1": (1.0, -6.5, "left"),
     "R28": (-2.54, -1.27, "right"), "R1": (-2.54, -1.27, "right"),
     "R12": (-1.0, -4.5, "left"), "R10": (-1.0, -4.5, "left"), "C4": (4.0, -1.27, "left"), "C32": (4.0, -1.27, "left"),
-    "R23": (-1.0, -4.5, "left"),   # above the resistor: its own pin number and the wire were under the default text
+    "R31": (-1.0, -4.5, "left"), "R32": (-1.0, -4.5, "left"), "R23": (-1.0, -4.5, "left"),   # above the resistor: its own pin number and the wire were under the default text
 }
 TEXT.update(_TEXT_LEGIBLE)
 # Library symbols that print overlapping text: J1 ties four VBUS and four GND pins at two points (KiCad prints B4, A4, B9 and A9
@@ -347,13 +343,13 @@ TEXT.update(_TEXT_LEGIBLE)
 # The numbers 1 and 2 of resistors, capacitors, diodes and test pads carry no information and, where a wire meets the pin end, were drawn
 # on the wire (R1, R28, R6, R8, R9 and the 36 capacitors).
 HIDE_NUMBERS = {"USB_C_Receptacle_USB2.0_16P", "R", "C", "D_TVS", "D_Zener", "TestPoint"}
-HIDE_NAMES = {"74LVC1G04", "D_Zener", "D_TVS", "TestPoint"}
+HIDE_NAMES = {"D_Zener", "D_TVS", "TestPoint"}
 DNP = {"C4", "C32"}
 HIDE_VALUE = {ref for c in LC.cell_refs() for ref in (c.led, c.cap)}
 for _cell in LC.cell_refs():
     TEXT[_cell.led] = (2.54, -10.5, "left")
     TEXT[_cell.cap] = (-1.9, -1.27, "right")
-for i in range(1, 15):
+for i in range(1, 17):
     TEXT[f"TP{i}"] = (1.5, 1.0, "left")
 for i in (5, 6):
     TEXT[f"TP{i}"] = (-2.5, -1.0, "right")
@@ -568,8 +564,8 @@ def _build():
     s.caption("CC detection: OUT1_N low = 1.5 A or more advertised (plan 11 C1)", gx(38.1), 27.0)   # shorter: it ended beyond the frame
     # legibility (HW-019 Draft): HW-010 is Superseded, the caption sits above the labels of the supply nodes
     s.caption("Supply supervisor: HOLD_OK = supply valid (HW-021, ADR-0025)", gx(38.1), 105.5)
-    s.caption("Current limit (ADR-0030)", 248, 31.0)
-    s.caption("3.3 V regulator (U8, TLV75733P)", 305, 64)
+    s.caption("Load switch (ADR-0043)", 248, 44.0)
+    s.caption("3.3 V regulator (U8, TLV75733P)", 305, 73.0)
     s.caption("TUSB321: pins 3, 6, 7, 8, 9, 11 numbered; others named", gx(38.1), 99.0, 1.27)
     s.caption("U5: TPS3808G01DBVR, reset delay set by C1", gx(38.1), 164.0, 1.27)
     s.caption("ESP32-C3-MINI-1 module (GPIO names, not pad numbers)", 15, 172)
@@ -658,24 +654,23 @@ def _build():
     s.ends("VBUS_DET_N", ("R21", "2"), ("U1", "VBUS_DET"))
     s.pw("VBUS_IC", ("R21", "1"))
     o1 = P("U1", "7")
-    s.ends("CC_OUT1_N", ("U1", "7"), ("U2", "2"))
-    s.label("CC_OUT1_N", *P("U2", "2"), 180)
-    s.pw("VBUS_IC", ("R1", "1"))
+    # low = 1.5 A or more advertised; the processor reads the level directly (plan 34 S2). TP9 at the end of the wire
+    x9 = gx(116.84)
+    s.bind("CC_OUT1_N", "U1", "7")
+    s.wire(o1, (x9, o1[1]))
+    s.label("CC_OUT1_N", gx(96.52), o1[1])
+    PLACE["TP9"] = (x9, o1[1], 0)
+    s.put("TP9")
+    s.bind("CC_OUT1_N", "TP9", 1)
+    s.pw("+3V3", ("R1", "1"))
     s.bind("CC_OUT1_N", "R1", 2)
     s.j(("R1", "2"))
-    s.pw("+3V3", ("U2", "5"))
-    s.pw("GND", ("U2", "3"))
-    s.nc(P("U2", "1"))
-    y2 = P("U2", "4")
-    s.ends("CC_OK_1A5", ("U2", "4"), (y2[0] + 5.08, y2[1]))
-    s.bind("CC_OK_1A5", "U2", 4)
-    s.label("CC_OK_1A5", y2[0] + 5.08, y2[1])
     # OUT2 is not used: no 3 A reading (owner decision 2026-11-07, OUT2 is not a clean 3 A signal); the pin is left open
     s.nc(P("U1", "8"))
 
-    # plan 13: no switches. R_ILIM1 alone sets the TPS2553 limit (step 1); its second pad goes to GND
-    il = P("U7", "5")
-    s.bind("ILIM", "U7", 5)
+    # plan 13: no switches. R_ILIM1 alone sets the limit of U7; its second pad goes to GND
+    il = P("U7", "ILIM")
+    s.bind("ILIM", "U7", "ILIM")
     s.bind("ILIM", "R_ILIM1", 1)
     s.wire(il, (BUSX_FULL, il[1]), P("R_ILIM1", 1))
     s.wire((BUSX_FULL, il[1]), (BUSX_FULL - 7.62, il[1]))
@@ -684,22 +679,17 @@ def _build():
     s.pw("GND", ("R_ILIM1", "2"), True)
 
     # ------------------------------------------------------------ hold-off supervisor (ADR-0025 option B)
-    s.stub("VDD_U1", ("U5", "6"), 0, -5.08, 0)   # VDD from the protected TUSB321 supply node (6 V pin, ADR-0021)
+    s.pw("+3V3", ("U5", "6"))                     # plan 34: U5 keeps its supply when R_SU1 opens
     s.pw("GND", ("U5", "2"))
     s.nc(P("U5", "3"))                            # MR: 90 kohm pull-up to VDD inside the part, left open
     rs = P("U5", "1")
-    s.bind("HOLD_OK", "U5", 1)   # open drain, pull-up R6 to VDD_U1 (ADR-0024 structure, ADR-0025 supply node)
+    s.bind("HOLD_OK", "U5", 1)   # open drain, pull-up R6 to +3V3 (plan 34)
     s.wire(rs, (gx(101.6), rs[1]))
     s.bind("HOLD_OK", "R6", 2)
     s.junction(*P("R6", "2"))
-    s.stub("VDD_U1", ("R6", "1"), 0, -5.08, 0)
-    s.stub("VDD_U1", ("C33", "1"), 0, -5.08, 0)   # 100 nF at the supply pin of U5 (placement rule: close to U5)
+    s.pw("+3V3", ("R6", "1"))
+    s.pw("+3V3", ("C33", "1"))   # 100 nF at the supply pin of U5 (placement rule: close to U5)
     s.pw("GND", ("C33", "2"), True)
-    PLACE["R29"] = (gx(99.06), rs[1] + 3.81, 0)    # lower leg of the divider, pin 1 on the HOLD_OK wire
-    s.put("R29")
-    s.bind("HOLD_OK", "R29", 1)
-    s.junction(*P("R29", "1"))
-    s.pw("GND", ("R29", "2"), True)
     s.label("HOLD_OK", gx(101.6), rs[1])
     ct = P("U5", "4")
     s.bind("SUP_CT", "U5", 4)
@@ -708,8 +698,8 @@ def _build():
     s.junction(*P("C1", 1))
     s.label("SUP_CT", gx(68.58), ct[1])
     s.pw("GND", ("C1", "2"), True)
-    # SENSE divider: VBUS_IC - R26 (910 k) - SENSE - R27 (100 k) - GND; falling threshold 3.915 to 4.271 V, release up to 4.399 V
-    s.pw("VBUS_IC", ("R26", "1"), True)
+    # SENSE divider: VDD_U1 - R26 (910 k) - SENSE - R27 (100 k) - GND; falling threshold 3.915 to 4.271 V, release up to 4.399 V
+    s.stub("VDD_U1", ("R26", "1"), 0, -5.08, 0)
     s.ends("SUP_SENSE", ("R26", "2"), ("R27", "1"))
     s.stub("SUP_SENSE", ("R27", "1"), 1.27, 0, 0)
     s.j(("R27", "1"))
@@ -722,26 +712,40 @@ def _build():
     s.junction(P("R26", "2")[0], c34[1])
     s.pw("GND", ("C34", "2"), True)
 
-    # ------------------------------------------------------------ TPS2553 and 5 V output
-    uin, uen = P("U7", "1"), P("U7", "3")
-    s.bind("VBUS_IC", "U7", 1)
-    s.bind("VBUS_IC", "U7", 3)
-    s.wire(uin, (uin[0], 20.32), (uen[0], 20.32), uen)
-    mid = ((uin[0] + uen[0]) / 2, 20.32)
-    s.pw("VBUS_IC", mid)
-    s.junction(*mid)
-    s.pw("GND", ("U7", "2"), True)
+    # ------------------------------------------------------------ load switch and 5 V output (ADR-0043)
+    uin, uen = P("U7", "IN"), P("U7", "EN")
+    s.bind("VBUS_IC", "U7", "IN")
+    s.bind("U7_EN", "U7", "EN")
+    dy30 = P("R9", "2")[1] - PLACE["R9"][1]                 # pin 2 of a vertical resistor below its centre
+    en2 = (uen[0], uen[1] - 5.08)
+    PLACE["R30"] = (uen[0], en2[1] - dy30, 0)
+    s.put("R30")
+    s.wire(uen, en2)
+    s.bind("U7_EN", "R30", 2)
+    name = (uen[0], uen[1] - 1.27)
+    s.junction(*name)
+    s.wire(name, (name[0] + 2.54, name[1]))
+    s.label("U7_EN", name[0] + 2.54, name[1])
+    s.bind("VBUS_IC", "R30", 1)
+    top = P("R30", "1")
+    s.wire(uin, (uin[0], top[1]), top)
+    s.pw("VBUS_IC", (uin[0], top[1]), left=True)
+    s.bind("VBUS_IC", "C61", 1)
+    s.pw("VBUS_IC", ("C61", "1"))
+    s.pw("GND", ("C61", "2"), True)
+    for pad in part_pins.U7["GND"]:
+        s.pw("GND", ("U7", pad), True)
     s.bind("VBUS_IC", "C2", 1)
     s.pw("VBUS_IC", ("C2", "1"))
     s.pw("GND", ("C2", "2"), True)
-    out = P("U7", "6")
-    s.bind("+5V", "U7", 6)
+    out = P("U7", "OUT")
+    s.bind("+5V", "U7", "OUT")
     s.wire(out, (356.0, out[1]))
     s.pw("+5V", (356.0, out[1]))
     s.pw("+5V", ("C3", "1"), True)
     s.pw("GND", ("C3", "2"), True)
-    fl = P("U7", "4")
-    s.bind("FAULT_N", "U7", 4)   # open drain FAULT, own net again (ADR-0024); read on GPIO10
+    fl = P("U7", "FAULT")
+    s.bind("FAULT_N", "U7", "FAULT")   # open drain, own net (ADR-0024); GPIO10 reads it through R32
     s.wire(fl, (372.0, fl[1]))
     s.label("FAULT_N", 369.5, fl[1])   # between R8 and the test pad, so the pad does not sit on the text
     s.bind("FAULT_N", "R8", 2)
@@ -788,20 +792,30 @@ def _build():
     s.pw("GND", ("U9", "GND"))
     for pin in ("GPIO3",):      # a step select went with the gate: the pin stays free (no-connect flag)
         s.nc(P("U9", pin))
-    for pin, net in (("GPIO5", "BUTTON"), ("GPIO6", "HOLD_OK"), ("GPIO7", "LED_DATA"), ("GPIO10", "FAULT_N")):
+    for pin, net in (("GPIO5", "BUTTON"), ("GPIO7", "LED_DATA")):
         s.stub(net, ("U9", pin), 5.08, 0, 0)
-    # GPIO0 reads CC_OK_1A5 through R23 (owner decision 2 of 2026-11-22, ADR-0024): a GPIO0 driven high cannot hold the gate open
+    # a resistor in series at each open-drain signal (plan 34 S2, S3): a pin driven high by error cannot fight the output
+    for ref, pin, pin_net, net, dx in (("R23", "GPIO0", "CC_IO_N", "CC_OUT1_N", 19.05), ("R32", "GPIO10", "FAULT_IO", "FAULT_N", 31.75),
+                                       ("R31", "GPIO6", "HOLD_IO", "HOLD_OK", 31.75)):
+        a = P("U9", pin)
+        s.bind(pin_net, "U9", pin)
+        PLACE[ref] = (a[0] + dx, a[1], 90)
+        s.put(ref)
+        near, far = sorted(("1", "2"), key=lambda k: P(ref, k)[0])
+        s.bind(pin_net, ref, near)
+        s.wire(a, P(ref, near))
+        s.label(pin_net, a[0] + 1.27, a[1])
+        s.bind(net, ref, far)
+        e = (P(ref, far)[0] + 2.54, a[1])
+        s.wire(P(ref, far), e)
+        s.label(net, e[0], e[1])
+    # R28: second pull-up of the CC level, on the processor side of R23. An open R1 or R23 then reads "default"
     a = P("U9", "GPIO0")
-    s.bind("CC_OK_RB", "U9", "GPIO0")
-    PLACE["R23"] = (a[0] + 8.89, a[1], 90)
-    s.put("R23")
-    near, far = sorted(("1", "2"), key=lambda k: P("R23", k)[0])
-    s.bind("CC_OK_RB", "R23", near)
-    s.wire(a, P("R23", near))
-    s.bind("CC_OK_1A5", "R23", far)
-    e = (P("R23", far)[0] + 5.08, a[1])
-    s.wire(P("R23", far), e)
-    s.label("CC_OK_1A5", e[0], e[1])
+    PLACE["R28"] = (a[0] + 12.7, a[1] - dy30, 0)
+    s.put("R28")
+    s.bind("CC_IO_N", "R28", 2)
+    s.junction(*P("R28", "2"))
+    s.pw("+3V3", ("R28", "1"))
     s.nc(P("U9", "GPIO4"))   # reserved for the orientation sensor (HW-011)
     s.nc(P("U9", "GPIO1"))   # was CC_OK_3A: OUT2 reading deleted (owner decision 2026-11-07)
     s.stub("USB_DN", ("U9", "GPIO18"), -5.08, 0, 180)
@@ -870,22 +884,20 @@ def _build():
     s.wire(sw2, (sw2[0] + 4.0, sw2[1]))
     s.pw("GND", (sw2[0] + 4.0, sw2[1]))
 
-    # ------------------------------------------------------------ supply-pin protection (HW-010 amendment)
-    s.caption("Supply pins with 6 V maximum (TUSB321): series resistor, 100 nF, 5.1 V zener", 288, 126.5 - UP, 1.27)
-    for rs, dz, vnet, cap in (("R_SU1", "DZ1", "VDD_U1", "C26"),):
-        s.pw("VBUS_IC", (rs, "1"), True, left=True)     # left: the value of the resistor stands above the pin
-        away = _away(s, rs, "2", "1")
-        s.stub(vnet, (rs, "2"), *away, 0)
-        s.pw("GND", (dz, "2"), True)          # anode (D_Zener pin 2)
-        e = s.stub(vnet, (dz, "1"), 0, -5.08, 0)   # cathode (D_Zener pin 1)
-        s.flags += 1
-        # the resistor is passive: the node needs a power flag. It sits on the wire, 2.54 mm below the label: at the end it was
-        # drawn on the vertical label text
-        s.junction(e[0], e[1] + 2.54)
-        s.flag(e[0], e[1] + 2.54, s.flags)
-        if cap:
-            s.stub(vnet, (cap, "1"), 0, -5.08, 0)
-            s.pw("GND", (cap, "2"), True)
+    # ------------------------------------------------------------ supply of U1 (ADR-0043): +5V, R_SU1, C26, test point
+    s.caption("Supply of the CC chip U1, behind the load switch: series resistor and 100 nF", 288, 126.5 - UP, 1.27)
+    s.pw("+5V", ("R_SU1", "1"), left=True)     # left: the value of the resistor stands above the pin
+    s.stub("VDD_U1", ("R_SU1", "2"), *_away(s, "R_SU1", "2", "1"), 0)
+    e = s.stub("VDD_U1", ("C26", "1"), 0, -5.08, 0)
+    s.pw("GND", ("C26", "2"), True)
+    s.flags += 1                          # the resistor is passive: the node needs a power flag
+    s.junction(e[0], e[1] + 2.54)
+    s.flag(e[0], e[1] + 2.54, s.flags)
+    s.wire((322.0, e[1]), (334.7, e[1]))
+    s.label("VDD_U1", 322.0, e[1])
+    PLACE["TP15"] = (334.7, e[1], 0)
+    s.put("TP15")
+    s.bind("VDD_U1", "TP15", 1)
 
     # ------------------------------------------------------------ HW-017 damping link (plan 08)
     s.caption("HW-017: Kelvin shunt R22, VBUS to VBUS_IC; pads 3 and 4 sense (plan 11 C5)", 390, 76.0, 1.27)
@@ -901,29 +913,19 @@ def _build():
         s.label(net, x + (1.27 if dx > 0 else -1.27), y, 0 if dx > 0 else 180)
 
     # ------------------------------------------------------------ plan 11 additions (C1, C3, C6)
-    # (the note on R28 and C55, C56, C59 is gone: every part carries its own Function text, SQ-01)
-    # R28 beside R1: pin 1 on VBUS_IC, pin 2 on the CC_OUT1_N wire
-    s.pw("VBUS_IC", ("R28", "1"))
-    s.bind("CC_OUT1_N", "R28", 2)
-    s.j(("R28", "2"))
-    for cap, supply in (("C55", "U9 pad 3"), ("C56", "U2 pin 5")):
-        s.pw("+3V3", (cap, "1"), True)
-        s.pw("GND", (cap, "2"), True)
+    # (the notes on single parts are gone: every part carries its own Function text, SQ-01)
+    s.pw("+3V3", ("C55", "1"), True)
+    s.pw("GND", ("C55", "2"), True)
     s.pw("+5V", ("C60", "1"), True)
     s.pw("GND", ("C60", "2"), True)
-    # test points: TP8 VBUS_IC, TP9 CC_OK_1A5 (plan 13: the ILIM point is dropped), TP10 a second GND
-    for k, (net, tp) in enumerate((("VBUS_IC", "TP8"), ("GND", "TP10"))):
+    # test points: TP8 VBUS_IC, TP10 a second GND, TP16 the GND between the pads CHIP_EN and BOOT (plan 34 S4)
+    for k, (net, tp) in enumerate((("VBUS_IC", "TP8"), ("GND", "TP10"), ("GND", "TP16"))):
         x, y = 426.0, 24.0 + 10.0 * k
         s.pw(net, (x, y), True)
         s.wire((x, y), (x + 12.7, y))                    # room for the name of the power symbol beside the pad
         PLACE[tp] = (x + 12.7, y, 0)
         s.put(tp)
         s.bind(net, tp, 1)
-    x9, y9 = P("U2", "4")
-    PLACE["TP9"] = (x9 + 5.08 + 14.0, y9, 0)   # the label CC_OK_1A5 is 11 mm long and sits on the wire
-    s.put("TP9")
-    s.wire((x9 + 5.08, y9), (x9 + 5.08 + 14.0, y9))
-    s.bind("CC_OK_1A5", "TP9", 1)
 
     # ------------------------------------------------------------ LED data buffer
     a = P("U11", 2)

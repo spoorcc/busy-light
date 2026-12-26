@@ -8,6 +8,7 @@ each circuit block into `docs/site/_generated/`. `sphinx-build` runs it; it also
 
 from __future__ import annotations
 
+import html
 import importlib.util
 import re
 import sys
@@ -158,7 +159,9 @@ def block_table(block: Block, net: Netlist) -> str:
             purposes = list(dict.fromkeys(net.parts[r].function for r in same))
             purpose = purposes[0] if len(purposes) == 1 else _common(purposes, len(same))
             mpns = list(dict.fromkeys(net.parts[r].mpn for r in same if net.parts[r].mpn))
-            meta = " · ".join([value, *mpns[:2]])
+            meta = " ".join(
+                f"<span>{html.escape(m)}</span>" for m in dict.fromkeys([value, *mpns[:2]])
+            )
             chips = " ".join(f"`{r}`" for r in sorted(same, key=natural))
             cards.append(
                 ":::::{container} part\n"

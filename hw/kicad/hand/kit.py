@@ -69,6 +69,7 @@ class Model:
 
     def __init__(self, board):
         self.board = board
+        self._boxes = {}
         self.pads = []     # (net, poly, ref, num, layers)
         self.tracks = []   # (net, layer, a, b, w)
         self.vias = []     # (net, (x, y), d, drill)
@@ -122,36 +123,58 @@ class Model:
         raise KeyError((ref, num))
 
     # ------------------------------------------------------------------ checks
-    def track_gap(self, net, layer, a, b, w, ignore_own=True):
+    def _pad_box(self, poly):
+        """Bounding box of a pad polygon, kept per polygon object."""
+        box = self._boxes.get(id(poly))
+        if box is None:
+            xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+            box = self._boxes[id(poly)] = (min(xs), min(ys), max(xs), max(ys), poly)     # the polygon stays referenced, so its id stays its own
+        return box
+
+    def track_gap(self, net, layer, a, b, w, ignore_own=True, stop=None):
         """Smallest copper-to-copper distance of a candidate track to other-net copper (own net's copper is skipped).
-        Copper farther than FAR from the segment is not looked at (the result is then capped at FAR)."""
+        Copper farther than FAR from the segment is not looked at (the result is then capped at FAR). With `stop` the search ends at
+        the first copper nearer than `stop`: the result is then below `stop`, but not always the smallest distance."""
         FAR = 1.0
         x0, x1 = min(a[0], b[0]) - FAR, max(a[0], b[0]) + FAR
         y0, y1 = min(a[1], b[1]) - FAR, max(a[1], b[1]) + FAR
         g = FAR
+        half = w / 2
+        limit = -math.inf if stop is None else stop
+        for n, ly, c, d, ww in self.tracks:
+            if ly == layer and not (n == net and ignore_own):
+                if (c[0] < x0 and d[0] < x0) or (c[0] > x1 and d[0] > x1) or (c[1] < y0 and d[1] < y0) or (c[1] > y1 and d[1] > y1):
+                    continue
+                g = min(g, seg_seg(a, b, c, d) - half - ww / 2)
+                if g < limit:
+                    return g
+        for n, c, dia, drill in self.vias:
+            if x0 <= c[0] <= x1 and y0 <= c[1] <= y1 and not (n == net and ignore_own):
+                g = min(g, pt_seg(c, a, b) - half - dia / 2)
+                if g < limit:
+                    return g
         for n, poly, ref, num, lay in self.pads:
             if n == net and ignore_own:
                 continue
-            if max(p[0] for p in poly) < x0 or min(p[0] for p in poly) > x1 or max(p[1] for p in poly) < y0 or min(p[1] for p in poly) > y1:
+            bx = self._pad_box(poly)
+            if bx[2] < x0 or bx[0] > x1 or bx[3] < y0 or bx[1] > y1:
                 continue
             if layer in lay or "*.Cu" in lay:
-                g = min(g, seg_poly(a, b, poly) - w / 2)
-        for n, ly, c, d, ww in self.tracks:
-            if ly == layer and not (n == net and ignore_own):
-                if max(c[0], d[0]) < x0 or min(c[0], d[0]) > x1 or max(c[1], d[1]) < y0 or min(c[1], d[1]) > y1:
-                    continue
-                g = min(g, seg_seg(a, b, c, d) - w / 2 - ww / 2)
-        for n, c, dia, drill in self.vias:
-            if not (n == net and ignore_own):
-                if not (x0 <= c[0] <= x1 and y0 <= c[1] <= y1):
-                    continue
-                g = min(g, pt_seg(c, a, b) - w / 2 - dia / 2)
+                g = min(g, seg_poly(a, b, poly) - half)
+                if g < limit:
+                    return g
         for poly in self.keepouts:
-            g = min(g, seg_poly(a, b, poly) - w / 2)
+            g = min(g, seg_poly(a, b, poly) - half)
         return g
 
-    def path_gap(self, net, layer, pts, w):
-        return min(self.track_gap(net, layer, pts[i], pts[i + 1], w) for i in range(len(pts) - 1))
+    def path_gap(self, net, layer, pts, w, stop=None):
+        """Smallest gap over the segments of a path; `stop` as in `track_gap`."""
+        g = math.inf
+        for i in range(len(pts) - 1):
+            g = min(g, self.track_gap(net, layer, pts[i], pts[i + 1], w, stop=stop))
+            if stop is not None and g < stop:
+                break
+        return g
 
     def via_gap(self, net, c, dia=R.VIA_DIA, drill=R.VIA_DRILL):
         """Smallest gap of a via to other copper (pads of its own net count too: no via inside a pad); -1 when a drilled hole
@@ -337,7 +360,7 @@ def _best_path(model, net, layer, a, b, w, need, max_legs, reach, accept, jogs, 
         for pts in octi_paths(a, b, legs, three_leg_max=reach, jogs=jogs):
             if accept is not None and not accept(pts):
                 continue
-            g = model.path_gap(net, layer, pts, w)
+            g = model.path_gap(net, layer, pts, w, need)
             if g < need:
                 continue
             key = (round(length(pts), 3), -round(g, 3))

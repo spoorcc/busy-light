@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "61.9k 0.1%"
+footprint: null
+part:
+  manufacturer: "Yageo"
+  mpn: "RT0603BRE0761K9L"
+order_numbers:
+  lcsc: "C326740"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-24"
+  source: "sourcing/snapshots/sourcing-check-2026-12-24.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages read 2026-12-24 (plan 34, ADR-0043): 0603 thin film, 0.1 %, 50 ppm/K, extended part, 1,740 at LCSC and 2,009 at JLCPCB; sets the limit of U7 (R_ILIM1)"

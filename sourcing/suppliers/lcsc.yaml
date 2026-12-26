@@ -11,4 +11,8 @@ facts:
     source: "sourcing/snapshots/sourcing-check-2026-11-29.md"
     read_on: "2026-11-29"
     verified: "true"
+  - text: "Part pages show a RoHS mark for most parts. 27 of the 33 used parts have one since the change of C34 on 2026-12-25. A mark is not a declaration of the maker."
+    source: "sourcing/snapshots/market-2026-12-25.json"
+    read_on: "2026-12-25"
+    verified: "true"
 not_read: ["shipping", "tax", "minimum order fees"]

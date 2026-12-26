@@ -4,7 +4,7 @@
 
 Usage: render_models.py <board.kicad_pcb> <out.kicad_pcb>
 
-The stored board is not written. KiCad's libraries have no model for some footprints: two have a stand-in of the same
+The stored board is not written. KiCad's libraries have no model for some footprints: three have a stand-in of the same
 package in the library, three get a model written here as VRML next to <out.kicad_pcb>. Body size and height are those of
 the part; the surface detail is drawn for the look of it. They are not vendor models and not a fit check.
 """
@@ -18,6 +18,7 @@ LIB = "${KICAD10_3DMODEL_DIR}/"
 STAND_IN = {  # footprint name -> KiCad library model of the same package
     "Texas_R-PDSO-G5_DCK-5": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step",
     "USON-10_DQA": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.step",
+    "WSON-6_DRV": "Package_SON.3dshapes/WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.step",
 }
 NO_BODY = ("TestPoint", "Fiducial")  # bare copper
 NO_BODY_REF = "FID"  # the fiducials KiKit puts on the panel rails have no footprint name

@@ -98,6 +98,27 @@ Notes.
 - The KiCad 10 manual may list native constraints for track angle and segment length. They are not used until a read of
   that manual confirms the names (guardrails section 7).
 
+## 2a. Draft rules of plan 34 (not blocking)
+
+**Status: Draft.** The owner approved the plan that adds these rules (2026-12-24). The owner has not decided that they block. They report only.
+RQ and SQ rules: `scripts/hwq/draft_rules.py` with the policy `scripts/hwq/policy/lumnal-draft.json`. The approved gate, policy and
+thresholds do not contain them. The board before plan 34 fails each of them.
+
+| Draft rule | Statement | Threshold | Check |
+|------|-----------|-----------|-------|
+| RQ-15 | Each polarised part of the policy list has a mark (dot or line) on the top silkscreen. The nearest pad of the mark, over all polarised parts, is pin 1 or the cathode of that part. The part does not cover the mark. | at most 2 mm from the pad; at least 0.15 mm from each pad | `rq15_marks` |
+| RQ-16 | A via has a copper ring that is 20 % above the minimum of the shop. | 0.18 mm | `rq16_via_ring` |
+| RQ-17 | A ground test pad is near each reset and boot test pad. | 10 mm | `rq17_probe_ground` |
+| SQ-21 | A processor pin does not connect directly to an open-drain output. A resistor is in series. | 330 ohm | `sq21_open_drain` |
+| SQ-22 | A part that the owner removed is not in the schematic. | 0 | `sq22_removed` |
+| SQ-23 | The enable pin of the load switch connects only to one resistor, and that resistor goes to `VBUS_IC`. | 270 kohm | `sq23_enable` |
+| PC-1 | The supply of each IC stays between its minimum and its maximum at 4.75, 5.0 and 5.5 V input, without load and with full load. At 4.5 V the check gives no verdict (ADR-0016, M4). | datasheet range; 5.55 V for the LEDs (owner, 2026-12-24) | `hw/sim/scripts/supply_windows.py` |
+
+A panel tab is at least 5 mm wide: `scripts/panel_tabs.py` refuses a smaller one. This check blocks the order package.
+
+Limits. RQ-15 reads circles and straight lines of the board, not of a footprint. It takes the body from the fabrication layer; a part without
+one has no body check. PC-1 is a calculation, not a measurement.
+
 ## 3. DRC and project settings (DQ)
 
 | Rule | Statement | Threshold | Label | Check |
@@ -116,15 +137,15 @@ Floors (millimetres):
 |---------|------------------|-------|-------|
 | Clearance | `min_clearance` | 0.15 | guardrails section 3 (fab 0.10 plus margin) |
 | Track width | `min_track_width` | 0.15 | owner choice 2026-11-17 (ADR-0020) |
-| Via diameter | `min_via_diameter` | 0.6 | via of the board is 0.6 / 0.3 |
-| Via annular ring | `min_via_annular_width` | 0.15 | multilayer minimum cited by ADR-0020; guardrails section 3 records 0.18 as the two-layer minimum and 0.25 as a suggestion; board ring is 0.15 |
+| Via diameter | `min_via_diameter` | 0.6 | via of the board is 0.6 / 0.2 (plan 34 L3) |
+| Via annular ring | `min_via_annular_width` | 0.15 | multilayer minimum cited by ADR-0020; guardrails section 3 records 0.18 as the two-layer minimum and 0.25 as a suggestion; board ring is 0.20 (RQ-16 asks for 0.18 at each via) |
 | Hole to hole | `min_hole_to_hole` | 0.45 | fab 0.45 (guardrails section 3); the stored board's via-to-via gap is at least 0.467, and the J1 through-hole pads (0.85 mm pitch, 0.4 mm drill) give 0.45, no margin |
 | Hole clearance | `min_hole_clearance` | 0.25 | value already in use; guardrails section 3 records 0.28 as the fab value for a plated hole to a track (suggestion 0.35), so this floor is below the fab value |
 | Copper to edge | `min_copper_edge_clearance` | 0.3 | guardrails section 3 |
 | Silk clearance | `min_silk_clearance` | 0.15 | fab 0.15, pad to silkscreen (guardrails section 3); the strict rule leaves out tracks and tented vias, which may carry silk (D96) |
 | Text height | `min_text_height` | 1.0 | fab 1.0 (guardrails section 3) |
 | Text thickness | `min_text_thickness` | 0.15 | fab silk line 0.15 (guardrails section 3) |
-| Through hole | `min_through_hole_diameter` | 0.3 | value already in use |
+| Through hole | `min_through_hole_diameter` | 0.2 | via hole of plan 34 L3; the fab page read on 2026-12-24 named no extra cost |
 
 The fab numbers come from the capability page that the guardrails record (read 2026-11-05 and 2026-11-08). They were not
 read again for this standard. **The floors are not the 20 % margin of `design-hw.md` section 2.** Several equal the fab limit

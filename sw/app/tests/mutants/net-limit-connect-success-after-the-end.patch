@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_limit.c
++++ b/sw/app/src/net/net_limit.c
+@@ -129,7 +129,7 @@
+ 		return -1;
+ 	}
+ 	rc = __real_z_impl_zsock_connect(sock, addr, addrlen);
+-	if ((k_uptime_get_32() - begin) >= ms) {
++	if (((k_uptime_get_32() - begin) >= ms) && (rc != 0)) {
+ 		errno = ETIMEDOUT;
+ 		rc = -1;
+ 	}

@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -394,7 +394,7 @@
+ 			next = &areas[at];
+ 		}
+ 	}
+-	turn = (next == NULL) ? turn : ((uint32_t)(next - areas) + 1U);
++	turn = 1U;
+ 	give();
+ 	if (next == NULL) {
+ 		return;

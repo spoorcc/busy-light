@@ -1,18 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accessory ring blank and lock-action check for the annular bayonet.
+"""Ring blank with the release finger, and the check of the lock (MECH-007, MECH-008; plan 37 M4).
 
-Traces to MECH-007, MECH-008 and ADR-0014.
-
-Builds the ring with three T-lugs and checks, on the base back face of the housing model:
-  1. entry position: ring pushes in and out without touching the base;
-  2. after the turn of BAY_TURN_DEG the ring cannot be pulled off (the lugs hit the lips);
-  3. the turned ring does not touch the base (it can move);
-  4. at half the turn the lugs are partly under the lips (reported, not asserted);
-  5. the stop ends the turn.
-NOT modelled: detent, release tab, retention force (MECH-008 value [X] N is still open).
-Output goes to the build folder (not committed).
+Checks against the back of the base, in each of the three lock positions:
+  1. entry position: the ring goes in and out without contact;
+  2. lock position: no contact; a pull, a turn back and a further turn are blocked;
+  3. on the way only the nub touches, and the bend that this needs is in the limit.
+The force that holds is a test (TC-308). Output goes to the build folder (not committed).
 """
 
+import math
 import os
 import sys
 
@@ -28,45 +24,59 @@ BUILD = os.environ.get("MECH_BUILD_DIR", "build/mech")
 os.makedirs(BUILD, exist_ok=True)
 EPS_MM3 = 1e-6
 PULL_MM = 0.5
+BACK_DEG = 2.5
+ON_DEG = 3.0
+BLOCKED_MM3 = 0.05  # an overlap above this counts as blocked
+THICK = 5.0
+MAX_BEND_MM = 1.1  # plan 37 M4
 
 
 def overlap(a, b):
     return a.common(b).Volume
 
 
+def nub_bend(base, nub, deg):
+    """Bend of the finger (mm, to the axis) that the nub needs at this turn, in steps of 0.1 mm."""
+    a = math.radians(p.NUB_DEG - p.BAY_TURN_DEG + deg)
+    for i in range(20):
+        d = 0.1 * i
+        s = bg.turned(nub, deg)
+        s.translate(App.Vector(-d * math.cos(a), -d * math.sin(a), 0))
+        if overlap(base, s) < EPS_MM3:
+            return d
+    return 99.0
+
+
+def check_lock(base, acc):
+    for k in range(p.BAY_LUGS):
+        turn = 120.0 * k
+        entry = bg.turned(acc, turn)
+        locked = bg.turned(acc, turn + p.BAY_TURN_DEG)
+        assert overlap(base, entry) < EPS_MM3, f"position {k}: the entry is not free"
+        assert overlap(base, bg.turned(entry, 0.0, -PULL_MM)) < EPS_MM3, "no way out at the entry"
+        assert overlap(base, locked) < EPS_MM3, f"position {k}: contact in the lock position"
+        for what, s in (
+            ("pull", bg.turned(locked, 0.0, -PULL_MM)),
+            ("turn back", bg.turned(locked, -BACK_DEG)),
+            ("turn on", bg.turned(locked, ON_DEG)),
+        ):
+            v = overlap(base, s)
+            assert v > BLOCKED_MM3, f"position {k}: {what} is not blocked ({v:.3f} mm3)"
+    print("accessory: 3 lock positions free; pull, turn back and turn on are blocked")
+
+
 def main():
-    base = Part.makeCylinder(p.D_OUT / 2.0, p.FLOOR).cut(bg.groove_cut())
-    acc = bg.accessory_ring()
+    base = Part.makeCylinder(p.D_OUT / 2.0, p.FLOOR).cut(bg.groove_cut()).cut(bg.tracks_cut())
+    r_out = p.D_OUT / 2.0
+    acc = bg.with_finger(bg.accessory_ring(thick=THICK), THICK, r_out, r_out + 1.6)
     assert acc.isValid()
     assert len(acc.Solids) == 1, f"accessory: {len(acc.Solids)} solids, expected 1"
-    # 1. entry position: no contact, and the ring can be pushed to the face and pulled back
-    assert overlap(base, acc) < EPS_MM3, "entry position: ring touches the base"
-    assert overlap(base, bg.turned(acc, 0.0, -PULL_MM)) < EPS_MM3, (
-        "entry position: pull-off blocked"
-    )
-    print("accessory: entry position free, ring moves in and out")
-    # 3. locked position: free to move, no contact
-    locked = bg.turned(acc, p.BAY_TURN_DEG)
-    assert overlap(base, locked) < EPS_MM3, "locked position: ring touches the base"
-    # 2. locked position: pull-off is blocked by the lips
-    blocked = overlap(base, bg.turned(locked, 0.0, -PULL_MM))
-    assert blocked > EPS_MM3, "locked position: the lips do not hold the lugs"
-    print(
-        f"accessory: locked after {p.BAY_TURN_DEG:.0f} deg, "
-        f"pull-off blocked (overlap {blocked:.2f} mm3)"
-    )
-    # 4. half turn: the lugs are still under the lips, no pull-off
-    half = bg.turned(acc, p.BAY_TURN_DEG / 2)
-    held_half = overlap(base, bg.turned(half, 0.0, -PULL_MM)) > EPS_MM3
-    # 5. the stop: lug end is at 25 deg + turn, the lock sector ends at entry + LOCK_DEG = 80 deg
-    lug_end = 0.5 * (p.BAY_ENTRY_DEG + p.BAY_LUG_ARC_DEG)
-    over = bg.turned(acc, p.BAY_ENTRY_DEG + bg.LOCK_DEG - lug_end + 5.0)
-    assert overlap(base, over) > EPS_MM3, "no stop: the ring turns past the lock sector"
-    print("accessory: the stop ends the turn")
-    mid = bg.turned(acc, p.DETENT_START_DEG + 0.5 * p.DETENT_SPAN_DEG - 15.0)  # lug over the ridge
-    det = overlap(base, mid)
-    print(f"accessory: detent interference {det:.2f} mm3 while the lug head passes the ridge")
-    print(f"accessory: at half the turn pull-off is {'blocked' if held_half else 'free'}")
+    check_lock(base, acc)
+    nub = acc.common(bg.sector(p.NUB_R + 2, p.NUB_R - 2, (p.NUB_H + 1, 0.0), 0.0, 360.0))
+    bends = [nub_bend(base, nub, d) for d in range(0, 31)]
+    print(f"accessory: the finger bends at most {max(bends):.1f} mm on the way")
+    assert p.NUB_CATCH - 0.1 <= max(bends) <= MAX_BEND_MM, "bend of the finger"
+    assert bends[0] == bends[-1] == 0.0, "the finger is bent at an end of the turn"
     doc = App.newDocument("lumnal_accessory")
     obj = doc.addObject("Part::Feature", "accessory_ring")
     obj.Shape = acc

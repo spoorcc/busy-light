@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "100n 50V"
+footprint: "C_0402_1005Metric"
+part:
+  manufacturer: "Samsung Electro-Mechanics"
+  mpn: "CL05B104KB54PNC"
+order_numbers:
+  lcsc: "C307331"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-24"
+  source: "sourcing/snapshots/sourcing-check-2026-12-24.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages read 2026-12-24 (plan 34, ADR-0043): basic part, 0402 100 nF 50 V X7R 10 %; input capacitor of U7 (C61)"

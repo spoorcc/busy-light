@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -184,7 +184,7 @@
+ 		return CFG_WIPED;
+ 	case ST_FAILED:
+ 		/* a wipe or a change that no step has seen is not a failure */
+-		return ((a->wipe_wanted && !a->work.wipe) || (a->change != a->times.seen))
++		return (false)
+ 			   ? CFG_PENDING
+ 			   : CFG_FAILED;
+ 	case ST_IDLE:

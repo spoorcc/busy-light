@@ -33,6 +33,9 @@ static struct gpio_callback cb_supply;
 static struct gpio_callback cb_fault;
 static struct gpio_callback cb_cc;
 static bool lock_logged;
+static bool watchdog_reset;
+static void (*frame_hook)(void *user, uint32_t now_ms);
+static void *frame_hook_user;
 
 /* ---- ops of power_cap ---- */
 
@@ -78,6 +81,8 @@ static void cc_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 	power_cap_on_edge(&pc, POWER_EDGE_CC_LEAVES_HIGH);
 }
 
+/* Each input is active while its state is the good one. The interrupt comes on the change to inactive:
+ * a fall of HOLD_OK and FAULT_N, a rise of the active-low CC_OK_1A5 (HW-021). */
 static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb,
 			gpio_callback_handler_t handler)
 {
@@ -88,7 +93,7 @@ static int install_edge(const struct gpio_dt_spec *pin, struct gpio_callback *cb
 	if (rc != 0) {
 		return rc;
 	}
-	return gpio_pin_interrupt_configure_dt(pin, GPIO_INT_EDGE_FALLING);
+	return gpio_pin_interrupt_configure_dt(pin, GPIO_INT_EDGE_TO_INACTIVE);
 }
 
 /* A second start must not keep the callbacks of the first: a GPIO driver may call every callback of
@@ -175,6 +180,7 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	/* First read of GATE_OK_RB, before power_cap_boot (SW-007, SW-009). */
 	supply_first = supply_good();
 	cause = power_cap_hw_reset_cause();
+	watchdog_reset = cause == POWER_RESET_WATCHDOG;
 	power_cap_hw_store_read(&retained);
 	power_cap_boot(&pc, cause, supply_first, &retained);
 	lock_logged = false;
@@ -203,6 +209,12 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	return 0;
 }
 
+void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user)
+{
+	frame_hook = hook;
+	frame_hook_user = user;
+}
+
 void power_cap_zephyr_pass(void)
 {
 	struct power_cap_inputs in;
@@ -211,6 +223,9 @@ void power_cap_zephyr_pass(void)
 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
 	in.cc_high = (cc > 0);
 	in.supply_ok = supply_good();
+	if (frame_hook != NULL) {
+		frame_hook(frame_hook_user, k_uptime_get_32());
+	}
 	led_out_poll(&lo);
 	power_cap_service(&pc, &in, k_uptime_get_32());
 	led_out_poll(&lo);
@@ -230,6 +245,8 @@ void power_cap_zephyr_run(void)
 	}
 }
 /* GCOVR_EXCL_STOP */
+
+bool power_cap_zephyr_watchdog_reset(void) { return watchdog_reset; }
 
 struct led_out_ctx *power_cap_zephyr_led_out(void)
 {

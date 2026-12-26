@@ -20,7 +20,7 @@ from netlist_path import netlist_path  # noqa: E402
 
 GATE_PARTS = ("U3", "U4", "U14", "U15", "DZ14", "DZ15", "R_SU14", "R_SU15", "R_ILIM2", "R_ILIM3", "R2", "R3", "R4", "R5",
               "R18", "R19", "R14", "R15", "C24", "C25")
-NEW_PARTS = ("R28", "C55", "C56", "TP8", "TP9", "TP10", "TP11", "TP12", "C60", "TP13", "TP14")
+NEW_PARTS = ("R28", "C55", "C61", "R30", "R31", "R32", "TP15", "TP16", "TP8", "TP9", "TP10", "TP11", "TP12", "C60", "TP13", "TP14")
 GONE_NETS = ("ILIM_STEP2_EN", "ILIM_STEP3_EN", "SEL_STEP2_GPIO", "SEL_STEP3_GPIO", "VDD_U14", "VDD_U15")
 NEW_NETS = ("/VBUS_KS", "/VBUS_IC_KS")
 
@@ -38,10 +38,10 @@ class BoardCounts(unittest.TestCase):
         cls.refs, cls.named = _read()
 
     def test_part_count(self):
-        self.assertEqual(len(self.refs), 133)
+        self.assertEqual(len(self.refs), 135)
 
     def test_named_net_count(self):
-        self.assertEqual(len(self.named), 69)
+        self.assertEqual(len(self.named), 71)
 
     def test_assembled_references(self):
         assembled = [r for r in self.refs if not r.startswith(("TP", "FID")) and r not in ("J1", "C4", "C32")]

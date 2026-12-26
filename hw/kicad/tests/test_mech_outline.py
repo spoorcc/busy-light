@@ -314,7 +314,7 @@ class Outline(unittest.TestCase):
             self.assertAlmostEqual(min(radial), 25.95, places=9)               # R_PCB - (3.0 + 0.3)
             self.assertAlmostEqual(max(radial), 29.25 + 1.0, places=9)
             tang = [-q[0] * uy + q[1] * ux for q in poly]
-            self.assertAlmostEqual(max(tang), 1.5 + 3.0 + 0.3, places=9)
+            self.assertAlmostEqual(max(tang), 2.5 + 3.0 + 0.3, places=9)           # half of the 5 mm tab (plan 34 L7)
 
 
 class Housing(unittest.TestCase):

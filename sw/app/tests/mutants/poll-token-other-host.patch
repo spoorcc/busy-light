@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/connection.c
++++ b/sw/app/src/poll/connection.c
+@@ -82,7 +82,7 @@
+ 
+ static bool same_server(const struct connection *a, const struct connection *b)
+ {
+-	return (a->port == b->port) && (strcmp(a->host, b->host) == 0) &&
++	return (a->port == b->port) &&
+ 	       (strncmp(a->user, b->user, sizeof(a->user)) == 0) && (a->cert_len == b->cert_len) &&
+ 	       (memcmp(a->cert, b->cert, a->cert_len) == 0);
+ }

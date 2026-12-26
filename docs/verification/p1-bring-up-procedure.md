@@ -1,6 +1,6 @@
 # P1 order-day checks, first power-up and gate bench steps (draft procedure)
 
-> **Historical draft (note of 2026-12-07, plan 20, owner decision D24):** this procedure describes the hardware gate that plan 13 removed (U14, U15, R_ILIM2, R_ILIM3). It keeps its name as a record; it is not the bring-up procedure of the current board.
+> **Historical draft (note of 2026-12-07, plan 20, owner decision D24):** this procedure describes the hardware gate that plan 13 removed (U14, U15, R_ILIM2, R_ILIM3). It keeps its name as a record; it is not the bring-up procedure of the current board. Use [the bring-up procedure](bring-up-procedure.md) (plan 34).
 
 - **Status:** Draft (assistant, 2026-11-29; the owner has not read or approved it; **no step was run**: no board exists).
 - **Traces:** HW-010, HW-014, HW-015, HW-017, TC-210 (draft replacement steps, section 4), TC-213, RISK-044, ADR-0021, ADR-0024, ADR-0025, ADR-0027; review RV-021 findings G1 to G13, S2, S5, S7, M4 to M6.
@@ -17,7 +17,7 @@ Do these in order. Any "stop" blocks the order.
    - Do **not** replace U5 by the Q1 variant: its reset delay is up to 18 % longer, which breaks the HW-010 window.
 4. **O3** Upload the Gerbers to the JLCPCB DFM viewer. Record every finding. Expected: via ring at the minimum (0.15 mm), silkscreen text smaller than the JLCPCB minimum, 3.0 mm tabs.
 5. **O4** Check the pick-and-place preview. KiKit made no rotation correction. Check pin 1 and polarity of: U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U14, U15, DZ1, DZ14, DZ15, TVS1 to TVS4, all 36 LEDs, SW1, J1. U9 has its footprint origin 2.7 mm from the body centre: check its position too.
-6. **O5** Choose the surface finish. The owner decides HASL or ENIG (the 0.4 mm pitch X2QFN of U1 favours ENIG). Choose the stackup and write it into the order notes (ADR-0020 is Proposed).
+6. **O5** Choose ENIG as the surface finish (owner decision D107). Choose the stackup and write it into the order notes (ADR-0020 is Proposed).
 7. **O6** Read the total price and the extended-part fee (26 extended types in the BOM). Stop if the total is over EUR 100.
 8. **O7** Reflow warning: the V6 LED datasheet gives a peak of 245 degC and moisture level 5a; the Economic line uses 255 +-5 degC. The owner accepts this risk in writing for a prototype, or does not order.
 9. **O8** J1 is a through-hole part in stock at JLCPCB (2,107). The owner decides whether JLCPCB fits it or it is hand-soldered.

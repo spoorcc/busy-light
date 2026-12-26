@@ -2,14 +2,14 @@ schema_version: "1"
 key: "1n"
 footprint: "C_0402_1005Metric"
 part:
-  manufacturer: "Samsung Electro-Mechanics"
-  mpn: "CL05B102KB5NNNC"
+  manufacturer: "FH"
+  mpn: "0402B102K500NT"
 order_numbers:
-  lcsc: "C14442"
+  lcsc: "C1523"
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
-  decision: null
-provenance: "LCSC and JLCPCB part pages 2026-11-24: 0402 1 nF 50 V X7R 10 %, extended; ADR-0025 owner decision 2026-11-24"
+  checked_on: "2026-12-25"
+  source: "sourcing/snapshots/sourcing-check-2026-12-25.md"
+  decision: "docs/journal/2026-12-25-finish-and-basic-parts.md#D109"
+provenance: "LCSC and JLCPCB part pages and FH data sheet, 2026-12-25; JLCPCB basic part; 0402 1 nF 50 V X7R 10 %; owner decision D109 (HW-028)"

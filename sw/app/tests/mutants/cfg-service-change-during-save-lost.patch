@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_service.c
++++ b/sw/app/src/cfg/cfg_service.c
+@@ -361,7 +361,7 @@
+ 		a->times.attempts = 0U;
+ 		a->work.saved = !a->work.wipe;
+ 		a->saved_change = a->work.from;
+-		a->times.open = a->times.seen != a->work.from; /* a change during the save */
++		a->times.open = false; /* a change during the save */
+ 		a->times.first_ms = a->times.last_ms;
+ 		LOG_INF("area %u: %s number %u at 0x%04x", (unsigned int)(a - areas),
+ 			a->work.wipe ? "wipe" : "save", a->store.sequence,

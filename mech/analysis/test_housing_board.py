@@ -15,8 +15,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import housing_params as p  # noqa: E402
 from test_check_tolerance import load_mech_outline  # noqa: E402
 
-J1_MIN_SIDE_ROOM = 2.0  # mm, window edge to the J1 shell on each side (the plug overmold is wider)
-
 
 def test_generators_use_the_board_and_housing() -> None:
     mo = load_mech_outline()
@@ -53,13 +51,21 @@ def test_module_standin_is_the_whole_module_at_the_board_edge() -> None:
     assert p.MOD_INNER_R + p.MOD_STANDIN_L <= p.D_PCB / 2 + 0.01  # inside the board circle at y = 0
 
 
-def test_usb_window_is_centred_on_the_receptacle() -> None:
+def test_usb_opening_is_centred_on_the_receptacle() -> None:
     # J1 GCT USB4085 3D model on the stored board (kicad-cli glb export, 2026-12-07): shell 1.8 to
     # 5.0 mm above the board underside, centred on the housing X axis, 9.0 mm wide.
-    assert pytest.approx(p.Z_PCB_BOT + p.J1_ZC_ABOVE_PCB_BOT) == p.WIN_ZC
+    assert pytest.approx(p.Z_PCB_BOT + p.J1_ZC_ABOVE_PCB_BOT) == p.USB_ZC
     assert pytest.approx(3.4) == p.J1_ZC_ABOVE_PCB_BOT
-    room_each_side = (p.WIN_W - 2 * p.J1_HALF_W) / 2
-    assert room_each_side > J1_MIN_SIDE_ROOM  # the shell sits in the window with room on each side
+
+
+def test_the_key_fits_the_notch_of_the_board() -> None:
+    mo = load_mech_outline()
+    assert (mo.m("NOTCH_AZ"), mo.m("NOTCH_R")) == (p.KEY_DEG, p.KEY_NOTCH_R)
+    assert p.KEY_R < p.KEY_NOTCH_R
+
+
+def test_lips_and_springs_cover_the_hook_places_of_the_board() -> None:
+    assert set(p.HOOK_DEG) == {a % 360 for a in (p.LIP_DEG[0], *p.SPRING_DEG)}
 
 
 def test_largest_dimension_meets_mech_001() -> None:

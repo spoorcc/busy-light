@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"f2","nodes":[{"id":"p","type":"src.push"}],"wires":[]}

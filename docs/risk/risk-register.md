@@ -190,7 +190,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Write interrupted
 - **Effect:** Unit needs reprovisioning; lost passphrase needs USB recovery
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** SYS-019, SYS-027, SYS-029, ARCH-018
+- **Mitigated by:** SYS-019, SYS-027, SYS-029, SW-023, ARCH-018
 - **Residual risk (after mitigation):** Atomic record with checksum; real power-cut rig on hardware is mandatory evidence (RV-001 item 19).
 - **Verified by:** TC-019
 - **Status:** Open
@@ -473,6 +473,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-203, TC-210, TC-219
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC is now the only sensor and no AND gate or select cross-checks it. A misread on a 500 mA source gives the HIGH_LOCKED budget, with no independent bound below the fixed limit of U7 (HW-020). The brown-out lock does not see a source that shuts off cleanly. The fault-injection rows of TC-210 are replaced by TC-219 (the rows that stay are listed there).
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the CC detection IC gets its supply from +5V through R_SU1, and there is no zener that lowers it. OUT1 goes to the processor without an inverter. An output that is stuck low still reads "1.5 A or more" and is not detected.
 
 ### RISK-043 CC detection IC temperature range, package or availability
 
@@ -497,6 +498,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-210 (dip and repeated plug-in), TC-203, TC-219
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the supervisor U5 stays as the supply-valid qualifier of GATE_OK_RB (HW-021); it no longer holds off a hardware select. The hazard now is a stuck or mis-set U5 that lets the firmware count reads or raise the cap early. The firmware waits for equal counted reads (SW-005) and GATE_OK_RB must be high (SW-009). TC-219 rows cover the fault cases that stay.
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** U5 gets its supply from +3V3 and measures VDD_U1. An open R_SU1 makes HOLD_OK low. These faults stay without cover, and the owner accepts them for the first board: R6 shorted or open, R26 shorted, R27 open. An open supply pin of U5 can still give a high level.
 
 ### RISK-045 ILIM select switch signal pin above its supply rating while 3V3 is off
 
@@ -521,6 +523,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Verified by:** TC-217
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the surge protection of U1 and the supply pins that stay is unchanged. The series resistor and 5.1 V zener at the TMUX1101 supply pins (DZ14, DZ15) go with the parts. The TPS2553, the regulator and the LEDs still have no local protection; TC-217 stays open.
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the TPS25200 permits 20 V at its input and limits its output, so the switch, U1, U5 and U8 stay below their maximum at a plug-in from zero (by calculation, `hw/sim/scripts/board_supply_options.py`). A loose plug is not covered by a limit; TC-217 measures it.
 
 ### RISK-047 Gate fails open when the hold-off supervisor U5 is missing or not soldered (P1)
 
@@ -563,6 +566,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **ADR-0036 note (2026-12-16, text by the assistant, not reviewed; scores not re-assessed):** HOLD_OK is pulled up to VDD_U1
   through R6 (100 kohm) with R29 (180 kohm) to ground, and reaches GPIO6 without a gate. It stays low when VDD_U1 is absent.
   The divider levels have no worst-case analysis yet.
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** R6 goes to +3V3 and U5 has its supply from +3V3. With VBUS gone and 3V3 still up, U5 measures no VDD_U1 and makes HOLD_OK low.
 
 ### RISK-050 Reset loop under a persistent overload after ADR-0023
 
@@ -586,6 +590,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-208, bring-up O7
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the CC IC stays the only sensor. A solder defect at U1 that sticks CC_OK_1A5 high gives the HIGH_LOCKED budget on a 500 mA source with no independent bound (RISK-003). GPIO6 and U1 keep their handle.
+- **2026-12-25:** the owner chose ENIG for the order (D107), so the cause "uneven HASL surface" goes away. The fine pitch and the single fiducial stay. The scores are not assessed again.
 - **Status:** Open
 
 ### RISK-052 Damping link R22 above the HW-017 resistance or not placed (P1)
@@ -646,6 +651,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed
 - **Verified by:** TC-214
 - **Status:** Open
+- **Plan 34 update (owner approval 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; text by the assistant; scores are not re-assessed here, the owner assesses; no board with this circuit is stored yet):** the load switch limits +5V to 5.25 to 5.55 V in steady state. This is up to 0.25 V above the LED maximum of 5.3 V. The owner accepts this for the first board.
 
 ### RISK-057 The firmware image is the only current limiter (update path, compromise)
 
@@ -708,7 +714,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Hazard / failure mode:** A person with photosensitive epilepsy is exposed to a flashing ring and has a seizure
 - **Cause:** A flow, a shared flow or an event storm flips the ring fast; rotation, gradient scroll, zone overlap or event-driven toggling flashes without a blink node
 - **Severity (1-5):** 5  **Likelihood (1-5):** 2  **Initial risk:** 10 (assistant estimate, plan 30; the owner assesses)
-- **Mitigated by:** SYS-057 (flash stage on the composed final frame); SW-020 (event rate limits); SYS-063 (warning in the manual); the open analysis of `flow-flash-safety-basis.md`
+- **Mitigated by:** SYS-057 (flash stage on the composed final frame); SW-020 (event rate limits); SYS-063 (warning in the manual); the analysis `docs/verification/reports/analysis-flash-limit.md` (limits accepted by the owner, 2026-12-24; its section 6 gives the limit of the claim); the warning in `docs/user/safety.md`
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-354, TC-363. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
@@ -752,3 +758,58 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed.
 - **Verified by:** TC-364. Not yet run.
 - **Status:** Draft (proposed by the assistant on 2026-12-19; the owner has not accepted it)
+
+### RISK-067 A flash operation stops the processor
+
+- **Hazard / failure mode:** The LED current stays high when the USB source gets weaker, or a false fault indication shows
+- **Cause:** The ESP32-C3 runs its program from the flash that it erases. The erase time is not known
+- **Effect:** Overloaded USB source for the time of the operation; frozen light; longer start after a save
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 33; the owner assesses)
+- **Mitigated by:** SW-024
+- **Residual risk (after mitigation):** Not assessed.
+- **Verified by:** TC-372. The host part passed on 2026-12-24 (`docs/verification/reports/sw-settings-unit-tests.md`). The board part is not run. The times of an erase and of a write need a measurement on the board.
+- **Status:** Draft (proposed by the assistant on 2026-12-24; the owner has not accepted it)
+
+### RISK-068 One connection blocks the push receiver
+
+- **Hazard / failure mode:** The light keeps an old state, because a client on the network holds the receiver
+- **Cause:** A server that waits for a slow or stopped client, or reads without end from a client that never stops (RV-050); TLS handshakes run one at a time in Zephyr
+- **Effect:** Push events come late or not at all; after 5 min the stale indication shows (SYS-033)
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 36; the owner assesses)
+- **Mitigated by:** SW-026, SYS-033
+- **Residual risk (after mitigation):** Not assessed. A client that opens stopped handshakes all the time can still block all events (ADR-0044, plan 36 Q4). The owner accepted this for the prototype on 2026-12-25 (D112).
+- **Verified by:** TC-381. Passed on a PC on 2026-12-25 (`docs/verification/reports/sw-push-unit-and-simulation-tests.md`): 5 stopped clients delayed a message by 10 s, and a client that never stops is ended by the limit. Not run on a board.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-069 The unit falls or tips from an accessory
+
+- **Hazard / failure mode:** The unit falls from a wall or a monitor, or the desk stand tips
+- **Cause:** A pull on the cable, a push on the button, a worn lug, an accessory that is not locked
+- **Effect:** Damage of the unit, the screen or the connector; a small, light object falls on a person
+- **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9 (assistant estimate, plan 37; the owner assesses)
+- **Mitigated by:** MECH-007, MECH-008, MECH-017, MECH-018, MECH-019
+- **Residual risk (after mitigation):** Not assessed. Nothing is printed or tested. A side pull of about 1 N at the plug tips the stand in the calculation. The cable leaves at the foot, where a pull of 3 N does not tip it.
+- **Verified by:** TC-307, TC-308, TC-384, TC-385, TC-386. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-070 The Jenkins login goes to a wrong server
+
+- **Hazard / failure mode:** Another person gets the API token of the user
+- **Cause:** A changed address or authority with the stored token; a redirect; a wrong authority; a wrong time that makes an expired certificate valid
+- **Effect:** The other person can use Jenkins with the rights of the user
+- **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, plan 38; the owner assesses)
+- **Mitigated by:** SW-014, SW-029, SYS-030, SYS-031
+- **Residual risk (after mitigation):** Not assessed. A person with the device in hand can read the token until flash encryption is on (RISK-013). This includes an old token after a change, so the guide must tell the user to withdraw it. The guide must also recommend a Jenkins user that can only read.
+- **Verified by:** TC-030, TC-031, TC-358, TC-388. Not yet run for the poll.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)
+
+### RISK-071 Polls lock the account of the user
+
+- **Hazard / failure mode:** The company locks the account after many wrong logins
+- **Cause:** A wrong or expired password in Lumnal, and a poll every few seconds
+- **Effect:** The user cannot log in at work
+- **Severity (1-5):** 3  **Likelihood (1-5):** 2  **Initial risk:** 6 (assistant estimate, plan 38; the owner assesses)
+- **Mitigated by:** SYS-006, SW-028 (240 s between logins, a stop after three, and a reason that the user can see)
+- **Residual risk (after mitigation):** Not assessed. Three wrong logins in 8 min still occur, and three more after each new start. An API token instead of the password avoids most of it.
+- **Verified by:** TC-387. Not yet run.
+- **Status:** Draft (proposed by the assistant on 2026-12-25; the owner has not accepted it)

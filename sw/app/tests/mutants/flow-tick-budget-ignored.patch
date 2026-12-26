@@ -1,0 +1,13 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -684,7 +684,9 @@
+ 		}
+ 	}
+ 	run_timers(e, now_ms, &cost);
+-	check_tick(e, &cost);
++	if (e->n_queued > (uint8_t)CONFIG_LUMNAL_FLOW_FX_MAX) {
++		check_tick(e, &cost);
++	}
+ 	run_effects(e, now_ms);
+ }
+ 

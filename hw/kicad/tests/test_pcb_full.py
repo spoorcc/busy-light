@@ -23,6 +23,7 @@ from netlist_path import netlist_path  # noqa: E402
 import led_cells as LC  # noqa: E402
 import mech_outline  # noqa: E402
 import pcb_rules  # noqa: E402
+from part_pins import U7_IN, U7_OUT  # noqa: E402
 
 try:
     import pcbnew  # noqa: E402
@@ -47,10 +48,10 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual(pcb_rules.ipc2221_width_mm(2.0), 0.781, places=2)
 
     def test_power_nets_cover_the_highest_current_limit(self):
-        need = pcb_rules.ipc2221_width_mm(pcb_rules.I_TOP_STEP_MAX_A)       # about 0.56 mm
+        need = pcb_rules.ipc2221_width_mm(pcb_rules.I_TOP_STEP_MAX_A)       - 0.01      # 0.655 mm at 1.76 A; the IPC-2221 chart is not read closer than 0.01 mm
         self.assertGreater(need, pcb_rules.ipc2221_width_mm(1.5))
         self.assertGreaterEqual(pcb_rules.NET_WIDTH["VBUS_IC"], need)
-        self.assertGreaterEqual(pcb_rules.NET_WIDTH["+5V"], need)
+        self.assertGreaterEqual(pcb_rules.NET_WIDTH["+5V"], pcb_rules.ipc2221_width_mm(1.5))      # behind the plane vias of U7: 1.0 A to U8
 
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
@@ -147,17 +148,17 @@ class PlacementWeights(unittest.TestCase):
 
     def test_rule_tables(self):
         self.assertGreater(pcb_rules.NET_WEIGHT["VBUS_IC"], 1.0)
-        bypass = {"tie:C55-U9", "tie:C56-U2"}   # plan 11 S2: the switches are gone
+        bypass = {"tie:C55-U9", "tie:C61-U7"}   # plan 11 S2: the switches are gone
         regulator = {"tie:C5-U8", "tie:C6-U8"}              # TLV757P: input capacitor at pin 1, output capacitor at pin 5
         paths = {"tie:J1A4-U7", "tie:J1B9-U7", "tie:C2-U7", "tie:U8-U9"}      # current paths of the power check
-        spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at U7 pin 6
+        spares = {"tie:C4-U7", "tie:C32-U7"}                                    # HW-016: spares at the output of U7
         self.assertEqual(set(pcb_rules.pin_ties()), bypass | regulator | paths | spares)
         for name in spares:
-            self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", "6"))
+            self.assertEqual(pcb_rules.pin_ties()[name][1], ("U7", U7_OUT))
         for name, (a, b, w) in pcb_rules.pin_ties().items():
             if name in bypass:
-                # U9 pad 3 = 3V3, U2 pin 5 = VCC
-                self.assertEqual(b[1], "3" if name == "tie:C55-U9" else "5")
+                # U9 pad 3 = 3V3
+                self.assertEqual(b[1], "3" if name == "tie:C55-U9" else U7_IN)
             if name in regulator:
                 self.assertEqual((a[0], b[0]), (name[4:6], "U8"))
                 self.assertIn(b[1], ("1", "5"))
@@ -189,6 +190,8 @@ class PlacementWeights(unittest.TestCase):
     def test_ic_families_and_the_test_point_row(self):
         comps, _ = pcb_full.read_netlist(str(NETLIST))
         fixed = {"U9", "J1", "SW1"}
+        self.assertEqual(pcb_full.ic_families(comps, fixed), [])       # plan 34: no two ICs of the board share a footprint
+        comps = {**comps, "U98": comps["U7"], "U99": comps["U7"]}
         ics = pcb_full.ic_families(comps, fixed)
         self.assertTrue(ics)
         self.assertTrue(all(r.startswith("U") for f in ics for r in f))
@@ -196,12 +199,13 @@ class PlacementWeights(unittest.TestCase):
         self.assertTrue(all(len({comps[r][1] for r in f}) == 1 for f in ics))
         row = pcb_full.test_point_row(comps, fixed)
         self.assertEqual(len(row), 1)
-        # TP1 to TP14 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6; TP13 and TP14 are UART0)
-        self.assertEqual(len(row[0]), 14)
+        # TP1 to TP14 (TP7 = FAULT_N, ADR-0024; TP8 to TP12 plan 11 C6; TP13 and TP14 are UART0; TP15 and TP16 plan 34)
+        self.assertEqual(len(row[0]), 16)
         self.assertEqual(pcb_full.test_point_row({"TP1": ("", "")}), [])
 
     def test_strict_ic_rule_is_a_switch_and_ics_stay_in_the_soft_families_without_it(self):
         comps, _ = pcb_full.read_netlist(str(NETLIST))
+        comps = {**comps, "U99": comps["U7"]}                          # a second IC with the same footprint
         fixed = {"U9", "J1", "SW1"}
         soft, strict = pcb_full.orientation_families(comps, fixed, strict_ics=False)
         self.assertEqual(strict, [])

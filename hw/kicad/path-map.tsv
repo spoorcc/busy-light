@@ -111,3 +111,7 @@ docs/verification/reports/stock-check-button-switches.md	sourcing/snapshots/stoc
 docs/verification/reports/stock-check-ilim-holdoff.md	sourcing/snapshots/stock-check-ilim-holdoff.md
 scripts/fab_missing_lcsc.txt	sourcing/waivers/fab_missing_lcsc.txt
 scripts/fab_owner_waivers.txt	sourcing/waivers/fab_owner_waivers.txt
+hw/kicad/sim/ilim_steps.py	deleted@00ee8f6
+hw/kicad/sim/vdd_u1_clamp.py	deleted@00ee8f6
+hw/kicad/tests/test_ilim_steps.py	deleted@00ee8f6
+hw/kicad/tests/test_vdd_u1_clamp.py	deleted@00ee8f6

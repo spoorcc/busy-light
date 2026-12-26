@@ -9,7 +9,7 @@
   // clockwise from the top, are the positions in hw/kicad/board/lumnal.kicad_pcb (scripts/tests/test_docs_led_layout.py
   // checks them). The gaps are at the connector (right) and at the radio module (left). The 4 LEDs under the centre
   // button are hidden by the logo. The ring is 26 mm in radius on a housing of 32.75 mm, which is 110 px here.
-  // Colours run along the ramp of docs/design.md in the order of the LEDs. The ring pattern in each stage is an
+  // Colours run along the ramp of DESIGN.md in the order of the LEDs. The ring pattern in each stage is an
   // illustration of the design. The device states are not defined yet (plan 29, O2).
   var RAMP = ["#c52525", "#e55e02", "#e57513", "#e6a01c", "#e6d09e", "#308c89", "#1e4e5a"];
   var ANGLES = [65.5, 56.8, 48.0, 39.3, 30.6, 21.8, 13.1, 4.4, 355.6, 346.9, 338.2, 329.4, 320.7, 312.0, 303.2, 294.5, 245.5, 236.8, 228.0, 219.3, 210.6, 201.8, 193.1, 184.4, 175.6, 166.9, 158.2, 149.4, 140.7, 132.0, 123.2, 114.5];

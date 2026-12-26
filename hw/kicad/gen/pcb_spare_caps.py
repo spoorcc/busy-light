@@ -4,7 +4,7 @@
 Usage: python3 pcb_spare_caps.py <in.kicad_pcb> <out.kicad_pcb> <full.kicad_sch>      (needs pcbnew; routing is done afterwards by pcb_fix.py)
 1. The value text of C2 to C6 and of the spares follows the generator table (`layout_full.PARTS`).
 2. C4 and C32 are marked do-not-populate. C32 is a copy of C4 (same footprint, +5V on pad 1, GND on pad 2) on the
-   nearest copper-free spot to U7 pin 6, found by the pure function `find_spot`.
+   nearest copper-free spot to the output pad of U7, found by the pure function `find_spot`.
 Geometry is in pure functions (tests/test_pcb_spare_caps.py); the DRC of the result is the check.
 """
 from __future__ import annotations
@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 import re
 import sys
+
+from part_pins import U7_OUT
 
 Rect = tuple[float, float, float, float]
 
@@ -92,7 +94,7 @@ def main(argv: list[str]) -> int:
     if b.FindFootprintByReference("C32") is None:
         c4 = b.FindFootprintByReference("C4")
         u7 = b.FindFootprintByReference("U7")
-        pin6 = [p for p in u7.Pads() if p.GetNumber() == "6"][0].GetPosition()
+        out_pad = [p for p in u7.Pads() if p.GetNumber() == U7_OUT][0].GetPosition()
         outline = pcbnew.SHAPE_POLY_SET()
         b.GetBoardPolygonOutlines(outline, False)
 
@@ -132,7 +134,7 @@ def main(argv: list[str]) -> int:
                 z = b.GetArea(i)
                 if z.GetIsRuleArea():
                     obstacles.append(box(z.GetBoundingBox()))
-            spot = find_spot(size, (mm(pin6.x), mm(pin6.y)), obstacles, inside, margin=margin, radius=radius)
+            spot = find_spot(size, (mm(out_pad.x), mm(out_pad.y)), obstacles, inside, margin=margin, radius=radius)
             if spot is not None:
                 break
         if spot is None:
@@ -153,7 +155,7 @@ def main(argv: list[str]) -> int:
         b.Add(c32)
         if bottom:                                  # Flip() needs the footprint on a board
             c32.Flip(c32.GetPosition(), False)
-        print("C32 at", spot, "distance to U7 pin 6 %.2f mm" % math.hypot(spot[0] - mm(pin6.x), spot[1] - mm(pin6.y)))
+        print("C32 at", spot, "distance to the U7 output pad %.2f mm" % math.hypot(spot[0] - mm(out_pad.x), spot[1] - mm(out_pad.y)))
     for ref, fields in schematic_fields(text).items():     # DRC parity compares these fields with the symbol
         f = b.FindFootprintByReference(ref)
         if f is not None:

@@ -184,13 +184,23 @@ class LabelOwner(unittest.TestCase):
         self.assertFalse(F.label_belongs((11.5, 9.5, 14.5, 10.5), (10.0, 10.0), [(16.0, 10.0)]))
 
 
+class NameOwner(unittest.TestCase):
+    def test_a_name_nearer_to_another_named_part_does_not_belong(self):
+        """The first render of the plan 34 board had "TVS1" directly below R22: near its part, but it read as the name of R22."""
+        tvs1, r22 = (50.0, 35.0, 51.5, 38.0), (44.0, 35.0, 48.5, 37.0)
+        self.assertTrue(F.near_part((44.5, 37.3, 48.4, 39.1), tvs1))
+        self.assertFalse(F.name_belongs((44.5, 37.3, 48.4, 39.1), tvs1, [r22]))
+        self.assertTrue(F.name_belongs((49.8, 38.3, 53.6, 40.1), tvs1, [r22]))
+        self.assertFalse(F.name_belongs((60.0, 38.3, 64.0, 40.1), tvs1, []))      # too far
+
+
 class FabReferences(unittest.TestCase):
     """Plan 22 S3 item 7 (DQ-07, D49, D63): key references on the silkscreen, the others on the Fab layer, no bottom map."""
 
     def test_the_key_references_are_the_parts_a_person_looks_for_when_measuring(self):
         """Owner 2026-12-16: the first and last LED of each arc (D1, D16, D17, D32), the four middle LEDs (D33 to D36), and the parts that are probed."""
-        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 15)), "TVS2",
-                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U2", "U5", "U7", "U8", "U11", "U16", "DZ1", "TVS1", "R22", "R_ILIM1"))
+        self.assertEqual(F.KEY_REFS, ("J1", "SW1", "U9", *("TP%d" % i for i in range(1, 17)), "TVS2",
+                                      "D1", "D16", "D17", "D32", "D33", "D34", "D35", "D36", "U1", "U5", "U7", "U8", "U11", "U16", "TVS1", "R22", "R_ILIM1"))
 
     def test_text_floors_are_those_of_the_gate(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))

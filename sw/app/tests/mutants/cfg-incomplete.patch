@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -551,7 +551,7 @@
+ 			return -ENOTEMPTY;
+ 		}
+ 	}
+-	return erase_all(s, bit(s->sector)) ? -ENOENT : -ENOTEMPTY;
++	return (erase_all(s, bit(s->sector)), -ENOENT);
+ }
+ 
+ int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t *payload,

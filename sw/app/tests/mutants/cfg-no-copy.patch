@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -527,7 +527,7 @@
+ 
+ 	s->sector = im->sector;
+ 	s->end = c->end[im->sector];
+-	if ((candidate != 0U) || ((c->damaged & bit(im->sector)) != 0U)) {
++	if (candidate != 0U) {
+ 		if (!copy(s, c, im, payload)) {
+ 			return 0; /* nothing more is erased, and there is no room */
+ 		}

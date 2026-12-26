@@ -2,17 +2,18 @@
 """Housing generator, concept B (opaque base + translucent lid), prototype geometry.
 
 Run headless: scripts/ci_mech.sh (it pipes exec(open(this file).read()) into freecad -c).
-Traces to MECH-001, MECH-004, MECH-006, MECH-007, MECH-009, MECH-015 (ADR-0011, ADR-0014,
-ADR-0026, ADR-0027; centre button: docs/plans/17-centre-button-housing.md).
+Traces to MECH-001, MECH-004, MECH-006, MECH-007, MECH-009, MECH-015, MECH-016 (ADR-0011,
+ADR-0014, ADR-0026, ADR-0027, ADR-0045; centre button: docs/plans/17-centre-button-housing.md).
 Dimensions come from mech/analysis/housing_params.py (one source, also used by the checks).
-Scope: base with USB-C window, annular bayonet groove (lips, stop, detent), PCB posts and snap
-hooks, lid spigot with grooves; lid with skirt, snap bumps, the aperture of the centre disc and
-the wall ring; the centre disc (at rest) and its split stop ring (button_geometry.py). The side
-button hole of plan 05 is removed (superseded by ADR-0026). NOT modelled: the release tab of the
-bayonet, the disc support springs (open in ADR-0026), the construction A cap, inserts and light
-walls of ADR-0027 (the lid is one plate), the PCB itself (a board cylinder of the stored round
-58.5 mm board, J1, the whole module, the ring LEDs, the switch and the centre LEDs are stand-ins
-for the interference check). Sized for the round 58.5 mm board since 2026-12-07 (65.5 mm housing).
+Scope: base with the flat USB face, the parts that hold the board (usb_side.py, ADR-0045), annular
+bayonet groove (lips, stop) and the tracks of the release finger, lid spigot with grooves; lid
+with skirt, snap bumps, the aperture of the centre disc and the wall ring; the centre disc (at
+rest) and its split stop ring (button_geometry.py). The side button hole of plan 05 is removed
+(superseded by ADR-0026). NOT modelled: the disc support springs (open in ADR-0026), the
+construction A cap, inserts and light walls of ADR-0027 (the lid is one plate), the PCB itself (a
+board cylinder of the stored round 58.5 mm board, J1, the whole module, the ring LEDs, the switch
+and the centre LEDs are stand-ins for the interference check). Sized for the round 58.5 mm board
+since 2026-12-07 (65.5 mm housing).
 Output goes to the build folder (not committed).
 """
 
@@ -28,6 +29,7 @@ sys.path.insert(0, "mech/freecad")
 import bayonet_geometry as bg  # noqa: E402
 import button_geometry as btn  # noqa: E402
 import housing_params as p  # noqa: E402
+import usb_side as usb  # noqa: E402
 
 BUILD = os.environ.get("MECH_BUILD_DIR", "build/mech")
 os.makedirs(BUILD, exist_ok=True)
@@ -54,7 +56,8 @@ def box_at(size, corner, az):
     return rot_z(Part.makeBox(*size, V(*corner)), az)
 
 
-def build_base():
+def build_base(ribs=True):
+    """The base; ribs=False leaves out the crush ribs, for the interference checks."""
     # wall with a chamfered inner ledge from LEDGE_Z to H_JOINT so that the spigot has support
     r_spig_out = R_OUT - p.SKIRT_T - p.SPIGOT_CLEAR
     r_spig_in = r_spig_out - p.SPIGOT_T
@@ -76,14 +79,9 @@ def build_base():
             az,
         )
         base = base.cut(groove)
-    # USB-C window through the wall at azimuth 0 (+X)
-    base = base.cut(
-        Part.makeBox(
-            p.WALL * 3, p.WIN_W, p.WIN_H, V(R_IN - p.WALL, -p.WIN_W / 2, p.WIN_ZC - p.WIN_H / 2)
-        )
-    )
-    # annular bayonet groove with lock lips, stop and detent in the back (z = 0 side)
-    base = base.cut(bg.groove_cut())
+    base = usb.flat_face(base)
+    # annular bayonet groove with lock lips and stop, and the finger tracks, in the back
+    base = base.cut(bg.groove_cut()).cut(bg.tracks_cut())
     # PCB posts under the board, none at the USB-C azimuth
     for az in p.POST_DEG:
         post = box_at(
@@ -92,21 +90,8 @@ def build_base():
             az,
         )
         base = base.fuse(post)
-    # PCB snap hooks: arm on the wall, lip over the board edge, in the hook keep-outs of the board.
-    z_top = p.Z_PCB_BOT + p.T_PCB
-    assert len(p.HOOK_DEG) == p.HOOK_COUNT
-    for az in p.HOOK_DEG:
-        arm = box_at(
-            (R_IN - p.HOOK_R - 0.2 + 0.4, p.HOOK_W, z_top + 0.4 - p.FLOOR),
-            (p.HOOK_R + 0.2, -p.HOOK_W / 2, p.FLOOR),
-            az,
-        )
-        lip = box_at(
-            (p.HOOK_LIP + 0.5, p.HOOK_W, 0.8),
-            (p.HOOK_R - p.HOOK_LIP, -p.HOOK_W / 2, z_top + 0.4),
-            az,
-        )
-        base = base.fuse(arm).fuse(lip)
+    for part in usb.board_supports(ribs):
+        base = base.fuse(part)
     return base.removeSplitter()
 
 
@@ -170,6 +155,41 @@ def board_parts():
     return out
 
 
+RIB_MAX_MM3 = 0.6  # four crush ribs, 0.2 mm into the largest board
+
+
+def check_board_and_plug(parts):
+    """MECH-004, MECH-009, MECH-016: the board, the connector and the plugs in the housing."""
+    clean = build_base(ribs=False)
+    for extra in (0.0, p.TOL_PCB_D):
+        clash = clean.common(usb.board(extra)).Volume
+        assert clash < EPS_MM3, f"board +{extra} mm interferes with the base: {clash:.3f} mm3"
+    crushed = parts["base"].common(usb.board(p.TOL_PCB_D)).Volume
+    assert EPS_MM3 < crushed < RIB_MAX_MM3, f"crush ribs: {crushed:.3f} mm3"
+    print(f"housing: board clear of the base; the crush ribs press {crushed:.2f} mm3")
+    for name in ("lid", "disc", "stop_ring"):
+        clash = parts[name].common(usb.board()).Volume
+        assert clash < EPS_MM3, f"board interferes with the {name}: {clash:.2f} mm3"
+    # a board that is turned by more than the play hits the key
+    wrong = rot_z(usb.board(), 3.0)
+    assert clean.common(wrong).Volume > EPS_MM3, "the key does not stop a turned board"
+    solids = {
+        "J1 shell": usb.shell(),
+        "plug, Type-C envelope": usb.plug(depth=0.3),
+        "plug, body 16 x 9 mm": usb.plug(p.PLUG_BODY_W, p.PLUG_BODY_H, depth=0.3),
+        "angled plug": usb.angled_plug(),
+    }
+    for sname, solid in solids.items():
+        for name, shape in parts.items():
+            clash = shape.common(solid).Volume
+            assert clash < EPS_MM3, f"{sname} interferes with the {name}: {clash:.3f} mm3"
+    gap = clean.distToShape(usb.shell())[0]
+    mouth = usb.shell().BoundBox.XMax - p.USB_FACE_X
+    print(
+        f"housing: plugs clear; mouth {mouth:.2f} mm in front of the face, shell gap {gap:.2f} mm"
+    )
+
+
 def main():
     doc = App.newDocument("lumnal_housing")
     parts = {
@@ -212,20 +232,11 @@ def main():
     gap = parts["disc"].BoundBox.ZMin - (p.Z_SW_TOP)
     print(f"housing: plunger pad {gap:.2f} mm above the switch top at rest")
     assert gap > 0, "plunger pad rests on the switch"
-    # the board (D 58.5, 1.6 thick) must fit between posts, hooks and wall without touching them
-    board = cyl(p.D_PCB / 2.0, p.T_PCB, p.Z_PCB_BOT)
-    clash = parts["base"].common(board).Volume
-    assert clash < EPS_MM3, f"board interferes with the base: {clash:.2f} mm3"
-    print("housing: board/base interference volume 0 mm3")
-    for name in ("lid", "disc", "stop_ring"):
-        clash = parts[name].common(board).Volume
-        assert clash < EPS_MM3, f"board interferes with the {name}: {clash:.2f} mm3"
-    # the J1 shell must sit in the window: a slab of wall around it is cut away
-    j1 = board_parts()["J1"]
-    assert j1.BoundBox.XMax > R_IN, "J1 does not reach into the wall (V1_MOUTH_IN)"
-    print(f"housing: J1 mouth at r {j1.BoundBox.XMax:.2f} mm, wall inner face at {R_IN:.2f} mm")
-    box = parts["base"].BoundBox.XLength
+    check_board_and_plug(parts)
+    box = parts["base"].BoundBox.YLength
     assert math.isclose(box, p.D_OUT, abs_tol=1e-3), "outer diameter differs from the parameter"
+    # for housing_assembly.py: the base without the crush ribs
+    build_base(ribs=False).exportBrep(os.path.join(BUILD, "base_without_ribs.brep"))
     doc.recompute()
     for name, shape in parts.items():
         shape.exportStep(os.path.join(BUILD, f"{name}.step"))

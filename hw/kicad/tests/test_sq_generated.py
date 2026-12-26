@@ -23,6 +23,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "gen"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import layout_full  # noqa: E402
+import part_pins  # noqa: E402
 from hwq import gate  # noqa: E402
 from sheet_build import build_sheet  # noqa: E402
 
@@ -48,6 +49,10 @@ class GeneratedSheet(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls._tmp.cleanup()
+
+    def test_the_policy_names_the_output_pad_of_u7(self):
+        sources = {(s["net"], s["ref"]): s["pin"] for s in json.loads(POLICY.read_text(encoding="utf-8"))["rail_sources"]}
+        self.assertEqual(sources[("+5V", "U7")], part_pins.U7_OUT)
 
     def rule(self, name):
         res = self.report["rules"][name]
@@ -99,11 +104,11 @@ class GeneratedSheet(unittest.TestCase):
         ring = [(c.led, c.cap) for c in led_cells.chain_order()]      # the rows of the sheet follow the chain
         half = lambda cells: {r for pair in cells for r in pair}  # noqa: E731
         expected = [
-            {"J1", "TVS1", "R24", "R25", "U16", "U1", "R21", "R1", "R28", "U2", "C56", "TP9",
-             "U5", "R26", "R27", "R6", "R29", "C33", "C34", "C1"},
+            {"J1", "TVS1", "R24", "R25", "U16", "U1", "R21", "R1", "TP9",
+             "U5", "R26", "R27", "R6", "C33", "C34", "C1"},
             {"U7", "C2", "C3", "R_ILIM1", "R8", "TP7", "TP1", "TP2", "TP3", "TP8", "TP10", "U8", "C5", "C6", "R22",
-             "TP11", "TP12", "R_SU1", "C26", "DZ1"},
-            {"U9", "R23", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U11",
+             "TP11", "TP12", "R_SU1", "C26", "C61", "R30", "TP15", "TP16"},
+            {"U9", "R23", "R28", "R31", "R32", "R9", "C7", "TP5", "TP6", "R16", "R17", "C55", "R12", "SW1", "TVS2", "U11",
              "R11", "TP4", "R10", "C60", "TP13", "TP14"},
             half(ring[:18]),
             half(ring[18:]) | {"C4", "C32"},
@@ -148,9 +153,9 @@ class GeneratedSheet(unittest.TestCase):
     def test_sq06_text_is_legible(self):
         self.rule("SQ-06")
 
-    def test_sq07_one_pull_per_node_and_rail_with_the_approved_waiver(self):
+    def test_sq07_one_pull_per_node_and_rail_without_a_waiver(self):
         self.rule("SQ-07")
-        self.assertEqual(len(self.report["rules"]["SQ-07"]["waived"]), 1)
+        self.assertEqual(self.report["rules"]["SQ-07"]["waived"], [])   # ADR-0043: R1 and R28 pull two nets; the waiver of DEV-011 is removed
 
     def test_sq08_one_esd_array_per_connector(self):  # S2b, ADR-0035
         self.rule("SQ-08")

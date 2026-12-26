@@ -9,7 +9,7 @@ the board file itself. A part position is the centre of the placer's part extent
 
 Copper checks (plan 11 S3, C2 and C7; HW-009 amendment criterion 3; every board, the document gets `copper` and
 `copper_failed`): `strip` (no +3V3 copper closer than 3.0 mm, edge of copper to the antenna strip, any layer) and `vias` (at least
-2 +5V vias on the main In2 +5V fill, reached from U7 pad 6 over F.Cu +5V tracks alone; on a two-layer board there is no +5V plane and the row says
+2 +5V vias on the main In2 +5V fill, reached from the output pad of U7 over F.Cu +5V tracks alone; on a two-layer board there is no +5V plane and the row says
 `not_applicable: no +5V plane`, outside `missing` and `copper_failed`). A missing item gives `met: null`, counts in
 `missing` and makes the exit code 2. The document names the board: `board`, `board_sha256`, `revision` (criterion 4; plan 20).
 
@@ -26,6 +26,7 @@ import sys
 import pcbnew
 
 import pcb_full
+from part_pins import U7_OUT
 
 
 def part_centre(fp):
@@ -206,7 +207,7 @@ def _main_fill(board, net):
     return best
 
 
-def via_check(board, ref="U7", pad_num="6", limit=VIA_MIN):
+def via_check(board, ref="U7", pad_num=U7_OUT, limit=VIA_MIN):
     """Row of check `vias`: +5V vias on the main In2 fill reached from the pad over F.Cu tracks of its net alone, without
     crossing another pad."""
     row = {"name": "vias", "limit": limit, "measured": None, "met": None}

@@ -2,8 +2,9 @@
 """Add KiKit tab annotations to a copy of a round board for the order panel (plan 08 4.5; HW-008).
 
 Usage (KiCad Python with pcbnew and KiKit 1.8.1):
-  panel_tabs.py <board.kicad_pcb> <out.kicad_pcb> [--azimuths 45,120,215,325] [--width 3]
-                [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json]
+  panel_tabs.py <board.kicad_pcb> <out.kicad_pcb> [--azimuths 45,120,215,325] [--width 5]
+                [--min-cap-mm 3] [--min-pad-mm 1] [--report tabs.json] [--check-only]
+`--check-only` runs the checks and writes no board; it needs no KiKit.
 
 The input board is not changed. The copy gets one `kikit:Tab` footprint per azimuth; `kikit
 panelize` with `tabs.type = annotation` (scripts/panel.json) then makes each tab from that point
@@ -29,6 +30,7 @@ the bottom rail. The annotation origin is 0.5 mm outside the board bounding box 
 footprints whose origin is within 1 mm of it).
 
 Checks (exit 1 when one fails; the board copy is written in any case):
+- every tab is at least MIN_TAB_WIDTH_MM wide;
 - every tab is at least EDGE_CLEARANCE_MM along the edge from each feature of the set for the
   board (`edge_features`: EDGE_FEATURES for the R 29.25 board; the radius is read from Edge.Cuts
   and any other radius is refused);
@@ -78,6 +80,8 @@ RADIUS_TOL_MM = 0.5
 EDGE_CLEARANCE_MM = 2.0
 # Assumption of this script: a pad this close to the cut loses copper or solder to the break.
 MIN_PAD_MM = 1.0
+# JLCPCB asks for tabs of at least 5 mm (plan 34 point 11, L7).
+MIN_TAB_WIDTH_MM = 5.0
 DEFAULT_AZIMUTHS = (45.0, 120.0, 215.0, 325.0)
 ORIGIN_OUTSIDE_MM = 0.5
 MIN_SIN = math.sin(math.radians(20.0))  # a vertical tab needs an edge that is not close to vertical
@@ -218,6 +222,11 @@ def check_tabs(
     report: list[dict[str, Any]] = []
     fails: list[str] = []
     features = edge_features(radius)
+    fails += [
+        f"tab {t.azimuth:g} deg: width {t.width:g} mm (< {MIN_TAB_WIDTH_MM:g} mm)"
+        for t in tabs
+        if t.width < MIN_TAB_WIDTH_MM
+    ]
     for t in tabs:
         gaps = sorted((edge_gap(t.azimuth, t.width, radius, f), f[0]) for f in features)
         caps = nearest_pads(t.cut, cap_pads)
@@ -291,10 +300,11 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("board")
     p.add_argument("out")
     p.add_argument("--azimuths", default=",".join(f"{a:g}" for a in DEFAULT_AZIMUTHS))
-    p.add_argument("--width", type=float, default=3.0)
+    p.add_argument("--width", type=float, default=MIN_TAB_WIDTH_MM)
     p.add_argument("--min-cap-mm", type=float, default=3.0)
     p.add_argument("--min-pad-mm", type=float, default=MIN_PAD_MM)
     p.add_argument("--report", default=None)
+    p.add_argument("--check-only", action="store_true")
     args = p.parse_args(argv)
     pcbnew = _pcbnew()
     board = pcbnew.LoadBoard(args.board)
@@ -325,11 +335,12 @@ def main(argv: Sequence[str]) -> int:
     }
     rule = PadRule(other_pads(all_pads), args.min_pad_mm)
     report, fails = check_tabs(tabs, centre[2], cap_pads, args.min_cap_mm, rule)
-    # Fixed ids: KiCad saves footprints in id order and KiKit numbers the mouse bites in that order,
-    # so random ids would make the panel and its Gerbers differ from build to build.
-    pcbnew.KIID.SeedGenerator(KIID_SEED)
-    _add_annotations(board, tabs)
-    pcbnew.SaveBoard(args.out, board)
+    if not args.check_only:
+        # Fixed ids: KiCad saves footprints in id order and KiKit numbers the mouse bites in that
+        # order, so random ids would make the panel and its Gerbers differ from build to build.
+        pcbnew.KIID.SeedGenerator(KIID_SEED)
+        _add_annotations(board, tabs)
+        pcbnew.SaveBoard(args.out, board)
     doc = {
         "board": args.board,
         "centre_mm": [round(centre[0], 4), round(centre[1], 4)],

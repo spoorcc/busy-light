@@ -85,7 +85,7 @@ def test_edge_gap_along_the_circle() -> None:
 
 
 def test_default_azimuths_clear_every_edge_feature() -> None:
-    tabs = [pt.make_tab(BOARD_CIRCLE, az, 3.0, BBOX_Y_BOARD) for az in pt.DEFAULT_AZIMUTHS]
+    tabs = [pt.make_tab(BOARD_CIRCLE, az, 5.0, BBOX_Y_BOARD) for az in pt.DEFAULT_AZIMUTHS]
     report, fails = pt.check_tabs(tabs, BOARD_CIRCLE[2], {}, 3.0)
     assert fails == []
     assert all(e["nearest_edge_feature"]["gap_mm"] >= pt.EDGE_CLEARANCE_MM for e in report)
@@ -115,6 +115,14 @@ def test_capacitor_near_the_tab_cut_fails() -> None:
     report, fails = pt.check_tabs([t], BOARD_CIRCLE[2], far, 3.0)
     assert [f for f in fails if "capacitor" in f] == []
     assert report[0]["nearest_capacitors"] == [{"ref": "C11", "mm": 5.0}]
+
+
+def test_a_tab_below_five_millimetres_fails() -> None:
+    for width, bad in ((4.9, True), (5.0, False)):
+        t = pt.make_tab(BOARD_CIRCLE, 105.0, width, BBOX_Y_BOARD)
+        _, fails = pt.check_tabs([t], BOARD_CIRCLE[2], {})
+        assert (fails != []) is bad
+    assert pt.MIN_TAB_WIDTH_MM == 5.0  # noqa: PLR2004
 
 
 def test_box_distance() -> None:
@@ -165,7 +173,8 @@ def test_the_features_match_the_housing_models() -> None:
     assert len(feats) == len(pt.EDGE_FEATURES)
 
 
-def test_the_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
+def test_the_tab_azimuths_are_the_ones_of_pcb_rules(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "hw" / "kicad" / "gen"))  # pcb_rules reads part_pins
     rules = load("pcb_rules", ROOT / "hw" / "kicad" / "gen" / "pcb_rules.py")
     assert rules.TAB_AZIMUTHS == TAB_AZIMUTHS
     assert (
@@ -174,16 +183,16 @@ def test_the_tab_azimuths_are_the_ones_of_pcb_rules() -> None:
 
 
 def test_the_tab_azimuths_clear_every_feature_by_the_computed_gaps() -> None:
-    tabs = [pt.make_tab(BOARD_CIRCLE, az, 3.0, BBOX_Y_BOARD) for az in TAB_AZIMUTHS]
+    tabs = [pt.make_tab(BOARD_CIRCLE, az, 5.0, BBOX_Y_BOARD) for az in TAB_AZIMUTHS]
     report, fails = pt.check_tabs(tabs, BOARD_CIRCLE[2], {})
     assert fails == []
     gaps = {e["azimuth"]: e["nearest_edge_feature"]["gap_mm"] for e in report}
-    # plan 08 section S: 285 to the hook at 300 (housing.py) 4.2, 105 to the notch 4.7,
-    # 330 to J1 8.5, 217.5 to the hook at 180 15.6
-    assert gaps[285.0] == pytest.approx(4.2, abs=0.05)
-    assert gaps[105.0] == pytest.approx(4.7, abs=0.05)
-    assert gaps[330.0] == pytest.approx(8.5, abs=0.05)
-    assert gaps[217.5] == pytest.approx(15.6, abs=0.05)
+    # Plan 08 section S less 1 mm for the 5 mm tab (plan 34): 285 to the hook at 300 (housing.py),
+    # 105 to the notch, 330 to J1, 217.5 to the hook at 180
+    assert gaps[285.0] == pytest.approx(3.2, abs=0.05)
+    assert gaps[105.0] == pytest.approx(3.7, abs=0.05)
+    assert gaps[330.0] == pytest.approx(7.5, abs=0.05)
+    assert gaps[217.5] == pytest.approx(14.6, abs=0.05)
     assert all(g >= pt.EDGE_CLEARANCE_MM for g in gaps.values())
     for t in tabs:
         assert abs(math.sin(math.radians(t.azimuth))) >= pt.MIN_SIN

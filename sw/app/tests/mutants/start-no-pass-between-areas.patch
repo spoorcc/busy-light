@@ -1,0 +1,10 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -36,7 +36,6 @@
+ 	power_cap_zephyr_set_frame_hook(NULL, NULL);
+ 	power_cap_zephyr_pass();
+ 	rc = identity_load(flash->identity, stack, size);
+-	power_cap_zephyr_pass();
+ 	if (rc != 0) {
+ 		LOG_ERR("identity: %d, no push receiver", rc);
+ 	}

@@ -1,0 +1,8 @@
+--- a/sw/app/src/app_frame.c
++++ b/sw/app/src/app_frame.c
+@@ -7,5 +7,4 @@
+ void app_frame_pass(void *user, uint32_t now_ms)
+ {
+ 	flow_thread_show(user, now_ms);
+-	cfg_service_step(now_ms); /* at most one write of 64 bytes, no erase (SW-024) */
+ }

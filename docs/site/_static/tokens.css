@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Design tokens of every Lumnal page (DESIGN.md section 3). One source for each scale:
+   space, type and breakpoints from IBM Carbon, radius from Material 3, target size from Apple and Material.
+   Names give the size in px at a root size of 16 px. scripts/check_design_tokens.py refuses other values. */
+:root {
+  --space-2: .125rem; --space-4: .25rem; --space-8: .5rem; --space-12: .75rem; --space-16: 1rem;
+  --space-24: 1.5rem; --space-32: 2rem; --space-40: 2.5rem; --space-48: 3rem; --space-64: 4rem;
+  --space-80: 5rem; --space-96: 6rem;
+
+  --text-12: .75rem; --text-14: .875rem; --text-16: 1rem; --text-20: 1.25rem; --text-28: 1.75rem;
+  --text-32: 2rem; --text-42: 2.625rem; --text-54: 3.375rem;
+
+  --radius-4: 4px; --radius-8: 8px; --radius-12: 12px; --radius-16: 16px; --radius-28: 28px; --radius-full: 999px;
+
+  /* controls: 32 px for a mouse, 44 px for a finger; the web interface of the device is always for a finger */
+  --control: 2rem; --control-touch: 2.75rem; --control-primary: 3.5rem;
+}
+@media (pointer: coarse) { :root { --control: var(--control-touch); } }
+/* breakpoints cannot be variables: use only 42rem (672 px) and 66rem (1056 px) in a media query */

@@ -63,13 +63,14 @@ G01*
 M02*
 """
 
-# The board's parts (plan 20 S1a port): one ILIM resistor, R_ILIM1 = 16.2k 0.1 % (HW-020,
-# plan 13 S4, sourcing table C728583), and U5 = TPS3808G01 in SOT-23-6 (ADR-0025).
+# The board's parts (plan 20 S1a port): one ILIM resistor, R_ILIM1 = 61.9k 0.1 % (HW-020,
+# ADR-0043, part record C326740), and U5 = TPS3808G01 in SOT-23-6 (ADR-0025).
 PARTS = [
-    footprint("R_ILIM1", "16.2k 0.1%"),
+    footprint("R_ILIM1", "61.9k 0.1%"),
     footprint("C1", "100n", "Capacitor_SMD:C_0603_1608Metric"),
     footprint("U5", "TPS3808G01", "Package_TO_SOT_SMD:SOT-23-6"),
     footprint("J1", "USB-C receptacle", "CUSTOM:USB_C", attrs="through_hole"),
+    footprint("J9", "pin header", "CUSTOM:HEADER", attrs="through_hole"),
     footprint("C4", "DNP spare", "Capacitor_SMD:C_1206_3216Metric", attrs="smd dnp"),
     footprint(
         "TP1",
@@ -84,9 +85,10 @@ PARTS = [
     footprint("H1", "MountingHole", "MountingHole:MountingHole_2.2mm_M2", attrs=""),
 ]
 BOM_ROWS = [
-    ("16.2k 0.1%", "R_ILIM1", "R_0603", "C728583"),
+    ("61.9k 0.1%", "R_ILIM1", "R_0603", "C326740"),
     ("100n", "C1", "C_0603", "C1591"),
     ("TPS3808G01", "U5", "SOT-23-6", ""),
+    ("USB-C receptacle", "J1", "USB_C", "C7095263"),
 ]
 CPL_ROWS = [(r[1], 10.0 + i, 10.0, "T") for i, r in enumerate(BOM_ROWS)]
 
@@ -180,7 +182,9 @@ def test_exclusion_rules() -> None:
         return fc.Footprint(ref, "v", lib, "F.Cu", frozenset(attrs))
 
     assert fc.exclusion_reason(fpr("R1")) is None
-    assert "through-hole" in str(fc.exclusion_reason(fpr("J1", attrs=("through_hole",))))
+    assert "through-hole" in str(fc.exclusion_reason(fpr("J9", attrs=("through_hole",))))
+    assert fc.exclusion_reason(fpr("J1", attrs=("through_hole",))) is None  # the shop fits J1
+    assert fc.exclusion_reason(fpr("J1", attrs=("through_hole", "dnp"))) == "do not populate"
     assert fc.exclusion_reason(fpr("C4", attrs=("smd", "dnp"))) == "do not populate"
     assert fc.exclusion_reason(fpr("TP3")) == "test point"
     assert fc.exclusion_reason(fpr("FID2")) == "fiducial"
@@ -227,14 +231,14 @@ def test_good_package_passes_every_check(tmp_path: Path) -> None:
 
 
 def test_bottom_layer_row_fails(tmp_path: Path) -> None:
-    cpl = [*CPL_ROWS[:-1], ("U5", 14.0, 10.0, "B")]
+    cpl = [*CPL_ROWS[:-2], ("U5", 14.0, 10.0, "B"), CPL_ROWS[-1]]
     res, _ = check(tmp_path, cpl=cpl)
     assert not res["cpl_top_layer"].ok
     assert "U5" in res["cpl_top_layer"].detail
 
 
 def test_point_outside_the_panel_or_in_a_cutout_fails(tmp_path: Path) -> None:
-    cpl = [*CPL_ROWS[:-2], ("C1", 25.0, 30.0, "T"), ("U5", 70.0, 10.0, "T")]
+    cpl = [CPL_ROWS[0], ("C1", 25.0, 30.0, "T"), ("U5", 70.0, 10.0, "T"), CPL_ROWS[-1]]
     res, _ = check(tmp_path, cpl=cpl)
     assert not res["cpl_inside_panel"].ok
     assert "C1, U5" in res["cpl_inside_panel"].detail
@@ -251,16 +255,16 @@ def test_bom_and_cpl_must_agree(tmp_path: Path) -> None:
 def test_assembled_ref_missing_from_the_order_fails(tmp_path: Path) -> None:
     res, _ = check(tmp_path, bom=BOM_ROWS[:-1], cpl=CPL_ROWS[:-1])
     assert not res["assembled_refs_once"].ok
-    assert "not in the BOM: U5" in res["assembled_refs_once"].detail
+    assert "not in the BOM: J1" in res["assembled_refs_once"].detail
 
 
 def test_excluded_refs_must_not_be_ordered(tmp_path: Path) -> None:
-    bom = [*BOM_ROWS, ("USB-C", "J1", "USB_C", "C7095263"), ("DNP spare", "C4", "C_1206", "")]
-    cpl = [*CPL_ROWS, ("J1", 20.0, 20.0, "T"), ("C4", 21.0, 20.0, "T")]
+    bom = [*BOM_ROWS, ("header", "J9", "HEADER", "C1"), ("DNP spare", "C4", "C_1206", "")]
+    cpl = [*CPL_ROWS, ("J9", 20.0, 20.0, "T"), ("C4", 21.0, 20.0, "T")]
     res, _ = check(tmp_path, bom=bom, cpl=cpl)
     assert not res["no_excluded_refs"].ok
     assert "C4 (do not populate)" in res["no_excluded_refs"].detail
-    assert "J1 (through-hole" in res["no_excluded_refs"].detail
+    assert "J9 (through-hole" in res["no_excluded_refs"].detail
 
 
 def test_ref_that_is_not_on_the_board_fails(tmp_path: Path) -> None:
@@ -273,16 +277,17 @@ def test_ref_that_is_not_on_the_board_fails(tmp_path: Path) -> None:
 
 def test_ilim_resistors_need_the_exact_values(tmp_path: Path) -> None:
     """RV-016 row 28: "27.7k 0.1%" (the superseded trim T1) passed the old substring test."""
-    for wrong in ("16.2k 1%", "27.7k 0.1%"):
+    for wrong in ("61.9k 1%", "27.7k 0.1%"):
         bom = [(wrong, *BOM_ROWS[0][1:]) if r[1] == "R_ILIM1" else r for r in BOM_ROWS]
         res, _ = check(tmp_path, bom=bom)
         assert not res["ilim_values"].ok, wrong
-        assert f"R_ILIM1={wrong!r} (expected '16.2k 0.1%')" in res["ilim_values"].detail
+        assert f"R_ILIM1={wrong!r} (expected '61.9k 0.1%')" in res["ilim_values"].detail
 
 
-BOARD_NET = KICAD / "tests" / "data" / "board.net"
-# U16 replaced U6, TVS3 and TVS4 (plan 22 S5); U10 and C59 gone, R29, C60, TP13, TP14 new (ADR-0036)
-BOARD_PARTS = 133
+# The netlist of the generator. Plan 34 took U2, C56, DZ1 and R29 away;
+# C61, R30 to R32, TP15 and TP16 are new.
+BOARD_NET = KICAD / "tests" / "data" / "board-generated.net"
+BOARD_PARTS = 135
 GATE_PARTS_REMOVED = {"U3", "U4", "U14", "U15", "R_ILIM2", "R_ILIM3"}
 
 
@@ -293,17 +298,17 @@ def netlist_refs(path: Path) -> set[str]:
 
 
 def test_one_ilim_resistor_with_the_generator_value() -> None:
-    """R_ILIM1 = 16.2k 0.1 % (HW-020, ADR-0030); the value equals the generator constant."""
-    assert fc.ilim_values() == {"R_ILIM1": "16.2k 0.1%"}
+    """R_ILIM1 = 61.9k 0.1 % (HW-020, ADR-0043); the value equals the generator constant."""
+    assert fc.ilim_values() == {"R_ILIM1": "61.9k 0.1%"}
     text = (KICAD / "gen" / "layout_full.py").read_text(encoding="utf-8")
-    assert 'ILIM1_VALUE = "16.2k 0.1%"' in text
+    assert 'ILIM1_VALUE = "61.9k 0.1%"' in text
 
 
 def test_must_place_has_no_removed_gate_part() -> None:
     must = fc.must_place()
     assert must.isdisjoint(GATE_PARTS_REMOVED)  # plan 20 S1b: the old table is gone
-    assert {"U5", "R22", "U7", "R_ILIM1", "U1", "U2"} <= must
-    assert "R28" not in must  # a missed R28 is a risk to the supply-valid chain, not a power loss
+    assert {"U5", "R22", "U7", "R_ILIM1", "U1", "R_SU1", "R28", "R30"} <= must
+    assert "U2" not in must  # ADR-0043: no inverter
 
 
 def test_must_place_parts_are_in_the_netlist() -> None:
@@ -314,7 +319,7 @@ def test_must_place_parts_are_in_the_netlist() -> None:
 
 def test_the_package_checks_one_ilim_resistor(tmp_path: Path) -> None:
     bom = [r for r in BOM_ROWS if r[1] not in ("R_ILIM2", "R_ILIM3")]
-    bom = [("16.2k 0.1%", "R_ILIM1", "R_0603", "C000001") if r[1] == "R_ILIM1" else r for r in bom]
+    bom = [("61.9k 0.1%", "R_ILIM1", "R_0603", "C000001") if r[1] == "R_ILIM1" else r for r in bom]
     cpl = [r for r in CPL_ROWS if r[0] not in ("R_ILIM2", "R_ILIM3")]
     parts = [p for p in PARTS if not any(f'"{r}"' in p for r in ("R_ILIM2", "R_ILIM3"))]
     res, _ = check(tmp_path, bom=bom, cpl=cpl, parts=parts)
@@ -527,8 +532,8 @@ def test_full_bom_keeps_the_dnp_spares_of_the_schematic(tmp_path: Path) -> None:
 
 def test_ignore_refs_leave_pos_excluded_footprints_to_kikit(tmp_path: Path) -> None:
     refs, reasons = fp.ignore_refs(write_board(tmp_path / "b.kicad_pcb"))
-    assert refs == ["C4", "H1", "J1"]
-    assert set(reasons) == {"C4", "H1", "J1", "TP1", "FID1"}
+    assert refs == ["C4", "H1", "J9"]
+    assert set(reasons) == {"C4", "H1", "J9", "TP1", "FID1"}
 
 
 def test_manifest_lists_every_file_but_itself(tmp_path: Path) -> None:

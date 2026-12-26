@@ -7,8 +7,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 shopt -s nullglob
-gen=(mech/freecad/*.py); chk=(mech/analysis/check_*.py)
-((${#gen[@]})) || { echo "mech: NOT RUN - no generator in mech/freecad"; exit 0; }
+# housing.py first: the accessories, the assembly check and the coupons read its STEP files
+gen=(mech/freecad/housing.py)
+for f in mech/freecad/*.py; do [[ $f == mech/freecad/housing.py ]] || gen+=("$f"); done
+chk=(mech/analysis/check_*.py)
+[[ -f ${gen[0]} ]] || { echo "mech: NOT RUN - no mech/freecad/housing.py"; exit 0; }
 command -v freecad >/dev/null || { echo "ERROR: freecad not found" >&2; exit 2; }
 export QT_QPA_PLATFORM=offscreen FREECAD_QT_QPA_PLATFORM=offscreen   # the FreeCAD AppImage reads only the second
 for f in "${gen[@]}"; do

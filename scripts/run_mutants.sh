@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Mutation check of the power cap and the LED limiter (plan 13 S2, section 6).
+# Mutation check of the power cap and the LED limiter (plan 13 S2, section 6) and of the flow input
+# (plan 30 M1).
 # For each patch listed in sw/app/tests/mutants/mutants.json: copy sw/app to a scratch folder, apply
 # the patch there, run the test suite named for the mutant with Twister on native_sim, expect a
 # FAILING suite, and print a table. The working tree is never changed. A baseline run of every
@@ -87,6 +88,11 @@ run_suite() { # <tree> <suite> <outdir>
 fresh_copy() { # <dir>
   mkdir -p "$1/sw"
   cp -a "$ROOT/sw/app" "$1/sw/app"
+  # the flow suites generate their corpus header with this script
+  if [[ -f "$ROOT/scripts/flow_corpus_to_c.py" ]]; then
+    mkdir -p "$1/scripts"
+    cp "$ROOT/scripts/flow_corpus_to_c.py" "$1/scripts/"
+  fi
 }
 
 failures=0

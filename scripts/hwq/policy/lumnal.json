@@ -16,7 +16,7 @@
     {
       "net": "+5V",
       "ref": "U7",
-      "pin": "6"
+      "pin": "1"
     },
     {
       "net": "+3V3",
@@ -71,12 +71,6 @@
     "board_file": "hw/kicad/board/lumnal.kicad_pcb"
   },
   "waivers": [
-    {
-      "rule": "SQ-07",
-      "where": "CC_OUT1_N/VBUS_IC",
-      "dev": "DEV-011",
-      "reason": "redundant pull-up of HW-021 item (4) (plan 11 C1)"
-    },
     {
       "rule": "RQ-13",
       "where": "CC2:J1.B5-U16.6",

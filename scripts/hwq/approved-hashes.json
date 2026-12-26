@@ -3,18 +3,18 @@
   "files": [
     {
       "path": "scripts/hwq/policy/lumnal.json",
-   "sha256": "a0f5ab0bf436ab905da0e3f426b77b1e4b68074fa4107fb30b5f0c689f9915d2",
-   "approved": "docs/journal/2026-12-16-plan-25-hash-approval.md#D100"
+   "sha256": "37ddf519b6d9e79576784cbcae1070f1a087c60d5454042eadc3c5645a3e1a88",
+   "approved": "docs/journal/2026-12-25-board-store-approval.md#D104"
     },
     {
       "path": "scripts/hwq/thresholds.py",
-      "sha256": "3418aa0584e1f90739331146814f132e19f085170585ee80ef5a991175b71cb3",
-      "approved": "docs/journal/2026-12-16-design-review-decisions.md#D86"
+      "sha256": "a993b4e23085796fb1b4426e74def617cd3f244f295477a96766062c69f36777",
+      "approved": "docs/journal/2026-12-25-board-store-approval.md#D104"
     },
     {
       "path": "scripts/hwq/rules/strict.kicad_dru",
-   "sha256": "0a73b3a305b7fb26e58da1a11fd1d6edf65ede6fd6258343d5fe1f57f9755166",
-   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D96"
+   "sha256": "52b498a05eda09d9b6ff1211cbbc9513829eac24faf83c0ccf8566185539cde6",
+   "approved": "docs/journal/2026-12-25-board-store-approval.md#D104"
     },
     {
       "path": "hw/kicad/board/known-open-violations.json",
@@ -33,13 +33,13 @@
     },
     {
       "path": "hw/kicad/gen/pcb_power_check.py",
-   "sha256": "dee540de6a03cc8b5c89f9a52f10925e7101a9eef76aa243045271cc91288ae3",
-   "approved": "docs/journal/2026-12-16-design-review-decisions.md#D94"
+   "sha256": "5d2dbdcd4de807324562ffbde7cac36a526079041636bca4f296c40898f61b42",
+   "approved": "docs/journal/2026-12-25-board-store-approval.md#D104"
     },
     {
       "path": "hw/kicad/gen/pcb_layout_check.py",
-      "sha256": "4a3dbddcd22e4b597281d63278354faf089cd4e2941f5d32c19722ee5d563b34",
-      "approved": "docs/journal/2026-12-09-plan-22-s3-generator.md#D77"
+      "sha256": "8c01630f60c5d526d01d2fd8d05f9db1d47a51c2263571829167656e5a34e2e7",
+      "approved": "docs/journal/2026-12-25-board-store-approval.md#D104"
     }
   ]
 }

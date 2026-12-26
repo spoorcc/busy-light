@@ -1,0 +1,1 @@
+{"schema":"lumnal.flow/1","name":"t","nodes":[{"id":"n0","type":"src.manual"},{"id":"n1","type":"src.manual"},{"id":"n2","type":"src.manual"},{"id":"n3","type":"src.manual"},{"id":"n4","type":"src.manual"}],"wires":[]}

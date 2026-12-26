@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_engine.c
++++ b/sw/app/src/flow/flow_engine.c
+@@ -347,7 +347,7 @@
+ {
+ 	uint8_t index = (uint8_t)(source_id & 0xFFU);
+ 
+-	if (!e->open || ((source_id >> 8) != e->generation) ||
++	if (!e->open || 
+ 	    (index >= (uint8_t)FLOW_SOURCES_MAX) || (e->source[index].kind == 0U)) {
+ 		return NULL;
+ 	}

@@ -37,6 +37,19 @@ BUFFER_CAP = {"+5V": ("C60.1",), "GND": ("C60.2",)}
 # ADR-0036: the AND gate U10 and its capacitor C59 are gone; HOLD_OK goes through the divider R6 and R29 to GPIO6 (pad 20),
 # FAULT_N to GPIO10 (pad 16)
 GATE_PARTS = ("U10", "C59")
+# plan 34 (ADR-0043): the pins that leave a net and the pins that join it, written by hand from the circuit of the ADR
+PLAN34_OUT = {
+    "+3V3": ("C56.1", "U2.5"), "+5V": ("U7.6",), "CC_OUT1_N": ("R28.2", "U2.2"), "FAULT_N": ("U7.4", "U9.16"),
+    "GND": ("C56.2", "DZ1.2", "R29.2", "U2.3", "U7.2"), "HOLD_OK": ("R29.1", "U9.20"), "ILIM": ("U7.5",),
+    "VBUS_IC": ("R1.1", "R26.1", "R28.1", "R_SU1.1", "U7.1", "U7.3"), "VDD_U1": ("C33.1", "DZ1.1", "R6.1", "U5.6"),
+}
+PLAN34_IN = {
+    "+3V3": ("C33.1", "R1.1", "R28.1", "R6.1", "U5.6"), "+5V": ("R_SU1.1", "U7.1"), "CC_IO_N": ("R23.1", "R28.2", "U9.12"),
+    "CC_OUT1_N": ("R23.2", "TP9.1"), "FAULT_IO": ("R32.1", "U9.16"), "FAULT_N": ("R32.2", "U7.3"),
+    "GND": ("C61.2", "TP16.1", "U7.5", "U7.7"), "HOLD_IO": ("R31.1", "U9.20"), "HOLD_OK": ("R31.2",), "ILIM": ("U7.2",),
+    "U7_EN": ("R30.2", "U7.4"), "VBUS_IC": ("C61.1", "R30.1", "U7.6"), "VDD_U1": ("R26.1", "TP15.1"),
+}
+PLAN34_NETS_GONE = (frozenset(("R23.2", "TP9.1", "U2.4")), frozenset(("R23.1", "U9.12")), frozenset(("U2.1",)))
 DIVIDER = {"HOLD_OK": ("R29.1", "U9.20"), "GND": ("R29.2",), "FAULT_N": ("U9.16",)}
 
 
@@ -57,6 +70,12 @@ def s2b_expected(golden):
     out = {name: pins for name, pins in out.items() if pins and name != "GATE_OK_RB" and pins != ["U9.16"]}
     for net, pins in DIVIDER.items():
         out[net].extend(pins)
+    out = {name: pins for name, pins in out.items() if frozenset(pins) not in PLAN34_NETS_GONE}
+    for net, pins in PLAN34_OUT.items():
+        for pin in pins:
+            out[net].remove(pin)
+    for net, pins in PLAN34_IN.items():
+        out.setdefault(net, []).extend(pins)
     return out
 
 
@@ -121,7 +140,7 @@ class Equivalence(unittest.TestCase):
             self.assertIn(old, self.s0)
 
     def test_the_expected_graph_loses_only_the_removed_parts_and_their_nets(self):
-        self.assertEqual(len(self.golden), 87 - 4)   # two merged nets, GATE_OK_RB and the one-pin net of GPIO10; UART replaces two one-pin nets
+        self.assertEqual(len(self.golden), 87 - 4 - 2 + 3)   # plan 34: CC_OK_1A5 and the open pin of U2 go; FAULT_IO, HOLD_IO and U7_EN come; two merged nets, GATE_OK_RB and the one-pin net of GPIO10; UART replaces two one-pin nets
         old = {p for pins in self.s0.values() for p in pins if p.split(".")[0] in OLD_PARTS}
         self.assertEqual(len(old), 6 + 2 + 2)        # U6 has six pins, TVS3 and TVS4 two each
         self.assertFalse({p for pins in self.golden.values() for p in pins} & old)

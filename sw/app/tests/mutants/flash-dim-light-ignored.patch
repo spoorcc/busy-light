@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_safety.c
++++ b/sw/app/src/flow/flow_safety.c
+@@ -69,7 +69,7 @@
+ 	uint32_t low = (a < b) ? a : b;
+ 	uint32_t high = (a < b) ? b : a;
+ 
+-	return ((high - low) >= FLOW_FLASH_FLOOR) && ((8U * high) >= (9U * low));
++	return ((high - low) >= 6554U) && ((8U * high) >= (9U * low));
+ }
+ 
+ static bool turns(const struct flow_swing *d, uint16_t v)

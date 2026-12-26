@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -332,7 +332,7 @@
+ 	if (is_word(f, at, ready) == 1) {
+ 		(void)f->write(f->user, at + WORD_SIZE, zeros, sizeof(zeros));
+ 	}
+-	if ((f->erase(f->user, at, CFG_SECTOR_SIZE) != 0) || (is_blank(f, at) != 1) ||
++	if ((f->erase(f->user, at, CFG_SECTOR_SIZE) != 0) || 
+ 	    !write_word(f, at, ready)) {
+ 		s->stuck |= bit(sector);
+ 		return false;

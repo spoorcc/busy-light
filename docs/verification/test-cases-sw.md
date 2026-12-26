@@ -15,10 +15,10 @@
 
 - **Verifies:** SW-002
 - **Level:** Unit / integration
-- **Procedure:** TBD
+- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate needs a board.
 - **Expected result / pass criteria:** see acceptance criteria of SW-002
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, where code takes no time. The frame rate is not measured)
 
 ### TC-103 Fuzz tests of external inputs
 
@@ -130,7 +130,7 @@
 - **Procedure:** Plan 30 T1, T23, T25: every limit one over and at the limit; one corpus file per `FLOW_ERR_*` code; parameter ranges; the annex example as golden vector; schema script and corpus script.
 - **Expected result / pass criteria:** each reject file gives its code; nothing stored on error; scripts exit 0.
 - **Automated:** yes (`sw/app/tests/flow_parse`, `flow_validate`, `scripts/check_flow_corpus.py`; step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-353 Fuzz of flow input
 
@@ -139,7 +139,7 @@
 - **Procedure:** Plan 30 T2 over `flow_parse`, `flow_validate`, `flow_import_compact`.
 - **Expected result / pass criteria:** as SW-013.
 - **Automated:** yes (step 1)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, 10000 mutants; the one-hour run is not run)
 
 ### TC-358 Credential slot and host rules
 
@@ -148,7 +148,7 @@
 - **Procedure:** Plan 30 T10.
 - **Expected result / pass criteria:** the credential is never matched wrongly; network cases in plan 31.
 - **Automated:** yes
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, pure cases)
 
 ### TC-361 Engine resource and time budgets
 
@@ -157,7 +157,7 @@
 - **Procedure:** Plan 30 T4 and T13 (spike): heap wrap check, cost clock, RAM, tick time, 36-LED send time.
 - **Expected result / pass criteria:** within the budgets; the bench part is not run until the spike.
 - **Automated:** the property test yes; the bench no
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, property test and size on the host; the bench part is not run)
 
 ### TC-362 Flow audit log
 
@@ -175,7 +175,7 @@
 - **Procedure:** Plan 30 T12, T19 and the byte golden vector of T11.
 - **Expected result / pass criteria:** as SW-017.
 - **Automated:** yes (compact form in step 1; store in 1b)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, compact form only)
 
 ### TC-365 Authentication, CSRF and encoding
 
@@ -193,7 +193,7 @@
 - **Procedure:** Plan 30 T20.
 - **Expected result / pass criteria:** as SW-019.
 - **Automated:** yes (step 2)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, engine level, host run)
 
 ### TC-367 Event queue
 
@@ -202,7 +202,7 @@
 - **Procedure:** Plan 30 T15, T18.
 - **Expected result / pass criteria:** as SW-020; the clock near 2^32 behaves as without wrap.
 - **Automated:** yes (step 2)
-- **Evidence:** not run
+- **Evidence:** `docs/verification/reports/sw-flow-unit-tests.md` (2026-12-24, host run)
 
 ### TC-368 Level arc of a flow
 
@@ -211,7 +211,7 @@
 - **Procedure:** Plan 30 T5 level cases, with several start values.
 - **Expected result / pass criteria:** as SW-021.
 - **Automated:** yes (step 3)
-- **Evidence:** not run
+- **Evidence:** suite `flow_fx`, case `test_level`, passed on `native_sim` (2026-12-24). Not run: the current limiter in the path (T16)
 
 ### TC-369 HTTPS polls of a flow
 
@@ -221,3 +221,66 @@
 - **Expected result / pass criteria:** as SW-022.
 - **Automated:** yes (plan 31)
 - **Evidence:** not run
+
+### TC-371 Power cut during a save
+
+- **Verifies:** SW-023
+- **Level:** Unit
+- **Procedure:** Plan 33, section 6: a cut at each byte and at random points, flash errors, damaged slots, golden bytes.
+- **Expected result / pass criteria:** as SW-023.
+- **Automated:** yes (plan 33)
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, host run and a start in QEMU. The cuts of SYS-019 on a board, TC-019, are not run)
+
+### TC-372 No erase during operation
+
+- **Verifies:** SW-024
+- **Level:** Unit and integration (native_sim)
+- **Procedure:** Record each erase and write of the settings area during start, saves, a full area and a wipe. The part on the board (loop period and interrupt time during a write) needs the board.
+- **Expected result / pass criteria:** as SW-024.
+- **Automated:** yes (plan 33)
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, `native_sim`. The part on the board is not run)
+
+### TC-373 Wipe of the settings
+
+- **Verifies:** SW-025
+- **Level:** Unit
+- **Procedure:** Wipe with a cut at each step of the save and of the next start, and with an erase that fails. Then start again and search the area for the old bytes.
+- **Expected result / pass criteria:** as SW-025.
+- **Automated:** yes (plan 33)
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, host run)
+
+### TC-381 Time limit of a connection to the push receiver
+
+- **Verifies:** SW-026
+- **Level:** Integration
+- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, and `sw/app/tests/push_server/` with sockets that fail.
+- **Expected result / pass criteria:** see acceptance criteria of SW-026
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board)
+
+### TC-382 Storage of the device identity
+
+- **Verifies:** SW-027
+- **Level:** Unit / integration
+- **Procedure:** plan 36, section 6, rows N3, N3b, N4 and N11.
+- **Expected result / pass criteria:** see acceptance criteria of SW-027
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Real power cuts and real random numbers are not tested)
+
+### TC-387 Limits of a poll
+
+- **Verifies:** SW-028
+- **Level:** Unit / integration
+- **Procedure:** plan 38, section 6, rows M4, M5, M6, M6c, M9, M10, M11 and M12.
+- **Expected result / pass criteria:** see acceptance criteria of SW-028
+- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** none, not run
+
+### TC-388 Storage of a connection
+
+- **Verifies:** SW-029
+- **Level:** Unit / integration
+- **Procedure:** plan 38, section 6, rows M1, M2, M7, M7b, M13, M14 and M16.
+- **Expected result / pass criteria:** see acceptance criteria of SW-029
+- **Automated:** planned: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** none, not run

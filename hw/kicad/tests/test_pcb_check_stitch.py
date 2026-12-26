@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "gen"
 sys.path.insert(0, str(SRC))
+from part_pins import U7_OUT  # noqa: E402
 
 try:
     import pcbnew
@@ -352,10 +353,10 @@ class StitchTracksAre45Degrees(unittest.TestCase):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class MultiVia(unittest.TestCase):
-    """Plan 11 S3, C7: a listed pad (U7 pad 6, on the board) gets N distinct vias, also when it is connected already."""
+    """Plan 11 S3, C7: a listed pad (the output pad of U7, on the board) gets N distinct vias, also when it is connected already."""
 
     def test_the_table_of_the_board(self):
-        self.assertEqual(pcb_rules.multi_via(), {("U7", "6"): 2})
+        self.assertEqual(pcb_rules.multi_via(), {("U7", U7_OUT): 5})
 
     def stitcher(self, vias=(), ref="U7"):
         cx, cy = pcb_full.CX, pcb_full.CY
@@ -417,13 +418,13 @@ class MultiVia(unittest.TestCase):
         self.assertIn(("U7", "6", "GND"), st.failed)
         self.assertEqual(len(st.vias), 1)
 
-    def test_the_cli_gives_u7_pad_6_two_distinct_vias(self):
+    def test_the_cli_gives_the_u7_output_pad_five_distinct_vias(self):
         cx, cy = pcb_full.CX, pcb_full.CY
         pads = [(cx + dx, cy + dy) for dy in (-8.0, 8.0) for dx in (-14.0, 0.0, 14.0)]     # 14 mm apart: no via is shared
         rc, rep, uuids = run_stitch_cli(pads, ref="U7", keep=lambda b: [str(b.Tracks()[i].m_Uuid.AsString())
                                                                          for i in range(b.Tracks().size())
                                                                          if b.Tracks()[i].GetClass() == "PCB_VIA"])
-        want = 7
+        want = 5 + 5                    # five at the listed pad, one at each other pad
         self.assertEqual((rc, len(uuids), rep["failed"]), (0, want, []), rep)
         self.assertEqual(len(set(uuids)), len(uuids))                    # distinct uuids after normalise_uuids
 
@@ -570,9 +571,9 @@ class StitcherFinePitchGround(unittest.TestCase):
             cx, cy = self.board(src)
             st = pcb_stitch.Stitcher(pcbnew.LoadBoard(str(src)), str(src))
             self.assertTrue(st.stitch_pad("U1", "4", "GND", pcbnew.F_Cu, cx, cy))
-            self.assertEqual(st.segs[-1][4], pcb_rules.TRACK)
+            self.assertEqual(st.segs[-1][4], pcb_rules.MIN_TRACK)
 
     def test_rated_net_keeps_its_width(self):
         """+5V has a current-based width (NET_WIDTH): no narrow retry."""
         self.assertEqual(pcb_stitch.Stitcher.widths("+5V"), (pcb_rules.NET_WIDTH["+5V"],))
-        self.assertEqual(pcb_stitch.Stitcher.widths("GND"), (pcb_rules.STITCH_W["GND"], pcb_rules.TRACK))
+        self.assertEqual(pcb_stitch.Stitcher.widths("GND"), (pcb_rules.STITCH_W["GND"], pcb_rules.MIN_TRACK))

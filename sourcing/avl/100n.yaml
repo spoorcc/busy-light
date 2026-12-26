@@ -2,14 +2,14 @@ schema_version: "1"
 key: "100n"
 footprint: null
 part:
-  manufacturer: "Samsung Electro-Mechanics"
-  mpn: "CL10B104KB8NNNC"
+  manufacturer: "YAGEO"
+  mpn: "CC0603KRX7R9BB104"
 order_numbers:
-  lcsc: "C1591"
+  lcsc: "C14663"
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
-  decision: null
-provenance: "LCSC/JLCPCB listing, web lookup 2026-11-08; JLCPCB basic part; 0603 100 nF 50 V X7R 10%"
+  checked_on: "2026-12-25"
+  source: "sourcing/snapshots/sourcing-check-2026-12-25.md"
+  decision: "docs/journal/2026-12-25-finish-and-basic-parts.md#D108"
+provenance: "LCSC and JLCPCB part pages and Yageo data sheet V.26, 2026-12-25; JLCPCB basic part; 0603 100 nF 50 V X7R 10 %; owner decision D108 (HW-028)"

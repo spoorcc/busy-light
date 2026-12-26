@@ -70,6 +70,734 @@
       "file": "sw/app/src/power_cap.c",
       "suite": "power_cap",
       "description": "A shed edge that the interrupt saw before a reset is not counted at the next boot."
+    },
+    {
+      "name": "flow-cycle-accepted",
+      "patch": "flow-cycle-accepted.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_parse",
+      "description": "A flow with a loop is accepted."
+    },
+    {
+      "name": "flow-second-wire-accepted",
+      "patch": "flow-second-wire-accepted.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_parse",
+      "description": "An input takes more than one wire."
+    },
+    {
+      "name": "flow-node-limit-off-by-one",
+      "patch": "flow-node-limit-off-by-one.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_validate",
+      "description": "The limit of the nodes over all flows is one too low."
+    },
+    {
+      "name": "flow-poll-limit-off-by-one",
+      "patch": "flow-poll-limit-off-by-one.patch",
+      "file": "sw/app/src/flow/flow_validate.c",
+      "suite": "flow_validate",
+      "description": "One poll source too many is accepted."
+    },
+    {
+      "name": "flow-duplicate-key-accepted",
+      "patch": "flow-duplicate-key-accepted.patch",
+      "file": "sw/app/src/flow/flow_parse.c",
+      "suite": "flow_parse",
+      "description": "The second of two equal parameter keys wins silently."
+    },
+    {
+      "name": "flow-overlong-utf8-accepted",
+      "patch": "flow-overlong-utf8-accepted.patch",
+      "file": "sw/app/src/flow/flow_parse.c",
+      "suite": "flow_parse",
+      "description": "An overlong UTF-8 form is accepted."
+    },
+    {
+      "name": "flow-host-port-ignored",
+      "patch": "flow-host-port-ignored.patch",
+      "file": "sw/app/src/flow/flow_hosts.c",
+      "suite": "flow_hosts",
+      "description": "The allow list does not compare the port."
+    },
+    {
+      "name": "flow-link-local-allowed",
+      "patch": "flow-link-local-allowed.patch",
+      "file": "sw/app/src/flow/flow_hosts.c",
+      "suite": "flow_hosts",
+      "description": "A flow can contact a link-local address."
+    },
+    {
+      "name": "flow-credential-port-ignored",
+      "patch": "flow-credential-port-ignored.patch",
+      "file": "sw/app/src/flow/flow_credentials.c",
+      "suite": "flow_hosts",
+      "description": "A credential goes to another port of its host."
+    },
+    {
+      "name": "flow-crc-ignored",
+      "patch": "flow-crc-ignored.patch",
+      "file": "sw/app/src/flow/flow_export.c",
+      "suite": "flow_parse",
+      "description": "A damaged stored form is not noticed."
+    },
+    {
+      "name": "flow-old-source-id-accepted",
+      "patch": "flow-old-source-id-accepted.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A post with the id of an older load reaches the new flows."
+    },
+    {
+      "name": "flow-queue-overflow-silent",
+      "patch": "flow-queue-overflow-silent.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A full event queue raises no fault."
+    },
+    {
+      "name": "flow-faulted-flow-keeps-effects",
+      "patch": "flow-faulted-flow-keeps-effects.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "The effect commands of a flow with a fault still run."
+    },
+    {
+      "name": "flow-tick-budget-ignored",
+      "patch": "flow-tick-budget-ignored.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A tick over its time budget raises no fault."
+    },
+    {
+      "name": "flow-error-keeps-old-state",
+      "patch": "flow-error-keeps-old-state.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A source that fails keeps its last state."
+    },
+    {
+      "name": "flow-stale-ignores-push",
+      "patch": "flow-stale-ignores-push.patch",
+      "file": "sw/app/src/flow/flow_engine.c",
+      "suite": "flow_engine",
+      "description": "A silent push source is never stale."
+    },
+    {
+      "name": "flow-late-timer-drifts",
+      "patch": "flow-late-timer-drifts.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "A late timer moves its later times."
+    },
+    {
+      "name": "flow-debounce-restarts-on-repeat",
+      "patch": "flow-debounce-restarts-on-repeat.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "An equal repeat restarts the time of debounce."
+    },
+    {
+      "name": "flow-latch-set-wins",
+      "patch": "flow-latch-set-wins.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "Set wins over reset in the same pass."
+    },
+    {
+      "name": "flow-clock-wrap-ignored",
+      "patch": "flow-clock-wrap-ignored.patch",
+      "file": "sw/app/src/flow/flow_nodes_logic.c",
+      "suite": "flow_engine",
+      "description": "Timed nodes stop working at the end of the clock."
+    },
+    {
+      "name": "flash-one-change-more",
+      "patch": "flash-one-change-more.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "Seven changes in a second pass."
+    },
+    {
+      "name": "flash-window-short",
+      "patch": "flash-window-short.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "The window is 900 ms."
+    },
+    {
+      "name": "flash-red-not-watched",
+      "patch": "flash-red-not-watched.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "Red has no signal of its own."
+    },
+    {
+      "name": "flash-dim-light-ignored",
+      "patch": "flash-dim-light-ignored.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "A step below 10 percent of full light does not count."
+    },
+    {
+      "name": "flash-device-frames-not-counted",
+      "patch": "flash-device-frames-not-counted.patch",
+      "file": "sw/app/src/flow/flow_safety.c",
+      "suite": "flow_safety",
+      "description": "The changes of a device indication do not count."
+    },
+    {
+      "name": "fx-equal-value-restarts",
+      "patch": "fx-equal-value-restarts.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "An equal value starts an effect again after its end."
+    },
+    {
+      "name": "fx-fade-from-dark",
+      "patch": "fx-fade-from-dark.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "A fade starts from dark and not from the colour that shows."
+    },
+    {
+      "name": "fx-reference-of-the-winner-only",
+      "patch": "fx-reference-of-the-winner-only.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "The reference of the current limiter follows one effect only."
+    },
+    {
+      "name": "fx-old-start-wins",
+      "patch": "fx-old-start-wins.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "At the same priority the older effect shows."
+    },
+    {
+      "name": "mux-fault-below-flow",
+      "patch": "mux-fault-below-flow.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A flow with a fault goes on to show its colour."
+    },
+    {
+      "name": "mux-dead-thread-not-seen",
+      "patch": "mux-dead-thread-not-seen.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A flow thread that stops keeps its last colour."
+    },
+    {
+      "name": "mux-load-without-limit",
+      "patch": "mux-load-without-limit.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A load that never ends is not seen."
+    },
+    {
+      "name": "mux-indication-held",
+      "patch": "mux-indication-held.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "The flash limit can hold an indication of the device."
+    },
+    {
+      "name": "mux-old-reference",
+      "patch": "mux-old-reference.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "The reference stays after the flow or the pulse."
+    },
+    {
+      "name": "fx-blink-off-is-idle",
+      "patch": "fx-blink-off-is-idle.patch",
+      "file": "sw/app/src/flow/flow_fx.c",
+      "suite": "flow_fx",
+      "description": "The idle light shows between the flashes of a blink."
+    },
+    {
+      "name": "cfg-crc",
+      "patch": "cfg-crc.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The start accepts an image with a wrong CRC."
+    },
+    {
+      "name": "cfg-crc-reread",
+      "patch": "cfg-crc-reread.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The CRC covers a second read of the header, not the bytes that are used."
+    },
+    {
+      "name": "cfg-nomark",
+      "patch": "cfg-nomark.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector without the mark of a complete erase counts as blank."
+    },
+    {
+      "name": "cfg-invalidate",
+      "patch": "cfg-invalidate.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The mark stays correct while the sector is erased."
+    },
+    {
+      "name": "cfg-done-ignored",
+      "patch": "cfg-done-ignored.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A slot without its last part counts as checked."
+    },
+    {
+      "name": "cfg-start-ignored",
+      "patch": "cfg-start-ignored.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A slot with a damaged first part counts as clean."
+    },
+    {
+      "name": "cfg-gap",
+      "patch": "cfg-gap.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector with a damaged slot before a good one counts as clean."
+    },
+    {
+      "name": "cfg-no-copy",
+      "patch": "cfg-no-copy.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The start erases on the word of an image that a cut can have stopped."
+    },
+    {
+      "name": "cfg-wipe-no-copy",
+      "patch": "cfg-wipe-no-copy.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The same for an image with the wipe flag."
+    },
+    {
+      "name": "cfg-wipe-behind",
+      "patch": "cfg-wipe-behind.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A wipe behind old settings counts as complete in its sector."
+    },
+    {
+      "name": "cfg-no-solid",
+      "patch": "cfg-no-solid.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A copy without a blank sector can erase the last checked image."
+    },
+    {
+      "name": "cfg-no-check",
+      "patch": "cfg-no-check.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The copy of the start is not read back."
+    },
+    {
+      "name": "cfg-erase-check",
+      "patch": "cfg-erase-check.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "An erase that did nothing counts as good."
+    },
+    {
+      "name": "cfg-number",
+      "patch": "cfg-number.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The number of a stopped image is not counted."
+    },
+    {
+      "name": "cfg-skip",
+      "patch": "cfg-skip.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "No reserve for a number that cannot be read."
+    },
+    {
+      "name": "cfg-line",
+      "patch": "cfg-line.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "Settings below the wipe line are loaded."
+    },
+    {
+      "name": "cfg-spare",
+      "patch": "cfg-spare.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A save takes the last blank sector, so a wipe has no place."
+    },
+    {
+      "name": "cfg-second",
+      "patch": "cfg-second.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The settings before the last ones are erased."
+    },
+    {
+      "name": "cfg-foreign",
+      "patch": "cfg-foreign.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The settings of a newer format are erased."
+    },
+    {
+      "name": "cfg-lock",
+      "patch": "cfg-lock.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector that cannot be read does not lock the store."
+    },
+    {
+      "name": "cfg-load-lock",
+      "patch": "cfg-load-lock.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "Settings that read wrongly count as no settings."
+    },
+    {
+      "name": "cfg-first-stuck",
+      "patch": "cfg-first-stuck.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The first sector that does not erase stops the erase of the others."
+    },
+    {
+      "name": "cfg-wipe-last",
+      "patch": "cfg-wipe-last.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The wipe flag is erased before the old settings."
+    },
+    {
+      "name": "cfg-rescan",
+      "patch": "cfg-rescan.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A sector that seems damaged is not read again."
+    },
+    {
+      "name": "cfg-incomplete",
+      "patch": "cfg-incomplete.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A wipe with an erase error counts as complete."
+    },
+    {
+      "name": "cfg-failed",
+      "patch": "cfg-failed.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "The next slot follows a failed one in the same sector."
+    },
+    {
+      "name": "cfg-image-in-a-value",
+      "patch": "cfg-image-in-a-value.patch",
+      "file": "sw/app/src/cfg/cfg_records.c",
+      "suite": "cfg_records",
+      "description": "A value can look like an image."
+    },
+    {
+      "name": "cfg-service-wipe-is-a-save",
+      "patch": "cfg-service-wipe-is-a-save.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The wipe writes empty settings without the flag."
+    },
+    {
+      "name": "cfg-service-failed-save-counts",
+      "patch": "cfg-service-failed-save-counts.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A failed save counts as saved, so no attempt follows."
+    },
+    {
+      "name": "cfg-service-two-writes-in-a-pass",
+      "patch": "cfg-service-two-writes-in-a-pass.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "Both areas write in one pass."
+    },
+    {
+      "name": "cfg-service-no-turn",
+      "patch": "cfg-service-no-turn.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The second area always goes first."
+    },
+    {
+      "name": "cfg-service-no-check",
+      "patch": "cfg-service-no-check.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The last part goes to the flash without the check."
+    },
+    {
+      "name": "cfg-service-first-part-not-alone",
+      "patch": "cfg-service-first-part-not-alone.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The first part goes to the flash together with the image."
+    },
+    {
+      "name": "cfg-service-early-failure",
+      "patch": "cfg-service-early-failure.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A failed save before a wipe is reported as a failed wipe."
+    },
+    {
+      "name": "cfg-service-erase-in-operation",
+      "patch": "cfg-service-erase-in-operation.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "The main loop erases."
+    },
+    {
+      "name": "cfg-service-change-during-save-lost",
+      "patch": "cfg-service-change-during-save-lost.patch",
+      "file": "sw/app/src/cfg/cfg_service.c",
+      "suite": "cfg_service",
+      "description": "A change during a save is not saved."
+    },
+    {
+      "name": "start-watchdog-ignored",
+      "patch": "start-watchdog-ignored.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "A reset by the watchdog starts the stored flow again."
+    },
+    {
+      "name": "start-no-first-pass",
+      "patch": "start-no-first-pass.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "No dark frame and no feed of the watchdog before the erases."
+    },
+    {
+      "name": "start-no-wait",
+      "patch": "start-no-wait.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The loop starts before the flow thread and shows a false fault."
+    },
+    {
+      "name": "frame-no-save",
+      "patch": "frame-no-save.patch",
+      "file": "sw/app/src/app_frame.c",
+      "suite": "app_start",
+      "description": "The main loop never saves."
+    },
+    {
+      "name": "push-rate-before-token",
+      "patch": "push-rate-before-token.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "Requests without the token use up the rate of the real sender."
+    },
+    {
+      "name": "push-body-limit",
+      "patch": "push-body-limit.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "A body of exactly 1024 bytes is refused."
+    },
+    {
+      "name": "push-deadline-ignored",
+      "patch": "push-deadline-ignored.patch",
+      "file": "sw/app/src/net/push_http.c",
+      "suite": "push_http",
+      "description": "Each part of a request gets the complete time limit, so a slow client holds a worker."
+    },
+    {
+      "name": "push-unknown-state-accepted",
+      "patch": "push-unknown-state-accepted.patch",
+      "file": "sw/app/src/flow_thread.c",
+      "suite": "flow_thread",
+      "description": "A state that no flow knows gives 200."
+    },
+    {
+      "name": "identity-new-at-each-start",
+      "patch": "identity-new-at-each-start.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "Each start makes a new key and token: no sender works after a power cut."
+    },
+    {
+      "name": "identity-new-after-an-error",
+      "patch": "identity-new-after-an-error.patch",
+      "file": "sw/app/src/net/identity.c",
+      "suite": "identity",
+      "description": "A read error makes a new identity over the old one."
+    },
+    {
+      "name": "cfg-put-no-compare",
+      "patch": "cfg-put-no-compare.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "cfg_store_put does not compare what it wrote."
+    },
+    {
+      "name": "net-limit-ignored",
+      "patch": "net-limit-ignored.patch",
+      "file": "sw/app/src/net/net_limit.c",
+      "suite": "net_limit",
+      "description": "A client that sends without a pause holds a worker of the push receiver for ever."
+    },
+    {
+      "name": "poll-token-other-host",
+      "patch": "poll-token-other-host.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another host: it can go to a wrong server."
+    },
+    {
+      "name": "poll-token-other-certificate",
+      "patch": "poll-token-other-certificate.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another certificate."
+    },
+    {
+      "name": "poll-token-other-port",
+      "patch": "poll-token-other-port.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The stored token stays for another port of the host."
+    },
+    {
+      "name": "poll-redirect-is-good",
+      "patch": "poll-redirect-is-good.patch",
+      "file": "sw/app/src/poll/poll_http.c",
+      "suite": "poll_http",
+      "description": "A redirect is read as a good answer."
+    },
+    {
+      "name": "poll-header-limit-ignored",
+      "patch": "poll-header-limit-ignored.patch",
+      "file": "sw/app/src/poll/poll_http.c",
+      "suite": "poll_http",
+      "description": "The answer can have headers without the limit of 8 KiB."
+    },
+    {
+      "name": "poll-fourth-login",
+      "patch": "poll-fourth-login.patch",
+      "file": "sw/app/src/poll/poll_plan.c",
+      "suite": "poll_plan",
+      "description": "The polls do not stop after three refused logins (RISK-071)."
+    },
+    {
+      "name": "poll-flow-after-refusal",
+      "patch": "poll-flow-after-refusal.patch",
+      "file": "sw/app/src/poll/poll_plan.c",
+      "suite": "poll_plan",
+      "description": "Another flow shortens the wait after a refused login."
+    },
+    {
+      "name": "poll-no-job-is-unknown",
+      "patch": "poll-no-job-is-unknown.patch",
+      "file": "sw/app/src/poll/jenkins_body.c",
+      "suite": "jenkins_body",
+      "description": "An address that is not a job gives the state unknown and no failure."
+    },
+    {
+      "name": "poll-running-build-ignored",
+      "patch": "poll-running-build-ignored.patch",
+      "file": "sw/app/src/poll/jenkins_body.c",
+      "suite": "jenkins_body",
+      "description": "A build that runs shows its result."
+    },
+    {
+      "name": "poll-address-not-checked",
+      "patch": "poll-address-not-checked.patch",
+      "file": "sw/app/src/poll/poll_lookup.c",
+      "suite": "poll_lookup",
+      "description": "A name can give a refused address, for example link-local."
+    },
+    {
+      "name": "poll-time-before-the-build",
+      "patch": "poll-time-before-the-build.patch",
+      "file": "sw/app/src/poll/poll_clock.c",
+      "suite": "poll_clock",
+      "description": "A time before the date of the build is good: an expired certificate can pass."
+    },
+    {
+      "name": "poll-asks-the-time-too-often",
+      "patch": "poll-asks-the-time-too-often.patch",
+      "file": "sw/app/src/poll/poll_clock.c",
+      "suite": "poll_clock",
+      "description": "A wrong certificate date gives a question to the time server at each poll."
+    },
+    {
+      "name": "poll-login-after-a-change",
+      "patch": "poll-login-after-a-change.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "The login goes out after the connection changed."
+    },
+    {
+      "name": "poll-timeout-by-errno",
+      "patch": "poll-timeout-by-errno.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "A silent server gives the reason \"wrong answer\"."
+    },
+    {
+      "name": "poll-old-certificate-stays",
+      "patch": "poll-old-certificate-stays.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "The credential of the last poll stays in use."
+    },
+    {
+      "name": "poll-server-certificate-as-authority",
+      "patch": "poll-server-certificate-as-authority.patch",
+      "file": "sw/app/src/poll/poll_cert.c",
+      "suite": "poll_cert",
+      "description": "A certificate that is not an authority is accepted."
+    },
+    {
+      "name": "net-limit-connect-success-after-the-end",
+      "patch": "net-limit-connect-success-after-the-end.patch",
+      "file": "sw/app/src/net/net_limit.c",
+      "suite": "net_limit",
+      "description": "A connect that ended by its limit counts as connected."
+    },
+    {
+      "name": "poll-late-result-counts",
+      "patch": "poll-late-result-counts.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "A result of the old connection counts after a change."
+    },
+    {
+      "name": "poll-no-error-after-a-load",
+      "patch": "poll-no-error-after-a-load.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The polls are stopped, and a new flow shows \"unknown\" without an error."
+    },
+    {
+      "name": "poll-token-stays-in-the-copy",
+      "patch": "poll-token-stays-in-the-copy.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The copy with the token stays in RAM between two polls."
+    },
+    {
+      "name": "start-no-pass-between-areas",
+      "patch": "start-no-pass-between-areas.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The watchdog gets no feed between the erases of the identity and of the connection."
     }
   ]
 }

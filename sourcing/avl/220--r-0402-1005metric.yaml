@@ -1,0 +1,15 @@
+schema_version: "1"
+key: "220"
+footprint: "R_0402_1005Metric"
+part:
+  manufacturer: "UNI-ROYAL"
+  mpn: "0402WGF2200TCE"
+order_numbers:
+  lcsc: "C25091"
+no_order_number_reason: null
+lifecycle:
+  state: "active"
+  checked_on: "2026-12-24"
+  source: "sourcing/snapshots/sourcing-check-2026-12-24.md"
+  decision: null
+provenance: "LCSC and JLCPCB part pages read 2026-12-24 (plan 34, ADR-0043): basic part, 0402 thick film 1 %; supply resistor of U1 (R_SU1)"

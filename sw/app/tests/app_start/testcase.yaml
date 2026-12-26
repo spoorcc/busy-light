@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: app_start
+tests:
+  lumnal.app_start:
+    timeout: 300
+  lumnal.app_start.push:
+    timeout: 300
+    extra_args: EXTRA_CONF_FILE=push.conf
+  lumnal.app_start.poll:
+    timeout: 300
+    extra_args: EXTRA_CONF_FILE="push.conf;poll.conf"

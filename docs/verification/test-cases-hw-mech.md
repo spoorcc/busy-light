@@ -261,6 +261,9 @@
 - **Expected result / pass criteria:** board part: see acceptance criteria of HW-017. Bench part: the record itself is the result; peaks above 6 V (7 V at the TPS2553) trigger the revisit of ADR-0021.
 - **Automated:** no
 - **Evidence:** none yet
+- **Approved change (plan 34; owner, 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; recorded by the assistant):** U7 is a TPS25200. Probe points: VBUS_IC at C2 pin 1, +5V at TP1, VDD_U1 at TP15. The
+  probes at C24 and C25 go. New step after step 5: with the board on, move the plug so that the contact opens and closes. Record the highest peak on VBUS_IC, +5V and VDD_U1. The pass
+  criterion "7 V at the TPS2553" becomes: VBUS_IC below 20 V, and +5V below 7 V. VDD_U1 below 6 V. Peaks above these values trigger the revisit of ADR-0043. +5V above 6 V is recorded too, because of U8 (6 V).
 
 ### TC-218 Hardware quality gate
 
@@ -310,6 +313,10 @@
 - **Approved change (ADR-0036; owner, 2026-12-16, decision D91 in `docs/journal/2026-12-16-design-review-decisions.md`; recorded by the assistant):** U10 is gone. Read "GATE_OK_RB" as HOLD_OK (GPIO6) high and
   FAULT_N (GPIO10) high, measured on both lines. Row 18 (U10 output stuck high) does not apply. Add: HOLD_OK at the processor
   pin is between 2.48 V and 3.6 V with VDD_U1 from 4.0 V to 5.4 V.
+- **Approved change (plan 34; owner, 2026-12-24, `docs/journal/2026-12-24-board-plan-approval.md`; recorded by the assistant):** the board has the TPS25200 and no inverter. Row 1 and row 2: bracket [1.39] to [1.76] A. Row 5: with the enable pin low, at
+  most [5] uA; no blocking delay. Row 10: time from VDD_U1 at [4.09] V to HOLD_OK at [1.65] V. Row 11: remove R_SU1; HOLD_OK is low and the cap is DEFAULT. Row 14: R1, R23 and R28
+  open, one at a time; the level reads default for R1 and R23, and works for R28. Add: +5V at 3 V with VBUS_IC at 5 V; HOLD_OK is low. Add: VDD_U1 at TP15 at full load, with VBUS_IC at
+  4.5, 4.75 and 5.0 V (record; at least 4.5 V from 4.75 V at J1).
 
 ### TC-318 Route lint
 
@@ -490,3 +497,39 @@
 - **Expected result / pass criteria:** golden rows equal; all listed tests pass; no schematic or board byte changes.
 - **Automated:** yes (S2 and S3)
 - **Evidence:** not run (planned for S2 and S3 of plan 26)
+
+### TC-383 Loads of the USB cable
+
+- **Verifies:** MECH-016
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M1, M3 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-016
+- **Automated:** model and calculation: `mech/freecad/housing.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
+
+### TC-384 Desk stand
+
+- **Verifies:** MECH-017
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M5 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-017
+- **Automated:** model and calculation: `mech/freecad/accessory_desk_stand.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
+
+### TC-385 Monitor mount
+
+- **Verifies:** MECH-018
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M6 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-018
+- **Automated:** model and calculation: `mech/freecad/accessory_monitor_mount.py`, `mech/analysis/check_accessories.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none
+
+### TC-386 Screw ring
+
+- **Verifies:** MECH-019
+- **Level:** Analysis, then prototype
+- **Procedure:** plan 37, section 6, rows M4, M7 and M9.
+- **Expected result / pass criteria:** see acceptance criteria of MECH-019
+- **Automated:** model and calculation: `mech/freecad/accessory_screw_ring.py`, run by `scripts/ci_mech.sh`; the print tests are manual
+- **Evidence:** model and calculation of 2026-12-25: `docs/verification/reports/mech-usb-and-accessories.md`. Print tests: none

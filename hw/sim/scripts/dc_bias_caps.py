@@ -8,7 +8,8 @@ DC Bias graph, "DC Bias, dC, 25degC, AC1Vrms, 1kHz"), read from the chart data o
   C3 CL21A106KAYNNNE at 5.48 V: dC -54.613 %                       -> 0.4539
   C5 CL10A225KO8NNNC at 5.48 V: dC -59.973 %                       -> 0.4003
   C6 CL10A106KP8NNNC at 3.34 V: dC -56.229 %                       -> 0.4377
-  100n CL10B104KB8NNN (X7R 50 V) at 5.61 V: 0.10187 uF of 0.10204 uF -> 0.9983 (at 5.12 V: 1.0016)
+  100n CC0603KRX7R9BB104 (Yageo, X7R 50 V, owner decision D108): 0.90 is an ASSUMPTION. The data sheet
+    has no bias curve. The Samsung part before it had 0.9983 at 5.61 V.
 The curves are typical values of the maker at 25 degC, not guaranteed limits. The retention is
 applied to
 the NOMINAL value, then the tolerance (-10 %) and the X5R temperature spread (-15 %, Samsung
@@ -49,8 +50,8 @@ CAPS = {
     "C5": ("+5V", 2.2e-6, "CL10A225KO8NNNC", 5.5),
     "C6": ("+3V3", 10e-6, "CL10A106KP8NNNC", 3.3),
 }
-C_100N = 0.1e-6  # CL10B104KB8NNNC X7R, 50 V
-RETENTION_100N = 0.9983  # Samsung curve at 5.61 V (first point at or above 5.5 V), see the header
+C_100N = 0.1e-6  # CC0603KRX7R9BB104 X7R, 50 V
+RETENTION_100N = 0.90  # assumed at 5.5 V: the maker gives no curve, see the header
 
 
 def led_cap_count() -> int:
@@ -59,7 +60,8 @@ def led_cap_count() -> int:
 
 
 N_LED_CAPS = led_cap_count()  # C8 to C23, C35 to C50 and C51 to C54 on +5V: 36 capacitors
-N_VBUS_BEHIND_R = 1  # no-gate design (plan 13 S4): C26 only, behind R_SU1 and DZ1 at U1
+N_VBUS_100N = 1  # C61 at the input of U7 (ADR-0043)
+N_5V_BEHIND_R = 1  # C26 at U1, behind R_SU1; counted as if it is on +5V (the safe side)
 USB_MIN, USB_MAX = 1.0e-6, 10.0e-6  # HW-015
 HW014_MAX = 100e-6
 LDO_NOMINAL_MIN, LDO_EFFECTIVE_MIN = bcb.C_MIN_LDO_NOMINAL, bcb.C_MIN_LDO_EFFECTIVE
@@ -85,9 +87,9 @@ def hw015_low(retention: float = RETENTION["C2"]) -> float:
     return c_low(CAPS["C2"][1], retention)
 
 
-def hw015_high(n_behind_r: int = N_VBUS_BEHIND_R) -> float:
-    """VBUS_IC at 0 V: C2 plus the 100 nF capacitors behind resistors, without protection parts."""
-    return c_high(CAPS["C2"][1]) + n_behind_r * c_high(C_100N)
+def hw015_high(n_100n: int = N_VBUS_100N) -> float:
+    """VBUS_IC at 0 V: C2 plus the 100 nF capacitors, without protection parts."""
+    return c_high(CAPS["C2"][1]) + n_100n * c_high(C_100N)
 
 
 def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
@@ -96,8 +98,8 @@ def hw014_ldo_input(retention: float = RETENTION["C5"]) -> float:
 
 
 def hw014_sum_at_0v() -> float:
-    """All populated +5V capacitors at 0 V bias, spares not included."""
-    n_led = led_cap_count()
+    """All populated +5V capacitors at 0 V bias and C26, spares not included."""
+    n_led = led_cap_count() + N_5V_BEHIND_R
     return c_high(CAPS["C3"][1]) + c_high(CAPS["C5"][1]) + n_led * c_high(C_100N)
 
 
@@ -120,16 +122,12 @@ def spare_nominal_max_at_0v() -> float:
 
 # Protection parts on VBUS_IC, upper bounds in F (web search snippets of 2026-11-09, datasheet
 # PDFs not opened):
-# BZX84-C5V1 (DZ1): 300 pF maximum in distributor listings, test condition not stated;
 # TVS1: PESD5V0S1BA (owner choice 2026-11-09,
 # surge option S1), 45 pF maximum (datasheet text via search).
 # The ESD array of the USB-C signal lines (U16, TPD4E05U06, ADR-0035) has no VBUS or supply pin,
 # so it adds nothing here; the USBLC6-2P6 (U6) with its assumed 35 pF VBUS-pin value is gone
 # (plan 22 S2b).
-PROTECTION = {
-    "DZ1": 300e-12,
-    "TVS1": 45e-12,
-}  # no-gate design: DZ14 and DZ15 go with U14 and U15 (plan 13 S4)
+PROTECTION = {"TVS1": 45e-12}  # the zeners are gone (plan 13 S4, ADR-0043)
 
 
 def protection_total(parts: dict[str, float] | None = None) -> float:
@@ -137,9 +135,9 @@ def protection_total(parts: dict[str, float] | None = None) -> float:
 
 
 def hw015_high_with_protection(
-    n_behind_r: int = N_VBUS_BEHIND_R, parts: dict[str, float] | None = None
+    n_100n: int = N_VBUS_100N, parts: dict[str, float] | None = None
 ) -> float:
-    return hw015_high(n_behind_r) + protection_total(parts)
+    return hw015_high(n_100n) + protection_total(parts)
 
 
 def start_up_bound() -> float:

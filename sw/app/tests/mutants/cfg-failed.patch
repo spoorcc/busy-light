@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -636,7 +636,7 @@
+ 	return 0;
+ }
+ 
+-void cfg_store_failed(struct cfg_store *s) { s->end = CFG_SECTOR_SIZE; }
++void cfg_store_failed(struct cfg_store *s) { (void)s; }
+ 
+ bool cfg_store_room(const struct cfg_store *s)
+ {

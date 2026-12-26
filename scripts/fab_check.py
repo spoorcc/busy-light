@@ -56,16 +56,16 @@ from pathlib import Path
 BOM_FILE = "jlcpcb_bom.csv"
 CPL_FILE = "jlcpcb_cpl.csv"
 GERBER_ZIP = "gerbers.zip"
-# Plan 13 S4 (ADR-0030): no gate; R_ILIM1 is the single limit resistor, 16.2k 0.1 % (HW-020; value
+# Plan 34 (ADR-0043): R_ILIM1 is the limit resistor of the TPS25200, 61.9k 0.1 % (HW-020; value
 # equal to layout_full.ILIM1_VALUE, a test keeps both equal).
-ILIM_VALUES = {"R_ILIM1": "16.2k 0.1%"}
+ILIM_VALUES = {"R_ILIM1": "61.9k 0.1%"}
 # Parts whose absence leaves the board without its supply-valid chain, its current limit or power:
-# the CC IC and its inverter and pull-up, the supervisor and its delay capacitor and SENSE divider,
-# the FAULT_N pull-up, the limiter and its resistor, the HW-017 link (ADR-0016, ADR-0023, ADR-0025,
-# ADR-0030, HW-017). R28 is not a must-place part. The fail-direction table of RV-016 row 7 may add
-# parts.
+# the CC IC with its supply resistor, the two pull-ups of the current level (one holds the safe
+# level when the other is open), the supervisor and its delay capacitor and SENSE divider, the
+# FAULT_N pull-up, the load switch with its enable and limit resistors, the HW-017 link (ADR-0016,
+# ADR-0023, ADR-0025, ADR-0043, HW-017, HW-021).
 MUST_PLACE = frozenset(
-    {"U1", "U2", "R1", "U5", "C1", "R26", "R27", "R8", "U7"} | {"R_ILIM1", "R22"}
+    {"U1", "R_SU1", "R1", "R28", "U5", "C1", "R26", "R27", "R8", "U7", "R30", "R_ILIM1", "R22"}
 )
 
 
@@ -78,6 +78,10 @@ def must_place() -> frozenset[str]:
     """Refs that fail the LCSC check even when listed."""
     return MUST_PLACE
 
+
+# Through-hole parts that the shop fits (owner, 2026-12-24, plan 34 answer 5). All others are fitted
+# by hand and stay out of the placement file.
+SHOP_FITTED_THT = frozenset({"J1"})
 
 BOTTOM_PASTE = re.compile(r"(B_Paste|BPaste|\.gbp$)", re.IGNORECASE)
 TOP_LAYERS = ("T", "TOP")
@@ -172,8 +176,10 @@ def read_footprints(board: Path) -> list[Footprint]:
 
 def exclusion_reason(fp: Footprint) -> str | None:
     """Why a footprint is not assembled by JLCPCB, or None when it is an assembled part."""
+    tht = "through_hole" in fp.attrs
+    shop_tht = tht and fp.ref in SHOP_FITTED_THT
     rules = (
-        ("through_hole" in fp.attrs, "through-hole footprint (hand-soldered)"),
+        (tht and not shop_tht, "through-hole footprint (hand-soldered)"),
         ("dnp" in fp.attrs, "do not populate"),
         (fp.ref.startswith("TP"), "test point"),
         (fp.ref.startswith("FID"), "fiducial"),
@@ -185,7 +191,7 @@ def exclusion_reason(fp: Footprint) -> str | None:
             bool(fp.attrs & {"exclude_from_bom", "exclude_from_pos_files", "board_only"}),
             "excluded from the BOM or the position files",
         ),
-        ("smd" not in fp.attrs, "not an SMD footprint"),
+        ("smd" not in fp.attrs and not shop_tht, "not an SMD footprint"),
     )
     return next((why for hit, why in rules if hit), None)
 

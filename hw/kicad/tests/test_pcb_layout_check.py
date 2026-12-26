@@ -11,6 +11,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "gen"
 sys.path.insert(0, str(SRC))
+from part_pins import U7_OUT  # noqa: E402
 
 try:
     import pcbnew
@@ -222,7 +223,7 @@ class ViaCheck(unittest.TestCase):
 
     def board(self, vias, stub_net="+5V", other_pad_at=None, fill=True, fill_box=(0, 0, 60, 40)):
         b = net_board("+5V", "GND", "VBUS")
-        add_part(b, "U7", [("6", 30.0, 20.0, "+5V")])
+        add_part(b, "U7", [(U7_OUT, 30.0, 20.0, "+5V")])
         if other_pad_at:
             add_part(b, "R9", [("1", other_pad_at[0], other_pad_at[1], "+5V")])
         z = add_zone(b, "+5V", pcbnew.In2_Cu, *fill_box)
@@ -250,7 +251,7 @@ class ViaCheck(unittest.TestCase):
     def test_the_search_does_not_cross_another_pad(self):
         # R9 pad 1 sits on the first via's stub end; the second via hangs behind it
         b = net_board("+5V", "GND")
-        add_part(b, "U7", [("6", 30.0, 20.0, "+5V")])
+        add_part(b, "U7", [(U7_OUT, 30.0, 20.0, "+5V")])
         add_part(b, "R9", [("1", 33.0, 20.0, "+5V")])
         add_zone(b, "+5V", pcbnew.In2_Cu, 0, 0, 60, 40)
         add_track(b, 30.0, 20.0, 33.0, 20.0, "+5V", 0.6)
@@ -263,7 +264,7 @@ class ViaCheck(unittest.TestCase):
 
     def test_the_largest_fill_is_the_main_one_and_an_island_does_not_count(self):
         b = net_board("+5V", "GND")
-        add_part(b, "U7", [("6", 30.0, 20.0, "+5V")])
+        add_part(b, "U7", [(U7_OUT, 30.0, 20.0, "+5V")])
         add_zone(b, "+5V", pcbnew.In2_Cu, 0, 0, 60, 40)
         add_zone(b, "+5V", pcbnew.In2_Cu, 70, 0, 75, 5)      # a small separate +5V island
         for vx, vy in ((32.0, 20.0), (72.0, 2.0)):
@@ -356,7 +357,7 @@ class CopperDocument(unittest.TestCase):
         b = net_board("+3V3", "+5V")
         s = strip_rect()
         add_track(b, s[2] + 3.05, s[1], s[2] + 3.05, s[3], "+3V3")
-        add_part(b, "U7", [("6", 30.0, 20.0, "+5V")])
+        add_part(b, "U7", [(U7_OUT, 30.0, 20.0, "+5V")])
         add_zone(b, "+5V", pcbnew.In2_Cu, 0, 0, 60, 40)
         add_track(b, 30.0, 20.0, 32.0, 20.0, "+5V", 0.6)
         add_via(b, 32.0, 20.0, "+5V")
@@ -403,9 +404,9 @@ class StoredBoard(unittest.TestCase):
         self.assertGreaterEqual(r["measured"], 2)    # two vias at U7 pad 6 on the main In2 fill
         self.assertIs(r["met"], True)
 
-    def test_the_stored_board_meets_the_20_rules_and_both_copper_checks(self):
+    def test_the_stored_board_meets_the_rules_and_both_copper_checks(self):
         doc, code = L.build_document(self.board, L.rules_for(self.board))
-        self.assertEqual(len(doc["rules"]), 20)
+        self.assertEqual(len(doc["rules"]), 22)
         self.assertEqual((doc["missed"], doc["missing"], doc["copper_failed"], code), (0, 0, 0, 0))
 
 

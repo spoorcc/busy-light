@@ -1,7 +1,7 @@
 # Show your Teams status on Lumnal
 
 :::{important}
-**Not available yet.** The requirement [SYS-055](repo:docs/requirements/system.md) is a draft. The steps show the
+**Not available yet.** No hardware exists, and the firmware does not have Wi-Fi. The requirement [SYS-055](repo:docs/requirements/system.md) is a draft. The steps show the
 intended design. Try the [live web interface demo](../explanation/web-interface-flow.md).
 :::
 
@@ -25,7 +25,7 @@ intended design. Try the [live web interface demo](../explanation/web-interface-
 
 ## Route 1: Lumnal asks Microsoft
 
-**Screen path:** Sign in → Status → Sources → Microsoft Teams. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
+**Screen path:** Sign in → Status → Sources → Teams. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
 
 ::::{container} screen-flow
 
@@ -58,7 +58,7 @@ Ask your administrator to allow `Presence.Read`. Lumnal needs no other permissio
 :::{figure} ../_art/teams/a2-teams.svg
 :alt: The Lumnal web page shows a list. A finger taps Teams.
 
-Tap **Teams** under **Sources**. Lumnal opens the **Microsoft Teams** screen.
+Tap **Teams** on the **Sources** screen.
 :::
 
 :::{figure} ../_art/teams/a3-code.svg
@@ -77,7 +77,7 @@ Sign in with your work account. You sign in one time.
 
 ## Route 2: A server tells Lumnal
 
-**Screen path:** Sign in → Status → Sources → Push from a server → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
+**Screen path:** Sign in → Status → Sources → Push → Done → Sources. See [the flow of the screens](../explanation/web-interface-flow.md#screens-and-their-next-steps).
 
 ::::{container} screen-flow
 
@@ -113,10 +113,10 @@ Store the token on your server.
 When your status changes, send the state. For example: `{"state": "failure"}`.
 :::
 
-:::{figure} ../_art/teams/b3-heartbeat.svg
-:alt: Your server sends a short message to Lumnal more often than every 5 minutes.
+:::{figure} ../_art/teams/b3-repeat.svg
+:alt: Your server repeats the present state to Lumnal every 2 minutes.
 
-Send `{"heartbeat": true}` more often than every 5 minutes.
+Send the present state again every 2 minutes.
 :::
 
 ::::
@@ -127,7 +127,7 @@ need a public address. Lumnal is only on your local network.
 
 ## The states
 
-This mapping is a proposal. The colours are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Appearance** screen. The demo shows the heading **Colours**.
+This mapping is a proposal. The colours are the defaults of [SYS-061](../reference/requirements/system.md#sys-061-predefined-flows). Change them on the **Colours** screen.
 
 | Teams availability | State | Default |
 |---|---|---|

@@ -14,6 +14,7 @@ from pathlib import Path
 HAND = Path(__file__).resolve().parent.parent / "hand"
 sys.path.insert(0, str(HAND))
 sys.path.insert(0, str(HAND.parent / "gen"))
+from part_pins import U7_OUT  # noqa: E402
 
 try:
     import pcbnew
@@ -125,10 +126,10 @@ def smd(b, ref, x, y, pads):
 
 @unittest.skipIf(pcbnew is None, "pcbnew (KiCad Python) not available")
 class InputFields(unittest.TestCase):
-    def test_the_flow_takes_the_sourcing_fields_from_the_stored_schematic(self):
+    def test_the_flow_takes_the_sourcing_fields_from_the_schematic_of_the_netlist(self):
         """The input board is a snapshot: without this step a rerun brings back a replaced part number (U9, 2026-12-16)."""
         text = (Path(__file__).resolve().parents[1] / "hand" / "run_hand.sh").read_text(encoding="utf-8")
-        step = "pcb_sourcing.py ring_src.kicad_pcb $H/../board/lumnal.kicad_sch"
+        step = "pcb_sourcing.py ring_src.kicad_pcb \"$(dirname \"$NET\")/full.kicad_sch\""
         self.assertIn(step, text)
         self.assertLess(text.index("ring_src.kicad_pcb          #"), text.index(step))
         self.assertLess(text.index(step), text.index("sync_netlist.py ring_src.kicad_pcb"))
@@ -200,7 +201,7 @@ class Paths(unittest.TestCase):
         """Gap of a straight path 0.17 mm (above the floor CL, below CL_PREF), of every path with a corner 0.5 mm."""
 
         @staticmethod
-        def path_gap(net, layer, pts, w):
+        def path_gap(net, layer, pts, w, stop=None):
             return 0.17 if len(pts) == 2 else 0.5
 
     def test_best_path_prefers_the_roomy_gap_when_it_costs_little(self):
@@ -519,7 +520,7 @@ class Widen(unittest.TestCase):
 
     def test_a_plane_stub_widens_only_on_a_pad_of_the_power_check_path(self):
         b = new_board()
-        smd(b, "U7", 40, 40, [("6", 0, 0, "+5V")])
+        smd(b, "U7", 40, 40, [(U7_OUT, 0, 0, "+5V")])
         smd(b, "R9", 40, 46, [("1", 0, 0, "+5V")])
         via(b, 43, 40, "+5V")
         via(b, 43, 46, "+5V")
@@ -814,14 +815,14 @@ class RouteOrder(unittest.TestCase):
         self.assertFalse(route_all.Router.acute_join(R, "N", opposite))
         self.assertFalse(route_all.Router.acute_join(R, "OTHER", diag))     # another net: no join
 
-    def test_hw018_two_vias_at_the_switch_output_pad(self):
-        """HW-018 (3): the router adds vias to U7 pad 6 until two are there; each new via hangs off the first one and keeps away from the ones that exist."""
-        self.assertIn(("U7", "6", "+5V", 2), route_all.MULTI_VIA)
+    def test_hw018_five_vias_at_the_switch_output_pad(self):
+        """HW-018 (3): the router adds vias to the output pad of U7 until the wanted number (five on the board, plan 34) is there; each new via hangs off the first one and keeps away from the ones that exist."""
+        self.assertIn(("U7", U7_OUT, "+5V", 5), route_all.MULTI_VIA)
         calls = []
 
         class R:
             class model:
-                vias = [("+5V", (10.5, 10.0), 0.6, 0.3), ("+5V", (30.0, 30.0), 0.6, 0.3), ("GND", (10.0, 10.8), 0.6, 0.3)]
+                vias = [("+5V", (10.5, 10.0), 0.6, 0.2), ("+5V", (30.0, 30.0), 0.6, 0.2), ("GND", (10.0, 10.8), 0.6, 0.2)]
 
                 @staticmethod
                 def pad(ref, num):
@@ -830,17 +831,17 @@ class RouteOrder(unittest.TestCase):
             def fanout(self, net, ref, num, layer="F.Cu", center=None, apart=()):
                 calls.append((list(apart), center))
                 return (9.0, 10.0)
-        n = route_all.Router.more_vias(R(), "+5V", "U7", "6", 2)
+        n = route_all.Router.more_vias(R(), "+5V", "U7", U7_OUT, 2)
         self.assertEqual(n, 2)                                 # the far via and the GND via do not count
         self.assertEqual(calls, [([(10.5, 10.0)], (10.5, 10.0))])      # from the first via, keeping away from it
         calls.clear()
-        self.assertEqual(route_all.Router.more_vias(R(), "+5V", "U7", "6", 1), 1)     # one is there already: nothing is added
+        self.assertEqual(route_all.Router.more_vias(R(), "+5V", "U7", U7_OUT, 1), 1)     # one is there already: nothing is added
         self.assertEqual(calls, [])
 
         class Stuck(R):
             def fanout(self, *a, **k):
                 return False
-        self.assertEqual(route_all.Router.more_vias(Stuck(), "+5V", "U7", "6", 3), 1)  # no room: the count is reported, not faked
+        self.assertEqual(route_all.Router.more_vias(Stuck(), "+5V", "U7", U7_OUT, 3), 1)  # no room: the count is reported, not faked
 
 
 if __name__ == "__main__":

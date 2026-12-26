@@ -48,6 +48,8 @@ RISK_ENTRY = re.compile(r"(?m)^(?=### +RISK-\d{3}\b)")
 INITIAL = re.compile(r"\*\*Initial risk:\*\* (\d+)")
 STATUS = re.compile(r"^- \*\*Status:\*\* (.+)$", re.M)
 
+Fitted = dict[str, tuple[str, str]]  # evidence part -> BOM line, references on the board
+
 # hand-written pages that are not scanned: generated text, circuit code, tests and assets
 SKIP_DIRS = {"_generated", "circuits", "browser_tests", "_prototype", "_static", "_art"}
 
@@ -131,9 +133,7 @@ class PartInfo:
     key: str
     mpn: str
     manufacturer: str
-    selection: str
     package: str
-    used_in: str
     documents: tuple[tuple[str, str, str], ...]  # (ID, document number, title)
 
 
@@ -213,11 +213,9 @@ def _load(src: Path = EVIDENCE_SRC) -> tuple[tuple[Claim, ...], tuple[PartInfo, 
                 key=part["key"],
                 mpn=part["mpn"],
                 manufacturer=part.get("manufacturer", "-"),
-                selection=part.get("selection", "-"),
                 package=str(pkg.get("name") or pkg.get("code") or "")
                 if isinstance(pkg, dict)
                 else str(pkg),
-                used_in=", ".join(part.get("used_in") or []),
                 documents=tuple(
                     (d["id"], str(d.get("doc_number", "")), d.get("title", d["id"]))
                     for d in data.get("documents") or []
@@ -354,24 +352,29 @@ def _row(c: Claim, many_docs: bool, cells: list[str]) -> str:
     return "| " + " | ".join([*cells, f"{src} {mark}".strip(), _id_cell(c)]) + " |"
 
 
-def _part_block(info: PartInfo, rows: list[Claim]) -> list[str]:
+def _on_board(key: str, fitted: Fitted) -> str:
+    """The references of a part as a link to its BOM line; empty for a part that is not fitted."""
+    if key not in fitted:
+        return ""
+    stem, names = fitted[key]
+    return f"[{names}](evidence:parts.html#part-{stem})"
+
+
+def _part_block(info: PartInfo, rows: list[Claim], fitted: Fitted) -> list[str]:
     many = len(info.documents) > 1
+    place = _on_board(info.key, fitted)
     counts: dict[str, int] = {}
     for c in rows:
         counts[c.status] = counts.get(c.status, 0) + 1
     tally = ", ".join(f"{n} {_mark(k)}" for k, n in sorted(counts.items(), key=lambda kv: -kv[1]))
-    facts = [
-        info.manufacturer,
-        info.selection,
-        info.package,
-        f"used in {info.used_in}" if info.used_in else "",
-    ]
+    facts = [info.manufacturer, info.package]
     out = [
         f"### {info.key}",
         "",
-        f"**{_cell(info.mpn)}** · "
-        + " · ".join(_cell(f) for f in facts if f)
-        + f" · {len(rows)} claims: {tally}",
+        f"**{_cell(info.mpn)}**, "
+        + ", ".join(_cell(f) for f in facts if f)
+        + f". {len(rows)} claims: {tally}. "
+        + (f"On the board: {place}." if place else "Not on the board."),
         "",
     ]
     docs = [f"{d} {n}".strip() + f", {_cell(t)}" for d, n, t in info.documents]
@@ -417,7 +420,9 @@ def _part_block(info: PartInfo, rows: list[Claim]) -> list[str]:
     return out
 
 
-def evidence_page(src: Path = EVIDENCE_SRC) -> str:
+def evidence_page(src: Path = EVIDENCE_SRC, fitted: Fitted | None = None) -> str:
+    """fitted comes from the BOM (docs_bom.fitted), so the page cannot disagree with the board."""
+    fitted = fitted or {}
     items = claims(src)
     infos = part_infos(src)
     by_status: dict[str, int] = {}
@@ -435,7 +440,7 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
         "in the *Source* column. ✓ means a second reader checked the value; any other mark "
         "names the problem. An empty cell is a value that the document does not give.",
         "",
-        "| Part | Manufacturer | Selection | Claims | Not verified |",
+        "| Part | Manufacturer | On the board | Claims | Not verified |",
         "|---|---|---|---:|---:|",
     ]
     for key, rows in parts.items():
@@ -443,11 +448,11 @@ def evidence_page(src: Path = EVIDENCE_SRC) -> str:
         open_ = sum(1 for c in rows if c.status != "verified")
         out.append(
             f"| [{_cell(key)}](#{refs.slug(key)}) | {_cell(info.manufacturer)} "
-            f"| {_cell(info.selection)} | {len(rows)} | {open_ or '-'} |"
+            f"| {_on_board(key, fitted) or '-'} | {len(rows)} | {open_ or '-'} |"
         )
     out += ["", "## Parts", ""]
     for key, rows in parts.items():
-        out += _part_block(infos[key], rows)
+        out += _part_block(infos[key], rows, fitted)
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -499,12 +504,13 @@ def run(check: bool) -> int:
     return 0
 
 
-def generate(out: Path = OUT) -> None:
+def generate(out: Path = OUT, fitted: Fitted | None = None) -> None:
     """The copies the register pages include: written before Sphinx reads the site."""
     out.mkdir(parents=True, exist_ok=True)
     # the copies sit in the reference folder's pages, so an ID in them links from there
     (out / "risk-register.md").write_text(link_all(risk_page(), "."), encoding="utf-8")
-    (out / "evidence-register.md").write_text(link_all(evidence_page(), "."), encoding="utf-8")
+    page = evidence_page(fitted=fitted)
+    (out / "evidence-register.md").write_text(link_all(page, "."), encoding="utf-8")
 
 
 def main() -> int:

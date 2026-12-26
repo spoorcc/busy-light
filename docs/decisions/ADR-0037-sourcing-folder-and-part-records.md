@@ -72,3 +72,4 @@ Choices inside A that the owner should see:
 - Scores are the assistant's judgement and are not measured. The owner may weigh them differently; option A stays first unless the migration weight is raised above 5.
 - Option A moves the schematic generator's data source. The golden comparison (plan 26 S2.0) is the check against an unintended change.
 - The licence of the data files is the repository default (plan 26, section 3); this ADR does not change it.
+- Dated note 2026-12-25 (assistant): the part records still have no alternates field. Candidates are in a separate file, `sourcing/alternates.yaml`, as leads without an approval state. The owner decides if this answers the revisit point above and DEV-013.

@@ -11,8 +11,8 @@ import yaml
 
 def test_every_risk_of_the_register_is_parsed_once() -> None:
     items = dg.risks()
-    assert len(items) == 66
-    assert len({r.rid for r in items}) == 66
+    assert len(items) == 71
+    assert len({r.rid for r in items}) == 71
     assert all(r.status != "-" and r.initial != "-" for r in items)
 
 
@@ -22,8 +22,8 @@ def test_every_claim_of_the_evidence_register_is_parsed_once() -> None:
         len(yaml.safe_load(p.read_text(encoding="utf-8"))["claims"] or [])
         for p in dg.EVIDENCE_SRC.glob("*.yaml")
     )
-    assert len(items) == sources == 511
-    assert len({c.cid for c in items}) == 511
+    assert len(items) == sources == 537
+    assert len({c.cid for c in items}) == 537
 
 
 def test_the_risk_anchor_is_the_heading_anchor_of_the_site_build() -> None:
@@ -37,7 +37,7 @@ def test_the_risk_anchor_is_the_heading_anchor_of_the_site_build() -> None:
 
 def test_the_risk_page_has_one_entry_per_risk() -> None:
     page = dg.risk_page()
-    assert page.count("\n### RISK-") == 66
+    assert page.count("\n### RISK-") == 71
     assert "| [RISK-066](#" in page
 
 
@@ -96,8 +96,8 @@ def test_the_hand_written_pages_carry_the_links() -> None:
 def test_the_generated_copies_are_written(tmp_path: Path) -> None:
     dg.generate(out=tmp_path)
     assert "## Summary" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
-    assert "66 risks" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
-    assert "511 claims from 40 parts" in (tmp_path / "evidence-register.md").read_text(
+    assert "71 risks" in (tmp_path / "risk-register.md").read_text(encoding="utf-8")
+    assert "537 claims from 43 parts" in (tmp_path / "evidence-register.md").read_text(
         encoding="utf-8"
     )
 

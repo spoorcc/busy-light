@@ -3,6 +3,7 @@
 
 One source for the rule values of the spike (plan 06 G2): pcb_full (board settings, project file), pcb_stitch and the
 .kicad_dru written by write_dru read them from here. Values are millimetres. They are not looser than FLOOR."""
+from part_pins import U7_IN, U7_OUT
 
 
 def ipc2221_width_mm(current_a, rise_k=10.0, oz=1.0, internal=False):
@@ -14,11 +15,11 @@ def ipc2221_width_mm(current_a, rise_k=10.0, oz=1.0, internal=False):
     return width_mil * 0.0254
 
 
-# Highest current the TPS2553 limit may pass in the top step: 1577 mA (HW-010 / analysis-ilim-steps, E192 0.1 % set).
-I_TOP_STEP_MAX_A = 1.577
-# Net widths in mm used by the spike. IPC-2221 external layer, 1 oz, 10 K rise: 1.5 A -> 0.53 mm, 1.577 A -> 0.56 mm,
-# 2.0 A -> 0.78 mm. The spike uses 0.6 mm (>= 0.56 mm for the highest allowed current limit); the earlier run used
-# 0.8 mm (2.0 A) and left the VBUS_IC net unrouted.
+# Highest current that U7 may pass: the maximum of the HW-020 limit bracket (plan 34).
+I_TOP_STEP_MAX_A = 1.76
+# Net widths in mm used by the spike. IPC-2221 external layer, 1 oz, 10 K rise: 1.5 A -> 0.53 mm, 1.76 A -> 0.655 mm,
+# 2.0 A -> 0.78 mm. +5V: the whole current flows only from U7 to its five plane vias (0.65 mm, hand/fixed_tracks.py); the net class 0.6 mm serves U8
+# (1 A, pad 0.6 mm wide). The input path uses 0.65 mm; an earlier run used 0.8 mm (2.0 A) and left the VBUS_IC net unrouted.
 NET_WIDTH = {"VBUS": 0.65, "VBUS_IC": 0.65, "+5V": 0.6, "+3V3": 0.3}   # VBUS: connector side of R22 (HW-017)      # +3V3: 0.3 mm = 1.0 A by IPC-2221 (the TLV757P rating); the ESP32-C3 needs about 0.35 A
 
 
@@ -35,13 +36,13 @@ def net_width_for(net, stored):
 
 # ---- rule values (moved here from pcb_full.py and pcb_stitch.py; the numbers are unchanged)
 CLEARANCE = 0.15            # default net class clearance (the J1 pad gap is 0.15 mm)
-TRACK = 0.15                # default signal width (0.2 made the router squeeze wires to 0.10 and 0.12 mm at tight pads)
+TRACK = 0.2                 # default signal width of the net class (plan 34 L6); MIN_TRACK is the neck at a fine pad
 PREF_TRACK = 0.2               # RQ-08 (scripts/hwq/thresholds.py preferred_track_mm): signal tracks of the hand flow; TRACK only as a short neck at a pad
 MIN_TRACK = 0.15            # smallest track (the CC lines at the 0.4 mm pitch pads of U1)
-VIA_DIA, VIA_DRILL = 0.6, 0.3
+VIA_DIA, VIA_DRILL = 0.6, 0.2     # ring 0.20 mm (plan 34 L3)
 MIN_VIA_DIA = 0.6           # DQ-02 floor (plan 22 S3 item 2)
-MIN_THROUGH_HOLE = 0.3
-ANNULAR = 0.15              # minimum via annular ring (DQ-02 floor; the 0.6/0.3 mm via has exactly 0.15 mm)
+MIN_THROUGH_HOLE = 0.2
+ANNULAR = 0.15              # minimum via annular ring (DQ-02 floor; the 0.6/0.2 mm via has 0.20 mm, RQ-16 asks for 0.18 mm)
 HOLE_CLEARANCE = 0.25
 HOLE_TO_HOLE = 0.45         # DQ-02 floor
 EDGE_CLEARANCE = 0.3        # copper to board edge
@@ -96,7 +97,7 @@ def router_keeps_zone(planes, layer, net):
 # The floors of the quality gate (scripts/hwq/thresholds._floors, DQ-02), as literals: the KiCad container does not import
 # scripts/hwq. test_pcb_rules.test_floor_equals_thresholds keeps both equal (key map there). A value looser than its
 # floor is a defect (test_pcb_rules).
-FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.3, "annular": 0.15,
+FLOOR = {"clearance": 0.15, "track": 0.15, "via_diameter": 0.6, "through_hole": 0.2, "annular": 0.15,
          "hole_clearance": 0.25, "hole_to_hole": 0.45, "edge": 0.3}
 
 # Project settings that DQ-02 checks and that are not minimums of the copper rules (plan 22 S3 item 2).
@@ -229,36 +230,36 @@ _PIN_TIES = {
     # Current paths (power check, pcb_power_check.py): the 1.5 A VBUS_IC path and the 0.5 A +3V3 path stay short.
     # Soft ties only: the annealer pulls the ends together, no seed is rejected. Added 2026-11-08 after the ring4
     # batch (+3V3 drop 56.6 mV against the 50 mV analyst target).
-    "tie:J1A4-U7": (("J1", "A4"), ("U7", "1"), 1.5),
-    "tie:J1B9-U7": (("J1", "B9"), ("U7", "1"), 1.5),
-    "tie:C2-U7": (("C2", "1"), ("U7", "1"), 1.5),
+    "tie:J1A4-U7": (("J1", "A4"), ("U7", U7_IN), 1.5),
+    "tie:J1B9-U7": (("J1", "B9"), ("U7", U7_IN), 1.5),
+    "tie:C2-U7": (("C2", "1"), ("U7", U7_IN), 1.5),
+    "tie:C61-U7": (("C61", "1"), ("U7", U7_IN), 4.0),
     "tie:U8-U9": (("U8", "5"), ("U9", "3"), 3.0),
     # Regulator bypass (layout experiment 2026-11-08, ring11): input capacitor C5 at the +5V pin and output capacitor C6
     # at the +3V3 pin of the TLV757P (U8 pins 1 and 5; the datasheet asks for the input capacitor close to the part).
     "tie:C5-U8": (("C5", "1"), ("U8", "1"), 4.0),
     "tie:C6-U8": (("C6", "1"), ("U8", "5"), 4.0),
-    # HW-016 (Approved, [10] mm): the spare footprints at the TPS2553 output pin. Without these ties batch p1b3 put C4
-    # 24.8 mm from U7 pin 6 (it sat in the regulator block).
-    "tie:C4-U7": (("C4", "1"), ("U7", "6"), 4.0),
-    "tie:C32-U7": (("C32", "1"), ("U7", "6"), 4.0),
-    # Plan 11 S2 = plan 13 S4: bypass ties at the module (C55, pad 3 of U9) and U2 (C56, pin 5), weight
-    # 4.0 as the other bypass ties (plan 11 C2, C3).
+    # HW-016 (Approved, [10] mm): the spare footprints at the output pad of U7. Without these ties batch p1b3 put C4
+    # 24.8 mm from that pad (it sat in the regulator block).
+    "tie:C4-U7": (("C4", "1"), ("U7", U7_OUT), 4.0),
+    "tie:C32-U7": (("C32", "1"), ("U7", U7_OUT), 4.0),
+    # Plan 11 S2 = plan 13 S4: bypass tie at the module (C55, pad 3 of U9), weight
+    # 4.0 as the other bypass ties (plan 11 C2).
     "tie:C55-U9": (("C55", "1"), ("U9", "3"), 4.0),
-    "tie:C56-U2": (("C56", "1"), ("U2", "5"), 4.0),
 }
 
 # Panel tabs (plan 08 sections 4.5 and S; scripts/fab.sh TAB_AZIMUTHS, scripts/panel_tabs.py): mechanical azimuths on the
 # board edge. The same four served the 46 mm board (R 23, 16 LEDs): in gaps between two ring LEDs whose capacitors both face away
 # from the tab, clear of the J1 tab, the notch, the hooks and the button; 105 deg is the only such gap on the top rail side.
-# The board (R 29.25, split ring): the gaps to the nearest feature on the edge are 4.2 mm (285 deg to the hook at 300 deg of the
-# housing generator; 15 deg away), 4.7 mm (105 deg to the notch), 8.5 mm (330 deg to the J1 receptacle) and 15.6 mm (217.5 deg
+# The board (R 29.25, split ring): the gaps to the nearest feature on the edge are 3.2 mm (285 deg to the hook at 300 deg of the
+# housing generator; 15 deg away), 3.7 mm (105 deg to the notch), 7.5 mm (330 deg to the J1 receptacle) and 14.6 mm (217.5 deg
 # to the hook at 180 deg), all at least panel_tabs.EDGE_CLEARANCE_MM (tested in scripts/tests/test_panel_tabs.py). Computed at
 # plan time and not yet read on a placed board: the inside LED capacitors at least 4.4 mm from a cut (rule TAB_CAP_MM) and
 # the nearest LED pad about 2.3 mm (panel_tabs --min-pad-mm 1.0 checks it on the board). The one-sided placer keeps every LED
 # capacitor courtyard out of a box around each tab cut (TAB_CAP_MM plus a margin), so the 3 mm MLCC-to-tab rule holds
 # (46 mm board, batch p1b3: best 2.42 mm without this).
 TAB_AZIMUTHS = (105.0, 217.5, 285.0, 330.0)
-TAB_WIDTH = 3.0
+TAB_WIDTH = 5.0           # plan 34 L7 (scripts/panel_tabs.MIN_TAB_WIDTH_MM)
 TAB_CAP_MM = 3.0
 TAB_KEEPOUT_MARGIN = 0.3
 
@@ -267,11 +268,11 @@ TAB_KEEPOUT_MARGIN = 0.3
 # guess from the part sizes, not a derived value. The order is the placer's input order: keep it.
 _BLOCKS = tuple((anchor, m, rad) for anchor, rad, members in (
     ("U8", 6.0, ("C3", "C5", "C6")),                                              # 5 V to 3.3 V regulator (C4 moved: HW-016)
-    ("U5", 10.0, ("C1", "R6", "R29", "R26", "R27", "C33", "C34")),                       # supervisor, CT capacitor, HOLD_OK pull-up, SENSE divider (ADR-0024, ADR-0025)
-    ("U1", 7.0, ("R_SU1", "C26", "DZ1", "R21", "R1", "R24", "R25")),             # USB-C CC detect, CC series resistors (ADR-0024)
-    ("U7", 9.0, ("C2", "TVS1", "U16", "R_ILIM1", "R22", "C4", "C32", "R8")),       # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
-    ("U9", 12.0, ("R9", "C7", "R12", "R16", "R17", "TVS2", "R11", "R23")),  # module support parts (with the GPIO0 resistor, ADR-0024)
-) for m in members) + (("U1", "R28", 7.0),)       # R28 joins the U1 block (plan 11 C1)
+    ("U5", 10.0, ("C1", "R6", "R26", "R27", "C33", "C34")),                       # supervisor, CT capacitor, HOLD_OK pull-up, SENSE divider (ADR-0024, ADR-0025)
+    ("U1", 7.0, ("R_SU1", "C26", "R21", "R1", "R24", "R25")),             # USB-C CC detect, CC series resistors (ADR-0024)
+    ("U7", 9.0, ("C2", "C61", "R30", "TVS1", "U16", "R_ILIM1", "R22", "C4", "C32", "R8")),       # VBUS switch, protection, ILIM, HW-016 spares, FAULT_N pull-up (ADR-0024)
+    ("U9", 12.0, ("R9", "C7", "R12", "R16", "R17", "TVS2", "R11", "R23", "R28", "R31", "R32")),  # module support parts (with the series resistors of GPIO0, 6 and 10)
+) for m in members)
 
 
 def pin_ties():
@@ -284,9 +285,9 @@ def blocks():
     return _BLOCKS
 
 
-# Pads that the stitcher gives N distinct vias, also when they are connected already (plan 11 S3, C7: U7 pad 6 is the +5V output
+# Pads that the stitcher gives N distinct vias, also when they are connected already (plan 11 S3, C7: the +5V output
 # of the load switch).
-MULTI_VIA = {("U7", "6"): 2}
+MULTI_VIA = {("U7", U7_OUT): 5}      # plan 34 step 1: at least 5 vias with the hole of 0.2 mm
 
 
 def multi_via():
@@ -451,13 +452,13 @@ def is_key_net(name):
     return name in ROUTE_FIRST
 
 
-# VBUS_IC carries the full switch current (up to I_TOP_STEP_MAX_A) only between the connector, the TPS2553 input, its input
+# VBUS_IC carries the full switch current (up to I_TOP_STEP_MAX_A) only between the connector, the input of U7, its input
 # capacitor and the clamp; every other pin of the net (supervisor, ESD part, dividers, supply-pin resistors, enable) draws
 # microamps. Stage 1 routes the main path alone at NET_WIDTH; stage 2 routes the branches at BRANCH_WIDTH and joins them to the
 # locked main path. Pins: ref -> pins, None means every pin of the ref.
 # HW-017 (plan 08, 2026-11-17): the path is split by the 0 ohm link R22; each side has its own main-path pads.
 MAIN_PATH_PADS = {"VBUS": {"J1": None, "TVS1": ("1",), "R22": ("1",)},
-                  "VBUS_IC": {"R22": ("2",), "U7": ("1",), "C2": ("1",)}}
+                  "VBUS_IC": {"R22": ("2",), "U7": (U7_IN,), "C2": ("1",), "C61": ("1",)}}
 MAIN_PATH_NETS = tuple(MAIN_PATH_PADS)
 BRANCH_WIDTH = 0.2
 

@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -273,7 +273,7 @@
+ static int scan_sector(const struct cfg_flash *f, uint32_t sector, struct scan *c, uint8_t *blank)
+ {
+ 	c->end[sector] = CFG_SECTOR_SIZE;
+-	for (uint32_t i = 0U; i < READS; i++) {
++	for (uint32_t i = 0U; i < 1U; i++) {
+ 		uint32_t end = 0U;
+ 		int marked = is_word(f, address(sector, 0U), ready);
+ 		int err = scan_slots(f, sector, c, &end);

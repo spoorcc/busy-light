@@ -171,7 +171,7 @@ class Stitcher:
         """Stitch track widths to try, in order: the net's width (stitch_width); for a net without a current rating
         (not in NET_WIDTH) also the default track width, for fine-pitch pads such as the 0.4 mm GND pads of U1."""
         w = stitch_width(net)
-        return (w,) if net in R.NET_WIDTH or R.TRACK >= w else (w, R.TRACK)
+        return (w,) if net in R.NET_WIDTH or R.MIN_TRACK >= w else (w, R.MIN_TRACK)      # the neck at a fine pad (plan 34 L6)
 
     def joined_vias(self, cx, cy, net, lname):
         """Number of distinct vias of `net` that a chain of tracks of `net` on `lname` joins to the pad at (cx, cy): the tracks

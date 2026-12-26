@@ -1,0 +1,12 @@
+--- a/sw/app/src/poll/poll_http.c
++++ b/sw/app/src/poll/poll_http.c
+@@ -137,7 +137,8 @@
+ 		return 0;
+ 	}
+ 	p->head_done = true;
+-	if ((parser->http_major == 1U) && (parser->status_code != 200U)) {
++	if ((parser->http_major == 1U) && (parser->status_code != 200U) &&
++	    ((parser->status_code < 300U) || (parser->status_code > 399U))) {
+ 		p->failed = reason_of(parser);
+ 	} else if ((parser->http_major != 1U) ||
+ 		   (((parser->flags & (unsigned int)F_CONTENTLENGTH) != 0U) &&

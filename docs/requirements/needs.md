@@ -155,6 +155,7 @@ Lumnal is an indicator. It is not a safety-rated alarm (RISK-060, SYS-049).
 - **Statement:** The device attaches to a horizontal stand, to clips or to a blank plate through one small interface on its back. The label is on the back.
 - **Source:** Product owner, 2026-11-04.
 - **Open points:** Which accessories are made in the first release? Weight and leverage of each accessory.
+- **Owner, 2026-12-25:** three accessories: a ring with screw holes that takes the light with a turn, a desk stand on which it can turn, and a mount for the top of a monitor (plan 37).
 - **Status:** Draft
 
 ### NEED-024 Program the light with flows

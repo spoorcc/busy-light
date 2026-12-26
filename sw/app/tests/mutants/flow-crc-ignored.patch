@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_export.c
++++ b/sw/app/src/flow/flow_export.c
+@@ -393,7 +393,7 @@
+ 		return FLOW_ERR_COMPACT;
+ 	}
+ 	crc = (uint32_t)flow_get_le16(&buf[12]) | ((uint32_t)flow_get_le16(&buf[14]) << 16);
+-	if (crc != crc32_of(&buf[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD)) {
++	if ((len == 0U) && (crc != crc32_of(&buf[FLOW_COMPACT_HEAD], len - FLOW_COMPACT_HEAD))) {
+ 		return FLOW_ERR_CRC;
+ 	}
+ 	if (flow_get_le16(&buf[4]) > SCHEMA_NUMBER) {

@@ -77,6 +77,9 @@ PY
         --sch "$stem.kicad_sch" --pcb "$f" --pro "$stem.kicad_pro" --dru "$stem.kicad_dru" \
         ${net_args[@]+"${net_args[@]}"} --known-open hw/kicad/board/known-open-violations.json \
         --drc-profile "stitched-${layers}l" --drc-report "$drc_report" --out "$OUT/$(basename "$f").hwq.json" || gate_rc=$?
+      # Plan 34: draft rules, report only until the owner decides (hw-quality-rules.md section 2a)
+      python3 -I scripts/hwq/draft_rules.py --policy scripts/hwq/policy/lumnal-draft.json --sch "$stem.kicad_sch" --pcb "$f" \
+        || echo "hw: draft rules NOT RUN for $f"
       drc_rc=0
       python3 -I scripts/hwq/drc_strict.py "$f" --allow hw/kicad/board/known-open-violations.json \
         --drc-profile "stitched-${layers}l" --out "$OUT/$(basename "$f").strict-drc.json" || drc_rc=$?
@@ -97,6 +100,8 @@ if [[ -f hw/kicad/src/generate.py ]]; then
 else
   echo "hw: regeneration check NOT RUN - no hw/kicad/src/generate.py"
 fi
+echo "== supply windows (PC-1, draft)"
+python3 -I hw/sim/scripts/supply_windows.py || echo "hw: PC-1 has findings (report only)"
 echo "hw: reports in $OUT"
 if ((hwq_total)); then
   if [[ "${HWQ_BLOCKING:-0}" == 1 ]]; then

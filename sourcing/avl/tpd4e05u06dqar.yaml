@@ -9,7 +9,7 @@ order_numbers:
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  checked_on: "2026-12-25"
+  source: "https://www.ti.com/product/TPD4E05U06/part-details/TPD4E05U06DQAR"
   decision: null
 provenance: "LCSC part page 2026-12-09 (22,955 in stock) and JLCPCB part page 2026-12-09 (extended, overseas stock 39,734); datasheet SLVSBO7O (August 2024) read 2026-12-09, hw/evidence/parts/tpd4e05u06.yaml; ADR-0035 (Proposed)"

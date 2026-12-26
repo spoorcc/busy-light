@@ -169,3 +169,13 @@ reason = "plan 28: the repository URL; the repository is not renamed (owner, 202
 glob = "docs/contributing/first-checks.md"
 regex = 'spoorcc/busy-light\.git'
 reason = "the clone URL of the repository, which keeps its name on the hosting service"
+
+[[allow]]
+glob = "docs/site/tutorials/run-the-firmware.md"
+regex = '^cd busy-light$'
+reason = "the folder that git clone makes from the repository name"
+
+[[allow]]
+glob = "scripts/docs_bom.py"
+regex = 'github\.com/spoorcc/busy-light'
+reason = "plan 28: the repository URL; the repository is not renamed (owner, 2026-12-17)"

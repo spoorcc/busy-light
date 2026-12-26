@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_nodes_logic.c
++++ b/sw/app/src/flow/flow_nodes_logic.c
+@@ -470,7 +470,7 @@
+ 		uint32_t interval = (uint32_t)flow_par_int(img, node, 0U);
+ 
+ 		/* a late timer fires once; the next time is the first one after now */
+-		node->due_ms += (((now_ms - node->due_ms) / interval) + 1U) * interval;
++		node->due_ms = now_ms + interval;
+ 		node->armed = flow_par_int(img, node, 1U) == 0;
+ 		return emit(img, 1, node, now_ms);
+ 	}

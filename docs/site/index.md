@@ -6,15 +6,12 @@ hide-toc: true
 
 :::::{container} hero
 ::::{container} hero-text
-:::{container} eyebrow
-A Wi-Fi status ring · design phase
-:::
 :::{container} hero-title
-A quiet object that glows.
+A status light for your desk.
 :::
 :::{container} hero-lead
-Lumnal is a ring of RGB LEDs with one button, powered over USB-C. See how every part of it works,
-and try the circuits in your browser.
+Lumnal is a ring of RGB LEDs with one button. It gets its state over Wi-Fi and its power from USB-C.
+No hardware exists yet, and most of the firmware is not written.
 :::
 :::{container} hero-actions
 [Try a live circuit](explanation/usb-input.md) [How it fits together](explanation/system.md)
@@ -29,30 +26,9 @@ Illustration. The places of the LEDs come from the board file.
 ::::
 :::::
 
-:::::{container} facts
-::::{container}
-**36**
-RGB LEDs on one data line
-::::
-::::{container}
-**1**
-button, in the centre
-::::
-::::{container}
-**58.5 mm**
-round, two-layer board
-::::
-::::{container}
-**USB-C**
-for power and data
-::::
-:::::
-
-No hardware exists yet, and most of the firmware is not written.
-
 ## Look inside
 
-Point at a block to find it on the board. Select it to learn how it works.
+Select a block to learn how it works, or find one part in [Parts and cost](reference/parts.md).
 
 ```{include} _generated/board-map-home.md
 ```
@@ -61,21 +37,19 @@ Point at a block to find it on the board. Select it to learn how it works.
 
 :::::{container} cards
 ::::{container} card
-[Tutorials](tutorials/set-up-lumnal.md)
+[Tutorials](tutorials/run-the-firmware.md)
 
-Follow a lesson from start to finish.
-
-Preview: [set up Lumnal on your Wi-Fi network](tutorials/set-up-lumnal.md), with pictures of the setup page.
+Run the firmware on your PC, without hardware.
 ::::
 ::::{container} card
 [How-to guides](how-to/connect-jenkins.md)
 
-Use the device: show a Jenkins build, or show your Teams status.
+Show a Jenkins build or your Teams status.
 ::::
 ::::{container} card
 [Reference](reference/requirements/index.md)
 
-Look up a fact: test points, processor pins, the requirements, the risks, the evidence, the project status.
+Look up parts, pins, test points, requirements, tests and risks.
 ::::
 ::::{container} card
 [Explanation](explanation/system.md)
@@ -88,6 +62,7 @@ Understand why each circuit is there.
 :caption: Tutorials
 :hidden:
 
+tutorials/run-the-firmware
 tutorials/set-up-lumnal
 ```
 
@@ -97,12 +72,14 @@ tutorials/set-up-lumnal
 
 how-to/connect-jenkins
 how-to/teams-status
+how-to/mount-lumnal
 ```
 
 ```{toctree}
 :caption: Reference
 :hidden:
 
+reference/parts
 reference/test-points
 reference/processor-pins
 reference/project-status

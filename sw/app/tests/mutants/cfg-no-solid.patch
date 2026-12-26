@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -490,7 +490,7 @@
+ static bool copy(struct cfg_store *s, const struct scan *c, const struct image *from,
+ 		 const uint8_t *payload)
+ {
+-	uint8_t keep = bit(from->sector) | ((c->solid.sequence != 0U) ? bit(c->solid.sector) : 0U);
++	uint8_t keep = bit(from->sector) ;
+ 	uint8_t foreign = newest(c, c->newest_foreign, 0U);
+ 	struct image im = {.len = from->len, .format = FORMAT, .flags = from->flags & FLAG_WIPE};
+ 	uint32_t at = 0U;

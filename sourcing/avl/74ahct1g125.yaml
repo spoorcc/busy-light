@@ -9,7 +9,7 @@ order_numbers:
 no_order_number_reason: null
 lifecycle:
   state: "active"
-  checked_on: "2026-12-18"
-  source: "sourcing/snapshots/sourcing-check-2026-12-18.md"
+  checked_on: "2026-12-25"
+  source: "https://www.ti.com/product/SN74AHCT1G125/part-details/SN74AHCT1G125DCKR"
   decision: null
 provenance: "LCSC/JLCPCB/distributor listing, web search 2026-11-18 (snippets; datasheet and shop pages not opened from this container); SC-70-5 (DCK), ADR-0023"

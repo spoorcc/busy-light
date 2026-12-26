@@ -23,12 +23,13 @@ import pcbnew  # noqa: E402
 
 import pcb_fix as F  # noqa: E402
 import pcb_rules as R  # noqa: E402
+from part_pins import U7_OUT  # noqa: E402
 
 
 # Plane nets keep their short stubs to the plane vias at the stitch width, except the stubs on the pads that the power check
 # (pcb_power_check.CASES) uses as source or load of a plane net: the 1 A path of the +5V net needs a full-width way into the plane
 # (owner request 2026-12-11: run the power check on the hand-routed board; "full_width_path" was false with 0.25 mm stubs).
-PLANE_MAIN_PADS = {"+5V": {("U7", "6"), ("U8", "1")}}
+PLANE_MAIN_PADS = {"+5V": {("U7", U7_OUT), ("U8", "1")}}
 
 
 def widen(board):

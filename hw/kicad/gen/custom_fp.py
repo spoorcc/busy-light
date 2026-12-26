@@ -82,6 +82,48 @@ def uson10_mod() -> str:
     return "\n".join(L) + "\n"
 
 
+WSON6_NAME = "WSON-6_DRV"
+WSON6_BODY = 2.0      # mm, side of the body (DRV0006A: 1.9 to 2.1)
+
+
+def wson6_pads() -> list[tuple[str, float, float, float, float]]:
+    """(number, x, y, width, height) in mm of the TPS25200DRVR land pattern (plan 34, ADR-0043).
+
+    Read 2026-12-24 from the TI drawing DRV0006A "Example board layout" (SLVSCJ0F page 29, rendered and read as an image): six pads
+    0.45 x 0.3 mm, 1.95 mm between the two columns, pitch 0.65 mm, and the thermal pad 7 of 1.0 x 1.6 mm. Pins 1 to 3 run down the
+    left column, 4 to 6 up the right column. The two vias of the drawing are left out: an open via in the pad takes solder away, so
+    the vias stand beside the pad (plan 34 section 7). The drawing is an example, not a mandatory pattern."""
+    left = [(str(n), -0.975, y, 0.45, 0.3) for n, y in zip((1, 2, 3), (-0.65, 0.0, 0.65))]
+    right = [(str(n), 0.975, y, 0.45, 0.3) for n, y in zip((4, 5, 6), (0.65, 0.0, -0.65))]
+    return [*left, *right, ("7", 0.0, 0.0, 1.0, 1.6)]
+
+
+def wson6_paste() -> list[tuple[float, float, float, float]]:
+    """Paste areas of the thermal pad (x, y, width, height): two of 1.0 x 0.7 mm, 88 % of the pad (SLVSCJ0F page 30)."""
+    return [(0.0, -0.45, 1.0, 0.7), (0.0, 0.45, 1.0, 0.7)]
+
+
+def wson6_mod() -> str:
+    L = [f'(footprint "{WSON6_NAME}"', "\t(version 20240108)", '\t(generator "lumnal-custom_fp")', '\t(layer "F.Cu")',
+         '\t(descr "TPS25200DRVR WSON-6 2x2 mm, land pattern of drawing DRV0006A")']
+    for key, val, layer in (("Reference", "REF**", "F.SilkS"), ("Value", WSON6_NAME, "F.Fab")):
+        L.append(f'\t(property "{key}" "{val}"\n\t\t(at 0 0 0)\n\t\t(layer "{layer}")\n\t\t(uuid "{_id("wson" + key)}")\n'
+                 '\t\t(effects (font (size 1.27 1.27)))\n\t)')
+    L.append("\t(attr smd)")
+    b = WSON6_BODY / 2
+    L.append(f'\t(fp_rect (start -1.35 -1.25) (end 1.35 1.25) (stroke (width 0.05) (type default)) (fill no) '
+             f'(layer "F.CrtYd") (uuid "{_id("wson-crtyd")}"))')
+    L.append(f'\t(fp_rect (start {-b} {-b}) (end {b} {b}) (stroke (width 0.1) (type default)) (fill no) '
+             f'(layer "F.Fab") (uuid "{_id("wson-fab")}"))')
+    for num, x, y, w, h in wson6_pads():
+        layers = '"F.Cu" "F.Mask"' if num == "7" else '"F.Cu" "F.Mask" "F.Paste"'
+        L.append(f'\t(pad "{num}" smd rect (at {x} {y}) (size {w} {h}) (layers {layers}) (uuid "{_id("wson-pad" + num)}"))')
+    for i, (x, y, w, h) in enumerate(wson6_paste()):
+        L.append(f'\t(pad "" smd rect (at {x} {y}) (size {w} {h}) (layers "F.Paste") (uuid "{_id(f"wson-paste{i}")}"))')
+    L.append(")")
+    return "\n".join(L) + "\n"
+
+
 U9_NAME = "ESP32-C3-MINI-1"
 
 
@@ -490,6 +532,7 @@ def write_library(outdir, fp_root="/usr/share/kicad/footprints/") -> Path:
     pretty.mkdir(parents=True, exist_ok=True)
     (pretty / f"{NAME}.kicad_mod").write_text(kicad_mod(), encoding="utf-8")
     (pretty / f"{USON10_NAME}.kicad_mod").write_text(uson10_mod(), encoding="utf-8")
+    (pretty / f"{WSON6_NAME}.kicad_mod").write_text(wson6_mod(), encoding="utf-8")
     stock = Path(fp_root) / "RF_Module.pretty" / "ESP32-C6-MINI-1.kicad_mod"
     if stock.exists():
         (pretty / f"{U9_NAME}.kicad_mod").write_text(u9_mod(stock.read_text(encoding="utf-8")), encoding="utf-8")

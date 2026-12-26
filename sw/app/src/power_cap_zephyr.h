@@ -16,20 +16,29 @@
 /*
  * Configures GPIO0, GPIO6 and GPIO10 as inputs (GPIO0 without a pull), GPIO3, GPIO20 and GPIO21 as
  * inputs with the pull-down, reads the reset cause and the retained store, runs power_cap_boot,
- * installs the falling-edge interrupts, starts the watchdog, marks the inputs valid and starts
+ * installs the interrupts for the change to inactive, starts the watchdog, marks the inputs valid and starts
  * led_out (its first frame is all dark; the LED driver must be ready).
  * Returns 0 or -errno. On an error the inputs stay invalid and the level stays DEFAULT.
  */
 int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_out_config *lcfg);
 
 /*
- * One pass of the main loop: reads the inputs, runs led_out_poll, power_cap_service (which feeds
+ * The source of the frames (plan 30 section 5.3, SW-011): called once in every pass, before the
+ * first led_out_poll, in the main loop, so it may call led_out_submit. NULL: no hook.
+ */
+void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), void *user);
+
+/*
+ * One pass of the main loop: reads the inputs, calls the frame hook, runs led_out_poll, power_cap_service (which feeds
  * the watchdog) and led_out_poll again. A failed read counts as low, which gives DEFAULT.
  */
 void power_cap_zephyr_pass(void);
 
 /* The main loop: a k_msleep loop, not a timer and not an interrupt (SW-010). Does not return. */
 void power_cap_zephyr_run(void);
+
+/* True: the watchdog did the reset before this start. After power_cap_zephyr_init. */
+bool power_cap_zephyr_watchdog_reset(void);
 
 /* The output function for the animation firmware. */
 struct led_out_ctx *power_cap_zephyr_led_out(void);

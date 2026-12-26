@@ -40,11 +40,19 @@ BLOCKS: tuple[Block, ...] = (
             ),
             (
                 ("U7",),
-                "A switch from VBUS_IC to the +5 V rail. Above its current limit it holds the current down and pulls FAULT_N low. Its enable pin is tied to its input.",
+                "A switch from VBUS_IC to the +5 V rail. Above its current limit it holds the current down and pulls FAULT_N low. When the input is too high, it limits the voltage of the rail or switches off.",
             ),
             (
                 ("R_ILIM1",),
                 "Its resistance sets the current limit of U7. A larger value gives a lower limit.",
+            ),
+            (
+                ("R30",),
+                "Feeds the enable pin of U7 from VBUS_IC. It limits the current into that pin when the input voltage is too high.",
+            ),
+            (
+                ("C61",),
+                "Takes the fast part of a voltage spike, close to the input pin of U7.",
             ),
             (("C2",), "Holds VBUS_IC steady for U7 when the current changes quickly."),
             (("C3",), "Holds the +5 V rail steady at the output of U7."),
@@ -60,33 +68,26 @@ BLOCKS: tuple[Block, ...] = (
             (("R21",), "Lets U1 see that VBUS_IC is present, through its VBUS_DET pin."),
             (
                 ("R1", "R28"),
-                "Pull the open-drain output of U1 high. Two resistors in parallel: if one is open, the other one still holds the level.",
+                "Pull the signal up to 3.3 V, one on each side of R23. If a wire or a resistor is open, the processor pin still reads high. High means the default current.",
             ),
-            (
-                ("U2",),
-                "Inverts the U1 output. The result is high when the source offers 1.5 A or more. Without supply for U1 it also reads high.",
-            ),
-            (("R23",), "In series between the inverter and the processor pin."),
+            (("R23",), "In series between the output of U1 and the processor pin."),
             (
                 ("R_SU1",),
-                "Feeds the supply of U1 and U5 from VBUS_IC. It limits the current that the clamp DZ1 must take.",
+                "Feeds the supply pin of U1 from the +5 V rail. With C26 it filters short spikes. The current of U1 makes a small voltage drop in it.",
             ),
-            (
-                ("DZ1",),
-                "Conducts above its Zener voltage and so holds VDD_U1 below the rating of the parts on it.",
-            ),
-            (("C26",), "Holds VDD_U1 steady close to the parts on it."),
+            (("C26",), "Holds the supply pin of U1 steady."),
             (
                 ("U5",),
-                "Watches VBUS_IC. It keeps HOLD_OK low while VBUS_IC is too low, and for a delay after that.",
+                "Watches VDD_U1, the supply of U1. It keeps HOLD_OK low while VDD_U1 is too low, and for a delay after that. Its own supply is the 3.3 V rail.",
             ),
-            (("R26", "R27"), "A voltage divider. It scales VBUS_IC down to the sense input of U5."),
+            (("R26", "R27"), "A voltage divider. It scales VDD_U1 down to the sense input of U5."),
             (("C34",), "Filters short transients on the sense input of U5."),
             (("C1",), "U5 charges it to time the delay. A larger value gives a longer delay."),
             (("C33",), "Holds the supply pin of U5 steady."),
+            (("R6",), "Pulls the open-drain output of U5 up to 3.3 V."),
             (
-                ("R6", "R29"),
-                "R6 pulls the open-drain output of U5 up to VDD_U1. With R29 it divides that voltage to a level that the processor pin accepts.",
+                ("R31", "R32"),
+                "In series before the processor pins of HOLD_OK and FAULT_N. They limit the current if the firmware drives a pin by mistake.",
             ),
             (("R8",), "Pulls the open-drain fault output of U7 up to 3.3 V. Low means a fault."),
         ),
@@ -125,7 +126,6 @@ BLOCKS: tuple[Block, ...] = (
                 ("R16", "R17"),
                 "These pins select how the chip starts. They float without a resistor, so the resistor sets them high.",
             ),
-            (("C56",), "Holds the supply pin of the inverter U2 steady."),
         ),
     ),
     Block(
@@ -180,7 +180,7 @@ BLOCKS: tuple[Block, ...] = (
         "test-and-assembly",
         (
             (
-                ("TP1", "TP2", "TP3", "TP8", "TP10"),
+                ("TP1", "TP2", "TP3", "TP8", "TP10", "TP15", "TP16"),
                 "A bare pad for a probe on a supply rail or on ground.",
             ),
             (

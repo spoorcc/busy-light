@@ -206,6 +206,7 @@ fi
 
 # 5. Order checks (missing LCSC numbers: the committed list, printed in the release notes; owner waivers for
 #    must-place parts, also printed).
+cp "$ROOT/scripts/order_notes.txt" "$out/order_notes.txt"
 cp "$MISSING_LCSC" "$out/fab_missing_lcsc.txt"
 cp "$OWNER_WAIVERS" "$out/fab_owner_waivers.txt"
 if [[ -f "$out/jlcpcb_bom.csv" ]]; then

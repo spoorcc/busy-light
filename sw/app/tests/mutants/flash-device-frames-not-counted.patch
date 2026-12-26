@@ -1,0 +1,13 @@
+--- a/sw/app/src/flow/flow_safety.c
++++ b/sw/app/src/flow/flow_safety.c
+@@ -141,7 +141,9 @@
+ 	}
+ 	s->started = true;
+ 	for (uint32_t i = 0U; i < FLOW_FLASH_SIGNALS; i++) {
+-		take(now_ms, &s->swing[i], v[i]);
++		if (holdable) {
++			take(now_ms, &s->swing[i], v[i]);
++		}
+ 	}
+ 	s->out = *in;
+ 	return FLOW_SAFETY_PASS;

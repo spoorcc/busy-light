@@ -1,0 +1,14 @@
+--- a/sw/app/src/flow/flow_validate.c
++++ b/sw/app/src/flow/flow_validate.c
+@@ -402,7 +402,10 @@
+ 			}
+ 		}
+ 		if (best == FLOW_NO_NODE) {
+-			return fail_node(doc, err, FLOW_ERR_CYCLE, rest);
++			if (doc->n_nodes > N_NODES) {
++				return fail_node(doc, err, FLOW_ERR_CYCLE, 0U);
++			}
++			best = rest;
+ 		}
+ 		placed[best] = true;
+ 		order[i] = (uint8_t)best;

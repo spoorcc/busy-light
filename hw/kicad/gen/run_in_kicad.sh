@@ -7,7 +7,7 @@
 # the Debian Java 25 path, with the /etc directories its config symlinks point to) and the folder of FREEROUTING_JAR; the work folders you name must be under the repository or under KC_MOUNT.
 # Extra Python packages that the image lacks (KiKit, PyYAML, kiutils: scripts/requirements-fab*.txt) go to a folder given in KC_PYTHONPATH.
 # The Docker daemon must run. The run variables of run_pcb.sh and pcb_full.py are passed on.
-IMAGE=kicad/kicad@sha256:3f4a01786dfbe803a65f345c3342b765db9add913f5e9448f8356793714ddc34
+IMAGE=kicad/kicad@sha256:a76312572fee46b01e877c387935de542c5715d5c538ae7a6b3557663e92cc10
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 JAVA=${KC_JAVA_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
 [ $# -gt 0 ] || { sed -n 3,9p "$0"; exit 2; }

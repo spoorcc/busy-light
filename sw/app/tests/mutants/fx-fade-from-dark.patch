@@ -1,0 +1,10 @@
+--- a/sw/app/src/flow/flow_fx.c
++++ b/sw/app/src/flow/flow_fx.c
+@@ -259,6 +259,7 @@
+ 	if (node->type == (uint8_t)FLOW_N_FX_FADE) {
+ 		flow_copy(s->from, zones[s->zone].count * sizeof(s->from[0]),
+ 			  &fx->last[zones[s->zone].first]);
++		flow_clear(s->from, sizeof(s->from));
+ 	}
+ }
+ 

@@ -112,8 +112,195 @@ config LUMNAL_LED_I_DARK_UA
 
 config LUMNAL_LED_DRIVER_STUB
 	bool "Use the logged no-op LED driver"
+	default n if LUMNAL_SIM_PANEL
 	default y
 	help
 	  The real driver (out of scope) sets this to n and supplies led_driver_send.
+
+config LUMNAL_SIM_PANEL
+	bool "Simulation panel in the browser"
+	depends on ARCH_POSIX && LUMNAL_POLL
+	help
+	  Plan 32, SYS-037. Shows the LEDs as on the PCB and sets the supply inputs. ARCH_POSIX keeps
+	  it out of every target image.
+
+config LUMNAL_SIM_PANEL_PORT
+	int "Port of the simulation panel on 127.0.0.1"
+	default 8081
+	depends on LUMNAL_SIM_PANEL
+
+menu "Flow engine limits (plan 30, annex section 8)"
+
+config LUMNAL_FLOW_NODES_MAX
+	int "Nodes over all enabled flows"
+	default 64
+	range 1 254
+
+config LUMNAL_FLOW_WIRES_MAX
+	int "Wires over all enabled flows"
+	default 128
+	range 1 254
+
+config LUMNAL_FLOW_FLOWS_ENABLED_MAX
+	int "Enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_POOL_MAX
+	int "Parameter bytes of one flow"
+	default 2048
+	range 64 8192
+
+config LUMNAL_FLOW_ARENA_MAX
+	int "Decoded parameter bytes of all enabled flows"
+	default 6144
+	range 256 32768
+
+config LUMNAL_FLOW_FX_MAX
+	int "Light effect nodes over all enabled flows"
+	default 16
+	range 1 32
+
+config LUMNAL_FLOW_POLL_MAX
+	int "Poll and Jenkins nodes over all enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_MANUAL_MAX
+	int "Manual nodes over all enabled flows"
+	default 4
+	range 1 8
+
+config LUMNAL_FLOW_QUEUE
+	int "Entries of the event queue"
+	default 16
+	range 1 64
+
+config LUMNAL_FLOW_EVENT_BUDGET_US
+	int "Time limit of one event in microseconds"
+	default 2000
+	range 100 50000
+
+config LUMNAL_FLOW_TICK_BUDGET_US
+	int "Time limit of one engine run in microseconds"
+	default 5000
+	range 100 50000
+
+config LUMNAL_FLOW_RAM_MAX
+	int "RAM limit of the flow modules in bytes (SW-015)"
+	default 24576
+	range 8192 65536
+
+config LUMNAL_FLOW_STACK
+	int "Stack of the flow thread in bytes"
+	default 3072
+	range 2048 16384
+
+config LUMNAL_FLOW_PRIORITY
+	int "Priority of the flow thread: below the main loop, which feeds the watchdog"
+	default 2
+	range 1 14
+
+endmenu
+
+menu "Push receiver (plan 36, ADR-0044)"
+
+config LUMNAL_PUSH
+	bool "Receive push events over HTTPS"
+	depends on NET_SOCKETS_SOCKOPT_TLS && HTTP_PARSER
+	select BASE64
+	help
+	  SYS-040, SYS-034, SW-026, SW-027. The device image has it off until the Wi-Fi plan.
+
+config LUMNAL_IDENTITY_ENTROPY
+	bool "Random numbers for a new key are good at the start"
+	default y if ARCH_POSIX
+	default n
+	help
+	  ADR-0008 item 2: on the ESP32-C3 the radio must run before a key is made. Without this
+	  option the firmware makes no identity. On the PC the numbers are not random at all: a key
+	  of the simulation protects nothing.
+
+config LUMNAL_PUSH_PORT
+	int "TCP port of the receiver"
+	default 8443 if ARCH_POSIX
+	default 443
+	range 1 65535
+
+config LUMNAL_PUSH_ADDRESS
+	string "IPv4 address that the receiver listens on"
+	default "127.0.0.1" if ARCH_POSIX
+	default "0.0.0.0"
+
+config LUMNAL_PUSH_WORKERS
+	int "Requests at the same time"
+	default 2
+	range 1 4
+	help
+	  SW-026 [2].
+
+config LUMNAL_PUSH_REQUEST_MS
+	int "Time limit of a request after the handshake (ms)"
+	default 3000
+	range 500 10000
+	help
+	  SW-026: with the limit of the handshake (NET_SOCKETS_TLS_CONNECT_TIMEOUT) at most [5] s.
+
+config LUMNAL_PUSH_RATE
+	int "Requests with a valid token in one second"
+	default 10
+	range 1 100
+
+config LUMNAL_PUSH_STACK
+	int "Stack of a worker in bytes"
+	default 8192
+	range 4096 32768
+
+config LUMNAL_PUSH_PRIORITY
+	int "Priority of the workers: below the main loop and the flow thread"
+	default 5
+	range 3 14
+
+config LUMNAL_PUSH_SEC_TAG
+	int "Number of the TLS credential"
+	default 1
+
+endmenu
+
+menu "Poll of Jenkins (plan 38, ADR-0046)"
+
+config LUMNAL_POLL
+	bool "Ask Jenkins for the state of a job over HTTPS"
+	depends on LUMNAL_PUSH && SNTP && NET_SOCKETS_TLS_CERT_VERIFY_CALLBACK
+	depends on MBEDTLS_HAVE_TIME_DATE && MBEDTLS_SSL_SERVER_NAME_INDICATION
+	help
+	  SYS-006, SYS-007, SW-028, SW-029. The device image has it off until the Wi-Fi plan. It needs
+	  the time limits of the push receiver.
+
+if LUMNAL_POLL
+
+config LUMNAL_POLL_LOOPBACK
+	bool "Permit a server on this PC"
+	depends on LUMNAL_SIM_PANEL
+	help
+	  Permits 127.0.0.1 and localhost, which SW-014 refuses. For the simulation only.
+
+config LUMNAL_POLL_SEC_TAG
+	int "Number of the TLS credential"
+	default 2
+
+config LUMNAL_POLL_STACK
+	int "Stack of the poll thread in bytes"
+	default 8192
+	range 4096 32768
+
+config LUMNAL_POLL_PRIORITY
+	int "Priority of the poll thread: below the push workers"
+	default 6
+	range 4 14
+
+endif
+
+endmenu
 
 endmenu

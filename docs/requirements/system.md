@@ -5,7 +5,7 @@
 - **Owner:** Ben Spoor
 - **Scope:** first release: Jenkins status pushed to the device and fetched from a REST API (decision of the owner, 2026-11-03).
 
-Values in [square brackets] depend on the assumptions below and are not yet agreed. Nothing here is Approved.
+Values in [square brackets] depend on the assumptions below and are not yet agreed. The status of each entry is in the entry.
 
 Entries follow `docs/templates/requirement.md`. The non-functional checklist (`docs/process/README.md` section 5) is not complete yet: open items are security update path, regulatory scope, environmental limits and EMC.
 
@@ -54,16 +54,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-003 Push input
 
-- **Statement:** The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event.
+- **Statement:** The device shall accept a status event as an HTTPS POST request at a documented endpoint on the local network, and shall start to show a valid event within [1] s of its receipt.
 - **Rationale:** Jenkins pushes build status when a build starts and ends.
 - **Parent:** NEED-005
-- **Acceptance criteria:** 95 % of valid events update the ring within 1 s of receipt (measured at the ring).
+- **Acceptance criteria:** With the predefined flow `default-status` and no other changes in the last second, 95 of 100 events that change the state start to change the light within 1 s of receipt (measured at the light). The same request over HTTP without TLS changes nothing.
 - **Verification method:** Test
 - **Verified by:** TC-003
 - **Category:** Performance
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Change of 2026-12-24:** HTTP became HTTPS, because SYS-034 and SYS-040 allow only TLS. "Update the ring" became "start to show", because the flash limit (SYS-057) can hold a change. Statement before: "The device shall accept a status event as an HTTP POST request at a documented endpoint on the local network and update the ring within [1] s of receiving a valid event." Criteria before: "95 % of valid events update the ring within 1 s of receipt (measured at the ring)."
 
 ### SYS-004 Push authentication
 
@@ -76,7 +77,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** The 401 applies to each well-formed POST request to the push address. A request that is not HTTP, has another path or another method gets 400, 404 or 405, and also changes nothing. The web interface brings the replacement of the token.
 
 ### SYS-005 Push robustness
 
@@ -89,20 +91,23 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Robustness
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** "Rate-exceeding" means more than [10] requests with a valid token in [1] s. The answer is HTTP 429.
 
 ### SYS-006 REST polling
 
-- **Statement:** The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path.
+- **Statement:** The device shall poll each REST endpoint of the enabled flows at the interval of its node, from [10] s to [3600] s, shall poll again after at most [300] s when a poll fails, and shall extract a status value from the JSON response with the path of the node, or with the fixed fields of the Jenkins node.
 - **Rationale:** The device fetches Jenkins status itself when push is not possible.
 - **Parent:** NEED-006
-- **Acceptance criteria:** The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response.
+- **Acceptance criteria:** The device polls at the interval of the node (tolerance 10 %) and extracts the field from a JSON response. With an interval of 3600 s, the third failed poll in a row comes at most 11 min after the first one. A flow with an interval below 10 s is rejected.
 - **Verification method:** Test
 - **Verified by:** TC-006
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Change of 2026-12-24:** The limits [5] s to [300] s and the default [30] s did not agree with the approved flow format ([10] s to [3600] s, no default). The faster poll after a failure keeps the [15] min of SYS-010. Statement before: "The device shall poll a configured REST endpoint at an interval that the user sets between [5] s and [300] s (default [30] s), and extract a status value from the JSON response with a configured path." Criteria before: "The device polls at the set interval (tolerance 10 %) and extracts the configured field from a JSON response."
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** (a) After [3] refused logins one after the other, the device stops the polls until the user saves the connection again or the device starts again; until then the connection-error indication stays. (b) While the device cannot store flows of the user, all Jenkins nodes use the one stored address, in one poll with the shortest interval. Plan 38 covers the Jenkins node only, not `src.poll`.
 
 ### SYS-007 Jenkins preset
 
@@ -115,7 +120,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`, D115):** Replace the last sentence of the statement by: "The device shall refuse an address that does not start with `https`." The user enters the address of the job as the browser shows it. Add to the criteria: a build without a result, or with the result NOT_BUILT, and a job without a build, is shown as unknown. "Within one poll interval" becomes "within one poll interval and [20] s".
 
 ### SYS-008 Value mapping
 
@@ -156,8 +162,9 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058), not by the flow; a flow cannot remove it (owner decision Q-H, 2026-12-19).
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** the text above with the amendment of plan 30. The engine has this behaviour already; plan 38 gives it real failures.
 
 ### SYS-011 Safe start state
 
@@ -212,16 +219,17 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-015 Configurable settings
 
-- **Statement:** The web interface shall let the user set: Wi-Fi network, device name, brightness, access token, poll source and interval, value mapping and the appearance of each state; and shall show the current state and the time of the last valid update.
+- **Statement:** The web interface shall let the user set the Wi-Fi network, the device name, the maximum brightness, the enabled flows and the sources, states and colours of a flow; shall let the user replace the push token by a new random one; shall show for each change if it is saved, not yet saved or failed; and shall show the current state and the time of the last valid update.
 - **Rationale:** These are the functions the owner described.
 - **Parent:** NEED-002
-- **Acceptance criteria:** Each listed setting can be changed through the interface and takes effect without a manual restart.
+- **Acceptance criteria:** Each listed setting can be changed through the interface and takes effect without a manual restart. After a power cut, each change that the interface showed as saved is in force (SYS-019).
 - **Verification method:** Test
 - **Verified by:** TC-015
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Change of 2026-12-24:** The value mapping, the poll source and the appearance of each state are now parts of a flow (ADR-0040). "Brightness" became "maximum brightness", because each flow sets its own brightness. Statement before: "The web interface shall let the user set: Wi-Fi network, device name, brightness, access token, poll source and interval, value mapping and the appearance of each state; and shall show the current state and the time of the last valid update." Criteria before: "Each listed setting can be changed through the interface and takes effect without a manual restart."
 
 ### SYS-016 Interface access control
 
@@ -274,7 +282,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Reliability
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`)
 
 ### SYS-020 Power
 
@@ -420,7 +428,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`, D116):** For the first version: one certificate of at most [1480] bytes in DER form (ADR-0046) in the place of [4] certificates and [8] KiB, and no built-in public certificates. The certificate is an authority, or a certificate with the same issuer and subject. Certificate checks cannot be switched off. The upload in access point mode comes with the setup network; until then the page of the simulation takes its place.
 
 ### SYS-031 Time for certificate checks
 - **Statement:** The device shall get the current time from a network time server (configurable) and shall not accept an HTTPS server certificate while it has no valid time.
@@ -432,7 +441,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, 2026-12-25, D117, with the amendment below)
+- **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** the text above, with two additions to the criteria: the device asks for the time again after at most [24] h; a time more than [20] years after the build date is not accepted. Known limit: the time protocol has no protection, so a person on the network can give a wrong time after the build date.
 
 ### SYS-032 Level display
 
@@ -459,9 +469,9 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Safety
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Enforced by the engine for every flow (SYS-058). "Push is the only configured source" means that the enabled flows contain no `src.poll` and no `src.jenkins`; the clock starts at load.
-- **Proposed amendment (detailed design of plan 30, owner answer 2026-12-19 "all sources"; this text is Draft and not approved):** Every `src.poll` and `src.jenkins` node also goes stale: when it has had neither a valid post nor a failed-poll report for the larger of 3 x its interval and [5] min (counted from load or its last post), the ring shows the stale indication until the next valid post. Rationale: a poller whose glue hangs without reporting an error would otherwise leave the last state on the ring (finding F15 of RV-040). Acceptance criterion to add: a fake source that posts nothing and reports no error produces the stale indication after that time (tolerance 10 s), and a valid post restores the state. Annex 6.7.
+- **Proposed amendment (detailed design of plan 30, owner answer 2026-12-19 "all sources"; text approved by the owner on 2026-12-24, "Accept and go", `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`; the base text above stays Draft):** Every `src.poll` and `src.jenkins` node also goes stale: when it has had neither a valid post nor a failed-poll report for the larger of 3 x its interval and [5] min (counted from load or its last post), the ring shows the stale indication until the next valid post. Rationale: a poller whose glue hangs without reporting an error would otherwise leave the last state on the ring (finding F15 of RV-040). Acceptance criterion to add: a fake source that posts nothing and reports no error produces the stale indication after that time (tolerance 10 s), and a valid post restores the state. Annex 6.7.
 
 ### SYS-034 LAN transport protection
 
@@ -474,7 +484,8 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Until the web interface exists, the fingerprint is shown in the log and, in the PC simulation, on the simulation page. It is the SHA-256 of the public key (ADR-0008), in the base64 form that `curl --pinnedpubkey` takes.
 
 ### SYS-035 User-supplied device certificate
 
@@ -507,13 +518,13 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The application firmware (everything above the hardware abstraction layer) shall build and run on a host computer in a simulator with simulated LED ring, button, network interface and persistent storage, and shall allow a test to cut power at a chosen moment.
 - **Rationale:** Owner wish 2026-11-03: simulate as much as possible on the PC. It gives repeatable tests without hardware, including power-loss tests that are hard to do on a bench (SYS-019, SYS-029). Wi-Fi radio behaviour is not simulated; it is verified on hardware.
 - **Parent:** NEED-011
-- **Acceptance criteria:** One command builds and starts the simulation in CI; a test can press the button, send push events through the network interface, read the 16 LED values, and cut and restore power at [1000] random points; the ring output of a scripted test is compared with expected frames. The list of what the simulation does not cover (radio, RF, timing of real LED drive) is documented.
+- **Acceptance criteria:** One command builds and starts the simulation in CI; a test can press the button, send push events through the network interface, read the 36 LED values, and, when the settings store exists (SYS-019), cut and restore power at [1000] random points; the simulation shows each LED at its position and rotation on the PCB, in the order of the data chain, taken from the board file; the ring output of a scripted test is compared with expected frames. The list of what the simulation does not cover (radio, RF, timing of real LED drive) is documented.
 - **Verification method:** Test
 - **Verified by:** TC-037
 - **Category:** Testability
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Approve ensure the layout of LEDs exactly match the pcb" to the text with two corrections (36 LEDs, power cut after the settings store); the layout clause is the condition in that answer, worded by the assistant and confirmed by the owner on 2026-12-24 ("Accept and go", `docs/journal/2026-12-24-simulator-and-flow-text-approval.md`); recorded by the assistant, `docs/journal/2026-12-24-plan-32-approval.md`)
 
 ### SYS-038 Wi-Fi range
 
@@ -530,30 +541,33 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-039 Web password rules
 
-- **Statement:** The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row.
+- **Statement:** The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall refuse login attempts for [60] s after [5] failed attempts in a row. It shall give a browser a mark at a successful login that only the device can make, shall count the attempts with each mark separately from all other attempts, and shall make all marks invalid when the password changes and at a factory reset.
 - **Rationale:** SYS-016 requires a password but gives no rules. Brute force from a shared LAN is a stated threat (A3). The password is chosen during setup and is not the access point passphrase (ADR-0006).
 - **Parent:** NEED-002
-- **Acceptance criteria:** A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check).
+- **Acceptance criteria:** A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures without a mark, the next attempt without a mark within 60 s is refused, even with the right password; during that time a browser with a valid mark can log in; 5 failures with a mark refuse only that mark; an invalid or invented mark counts as no mark; a mark stays valid after a power cut; a mark alone gives no access; the token and password comparison does not depend on how many characters match (timing check).
 - **Verification method:** Test
 - **Verified by:** TC-039
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Change of 2026-12-24:** With one count for all clients, anyone on the network could keep the owner out by five wrong passwords each minute. A count for each network address does not stop an attacker who changes the address. A new browser of the owner still waits during an attack. Statement before: "The device shall store the web interface password only as a salted hash, shall require a password of at least [10] characters, and shall delay each further login attempt by [60] s after [5] failed attempts in a row." Criteria before: "A password shorter than 10 characters is rejected at setup; the stored value does not contain the password; after 5 failures the next attempt within 60 s is refused even with the right password; the token and password comparison does not depend on how many characters match (timing check)."
 
 ### SYS-040 Push request format
 
-- **Statement:** The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB.
+- **Statement:** The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}. For a request with a valid token (SYS-004), it shall reject any other body with HTTP 400, shall reject a state name that is neither built in nor a state of an enabled flow with HTTP 400, and shall reject a body larger than [1] KiB with HTTP 413.
 - **Rationale:** ADR-0005 item 7 chooses a neutral body so that the push path needs no mapping. The sender is under the user's control. The heartbeat supports SYS-033.
 - **Parent:** NEED-005
-- **Acceptance criteria:** Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script.
+- **Acceptance criteria:** Each valid form reaches the enabled flows or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level and a body with two or more fields each get HTTP 400, a body above the limit gets HTTP 413, and none of them changes the light; without a valid token, each of these requests gets HTTP 401; the format is documented with an example script.
 - **Verification method:** Test
 - **Verified by:** TC-040
 - **Category:** Functional
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
+- **Change of 2026-12-24:** The states of a user are now part of a flow, so the valid names depend on the enabled flows. The flow engine itself shows `unknown` for such a name, so the check is in the push endpoint, before the engine. HTTP 413 tells the sender the real reason. Statement before: "The device shall accept a push event as an HTTPS POST with a JSON body of the form {"state": "<name>"} or {"level": <number>} or {"heartbeat": true}, shall reject any other body with HTTP 400, and shall reject a body larger than [1] KiB." Criteria before: "Each valid form changes the ring or, for the heartbeat, only the liveness timer; an unknown state name, a non-numeric level, a body above the limit and a body with extra fields each get HTTP 400 and no change; the format is documented with an example script."
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** `src.push` is this one endpoint with its fixed body forms; each value is delivered to every `src.push` node of the enabled flows. There are no channels.
+- **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Four additions. (1) The device can close the connection without an answer when a client sends a TLS record larger than [4] KiB. (2) A correct event gets HTTP 409 when no enabled flow has a push input. (3) A correct event gets HTTP 503 while a flow loads; the sender must send it again. (4) A level is a number from -1000000 to 1000000. The device rounds a fraction to the nearest whole number. It refuses an exponent. (5) A state name has 1 to 32 bytes of UTF-8, without backslash escapes.
 
 ### SYS-041 Factory reset scope
 
@@ -716,16 +730,16 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 
 ### SYS-057 Flash limit of light effects
 
-- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) has more than [3] flashes in any one second, where a flash is two consecutive opposite changes of at least [10] percentage points of luminance or [5] percentage points of saturated-red level, whatever the flows are.
-- **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: guidance "no more than three flashes in any one second" from memory *(verify)*; the owner adopted it as working design basis on 2026-12-19; the analysis is open (`flow-flash-safety-basis.md`).
+- **Statement:** The device shall not output a frame sequence in which any region of the ring (`arc_a`, `arc_b`, `centre`, whole ring) or any single LED has more than 3 flashes in any one second, whatever the flows are. A flash is two consecutive opposite changes. A change counts when the brighter state is at least 9/8 of the darker state and the difference is at least [0.1] % of full linear light, in luminance or in saturated-red level.
+- **Rationale:** NEED-025: flashing light can trigger seizures in photosensitive people. The check sits on the final composed frame so that no effect combination, event rate or zone overlap bypasses it. Basis: ITU-R BT.1702-3 and WCAG 2.2, read on 2026-12-24. They are written for screens; no text for a status light was found (`docs/verification/reports/analysis-flash-limit.md`).
 - **Parent:** NEED-025, SYS-001, SYS-018
-- **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most [3] flashes per second in every region. A steady frame and the device indications pass unchanged. The numbers [3], [10] and [5] are confirmed or changed by the analysis before the requirement is Approved.
+- **Acceptance criteria:** With flows that blink at 10 Hz, toggle two solid effects at event rate, rotate or scroll a gradient, overlap zones, or alternate red and green, the output has at most 3 flashes per second in every region and at every LED. The device permits 6 changes in one second. A steady frame and the device indications pass unchanged. A flow with a blink or pulse period below 360 ms is refused. The floor [0.1] % is confirmed by a luminance measurement.
 - **Verification method:** Test, Analysis
 - **Verified by:** TC-354
 - **Category:** Safety
 - **Regulatory:** GPSR (EU) 2023/988 risk assessment; flash guidance *(verify)*; compliance matrix section of plan 30 (F34)
 - **Priority:** Must
-- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-19, chat answer "Approve the drafted requirements and ADR-0040"; recorded by the assistant, `docs/journal/2026-12-19-plan-30-requirements-adr-approval.md`). Amended text of the flash definition: Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes go"; recorded by the assistant, `docs/journal/2026-12-24-flash-limit-and-settings-approval.md`)
 
 ### SYS-058 Precedence of device indications over flows
 

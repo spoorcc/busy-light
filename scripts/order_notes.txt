@@ -1,0 +1,13 @@
+Order notes for the shop order (JLCPCB). Set these options by hand on the order page.
+1. Vias: tented vias, not filled. No via is in a solder pad.
+2. Assembly: top side only. The through-hole assembly option must be on: the shop fits J1.
+3. Remark for the shop: "Pin 1 and cathode marks are the dots on the top silkscreen. A dot belongs to the nearest pad.
+   J1 extends 2.4 mm past the board edge. The LEDs D1 to D36 are moisture sensitive (level 5a, reflow peak 245 degC):
+   bake them before assembly."
+4. Placement preview: the CPL has the KiCad rotations without a correction. Check pin 1 of U1, U5, U7, U8, U9, U11, U16,
+   TVS1, TVS2, D1 to D36 and J1 against the dots. Do not pay before each one is correct.
+5. Placement preview: the CPL point of J1 is its pad A1, 3.8 mm from the centre of its pads. The point of U9 is 2.7 mm from
+   the centre of its body. Check the position of the two parts and correct it when it is wrong.
+6. Surface finish: ENIG (owner decision D107). ENIG has flat pads, and U1 has a pitch of 0.4 mm. Do not choose HASL.
+7. Compare the quote with the expected price before you pay. The price of the through-hole option and
+   of the 0.2 mm via hole is not recorded in this repository.

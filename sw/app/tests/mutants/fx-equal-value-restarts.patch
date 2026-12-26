@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_fx.c
++++ b/sw/app/src/flow/flow_fx.c
+@@ -232,7 +232,7 @@
+ 	}
+ 	s = slot_of(fx, act->node);
+ 	r = request_of(act, node->type);
+-	if ((s == NULL) || (s->used && (s->none == r.none) && (s->value == r.value) &&
++	if ((s == NULL) || (s->used && (s->none == r.none) && (s->value == r.value) && s->live &&
+ 			    (!level || (s->a == r.start)))) {
+ 		return; /* rule 2: an equal value does not restart */
+ 	}

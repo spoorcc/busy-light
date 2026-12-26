@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_safety.c
++++ b/sw/app/src/flow/flow_safety.c
+@@ -132,7 +132,7 @@
+ 	for (uint32_t i = 0U; i < FLOW_FLASH_SIGNALS; i++) {
+ 		if (!s->started) {
+ 			s->swing[i].ref = v[i];
+-		} else if (holdable && (s->swing[i].n >= FLOW_FLASH_CHANGES) &&
++		} else if (holdable && (s->swing[i].n > FLOW_FLASH_CHANGES) &&
+ 			   turns(&s->swing[i], v[i])) {
+ 			return FLOW_SAFETY_HELD; /* the LEDs do not change, so no signal does */
+ 		} else {

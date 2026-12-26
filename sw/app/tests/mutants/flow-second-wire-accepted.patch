@@ -1,0 +1,11 @@
+--- a/sw/app/src/flow/flow_validate.c
++++ b/sw/app/src/flow/flow_validate.c
+@@ -361,7 +361,7 @@
+ 			rc = FLOW_ERR_UNKNOWN_PORT;
+ 		} else if ((wire->from_port < from->n_in) || (wire->to_port >= to->n_in)) {
+ 			rc = FLOW_ERR_WIRE_DIR;
+-		} else if (to->in_wire[wire->to_port] != FLOW_UNWIRED) {
++		} else if (wire->to_node == FLOW_UNWIRED) {
+ 			rc = FLOW_ERR_FANIN;
+ 		} else {
+ 			to->in_wire[wire->to_port] = (uint8_t)w;
