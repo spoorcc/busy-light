@@ -298,19 +298,19 @@
 
 - **Verifies:** SW-031
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10. Now: `sw/app/tests/web_login/`, `web_hash/`, `web_api/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
+- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10: `sw/app/tests/web_login/`, `web_hash/`, `web_api/`, `sw/app/sim_tests/test_web.py`, `test_web_page.py` and `test_button.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-031
-- **Automated:** partial. The resets and the search of the flash after them (P10) come with step 6
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 and 5 (2026-12-26, PC)
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC)
 
 ### TC-391 Button and resets
 
 - **Verifies:** SYS-017, SYS-041
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N8, N9 and P9.
+- **Procedure:** plan 39, section 6, rows N8, N9 and P9: `sw/app/tests/button/`, `reset/`, `cfg_store/`, `restart_hw/`, `app_start/`, `wifi_thread/` and `sw/app/sim_tests/test_button.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-017, SYS-041
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. That the RAM of the chip keeps the request over a restart needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC)
 
 ### TC-392 Limits of a web request
 
@@ -325,10 +325,10 @@
 
 - **Verifies:** SW-033
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10. Now: `sw/app/tests/identity/`, `app_start/`, and `test_a_new_device` in `sw/app/sim_tests/test_wifi.py`.
+- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10: `sw/app/tests/identity/`, `reset/`, `app_start/`, `sw/app/sim_tests/test_wifi.py` and `test_button.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-033
-- **Automated:** partial. The resets and the second label line after a button press come with a later step. The quality of the random numbers needs a board
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 2 (PC, no real radio)
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. The quality of the random numbers needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 and 6 (PC, no real radio)
 
 ### TC-394 Content of the web pages
 
@@ -343,16 +343,16 @@
 
 - **Verifies:** SW-035
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N13.
+- **Procedure:** plan 39, section 6, row N13: `sw/app/tests/supervision/` and `restart_hw/`. The test does not stop a thread of the complete firmware: that is a step on the board.
 - **Expected result / pass criteria:** see acceptance criteria of SW-035
-- **Automated:** planned
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC)
 
 ### TC-396 List of events
 
 - **Verifies:** SW-036
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N13 and P5. Now: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
+- **Procedure:** plan 39, section 6, rows N13 and P5: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/`, `app_start/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-036
-- **Automated:** partial. The event of a reset comes with step 6
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 and 5 (2026-12-26, PC)
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC)

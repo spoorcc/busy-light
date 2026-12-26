@@ -512,6 +512,53 @@ ZTEST(wifi_thread, test_a_setup_network_that_does_not_start)
 	zassert_equal(radio.ap_starts, 1U);
 }
 
+/* SYS-017: 5 s on the button. */
+ZTEST(wifi_thread, test_the_button)
+{
+	zassert_false(wifi_thread_button(), "the setup network is there");
+	loop(601000U);
+	expect(W_IDLE, WR_NONE);
+	zassert_false(wifi_thread_button());
+	loop(PASS);
+	expect(W_SETUP, WR_NONE);
+	zassert_true(radio.ap);
+	zassert_ok(wifi_thread_setup(&home, WEB));
+	loop(PASS);
+	expect(W_TRY, WR_NONE);
+	zassert_false(wifi_thread_button(), "not during a try");
+	loop(PASS);
+	expect(W_TRY, WR_NONE);
+	give_address(IP(192, 168, 1, 20));
+	loop(1000U);
+	expect(W_DONE, WR_NONE);
+	zassert_false(wifi_thread_button());
+	zassert_ok(wifi_thread_setup_done());
+	loop(PASS);
+	expect(W_ONLINE, WR_NONE);
+	zassert_true(wifi_thread_button(), "setup again");
+	loop(PASS);
+	expect(W_ONLINE, WR_NONE);
+	restart();
+	zassert_true(wifi_thread_button(), "also when the network is not there");
+}
+
+/* A reset that is not complete: the old settings can be there, so no join and no setup. */
+ZTEST(wifi_thread, test_half_a_reset)
+{
+	static const uint8_t kind = 2U;
+
+	configure();
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_RESET, &kind, 1U));
+	loop(3000U);
+	restart();
+	expect(W_IDLE, WR_NONE);
+	zassert_equal(seen.pattern, DP_CONN_LOST);
+	zassert_equal(radio.ap_starts + radio.joins, 0U);
+	zassert_false(wifi_thread_button());
+	loop(PASS);
+	zassert_equal(radio.ap_starts, 0U);
+}
+
 /* ---- a device with a network ---- */
 
 ZTEST(wifi_thread, test_a_loss_and_the_return)

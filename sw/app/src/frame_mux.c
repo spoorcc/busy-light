@@ -29,19 +29,6 @@ static void fill_ring(struct flow_frame *f, struct led_rgb colour)
 	}
 }
 
-static void pattern_frame(struct flow_frame *f, enum device_pattern pattern)
-{
-	/* Placeholders: the frames of plan 39 section 4.8 come with its step 6. */
-	static const struct led_rgb colours[DP_COUNT] = {
-	    [DP_START] = {0xFFU, 0xFFU, 0xFFU},	  [DP_NOT_SET_UP] = {0x40U, 0x40U, 0x40U},
-	    [DP_SETUP] = {0xA0U, 0U, 0xFFU},	  [DP_SETUP_FAILED] = {0xFFU, 0x40U, 0U},
-	    [DP_CONNECTING] = {0xFFU, 0xD0U, 0U}, [DP_READY] = {0U, 0xFFU, 0U},
-	    [DP_CONN_LOST] = {0xFFU, 0U, 0U},	  [DP_RESET] = {0U, 0U, 0xFFU},
-	};
-
-	fill_ring(f, colours[pattern]);
-}
-
 /* The reference is the peak, so the limiter does not make the pulse flat. */
 static void pulse_frame(enum frame_mux_rank rank, struct flow_frame *f, uint32_t elapsed_ms)
 {
@@ -115,15 +102,14 @@ static enum frame_mux_rank choose(const struct frame_mux *m, const struct frame_
 	return m->flow.lit ? FRAME_MUX_FLOW : FRAME_MUX_IDLE;
 }
 
-static void compose(const struct frame_mux *m, const struct frame_mux_device *device,
-		    uint32_t now_ms, struct flow_frame *f)
+static void compose(const struct frame_mux *m, uint32_t now_ms, struct flow_frame *f)
 {
 	flow_clear(f, sizeof(*f));
 	switch (m->rank) {
 	case FRAME_MUX_OFF:
 		break;
 	case FRAME_MUX_PATTERN:
-		pattern_frame(f, device->pattern);
+		device_pattern_frame(m->pattern, f, now_ms - m->rank_ms);
 		break;
 	case FRAME_MUX_FLOW:
 		*f = m->flow.frame;
@@ -134,6 +120,25 @@ static void compose(const struct frame_mux *m, const struct frame_mux_device *de
 	default: /* fault, error, stale */
 		pulse_frame(m->rank, f, now_ms - m->rank_ms);
 		break;
+	}
+}
+
+/* A colour that is on stays on. */
+static uint8_t part(uint8_t v, uint8_t percent)
+{
+	return (uint8_t)((((uint32_t)v * percent) + 99U) / 100U);
+}
+
+static struct led_rgb part_of(struct led_rgb c, uint8_t percent)
+{
+	return (struct led_rgb){part(c.r, percent), part(c.g, percent), part(c.b, percent)};
+}
+
+static void set_max(struct flow_frame *f, uint8_t percent)
+{
+	for (uint32_t i = 0U; (i < FLOW_LEDS) && (percent < 100U); i++) {
+		f->led[i] = part_of(f->led[i], percent);
+		f->ref[i] = part_of(f->ref[i], percent);
 	}
 }
 
@@ -168,7 +173,7 @@ static void send(struct frame_mux *m, uint32_t now_ms)
 
 void frame_mux_step(struct frame_mux *m, uint32_t now_ms)
 {
-	struct frame_mux_device device = {false, DP_NONE};
+	struct frame_mux_device device = {false, DP_NONE, 100U};
 	struct flow_frame candidate;
 	enum frame_mux_rank rank;
 
@@ -178,11 +183,13 @@ void frame_mux_step(struct frame_mux *m, uint32_t now_ms)
 	m->tick_ms = now_ms;
 	m->cfg.device(m->cfg.user, &device);
 	rank = choose(m, &device, flow_is_dead(m, now_ms));
-	if (rank != m->rank) {
+	if ((rank != m->rank) || ((rank == FRAME_MUX_PATTERN) && (device.pattern != m->pattern))) {
 		m->rank = rank;
+		m->pattern = device.pattern;
 		m->rank_ms = now_ms;
 	}
-	compose(m, &device, now_ms, &candidate);
+	compose(m, now_ms, &candidate);
+	set_max(&candidate, device.max_percent);
 	if (flow_safety_filter(&m->safety, now_ms, rank >= FRAME_MUX_FLOW, &candidate) ==
 	    FLOW_SAFETY_HELD) {
 		m->held++;

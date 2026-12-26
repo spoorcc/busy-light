@@ -36,8 +36,11 @@ enum wifi_start wifi_store_load(struct wifi_login *to)
 	enum cfg_service_state state = cfg_service_state(CFG_SETTINGS);
 	int network = load_network(to);
 	int password = check_password();
+	uint8_t reset;
 
-	if ((state == CFG_LOCKED) || (state == CFG_UNCLEAN) ||
+	/* a reset that is not complete: old settings can be there */
+	if ((cfg_service_get(CFG_SETTINGS, CFG_ID_RESET, &reset, sizeof(reset)) != -ENOENT) ||
+	    (state == CFG_LOCKED) || (state == CFG_UNCLEAN) ||
 	    ((network != 0) && (network != -ENOENT)) ||
 	    ((password != 0) && (password != -ENOENT))) {
 		return WB_FAULT;

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* TC-394, TC-390 (SW-026, SYS-012; plan 39 section 4.9): the bodies that the pages send. */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -199,6 +200,32 @@ ZTEST(web_json, test_cuts_and_changes)
 		}
 	}
 	zassert_between_inclusive(accepted, 100U, CHANGED - 100U);
+}
+
+ZTEST(web_json, test_numbers)
+{
+	static const struct {
+		const char *text;
+		uint32_t want;
+	} good[] = {{"0", 0U}, {"100", 100U}, {"007", 7U}, {"999999", 999999U}};
+	static const char *const bad[] = {"1000000", "4294967296", "-1",  "1.5",
+					  "\"1\"",   "",	   "1e2", "true"};
+	uint32_t number;
+	const struct web_field f = {.name = "n", .number = &number};
+	uint32_t given;
+	char body[40];
+
+	for (size_t i = 0U; i < ARRAY_SIZE(good); i++) {
+		(void)snprintf(body, sizeof(body), "{\"n\": %s }", good[i].text);
+		zassert_is_null(web_json_read((uint8_t *)body, strlen(body), &f, 1U, &given));
+		zassert_equal(number, good[i].want);
+		zassert_equal(given, 1U);
+	}
+	for (size_t i = 0U; i < ARRAY_SIZE(bad); i++) {
+		(void)snprintf(body, sizeof(body), "{\"n\":%s}", bad[i]);
+		zassert_not_null(web_json_read((uint8_t *)body, strlen(body), &f, 1U, &given), "%s",
+				 body);
+	}
 }
 
 ZTEST_SUITE(web_json, NULL, NULL, NULL, NULL, NULL);

@@ -6,6 +6,7 @@
 #include <cmdline.h>
 #include <string.h>
 
+#include <nsi_host_trampolines.h>
 #include <soc.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -25,7 +26,8 @@ LOG_MODULE_REGISTER(wifi_sim, LOG_LEVEL_INF);
 #define LOOPBACK 0x7F000001U
 
 static K_MUTEX_DEFINE(lock);
-static bool new_device; /* --new */
+static bool new_device;	 /* --new */
+static bool first_start; /* the identity is new */
 
 /* Under the lock. */
 static struct {
@@ -119,7 +121,9 @@ void wifi_port_sim_set_up(void)
 	struct wifi_login there;
 	int rc;
 
-	if (new_device || (wifi_store_load(&there) != WB_EMPTY)) {
+	/* After a reset, which starts the program again, the device stays as the reset left it. */
+	if (new_device || !first_start || (nsi_host_getenv("NATIVE_SIM_RESET_CAUSE") != NULL) ||
+	    (wifi_store_load(&there) != WB_EMPTY)) {
 		return;
 	}
 	rc = wifi_store_prepare(&s, SIM_WIFI_WEB_PASSWORD);
@@ -136,6 +140,7 @@ static int sim_on(void (*pass)(void))
 		k_msleep(PASS_MS);
 	}
 	find_all();
+	first_start = true;
 	return 0;
 }
 

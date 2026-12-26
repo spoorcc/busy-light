@@ -23,6 +23,10 @@ input::file-selector-button { min-height: var(--control-touch); margin-right: va
 input::placeholder { color: #6b6e74; }
 .error:empty { display: none; }
 h2 { margin: var(--space-16) 0 0; font-size: var(--text-20); }
+.range { display: flex; align-items: center; gap: var(--space-16); min-height: var(--control-touch); }
+.check input { accent-color: var(--sand); }
+.range input { flex: 1; min-width: 0; accent-color: var(--sand); }
+.range output { min-width: 3.5em; text-align: right; }
 #password-form { margin-top: var(--space-32); }
 .key { color: var(--fg); font-size: var(--text-20); font-weight: 700; }
 pre { margin: 0; padding: var(--space-16); border-radius: var(--radius-16); background: var(--ink); color: var(--paper); font-size: var(--text-14); white-space: pre-wrap; overflow-wrap: anywhere; }

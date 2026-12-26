@@ -40,6 +40,15 @@ int flow_thread_push(const struct push_event *event);
 
 /* From any thread: what the ring shows in the place of the flow (plan 39 section 4.8). */
 void flow_thread_pattern_wifi(enum device_pattern p);
+/* It goes first; DP_NONE: the button is not down, or shows nothing. */
+void flow_thread_pattern_button(enum device_pattern p);
+/* The light off or on (SYS-017). It is not stored. */
+void flow_thread_light(bool on);
+bool flow_thread_light_on(void);
+/* The maximum brightness of all frames, 10 to 100 % (SYS-015). */
+#define FLOW_MAX_PERCENT_LEAST 10U
+void flow_thread_max(uint8_t percent);
+uint8_t flow_thread_max_percent(void);
 
 /* From any thread (plan 38 section 4.5): the shortest interval of the src.jenkins nodes of the
  * running flow in milliseconds; 0: there is none, or a load runs. *load: the number of loads that

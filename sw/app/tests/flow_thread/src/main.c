@@ -148,6 +148,38 @@ ZTEST(flow_thread, test_values)
 	zassert_str_equal(flow_thread_preset(), "default-status");
 }
 
+/* SYS-017, SYS-015: the button, the brightness and the Wi-Fi together. */
+ZTEST(flow_thread, test_the_device)
+{
+	zassert_equal(state(FLOW_N_SRC_PUSH, "success"), 0);
+	main_loop(60);
+	zassert_true(flow_thread_light_on());
+	flow_thread_light(false);
+	main_loop(1200);
+	zassert_equal(first_led(), 0U);
+	zassert_false(flow_thread_light_on());
+	flow_thread_light(true);
+	flow_thread_max(50U);
+	main_loop(1200);
+	zassert_equal(first_led(), 0x008000);
+	flow_thread_max(0U);
+	zassert_equal(flow_thread_max_percent(), 10U);
+	flow_thread_max(200U);
+	zassert_equal(flow_thread_max_percent(), 100U);
+	flow_thread_pattern_wifi(DP_READY);
+	main_loop(1200);
+	zassert_equal(first_led(), 0xFFFFFF);
+	flow_thread_pattern_button(DP_RESET); /* the button goes first */
+	main_loop(1200);
+	zassert_equal(first_led(), 0xFF0000);
+	flow_thread_pattern_button(DP_NONE);
+	main_loop(1200);
+	zassert_equal(first_led(), 0xFFFFFF);
+	flow_thread_pattern_wifi(DP_NONE);
+	main_loop(1200);
+	zassert_equal(first_led(), 0x00FF00);
+}
+
 ZTEST(flow_thread, test_source_error)
 {
 	choose("jenkins");

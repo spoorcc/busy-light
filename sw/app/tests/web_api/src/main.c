@@ -16,6 +16,7 @@
 
 #include "cfg/cfg_service.h"
 #include "event_log.h"
+#include "fake_restart.h"
 #include "flow/flow_presets.h"
 #include "flow_thread.h"
 #include "net/identity.h"
@@ -100,6 +101,8 @@ static struct {
 	struct identity_public id;
 	int token_rc;
 	uint32_t pushes;
+	bool light;
+	uint8_t max;
 } part;
 static bool no_random;
 
@@ -128,6 +131,10 @@ int poll_thread_remove(void)
 	part.removed++;
 	return part.poll_rc;
 }
+void flow_thread_light(bool on) { part.light = on; }
+bool flow_thread_light_on(void) { return part.light; }
+void flow_thread_max(uint8_t percent) { part.max = percent; }
+uint8_t flow_thread_max_percent(void) { return part.max; }
 const char *flow_thread_preset(void) { return part.flow; }
 int flow_thread_select(const char *preset)
 {
@@ -275,6 +282,9 @@ static void before(void *unused)
 	(void)memset(&part, 0, sizeof(part));
 	store_password(GOOD);
 	part.flow = "default-status";
+	part.light = true;
+	part.max = 100U;
+	(void)memset(&fake_restart, 0, sizeof(fake_restart));
 	part.info = (struct wifi_info){.state = W_ONLINE,
 				       .ssid = "Home",
 				       .host = "lumnal-514d01.local",
@@ -453,8 +463,9 @@ ZTEST(web_api, test_an_automatic_request)
 ZTEST(web_api, test_the_state)
 {
 	static const char want[] =
-	    ",\"name\":\"Lumnal-514D01\",\"store\":\"saved\",\"flow\":\"default-status\","
-	    "\"flows\":[\"default-status\",\"level-gauge\"],\"push\":null,\"ssid\":\"Home\","
+	    ",\"name\":\"Lumnal-514D01\",\"store\":\"saved\",\"on\":true,\"max\":100,"
+	    "\"flow\":\"default-status\",\"flows\":[\"default-status\",\"level-gauge\"],\"push\":"
+	    "null,\"ssid\":\"Home\","
 	    "\"address\":\"10.0.0.23\",\"host\":\"lumnal-514d01.local\",\"reason\":\"\","
 	    "\"fingerprint\":\"00:";
 
@@ -664,6 +675,63 @@ ZTEST(web_api, test_another_network)
 	zassert_equal(post(API "wifi", "{\"ssid\":\"New\"}"), 400);
 	part.info.state = W_CHANGE;
 	zassert_equal(post(API "wifi", good), 409);
+	zassert_is_null(request.answer.then);
+}
+
+/* SYS-015: the brightness is stored, on and off is not. */
+ZTEST(web_api, test_the_light)
+{
+	static const char *const bad[] = {"{\"max\":9}", "{\"max\":101}", "{\"max\":300}",
+					  "{\"on\":1}", "{\"max\":50,\"x\":1}"};
+	uint32_t sets = cfg.sets;
+
+	zassert_equal(post(API "light", "{\"on\":false}"), 200);
+	zassert_false(part.light);
+	zassert_equal(part.max, 100U);
+	zassert_equal(cfg.sets, sets);
+	zassert_equal(get(API "state"), 200);
+	zassert_not_null(strstr(answer, "\"on\":false,\"max\":100"), "%s", answer);
+	zassert_equal(post(API "light", "{\"max\":10}"), 200);
+	zassert_equal(part.max, 10U);
+	zassert_false(part.light);
+	zassert_equal(cfg.len[CFG_ID_MAX_BRIGHTNESS], 1U);
+	zassert_equal(cfg.data[CFG_ID_MAX_BRIGHTNESS][0], 10U);
+	zassert_equal(post(API "light", "{\"on\":true,\"max\":100}"), 200);
+	zassert_true(part.light);
+	zassert_equal(part.max, 100U);
+	for (size_t i = 0U; i < ARRAY_SIZE(bad); i++) {
+		zassert_equal(post(API "light", bad[i]), 400, "%s", bad[i]);
+	}
+	cfg.rc = -ENOSPC;
+	zassert_not_equal(post(API "light", "{\"on\":false,\"max\":50}"), 200);
+	zassert_true(part.light, "all or nothing");
+	zassert_equal(part.max, 100U);
+	zassert_equal(send_with("POST", API "light", HOST ORIGIN JSON, "{\"on\":false}"), 401);
+	zassert_true(part.light);
+}
+
+/* SYS-041: with the password again; the device restarts after the answer. */
+ZTEST(web_api, test_the_factory_reset)
+{
+	zassert_equal(
+	    send_with("POST", API "reset", HOST ORIGIN JSON, "{\"password\":\"" GOOD "\"}"), 401);
+	zassert_equal(post(API "reset", "{}"), 400);
+	zassert_equal(post(API "reset", "{\"password\":\"wrong horse\"}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"password\"}");
+	zassert_is_null(request.answer.then);
+	zassert_equal(newest(), EV_LOGIN_WRONG);
+	zassert_equal(get(API "state"), 200, "the session is still there");
+	zassert_equal(post(API "reset", "{\"password\":\"" GOOD "\"}"), 202);
+	zassert_false(request.answer.keep);
+	zassert_equal(fake_restart.restarts, 0U);
+	request.answer.then();
+	zassert_equal(fake_restart.restarts, 1U);
+	zassert_equal(fake_restart.reset, RESET_FACTORY);
+	/* this door has the same limit as the login */
+	for (uint32_t i = 0U; i < 5U; i++) {
+		(void)post(API "reset", "{\"password\":\"wrong horse\"}");
+	}
+	zassert_equal(post(API "reset", "{\"password\":\"" GOOD "\"}"), 429);
 	zassert_is_null(request.answer.then);
 }
 

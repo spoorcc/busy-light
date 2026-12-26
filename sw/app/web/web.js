@@ -96,7 +96,7 @@ function drawHome() {
   $("sources").replaceChildren(...lines);
   const jenkins = uses("jenkins") ? (state.jenkins.url ? POLL[state.jenkins.reason] || "" : "Lumnal has no connection to Jenkins. Enter the address of your job.") : "";
   text("problem", STORES[state.store][1] || STORES[state.jenkins.store][1] || jenkins);
-  text("home-light", (FLOWS[state.flow] || [state.flow])[0]);
+  text("home-light", state.on ? (FLOWS[state.flow] || [state.flow])[0] : "Off");
   text("home-jenkins", state.jenkins.url ? state.jenkins.url.split("/")[2] : "Not connected");
   text("home-wifi", state.ssid);
   text("home-name", state.name);
@@ -117,6 +117,13 @@ function drawFlows() {
     return item;
   }));
   if (old) { $("flows").querySelector("[data-flow='" + old + "']").focus(); }
+}
+
+function drawLight() {
+  $("on").checked = state.on;
+  if (document.activeElement !== $("max")) { $("max").value = state.max; }
+  $("max-now").textContent = $("max").value + " %";
+  drawFlows();
 }
 
 function drawJenkins() {
@@ -151,7 +158,7 @@ function drawDetails() {
   }));
 }
 
-const DRAW = { home: drawHome, light: drawFlows, jenkins: drawJenkins, details: drawDetails };
+const DRAW = { home: drawHome, light: drawLight, jenkins: drawJenkins, details: drawDetails };
 
 function draw() {
   const stores = [state.store, state.jenkins.store];
@@ -189,14 +196,14 @@ async function refresh(automatic) {
 // ---- the screens: the address of the page has the name ----
 
 function shown(name) {
-  $("back").hidden = ["login", "home", "moving"].includes(name);
-  $("back").hash = ["other", "wifi"].includes(name) ? "networks" : "";
+  $("back").hidden = ["login", "home", "moving", "ended"].includes(name);
+  $("back").hash = ["other", "wifi"].includes(name) ? "networks" : name === "reset" ? "device" : "";
 }
 
 function route() {
   const name = location.hash.slice(1);
   if (!state) { return; }
-  show(["light", "jenkins", "push", "networks", "device", "details"].includes(name) ? name : "home");
+  show(["light", "jenkins", "push", "networks", "device", "reset", "details"].includes(name) ? name : "home");
   $("push-new").hidden = true;
   $("command").textContent = "";
   if (screen === "device") { $("d-name").value = state.name; }
@@ -364,6 +371,21 @@ $("password-form").onsubmit = async (e) => {
     if (await send("password", body, errors)) { logged_out("The password is changed. Log in with the new password."); }
   } catch (error) {
     $("password-form").querySelector(".error").textContent = error.message;
+  }
+};
+$("on").onchange = () => change("light", "light", { on: $("on").checked });
+$("max").oninput = () => { $("max-now").textContent = $("max").value + " %"; };
+$("max").onchange = () => change("light", "light", { max: Number($("max").value) });
+$("reset").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    if (await send("reset", { password: $("r-password").value }, { password: "The password is not correct." })) {
+      logged_out("");
+      clearTimeout(clock);
+      show("ended");
+    }
+  } catch (error) {
+    wrong("reset", error.message);
   }
 };
 window.onhashchange = route;

@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_store.c
++++ b/sw/app/src/wifi/wifi_store.c
+@@ -39,7 +39,7 @@
+ 	uint8_t reset;
+ 
+ 	/* a reset that is not complete: old settings can be there */
+-	if ((cfg_service_get(CFG_SETTINGS, CFG_ID_RESET, &reset, sizeof(reset)) != -ENOENT) ||
++	if ((cfg_service_get(CFG_SETTINGS, CFG_ID_RESET, &reset, sizeof(reset)) == -EINVAL) ||
+ 	    (state == CFG_LOCKED) || (state == CFG_UNCLEAN) ||
+ 	    ((network != 0) && (network != -ENOENT)) ||
+ 	    ((password != 0) && (password != -ENOENT))) {

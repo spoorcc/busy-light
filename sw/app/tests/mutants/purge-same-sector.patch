@@ -1,0 +1,10 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -714,7 +714,6 @@
+ 		return -EINVAL;
+ 	}
+ 	for (;;) {
+-		s->end = CFG_SECTOR_SIZE; /* a sector of its own */
+ 		for (uint32_t i = 0U; (i < CFG_SECTORS) && (s->blank == 0U); i++) {
+ 			if (((s->keep | s->refused | s->stuck) & bit(i)) == 0U) {
+ 				(void)erase(s, i);

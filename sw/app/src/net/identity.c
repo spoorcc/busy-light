@@ -408,7 +408,12 @@ const struct identity_public *identity_get(void) { return &public; }
 
 /* The only place that writes the passphrase (SYS-013, ADR-0006 item 7). Not the log: the log can go
  * to other places later. */
-void identity_print_label(void) { printk("label: %s %s\n", public.ssid, public.passphrase); }
+void identity_print_label(void)
+{
+	if (public.passphrase[0] != '\0') {
+		printk("label: %s %s\n", public.ssid, public.passphrase);
+	}
+}
 
 #if defined(CONFIG_ZTEST)
 const uint8_t *identity_test_slot(void) { return slot; }

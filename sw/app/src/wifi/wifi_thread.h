@@ -38,6 +38,9 @@ int wifi_thread_scan(void);
 int wifi_thread_setup(const struct wifi_login *l, const char *web_password);
 /* The page showed the result: the setup network can stop. 0 or -EBUSY. */
 int wifi_thread_setup_done(void);
+/* The button was down for 5 s. True: the device is set up, and the caller must start "setup again"
+ * (ADR-0039). False: the setup network starts or stays, or the press has no function now. */
+bool wifi_thread_button(void);
 /* Another network. 0, -EINVAL, or -EBUSY: not in W_ONLINE. */
 int wifi_thread_change(const struct wifi_login *l);
 

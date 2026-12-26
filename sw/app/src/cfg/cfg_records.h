@@ -20,8 +20,9 @@ enum cfg_id {
 	CFG_ID_WEB_PASSWORD = 3, /* web/web_hash.h */
 	CFG_ID_MARK_KEY = 4,	 /* 32 random bytes */
 	CFG_ID_DEVICE_NAME = 5,	 /* 1 to 32 characters, no zero at the end */
-	/* 6 and 8: plan 39 section 5.2 */
+	CFG_ID_MAX_BRIGHTNESS = 6,	/* 1 byte, 10 to 100 */
 	CFG_ID_NEW_TOKEN = 7,		/* 16 random bytes: goes before CFG_ID_PUSH_TOKEN */
+	CFG_ID_RESET = 8,		/* 1 byte, enum reset_kind: it is not complete */
 	CFG_ID_FALLBACK_PASSPHRASE = 9, /* the second copy of CFG_ID_PASSPHRASE (ADR-0049) */
 	/* in the partition of the identity only (SW-027) */
 	CFG_ID_PRIVATE_KEY = 100, /* 32 bytes, P-256 */

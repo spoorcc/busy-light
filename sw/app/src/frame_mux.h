@@ -33,6 +33,7 @@ enum frame_mux_rank {
 struct frame_mux_device {
 	bool off;
 	enum device_pattern pattern;
+	uint8_t max_percent; /* of all frames (SYS-015); led_out can reduce them more */
 };
 
 /* What the flow thread gives, as one block. */
@@ -64,7 +65,8 @@ struct frame_mux {
 	bool started;
 	uint32_t tick_ms;
 	enum frame_mux_rank rank;
-	uint32_t rank_ms; /* the start of the indication */
+	enum device_pattern pattern; /* with FRAME_MUX_PATTERN */
+	uint32_t rank_ms;	     /* the start of the indication */
 	uint8_t misses;
 	uint32_t heartbeat;
 	uint32_t heartbeat_ms; /* when it changed */

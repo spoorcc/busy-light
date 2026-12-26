@@ -41,6 +41,7 @@ LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_hold = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
 static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
+static const struct gpio_dt_spec pin_button = GPIO_DT_SPEC_GET(PINS, button_gpios);
 
 /* ---- main loop side ---- */
 
@@ -70,6 +71,7 @@ static void on_pass(void *user, uint32_t now_ms)
 	set_pin(&pin_cc, st.inputs.cc_ok_1a5);
 	set_pin(&pin_hold, st.inputs.hold_ok);
 	set_pin(&pin_fault, st.inputs.fault_n);
+	set_pin(&pin_button, st.inputs.button);
 	if (sim_state_take_test(frame, CONFIG_LUMNAL_LED_COUNT, &seq)) {
 		flow_thread_test_frame(frame);
 	} else if (!sim_state_test_on()) {

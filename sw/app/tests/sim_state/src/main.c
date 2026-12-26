@@ -218,7 +218,7 @@ ZTEST(sim_state, test_tc037_the_answer_holds_status_and_36_leds_in_order)
 	const char *head =
 	    "{\"n\":1,\"seq\":7,\"level\":1,\"budget_ua\":396400,\"locked\":true,"
 	    "\"backoff_s\":59,\"preset\":\"\",\"rank\":0,\"held\":0,\"store\":5,\"test\":false,"
-	    "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,"
+	    "\"cc_ok_1a5\":true,\"hold_ok\":false,\"fault_n\":true,\"button\":false,"
 	    "\"f\":[\"010203\",\"000000\",";
 	int n;
 

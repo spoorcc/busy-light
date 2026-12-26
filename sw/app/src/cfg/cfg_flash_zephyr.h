@@ -10,8 +10,6 @@
 /* 0, or a negative errno: the flash is not ready, and *to does not change. */
 int cfg_flash_zephyr_open(struct cfg_flash *to);
 int cfg_flash_zephyr_open_identity(struct cfg_flash *to);
-#if defined(CONFIG_LUMNAL_POLL)
 int cfg_flash_zephyr_open_connection(struct cfg_flash *to);
-#endif
 
 #endif /* LUMNAL_CFG_FLASH_ZEPHYR_H */

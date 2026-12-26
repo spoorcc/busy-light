@@ -4,6 +4,7 @@
 
 #include "app_config.h"
 #include "app_start.h"
+#include "button/button_zephyr.h"
 #include "cfg/cfg_flash_zephyr.h"
 #include "power_cap_zephyr.h"
 #if defined(CONFIG_LUMNAL_PUSH)
@@ -60,9 +61,7 @@ int main(void)
 {
 	static struct cfg_flash settings; /* the three stay in use */
 	static struct cfg_flash id_area;
-#if defined(CONFIG_LUMNAL_POLL)
 	static struct cfg_flash connection;
-#endif
 	struct app_flash flash;
 	struct power_cap_config cfg;
 	struct led_out_config lcfg;
@@ -81,10 +80,12 @@ int main(void)
 	}
 	flash.settings = opened(cfg_flash_zephyr_open(&settings), &settings);
 	flash.identity = opened(cfg_flash_zephyr_open_identity(&id_area), &id_area);
-	flash.connection = NULL;
-#if defined(CONFIG_LUMNAL_POLL)
+	/* also without the poll: a reset empties it */
 	flash.connection = opened(cfg_flash_zephyr_open_connection(&connection), &connection);
-#endif
+	rc = button_zephyr_init();
+	if (rc != 0) {
+		LOG_ERR("no button: %d", rc);
+	}
 #if defined(CONFIG_LUMNAL_WIFI)
 	radio = wifi_port_get();
 #endif

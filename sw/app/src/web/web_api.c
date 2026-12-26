@@ -17,6 +17,7 @@
 #include "jenkins_api.h"
 #include "net/push_http.h"
 #include "poll/poll_thread.h"
+#include "restart_hw.h"
 #include "web_answer.h"
 #include "web_json.h"
 #include "web_login.h"
@@ -239,6 +240,8 @@ static int give_state(void *user, const struct http_head *h, const uint8_t *body
 	text_json(&t, csrf);
 	put_name(&t);
 	web_answer_member(&t, "store", jenkins_api_store(cfg_service_state(CFG_SETTINGS)));
+	text_put(&t, flow_thread_light_on() ? ",\"on\":true,\"max\":" : ",\"on\":false,\"max\":");
+	text_number(&t, flow_thread_max_percent());
 	put_flows(&t);
 	put_push(&t);
 	put_network(&t);
@@ -268,6 +271,37 @@ static bool read_name(const uint8_t *body, size_t len, char to[NAME_MAX_LEN + 1U
 
 	return (web_json_read(body, len, fields, ARRAY_SIZE(fields), &given) == NULL) &&
 	       (to[0] != '\0');
+}
+
+/* The light off or on is not stored; the brightness is (SYS-015). */
+static int take_light(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		      struct http_answer *to)
+{
+	bool on = flow_thread_light_on();
+	uint32_t max = flow_thread_max_percent();
+	const struct web_field fields[] = {{.name = "on", .flag = &on, .optional = true},
+					   {.name = "max", .number = &max, .optional = true}};
+	uint32_t given;
+	const char *wrong = web_json_read(body, len, fields, ARRAY_SIZE(fields), &given);
+	uint8_t stored = (uint8_t)max;
+	int rc = 0;
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	if ((wrong == NULL) && ((max < FLOW_MAX_PERCENT_LEAST) || (max > 100U))) {
+		wrong = "max";
+	}
+	if (wrong != NULL) {
+		return web_answer_wrong(to, wrong);
+	}
+	if ((given & BIT(1)) != 0U) {
+		rc = cfg_service_set(CFG_SETTINGS, CFG_ID_MAX_BRIGHTNESS, &stored, sizeof(stored));
+	}
+	if (rc == 0) {
+		flow_thread_max(stored);
+		flow_thread_light(on);
+	}
+	return give_saved(to, rc, "max");
 }
 
 static int take_flow(void *user, const struct http_head *h, const uint8_t *body, size_t len,
@@ -434,6 +468,45 @@ static int take_password(void *user, const struct http_head *h, const uint8_t *b
 	return code;
 }
 
+/* The answer is sent. The next start does the reset (plan 39 section 4.7). */
+static void begin_reset(void)
+{
+	LOG_WRN("factory reset by the web interface");
+	restart_hw_set_reset(RESET_FACTORY);
+	restart_hw_now();
+}
+
+static int take_reset(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		      struct http_answer *to)
+{
+	static char password[WEB_PASSWORD_BYTES_MAX + 1U];
+	const struct web_field fields[] = {
+	    {.name = "password", .text = password, .cap = sizeof(password)}};
+	const struct web_try try = {password, "", k_uptime_get()};
+	enum login_result r;
+	uint32_t wait_s;
+	uint32_t given;
+	int code;
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	if (web_json_read(body, len, fields, ARRAY_SIZE(fields), &given) != NULL) {
+		code = web_answer_wrong(to, "password");
+	} else {
+		r = web_login_again(&login, session, &try, &wait_s);
+		code = (r == LOGIN_OK) ? web_answer_done(to, 202) : give_no_login(r, wait_s, to);
+		if (code == 401) {
+			code = web_answer_wrong(to, "password"); /* the session is still good */
+		}
+	}
+	if (code == 202) {
+		to->keep = false;
+		to->then = begin_reset;
+	}
+	mbedtls_platform_zeroize(password, sizeof(password));
+	return code;
+}
+
 /* The answer is sent: now the device can leave the network. */
 static void change_network(void)
 {
@@ -568,6 +641,8 @@ const struct http_handler *web_api_route(const struct http_head *h)
 		   {PATH "login", {check_login, take_login, SMALL_BODY, NULL}},
 		   {PATH "logout", {check_post, take_logout, SMALL_BODY, NULL}},
 		   {PATH "flow", {check_post, take_flow, SMALL_BODY, NULL}},
+		   {PATH "light", {check_post, take_light, SMALL_BODY, NULL}},
+		   {PATH "reset", {check_post, take_reset, SMALL_BODY, NULL}},
 		   {PATH "device", {check_post, take_device, SMALL_BODY, NULL}},
 		   {PATH "token", {check_post, take_token, SMALL_BODY, NULL}},
 		   {PATH "jenkins", {check_post, take_jenkins, WEB_API_BODY_MAX, NULL}},

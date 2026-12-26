@@ -1,0 +1,11 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -136,7 +136,7 @@
+ 
+ static void set_max(struct flow_frame *f, uint8_t percent)
+ {
+-	for (uint32_t i = 0U; (i < FLOW_LEDS) && (percent < 100U); i++) {
++	for (uint32_t i = 0U; (i < FLOW_LEDS) && (percent > 100U); i++) {
+ 		f->led[i] = part_of(f->led[i], percent);
+ 		f->ref[i] = part_of(f->ref[i], percent);
+ 	}

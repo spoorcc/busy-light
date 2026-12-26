@@ -61,7 +61,7 @@ static void start(uint32_t budget_now, uint32_t t0)
 
 	budget_ua = budget_now;
 	now = t0;
-	device = (struct frame_mux_device){false, DP_NONE};
+	device = (struct frame_mux_device){false, DP_NONE, 100U};
 	memset(&flow, 0, sizeof(flow));
 	health = (struct frame_mux_health){1, false};
 	locked = false;
@@ -119,7 +119,7 @@ ZTEST(flow_mux, test_precedence)
 {
 	static const struct {
 		uint32_t ring, centre;
-	} want[] = {{0, 0},	   {0x0000FF, 0}, {0xFF00FF, 0}, {0xFF6000, 0},
+	} want[] = {{0, 0},	   {0xFFFFFF, 0}, {0xFF00FF, 0}, {0xFF6000, 0},
 		    {0x00FFFF, 0}, {0x102030, 0}, {0, 0x0D0D0D}};
 
 	for (uint32_t bits = 0; bits < 64; bits++) {
@@ -130,7 +130,7 @@ ZTEST(flow_mux, test_precedence)
 			flow_shows(0x102030, true);
 		}
 		device.off = (bits & 1U) != 0;
-		device.pattern = (bits & 2U) != 0 ? DP_RESET : DP_NONE;
+		device.pattern = (bits & 2U) != 0 ? DP_READY : DP_NONE;
 		flow.fault = (bits & 4U) != 0;
 		flow.src_error = (bits & 8U) != 0;
 		flow.src_stale = (bits & 16U) != 0;
@@ -144,20 +144,50 @@ ZTEST(flow_mux, test_precedence)
 	}
 }
 
-ZTEST(flow_mux, test_placeholder_patterns)
+/* The frames are in the device_pattern suite. The time of a pattern starts when it starts, also
+ * when it follows another one. */
+ZTEST(flow_mux, test_device_patterns)
 {
-	static const uint32_t want[] = {0,	  0xFFFFFF, 0x404040, 0xA000FF, 0xFF4000,
-					0xFFD000, 0x00FF00, 0xFF0000, 0x0000FF};
-
-	BUILD_ASSERT(ARRAY_SIZE(want) == DP_COUNT);
-
 	start(NO_LIMIT_UA, 0);
-	for (uint32_t p = DP_START; p < DP_COUNT; p++) {
-		device.pattern = p;
-		tick();
-		expect(want[p], 0);
-	}
+	device.pattern = DP_CONNECTING;
+	ticks(1000);
+	zassert_equal(led_hex(&led_stub.last[7]), 0xFFFFFF, "half a turn");
+	device.pattern = DP_NOT_SET_UP;
+	tick();
+	zassert_equal(led_hex(&led_stub.last[22]), 0);
+	zassert_equal(led_hex(&led_stub.last[23]), 0xFFFFFF);
+	device.pattern = DP_CONNECTING;
+	tick();
+	zassert_equal(led_hex(&led_stub.last[23]), 0xFFFFFF, "from the start");
+	zassert_equal(led_hex(&led_stub.last[30]), 0xFFFFFF);
+	zassert_equal(led_hex(&led_stub.last[7]), 0);
 	zassert_equal(mux.held, 0, "a device pattern is never held");
+}
+
+/* SYS-015: of each frame, also of a fault; a colour that is on stays on. */
+ZTEST(flow_mux, test_the_maximum_brightness)
+{
+	static const struct {
+		uint8_t percent;
+		uint32_t flow, fault;
+	} want[] = {{100, 0x6432C8, 0xFF00FF}, {50, 0x321964, 0x800080}, {10, 0x0A0514, 0x1A001A}};
+
+	for (size_t i = 0; i < ARRAY_SIZE(want); i++) {
+		start(NO_LIMIT_UA, 0);
+		device.max_percent = want[i].percent;
+		flow_shows(0x6432C8, true);
+		tick();
+		expect(want[i].flow, 0);
+		ticks(5000);
+		flow.fault = true;
+		tick();
+		expect(want[i].fault, 0);
+	}
+	start(NO_LIMIT_UA, 0);
+	device.max_percent = 10;
+	flow_shows(0x010101, false);
+	tick();
+	expect(0x010101, 0);
 }
 
 /* Annex section 11: the pulse starts bright when the indication starts. */

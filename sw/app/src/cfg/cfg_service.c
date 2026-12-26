@@ -108,6 +108,8 @@ int cfg_service_init(enum cfg_area area, const struct cfg_flash *flash)
 	return rc;
 }
 
+uint8_t *cfg_service_slot(void) { return areas[CFG_SETTINGS].work.slot; }
+
 /* ---- any thread ---- */
 
 int cfg_service_get(enum cfg_area area, uint16_t id, void *to, size_t cap)

@@ -8,6 +8,7 @@
 #include "net/text_out.h"
 
 #define NAME_MAX_LEN 24U
+#define DIGITS_MAX 6U
 #define SURROGATE_FIRST 0xD800U
 #define SURROGATE_LOW 0xDC00U
 #define SURROGATE_LAST 0xDFFFU
@@ -216,6 +217,19 @@ static bool take_flag(struct cursor *c, bool *to)
 	return *to || take_word(c, "false");
 }
 
+static bool take_number(struct cursor *c, uint32_t *to)
+{
+	size_t from = c->at;
+
+	*to = 0U;
+	while ((peek(c) >= (uint8_t)'0') && (peek(c) <= (uint8_t)'9') &&
+	       ((c->at - from) <= DIGITS_MAX)) {
+		*to = (*to * 10U) + (uint32_t)(peek(c) - (uint8_t)'0');
+		c->at++;
+	}
+	return (c->at > from) && ((c->at - from) <= DIGITS_MAX);
+}
+
 static bool take_value(struct cursor *c, const struct web_field *f)
 {
 	struct target t = {.to = f->text, .cap = f->cap};
@@ -225,6 +239,9 @@ static bool take_value(struct cursor *c, const struct web_field *f)
 	}
 	if (f->flag != NULL) {
 		return take_flag(c, f->flag);
+	}
+	if (f->number != NULL) {
+		return take_number(c, f->number);
 	}
 	return take_text(c, &t) && !t.full;
 }

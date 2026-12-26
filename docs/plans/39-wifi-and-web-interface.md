@@ -667,7 +667,13 @@ These do not change a requirement. The reason stands beside each.
 | The settings call `web_login` after a change | `web_api` compares the records of the password and the key at each request | A setup or a reset cannot forget to end the sessions |
 | An event for each wrong password | The same event again raises the number of the newest one | A stranger cannot push the other events out of the list |
 | One script for each page | `web_page.py` joins the scripts of a page to one | Two pages share the list of networks and the requests |
-| The prototype has a tile for each source, colours of a state, Teams and a certificate of the device | One list of settings; colours and Teams are not there | These parts have no approved requirement, or the firmware does not have them. Maximum brightness and factory reset come with step 6 |
+| The prototype has a tile for each source, colours of a state, Teams and a certificate of the device | One list of settings; colours and Teams are not there | These parts have no approved requirement, or the firmware does not have them. |
 | A taken port ends the simulation | The server tries again each second and logs the reason | A closed connection can hold a port for some time. The device must not stay without its server |
+| `reset_hw.c`, with a file beside the flash in the simulation | `restart_hw.[ch]`; an environment variable, which the new start of the program gets | It also has the time of the supervision. No file stays when a test stops |
+| `identity_purge` | `reset_complete` opens each area with `cfg_store` | One code for the three areas, also in an image without push or poll |
+| Step 1 of a reset saves `CFG_ID_RESET` | It also saves the passphrase of the identity in the settings | A power cut in step 3 could lose the only passphrase |
+| `cfg_store_purge` only | Also `cfg_store_format` | A locked or full store must be erased before it takes a new image |
+| The LEDs are dark until the first flow | The pattern "starting" | SYS-018 names this state |
+| After a reset the simulation joins "Home" | It opens the setup network, as a new device does | The setup after a reset must be visible on the PC |
 
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

@@ -1,0 +1,11 @@
+--- a/sw/app/src/restart_hw.c
++++ b/sw/app/src/restart_hw.c
+@@ -74,7 +74,7 @@
+ 	if (word == (RESET_MARK | (uint32_t)RESET_SETUP)) {
+ 		return RESET_SETUP;
+ 	}
+-	return (word == (RESET_MARK | (uint32_t)RESET_FACTORY)) ? RESET_FACTORY : RESET_NONE;
++	return ((word & 3U) == (uint32_t)RESET_FACTORY) ? RESET_FACTORY : RESET_NONE;
+ }
+ 
+ void restart_hw_set_pause_s(uint32_t seconds) { put_word(1U, PAUSE_MARK | (seconds & VALUE)); }

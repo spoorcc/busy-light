@@ -1,7 +1,7 @@
 # Evidence: tests of Wi-Fi, setup and the web interface on a PC (plan 39)
 
 - **Date:** 2026-12-26. **Author:** assistant. **Status:** Evidence of runs on a PC and in QEMU. Nothing ran on hardware or over Wi-Fi. This report grows with each step of plan 39.
-- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-034, SW-036.
+- **Basis:** plan 39 revision 4, ADR-0039, ADR-0047, ADR-0048, ADR-0049, SW-002, SW-026, SW-030 to SW-036.
 - **Environment:** Zephyr v4.5.0, host gcc, `native_sim/native/64`; Zephyr SDK 1.0.1 and Espressif QEMU for the ESP32-C3. The commands of `scripts/ci_sw.sh` and `scripts/ci_sim.sh` were run one by one, not the scripts as a whole. The simulation tests ran in four parts at the same time.
 - **Review:** no agent and no person has reviewed the code of this plan. Step 8 of the plan has a review by agents.
 
@@ -108,3 +108,28 @@ Code: `sw/app/web/web.html`, `web.css`, `web.js`, `common.js` and `scripts/web_p
 | - | Size of both pages, compressed | Setup 5 731 bytes, web interface 11 126 bytes. The limit is 20 480 for each |
 
 **Not run:** Firefox, Safari and a real phone; a screen reader; a person who did not write the page; a board.
+
+## Step 6: the button, the resets, the light patterns and the supervision
+
+Code: `sw/app/src/button/`, `reset.[ch]`, `restart_hw.[ch]`, `device_pattern.[ch]`, `supervision.[ch]`, `cfg/cfg_store.[ch]`, `app_start.c`, `frame_mux.c`, and changes in `web_api.c`, `wifi_thread.c` and the page.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| - | All suites with gcov | 641 of 641 cases passed. Then 4 cases were added, and their suites passed again |
+| - | All suites with ASan, LSan and UBSan | 638 of 644 cases passed, no finding of the sanitizers. The 6 failed cases were in `app_start`: a new test used a wrong time and left its state for the next ones. After the correction, `app_start`, `reset`, `cfg_store` and `restart_hw` passed: 109 of 109 |
+| - | Coverage of `button.c`, `device_pattern.c`, `supervision.c`, `restart_hw.c`, `frame_mux.c` | 100 % of lines and branches |
+| - | Coverage of `reset.c`; `cfg_store.c` | 106 of 107 lines, 67 of 72 branches: the open ones are records that do not fit, which no test reached. `cfg_store.c`: 100 % of lines, one branch open, for which a case was added |
+| - | Mutants of this step, and the changed older ones | 23 of 23 killed at the end. The first run found two gaps in the tests: the passphrase in a power cut, and a reset that is not possible. Tests were added |
+| N8 | Each limit of the press, bounce, a stuck button, a press in the first 10 s | Passed |
+| N9 | Both resets with a power cut in each byte of a write and each part of an erase, in each of the three areas, also with bits that read as 0 or 1 by chance | The next start completed the reset, or nothing had changed. The passphrase of the label was the same in all cases. A search of the raw flash found no old secret after a complete reset |
+| N9 | Stores that are full, locked or damaged; a sector that cannot be erased | The factory reset works. With the bad sector it says that it is not complete, each start tries again, and the ring shows "connection lost" |
+| N11 | Frames of all patterns against a list written by hand; brightness 10, 50 and 100 % | Passed. The assistant looked at pictures of two patterns in the simulation |
+| N13 | A network thread that hangs | One restart after 60 s, no second one within the hour, and the light goes on. The test uses the main loop with a thread that never reports. No test stops a thread of the complete firmware |
+| P9 | The button through the panel, setup again, the factory reset by the button and by the web interface | Passed. After "setup again" the token and the name were the same and the old web password was refused. After a factory reset the token and the certificate were new |
+| P9 | The label line after a press of 3 s in the first 10 s | Written, and the same as at the first start |
+| P10 | A search of the flash file after both resets for the Wi-Fi password, the network and the push token | Not found |
+| P5, P11 | The new parts of the page at 320, 360 and 1100 px | No finding of the measuring script. The assistant looked at the pictures and corrected the colour of the tick box |
+| - | All simulation tests | 182 tests. In the full run 181 passed. One test expected that a device with a damaged settings area joins its network; now it opens its setup. The test was changed, and its file passed: 50 of 50 |
+| - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 581 of 16 384 bytes; of the poll: 20 365 of 20 480 bytes. QEMU: booted once and ran for 20 s |
+
+**Not run:** the button, the pull-up and a restart on the chip; that its RAM keeps the request over a restart; the blind test of the patterns with people.

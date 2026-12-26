@@ -1,0 +1,11 @@
+--- a/sw/app/src/cfg/cfg_store.c
++++ b/sw/app/src/cfg/cfg_store.c
+@@ -725,7 +725,7 @@
+ 		}
+ 		if (put_slot(s->flash, at, slot, slot_size(len))) {
+ 			s->keep = bit(s->sector);
+-			return erase_others(s, s->keep);
++			return 0;
+ 		}
+ 		s->refused |= bit(s->sector);
+ 	}

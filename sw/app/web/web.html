@@ -44,7 +44,10 @@
 </section>
 
 <section class="screen" id="light" hidden>
-<h1 tabindex="-1">Choose what the light shows</h1>
+<h1 tabindex="-1">Light</h1>
+<label class="check"><input type="checkbox" id="on">The light is on</label>
+<label>Maximum brightness<span class="range"><input type="range" id="max" min="10" max="100" step="10"><output id="max-now"></output></span></label>
+<h2>What the light shows</h2>
 <ul class="list" id="flows"></ul>
 <p class="error" role="alert"></p>
 </section>
@@ -123,6 +126,20 @@
 <p class="error" role="alert"></p>
 <button class="primary">Change the password</button>
 </form>
+<a class="back" href="#reset">Factory reset</a>
+</section>
+
+<form class="screen" id="reset" hidden>
+<h1 tabindex="-1">Factory reset</h1>
+<p>Lumnal forgets your networks, passwords, tokens and settings. After that, you must set it up again.</p>
+<label>Password<span class="entry"><input type="password" id="r-password" autocomplete="current-password"><button type="button" class="show">Show</button></span></label>
+<p class="error" role="alert"></p>
+<button class="primary">Reset Lumnal</button>
+</form>
+
+<section class="screen" id="ended" hidden>
+<h1 tabindex="-1">Lumnal is being reset</h1>
+<p>Lumnal starts its setup network again. The name and the password of the setup network are on the label.</p>
 </section>
 
 <section class="screen" id="details" hidden>

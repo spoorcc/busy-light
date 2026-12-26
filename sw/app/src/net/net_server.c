@@ -15,6 +15,7 @@
 #include "net_limit.h"
 #include "push_http.h"
 #include "setup_net.h"
+#include "supervision.h"
 
 LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 
@@ -372,6 +373,7 @@ static void run(void *a, void *b, void *c)
 	for (;;) {
 		struct zsock_pollfd wait = {.events = ZSOCK_POLLIN};
 
+		supervision_alive(SV_SERVER);
 		follow_mode();
 		if (listener < 0) {
 			(void)k_sem_take(&changed, K_MSEC(OPEN_AGAIN_MS));

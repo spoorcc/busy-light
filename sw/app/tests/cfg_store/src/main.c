@@ -1214,3 +1214,175 @@ ZTEST(cfg_store, test_put_tries_another_sector)
 }
 
 ZTEST_SUITE(cfg_store, NULL, NULL, before, NULL, NULL);
+
+/* ---- cfg_store_purge and cfg_store_format (plan 39 section 6, row N9) ---- */
+
+static int purge(int id, size_t len)
+{
+	return cfg_store_purge(&st, image, settings(&image[CFG_HEAD], id, len));
+}
+
+/* TC-391: the power goes in each byte and in each erase of a purge. */
+static void purge_with_cuts(int old, size_t len)
+{
+	bool more = true;
+	struct cfg_store st0 = st;
+
+	saved = f;
+	for (uint32_t at = 0U; more; at++) {
+		int got;
+
+		f = saved;
+		f.api.user = &f;
+		st = st0;
+		f.seed += at * 7919U;
+		f.cut_at = f.work + at;
+		more = purge(500, len) != 0;
+		got = restart();
+		zassert_true((got == 500) || (more && (got == old)), "cut %u: %d", at, got);
+		if (!more) {
+			zassert_false(holds(old), "the old settings are in the flash");
+		}
+		st0.flash = &f.api;
+	}
+}
+
+ZTEST(cfg_store, test_purge_with_a_cut)
+{
+	zassert_ok(save(1, 300U));
+	zassert_ok(save(2, 300U));
+	purge_with_cuts(2, 40U);
+	zassert_false(holds(1));
+	f = saved;
+	zassert_equal(restart(), 2);
+	purge_with_cuts(2, CFG_PAYLOAD_MAX);
+}
+
+ZTEST(cfg_store, test_purge_of_a_full_store)
+{
+	int n = 0;
+
+	while (st.blank != 0U) { /* also the sector that the service does not use */
+		n++;
+		settings(&image[CFG_HEAD], n, CFG_PAYLOAD_MAX);
+		if (save(n, CFG_PAYLOAD_MAX) != 0) {
+			st.end = CFG_SECTOR_SIZE;
+			zassert_ok(wipe());
+			break;
+		}
+	}
+	zassert_equal(st.blank, 0U);
+	st.keep = BIT(st.sector);
+	zassert_ok(purge(500, 40U));
+	for (int id = 1; id <= n; id++) {
+		zassert_false(holds(id), "%d", id);
+	}
+	zassert_equal(st.blank, (uint8_t)~BIT(st.sector));
+	zassert_equal(restart(), 500);
+	zassert_ok(save(501, 40U));
+	zassert_equal(restart(), 501);
+}
+
+ZTEST(cfg_store, test_purge_limits)
+{
+	zassert_equal(cfg_store_purge(&st, image, 2U), -EINVAL);
+	zassert_equal(cfg_store_purge(&st, image, CFG_PAYLOAD_MAX + 4U), -EINVAL);
+	st.closed = true;
+	zassert_equal(cfg_store_purge(&st, image, 4U), -EROFS);
+	st.closed = false;
+	st.sequence = 0xF0000000U;
+	zassert_equal(purge(1, 40U), -ENOSPC, "no number is left");
+	st.closed = true; /* a start that found the numbers, but not the settings */
+	zassert_ok(cfg_store_format(&st));
+	zassert_ok(save(2, 40U), "and now there are");
+	zassert_equal(restart(), 2);
+}
+
+/* The new settings are there, and the caller knows that an old sector is not clean. */
+ZTEST(cfg_store, test_purge_with_a_stuck_sector)
+{
+	zassert_ok(save(1, 300U));
+	f.bad_erase = 1U;
+	zassert_equal(purge(2, 40U), -ENOTEMPTY);
+	zassert_true(holds(1));
+	zassert_equal(restart(), 2);
+	zassert_ok(purge(3, 40U));
+	zassert_false(holds(1));
+	zassert_equal(restart(), 3);
+}
+
+/* A write that fails takes the next sector; a flash that writes nothing keeps the old settings. */
+ZTEST(cfg_store, test_purge_with_write_errors)
+{
+	zassert_ok(save(1, 300U));
+	f.fail_call = f.calls + 2U;
+	f.fail_count = 1U;
+	zassert_ok(purge(2, 40U));
+	zassert_equal(restart(), 2);
+	zassert_false(holds(1));
+	f.bad_write = true;
+	zassert_equal(purge(3, 40U), -ENOSPC);
+	zassert_equal(restart(), 2);
+}
+
+/* A failed copy of the start can have the settings too. */
+ZTEST(cfg_store, test_purge_after_a_failed_copy)
+{
+	zassert_ok(save(1, 300U));
+	f.mem[SECTOR(0U) + 1000U] = 0U; /* a damaged sector: the start copies */
+	fake_power_on(&f);
+	f.drop_at = SECTOR(1U) + 200U;
+	zassert_equal(start(), 1);
+	zassert_not_equal(st.refused, 0U);
+	zassert_ok(purge(2, 40U));
+	zassert_false(holds(1));
+	zassert_equal(restart(), 2);
+}
+
+/* No blank sector and no write is good: the settings in use are never erased. */
+ZTEST(cfg_store, test_purge_keeps_what_it_cannot_replace)
+{
+	zassert_ok(save(1, 300U));
+	zassert_equal(restart(), 1);
+	st.blank = 0U;
+	f.bad_write = true;
+	zassert_equal(purge(2, 40U), -ENOSPC);
+	zassert_true(holds(1));
+	zassert_equal(restart(), 1);
+}
+
+ZTEST(cfg_store, test_format)
+{
+	zassert_ok(save(1, 300U));
+	zassert_ok(cfg_store_format(&st));
+	zassert_false(holds(1));
+	zassert_equal(st.blank, 0xFFU);
+	zassert_equal(st.sequence, 0U);
+	zassert_equal(restart(), -ENOENT);
+	zassert_ok(save(2, 300U));
+	zassert_equal(restart(), 2);
+
+	/* a store that was locked */
+	fake_power_on(&f);
+	f.bad_read = 2U;
+	zassert_equal(start(), -EIO);
+	f.bad_read = 0U;
+	zassert_ok(cfg_store_format(&st));
+	zassert_ok(save(3, 40U));
+	zassert_equal(restart(), 3);
+	zassert_false(holds(2));
+}
+
+/* The old settings in a sector that stays must not be the newest ones at the next start. */
+ZTEST(cfg_store, test_format_with_a_stuck_sector)
+{
+	zassert_ok(save(1, 300U));
+	fake_power_on(&f);
+	f.bad_read = 2U;
+	zassert_equal(start(), -EIO);
+	f.bad_read = 0U;
+	f.bad_erase = 1U;
+	zassert_equal(cfg_store_format(&st), -ENOTEMPTY);
+	zassert_ok(save(2, 40U));
+	zassert_equal(restart(), 2);
+}

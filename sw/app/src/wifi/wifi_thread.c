@@ -18,6 +18,7 @@
 #include "net/net_server.h"
 #include "net/setup_net.h"
 #include "poll/poll_thread.h"
+#include "supervision.h"
 #include "wifi_store.h"
 
 LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
@@ -184,6 +185,28 @@ int wifi_thread_change(const struct wifi_login *l)
 
 	mbedtls_platform_zeroize(&s, sizeof(s));
 	return rc;
+}
+
+bool wifi_thread_button(void)
+{
+	bool again = false;
+
+	take();
+	switch (plan.state) {
+	case W_IDLE: /* after a fault the plan ignores it */
+	case W_SETUP:
+		(void)post(WI_BUTTON);
+		break;
+	case W_TRY:
+	case W_SAVE:
+	case W_DONE:
+		break;
+	default:
+		again = true;
+		break;
+	}
+	give();
+	return again;
 }
 
 int wifi_thread_setup_done(void)
@@ -428,6 +451,7 @@ static void run(void *from, void *b, void *c)
 	act(action);
 	for (;;) {
 		flow_thread_pattern_wifi(wifi_plan_pattern(&plan, k_uptime_get_32()));
+		supervision_alive(SV_WIFI);
 		take_message();
 		look_at_save();
 		look_at_address();

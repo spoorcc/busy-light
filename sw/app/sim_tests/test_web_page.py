@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import pytest
 from fake_jenkins import Certificates
 from playwright.sync_api import Page, expect, sync_playwright
-from simulation import CHROMIUM, ROOT, wait_wifi
+from simulation import CHROMIUM, DARK, ROOT, ring, wait_for, wait_wifi
 
 HOME = "https://127.0.0.1:8443/"
 PASSWORD = "simulation"  # SIM_WIFI_WEB_PASSWORD
@@ -111,6 +111,22 @@ def test_the_light_and_the_name(inside) -> None:
     expect(level).to_have_attribute("aria-pressed", "true")
     expect(inside.locator("#saved")).to_have_text("Not saved yet")
     expect(inside.locator("#saved")).to_have_text("Saved", timeout=8000)
+    inside.get_by_label("The light is on").uncheck()
+    wait_for(ring(DARK))
+    most = inside.get_by_label("Maximum brightness")
+    most.focus()
+    for _ in range(5):
+        inside.keyboard.press("ArrowLeft")
+    expect(inside.locator("#max-now")).to_have_text("50 %")
+    expect(inside.locator("#saved")).to_have_text("Not saved yet")
+    expect(inside.locator("#saved")).to_have_text("Saved", timeout=8000)
+    inside.reload()
+    expect(most).to_have_value("50")
+    expect(inside.get_by_label("The light is on")).not_to_be_checked()
+    inside.get_by_role("link", name="Back").click()
+    expect(inside.locator("#home-light")).to_have_text("Off")
+    visit(inside, "light")
+    inside.get_by_label("The light is on").check()
     visit(inside, "device")
     name = inside.get_by_label("Name of this Lumnal")
     name.fill("<b>x</b>")
@@ -122,6 +138,20 @@ def test_the_light_and_the_name(inside) -> None:
     inside.get_by_role("link", name="Back").click()
     expect(inside.locator("#home-name")).to_have_text("Desk 2")
     expect(inside.locator("#home-light")).to_have_text("Level")
+
+
+def test_the_factory_reset(inside) -> None:
+    visit(inside, "device")
+    inside.get_by_role("link", name="Factory reset").click()
+    assert fits(inside)
+    inside.locator("#r-password").fill("wrong horse")
+    inside.get_by_role("button", name="Reset Lumnal").click()
+    expect(inside.locator("#reset .error")).to_have_text("The password is not correct.")
+    assert fits(inside)
+    inside.locator("#r-password").fill(PASSWORD)
+    inside.get_by_role("button", name="Reset Lumnal").click()
+    expect(inside.locator("#ended")).to_be_visible()
+    assert fits(inside)
 
 
 def test_a_new_token_and_its_command(inside) -> None:
@@ -167,7 +197,7 @@ def test_jenkins(inside, tmp_path) -> None:
     inside.get_by_label("User").fill("u")
     save.click()
     expect(error).to_contain_text("Enter a user and a token")
-    assert inside.evaluate("document.activeElement.id") in {"j-user", "j-token"}
+    expect(inside.locator("#j-user:focus, #j-token:focus")).to_have_count(1)
     inside.locator("#j-token").fill("secret")
     inside.get_by_label("Time server").fill("localhost:1")
     save.click()

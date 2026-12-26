@@ -1,0 +1,11 @@
+--- a/sw/app/src/button/button.c
++++ b/sw/app/src/button/button.c
+@@ -43,7 +43,7 @@
+ 		return BA_NONE;
+ 	}
+ 	held = now_ms - b->down_ms;
+-	if (b->raw && (held > BUTTON_STUCK_MS)) {
++	if (b->raw && (held > (1000U * BUTTON_STUCK_MS))) {
+ 		b->stuck = true;
+ 	}
+ 	if (b->early && b->raw && !b->labelled && (held >= BUTTON_LABEL_MS)) {

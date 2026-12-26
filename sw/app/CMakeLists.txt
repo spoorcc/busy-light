@@ -21,6 +21,13 @@ target_sources(app PRIVATE
   src/power_cap_hw.c
   src/power_cap_zephyr.c
   src/frame_mux.c
+  src/device_pattern.c
+  src/event_log.c
+  src/reset.c
+  src/restart_hw.c
+  src/supervision.c
+  src/button/button.c
+  src/button/button_zephyr.c
   src/flow_thread.c
   src/flow/flow_desc.c
   src/flow/flow_hosts.c
@@ -54,7 +61,7 @@ endif()
 
 # Wi-Fi and the setup (plan 39). The radio of the chip comes with step 7 of the plan.
 if(CONFIG_LUMNAL_WIFI)
-  target_sources(app PRIVATE src/event_log.c src/web/jenkins_api.c src/web/web_answer.c
+  target_sources(app PRIVATE src/web/jenkins_api.c src/web/web_answer.c
                              src/web/web_api.c src/web/web_hash.c src/web/web_json.c
                              src/web/web_login.c src/web/web_setup.c
                              src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
@@ -105,6 +112,8 @@ if(CONFIG_LUMNAL_SIM_PANEL)
   target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_panel.c
                              src/sim/sim_state.c src/sim/sim_wifi.c
                              src/wifi/wifi_port_sim.c)
+  # A restart starts the program again; its sockets must not stay open.
+  target_sources(native_simulator INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/sim/sim_restart_bottom.c)
 endif()
 # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

@@ -1,0 +1,11 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -167,7 +167,7 @@
+ 		j->tools->recorded();
+ 	}
+ 	if (j->kind == RESET_FACTORY) {
+-		rc = empty_connection(j, flash->connection);
++		rc = empty_connection(j, NULL);
+ 		others = (others == 0) ? rc : others;
+ 		rc = reduce_identity(j, flash->identity);
+ 		others = (others == 0) ? rc : others;

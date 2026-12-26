@@ -138,6 +138,11 @@ a { color: inherit; }
       <p>The radio is simulated. The browser and the messages use the network of this computer.</p>
     </section>
     <section>
+      <h2>Button</h2>
+      <div class="row"><button id="press">Hold down</button><span id="holding" role="status"></span></div>
+      <p>Below 1 s: light off or on. 5 to 10 s: set up again. 10 to 20 s: factory reset. A press that begins in the first 10 s after a start has no function.</p>
+    </section>
+    <section>
       <h2>USB source</h2>
       <label><input type="checkbox" id="cc_ok_1a5"> Offers 1.5 A or more</label>
       <label><input type="checkbox" id="hold_ok"> Supply good (HOLD_OK)</label>
@@ -264,6 +269,17 @@ $("slider").oninput = () => { $("percent").textContent = $("slider").value; };
 $("slider").onchange = () => push({ level: Number($("slider").value) }, "This source has no level.");
 $("preset").onchange = async () => { await post("/flow", { preset: $("preset").value }); $("preset").blur(); };
 $("end").onclick = () => post("/test/end", {});
+let pressed = 0; // the start of the press
+function press(down) {
+  if (down === Boolean(pressed)) return;
+  pressed = down ? Date.now() : 0;
+  post("/inputs", { button: down });
+}
+setInterval(() => setText("holding", pressed ? Math.floor((Date.now() - pressed) / 1000) + " s" : ""), 200);
+$("press").onpointerdown = (event) => { $("press").setPointerCapture(event.pointerId); press(true); };
+$("press").onpointerup = $("press").onpointercancel = $("press").onblur = () => press(false);
+$("press").onkeydown = (event) => { if (event.key === " " || event.key === "Enter") press(true); };
+$("press").onkeyup = () => press(false);
 for (const id of INPUTS) $(id).addEventListener("change", (event) => post("/inputs", { [id]: event.target.checked }));
 $("all").onclick = () => send(-1, $("colour").value.slice(1));
 $("one").onclick = () => send(selected, $("colour").value.slice(1));

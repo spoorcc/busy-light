@@ -8,7 +8,7 @@ set(FLOW ${APP}/src/flow)
 target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/flow_common ${APP}/tests/led_out/src)
 # the real limiter, and the recording stub of the LED driver of the led_out suite
 target_sources(app PRIVATE src/main.c ${APP}/tests/led_out/src/led_driver_stub.c
-  ${APP}/src/frame_mux.c ${APP}/src/led_out.c
+  ${APP}/src/frame_mux.c ${APP}/src/device_pattern.c ${APP}/src/led_out.c
   ${FLOW}/flow_desc.c ${FLOW}/flow_hosts.c ${FLOW}/flow_parse.c ${FLOW}/flow_validate.c
   ${FLOW}/flow_nodes_logic.c ${FLOW}/flow_engine.c ${FLOW}/flow_fx.c ${FLOW}/flow_safety.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

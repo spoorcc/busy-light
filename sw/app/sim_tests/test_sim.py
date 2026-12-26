@@ -42,6 +42,7 @@ from simulation import (
     ring,
     show,
     wait_for,
+    wait_wifi,
 )
 
 BOARD = ROOT / "hw/kicad/board/lumnal.kicad_pcb"
@@ -267,9 +268,10 @@ def test_a_flash_file_with_other_bytes_does_not_stop_the_start(sim) -> None:
     flash = bytearray(path.read_bytes())
     flash[0x100000:0x108000] = bytes(range(256)) * 128
     path.write_bytes(flash)
+    sim.args.append("--new")  # the network is lost also, so do not wait for it
     sim.start()
-    state = wait_for(lambda s: s["preset"] == "default-status")
-    assert state["store"] == SAVED
+    wait_for(lambda s: s["preset"] == "default-status" and s["store"] == SAVED)
+    wait_wifi("setup")
     post("/flow", preset="level-gauge")
     wait_for(lambda s: s["preset"] == "level-gauge" and s["store"] == SAVED)
 

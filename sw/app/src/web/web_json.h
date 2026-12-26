@@ -19,13 +19,14 @@ struct web_raw {
 	size_t len;
 };
 
-/* One of text, raw and flag is not NULL. */
+/* One of text, raw, flag and number is not NULL. */
 struct web_field {
 	const char *name;
 	char *text; /* gets the text with a zero at its end; no zero byte is in it */
 	size_t cap;
 	struct web_raw *raw; /* for a long text without an escape, such as base64 */
 	bool *flag;
+	uint32_t *number; /* 1 to 6 digits */
 	bool optional;
 };
 

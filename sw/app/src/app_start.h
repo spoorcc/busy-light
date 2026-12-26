@@ -5,18 +5,12 @@
 
 #include <stdbool.h>
 
-#include "cfg/cfg_store.h"
+#include "app_flash.h"
 #include "wifi/wifi_port.h"
 
-/* The areas of the flash (ADR-0042, ADR-0046). NULL: the area cannot be opened. */
-struct app_flash {
-	const struct cfg_flash *settings;
-	const struct cfg_flash *identity;
-	const struct cfg_flash *connection; /* used only with CONFIG_LUMNAL_POLL */
-};
-
 /*
- * Sends a dark frame, loads the settings, and starts the stored flow. An error of the settings does
+ * Shows the pattern "starting", loads the settings, does a reset that waits (plan 39 section 4.7),
+ * and starts the stored flow. An error of the settings does
  * not stop the start: the device runs with the defaults. flash: the
  * areas must stay valid. watchdog: the watchdog did the last reset; then the device starts with
  * default-status and keeps the stored name. port: the radio, NULL: there is none; it starts here

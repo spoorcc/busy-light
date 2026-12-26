@@ -1,0 +1,12 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -103,9 +103,6 @@
+ 	const uint8_t kind = (uint8_t)j->kind;
+ 	int rc = j->store.closed ? -EROFS : change(j, CFG_ID_RESET, &kind, sizeof(kind));
+ 
+-	if ((rc == 0) && j->has_passphrase) {
+-		rc = change(j, CFG_ID_FALLBACK_PASSPHRASE, j->passphrase, PASSPHRASE_LEN);
+-	}
+ 
+ 	return (rc == 0) ? cfg_store_put(&j->store, j->tools->slot, j->len) : rc;
+ }

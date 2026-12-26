@@ -10,9 +10,10 @@
 #define FORMAT 1U
 #define FLAG_WIPE 1U
 #define SEQUENCE_MAX 0xF0000000U
-#define READS 3U	 /* rule 4 */
-#define CANDIDATES 4U	 /* rule 7 */
-#define DAMAGED_SKIP 16U /* rule 5 */
+#define READS 3U			     /* rule 4 */
+#define SEQUENCE_UNKNOWN (SEQUENCE_MAX / 2U) /* above each number that a device reaches */
+#define CANDIDATES 4U			     /* rule 7 */
+#define DAMAGED_SKIP 16U		     /* rule 5 */
 #define NUMBER_WINDOW 4096U
 #define CRC_SIZE 4U
 #define HEAD_SIZE 12U
@@ -527,12 +528,14 @@ static int start_with_settings(struct cfg_store *s, const struct scan *c, uint32
 
 	s->sector = im->sector;
 	s->end = c->end[im->sector];
+	s->keep = bit(im->sector) | ((c->solid.sequence != 0U) ? bit(c->solid.sector) : 0U);
 	if ((candidate != 0U) || ((c->damaged & bit(im->sector)) != 0U)) {
 		if (!copy(s, c, im, payload)) {
 			return 0; /* nothing more is erased, and there is no room */
 		}
 	}
-	keep = bit(s->sector);
+	s->keep = bit(s->sector);
+	keep = s->keep;
 	keep |= newest(c, c->newest_ours, keep | c->damaged);
 	keep |= newest(c, c->newest_foreign, 0U);
 	(void)erase_all(s, keep); /* a failure is in s->stuck */
@@ -602,22 +605,14 @@ int cfg_store_start(struct cfg_store *s, const struct cfg_flash *flash, uint8_t 
 	return rc;
 }
 
-int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len, bool wipe,
-		    uint32_t *offset, size_t *size)
+/* spare: the number of blank sectors that must stay (rule 9). */
+static int make_slot(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], struct image im,
+		     uint32_t spare, uint32_t *offset)
 {
-	struct image im = {
-	    .len = (uint16_t)len, .format = FORMAT, .flags = wipe ? (uint8_t)FLAG_WIPE : 0U};
+	size_t len = im.len;
 	size_t end = CFG_ALIGN + image_size(len);
-	int err;
+	int err = place(slot_size(len), s, spare, offset);
 
-	if (s->closed) {
-		return -EROFS;
-	}
-	if ((len > CFG_PAYLOAD_MAX) || ((len % 4U) != 0U) || (wipe && (len != 0U))) {
-		return -EINVAL;
-	}
-	*size = slot_size(len);
-	err = place(*size, s, wipe ? 0U : 1U, offset);
 	if (err != 0) {
 		return err;
 	}
@@ -634,6 +629,22 @@ int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len,
 	}
 	put_u32(&slot[end - CRC_SIZE], crc32_of(&slot[CFG_ALIGN], end - CFG_ALIGN - CRC_SIZE));
 	return 0;
+}
+
+int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len, bool wipe,
+		    uint32_t *offset, size_t *size)
+{
+	struct image im = {
+	    .len = (uint16_t)len, .format = FORMAT, .flags = wipe ? (uint8_t)FLAG_WIPE : 0U};
+
+	if (s->closed) {
+		return -EROFS;
+	}
+	if ((len > CFG_PAYLOAD_MAX) || ((len % 4U) != 0U) || (wipe && (len != 0U))) {
+		return -EINVAL;
+	}
+	*size = slot_size(len);
+	return make_slot(s, slot, im, wipe ? 0U : 1U, offset);
 }
 
 void cfg_store_failed(struct cfg_store *s) { s->end = CFG_SECTOR_SIZE; }
@@ -654,6 +665,16 @@ static bool put_part(const struct cfg_flash *f, uint32_t at, const uint8_t *from
 	return true;
 }
 
+/* In the order of cfg_store.h. */
+static bool put_slot(const struct cfg_flash *f, uint32_t at, const uint8_t *slot, size_t size)
+{
+	size_t last = size - CFG_ALIGN;
+
+	return put_part(f, at, slot, CFG_ALIGN) &&
+	       put_part(f, at + CFG_ALIGN, &slot[CFG_ALIGN], last - CFG_ALIGN) &&
+	       put_part(f, at + (uint32_t)last, &slot[last], CFG_ALIGN);
+}
+
 int cfg_store_put(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len)
 {
 	uint32_t at = 0U;
@@ -661,19 +682,68 @@ int cfg_store_put(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len)
 
 	for (uint32_t i = 0U; i < 2U; i++) {
 		int err = cfg_store_begin(s, slot, len, false, &at, &size);
-		size_t last = size - CFG_ALIGN;
 
 		if (err != 0) {
 			return err;
 		}
-		if (put_part(s->flash, at, slot, CFG_ALIGN) &&
-		    put_part(s->flash, at + CFG_ALIGN, &slot[CFG_ALIGN], last - CFG_ALIGN) &&
-		    put_part(s->flash, at + (uint32_t)last, &slot[last], CFG_ALIGN)) {
+		if (put_slot(s->flash, at, slot, size)) {
+			s->keep = bit(s->sector);
 			return 0;
 		}
 		cfg_store_failed(s);
 	}
 	return -EIO;
+}
+
+/* Each sector that is not blank and not in `keep`, also one where a copy failed. */
+static int erase_others(struct cfg_store *s, uint8_t keep)
+{
+	s->refused = 0U;
+	return erase_all(s, keep) ? 0 : -ENOTEMPTY;
+}
+
+int cfg_store_purge(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len)
+{
+	const struct image im = {.len = (uint16_t)len, .format = FORMAT};
+	uint32_t at = 0U;
+
+	if (s->closed) {
+		return -EROFS;
+	}
+	if ((len > CFG_PAYLOAD_MAX) || ((len % 4U) != 0U)) {
+		return -EINVAL;
+	}
+	for (;;) {
+		s->end = CFG_SECTOR_SIZE; /* a sector of its own */
+		for (uint32_t i = 0U; (i < CFG_SECTORS) && (s->blank == 0U); i++) {
+			if (((s->keep | s->refused | s->stuck) & bit(i)) == 0U) {
+				(void)erase(s, i);
+			}
+		}
+		if (make_slot(s, slot, im, 0U, &at) != 0) {
+			return -ENOSPC;
+		}
+		if (put_slot(s->flash, at, slot, slot_size(len))) {
+			s->keep = bit(s->sector);
+			return erase_others(s, s->keep);
+		}
+		s->refused |= bit(s->sector);
+	}
+}
+
+int cfg_store_format(struct cfg_store *s)
+{
+	if (s->closed && (s->sequence == 0U)) {
+		s->sequence = SEQUENCE_UNKNOWN; /* the start could not read the numbers */
+	}
+	s->closed = false;
+	s->keep = 0U;
+	cfg_store_failed(s);
+	if (erase_others(s, 0U) != 0) {
+		return -ENOTEMPTY;
+	}
+	s->sequence = 0U; /* no other number exists */
+	return 0;
 }
 
 bool cfg_store_room(const struct cfg_store *s)

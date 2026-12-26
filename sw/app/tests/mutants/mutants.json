@@ -1092,6 +1092,132 @@
       "file": "sw/app/src/net/net_server.c",
       "suite": "net_server",
       "description": "The work after an answer runs again for the next connection."
+    },
+    {
+      "name": "mux-no-maximum",
+      "patch": "mux-no-maximum.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "The maximum brightness of the user has no effect."
+    },
+    {
+      "name": "purge-same-sector",
+      "patch": "purge-same-sector.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A purge writes the new image beside the old one."
+    },
+    {
+      "name": "purge-no-erase",
+      "patch": "purge-no-erase.patch",
+      "file": "sw/app/src/cfg/cfg_store.c",
+      "suite": "cfg_store",
+      "description": "A purge leaves the old settings in the flash."
+    },
+    {
+      "name": "reset-no-record",
+      "patch": "reset-no-record.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "A power cut stops a factory reset for good."
+    },
+    {
+      "name": "reset-passphrase-lost",
+      "patch": "reset-passphrase-lost.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "A power cut in the identity loses the passphrase of the label."
+    },
+    {
+      "name": "reset-connection-stays",
+      "patch": "reset-connection-stays.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "A factory reset keeps the password of Jenkins."
+    },
+    {
+      "name": "reset-mark-key-stays",
+      "patch": "reset-mark-key-stays.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "Setup again keeps the key of the marks of the browsers."
+    },
+    {
+      "name": "reset-forgets-failure",
+      "patch": "reset-forgets-failure.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "A reset that is not complete says that it is."
+    },
+    {
+      "name": "reset-secrets-in-ram",
+      "patch": "reset-secrets-in-ram.patch",
+      "file": "sw/app/src/reset.c",
+      "suite": "reset",
+      "description": "The buffer of a reset keeps the settings."
+    },
+    {
+      "name": "button-stuck",
+      "patch": "button-stuck.patch",
+      "file": "sw/app/src/button/button.c",
+      "suite": "button",
+      "description": "A button that is stuck does a factory reset."
+    },
+    {
+      "name": "button-no-bounce",
+      "patch": "button-no-bounce.patch",
+      "file": "sw/app/src/button/button.c",
+      "suite": "button",
+      "description": "The bounce of the button gives presses."
+    },
+    {
+      "name": "button-early",
+      "patch": "button-early.patch",
+      "file": "sw/app/src/button/button.c",
+      "suite": "button",
+      "description": "A press at the power-on can do a reset."
+    },
+    {
+      "name": "pattern-by-colour-only",
+      "patch": "pattern-by-colour-only.patch",
+      "file": "sw/app/src/device_pattern.c",
+      "suite": "device_pattern",
+      "description": "A setup that failed differs from the setup by one colour only."
+    },
+    {
+      "name": "restart-word-not-checked",
+      "patch": "restart-word-not-checked.patch",
+      "file": "sw/app/src/restart_hw.c",
+      "suite": "restart_hw",
+      "description": "Any content of the RAM can start a reset."
+    },
+    {
+      "name": "supervision-no-pause",
+      "patch": "supervision-no-pause.patch",
+      "file": "sw/app/src/supervision.c",
+      "suite": "supervision",
+      "description": "A thread that always hangs restarts the device each minute."
+    },
+    {
+      "name": "start-word-stays",
+      "patch": "start-word-stays.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "Each start does the reset again."
+    },
+    {
+      "name": "web-reset-no-password",
+      "patch": "web-reset-no-password.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "An open page is enough for a factory reset."
+    },
+    {
+      "name": "half-reset-joins",
+      "patch": "half-reset-joins.patch",
+      "file": "sw/app/src/wifi/wifi_store.c",
+      "suite": "wifi_thread",
+      "description": "After a reset that failed, the device joins the old network."
     }
   ]
 }

@@ -28,6 +28,12 @@ properties:
       FAULT_N (GPIO10): low when the load switch U7 reports a fault. Input only. The level
       GATE_OK_RB of the requirements is HOLD_OK and FAULT_N both high (ADR-0036).
 
+  button-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      The button (GPIO5, HW-007): low when it is down. Input with the pull-up of the chip.
+
   unused-io-gpios:
     type: phandle-array
     required: true

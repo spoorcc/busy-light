@@ -1,0 +1,10 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -84,7 +84,6 @@
+ 		return true;
+ 	}
+ 	rc = reset_complete(flash, asked, &tools);
+-	forget_word(); /* also when it is not possible */
+ 	LOG_WRN("reset %d: %d", (int)asked, rc);
+ 	if (rc == 0) {
+ 		event_log_add(EV_RESET);
