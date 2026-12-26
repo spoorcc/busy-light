@@ -1,6 +1,6 @@
 # 39 -- Wi-Fi, setup and the web interface (design doc)
 
-- **Status:** Draft, revision 3 (after three antagonistic reviews and a readiness check, RV-053). Not approved
+- **Status:** Draft, revision 4 (after three antagonistic reviews and two readiness checks, RV-053). Not approved
 - **Date:** 2026-12-26  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** see section 8
@@ -111,12 +111,12 @@ No network thread touches the LEDs or the watchdog. The Wi-Fi thread gives only 
 | `W_SAVE` | connecting | Access point and station | Saved: `W_DONE`, or `W_LOST` when the link was lost during the save, or `W_ONLINE` when the network has 192.168.4.x. Not saved, or [10] s: `W_SETUP` with the reason "not saved" |
 | `W_DONE` | ready | Access point and station | The page says "Done", or [5] min: `W_ONLINE`. Link lost: `W_LOST` |
 | `W_JOIN` | connecting; after a loss the ring of `W_LOST` | Station | Address: `W_ONLINE`. Failure or [30] s: `W_LOST` |
-| `W_ONLINE` | flow | Station | Link or address lost: `W_LOST` |
+| `W_ONLINE` | flow | Station | Link or address lost: `W_LOST`. Change from the web interface: `W_CHANGE` |
 | `W_LOST` | flow; from [30] s after the loss: connection lost | Station | The wait is over: `W_JOIN`. Waits: 1, 2, 5, 10, 30, 60 s, then each 60 s |
 | `W_CHANGE` | connecting | Station | The new network gives an address: `W_CHANGE_SAVE`. Failure or [30] s: `W_JOIN` with the old network and the reason |
 | `W_CHANGE_SAVE` | connecting | Station | Saved: `W_ONLINE`, or `W_LOST` when the link was lost during the save. Not saved, or [10] s: `W_JOIN` with the old network and the reason |
 
-An input that is not in a row has no effect in that state, but the plan always remembers a lost link and a join. A join without an address in time gives the reason "no address"; no join in time gives "time over". A button press of 5 s in `W_TRY`, `W_SAVE` or `W_DONE` does nothing.
+An input that is not in a row has no effect in that state, but the plan always remembers a lost link and a join. A join without an address in time gives the reason "no address"; no join in time gives "time over". A change of the network that arrives in another state than `W_ONLINE` gets 409. A button press of 5 s in `W_TRY`, `W_SAVE` or `W_DONE` does nothing.
 
 - **Start:** "empty" gives `W_SETUP`, "configured" gives `W_JOIN`, "fault" gives `W_IDLE` for ever. A fault is: the settings are locked or unclean, or the record of the network or the password exists with a wrong version or length, or a reset could not finish (`reset_complete` did not give 0). Only a factory reset helps then.
 - A configured device **never** opens the setup network by itself, also not after a wrong password or a flash fault: someone near could force that with a false router.
@@ -127,7 +127,7 @@ An input that is not in a row has no effect in that state, but the plan always r
 
 ### 4.3 Setup
 
-1. The name of the setup network is `Lumnal-XXXXXX`: the last six hex digits of the MAC address. The security is WPA2-PSK with the unit passphrase (SYS-013). The device has the address 192.168.4.1. DHCP gives one address, and names the device as the DNS server. A second client is disconnected: the driver has a fixed limit of 5 and no `wifi_mgmt` call for this, so the port file uses `esp_wifi_deauth_sta` (ADR-0006 item 1 permits it).
+1. The name of the setup network is `Lumnal-XXXXXX`: the last six hex digits of the MAC address. The security is WPA2-PSK with the unit passphrase (SYS-013). The device has the address 192.168.4.1. DHCP gives one address, and names the device as the DNS server. When the client leaves, the port stops and starts the DHCP server, so that the next device gets the address. Without this, a laptop after a phone waits for a day. A second client is disconnected: the driver has a fixed limit of 5 and no `wifi_mgmt` call for this, so the port file uses `esp_wifi_deauth_sta` (ADR-0006 item 1 permits it).
 2. `captive_dns` answers each question for an IPv4 address with 192.168.4.1. All other questions get an empty answer.
 3. In setup mode, HTTP on port 80 serves the setup page. A `GET` for another path or host gets a 302 to `http://192.168.4.1/`, so that a phone shows the page.
 4. The page has the three steps of plan 29: network, Wi-Fi password, web password. "Other network" takes a typed name, for a hidden network. A name with a zero byte is not shown. The device scans when it enters `W_SETUP`, before it starts the access point, and gives at most [16] networks, strongest first. "Search again" keeps the access point, but the phone can have no answer for some seconds.
@@ -521,12 +521,12 @@ A header that is longer than its field, or that occurs two times, counts as wron
 | Port | Zephyr v4.5.0 | Note |
 |---|---|---|
 | `on`, `scan` | `NET_REQUEST_WIFI_SCAN`; `NET_EVENT_WIFI_SCAN_RESULT`, `..._DONE` | The driver starts with mode "none"; a scan starts the radio |
-| `ap(ssid)` | `NET_REQUEST_WIFI_AP_ENABLE` on the interface of the access point, address, `net_dhcpv4_server_start` | A second client: `esp_wifi_deauth_sta` |
+| `ap(ssid)` | `NET_REQUEST_WIFI_AP_ENABLE` on the interface of the access point, address, `net_dhcpv4_server_start` | A second client: `esp_wifi_deauth_sta`. At `NET_EVENT_WIFI_AP_STA_DISCONNECTED` of the first client: DHCP server stop and start |
 | `ap(NULL)` | DHCP server stop, `NET_REQUEST_WIFI_AP_DISABLE` | The station stays |
-| `join` | If joined or joining: `NET_REQUEST_WIFI_DISCONNECT`, wait at most 2 s for `NET_EVENT_WIFI_DISCONNECT_RESULT`, or `..._CONNECT_RESULT` when it was still joining; then `NET_REQUEST_WIFI_CONNECT`. At `-EALREADY` again each 50 ms, at most 2 s | Neither event goes to the plan. The driver changes its state after the event. `WS_PERSONAL` is `WIFI_SECURITY_TYPE_WPA_AUTO_PERSONAL` |
+| `join` | If joined or joining: `NET_REQUEST_WIFI_DISCONNECT`, wait at most 2 s for `NET_EVENT_WIFI_DISCONNECT_RESULT`, or `..._CONNECT_RESULT` when it was still joining; then `NET_REQUEST_WIFI_CONNECT`. At `-EALREADY` again each 50 ms, at most 2 s | Neither event goes to the plan. Each `-EALREADY` also gives a connect result with `CONN_FAIL`: the port drops one for each. The driver changes its state after the event. `WS_PERSONAL` is `WIFI_SECURITY_TYPE_WPA_AUTO_PERSONAL` |
 | `WE_JOINED`, `WE_REFUSED`, `WE_NOT_FOUND` | `NET_EVENT_WIFI_CONNECT_RESULT` with its status | Then `net_dhcpv4_start` |
 | `WE_ADDRESS` | `NET_EVENT_IPV4_DHCP_BOUND` | |
-| `WE_LOST` | `NET_EVENT_WIFI_DISCONNECT_RESULT` | |
+| `WE_LOST` | `NET_EVENT_WIFI_DISCONNECT_RESULT`, or `NET_EVENT_IPV4_ADDR_DEL` of the station when the port did not cause it | The router can give another address while the link stays. Then the plan joins again and the server opens on the new address. A renewal of the same address changes nothing |
 | `off` | AP disable, disconnect | The driver then stops the radio, or it stays idle: board |
 
 The simulated radio answers `-EALREADY` and sends late events in the same cases.
@@ -578,7 +578,7 @@ The simulated radio has networks with name, password and security, and can refus
 |---|---|---|
 | P1 | Setup in Chromium at 360 px: choose, wrong password, correct password, typed name, address and fingerprint (equal to the one that is served); a full store; a home network with 192.168.4.x; restart: joins by itself | TC-389 |
 | P2 | Power cut at each saved write during setup: configured completely or not at all | TC-389 |
-| P3 | Link lost for 5 s, and 5 min with the return just after a failed try; router with another password: the setup network does not start | TC-389 |
+| P3 | Link lost for 5 s, and 5 min with the return just after a failed try; router with another password: the setup network does not start. The address changes while the link stays: web and push work on the new one | TC-389 |
 | P4 | Change of the network from the web interface: good, wrong password (back to the old one) | TC-389 |
 | P5 | Web interface in Chromium at 360 and 1100 px: login, each setting, state "saved", logout, texts with markup in SSID and job name | TC-390, TC-394 |
 | P6 | Attacks: five wrong logins, with and without a mark; the same through `POST password` and `POST reset`; CSRF from another origin, in setup mode also; replay after logout; a plain HTTP request on the network port gives no data | TC-390 |
@@ -594,7 +594,7 @@ The simulated radio has networks with name, password and security, and can refus
 
 ### 6.4 Not covered without a board
 
-`docs/verification/wifi-board-procedure.md` gives the steps, commands and result fields for: join, range, setup with one iPhone and one Android phone (A3, A4), radio capture (SYS-013), a network with WPA3 only, a client of the home network that tries 192.168.4.1, the second client, the name in the network after a new address (SYS-042), the opening of the setup page by itself, a search of the console and the flash for secrets with the real Wi-Fi library, lowest free heap (A1, SYS-026), times of handshake and hash (A2), stack use, LED frames during a handshake and during a flash write (SW-002), random numbers, flood of TLS alerts, poll and push together (RV-052 finding 1), power cuts. **Until then, no document says that Wi-Fi works on the device.**
+`docs/verification/wifi-board-procedure.md` gives the steps, commands and result fields for: join, range, setup with one iPhone and one Android phone (A3, A4), radio capture (SYS-013), a network with WPA3 only, a client of the home network that tries 192.168.4.1, the second client, setup with a second device after the first one left, the name in the network after a new address (SYS-042), the opening of the setup page by itself, a search of the console and the flash for secrets with the real Wi-Fi library, lowest free heap (A1, SYS-026), times of handshake and hash (A2), stack use, LED frames during a handshake and during a flash write (SW-002), random numbers, flood of TLS alerts, poll and push together (RV-052 finding 1), power cuts. **Until then, no document says that Wi-Fi works on the device.**
 
 ### 6.5 System requirements and their tests
 
@@ -635,7 +635,7 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 
 **Drafts that need approval, because this plan implements them:** SYS-012, SYS-013, SYS-014, SYS-016, SYS-017, SYS-018, SYS-041, SYS-042; ADR-0039.
 
-**Amendments for approval** (the texts are in the requirement files as "Proposed amendment (plan 39)"): SYS-003, SYS-012, SYS-017, SYS-018, SYS-039, SYS-041, SW-002, SW-025, SW-026, SW-027. ADR-0049 replaces items 1, 4, 7 and 10 of ADR-0006. ADR-0047 replaces the number of workers in ADR-0044.
+**Amendments for approval** (the texts are in the requirement files as "Proposed amendment (plan 39)"): SYS-003, SYS-012, SYS-016, SYS-017, SYS-018, SYS-039, SYS-041, SW-002, SW-025, SW-026, SW-027. ADR-0049 replaces items 1, 4, 7 and 10 of ADR-0006. ADR-0047 replaces the number of workers in ADR-0044.
 
 **Not asked for approval:** SYS-026 stays a draft (Q4).
 

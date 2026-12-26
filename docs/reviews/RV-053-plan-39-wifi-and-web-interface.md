@@ -62,3 +62,19 @@ A fresh reviewer said NO-GO, with 9 blocking and 5 other findings.
 | B9 | Medium | Two body limits | SW-032 | Changed |
 | N1 to N4 | Medium | Unfinished reset, hour of the supervision, events of the driver, test of the label line | Sections 4.2, 4.11, 5.3, P9, P10 | Changed |
 | N5 | Low | This record did not exist | Written | Changed |
+
+## Readiness check of revision 3
+Another fresh reviewer said NO-GO for rows 1 and 2, and: "With the text of rows 1 and 2 in the plan, my answer is GO."
+
+| # | Severity | Finding | Resolution (revision 4) | Status |
+|---|----------|---------|------------|--------|
+| 1 | High | A new address from the router is not seen while the link stays | Event for a lost address; test in P3 | Changed |
+| 2 | High | A second device gets no address in setup for a day | DHCP server starts again when a client leaves; board step | Changed |
+| 3 | Medium | No way from `W_ONLINE` to `W_CHANGE` in the table | Row and 409 | Changed |
+| 4 | Medium | The driver gives false "refused" events | Port table | Changed |
+| 5 | Medium | SYS-016 asks for 401 on the page itself | Amendment for the owner | Open (owner) |
+| 6 | Low | A press of more than 20 s switches the light on | Criterion of SYS-017 | Changed |
+
+## Verdict
+Ready for the decision of the owner. Revision 4 has the texts of rows 1 and 2. No reviewer read revision 4 again.
+Open for the owner: the amendments, questions Q1 to Q4 of the plan, and RISK-072 to RISK-075.

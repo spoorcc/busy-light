@@ -245,6 +245,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add: "The page itself, which has no data of the device, and the login request need no session. Each other request without a session gets 401. The setup page is not a part of this requirement: the passphrase of the setup network protects it."
 
 ### SYS-017 Button
 
@@ -258,7 +259,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Regulatory:** TBD
 - **Priority:** Must
 - **Status:** Draft
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Statement: "The device shall have one button. A press shorter than [1] s shall switch the light off or on. A press of [5] to [10] s shall start the setup network on a device without settings, and shall remove the Wi-Fi network and the web password on a device with settings. A press of [10] to [20] s shall reset the device to factory settings. The function shall start when the user releases the button, and the ring shall show from [5] s on what a release does." Criteria: "Each limit is tested just below and at its value. A press of 1 to 5 s or of more than 20 s changes nothing. With the light off, the ring shows the press from 5 s on. A press that begins in the first [10] s after a start has only the function of SW-033."
+- **Proposed amendment (plan 39, 2026-12-26; not approved):** Statement: "The device shall have one button. A press shorter than [1] s shall switch the light off or on. A press of [5] to [10] s shall start the setup network on a device without settings, and shall remove the Wi-Fi network and the web password on a device with settings. A press of [10] to [20] s shall reset the device to factory settings. The function shall start when the user releases the button, and the ring shall show from [5] s on what a release does." Criteria: "Each limit is tested just below and at its value. A press of 1 to 5 s changes nothing. A press of more than 20 s starts no function; the light stays on. With the light off, the ring shows the press from 5 s on. A press that begins in the first [10] s after a start has only the function of SW-033."
 
 ### SYS-018 Device status patterns
 
