@@ -656,7 +656,7 @@ These do not change a requirement. The reason stands beside each.
 | Setup routes in `web_api` | `src/web/web_setup.[ch]` | The setup has no login; its routes stay apart from those with a login |
 | Texts of the answers in `web_json` | `src/net/text_out.[ch]`; `web_json` reads the forms | Push and web use the same code |
 | Address and sockets of the setup network in `wifi_thread` | `src/net/setup_net.[ch]` | A test with two real interfaces of the IP stack (N12) needs them apart |
-| `common.js`, `web.css` | `device.css` for both pages; the script comes with step 5 | The setup page needs no shared script |
+| `common.js`, `web.css` | `device.css` for both pages; `common.js` and `web.css` came with step 5 | They were not needed before it |
 | mDNS name with step 2 | Step 7 | It needs the real network interface |
 | `web_login` with `uint32_t` times and its own source of random numbers | `int64_t` times; the numbers come from `web_hash_random`; `web_login_try` takes password, cookies and time in `struct web_try` | 32 bits start again after 49.7 days, and a very old session could then count as new. One type for the three values that belong together |
 | `web_login_check` | `web_login_again` | It gives the same results as a login |
@@ -666,6 +666,8 @@ These do not change a requirement. The reason stands beside each.
 | A change of the network during the answer | `http_answer.then`: the server runs it after the end of the connection | The browser must get the answer before the network goes away |
 | The settings call `web_login` after a change | `web_api` compares the records of the password and the key at each request | A setup or a reset cannot forget to end the sessions |
 | An event for each wrong password | The same event again raises the number of the newest one | A stranger cannot push the other events out of the list |
+| One script for each page | `web_page.py` joins the scripts of a page to one | Two pages share the list of networks and the requests |
+| The prototype has a tile for each source, colours of a state, Teams and a certificate of the device | One list of settings; colours and Teams are not there | These parts have no approved requirement, or the firmware does not have them. Maximum brightness and factory reset come with step 6 |
 | A taken port ends the simulation | The server tries again each second and logs the reason | A closed connection can hold a port for some time. The device must not stay without its server |
 
 Rollback: each step is one group of commits. No unit exists in the field, so there is no data to convert. `CONFIG_LUMNAL_WIFI=n` gives the firmware of today with one worker.

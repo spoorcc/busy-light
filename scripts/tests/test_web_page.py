@@ -18,7 +18,8 @@ SCRIPT = ROOT / "scripts/web_page.py"
 FAILED = 2
 HTML = (
     '<html><head><link rel="stylesheet" href="a.css">\n<link rel="stylesheet" href="b.css">\n'
-    '</head><body><!-- note --><img src="x.svg" alt=""><script src="a.js"></script></body></html>'
+    '</head><body><!-- note --><img src="x.svg" alt=""><script src="a.js"></script>\n'
+    '<script src="b.js"></script></body></html>'
 )
 
 
@@ -27,6 +28,7 @@ def page(tmp_path: Path) -> Path:
     (tmp_path / "a.css").write_text("/* note */\nb { top: 0; }\n")
     (tmp_path / "b.css").write_text("i { top: 1px; }\n")
     (tmp_path / "a.js").write_text('// note\nconst u = "a//b";\n')
+    (tmp_path / "b.js").write_text("run(u);\n")
     (tmp_path / "x.svg").write_text("<svg/>")
     (tmp_path / "p.html").write_text(HTML)
     return tmp_path / "p.html"
@@ -70,7 +72,7 @@ def test_one_file(page: Path) -> None:
     lines, html = read(out)
     check_policy(lines, html)
     assert "note" not in html
-    assert 'const u = "a//b";' in html
+    assert 'const u = "a//b";\nrun(u);' in html  # one script, in the order of the files
     assert "b { top: 0; }\ni { top: 1px; }" in html  # the order of the files
     assert "data:image/svg+xml;base64," in html
     assert not re.search(r'(?:src|href)="(?!data:)', html)
@@ -85,8 +87,8 @@ def test_one_file(page: Path) -> None:
         ("p.html", HTML.replace("<body>", '<body onload="x()">'), "event handler"),
         ("p.html", HTML.replace("<body>", '<body style="top: 0">'), "a style"),
         ("p.html", HTML.replace("a.js", "https://cdn.example/a.js"), "another server"),
-        ("p.html", HTML.replace('<script src="a.js"></script>', ""), "one script"),
-        ("p.html", HTML + "<script>1</script>", "one script"),
+        ("p.html", re.sub("<script.*script>", "", HTML, flags=re.S), "script files"),
+        ("p.html", HTML + "<script>1</script>", "script files"),
         ("a.css", "@import 'x.css';", "another server"),
         ("a.css", "b { background: url(//x.example/a.png); }", "another server"),
         ("a.js", "document.body.innerHTML = name;", "innerHTML"),
@@ -117,10 +119,11 @@ def test_usage() -> None:
     assert done.returncode == FAILED
 
 
-def test_the_setup_page_of_the_device(tmp_path: Path) -> None:
+@pytest.mark.parametrize("name", ["setup", "web"])
+def test_the_pages_of_the_device(tmp_path: Path, name: str) -> None:
     out = tmp_path / "out.c"
     done = subprocess.run(
-        [sys.executable, "-I", SCRIPT, out, f"setup={ROOT}/sw/app/web/setup.html"], check=False
+        [sys.executable, "-I", SCRIPT, out, f"{name}={ROOT}/sw/app/web/{name}.html"], check=False
     )
     assert done.returncode == 0
     lines, html = read(out)

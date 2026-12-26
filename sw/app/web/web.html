@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The web interface of the device (SYS-014 to SYS-016, SW-034; plan 39 section 4.9). scripts/web_page.py makes one file of it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumnal</title>
+<link rel="stylesheet" href="../../../docs/site/_static/tokens.css">
+<link rel="stylesheet" href="device.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<main class="page">
+<header class="bar"><img src="logo.svg" alt=""><span class="word">Lumnal</span><span class="note" id="saved" role="status"></span></header>
+<p class="warn" id="gone" role="status" hidden></p>
+<a class="back" id="back" href="#" hidden>Back</a>
+
+<form class="screen" id="login" hidden>
+<h1 tabindex="-1">Log in</h1>
+<p id="login-why" hidden></p>
+<label>Password<span class="entry"><input type="password" id="login-password" autocomplete="current-password"><button type="button" class="show">Show</button></span></label>
+<p class="error" role="alert"></p>
+<button class="primary">Log in</button>
+</form>
+
+<section class="screen" id="home" hidden>
+<div>
+<h1 tabindex="-1" id="now"></h1>
+<div id="sources"></div>
+<p class="warn" id="problem" hidden></p>
+</div>
+<div>
+<ul class="list">
+<li><a href="#light"><b>Light</b><small id="home-light"></small></a></li>
+<li><a href="#jenkins"><b>Jenkins</b><small id="home-jenkins"></small></a></li>
+<li><a href="#push"><b>Messages from a server</b></a></li>
+<li><a href="#networks"><b>Wi-Fi</b><small id="home-wifi"></small></a></li>
+<li><a href="#device"><b>Name and password</b><small id="home-name"></small></a></li>
+<li><a href="#details"><b>Address and events</b></a></li>
+</ul>
+<button class="quiet" type="button" id="logout">Log out</button>
+</div>
+</section>
+
+<section class="screen" id="light" hidden>
+<h1 tabindex="-1">Choose what the light shows</h1>
+<ul class="list" id="flows"></ul>
+<p class="error" role="alert"></p>
+</section>
+
+<section class="screen" id="jenkins" hidden>
+<h1 tabindex="-1">Jenkins</h1>
+<p class="warn" id="jenkins-problem" hidden></p>
+<p id="jenkins-now" hidden></p>
+<form id="jenkins-form">
+<label>Address of the job<input type="text" inputmode="url" id="j-url" placeholder="https://jenkins.example/job/app" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>User<input type="text" id="j-user" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label><span id="j-token-label">Token</span><input type="password" id="j-token" autocomplete="off"></label>
+<label><span id="j-cert-label">Certificate of the authority</span><input type="file" id="j-cert" accept=".pem,.crt,.cer,.der"></label>
+<label>Time server<input type="text" id="j-time" placeholder="pool.ntp.org" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<p class="error" role="alert"></p>
+<button class="primary">Save</button>
+<button class="quiet" type="button" id="j-remove" hidden>Remove the connection</button>
+</form>
+</section>
+
+<section class="screen" id="push" hidden>
+<h1 tabindex="-1">Messages from a server</h1>
+<p id="push-help">A server needs a token to change the light. Lumnal shows a token one time, when you make it.</p>
+<p class="error" role="alert"></p>
+<div id="push-new" hidden>
+<p>Copy this command now. Lumnal does not show the token again.</p>
+<pre id="command" tabindex="0"></pre>
+<button class="quiet" type="button" id="copy">Copy the command</button>
+</div>
+<button class="primary" type="button" id="new-token">Make a new token</button>
+</section>
+
+<section class="screen" id="networks" hidden>
+<h1 tabindex="-1">Wi-Fi</h1>
+<p id="wifi-now"></p>
+<p class="warn" id="wifi-problem" hidden></p>
+<p id="searching" role="status">Searching for networks.</p>
+<ul class="list" id="list"></ul>
+<button class="quiet" type="button" id="again">Search again</button>
+<button class="quiet" type="button" id="hidden-net">Another network</button>
+</section>
+
+<form class="screen" id="other" hidden>
+<h1 tabindex="-1">Enter the name of the network</h1>
+<label>Network name<input type="text" id="name" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label class="check"><input type="checkbox" id="open">The network has no password</label>
+<p class="error" role="alert"></p>
+<button class="primary">Continue</button>
+</form>
+
+<form class="screen" id="wifi" hidden>
+<h1 tabindex="-1" id="wifi-label"></h1>
+<p>Lumnal leaves its network and joins this one. If it cannot join, it goes back.</p>
+<label id="wifi-entry">Wi-Fi password<span class="entry"><input type="password" id="password" autocomplete="off"><button type="button" class="show">Show</button></span></label>
+<p class="error" role="alert"></p>
+<button class="primary">Change the network</button>
+</form>
+
+<section class="screen" id="moving" hidden>
+<h1 tabindex="-1" id="moving-to"></h1>
+<p>Connect this device to the same network. Then open this address:</p>
+<p class="key" id="moving-host"></p>
+</section>
+
+<section class="screen" id="device" hidden>
+<h1 tabindex="-1">Name and password</h1>
+<form id="device-form">
+<label>Name of this Lumnal<input type="text" id="d-name" maxlength="32" autocomplete="off"></label>
+<p class="error" role="alert"></p>
+<button class="primary">Save the name</button>
+</form>
+<form id="password-form">
+<label>Current password<input type="password" id="d-old" autocomplete="current-password"></label>
+<label>New password<span class="entry"><input type="password" id="d-new" autocomplete="new-password"><button type="button" class="show">Show</button></span></label>
+<p>Use 10 characters or more.</p>
+<p class="error" role="alert"></p>
+<button class="primary">Change the password</button>
+</form>
+</section>
+
+<section class="screen" id="details" hidden>
+<h1 tabindex="-1">Address and events</h1>
+<dl>
+<div><dt>Address</dt><dd id="host"></dd></div>
+<div><dt>If that address does not open</dt><dd id="address"></dd></div>
+<div><dt>SHA-256 fingerprint of the certificate</dt><dd class="code" id="print"></dd></div>
+</dl>
+<h2>Last events</h2>
+<ul class="events" id="events"></ul>
+</section>
+</main>
+
+<dialog id="sure">
+<p id="sure-text"></p>
+<button class="primary" type="button" id="sure-yes"></button>
+<button class="quiet" type="button" id="sure-no">Cancel</button>
+</dialog>
+<script src="common.js"></script>
+<script src="web.js"></script>
+</body>
+</html>

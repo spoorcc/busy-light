@@ -23,6 +23,7 @@
 #include "poll/poll_thread.h"
 #include "web/web_api.h"
 #include "web/web_login.h"
+#include "web/web_page.h"
 #include "wifi/wifi_thread.h"
 
 #define HOST "Host: lumnal-514d01.local\r\n"
@@ -35,6 +36,8 @@
 
 const struct flow_preset flow_presets[] = {{"default-status", "", 0U}, {"level-gauge", "", 0U}};
 const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
+
+const struct web_page web_page_web = {"X-Page: web\r\n", (const uint8_t *)"html", 4U};
 
 /* ---- the settings ---- */
 
@@ -410,6 +413,16 @@ ZTEST(web_api, test_no_change_from_another_page)
 		zassert_equal(send_with("POST", paths[i].path, text, paths[i].body), 403);
 		expect_nothing();
 	}
+}
+
+ZTEST(web_api, test_the_page)
+{
+	zassert_equal(send_with("GET", "/", HOST, ""), 200);
+	zassert_not_null(strstr(head, "X-Page: web\r\n"));
+	zassert_not_null(strstr(head, "Content-Type: text/html; charset=utf-8\r\n"));
+	zassert_str_equal(answer, "html");
+	zassert_equal(send_with("POST", "/", headers(), "{}"), 405);
+	zassert_not_null(strstr(head, "Allow: GET\r\n"));
 }
 
 ZTEST(web_api, test_other_paths)

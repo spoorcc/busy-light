@@ -91,3 +91,20 @@ Code: `sw/app/src/web/web_login.[ch]`, `web_api.[ch]`, `web_answer.[ch]`, `web_h
 | - | Images for the ESP32-C3, without Wi-Fi | Build. Static RAM of `src/net/`: 14 577 of 16 384 bytes; of the poll: 20 361 of 20 480 bytes. QEMU: booted once and ran for 20 s |
 
 **Not run:** a board, a real browser with these requests (step 5), and the time of a login on the chip.
+
+## Step 5: the page of the web interface
+
+Code: `sw/app/web/web.html`, `web.css`, `web.js`, `common.js` and `scripts/web_page.py`. The page shares its look and its list of networks with the setup page.
+
+| Plan row | Step | Result as observed |
+|---|---|---|
+| P5 | The page in Chromium at 360 px: login, light, name, Jenkins, token, password, network, logout | Passed. The command that the page gives for a new token was run with `curl`: answer 200. The texts of the page have an entry for each name that the firmware can send |
+| P5, P11 | Each screen at 320, 360 and 1100 px with the measuring script | No finding after one correction: a long name was cut at 320 px |
+| P11 | The assistant looked at pictures of all screens at 360 and 1100 px | Corrected: an example in an empty field looked like a value; the button of the login was far from its field |
+| P5 | Text with markup in a network name | Shown as text. A script that the test added did not run. The page asked no other server |
+| - | Defects that the tests found | The page did not go back to the list after a change of the network. The setup page could show the list again when the device had not begun to join. Both corrected |
+| - | Unit suites `web_api`, `web_setup` with gcov, and with ASan, LSan and UBSan | 26 of 26 cases passed, in both builds |
+| - | All simulation tests | 175 tests. In the full run 173 of 174 passed: one test of the push receiver expected 404 for a message to `/`, where the page now is. The test now wants 405 there and 404 for an unknown address. Both passed |
+| - | Size of both pages, compressed | Setup 5 731 bytes, web interface 11 126 bytes. The limit is 20 480 for each |
+
+**Not run:** Firefox, Safari and a real phone; a screen reader; a person who did not write the page; a board.

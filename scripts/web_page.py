@@ -22,7 +22,7 @@ PER_LINE = 20
 PAGE_MAX = 20 * 1024  # bytes, compressed (plan 39 section 4.9)
 LINES_MAX = 640  # with the rest of the head it must fit in ANSWER_HEAD_MAX of net_server.c
 STYLE = re.compile(r'<link rel="stylesheet" href="([^"]+)">\n?')
-SCRIPT = re.compile(r'<script src="([^"]+)"></script>')
+SCRIPT = re.compile(r'<script src="([^"]+)"></script>\n?')
 PICTURE = re.compile(r'src="([^":]+\.svg)"')
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 FORBIDDEN = {
@@ -64,15 +64,16 @@ def build(page: Path) -> tuple[str, bytes]:
         if pattern.search(html):
             raise PageError(f"{page.name}: {what}")
     scripts = SCRIPT.findall(html)
-    if len(scripts) != 1 or html.count("<script") != 1 or "<style" in html:
-        raise PageError(f"{page.name}: it must have one script file, and no style in it")
+    if not scripts or html.count("<script") != len(scripts) or "<style" in html:
+        raise PageError(f"{page.name}: it must have script files only, and no style in it")
     style = style_text([page.parent / f for f in STYLE.findall(html)])
-    script = script_text(page.parent / scripts[0])
+    script = "\n".join(script_text(page.parent / f) for f in scripts)
     for what, pattern in FORBIDDEN.items():
         if pattern.search(style) or pattern.search(script):
             raise PageError(f"{page.name}: {what} in its files")
     html = STYLE.sub("", html)
-    html = SCRIPT.sub(lambda _: f"<script>{script}</script>", html)
+    html = SCRIPT.sub("", html)
+    html = html.replace("</body>", f"<script>{script}</script>\n</body>", 1)
     html = html.replace("</head>", f"<style>{style}</style>\n</head>", 1)
     html = re.sub(r"<!--.*?-->\n?", "", html, flags=re.S)
     html = PICTURE.sub(lambda m: picture(page, m), html)

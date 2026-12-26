@@ -26,6 +26,7 @@ FILES = (
     "sw/app/src/sim/panel.html",
     "sw/app/web/device.css",
     "sw/app/web/setup.css",
+    "sw/app/web/web.css",
 )
 BREAKPOINTS = {"42rem", "66rem"}
 FAMILY = {"font-size": "text", "font": "text", "border-radius": "radius"}

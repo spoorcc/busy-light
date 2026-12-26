@@ -32,6 +32,16 @@ int web_answer_give(const struct text_out *t, struct http_answer *to, int code)
 	return code;
 }
 
+int web_answer_page(const struct web_page *page, struct http_answer *to)
+{
+	*to = (struct http_answer){.lines = page->lines,
+				   .type = "text/html; charset=utf-8",
+				   .body = page->data,
+				   .len = page->len,
+				   .keep = true};
+	return 200;
+}
+
 int web_answer_done(struct http_answer *to, int code)
 {
 	struct text_out t = web_answer_begin();

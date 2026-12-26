@@ -47,7 +47,7 @@ label.check input { width: 24px; height: 24px; margin: 0; }
 .entry { display: flex; gap: var(--space-8); }
 .entry input { flex: 1; min-width: 0; }
 input[type=text], input[type=password] { width: 100%; min-height: var(--control-primary); padding: 0 var(--space-16); border: 0;
-  border-radius: var(--radius-16); background: #fff; color: var(--ink); font: inherit; }
+  border-radius: var(--radius-16); background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
 .entry button { min-height: var(--control-primary); min-width: 5rem; border: 1px solid var(--muted); border-radius: var(--radius-16); background: none; color: var(--fg); }
 .error { color: var(--fg); font-weight: 600; }
 

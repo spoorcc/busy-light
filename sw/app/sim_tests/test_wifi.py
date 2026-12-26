@@ -110,6 +110,8 @@ def test_the_panel(sim) -> None:
         page.get_by_label("Network Home").select_option("Works")
         expect(state).to_have_text("Connected: Home", timeout=10000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        link = page.get_by_role("link", name="Open the web interface")
+        assert link.get_attribute("href") == "https://127.0.0.1:8443/"
         browser.close()
 
 

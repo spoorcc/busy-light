@@ -9,6 +9,7 @@
 #include "net/http_request.h"
 #include "net/identity.h"
 #include "net/text_out.h"
+#include "web_page.h"
 #include "wifi/wifi_thread.h"
 
 #define WEB_ANSWER_COMMON "X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\n"
@@ -22,6 +23,9 @@ int web_answer_give(const struct text_out *t, struct http_answer *to, int code);
 int web_answer_done(struct http_answer *to, int code);
 /* 400 with {"error":"<field>"} */
 int web_answer_wrong(struct http_answer *to, const char *field);
+
+/* A page of the device, with its security policy. */
+int web_answer_page(const struct web_page *page, struct http_answer *to);
 
 /* ,"name":"value" */
 void web_answer_member(struct text_out *t, const char *name, const char *value);

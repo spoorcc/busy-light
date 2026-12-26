@@ -13,5 +13,6 @@ struct web_page {
 };
 
 extern const struct web_page web_page_setup;
+extern const struct web_page web_page_web;
 
 #endif /* LUMNAL_WEB_PAGE_H */

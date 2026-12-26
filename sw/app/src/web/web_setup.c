@@ -130,12 +130,7 @@ static int give_page(void *user, const struct http_head *h, const uint8_t *body,
 	ARG_UNUSED(h);
 	ARG_UNUSED(body);
 	ARG_UNUSED(len);
-	*to = (struct http_answer){.lines = web_page_setup.lines,
-				   .type = "text/html; charset=utf-8",
-				   .body = web_page_setup.data,
-				   .len = web_page_setup.len,
-				   .keep = true};
-	return 200;
+	return web_answer_page(&web_page_setup, to);
 }
 
 static int check_get(void *user, const struct http_head *h, struct http_answer *to)

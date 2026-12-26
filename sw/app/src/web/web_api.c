@@ -20,6 +20,7 @@
 #include "web_answer.h"
 #include "web_json.h"
 #include "web_login.h"
+#include "web_page.h"
 
 LOG_MODULE_REGISTER(web, LOG_LEVEL_INF);
 
@@ -476,7 +477,28 @@ static int take_wifi(void *user, const struct http_head *h, const uint8_t *body,
 	return (wrong != NULL) ? web_answer_wrong(to, wrong) : web_answer_done(to, 409);
 }
 
+/* The page has no value of the device, so it needs no login. */
+static int give_page(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		     struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	ARG_UNUSED(body);
+	ARG_UNUSED(len);
+	return web_answer_page(&web_page_web, to);
+}
+
 /* ---- the rights ---- */
+
+static int check_page(void *user, const struct http_head *h, struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	if (h->way != HTTP_WAY_GET) {
+		to->lines = "Allow: GET\r\n";
+		return 405;
+	}
+	return 0;
+}
 
 /* 0, or the code of the refusal. */
 static int need_session(const struct http_head *h)
@@ -540,7 +562,8 @@ const struct http_handler *web_api_route(const struct http_head *h)
 	static const struct {
 		const char *path;
 		struct http_handler handler;
-	} all[] = {{PATH "state", {check_get, give_state, 0U, NULL}},
+	} all[] = {{"/", {check_page, give_page, 0U, NULL}},
+		   {PATH "state", {check_get, give_state, 0U, NULL}},
 		   {PATH "networks", {check_get, web_answer_networks, 0U, NULL}},
 		   {PATH "login", {check_login, take_login, SMALL_BODY, NULL}},
 		   {PATH "logout", {check_post, take_logout, SMALL_BODY, NULL}},

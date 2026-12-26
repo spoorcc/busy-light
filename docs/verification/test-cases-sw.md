@@ -298,10 +298,10 @@
 
 - **Verifies:** SW-031
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10. Now: `sw/app/tests/web_login/`, `web_hash/`, `web_api/` and `sw/app/sim_tests/test_web.py`.
+- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10. Now: `sw/app/tests/web_login/`, `web_hash/`, `web_api/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-031
-- **Automated:** partial. The page (P5), the resets, and the search of the flash after them (P10) come with later steps
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)
+- **Automated:** partial. The resets and the search of the flash after them (P10) come with step 6
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 and 5 (2026-12-26, PC)
 
 ### TC-391 Button and resets
 
@@ -334,10 +334,10 @@
 
 - **Verifies:** SW-034
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows P5 and P11. Now, for the setup page: `sw/app/sim_tests/test_setup.py`, `sw/app/tests/text_out/`, `web_json/`, `web_setup/` and `scripts/tests/test_web_page.py`.
+- **Procedure:** plan 39, section 6, rows P5 and P11: `sw/app/sim_tests/test_setup.py`, `test_web_page.py`, `sw/app/tests/text_out/`, `web_json/`, `web_setup/` and `scripts/tests/test_web_page.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-034
-- **Automated:** partial: the setup page. The web interface comes with step 5
-- **Evidence:** setup page only: `docs/verification/reports/sw-wifi-and-web-tests.md` step 3 (2026-12-26, PC)
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. A person looks at the pictures
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 3 and 5 (2026-12-26, PC, Chromium)
 
 ### TC-395 Supervision of the network threads
 
@@ -352,7 +352,7 @@
 
 - **Verifies:** SW-036
 - **Level:** Unit / integration
-- **Procedure:** plan 39, section 6, rows N13 and P5. Now: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/` and `sw/app/sim_tests/test_web.py`.
+- **Procedure:** plan 39, section 6, rows N13 and P5. Now: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
 - **Expected result / pass criteria:** see acceptance criteria of SW-036
-- **Automated:** partial. The page and the event of a reset come with later steps
-- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)
+- **Automated:** partial. The event of a reset comes with step 6
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 and 5 (2026-12-26, PC)

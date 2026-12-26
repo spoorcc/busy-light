@@ -256,7 +256,8 @@ GOOD = b'{"state":"success"}'
 @pytest.mark.parametrize(
     ("make", "code"),
     [
-        (lambda t: text_of(GOOD, t, path="/"), 404),
+        (lambda t: text_of(GOOD, t, path="/other"), 404),
+        (lambda t: text_of(GOOD, t, path="/"), 405),  # the page
         (lambda t: text_of(GOOD, t, method="PUT"), 405),
         (lambda t: text_of(GOOD, None), 401),
         (lambda t: text_of(GOOD, "0" * 32), 401),

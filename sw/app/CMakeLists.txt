@@ -66,7 +66,8 @@ if(CONFIG_LUMNAL_WIFI)
   file(GLOB pages CONFIGURE_DEPENDS web/*)
   add_custom_command(
     OUTPUT ${pages_c}
-    COMMAND ${PYTHON_EXECUTABLE} -I ${page_py} ${pages_c} setup=${CMAKE_CURRENT_SOURCE_DIR}/web/setup.html
+    COMMAND ${PYTHON_EXECUTABLE} -I ${page_py} ${pages_c}
+            setup=${CMAKE_CURRENT_SOURCE_DIR}/web/setup.html web=${CMAKE_CURRENT_SOURCE_DIR}/web/web.html
     DEPENDS ${pages} ${page_py} ${tokens}
     VERBATIM)
   target_sources(app PRIVATE ${pages_c})
