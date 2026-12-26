@@ -1,6 +1,6 @@
 # ADR-0039: Recovery of a forgotten Lumnal web password
 
-- **Status:** Proposed. The owner chose the direction on 2026-12-17 (plan 29, O4: physical reset). Not Accepted until the owner accepts this record. The gesture question in "Open points" must be answered first.
+- **Status:** Accepted (owner, 2026-12-26, D123, with plan 39, which answers the question about the gesture: a press of 5 to 10 s, on release)
 - **Date:** 2026-12-17
 - **Deciders / reviewers:** Ben Spoor (owner). Not reviewed by a goldfish subagent.
 - **Related:** NEED-002, SYS-013, SYS-016, SYS-039, SYS-012, ADR-0006 (items 4 and 7), plan 29 (section 4 and decision O4), ADR-0007

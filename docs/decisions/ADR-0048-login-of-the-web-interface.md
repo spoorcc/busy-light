@@ -1,6 +1,6 @@
 # ADR-0048: Login of the web interface
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-26, D123, with plan 39)
 - **Date:** 2026-12-26
 - **Deciders / reviewers:** Ben Spoor (owner). Review by agents: RV-053
 - **Related:** SYS-016, SYS-034, SYS-039, SW-018, SW-031, ADR-0006, ADR-0008, ADR-0039; plan 39
@@ -48,7 +48,7 @@ Scores 0 to 5, judgement of the assistant.
 | Small code (3) | 3 | 5 | 1 | 2 |
 | **Sum (max 115)** | **95** | **52** | **77** | **74** |
 
-## Decision (proposed)
+## Decision
 Option A with the values of plan 39 section 4.6: [10 000] rounds, stored beside the hash, so a later firmware can use more. A board sets the final number: the largest one that takes at most [0.8] s, because a change of the password needs two hashes in one connection.
 
 ## Consequences

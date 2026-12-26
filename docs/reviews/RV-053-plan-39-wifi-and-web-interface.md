@@ -78,3 +78,5 @@ Another fresh reviewer said NO-GO for rows 1 and 2, and: "With the text of rows 
 ## Verdict
 Ready for the decision of the owner. Revision 4 has the texts of rows 1 and 2. No reviewer read revision 4 again.
 Open for the owner: the amendments, questions Q1 to Q4 of the plan, and RISK-072 to RISK-075.
+
+**Later:** the owner approved the plan on 2026-12-26 (D123). RISK-072 to RISK-075 are still drafts.

@@ -1,6 +1,6 @@
 # ADR-0006: Provisioning channel and per-unit access point password
 
-- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, V1 + W1b, with the web login password settled as user-chosen; recorded by the assistant). Spike 7.1 checks (soft AP with WPA2, random seeding, AP plus station, captive-portal upload) are still open.
+- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, V1 + W1b, with the web login password settled as user-chosen; recorded by the assistant). Spike 7.1 checks (soft AP with WPA2, random seeding, AP plus station, captive-portal upload) are still open.. Items 1, 4, 7 and 10 are superseded by ADR-0049 (2026-12-26)
 - **Date:** 2026-11-03
 - **Deciders / reviewers:** Ben Spoor (owner); Reviewed in RV-001 (as referenced by plan 02); no separate ADR review
 - **Related:** NEED-001, NEED-016, NEED-019, SYS-012, SYS-013, SYS-023, SYS-034, SYS-035, ADR-0002, ADR-0008; design doc `docs/plans/02-system-design.md` (sections 4.5, 4.6)

@@ -33,7 +33,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
 - **Approved amendment (owner, 2026-12-25, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; plan 36; the text above stays and the amendment governs where it differs):** Replace "shall refuse further connections within [1] s with a busy answer" by "shall let further connections wait". Reason: in the trial ten requests at the same time all succeeded, and a busy answer needs a TLS handshake, which costs more than the request. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the other criteria stay. The part for heap and restarts needs a board.
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Replace "at most [2] TLS sessions" by "at most [1] TLS session that a client opened" (owner decision D120). The poll can have one more session. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the criteria for heap, restarts and frame rate stay.
+- **Approved amendment (owner, 2026-12-26, D123, `docs/journal/2026-12-26-owner-approval-plan-39.md`):** Replace "at most [2] TLS sessions" by "at most [1] TLS session that a client opened" (owner decision D120). The poll can have one more session. Acceptance: with [10] requests at the same time, each gets its answer within [5] s on the PC; the criteria for heap, restarts and frame rate stay.
 
 ### SW-003 Fuzz tests of external inputs
 
@@ -363,7 +363,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** The rule applies to each area that is wiped. Removing a connection is a wipe of its area.
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** Add: "The firmware shall have an operation that replaces the content of an area and erases all older content (purge)." Acceptance: after a purge with a power cut at each write and each erase, and a new start, the area has the old or the new content, and after the complete reset no byte of the removed records is in the flash.
+- **Approved amendment (owner, 2026-12-26, D123, `docs/journal/2026-12-26-owner-approval-plan-39.md`):** Add: "The firmware shall have an operation that replaces the content of an area and erases all older content (purge)." Acceptance: after a purge with a power cut at each write and each erase, and a new start, the area has the old or the new content, and after the complete reset no byte of the removed records is in the flash.
 
 ### SW-026 Time limit of a connection
 
@@ -377,7 +377,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** none
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** The requirement applies to all connections that the device accepts. Replace "and shall serve a correct request while one other client keeps its connection open without a complete request" by "and shall end a connection that sends no byte of a request within [1] s after the handshake" (owner decision D120). Acceptance: one client that sends half a request, or stops in the handshake, delays a correct request by at most [5] s.
+- **Approved amendment (owner, 2026-12-26, D123, `docs/journal/2026-12-26-owner-approval-plan-39.md`):** The requirement applies to all connections that the device accepts. Replace "and shall serve a correct request while one other client keeps its connection open without a complete request" by "and shall end a connection that sends no byte of a request within [1] s after the handshake" (owner decision D120). Acceptance: one client that sends half a request, or stops in the handshake, delays a correct request by at most [5] s.
 
 ### SW-027 Storage of the device identity
 
@@ -391,7 +391,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** RED cybersecurity, CRA *(guidance)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-25, in the working session; recorded by the assistant, `docs/journal/2026-12-25-owner-approval-plans-36-37.md`; values in square brackets stay open until measured)
-- **Proposed amendment (plan 39, 2026-12-26; not approved):** (1) The setup passphrase (SW-033) is a part of the identity. (2) A push token that the user makes later is stored in the settings and has precedence over the first one. (3) The firmware makes an identity only while the radio runs (ADR-0008 item 2); without a radio there is no identity.
+- **Approved amendment (owner, 2026-12-26, D123, `docs/journal/2026-12-26-owner-approval-plan-39.md`):** (1) The setup passphrase (SW-033) is a part of the identity. (2) A push token that the user makes later is stored in the settings and has precedence over the first one. (3) The firmware makes an identity only while the radio runs (ADR-0008 item 2); without a radio there is no identity.
 
 ### SW-028 Limits of a poll
 
@@ -430,7 +430,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-031 Sessions of the web interface
 
@@ -443,7 +443,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-032 Limits of a web request
 
@@ -456,7 +456,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-033 Setup passphrase
 
@@ -469,7 +469,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-034 Content of the web pages
 
@@ -482,7 +482,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** RED Art. 3(3)(d), (e), CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-035 Supervision of the network threads
 
@@ -495,7 +495,7 @@ Process rules: `docs/process/README.md`.
 - **Category:** Robustness
 - **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 
 ### SW-036 List of events
 
@@ -508,4 +508,4 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
-- **Status:** Draft (plan 39, 2026-12-26; not approved)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)

@@ -1,9 +1,9 @@
 # ADR-0049: Place of the setup passphrase, and how a reset removes secrets
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-26, D123, with plan 39)
 - **Date:** 2026-12-26
 - **Deciders / reviewers:** Ben Spoor (owner). Review by agents: RV-053
-- **Supersedes in part:** ADR-0006, items 1, 4, 7 and 10, when accepted
+- **Supersedes in part:** ADR-0006, items 1, 4, 7 and 10
 - **Related:** SYS-012, SYS-013, SYS-017, SYS-041, SW-025, SW-033, ADR-0039, ADR-0042; plan 39
 
 ## Context and problem
@@ -41,7 +41,7 @@ Scores 0 to 5, judgement of the assistant.
 | Little code (3) | 2 | 3 | 3 |
 | **Sum (max 80)** | **71** | **42** | **54** |
 
-## Decision (proposed)
+## Decision
 Option A. In place of ADR-0006:
 - **Item 1:** the setup network starts by itself only on a device without settings, or by a press of 5 s on such a device. A device with settings first needs "setup again" (ADR-0039).
 - **Item 4:** two copies, as in A.

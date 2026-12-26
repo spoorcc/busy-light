@@ -1,11 +1,11 @@
 # 39 -- Wi-Fi, setup and the web interface (design doc)
 
-- **Status:** Draft, revision 4 (after three antagonistic reviews and two readiness checks, RV-053). Not approved
+- **Status:** Approved by the owner on 2026-12-26 (D123, revision 4)
 - **Date:** 2026-12-26  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** see section 8
-- **EGM review record:** RV-053. **Decision records:** ADR-0047, ADR-0048, ADR-0049 (Proposed), ADR-0039 (Proposed since 2026-12-17)
-- **Owner decisions:** D118 to D122 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
+- **EGM review record:** RV-053. **Decision records:** ADR-0047, ADR-0048, ADR-0049, ADR-0039
+- **Owner decisions:** D118 to D123 (`docs/journal/2026-12-26-wifi-plan-owner-answers.md`)
 
 ## 1. Problem definition
 
@@ -537,6 +537,8 @@ Locks: `wifi_thread` has one lock for the plan, the scan list and the form. The 
 
 ### 5.4 Order of work
 
+The measurement of the memory on the board comes as soon as the board is here, before the other steps go on (D123). It uses the image of the trial in section 2 with push and poll.
+
 Each step ends with all tests, and can be merged alone. Wi-Fi is off in the image of the device in all steps.
 
 1. One worker, `http_request`, `push_http` on it. All old push tests pass; the changed limits of SW-002 and SW-026 get new values in the tests.
@@ -625,7 +627,7 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 - The DHCP, DNS and mDNS code of Zephyr and the Wi-Fi library of Espressif read data from the air. We do not test them with random input (RISK-075).
 - The number of rounds of the hash is low.
 
-**Questions for the owner, with the recommendation of the assistant:**
+**Questions for the owner, with the recommendation of the assistant. Answer of 2026-12-26 (D123): yes to all four.**
 - **Q1:** Flows of the user stay out of this plan; the page selects a predefined flow. Recommended: yes, plan 31 comes next.
 - **Q2:** The button: 5 s for "setup again" and 10 s for a factory reset, on release. Recommended: yes. It replaces the 3 s of SYS-017.
 - **Q4:** SYS-026 wants 25 % of the heap free. The build suggests that this fails. Recommended: decide with the results of a board, and order no main board before that.
@@ -633,11 +635,11 @@ Each step of 5.4 writes the procedures of its test cases before its code.
 
 ## 8. Rollout, rollback and traceability
 
-**New (Draft, for approval with this plan):** SW-030 to SW-036; TC-389 to TC-396; ADR-0047, ADR-0048, ADR-0049; RISK-072 to RISK-075.
+**New, approved with this plan:** SW-030 to SW-036; TC-389 to TC-396; ADR-0047, ADR-0048, ADR-0049; RISK-072 to RISK-075.
 
-**Drafts that need approval, because this plan implements them:** SYS-012, SYS-013, SYS-014, SYS-016, SYS-017, SYS-018, SYS-041, SYS-042; ADR-0039.
+**Drafts that were approved with this plan:** SYS-012, SYS-013, SYS-014, SYS-016, SYS-017, SYS-018, SYS-041, SYS-042; ADR-0039.
 
-**Amendments for approval** (the texts are in the requirement files as "Proposed amendment (plan 39)"): SYS-003, SYS-012, SYS-016, SYS-017, SYS-018, SYS-039, SYS-041, SW-002, SW-025, SW-026, SW-027. ADR-0049 replaces items 1, 4, 7 and 10 of ADR-0006. ADR-0047 replaces the number of workers in ADR-0044.
+**Approved amendments** (the texts are in the requirement files as "Approved amendment"): SYS-003, SYS-012, SYS-016, SYS-017, SYS-018, SYS-039, SYS-041, SW-002, SW-025, SW-026, SW-027. ADR-0049 replaces items 1, 4, 7 and 10 of ADR-0006. ADR-0047 replaces the number of workers in ADR-0044.
 
 **Not asked for approval:** SYS-026 stays a draft (Q4).
 

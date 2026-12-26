@@ -1,9 +1,9 @@
 # ADR-0047: One own server worker for push, setup and the web interface
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-26, D123, with plan 39)
 - **Date:** 2026-12-26
 - **Deciders / reviewers:** Ben Spoor (owner). Review by agents: RV-053
-- **Supersedes in part:** ADR-0044, the number of workers (two become one), when accepted
+- **Supersedes in part:** ADR-0044, the number of workers (two become one)
 - **Related:** SYS-003, SYS-005, SYS-012, SYS-014, SYS-026, SYS-034, SW-002, SW-026, SW-032, ADR-0008, ADR-0044, D120; plan 39
 
 ## Context and problem
@@ -49,7 +49,7 @@ Scores 0 to 5, judgement of the assistant.
 | Push waits (3) | 2 | 4 | 1 | 4 |
 | **Sum (max 105)** | **75** | **55** | **54** | **70** |
 
-## Decision (proposed)
+## Decision
 Option A. A connection of the web interface stays open for more requests, at most [300] ms between them and 5 s in total.
 A trial with Chromium needed 2 handshakes in place of 12 with this. Setup uses HTTP on the setup network only (ADR-0008 item 5), with a socket that is bound to that interface, not only to its address.
 
