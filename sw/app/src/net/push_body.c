@@ -5,6 +5,8 @@
 #include <errno.h>
 #include <stdbool.h>
 
+#include "text_out.h"
+
 #define LEVEL_MAX 1000000
 #define LEVEL_DIGITS 7U
 
@@ -63,47 +65,16 @@ static bool take_text(struct cursor *c, const char *text)
 
 static bool is_digit(uint8_t b) { return (b >= (uint8_t)'0') && (b <= (uint8_t)'9'); }
 
-/* Length of the UTF-8 character at the cursor, or 0. No overlong form, no surrogate, nothing above
- * U+10FFFF. A control character, a quote or a backslash also gives 0. */
-static size_t utf8_len(const struct cursor *c)
+/* Bytes of the character at the cursor, or 0: not UTF-8, a control character, a quote or a
+ * backslash. */
+static size_t character(const struct cursor *c)
 {
-	const uint8_t *p = &c->text[c->at];
-	size_t left = c->len - c->at;
-	uint8_t low = 0x80U; /* limits of the second byte */
-	uint8_t high = 0xBFU;
-	size_t n;
+	uint8_t b = peek(c);
 
-	if (left == 0U) {
+	if ((b < 0x20U) || (b == (uint8_t)'"') || (b == (uint8_t)'\\')) {
 		return 0U;
 	}
-	if (p[0] < 0x80U) {
-		return ((p[0] >= 0x20U) && (p[0] != (uint8_t)'"') && (p[0] != (uint8_t)'\\')) ? 1U
-											      : 0U;
-	}
-	if ((p[0] < 0xC2U) || (p[0] > 0xF4U)) {
-		return 0U;
-	}
-	n = (p[0] < 0xE0U) ? 2U : ((p[0] < 0xF0U) ? 3U : 4U);
-	if (p[0] == 0xE0U) {
-		low = 0xA0U;
-	} else if (p[0] == 0xEDU) {
-		high = 0x9FU;
-	} else if (p[0] == 0xF0U) {
-		low = 0x90U;
-	} else if (p[0] == 0xF4U) {
-		high = 0x8FU;
-	} else {
-		/* each second byte */
-	}
-	if ((left < n) || (p[1] < low) || (p[1] > high)) {
-		return 0U;
-	}
-	for (size_t i = 2U; i < n; i++) {
-		if ((p[i] & 0xC0U) != 0x80U) {
-			return 0U;
-		}
-	}
-	return n;
+	return text_utf8(&c->text[c->at], c->len - c->at);
 }
 
 static bool parse_state(struct cursor *c, struct push_event *out)
@@ -114,7 +85,7 @@ static bool parse_state(struct cursor *c, struct push_event *out)
 		return false;
 	}
 	for (;;) {
-		size_t n = utf8_len(c);
+		size_t n = character(c);
 
 		if (n == 0U) {
 			break;

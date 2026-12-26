@@ -3,12 +3,12 @@
  * Settings in flash that survive a power cut at any moment, and a wipe that a cut cannot undo
  * (SW-023, SW-024, SW-025; ADR-0042; the rules are in plan 33, section 4.2). Pure C.
  *
- * Only cfg_store_start erases. Before the main loop runs, cfg_store_put does a complete save. For a
- * save during operation, cfg_store_begin makes a slot in RAM. The caller then
- * writes and checks it in this order: the first CFG_ALIGN bytes; the rest without the last
- * CFG_ALIGN bytes; a comparison of all that; the last CFG_ALIGN bytes; a comparison of them. If
- * something fails, cfg_store_failed. The order is important: the last part says that the slot was
- * complete and correct before a power cut.
+ * Only cfg_store_start, cfg_store_purge and cfg_store_format erase. Before the main loop runs,
+ * cfg_store_put does a complete save. For a save during operation, cfg_store_begin makes a slot in
+ * RAM. The caller then writes and checks it in this order: the first CFG_ALIGN bytes; the rest
+ * without the last CFG_ALIGN bytes; a comparison of all that; the last CFG_ALIGN bytes; a
+ * comparison of them. If something fails, cfg_store_failed. The order is important: the last part
+ * says that the slot was complete and correct before a power cut.
  */
 #ifndef LUMNAL_CFG_STORE_H
 #define LUMNAL_CFG_STORE_H
@@ -41,6 +41,7 @@ struct cfg_store {
 	uint8_t blank;	   /* one bit for each blank sector */
 	uint8_t stuck;	   /* one bit for each sector that the start could not erase */
 	uint8_t refused;   /* one bit for each sector where a copy failed: not used in this run */
+	uint8_t keep;	   /* one bit for each sector that a purge must not erase first */
 	bool closed;	   /* the start gave -EIO or -ENOTEMPTY: cfg_store_begin gives -EROFS */
 };
 
@@ -60,6 +61,23 @@ int cfg_store_begin(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len,
  * slot + CFG_HEAD. After an error it tries one time more in another sector. It blocks for the
  * complete slot, so use it only before the main loop. 0, the errors of cfg_store_begin, or -EIO. */
 int cfg_store_put(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len);
+
+/*
+ * As cfg_store_put, but no byte of another image stays in the flash (SYS-041; plan 39 section 4.7).
+ * The new image is written and checked in a sector of its own before the other sectors are erased,
+ * so a power cut leaves the old settings or the new ones. Only before the main loop: it can erase
+ * each sector. The settings in use are those of cfg_store_start or cfg_store_put. 0, -EINVAL,
+ * -EROFS, -ENOSPC (no blank sector could be made, or it takes no image: the old settings stay), or
+ * -ENOTEMPTY (a sector cannot be erased; the new settings are there).
+ */
+int cfg_store_purge(struct cfg_store *s, uint8_t slot[CFG_SLOT_MAX], size_t len);
+
+/*
+ * Erases each sector, also in a store that is closed; after that it can be used. A power cut can
+ * leave some of the old settings. Call it after cfg_store_start, and only before the main loop.
+ * 0 or -ENOTEMPTY (a sector cannot be erased).
+ */
+int cfg_store_format(struct cfg_store *s);
 
 /* The write or the check failed: the next slot goes to a blank sector (rule 11). */
 void cfg_store_failed(struct cfg_store *s);

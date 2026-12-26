@@ -1,0 +1,10 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -187,7 +187,6 @@
+ {
+ 	if (client.there && (memcmp(client.mac, mac, MAC_LEN) == 0)) {
+ 		client.there = false;
+-		client.left = true;
+ 	}
+ }
+ 

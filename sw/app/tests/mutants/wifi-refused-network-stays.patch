@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -252,7 +252,7 @@
+ 	if (saving) {
+ 		saving = false;
+ 		if (setup) {
+-			wifi_store_remove();
++			(void)setup;
+ 		} else {
+ 			(void)wifi_store_save_network(&stored);
+ 		}

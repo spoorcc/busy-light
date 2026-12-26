@@ -1,0 +1,10 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -325,7 +325,6 @@
+ 	if (rc != 0) {
+ 		return web_answer_done(to, 503);
+ 	}
+-	push_http_token(identity_get()->token);
+ 	event_log_add(EV_TOKEN);
+ 	t = web_answer_begin();
+ 	text_put(&t, "{\"token\":");

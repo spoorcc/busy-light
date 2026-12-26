@@ -1,0 +1,11 @@
+--- a/sw/app/src/supervision.c
++++ b/sw/app/src/supervision.c
+@@ -43,7 +43,7 @@
+ 			since_ms[i] = now_ms; /* one line in the log each minute */
+ 			LOG_ERR("network thread %u does not run", (unsigned int)i);
+ 			if (restart_hw_pause_s() == 0U) {
+-				restart_hw_set_pause_s(SUPERVISION_PAUSE_S);
++				restart_hw_set_pause_s(0U);
+ 				return true;
+ 			}
+ 		} else {

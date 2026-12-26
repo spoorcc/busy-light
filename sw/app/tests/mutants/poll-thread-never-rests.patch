@@ -1,6 +1,6 @@
 --- a/sw/app/src/poll/poll_thread.c
 +++ b/sw/app/src/poll/poll_thread.c
-@@ -261,7 +261,7 @@
+@@ -300,7 +300,7 @@
  	}
  	wait_ms = poll_plan_wait(&plan, k_uptime_get_32());
  	if (!there || (interval_ms == 0U) || (wait_ms > 0U)) {
@@ -8,4 +8,4 @@
 +		return (there && (interval_ms > 0U)) ? MIN(wait_ms, LOOK_MS) : 1U;
  	}
  	take();
- 	there = now.generation == used_generation;
+ 	there = (now.generation == used_generation) && now.online;

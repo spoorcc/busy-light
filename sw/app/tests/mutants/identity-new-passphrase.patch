@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/identity.c
++++ b/sw/app/src/net/identity.c
+@@ -253,7 +253,7 @@
+ 
+ static int make(struct secret *s)
+ {
+-	bool first = made.passphrase[0] == '\0';
++	bool first = true;
+ 	size_t len = 0U;
+ 	size_t cert_len = 0U;
+ 	int rc = first ? new_passphrase() : 0;

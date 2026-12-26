@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -347,7 +347,7 @@
+ 		return;
+ 	}
+ 	for (size_t i = 0U; i < count; i++) {
+-		rc = wifi_radio_send_away(away[i]);
++		rc = 0;
+ 		LOG_INF("a second client of the setup network: %d", rc);
+ 	}
+ 	if (left) {

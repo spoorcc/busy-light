@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/captive_dns.c
++++ b/sw/app/src/wifi/captive_dns.c
+@@ -41,7 +41,7 @@
+ 	bool known;
+ 
+ 	/* only a question (bit 7) of the standard kind (bits 3 to 6), and one of them */
+-	if ((len < HEAD_LEN) || ((packet[2] & 0xF8U) != 0U) || (two(&packet[4]) != 1U)) {
++	if ((len < HEAD_LEN) || ((packet[2] & 0xF8U) != 0U) || (two(&packet[4]) == 0U)) {
+ 		return 0U;
+ 	}
+ 	name = name_len(&packet[HEAD_LEN], len - HEAD_LEN);

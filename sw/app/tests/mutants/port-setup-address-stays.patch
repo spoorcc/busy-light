@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -446,7 +446,7 @@
+ 	struct net_in_addr own = {.s_addr = setup_net_address()};
+ 
+ 	(void)net_dhcpv4_server_stop(ap_iface());
+-	(void)net_if_ipv4_addr_rm(ap_iface(), &own);
++	(void)own;
+ 	ap_on = false;
+ }
+ 

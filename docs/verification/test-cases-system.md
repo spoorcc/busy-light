@@ -35,10 +35,10 @@
 
 - **Verifies:** SYS-004
 - **Level:** System
-- **Procedure:** plan 36, section 6, rows N2 and N6, in the PC simulation. The replacement of the token needs the web interface.
+- **Procedure:** plan 36, section 6, rows N2 and N6, and plan 39, section 6, row P8 (replacement of the token), in the PC simulation.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-004
 - **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. The replacement of the token is not implemented)
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation); replacement: `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC)
 
 ### TC-005 Push robustness
 
@@ -134,37 +134,37 @@
 
 - **Verifies:** SYS-015
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N7 and P5: `sw/app/tests/web_api/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`. Flows of the user (plan 31) have no procedure yet.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-015
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC. Not run on a board)
 
 ### TC-016 Interface access control
 
 - **Verifies:** SYS-016
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N7 and P6. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-016
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 4 (2026-12-26, PC. Not run on a board)
 
 ### TC-017 Button
 
 - **Verifies:** SYS-017
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N8, N9 and P9. On a board: the same presses with the button itself.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-017
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC. Not run on a board)
 
 ### TC-018 Device status patterns
 
 - **Verifies:** SYS-018
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, row N11: `sw/app/tests/device_pattern/` and `flow_mux/`. The blind test with people and the real ring: TBD.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-018
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC. Not run on a board). No person looked at a real ring
 - **Amendment (owner, 2026-12-05, `docs/journal/2026-12-05-owner-approval-plan-13.md`; plan 13 annex B):** Run at every power level (DEFAULT, HIGH_LOCKED, HIGH) with the status frames of the product; the power-level axis is added when each procedure is written; a procedure that is still TBD stays a release condition and is not written in plan 13 (annex B).
 
 ### TC-019 Configuration persistence
@@ -363,10 +363,10 @@
 
 - **Verifies:** SYS-039
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N5 and P6. The same on a board.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-039
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 3 and 4 (2026-12-26, PC. Not run on a board)
 
 
 ### TC-040 Push request format
@@ -383,10 +383,10 @@
 
 - **Verifies:** SYS-041
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 39, section 6, rows N9 and P10. On a board: the same, with a search of the flash of the module.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-041
-- **Automated:** TBD
-- **Evidence:** TBD
+- **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC. Not run on a board)
 
 
 ### TC-042 Stable device name

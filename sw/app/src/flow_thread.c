@@ -344,11 +344,38 @@ void flow_thread_test_frame(const struct led_rgb *frame)
 }
 #endif
 
+static atomic_t pattern_wifi = ATOMIC_INIT(DP_NONE);
+static atomic_t pattern_button = ATOMIC_INIT(DP_NONE);
+static atomic_t light_off;
+static atomic_t max_percent = ATOMIC_INIT(100);
+
+void flow_thread_pattern_wifi(enum device_pattern p)
+{
+	(void)atomic_set(&pattern_wifi, (atomic_val_t)p);
+}
+
+void flow_thread_pattern_button(enum device_pattern p)
+{
+	(void)atomic_set(&pattern_button, (atomic_val_t)p);
+}
+
+void flow_thread_light(bool on) { (void)atomic_set(&light_off, on ? 0 : 1); }
+bool flow_thread_light_on(void) { return atomic_get(&light_off) == 0; }
+
+void flow_thread_max(uint8_t percent)
+{
+	(void)atomic_set(&max_percent, CLAMP(percent, FLOW_MAX_PERCENT_LEAST, 100U));
+}
+uint8_t flow_thread_max_percent(void) { return (uint8_t)atomic_get(&max_percent); }
+
 static void mux_device(void *user, struct frame_mux_device *to)
 {
-	/* Off by the button (SYS-017) and the patterns (SYS-018) wait for their requirements. */
+	enum device_pattern button = (enum device_pattern)atomic_get(&pattern_button);
+
 	ARG_UNUSED(user);
-	*to = (struct frame_mux_device){false, DP_NONE};
+	to->off = !flow_thread_light_on();
+	to->pattern = (button != DP_NONE) ? button : (enum device_pattern)atomic_get(&pattern_wifi);
+	to->max_percent = flow_thread_max_percent();
 }
 
 static bool mux_flow(void *user, struct frame_mux_flow *to)

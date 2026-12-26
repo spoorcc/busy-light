@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests of check_wifi_image.py. The build itself runs in scripts/sim_target.sh."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_wifi_image as image  # noqa: E402
+
+DRAM_USED = 367584
+OBJECTS_RAM = 4220
+USAGE = 2
+POLLS = 5
+SERVICES = """3fc8f90c 00000014 d __z_net_socket_service_dhcpv4_server
+3fcb1a6c 00000004 b __z_net_socket_service_idx_dhcpv4_server
+3fc8f920 00000014 d __z_net_socket_service_resolve_svc
+3fc8f934 00000028 d __z_net_socket_service_v4_svc
+"""
+
+ELF = """zephyr.elf  :
+section            size         addr
+.iram0.text       60200   1077411840
+.dram0.dummy      62352   1070071808
+.dram0.data       12688   1070134160
+.dram0.bss       164768   1070274624
+.text            646192   1107296256
+"""
+
+
+def test_dram_as_the_linker_counts_it() -> None:
+    assert image.dram_used(ELF) == DRAM_USED
+
+
+def test_static_ram_of_objects() -> None:
+    text = (
+        "a.obj  :\n.text.a 9 0\n.bss.x 100 0\n.data.y 20 0\n"
+        "b.obj :\n.noinit.s 4096 0\n.sbss.z 4 0\n.rodata 7 0\n"
+    )
+    assert image.static_ram(text) == OBJECTS_RAM
+
+
+def test_an_option_that_the_build_lost() -> None:
+    first = "# text\nCONFIG_A=y\nCONFIG_B=4096\nCONFIG_C=y\n"
+    second = 'CONFIG_B=6144\nCONFIG_C=n\nCONFIG_D="192.168.4.1"\n'
+    good = 'CONFIG_A=y\nCONFIG_B=6144\n# CONFIG_C is not set\nCONFIG_D="192.168.4.1"\n'
+    assert image.lost_options([first, second], good) == []
+    lost = image.lost_options([first, second], "CONFIG_B=4096\nCONFIG_C=y\n")
+    assert [t.split("=")[0] for t in lost] == ["CONFIG_A", "CONFIG_B", "CONFIG_C", "CONFIG_D"]
+
+
+@pytest.mark.parametrize(
+    ("flags", "good"),
+    [("0x5 0x11", True), ("0x5 0x1", False), ("0x4 0x11", False)],
+    ids=["good", "no-pull", "pin"],
+)
+def test_the_button(flags: str, good: bool) -> None:
+    assert image.button_has_pull_up(f"button-gpios = < &gpio0 {flags} >;   /* x */") is good
+
+
+def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tuple[Path, str]:
+    """A build folder, and tools that answer with fixed text."""
+    build = tmp_path / "build"
+    for part in ("web", "wifi", "net"):
+        folder = build / "CMakeFiles/app.dir/src" / part
+        folder.mkdir(parents=True)
+        (folder / "a.c.obj").touch()
+    zephyr = build / "zephyr"
+    zephyr.mkdir()
+    (zephyr / ".config").write_text(f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n")
+    (zephyr / "zephyr.bin").write_bytes(b"x" * 100)
+    (zephyr / "zephyr.dts").write_text("button-gpios = < &gpio0 0x5 0x11 >;\n")
+    (tmp_path / "elf").write_text(ELF.replace("164768", str(bss)))
+    names = "\n".join(image.NEEDED) + extra + "\n" + SERVICES
+    (tmp_path / "x-size").write_text(
+        f'#!/bin/sh\ncase "$2" in *.elf) cat "{tmp_path}/elf";; *) echo ".bss.a 40000 0";; esac\n'
+    )
+    (tmp_path / "x-nm").write_text(f"#!/bin/sh\necho '{names}'\n")
+    for tool in ("x-size", "x-nm"):
+        (tmp_path / tool).chmod(0o755)
+    return build, f"{tmp_path}/x-"
+
+
+def test_a_complete_check(tmp_path: Path) -> None:
+    build, prefix = fake_build(tmp_path, 160000)
+    conf = tmp_path / "wifi.conf"
+    conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
+    assert image.main([str(build), prefix, str(conf)]) == 0
+    assert image.main([str(build)]) == USAGE
+
+
+def test_a_socket_service_that_cannot_start(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The default of Zephyr was 3: no DHCP server on the chip (RV-054)."""
+    assert image.polls_needed(SERVICES) == POLLS
+    build, prefix = fake_build(tmp_path, 160000, polls=POLLS - 1)
+    conf = tmp_path / "wifi.conf"
+    conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
+    assert image.main([str(build), prefix, str(conf)]) == 1
+    assert "CONFIG_ZVFS_POLL_MAX" in capsys.readouterr().err
+
+
+def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    build, prefix = fake_build(tmp_path, 164768, "\nsim_wifi_join")
+    conf = tmp_path / "wifi.conf"
+    conf.write_text("CONFIG_WIFI=y\n")
+    (build / "zephyr/zephyr.dts").write_text("")
+    assert image.main([str(build), prefix, str(conf)]) == 1
+    err = capsys.readouterr().err
+    for text in ("CONFIG_WIFI=y", "static RAM of the image is not", "sim_wifi", "pull-up"):
+        assert text in err
+
+
+def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
+    """Plan 39 section 4.10."""
+    got: dict[str, str] = {}
+    for name in ("prj", "push_check", "poll_check", "wifi_check"):
+        got |= image.options((ROOT / f"sw/app/{name}.conf").read_text())
+    want = {
+        "CONFIG_LUMNAL_WIFI": "y",
+        "CONFIG_MBEDTLS_HEAP_SIZE": "60000",
+        "CONFIG_ESP32_WIFI_ENABLE_WPA3_SAE": "y",
+        "CONFIG_PSA_WANT_ALG_PBKDF2_HMAC": "y",
+        "CONFIG_NET_HOSTNAME_DYNAMIC": "y",
+        "CONFIG_WIFI_STA_AUTO_DHCPV4": "n",
+        "CONFIG_NET_DHCPV4_SERVER_OPTION_DNS_ADDRESS": '"192.168.4.1"',
+        "CONFIG_NET_DHCPV4_SERVER_ADDR_COUNT": "1",
+        "CONFIG_NET_DHCPV4_OPTION_NTP_SERVER": "y",
+        "CONFIG_NET_MAX_CONTEXTS": "10",
+        "CONFIG_NET_MAX_CONN": "10",
+        "CONFIG_ZVFS_POLL_MAX": "8",
+        "CONFIG_LOG_PRINTK": "n",
+    }
+    assert {k: got.get(k) for k in want} == want

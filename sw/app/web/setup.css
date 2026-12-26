@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The fields of the setup page, from the prototype of plan 29. */
+body[data-screen=networks], body[data-screen=other] {
+  --field: linear-gradient(180deg, #ecb243 0%, #e57513 100%);
+  --fg: var(--ink); --muted: #2f2614; --action: var(--deep); --action-fg: #fff;
+}
+body[data-screen=joining] { --field: linear-gradient(180deg, #f07a22 0%, #e55e02 100%); --fg: var(--ink); --muted: #2b1606; }
+body[data-screen=failed] { --field: linear-gradient(180deg, #b82020 0%, #961717 100%); --fg: #fff; --muted: #ffe3df; --action: #fff; --action-fg: #961717; }
+body[data-screen=done] { --field: linear-gradient(180deg, #246f6d 0%, #1e4e5a 60%); --muted: #d5e4e1; --action: var(--amber); }

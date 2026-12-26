@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/identity.c
++++ b/sw/app/src/net/identity.c
+@@ -265,7 +265,7 @@
+ 	uint8_t raw[TOKEN_RAW];
+ 	int rc = from_psa(psa_generate_random(raw, sizeof(raw)));
+ 
+-	rc = (rc == 0) ? cfg_service_set(CFG_SETTINGS, CFG_ID_NEW_TOKEN, raw, sizeof(raw)) : rc;
++	rc = (rc != 0) ? cfg_service_set(CFG_SETTINGS, CFG_ID_NEW_TOKEN, raw, sizeof(raw)) : rc;
+ 	if (rc == 0) {
+ 		(void)bin2hex(raw, sizeof(raw), public.token, sizeof(public.token));
+ 	}

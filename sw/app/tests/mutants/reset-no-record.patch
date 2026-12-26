@@ -1,0 +1,11 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -107,7 +107,7 @@
+ 		rc = change(j, CFG_ID_FALLBACK_PASSPHRASE, j->passphrase, PASSPHRASE_LEN);
+ 	}
+ 
+-	return (rc == 0) ? cfg_store_put(&j->store, j->tools->slot, j->len) : rc;
++	return rc;
+ }
+ 
+ /* Step 2. */

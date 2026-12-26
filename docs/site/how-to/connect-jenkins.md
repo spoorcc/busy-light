@@ -1,7 +1,7 @@
 # Show a Jenkins build on Lumnal
 
 :::{important}
-**Not available yet.** No hardware exists, and the firmware does not have Wi-Fi. The steps follow [draft requirements](repo:docs/requirements/system.md).
+**Not available yet.** No hardware exists. The firmware does this on a PC only, with a simulated radio. The pictures show a design prototype, and some screens of the real page are different.
 Try the [live web interface demo](../explanation/web-interface-flow.md).
 :::
 

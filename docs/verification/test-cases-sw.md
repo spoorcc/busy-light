@@ -15,7 +15,7 @@
 
 - **Verifies:** SW-002
 - **Level:** Unit / integration
-- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate needs a board.
+- **Procedure:** plan 36, section 6, row N10, shows only that no session blocks the frames. The frame rate and the lowest free heap need a board: `docs/verification/wifi-board-procedure.md`. `sw/app/tests/measure/` tests the code that measures.
 - **Expected result / pass criteria:** see acceptance criteria of SW-002
 - **Automated:** partly: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, simulation, where code takes no time. The frame rate is not measured)
@@ -253,10 +253,10 @@
 
 - **Verifies:** SW-026
 - **Level:** Integration
-- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, and `sw/app/tests/push_server/` with sockets that fail.
+- **Procedure:** plan 36, section 6, rows N2 and N7 to N9, with the limits of plan 39 (one connection at a time, ADR-0047), and `sw/app/tests/net_server/` with sockets that fail.
 - **Expected result / pass criteria:** see acceptance criteria of SW-026
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
-- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, host and simulation. Not run on a board); locks of the TLS library: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`
+- **Evidence:** `docs/verification/reports/sw-push-unit-and-simulation-tests.md` (2026-12-25, two connections at a time); `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, one connection at a time). Host and simulation, not run on a board; locks of the TLS library: `docs/verification/reports/sw-poll-unit-and-simulation-tests.md`
 
 ### TC-382 Storage of the device identity
 
@@ -284,3 +284,84 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-029
 - **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
 - **Evidence:** `docs/verification/reports/sw-poll-unit-and-simulation-tests.md` (2026-12-26, host and simulation. Not run on a board)
+
+### TC-389 Wi-Fi states and stored network
+
+- **Verifies:** SW-030
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N1 to N3, N14, N15 and P1 to P4. Now: `sw/app/tests/wifi_plan/`, `wifi_record/`, `wifi_thread/`, `wifi_port/`, `captive_dns/`, `web_setup/`, `web_json/`, `cfg_service/`, `poll_thread/`, and `sw/app/sim_tests/test_wifi.py`, `test_setup.py` and `test_web.py` with a simulated radio. `scripts/sim_target.sh` builds the image with the real Wi-Fi libraries.
+- **Expected result / pass criteria:** see acceptance criteria of SW-030
+- **Automated:** partial: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. A change of the address while the link stays is tested in `wifi_thread/` and not in the complete firmware. The real radio needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 to 4 and 7 (PC, no real radio)
+
+### TC-390 Sessions of the web interface
+
+- **Verifies:** SW-031
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N5 to N7, P5, P6 and P10: `sw/app/tests/web_login/`, `web_hash/`, `web_api/`, `sw/app/sim_tests/test_web.py`, `test_web_page.py` and `test_button.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-031
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC)
+
+### TC-391 Button and resets
+
+- **Verifies:** SYS-017, SYS-041
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N8, N9 and P9: `sw/app/tests/button/`, `reset/`, `cfg_store/`, `restart_hw/`, `app_start/`, `wifi_thread/` and `sw/app/sim_tests/test_button.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SYS-017, SYS-041
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. That the RAM of the chip keeps the request over a restart needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC)
+
+### TC-392 Limits of a web request
+
+- **Verifies:** SW-032
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N4, N7, N12 and P7. N12: `sw/app/tests/setup_net/` (two interfaces of the Zephyr IP stack) and `net_server/`. N7: `web_api/`. P7: `sw/app/sim_tests/test_push.py` and `test_web.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-032
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. The time of the hash is not part of the simulation and needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` (2026-12-26, PC, not the speed)
+
+### TC-393 Setup passphrase
+
+- **Verifies:** SW-033
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N10, N9, P9 and P10: `sw/app/tests/identity/`, `reset/`, `app_start/`, `sw/app/sim_tests/test_wifi.py` and `test_button.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-033
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. The quality of the random numbers needs a board
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 2 and 6 (PC, no real radio)
+
+### TC-394 Content of the web pages
+
+- **Verifies:** SW-034
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows P5 and P11: `sw/app/sim_tests/test_setup.py`, `test_web_page.py`, `sw/app/tests/text_out/`, `web_json/`, `web_setup/` and `scripts/tests/test_web_page.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-034
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`. A person looks at the pictures
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 3 and 5 (2026-12-26, PC, Chromium)
+
+### TC-395 Supervision of the network threads
+
+- **Verifies:** SW-035
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, row N13: `sw/app/tests/supervision/` and `restart_hw/`. The test does not stop a thread of the complete firmware: that is a step on the board.
+- **Expected result / pass criteria:** see acceptance criteria of SW-035
+- **Automated:** partly: `scripts/ci_sw.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` step 6 (2026-12-26, PC)
+
+### TC-396 List of events
+
+- **Verifies:** SW-036
+- **Level:** Unit / integration
+- **Procedure:** plan 39, section 6, rows N13 and P5: `sw/app/tests/event_log/`, `wifi_thread/`, `web_api/`, `app_start/`, `sw/app/sim_tests/test_web.py` and `test_web_page.py`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-036
+- **Automated:** yes: `scripts/ci_sw.sh`, `scripts/ci_sim.sh`
+- **Evidence:** `docs/verification/reports/sw-wifi-and-web-tests.md` steps 4 to 6 (2026-12-26, PC)
+
+### TC-397 A person follows the user documents
+
+- **Verifies:** SYS-012, SYS-017, SYS-041
+- **Level:** System, usability
+- **Procedure:** a person who did not write the text does each procedure of `docs/user/installation.md` and `docs/user/user-guide.md` on a device, without help. An observer writes each stop, question and wrong step.
+- **Expected result / pass criteria:** the person completes each procedure without help. Each wrong step gives a change of the text.
+- **Automated:** no
+- **Evidence:** none, not run: it needs a device and a person

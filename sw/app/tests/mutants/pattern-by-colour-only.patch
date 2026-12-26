@@ -1,0 +1,10 @@
+--- a/sw/app/src/device_pattern.c
++++ b/sw/app/src/device_pattern.c
+@@ -47,7 +47,6 @@
+ 
+ 	for (uint32_t i = GAP_FIRST; i < (GAP_FIRST + ARC); i++) {
+ 		f->ref[i] = dark;
+-		f->led[i] = dark;
+ 	}
+ 	f->ref[BOTTOM] = red;
+ 	f->led[BOTTOM] = red;

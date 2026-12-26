@@ -25,8 +25,10 @@
 #include "net/identity.h"
 #include "poll/poll_thread.h"
 #include "power_cap_zephyr.h"
-#include "sim_jenkins.h"
 #include "sim_state.h"
+#include "sim_wifi.h"
+#include "web/jenkins_api.h"
+#include "wifi/wifi_port_sim.h"
 
 LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 
@@ -34,11 +36,12 @@ LOG_MODULE_REGISTER(sim_panel, LOG_LEVEL_INF);
 #define ADDRESS "127.0.0.1"
 #define PORT CONFIG_LUMNAL_SIM_PANEL_PORT
 #define BODY_MAX 128U
-#define ANSWER_MAX MAX(SIM_STATE_JSON_MAX, SIM_JENKINS_JSON_MAX)
+#define ANSWER_MAX MAX(SIM_STATE_JSON_MAX, JENKINS_API_JSON_MAX)
 
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_hold = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
 static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
+static const struct gpio_dt_spec pin_button = GPIO_DT_SPEC_GET(PINS, button_gpios);
 
 /* ---- main loop side ---- */
 
@@ -68,6 +71,7 @@ static void on_pass(void *user, uint32_t now_ms)
 	set_pin(&pin_cc, st.inputs.cc_ok_1a5);
 	set_pin(&pin_hold, st.inputs.hold_ok);
 	set_pin(&pin_fault, st.inputs.fault_n);
+	set_pin(&pin_button, st.inputs.button);
 	if (sim_state_take_test(frame, CONFIG_LUMNAL_LED_COUNT, &seq)) {
 		flow_thread_test_frame(frame);
 	} else if (!sim_state_test_on()) {
@@ -162,15 +166,22 @@ static int push_info(char *json, size_t len)
 static int jenkins_info(char *json, size_t len)
 {
 	static struct poll_info info; /* only the HTTP thread */
+	struct text_out t = {.to = json, .cap = len};
 
 	poll_thread_info(&info);
-	return sim_jenkins_json(json, len, &info, cfg_service_state(CFG_CONNECTION));
+	jenkins_api_info(&t, &info, cfg_service_state(CFG_CONNECTION));
+	return text_fits(&t) ? (int)t.len : -ENOMEM;
+}
+
+static int jenkins_error(char *json, size_t len, int rc)
+{
+	return snprintf(json, len, "{\"error\":\"%s\"}", jenkins_api_error(rc));
 }
 
 static int on_jenkins(char *json, size_t len)
 {
 	static struct connection c; /* only the HTTP thread; it has the token until the end */
-	int rc = sim_jenkins_parse(json, len, &c);
+	int rc = jenkins_api_parse((const uint8_t *)json, len, &c);
 
 	rc = (rc == 0) ? poll_thread_set(&c) : rc;
 	mbedtls_platform_zeroize(&c, sizeof(c));
@@ -182,6 +193,24 @@ static int on_jenkins_remove(char *json, size_t len)
 	ARG_UNUSED(json);
 	ARG_UNUSED(len);
 	return poll_thread_remove();
+}
+
+static int wifi_info(char *json, size_t len)
+{
+	struct wifi_info info;
+
+	wifi_thread_info(&info);
+	return sim_wifi_json(json, len, &info);
+}
+
+static int on_wifi(char *json, size_t len)
+{
+	int rc = sim_wifi_post(json, len);
+
+	if (rc == 0) {
+		wifi_port_sim_changed();
+	}
+	return rc;
 }
 
 /* The panel is for the PC of the developer: a page of another site must not reach it. The server
@@ -331,17 +360,21 @@ PANEL_POST(res_test_end, on_flow_again);
 PANEL_POST(res_push, on_push);
 PANEL_POST(res_flow, on_flow);
 
-static char jenkins_body[SIM_JENKINS_BODY_MAX + 1U];
+static char jenkins_body[JENKINS_API_BODY_MAX + 1U];
 static struct panel_resource res_jenkins = {.get = jenkins_info,
 					    .post = on_jenkins,
-					    .refusal = sim_jenkins_error_json,
+					    .refusal = jenkins_error,
 					    .body = jenkins_body,
-					    .body_max = SIM_JENKINS_BODY_MAX};
+					    .body_max = JENKINS_API_BODY_MAX};
 static char jenkins_remove_body[BODY_MAX + 1U];
 static struct panel_resource res_jenkins_remove = {.post = on_jenkins_remove,
-						   .refusal = sim_jenkins_error_json,
+						   .refusal = jenkins_error,
 						   .body = jenkins_remove_body,
 						   .body_max = BODY_MAX};
+
+static char wifi_body[BODY_MAX + 1U];
+static struct panel_resource res_wifi = {
+    .get = wifi_info, .post = on_wifi, .body = wifi_body, .body_max = BODY_MAX};
 
 static uint16_t port = PORT;
 
@@ -363,6 +396,7 @@ PANEL_DETAIL(res_test_end, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_push, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_flow, BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_jenkins, BIT(HTTP_GET) | BIT(HTTP_POST), "application/json");
+PANEL_DETAIL(res_wifi, BIT(HTTP_GET) | BIT(HTTP_POST), "application/json");
 PANEL_DETAIL(res_jenkins_remove, BIT(HTTP_POST), "application/json");
 
 HTTP_SERVICE_DEFINE(sim_panel, ADDRESS, &port, CONFIG_HTTP_SERVER_MAX_CLIENTS, 4, NULL, NULL, NULL);
@@ -376,6 +410,7 @@ HTTP_RESOURCE_DEFINE(panel_test_end, sim_panel, "/test/end", &res_test_end_detai
 HTTP_RESOURCE_DEFINE(panel_push, sim_panel, "/push", &res_push_detail);
 HTTP_RESOURCE_DEFINE(panel_flow, sim_panel, "/flow", &res_flow_detail);
 HTTP_RESOURCE_DEFINE(panel_jenkins, sim_panel, "/jenkins", &res_jenkins_detail);
+HTTP_RESOURCE_DEFINE(panel_wifi, sim_panel, "/wifi", &res_wifi_detail);
 HTTP_RESOURCE_DEFINE(panel_jenkins_remove, sim_panel, "/jenkins/remove",
 		     &res_jenkins_remove_detail);
 

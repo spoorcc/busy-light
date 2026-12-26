@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: wifi_port
+tests:
+  lumnal.wifi_port:
+    timeout: 120

@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_json.c
++++ b/sw/app/src/web/web_json.c
+@@ -225,7 +225,7 @@
+ 	while ((i < count) && (strcmp(fields[i].name, name) != 0)) {
+ 		i++;
+ 	}
+-	if ((i == count) || ((*given & (1UL << i)) != 0U)) {
++	if (i == count) {
+ 		return "";
+ 	}
+ 	*given |= (uint32_t)(1UL << i);

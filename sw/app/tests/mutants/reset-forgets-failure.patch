@@ -1,0 +1,11 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -174,7 +174,7 @@
+ 	}
+ 	(void)open_store(j, flash->settings);
+ 	rc = reduce_and_replace(j);
+-	if ((rc != 0) || (others != 0)) {
++	if (rc != 0) {
+ 		return -ENOTEMPTY; /* CFG_ID_RESET stays */
+ 	}
+ 	(void)change(j, CFG_ID_RESET, NULL, 0U); /* step 5 */

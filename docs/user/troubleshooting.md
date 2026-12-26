@@ -1,8 +1,22 @@
 # Troubleshooting
 
-- **Status:** Draft -- placeholder, content to be written after requirements are approved
-- **Applies to:** product revision TBD (hardware / mechanical / firmware)
-- **Source requirements:** TBD
+- **Status:** Draft (assistant, 2026-12-26). Not tested on a device or by a person (TC-397), only in the PC simulation
+- **Applies to:** firmware with Wi-Fi, not released. Hardware and mechanical revision: TBD
+- **Source requirements:** SYS-010, SYS-012, SYS-017, SYS-018, SYS-041
 
-> Scope: Symptom, cause, action. Link each symptom to the indicator state table.
+The [User Guide](user-guide.md) has the table of the ring patterns.
 
+| What you see | Cause | Action |
+|---|---|---|
+| The setup page does not open | The phone did not open it by itself | Open `http://192.168.4.1` in a browser |
+| The phone cannot join the setup network | Another phone is in it, or the password is wrong | Disconnect the other phone. Compare the password with the label |
+| The setup network is gone | Lumnal stops it after 10 minutes | Hold the button for 5 seconds |
+| The setup page says that the password is wrong | The Wi-Fi password is not correct | Select **Try again** and enter it again |
+| The setup page does not show your network | The network is too far away, or it uses 5 GHz only | Put Lumnal nearer. Lumnal needs a network on 2.4 GHz |
+| The browser shows a warning | Lumnal makes its own certificate | Compare the fingerprint before you continue. See [Installation](installation.md) |
+| The address with `.local` does not open | Some phones do not support this type of address | Open the address with numbers from the setup page |
+| The page asks you to wait | There were too many wrong passwords | Wait 60 seconds |
+| You forgot the Lumnal password | Lumnal cannot show it | Hold the button for 5 seconds and do the setup again |
+| Two amber LEDs at the top and two at the bottom | Lumnal lost its network. It tries again by itself | Make sure that your router works. If its password changed, do the setup again |
+| The same pattern comes back after each start | Lumnal has a fault in its memory | Do a factory reset. If the pattern stays, do not use this device |
+| You lost the label | The password of the setup network is only on the label and in Lumnal | Connect Lumnal to a computer with a USB cable. Within 10 seconds of the start, hold the button for 3 seconds. Lumnal writes the password on the USB console |

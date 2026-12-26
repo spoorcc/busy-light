@@ -1,0 +1,11 @@
+--- a/sw/app/src/button/button.c
++++ b/sw/app/src/button/button.c
+@@ -6,7 +6,7 @@
+ {
+ 	uint32_t held = b->edge_ms - b->down_ms;
+ 
+-	if (b->early || b->stuck || (held > BUTTON_STUCK_MS)) {
++	if (b->stuck || (held > BUTTON_STUCK_MS)) {
+ 		return BA_NONE;
+ 	}
+ 	if (held >= BUTTON_FACTORY_MS) {

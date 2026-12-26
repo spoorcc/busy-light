@@ -30,6 +30,7 @@ from simulation import (
     FLOW,
     HIGH_UA,
     JSON_TYPE,
+    PENDING,
     PORT,
     ROOT,
     STALE,
@@ -41,6 +42,7 @@ from simulation import (
     ring,
     show,
     wait_for,
+    wait_wifi,
 )
 
 BOARD = ROOT / "hw/kicad/board/lumnal.kicad_pcb"
@@ -223,7 +225,7 @@ def test_refused_values(sim, path, values) -> None:
 
 # ---- settings (plan 33; TC-371, TC-373): the choice of a flow stays in the flash ----
 
-SAVED, PENDING, FULL = 0, 1, 3  # enum cfg_service_state
+SAVED, FULL = 0, 3  # enum cfg_service_state
 
 
 def test_the_chosen_flow_is_there_after_a_power_cut(sim) -> None:
@@ -266,9 +268,10 @@ def test_a_flash_file_with_other_bytes_does_not_stop_the_start(sim) -> None:
     flash = bytearray(path.read_bytes())
     flash[0x100000:0x108000] = bytes(range(256)) * 128
     path.write_bytes(flash)
+    sim.args.append("--new")  # the network is lost also, so do not wait for it
     sim.start()
-    state = wait_for(lambda s: s["preset"] == "default-status")
-    assert state["store"] == SAVED
+    wait_for(lambda s: s["preset"] == "default-status" and s["store"] == SAVED)
+    wait_wifi("setup")
     post("/flow", preset="level-gauge")
     wait_for(lambda s: s["preset"] == "level-gauge" and s["store"] == SAVED)
 

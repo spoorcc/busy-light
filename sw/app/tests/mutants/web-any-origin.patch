@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -491,7 +491,7 @@
+ 	const size_t scheme = strlen(ORIGIN);
+ 
+ 	return ((h->host[0] != '\0') && (strncmp(h->origin, ORIGIN, scheme) == 0) &&
+-		(strcmp(&h->origin[scheme], h->host) == 0))
++		(strncmp(&h->origin[scheme], h->host, strlen(h->host)) == 0))
+ 		   ? 0
+ 		   : 403;
+ }

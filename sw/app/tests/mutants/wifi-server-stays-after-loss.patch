@@ -1,0 +1,10 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -319,7 +319,6 @@
+ 		break;
+ 	case WA_OFFLINE:
+ 		setup_network(false);
+-		net_server_mode(NET_OFF, NULL, 0U);
+ 		poll_thread_online(false, 0U);
+ 		break;
+ 	case WA_STOP:

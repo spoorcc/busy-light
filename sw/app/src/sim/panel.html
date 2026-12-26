@@ -25,6 +25,7 @@
   button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: var(--radius-8); min-height: var(--control); padding: var(--space-4) var(--space-12); cursor: pointer; }
   button:hover { border-color: var(--accent); } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   select, input[type=number] { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-8); min-height: var(--control); padding: var(--space-4) var(--space-8); max-width: 100%; }
+  select { min-width: 0; max-width: 100%; }
   input[type=range] { flex: 1 1 120px; min-width: 0; } #refused { color: #ffb4a8; }
   input { accent-color: var(--accent); } input[type=color] { width: 48px; height: 36px; padding: var(--space-2); background: none; border: 1px solid var(--line); border-radius: var(--radius-8); }
   .row { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
@@ -42,6 +43,7 @@
   #jenkins-now + details, .after { margin-top: var(--space-12); }
   [hidden] { display: none !important; }
   #lost { display: none; color: #ffb4a8; } .lost #lost { display: block; } .lost #board { opacity: .4; }
+a { color: inherit; }
 </style>
 <main>
   <h1>Lumnal simulation</h1>
@@ -94,7 +96,7 @@
             <input id="jenkins-in-token" type="password" maxlength="64" autocomplete="new-password"></label>
           <label class="field"><span id="jenkins-cert-label"></span>
             <input id="jenkins-in-cert" type="file" accept=".pem,.crt,.cer,.der"></label>
-          <label class="field">Time server <input id="jenkins-in-time" maxlength="64" spellcheck="false"></label>
+          <label class="field">Time server (empty: automatic) <input id="jenkins-in-time" maxlength="64" spellcheck="false"></label>
           <p id="jenkins-error" class="problem" role="alert"></p>
           <div class="row after"><button>Save</button></div>
         </form>
@@ -120,6 +122,26 @@
         <div class="row"><button id="copy">Copy the command</button><span id="copied" role="status"></span></div>
         <p>Run the command in the folder of the repository. A test frame stays on the light until you go back to the flow.</p>
       </div>
+    </section>
+    <section>
+      <h2>Wi-Fi</h2>
+      <dl>
+        <dt>Device</dt><dd id="wifi-state" role="status"></dd>
+        <dt>Last error</dt><dd id="wifi-reason"></dd>
+      </dl>
+      <label>Network Home <select id="wifi-home">
+        <option value="ok">Works</option>
+        <option value="refuses">Refuses the password</option>
+        <option value="no_address">Gives no address</option>
+        <option value="gone">Is not there</option>
+      </select></label>
+      <p><a href="https://127.0.0.1:8443/" target="_blank" rel="noopener">Open the web interface</a>. The password is <b>simulation</b>, or the one that you made in the setup. The browser warns about the certificate.</p>
+      <p>The radio is simulated. The browser and the messages use the network of this computer.</p>
+    </section>
+    <section>
+      <h2>Button</h2>
+      <div class="row"><button id="press">Hold down</button><span id="holding" role="status"></span></div>
+      <p>Below 1 s: light off or on. 5 to 10 s: set up again. 10 to 20 s: factory reset. A press that begins in the first 10 s after a start has no function.</p>
     </section>
     <section>
       <h2>USB source</h2>
@@ -221,7 +243,8 @@ async function poll() {
       show();
       document.body.classList.remove("lost");
       // in turn with the frames: the simulation has few connections
-      if (polls++ % 10 === 0) await readJenkins();
+      if (polls % 10 === 0) await readJenkins();
+      if (polls++ % 5 === 0) await readWifi();
     }
   } catch { document.body.classList.add("lost"); }
   setTimeout(poll, 100);
@@ -247,6 +270,17 @@ $("slider").oninput = () => { $("percent").textContent = $("slider").value; };
 $("slider").onchange = () => push({ level: Number($("slider").value) }, "This source has no level.");
 $("preset").onchange = async () => { await post("/flow", { preset: $("preset").value }); $("preset").blur(); };
 $("end").onclick = () => post("/test/end", {});
+let pressed = 0; // the start of the press
+function press(down) {
+  if (down === Boolean(pressed)) return;
+  pressed = down ? Date.now() : 0;
+  post("/inputs", { button: down });
+}
+setInterval(() => setText("holding", pressed ? Math.floor((Date.now() - pressed) / 1000) + " s" : ""), 200);
+$("press").onpointerdown = (event) => { $("press").setPointerCapture(event.pointerId); press(true); };
+$("press").onpointerup = $("press").onpointercancel = $("press").onblur = () => press(false);
+$("press").onkeydown = (event) => { if (event.key === " " || event.key === "Enter") press(true); };
+$("press").onkeyup = () => press(false);
 for (const id of INPUTS) $(id).addEventListener("change", (event) => post("/inputs", { [id]: event.target.checked }));
 $("all").onclick = () => send(-1, $("colour").value.slice(1));
 $("one").onclick = () => send(selected, $("colour").value.slice(1));
@@ -262,8 +296,26 @@ async function pushInfo() {
   $("command").textContent = `LUMNAL_TOKEN=${info.token} python3 scripts/push_state.py success --pin ${info.pin}`;
 }
 
+// ---- Wi-Fi: the names are those of sim_wifi.c ----
+const WIFI = {
+  idle: "Not connected", setup: "Setup network is open", try: "Tries the new network", save: "Saves the network", done: "Setup is complete",
+  join: "Connects", online: "Connected", lost: "Connection lost, tries again", change: "Tries another network", change_save: "Saves the network",
+};
+const WIFI_REASONS = {
+  none: "None", refused: "Password refused", not_found: "Network not found", no_address: "No address", timeout: "No answer", not_saved: "Not saved",
+};
+async function readWifi() {
+  const answer = await fetch("/wifi").catch(() => null);
+  if (!answer || !answer.ok) return;
+  const now = await answer.json();
+  setText("wifi-state", now.ssid ? `${WIFI[now.state]}: ${now.ssid}` : WIFI[now.state]);
+  setText("wifi-reason", WIFI_REASONS[now.reason]);
+  if (document.activeElement !== $("wifi-home")) $("wifi-home").value = now.nets.find((net) => net.ssid === "Home").mode;
+}
+$("wifi-home").onchange = async () => { await post("/wifi", { net: "Home", mode: $("wifi-home").value }); $("wifi-home").blur(); };
+
 // ---- Ask Jenkins (plan 38 section 4.6) ----
-// [what happened, what to do]; the names are those of sim_jenkins.c
+// [what happened, what to do]; the names are those of jenkins_api.c
 const REASONS = {
   time: ["No time of day", "Lumnal needs the time to check the certificate. Check the time server."],
   name: ["Server name not found", "Check the address of the job."],
@@ -290,7 +342,7 @@ const REFUSALS = {
   token_again: ["token", "Enter the token again. It is stored only for the last server, user and certificate."],
   cert: ["cert", "Choose the certificate of an authority, or a server certificate that signed itself."],
   cert_text: ["cert", "Lumnal cannot store this certificate. Choose another one."],
-  time: ["time", "Enter the name of a time server, for example pool.ntp.org."],
+  time: ["time", "Enter the name of a time server, for example pool.ntp.org, or leave it empty."],
   full: [null, "The storage is full. Start the simulation again, then save. The last connection stays in use."],
   wiped: [null, "Start the simulation again, then save."],
   locked: [null, "The memory cannot be read. Nothing was changed."],
@@ -327,7 +379,7 @@ function showJenkins() {
     filled = c.url;
     field("url").value = c.url;
     field("user").value = c.user;
-    field("time").value = c.time || "pool.ntp.org";
+    field("time").value = c.time;
     $("jenkins-form").open = !there;
   }
   if (!there) return;

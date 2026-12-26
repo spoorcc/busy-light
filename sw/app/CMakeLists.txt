@@ -21,6 +21,13 @@ target_sources(app PRIVATE
   src/power_cap_hw.c
   src/power_cap_zephyr.c
   src/frame_mux.c
+  src/device_pattern.c
+  src/event_log.c
+  src/reset.c
+  src/restart_hw.c
+  src/supervision.c
+  src/button/button.c
+  src/button/button_zephyr.c
   src/flow_thread.c
   src/flow/flow_desc.c
   src/flow/flow_hosts.c
@@ -33,11 +40,15 @@ target_sources(app PRIVATE
 
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
-  target_sources(app PRIVATE src/net/push_body.c src/net/push_http.c src/net/identity.c
-                             src/net/net_limit.c src/net/push_server.c src/net/tls/tls_lock.c)
+  target_sources(app PRIVATE src/net/http_request.c src/net/push_body.c src/net/push_http.c
+                             src/net/setup_net.c src/net/text_out.c src/wifi/captive_dns.c
+                             src/net/identity.c src/net/net_limit.c src/net/net_server.c
+                             src/net/tls/tls_lock.c)
   zephyr_include_directories(src/net/tls) # the TLS library includes its files
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
 endif()
+
+target_sources_ifdef(CONFIG_LUMNAL_MEASURE app PRIVATE src/measure.c)
 
 # The poll of Jenkins (plan 38).
 if(CONFIG_LUMNAL_POLL)
@@ -48,6 +59,30 @@ if(CONFIG_LUMNAL_POLL)
                              src/poll/poll_thread.c)
   target_compile_definitions(app PRIVATE LUMNAL_BUILD_TIME=${LUMNAL_BUILD_TIME})
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_connect) # see src/net/net_limit.h
+endif()
+
+# Wi-Fi and the setup (plan 39).
+if(CONFIG_LUMNAL_WIFI)
+  target_sources(app PRIVATE src/web/jenkins_api.c src/web/web_answer.c
+                             src/web/web_api.c src/web/web_hash.c src/web/web_json.c
+                             src/web/web_login.c src/web/web_setup.c
+                             src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
+                             src/wifi/wifi_thread.c)
+  if(NOT CONFIG_ARCH_POSIX) # the simulation has src/wifi/wifi_port_sim.c
+    target_sources(app PRIVATE src/wifi/wifi_port_zephyr.c src/wifi/wifi_radio_esp.c)
+  endif()
+  # The pages: one compressed file each, with its security policy.
+  set(page_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/web_page.py)
+  set(tokens ${CMAKE_CURRENT_SOURCE_DIR}/../../docs/site/_static/tokens.css)
+  set(pages_c ${CMAKE_CURRENT_BINARY_DIR}/web_pages.c)
+  file(GLOB pages CONFIGURE_DEPENDS web/*)
+  add_custom_command(
+    OUTPUT ${pages_c}
+    COMMAND ${PYTHON_EXECUTABLE} -I ${page_py} ${pages_c}
+            setup=${CMAKE_CURRENT_SOURCE_DIR}/web/setup.html web=${CMAKE_CURRENT_SOURCE_DIR}/web/web.html
+    DEPENDS ${pages} ${page_py} ${tokens}
+    VERBATIM)
+  target_sources(app PRIVATE ${pages_c})
 endif()
 
 # The flows that ship with the firmware (SYS-061).
@@ -79,8 +114,11 @@ if(CONFIG_LUMNAL_SIM_PANEL)
   generate_inc_file_for_target(app src/sim/panel.html ${gen_dir}/panel.html.inc)
   zephyr_linker_sources(SECTIONS src/sim/sections-rom.ld)
   target_include_directories(app PRIVATE src)
-  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_jenkins.c src/sim/sim_panel.c
-                             src/sim/sim_state.c)
+  target_sources(app PRIVATE src/led_driver_sim.c src/sim/sim_panel.c
+                             src/sim/sim_state.c src/sim/sim_wifi.c
+                             src/wifi/wifi_port_sim.c)
+  # A restart starts the program again; its sockets must not stay open.
+  target_sources(native_simulator INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/sim/sim_restart_bottom.c)
 endif()
 # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

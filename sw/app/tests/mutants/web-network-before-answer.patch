@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -469,7 +469,7 @@
+ 	if ((wrong == NULL) && (info.state == W_ONLINE)) {
+ 		code = web_answer_done(to, 202);
+ 		to->keep = false;
+-		to->then = change_network;
++		change_network();
+ 		return code;
+ 	}
+ 	mbedtls_platform_zeroize(&next_net, sizeof(next_net));

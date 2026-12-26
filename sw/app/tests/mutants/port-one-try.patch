@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -30,7 +30,7 @@
+ #define ON_LOOK_MS 20
+ #define LEAVE_MS 2000U /* the driver did not tell the end */
+ #define AGAIN_MS 500U  /* the driver could not start the join */
+-#define TRIES 3U       /* a join often fails one time without a reason */
++#define TRIES 1U       /* a join often fails one time without a reason */
+ #define SETUP_CHANNEL 1U
+ #define MAC_LEN 6U
+ #define NO_RESULT (-1)

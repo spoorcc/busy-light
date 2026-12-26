@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The ESP32-C3-DevKitM-1 (plan 39 section 6.4): its USB connector goes to UART0, on GPIO20 and GPIO21.
+ * On our board these pins are unused inputs, which would silence the console. */
+/ {
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+	};
+};
+
+&lumnal_pins {
+	unused-io-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>, <&gpio0 3 GPIO_ACTIVE_HIGH>,
+			  <&gpio0 3 GPIO_ACTIVE_HIGH>;
+};

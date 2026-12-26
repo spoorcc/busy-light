@@ -523,7 +523,7 @@ def test_messages_and_polls_with_large_keys_together(sim, use, servers) -> None:
 # ---- M16: the section "Ask Jenkins" of the page ----
 
 PANEL = (ROOT / "sw/app/src/sim/panel.html").read_text()
-NAMES = (ROOT / "sw/app/src/sim/sim_jenkins.c").read_text()
+NAMES = (ROOT / "sw/app/src/web/jenkins_api.c").read_text()
 
 
 @pytest.fixture
@@ -703,4 +703,6 @@ def test_the_page_says_when_the_simulation_stopped_during_a_save(
 def test_the_form_fits_on_a_phone(page, width) -> None:
     page.set_viewport_size({"width": width, "height": 800})
     expect(page.locator(SAVE)).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for font in ("", "DejaVu Sans"):  # the second one is wide
+        page.evaluate("font => { document.body.style.fontFamily = font; }", font)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), font

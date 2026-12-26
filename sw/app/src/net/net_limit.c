@@ -9,7 +9,7 @@
 
 #define READ_US 20U /* a guess for the ESP32-C3, not measured */
 
-#define PLACES (CONFIG_LUMNAL_PUSH_WORKERS + (IS_ENABLED(CONFIG_LUMNAL_POLL) ? 1 : 0))
+#define PLACES (IS_ENABLED(CONFIG_LUMNAL_POLL) ? 2 : 1)
 
 /* An entry is written and read only by its own thread; thread is set once. */
 static struct limit {

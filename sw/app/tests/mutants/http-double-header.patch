@@ -1,0 +1,10 @@
+--- a/sw/app/src/net/http_request.c
++++ b/sw/app/src/net/http_request.c
+@@ -153,7 +153,6 @@
+ 		r->in_value = true;
+ 		r->present = r->head_done ? NONE : find(r); /* not behind a chunked body */
+ 		if (r->present != NONE) {
+-			r->bad |= r->seen & bit(r->present);
+ 			r->seen |= bit(r->present);
+ 		}
+ 	}

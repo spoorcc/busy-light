@@ -130,7 +130,7 @@ ZTEST(connection, test_certificate_and_time_server)
 	c.cert_len = CONNECTION_CERT_MAX + 1U;
 	zassert_equal(connection_check(&c), -CONNECTION_CERT);
 	zassert_ok(time_server("10.0.0.1:1123"));
-	zassert_equal(time_server(""), -CONNECTION_TIME);
+	zassert_ok(time_server(""), "the network or a public one (plan 39)");
 	zassert_equal(time_server("a b"), -CONNECTION_TIME);
 	zassert_equal(time_server("host:0"), -CONNECTION_TIME);
 	zassert_equal(time_server("https://host"), -CONNECTION_TIME);

@@ -1,0 +1,11 @@
+--- a/sw/app/src/reset.c
++++ b/sw/app/src/reset.c
+@@ -63,7 +63,7 @@
+  * the passphrase again, but a power cut before that must not lose the only one. */
+ static int reduce_settings(struct job *j)
+ {
+-	static const uint16_t of_setup[] = {CFG_ID_WIFI, CFG_ID_WEB_PASSWORD, CFG_ID_MARK_KEY};
++	static const uint16_t of_setup[] = {CFG_ID_WIFI, CFG_ID_WEB_PASSWORD};
+ 	const uint8_t kind = (uint8_t)j->kind;
+ 	int rc = 0;
+ 

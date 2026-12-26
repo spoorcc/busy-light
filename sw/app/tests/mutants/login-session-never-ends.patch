@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -136,7 +136,7 @@
+ 
+ static bool is_over(const struct web_session *s, int64_t now_ms)
+ {
+-	return ((now_ms - s->seen_ms) >= WEB_IDLE_MS) || ((now_ms - s->made_ms) >= WEB_SESSION_MS);
++	return (now_ms - s->seen_ms) >= WEB_IDLE_MS;
+ }
+ 
+ /* A free place, or that of the oldest session. */

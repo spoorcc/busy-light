@@ -37,6 +37,7 @@ static const struct json_obj_descr inputs_descr[] = {
     JSON_OBJ_DESCR_PRIM(struct sim_inputs, cc_ok_1a5, JSON_TOK_TRUE),
     JSON_OBJ_DESCR_PRIM(struct sim_inputs, hold_ok, JSON_TOK_TRUE),
     JSON_OBJ_DESCR_PRIM(struct sim_inputs, fault_n, JSON_TOK_TRUE),
+    JSON_OBJ_DESCR_PRIM(struct sim_inputs, button, JSON_TOK_TRUE),
 };
 
 static const struct json_obj_descr test_descr[] = {
@@ -252,9 +253,9 @@ int sim_state_frame_json(char *buf, size_t len)
 	add(buf, len, &used, "\"preset\":\"%s\",\"rank\":%u,\"held\":%u,\"store\":%u,\"test\":%s,",
 	    (status.preset != NULL) ? status.preset : "", status.rank, status.held, status.store,
 	    json_bool(test_on));
-	add(buf, len, &used, "\"cc_ok_1a5\":%s,\"hold_ok\":%s,\"fault_n\":%s,\"f\":[",
+	add(buf, len, &used, "\"cc_ok_1a5\":%s,\"hold_ok\":%s,\"fault_n\":%s,\"button\":%s,\"f\":[",
 	    json_bool(status.inputs.cc_ok_1a5), json_bool(status.inputs.hold_ok),
-	    json_bool(status.inputs.fault_n));
+	    json_bool(status.inputs.fault_n), json_bool(status.inputs.button));
 	for (size_t i = 0U; i < ARRAY_SIZE(shown); i++) {
 		add(buf, len, &used, "%s\"%02x%02x%02x\"", (i == 0U) ? "" : ",", shown[i].r,
 		    shown[i].g, shown[i].b);

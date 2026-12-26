@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -109,7 +109,7 @@
+  * in first_ms. */
+ static int read_request(uint32_t first_ms)
+ {
+-	uint32_t limit = first_ms;
++	uint32_t limit = first_ms + 60000U;
+ 
+ 	for (;;) {
+ 		size_t used = 0U;

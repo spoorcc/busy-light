@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -192,7 +192,7 @@
+ {
+ 	int code;
+ 
+-	http_request_begin(&request, (now.mode == NET_LAN) ? routes.lan : routes.setup, body,
++	http_request_begin(&request, (now.mode != NET_LAN) ? routes.lan : routes.setup, body,
+ 			   sizeof(body));
+ 	code = read_request(first_ms);
+ 	if (code == 0) {

@@ -60,9 +60,7 @@ int cfg_flash_zephyr_open_identity(struct cfg_flash *to)
 	return open_area(PARTITION_ID(id_partition), to);
 }
 
-#if defined(CONFIG_LUMNAL_POLL)
 int cfg_flash_zephyr_open_connection(struct cfg_flash *to)
 {
 	return open_area(PARTITION_ID(conn_partition), to);
 }
-#endif

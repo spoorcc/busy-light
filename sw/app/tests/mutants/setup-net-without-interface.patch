@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/setup_net.c
++++ b/sw/app/src/net/setup_net.c
+@@ -42,7 +42,7 @@
+ 	if (rc <= 0) {
+ 		return -ENODEV;
+ 	}
+-	rc = zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_BINDTODEVICE, &r, sizeof(r));
++	rc = zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_REUSEADDR, &(int){1}, sizeof(int));
+ 	return (rc == 0) ? 0 : -errno;
+ }
+ 

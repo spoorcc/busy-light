@@ -12,6 +12,7 @@ from __future__ import annotations
 import difflib
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -60,6 +61,20 @@ def test_entries_are_complete_and_point_at_real_files_and_suites() -> None:
         assert f"+++ b/{m['file']}" in (MUT_DIR / m["patch"]).read_text(), name
 
 
+def needs_zephyr(source: Path) -> bool:
+    """The file or a header beside it, also through another header, includes Zephyr."""
+    todo, seen = [source], set()
+    while todo:
+        path = todo.pop()
+        seen.add(path)
+        text = path.read_text()
+        if "#include <zephyr/" in text:
+            return True
+        beside = (path.parent / name for name in re.findall(r'^#include "([^"/]+)"', text, re.M))
+        todo += [p for p in beside if p.is_file() and p not in seen]
+    return False
+
+
 @pytest.mark.parametrize("name", sorted(load()))
 def test_the_patch_applies_cleanly_and_the_mutant_compiles(name: str, tmp_path: Path) -> None:
     mutant = load()[name]
@@ -75,9 +90,7 @@ def test_the_patch_applies_cleanly_and_the_mutant_compiles(name: str, tmp_path: 
     assert done.returncode == 0, done.stdout + done.stderr
     patched = tmp_path / mutant["file"]
     assert patched.read_text() != (REPO / mutant["file"]).read_text()
-    header = patched.with_suffix(".h")  # push_http.c gets Zephyr from its own header
-    text = patched.read_text() + (header.read_text() if header.is_file() else "")
-    if "#include <zephyr/" in text:
+    if needs_zephyr(patched):
         pytest.skip("needs Zephyr: run_mutants.sh reports a mutant that does not build")
     gcc = shutil.which("gcc")
     if gcc is None:

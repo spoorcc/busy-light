@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/http_request.c
++++ b/sw/app/src/net/http_request.c
+@@ -195,7 +195,7 @@
+ 			r->seen |= bit(r->present);
+ 		}
+ 	}
+-	if (r->present == COOKIE) {
++	if (false) {
+ 		for (size_t i = 0U; i < len; i++) {
+ 			if (!add_cookie(r, at[i])) {
+ 				r->bad |= bit(COOKIE);

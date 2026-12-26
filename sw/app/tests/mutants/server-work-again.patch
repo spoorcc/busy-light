@@ -1,0 +1,10 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -229,7 +229,6 @@
+ 	conn.begin_ms = k_uptime_get_32();
+ 	conn.len = 0U;
+ 	conn.at = 0U;
+-	then = NULL;
+ 	while (serve_one(first_ms)) {
+ 		first_ms = CONFIG_LUMNAL_NET_NEXT_MS;
+ 	}

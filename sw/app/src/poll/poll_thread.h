@@ -43,6 +43,13 @@ int poll_thread_set(struct connection *c);
  */
 int poll_thread_remove(void);
 
+/*
+ * Any thread (plan 39 section 4.2). false: the device has no network. Then no poll starts, and the
+ * result of a running one does not count. With CONFIG_LUMNAL_WIFI the start is false.
+ * dhcp_time_server: network order, 0: none. It is used when the user gave no time server.
+ */
+void poll_thread_online(bool online, uint32_t dhcp_time_server);
+
 /* Any thread, after the start. */
 void poll_thread_info(struct poll_info *to);
 

@@ -1,11 +1,11 @@
 --- a/sw/app/src/net/identity.c
 +++ b/sw/app/src/net/identity.c
-@@ -239,7 +239,7 @@
- 	drop_key();
- 	rc = (rc == 0) ? cfg_store_start(&store, flash, &slot[CFG_HEAD], &len) : rc;
- 	rc = (rc == 0) ? use_stored(&s, len) : rc;
--	rc = (rc == -ENOENT) ? make(&s) : rc; /* -EIO, -ENOTEMPTY: a fault, no new identity */
-+	rc = ((rc == -ENOENT) || (rc == -EIO)) ? make(&s) : rc; /* -EIO, -ENOTEMPTY: a fault, no new identity */
- 	if (rc != 0) {
- 		drop_key();
- 		mbedtls_platform_zeroize(&public, sizeof(public));
+@@ -371,7 +371,7 @@
+ 	make_names(from->mac);
+ 	rc = run_part(from->flash, stack, stack_size);
+ 	/* -EIO, -ENOTEMPTY: a fault, and no new identity */
+-	rc = (rc == -ENOENT) ? load_rest(from, stack, stack_size) : rc;
++	rc = ((rc == -ENOENT) || (rc == -EIO)) ? load_rest(from, stack, stack_size) : rc;
+ 	if (rc == 0) {
+ 		copy_to_settings();
+ 	}

@@ -36,12 +36,19 @@ enum cfg_service_state {
  * flash cannot be opened, -EIO. `flash` must stay valid. */
 int cfg_service_init(enum cfg_area area, const struct cfg_flash *flash);
 
+/* A buffer of CFG_SLOT_MAX that is free before the main loop runs, for reset_complete. Call
+ * cfg_service_init again after its use. */
+uint8_t *cfg_service_slot(void);
+
 /* Any thread. As cfg_records_get. */
 int cfg_service_get(enum cfg_area area, uint16_t id, void *to, size_t cap);
 
 /* Any thread. n = 0 deletes. 0, -EINVAL (cfg_records_set), -ENOSPC (settings too large), -EAGAIN
  * (no room before the next start), -ESHUTDOWN (after a wipe), -EROFS (locked or not clean). */
 int cfg_service_set(enum cfg_area area, uint16_t id, const void *from, size_t n);
+
+/* Any thread. The same for more records: all of them, in one save, or none (SW-030). */
+int cfg_service_set_all(enum cfg_area area, const struct cfg_change *c, size_t count);
 
 /* Any thread. The area is empty at once. Start the device again only when the state is
  * CFG_WIPED. 0 or -EROFS. */

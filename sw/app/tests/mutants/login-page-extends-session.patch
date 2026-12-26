@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -219,7 +219,7 @@
+ 			found = s;
+ 		}
+ 	}
+-	if ((found != NULL) && !automatic) {
++	if ((found != NULL) && (automatic || !automatic)) {
+ 		found->seen_ms = now_ms;
+ 	}
+ 	return found;

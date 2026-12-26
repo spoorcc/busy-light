@@ -34,6 +34,12 @@ void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), 
  */
 void power_cap_zephyr_pass(void);
 
+/*
+ * The main thread, during the start (plan 39 section 4.4): true: the inputs count as not valid, so
+ * the current stays at DEFAULT, and the passes feed the watchdog as always. false: normal work.
+ */
+void power_cap_zephyr_hold(bool hold);
+
 /* The main loop: a k_msleep loop, not a timer and not an interrupt (SW-010). Does not return. */
 void power_cap_zephyr_run(void);
 

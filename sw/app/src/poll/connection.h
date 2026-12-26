@@ -25,7 +25,7 @@ struct connection {
 	uint16_t path; /* where the path starts in url */
 	char user[CONNECTION_TEXT_MAX + 1U];
 	char token[CONNECTION_TEXT_MAX + 1U];
-	char time_server[CONNECTION_TEXT_MAX + 1U];
+	char time_server[CONNECTION_TEXT_MAX + 1U]; /* empty: that of the network */
 	uint16_t cert_len;
 	uint8_t cert[CONNECTION_CERT_MAX];
 };

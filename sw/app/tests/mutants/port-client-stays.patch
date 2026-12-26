@@ -1,0 +1,12 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -355,9 +355,6 @@
+ 	/* its event can be lost: the queue of net_mgmt has an end */
+ 	there = there && !wifi_radio_has(mac);
+ 	take();
+-	if (there) {
+-		client_went(mac);
+-	}
+ 	count = client.away_count;
+ 	(void)memcpy(away, client.away, sizeof(away));
+ 	client.away_count = 0U;

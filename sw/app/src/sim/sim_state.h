@@ -20,6 +20,7 @@ struct sim_inputs {
 	bool cc_ok_1a5;
 	bool hold_ok;
 	bool fault_n;
+	bool button; /* down */
 };
 
 struct sim_status {

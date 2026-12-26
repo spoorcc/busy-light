@@ -42,7 +42,7 @@ static uint32_t left(int64_t end)
 	return (ms > 0) ? (uint32_t)ms : 0U;
 }
 
-/* The next call on the socket ends at this time (see set_limit in push_server.c). */
+/* The next call on the socket ends at this time (see set_limit in net_server.c). */
 static bool set_limit(int fd, uint32_t ms)
 {
 	struct zsock_timeval t = {.tv_sec = (int32_t)(ms / 1000U),

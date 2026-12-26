@@ -1,0 +1,11 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -107,7 +107,7 @@
+ {
+ 	int rc;
+ 
+-	power_cap_zephyr_hold(true);
++	power_cap_zephyr_hold(false);
+ 	rc = start(flash, port, watchdog, identity);
+ 	power_cap_zephyr_hold(false);
+ 	return rc;

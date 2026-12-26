@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/identity.c
++++ b/sw/app/src/net/identity.c
+@@ -354,7 +354,7 @@
+ 		(void)is_passphrase(cfg_service_get(CFG_SETTINGS, CFG_ID_FALLBACK_PASSPHRASE,
+ 						    made.passphrase, IDENTITY_PASSPHRASE_LEN));
+ 	}
+-	if ((from->radio_on == NULL) || (from->radio_on() != 0)) {
++	if ((from->radio_on != NULL) && (from->radio_on() == 1)) {
+ 		LOG_ERR("no radio, so no random numbers for a new identity");
+ 		return -ENOTSUP;
+ 	}

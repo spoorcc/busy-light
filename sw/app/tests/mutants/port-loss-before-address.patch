@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -163,7 +163,7 @@
+ {
+ 	if (link == L_UP) {
+ 		tries++;
+-		if (!has_address && (tries < TRIES)) {
++		if (false) {
+ 			wanted = true; /* the plan still waits for the address */
+ 		} else {
+ 			wifi_thread_event(WE_LOST, attempt);

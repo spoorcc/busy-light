@@ -1,0 +1,11 @@
+--- a/sw/app/src/button/button.c
++++ b/sw/app/src/button/button.c
+@@ -30,7 +30,7 @@
+ 		b->edge_ms = now_ms;
+ 		b->early = b->down ? b->early : !b->started;
+ 	}
+-	if ((b->raw != b->down) && ((now_ms - b->edge_ms) >= BUTTON_BOUNCE_MS)) {
++	if ((b->raw != b->down) && ((now_ms - b->edge_ms) >= 1U)) {
+ 		b->down = b->raw;
+ 		if (!b->down) {
+ 			return released(b);

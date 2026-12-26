@@ -119,7 +119,7 @@ config LUMNAL_LED_DRIVER_STUB
 
 config LUMNAL_SIM_PANEL
 	bool "Simulation panel in the browser"
-	depends on ARCH_POSIX && LUMNAL_POLL
+	depends on ARCH_POSIX && LUMNAL_WIFI
 	help
 	  Plan 32, SYS-037. Shows the LEDs as on the PCB and sets the supply inputs. ARCH_POSIX keeps
 	  it out of every target image.
@@ -212,15 +212,6 @@ config LUMNAL_PUSH
 	help
 	  SYS-040, SYS-034, SW-026, SW-027. The device image has it off until the Wi-Fi plan.
 
-config LUMNAL_IDENTITY_ENTROPY
-	bool "Random numbers for a new key are good at the start"
-	default y if ARCH_POSIX
-	default n
-	help
-	  ADR-0008 item 2: on the ESP32-C3 the radio must run before a key is made. Without this
-	  option the firmware makes no identity. On the PC the numbers are not random at all: a key
-	  of the simulation protects nothing.
-
 config LUMNAL_PUSH_PORT
 	int "TCP port of the receiver"
 	default 8443 if ARCH_POSIX
@@ -232,15 +223,44 @@ config LUMNAL_PUSH_ADDRESS
 	default "127.0.0.1" if ARCH_POSIX
 	default "0.0.0.0"
 
-config LUMNAL_PUSH_WORKERS
-	int "Requests at the same time"
-	default 2
-	range 1 4
+config LUMNAL_SETUP_ADDRESS
+	string "IPv4 address of the device in its setup network"
+	default "127.0.0.1" if ARCH_POSIX
+	default "192.168.4.1"
+
+config LUMNAL_SETUP_MASK
+	string "Mask of the setup network"
+	default "255.0.0.0" if ARCH_POSIX
+	default "255.255.255.0"
+
+config LUMNAL_SETUP_PORT
+	int "TCP port of the setup page"
+	default 8080 if ARCH_POSIX
+	default 80
+	range 1 65535
+
+config LUMNAL_SETUP_DNS_PORT
+	int "UDP port of the name server in the setup network"
+	default 5353 if ARCH_POSIX
+	default 53
+	range 1 65535
+
+config LUMNAL_NET_FIRST_MS
+	int "Time for the first byte after the handshake (ms)"
+	default 1000
+	range 100 5000
 	help
-	  SW-026 [2].
+	  SW-026: one client at a time, so a silent one must go soon.
+
+config LUMNAL_NET_NEXT_MS
+	int "Time for the first byte of a next request (ms)"
+	default 300
+	range 50 5000
+	help
+	  Plan 39 section 4.5: a browser sends more requests in one connection. A push does not.
 
 config LUMNAL_PUSH_REQUEST_MS
-	int "Time limit of a request after the handshake (ms)"
+	int "Time limit of all requests of a connection after the handshake (ms)"
 	default 3000
 	range 500 10000
 	help
@@ -252,12 +272,12 @@ config LUMNAL_PUSH_RATE
 	range 1 100
 
 config LUMNAL_PUSH_STACK
-	int "Stack of a worker in bytes"
+	int "Stack of the server thread in bytes"
 	default 8192
 	range 4096 32768
 
 config LUMNAL_PUSH_PRIORITY
-	int "Priority of the workers: below the main loop and the flow thread"
+	int "Priority of the server thread: below the main loop and the flow thread"
 	default 5
 	range 3 14
 
@@ -279,6 +299,29 @@ config LUMNAL_POLL
 
 if LUMNAL_POLL
 
+config LUMNAL_WIFI
+	bool "Join a Wi-Fi network, with the setup of the device"
+	depends on PSA_WANT_ALG_PBKDF2_HMAC
+	help
+	  SYS-012, SYS-013, SW-030 (plan 39). The image of the device has it off only until the
+	  memory was measured on a board (D121, D123).
+
+config LUMNAL_MEASURE
+	bool "Write the lowest free memory to the console"
+	depends on LUMNAL_PUSH && SYS_HEAP_RUNTIME_STATS && MBEDTLS_MEMORY_DEBUG
+	help
+	  For a measurement on a board (SW-002, RISK-072). Not for a product.
+
+config LUMNAL_WIFI_STACK
+	int "Stack of the Wi-Fi thread in bytes"
+	default 4096
+	range 3072 16384
+
+config LUMNAL_WIFI_PRIORITY
+	int "Priority of the Wi-Fi thread: below the flow thread, above the server thread"
+	default 4
+	range 3 14
+
 config LUMNAL_POLL_LOOPBACK
 	bool "Permit a server on this PC"
 	depends on LUMNAL_SIM_PANEL
@@ -295,7 +338,7 @@ config LUMNAL_POLL_STACK
 	range 4096 32768
 
 config LUMNAL_POLL_PRIORITY
-	int "Priority of the poll thread: below the push workers"
+	int "Priority of the poll thread: below the server thread"
 	default 6
 	range 4 14
 

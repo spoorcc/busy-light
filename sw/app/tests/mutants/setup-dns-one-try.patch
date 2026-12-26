@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -488,7 +488,7 @@
+ 		if ((plan.state == W_SETUP) && !ap_on) {
+ 			setup_network(true); /* it failed: again */
+ 		}
+-		if (ap_on && !dns_on && ((k_uptime_get_32() - dns_ms) >= DNS_AGAIN_MS)) {
++		if (false && !dns_on && ((k_uptime_get_32() - dns_ms) >= DNS_AGAIN_MS)) {
+ 			open_dns();
+ 		}
+ 	}

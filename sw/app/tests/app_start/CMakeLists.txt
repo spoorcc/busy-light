@@ -12,7 +12,9 @@ target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/led_out/src ${APP
 # power_cap_hw.c.
 target_sources(app PRIVATE src/main.c
   ${APP}/tests/led_out/src/led_driver_stub.c ${APP}/tests/cfg_common/fake_flash.c
-  ${APP}/tests/power_cap_zephyr/src/fakes.c
+  ${APP}/tests/power_cap_zephyr/src/fakes.c ${APP}/tests/cfg_common/fake_restart.c
+  ${APP}/src/button/button.c ${APP}/src/button/button_zephyr.c ${APP}/src/device_pattern.c
+  ${APP}/src/event_log.c ${APP}/src/reset.c ${APP}/src/supervision.c
   ${APP}/src/app_start.c ${APP}/src/app_frame.c ${APP}/src/app_config.c
   ${APP}/src/power_cap.c ${APP}/src/led_out.c ${APP}/src/power_cap_zephyr.c
   ${APP}/src/flow_thread.c ${APP}/src/frame_mux.c ${APP}/src/crc32.c
