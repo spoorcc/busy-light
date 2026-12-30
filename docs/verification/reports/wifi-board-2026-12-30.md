@@ -206,7 +206,7 @@ A trial of 15 s does not show a slow leak, so the complete run came after it.
 | 20 clients at the same time | 20 362, of which 19 434 refused | 0.6 s | 0, 0 bytes |
 
 No restart, no failed send, no change of the Wi-Fi state, no open connection left. The lowest free value was 18 296 of 63 284 bytes (29 %) for the system heap and 37 592 of 52 000 bytes (72 %) for TLS. The device dropped received packets 1 833 times for lack of a buffer.
-The 196 bytes went one time and the value stayed the same in the two rounds after it. A run of another start of the board had the same value, 33 972 bytes free, without this round. So it is probably a block that the Wi-Fi library keeps.
+The 196 bytes went one time and the value stayed the same in the two rounds after it. A run of another start of the board had the same value, 33 972 bytes free, without this round. So it is probably a block that the Wi-Fi library keeps. The round of broken requests ran again from 18:31 to 18:43, with 1 126 tries: 0, 0 bytes. So the requests do not leak memory each time.
 The test did not send to the paths for Wi-Fi, reset, login, password and Jenkins.
 
 ## RGB LED
