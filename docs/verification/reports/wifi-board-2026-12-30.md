@@ -178,10 +178,25 @@ So the device does not lose its answers. The Wi-Fi library holds them and sends 
 
 UDP 5353 (mDNS) answered "closed" to a direct packet; the name uses a multicast address. The setup network was not scanned.
 
+## Load and leak test (S5), short trial
+
+17:16 to 17:22, image of `5604e965`, 15 s for each round, then a rest of 25 s. The script compares the memory that is free before the round and after the rest.
+
+| Round | Tries | Good message after it | Change of free memory (system, TLS) |
+|---|---|---|---|
+| Connections that stop in the middle | 21 | 0.5 s | 0, 0 bytes |
+| Broken TLS | 112 | 0.5 s | 0, 0 bytes |
+| Broken requests | 30 | 0.5 s | 0, 0 bytes |
+| Broken messages, with a good token | 19 | 0.5 s | 0, 0 bytes |
+| 20 clients at the same time | 755, of which 732 refused | 0.6 s | 0, 0 bytes |
+
+No restart, no failed send, no open connection left. "Failed to allocate net buffer" came 32 times: the device dropped packets that it received. The lowest free value of the system heap was 20 272 of 63 292 bytes (32 %).
+A trial of 15 s does not show a slow leak. The run with 10 min for each round is not complete.
+
 ## RGB LED
 
 From 12:42 the computer sent `meeting` and `free` one after the other. The owner saw the LED change between red and green. The brightness was not measured.
 
 ## Not run
 
-M6 to M8, T3, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.
+M6 to M8, T3, R1 to R12, S1 to S4, S6, and the complete run of S5. Most of them need a phone and the password of a home network.
