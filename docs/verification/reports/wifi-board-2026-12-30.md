@@ -1,6 +1,6 @@
 # Wi-Fi firmware on a development board, 2026-12-30
 
-- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M4, T1, T2 and T4.
+- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M5, T1, T2 and T4.
 - **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
 - **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free.
 
@@ -99,6 +99,25 @@ Lowest free after M4 and T4: system heap 12 208 of 55 232 bytes (22 %), TLS heap
 
 **T4 does not agree with the PC**, where all ten get an answer (SW-002). The log has 15 lines "Failed to allocate net buffer" in 2 s. The queue of the server holds 4 connections, and one message takes 0.5 s, so ten need more than 5 s in each case. After it the device worked as before: 5 of 5 pages in 0.7 s.
 
+## Jenkins and push together (M5)
+
+11:30 to 11:40, 10 min. A false Jenkins ran on a computer in the network (`fake_jenkins.py`, TLS, its certificate stored in the device). Flow `meeting-and-build`. Two differences from the procedure: the flow asks each 30 s, not each 10 s, and the ten messages at the same time came one time each minute, with single messages about each 2 s between them.
+
+| Measure | Result |
+|---|---|
+| Single messages | 284 of 284: 0.55 s (median), 1.47 s at most |
+| Polls | 15 of 21 good. 6 ended in the TLS handshake (`tls`) |
+| Ten at the same time, 9 times | 26 of 90 had an answer |
+| Lowest free, system heap | 17 224 of 55 316 bytes (31 %) |
+| Lowest free, TLS heap | 29 828 of 60 000 bytes (50 %) |
+| Restarts, failed allocations of the Wi-Fi library | None |
+
+Five of the failed polls were at most 3 s after a group of ten messages. The first one was at the start, together with a login and a new flow; its cause was not examined. After each one, the next poll was good, at most 30 s later.
+The log has about 190 lines of packets that were dropped, all in the seconds of the groups.
+An earlier run at 11:24 does not count: the device refused the connection data (`wiped`), because it had no restart after the removal, as planned.
+
+The heap has more room than in M2, because the setup network is off. **So the setup with a phone is the worst case that was measured: 22 % free.**
+
 ## Not run
 
-M5 to M8, T3, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.
+M6 to M8, T3, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.
