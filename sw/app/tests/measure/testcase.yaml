@@ -6,3 +6,7 @@ tests:
   lumnal.measure:
     timeout: 60
     harness: ztest
+  lumnal.measure.net:
+    timeout: 60
+    harness: ztest
+    extra_args: EXTRA_CONF_FILE=net.conf

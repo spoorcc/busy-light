@@ -7,6 +7,11 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/sys_heap.h>
 
+#if defined(CONFIG_NET_ARP)
+#include <arp.h> /* of Zephyr, not public */
+#include <zephyr/net/net_pkt.h>
+#endif
+
 #define EACH_MS 10000
 
 extern struct k_heap _system_heap;
@@ -26,6 +31,39 @@ void measure_read(struct measure *to)
 	to->tls_lowest = to->tls_size - MIN(used, to->tls_size);
 }
 
+#if defined(CONFIG_NET_ARP)
+static void print_neighbour(struct arp_entry *entry, void *user)
+{
+	ARG_UNUSED(user);
+	printk(" .%u", (unsigned int)entry->ip.s4_addr[3]);
+}
+
+void measure_net_read(struct measure_net *to)
+{
+	struct k_mem_slab *rx;
+	struct k_mem_slab *tx;
+	struct net_buf_pool *rx_data;
+	struct net_buf_pool *tx_data;
+
+	net_pkt_get_info(&rx, &tx, &rx_data, &tx_data);
+	to->rx_free = k_mem_slab_num_free_get(rx);
+	to->tx_free = k_mem_slab_num_free_get(tx);
+}
+
+/* On 2026-12-30 a board did not answer after an hour, without a line in the log. */
+static void print_net(void)
+{
+	struct measure_net m;
+
+	measure_net_read(&m);
+	printk("measure: packets free: rx %u of %u, tx %u of %u, neighbours:", m.rx_free,
+	       (unsigned int)CONFIG_NET_PKT_RX_COUNT, m.tx_free,
+	       (unsigned int)CONFIG_NET_PKT_TX_COUNT);
+	(void)net_arp_foreach(print_neighbour, NULL);
+	printk("\n");
+}
+#endif
+
 static void measure_run(void *a, void *b, void *c)
 {
 	ARG_UNUSED(a);
@@ -39,6 +77,9 @@ static void measure_run(void *a, void *b, void *c)
 		       (unsigned int)(k_uptime_get() / MSEC_PER_SEC), (unsigned int)m.system_lowest,
 		       (unsigned int)m.system_size, (unsigned int)m.tls_lowest,
 		       (unsigned int)m.tls_size);
+#if defined(CONFIG_NET_ARP)
+		print_net();
+#endif
 		k_msleep(EACH_MS);
 	}
 }

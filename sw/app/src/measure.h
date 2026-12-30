@@ -14,4 +14,12 @@ struct measure {
 
 void measure_read(struct measure *to);
 
+/* Network packets that are free now, with CONFIG_NET_ARP only. A leak makes the device silent. */
+struct measure_net {
+	unsigned int rx_free;
+	unsigned int tx_free;
+};
+
+void measure_net_read(struct measure_net *to);
+
 #endif

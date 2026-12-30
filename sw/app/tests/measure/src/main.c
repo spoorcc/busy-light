@@ -6,6 +6,10 @@
 
 #include "measure.h"
 
+#if defined(CONFIG_NET_ARP)
+#include <zephyr/net/net_pkt.h>
+#endif
+
 ZTEST(measure, test_the_lowest_value_stays)
 {
 	struct measure before;
@@ -32,5 +36,32 @@ ZTEST(measure, test_the_lowest_value_stays)
 	zassert_equal(after.tls_lowest, during.tls_lowest);
 	zassert_within(after.system_size, before.system_size, 64);
 }
+
+#if defined(CONFIG_NET_ARP)
+ZTEST(measure, test_a_packet_that_stays_is_counted)
+{
+	struct measure_net before;
+	struct measure_net during;
+	struct measure_net after;
+	struct net_pkt *tx;
+	struct net_pkt *rx;
+
+	measure_net_read(&before);
+	zassert_equal(before.tx_free, CONFIG_NET_PKT_TX_COUNT);
+	zassert_equal(before.rx_free, CONFIG_NET_PKT_RX_COUNT);
+	tx = net_pkt_alloc(K_NO_WAIT);
+	rx = net_pkt_rx_alloc(K_NO_WAIT);
+	zassert_not_null(tx);
+	zassert_not_null(rx);
+	measure_net_read(&during);
+	zassert_equal(during.tx_free, before.tx_free - 1U);
+	zassert_equal(during.rx_free, before.rx_free - 1U);
+	net_pkt_unref(tx);
+	net_pkt_unref(rx);
+	measure_net_read(&after);
+	zassert_equal(after.tx_free, before.tx_free);
+	zassert_equal(after.rx_free, before.rx_free);
+}
+#endif
 
 ZTEST_SUITE(measure, NULL, NULL, NULL, NULL, NULL);
