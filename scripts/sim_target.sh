@@ -117,8 +117,8 @@ console() { # BUILD UART: the USB connector of our board is not the one of a dev
 console build-c3 usb_serial
 console build-c3-wifi usb_serial
 console build-c3-measure uart0
-if grep '^CONFIG_LUMNAL_MEASURE=y' build-c3{,-push,-poll,-wifi}/zephyr/.config; then
-  echo "sim_target: the measurement is in an image for the device" >&2
+if grep -E '^CONFIG_LUMNAL_(MEASURE|DEVKIT_LED)=y' build-c3{,-push,-poll,-wifi}/zephyr/.config; then
+  echo "sim_target: the measurement or the LED of a development board is in an image for the device" >&2
   exit 1
 fi
 if grep -E '^CONFIG_(LUMNAL_)?WIFI=y' build-c3/zephyr/.config; then
