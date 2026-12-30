@@ -2,7 +2,7 @@
 
 - **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M5, T1, T2 and T4.
 - **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
-- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free.
+- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free. With the final memory split and buffers it has 33 % free.
 
 ## Board and image
 
@@ -163,7 +163,7 @@ So the device does not lose its answers. The Wi-Fi library holds them and sends 
 
 **Correction:** 32 send buffers and AMPDU, with the power saving on. The receive buffers stay reduced. `check_wifi_image.py` refuses an image without them. The lowest free value of the system heap was 18 576 of 63 284 bytes (29 %) in this run, without a phone setup.
 
-**Not known:** why the library holds the frames; its source is closed. The correction has one run with the scan. The setup with a phone and a long run with this setting are not done.
+**Not known:** why the library holds the frames; its source is closed. The correction has one run with the scan. The setup with a phone came later on the same day. A long run with this setting is not done.
 **The run of 12 h (M8) cannot pass before this is solved.**
 
 ## Open ports
@@ -208,6 +208,22 @@ A trial of 15 s does not show a slow leak, so the complete run came after it.
 No restart, no failed send, no change of the Wi-Fi state, no open connection left. The lowest free value was 18 296 of 63 284 bytes (29 %) for the system heap and 37 592 of 52 000 bytes (72 %) for TLS. The device dropped received packets 1 833 times for lack of a buffer.
 The 196 bytes went one time and the value stayed the same in the two rounds after it. A run of another start of the board had the same value, 33 972 bytes free, without this round. So it is probably a block that the Wi-Fi library keeps. The round of broken requests ran again from 18:31 to 18:43, with 1 126 tries: 0, 0 bytes. So the requests do not leak memory each time.
 The test did not send to the paths for Wi-Fi, reset, login, password and Jenkins.
+
+## Setup with a phone again (M2), final memory split and buffers
+
+21:33 to 21:36, image of commit `5604e965`. The owner approved the factory reset, and did the setup with a phone.
+
+| Measure | Result |
+|---|---|
+| Lowest free, system heap, until the device was connected | 20 816 of 63 168 bytes (33 %) |
+| Lowest free, TLS heap, until the device was connected | 50 776 of 52 000 bytes (98 %) |
+| Lowest free, TLS heap, with the web interface open after it | 37 600 of 52 000 bytes (72 %) |
+| Failed allocations, failed sends, restarts | None in the log |
+
+The value is above the working value of 25 %. It is one setup with one phone. The owner then changed the flow in the web interface three times.
+
+**Open fault: the answer to the factory reset did not arrive.** A script sent the request at 21:33. The device did the reset, but the script had no answer and stopped at its time limit of 15 s. One try was made.
+Probable cause, from the code and not tested: `serve()` closes the connection and calls `begin_reset()` immediately, so the chip can restart before the radio sends the answer. The web page can then show an error after a good reset. The change of the network (`change_network`) uses the same order and was not tried.
 
 ## RGB LED
 

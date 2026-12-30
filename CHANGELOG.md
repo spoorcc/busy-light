@@ -82,7 +82,7 @@ hardware paths to current ones.
 ### Changed
 
 - **Many messages at the same time** (SW-002, D124, plan 39): the device may refuse some of ten messages that arrive at the same moment. The user guide tells to send them again
-- **More memory for Wi-Fi, less for TLS** (RISK-072, D124, plan 39): 8 000 bytes move in the Wi-Fi image. The setup with a phone is not measured again yet
+- **More memory for Wi-Fi, less for TLS** (RISK-072, D124, plan 39): 8 000 bytes move in the Wi-Fi image. The setup with a phone has 33 % of the Wi-Fi heap free, before 22 %
 - **The certificate has the name of the device on the network** (SYS-034, ADR-0049, plan 39 step 2): `lumnal-xxxxxx.local`, from the MAC address. A stored identity without a setup passphrase is made new, so a simulation with an old flash file gets a new token and fingerprint
 - **The device answers one connection at a time** (SW-002, SW-026, SW-032, ADR-0047, plan 39 step 1, on the PC): a client that stops can delay the next message by at most 5 s. A client that sends nothing after the handshake loses its connection after 1 s. The answers to a push message are the same as before. The firmware needs one thread less, and the TLS memory is 60 000 bytes in place of 72 000
 - **KiCad 10.0.9 in CI and for the order files** (HW-008, HW-019): the stored board was saved with 10.0.9, and 10.0.8 writes some lines in another way. The image is pinned by digest.
