@@ -1,8 +1,8 @@
 # Wi-Fi firmware on a development board, 2026-12-30
 
-- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, step M1, and the first tries of M2.
+- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 and M2.
 - **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
-- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. After the correction a phone gets an address, but the setup page does not load: the Wi-Fi heap is too small.
+- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free.
 
 ## Board and image
 
@@ -60,6 +60,8 @@ The change sets 1 024 bytes, and `check_wifi_image.py` refuses less. The check f
 | 10:26, two times | Work queue 2 048 bytes, stack check on | "Stack overflow" in `net_socket_service`, which has 2 400 bytes |
 | 10:28 and 10:44 | Socket service 4 096 bytes | No packet from the phone. The setup network closed after 10 min, as planned |
 | 11:02 | The same | The phone gets an address and opens a connection. The browser shows `ERR_EMPTY_RESPONSE` |
+| 11:06 | Fewer Wi-Fi buffers | The same error. No failed allocation; one packet not sent (-105) |
+| 11:10 | Time limits on | The setup is complete: 8.5 s from the form to the address |
 
 **The stacks.** The DHCP server sends its offer from the system work queue, and its other answers from the socket service. `dhcpv4_send_offer` takes 640 bytes, and `dhcpv4_server_cb` with `dhcpv4_send_ack` 1 344 bytes. The Wi-Fi driver runs below them on the same stack.
 The first fault showed in `main`, because its stack is below that of the work queue. The PC simulation has no DHCP server of Zephyr, so it cannot show this (RV-054, T15).
@@ -72,6 +74,15 @@ The first fault showed in `main`, because its stack is below that of the work qu
 
 **The heap.** While the phone loaded the page, the lowest free value of the system heap was 1 572 of 55 188 bytes. The Wi-Fi library reported more than 40 failed allocations. This is the third result in the table of section 2 of the procedure.
 
+**Fewer buffers.** 4 fixed receive buffers in place of 10, at most 8 more in each direction in place of 32, and no groups of frames (AMPDU). The speed of the radio was not measured.
+
+| Lowest free, system heap | Before | After |
+|---|---|---|
+| No phone | 9 092 of 55 236 (16 %) | 19 600 of 55 264 (35 %) |
+| Phone, setup page | 1 572 of 55 188 (3 %) | 12 180 of 55 204 (22 %) |
+
+**The empty answer.** `net_server.c` sets `SO_RCVTIMEO` and `SO_SNDTIMEO` before it reads. Without `CONFIG_NET_CONTEXT_RCVTIMEO` and `CONFIG_NET_CONTEXT_SNDTIMEO` Zephyr refuses this, and the server closed each connection. The simulation uses the sockets of the PC, so it did not show this.
+
 ## Not run
 
-M2 is not complete. M3 to M8, T1 to T4, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.
+M3 to M8, T1 to T4, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.

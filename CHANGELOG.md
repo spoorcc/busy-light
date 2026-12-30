@@ -16,7 +16,7 @@ hardware paths to current ones.
 ### Added
 
 - **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal
-- **The Wi-Fi firmware starts on a real ESP32-C3** (SYS-013, SW-033, RISK-072, plan 39): it opens the setup network with WPA2 on a development board. With no phone connected, the lowest free memory of the Wi-Fi heap is 16 %. The setup page does not load on a phone yet, because the memory is too small
+- **The Wi-Fi firmware starts on a real ESP32-C3** (SYS-013, SW-033, RISK-072, plan 39): it opens the setup network with WPA2 on a development board. The setup with an Android phone works there, with 22 % of the Wi-Fi heap free. The web interface, push and Jenkins are not run on a board yet
 - **Corrections after a review of the Wi-Fi and web code** (RV-054, plan 39 step 8): on the chip, the setup network would give no address, and a stored certificate could stop the start. Cookies of another device can no longer block the login. The smaller corrections are in the review record
 - **First text of the setup, the user guide and troubleshooting** (SYS-012, SYS-017, SYS-041, plan 39 step 8): drafts, run only in the PC simulation
 - **An image and a procedure to measure the memory on a development board** (SW-002, RISK-072, plan 39 step 8). Nothing is measured yet
@@ -143,6 +143,7 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **The setup page did not load on a real device** (SYS-012, RISK-072, plan 39): the server closed each connection, because two options for time limits were off, and the Wi-Fi library used all of its memory. The image has the options now, and fewer Wi-Fi buffers
 - **A phone that joined the setup network stopped the device** (SYS-012, RISK-072, plan 39): the DHCP server of Zephyr needs more stack than the defaults, in two threads. Seen on a board, and corrected there
 - **The stack of the log thread was too small in the image with Wi-Fi** (RISK-072, plan 39): it used 772 bytes on a board, and had 768. It has 1 024 bytes now, and the check of the image refuses less
 - **README board renders show the full module marking of the packaging document**: the top view and the panel view show the ESP32-C3-MINI-1 marking (logo and wordmark, module name, FCC, IC and CMIIT lines, CE mark, Chinese company line, Specification Identifier XXH4, data matrix) at 0.05 mm cells, drawn as flat solids by `hw/kicad/gen/render_models.py`. The panel was built from the same preset without the order-package gates, so its identity text was not stamped; the bottom, layer and schematic images are unchanged.

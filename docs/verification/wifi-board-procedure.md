@@ -1,6 +1,6 @@
 # Wi-Fi on a development board: procedure and results
 
-- **Status:** Draft (assistant, 2026-12-26). Section 1 and step M1 were run on 2026-12-30, and M2 failed: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
+- **Status:** Draft (assistant, 2026-12-26). Section 1, M1 and M2 were run on 2026-12-30, M2 after four corrections: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
 - **Traces:** plan 39 section 6.4, SYS-012, SYS-013, SYS-026 (Draft), SYS-034, SYS-042, SW-002, SW-032, SW-033, RISK-072, ADR-0002.
 - **Board:** ESP32-C3-DEVKITM-1-N4X. It has no 36 LEDs, no button of ours and no supply detection. It answers questions about memory, radio and network only.
 - Values in square brackets are working values of the assistant.
@@ -46,8 +46,8 @@ Do each step without a restart, so that the lowest value stays. After each step,
 
 | # | Step | System, lowest free | TLS, lowest free | Works? |
 |---|---|---|---|---|
-| M1 | Start, setup network on, no phone | 8 968 of 55 240 (16 %) | 58 776 of 60 000 (98 %) | Yes, 2026-12-30 |
-| M2 | Setup from a phone until **Lumnal is connected** | 1 572 of 55 188 (3 %) | 59 216 of 60 000 (99 %) | No, 2026-12-30: failed allocations, no page |
+| M1 | Start, setup network on, no phone | 19 600 of 55 264 (35 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30 |
+| M2 | Setup from a phone until **Lumnal is connected** | 12 180 of 55 204 (22 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30, Android |
 | M3 | Log in to the web interface | | | |
 | M4 | 100 push messages, one after the other, with the page open | | | |
 | M5 | A poll of Jenkins each 10 s and 10 push messages at the same time, for 10 min | | | |
