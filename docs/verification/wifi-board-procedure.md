@@ -49,7 +49,7 @@ Do each step without a restart, so that the lowest value stays. After each step,
 | # | Step | System, lowest free | TLS, lowest free | Works? |
 |---|---|---|---|---|
 | M1 | Start, setup network on, no phone | 19 600 of 55 264 (35 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30 |
-| M2 | Setup from a phone until **Lumnal is connected** | 12 180 of 55 204 (22 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30, Android |
+| M2 | Setup from a phone until **Lumnal is connected** | 20 816 of 63 168 (33 %); before the last changes 12 180 of 55 204 (22 %) | 50 776 of 52 000 (98 %) | Yes, 2026-12-30, Android, two images |
 | M3 | Log in to the web interface | 12 208 of 55 232 (22 %), after M4 | 45 588 of 60 000 (76 %), after M4 | Yes, 2026-12-30, with a script |
 | M4 | 100 push messages, one after the other, with the page open | 12 208 of 55 232 (22 %) | 45 588 of 60 000 (76 %) | Yes, 2026-12-30, with a script |
 | M5 | A poll of Jenkins each 10 s and 10 push messages at the same time, for 10 min | 17 224 of 55 316 (31 %) | 29 828 of 60 000 (50 %) | In part, 2026-12-30: single messages yes, groups of ten no; see the report |
