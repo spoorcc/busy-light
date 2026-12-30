@@ -118,6 +118,26 @@ An earlier run at 11:24 does not count: the device refused the connection data (
 
 The heap has more room than in M2, because the setup network is off. **So the setup with a phone is the worst case that was measured: 22 % free.**
 
+## The device left the network without a message
+
+**Open fault, cause not known.** The device was online from 11:29:40 and took its last message at 11:40. At 12:38 it did not answer any more.
+
+| Observation, 12:38 to 12:40 | Result |
+|---|---|
+| Ping | 25 of 25 lost. The router answered |
+| Ports 443 and 80 | No answer in the time limit |
+| Address resolution (ARP) on the computer | The entry of the device was valid |
+| Threads of the device for received packets | They used time when the computer sent packets |
+| Log | No error, no change of the Wi-Fi state, no restart. The heaps did not change |
+
+So the device received packets, but its answers did not arrive. The time of the start of the fault is not known: between 11:40 and 12:38. A restart with a new image at 12:41 made it work again.
+The measurement image now also prints the free network packets and the known neighbours each 10 s. After the restart all packets were free.
+**The run of 12 h (M8) cannot pass before this is solved.**
+
+## RGB LED
+
+From 12:42 the computer sent `meeting` and `free` one after the other. The owner saw the LED change between red and green. The brightness was not measured.
+
 ## Not run
 
 M6 to M8, T3, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.

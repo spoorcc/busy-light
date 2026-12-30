@@ -48,7 +48,10 @@ if(CONFIG_LUMNAL_PUSH)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
 endif()
 
-target_sources_ifdef(CONFIG_LUMNAL_MEASURE app PRIVATE src/measure.c)
+if(CONFIG_LUMNAL_MEASURE)
+  target_sources(app PRIVATE src/measure.c)
+  target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/net/l2/ethernet) # arp.h
+endif()
 target_sources_ifdef(CONFIG_LUMNAL_DEVKIT_LED app PRIVATE src/led_driver_devkit.c
                                                           src/led_driver_devkit_ws2812.c)
 
