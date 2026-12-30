@@ -22,6 +22,13 @@ STACKS_MIN = {
     "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE": 2048,  # the DHCP offer to a phone went over 1024
     "CONFIG_NET_SOCKETS_SERVICE_STACK_SIZE": 4096,  # the DHCP server went over 2400
 }
+# RISK-072: with less than this the Wi-Fi library held what the board sent, for up to a minute
+# (2026-12-30). One of the two is not enough while the radio saves power.
+SEND_NEEDS = {
+    "CONFIG_ESP32_WIFI_DYNAMIC_TX_BUFFER_NUM": "32",
+    "CONFIG_ESP32_WIFI_AMPDU_TX_ENABLED": "y",
+    "CONFIG_ESP32_WIFI_AMPDU_RX_ENABLED": "y",
+}
 POLL_EVENT = 20  # struct net_socket_service_event of Zephyr v4.5.0
 ARGUMENTS = 3  # at least: one file with options
 RAM_SECTION = re.compile(r"\.(s?bss|s?data|noinit)")
@@ -91,6 +98,12 @@ def small_stacks(config: str) -> list[str]:
     ]
 
 
+def weak_sending(config: str) -> list[str]:
+    """These values stopped the answers of the board after some minutes of load."""
+    got = options(config)
+    return [f"{name} is not {v}" for name, v in SEND_NEEDS.items() if got.get(name) != v]
+
+
 def run(*command: str) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
@@ -126,6 +139,7 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
     if needed > polls:
         findings.append("the socket service cannot start: CONFIG_ZVFS_POLL_MAX")
     findings += small_stacks(config)
+    findings += weak_sending(config)
     if not button_has_pull_up((zephyr / "zephyr.dts").read_text()):
         findings.append("the pin of the button has no pull-up")
     return findings

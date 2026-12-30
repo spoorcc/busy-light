@@ -143,10 +143,40 @@ The measurement image now also prints the free network packets and the known nei
 | 200 pings in 51 s, with a long wait | 29 answers, 46 s to 57 s late. They came almost at the same moment |
 | Ping to the router from the same computer | 40 of 40, 2 ms |
 
-So the device does not lose its answers. The Wi-Fi library holds them and sends them much later. The probable cause is the power saving of the radio, which sleeps between the beacons of the router. **This is not proven.** A test image with the power saving off runs since 13:14.
+So the device does not lose its answers. The Wi-Fi library holds them and sends them much later.
 
-Power saving off is not a solution for the product yet. The receiver then takes about 82 mA all the time. The heat analysis of the regulator allows [70] mA on average in the worst case (`analysis-regulator-heat.md`).
+**First idea: the power saving of the radio. It was not the complete cause.** With the power saving off, the board ran from 13:14 to 16:14 without a fault: 36 of 36 checks, one each 5 min. That was almost without traffic. At 16:18 a scan of all UDP ports started, and the same fault came in the first minute, also with the power saving off.
+
+**Trigger.** The scan makes the fault in seconds. The table uses datagrams to closed UDP ports, 500 each second: "short" is 5 000, "long" is 20 000, "scan" is all UDP ports after a long one. Each run starts after a restart. "Reduced" is 8 send buffers and no groups of frames (AMPDU), the setting of `3ad12e3`.
+
+| Setting | Power saving | Run | Failed sends | Pings just after the load |
+|---|---|---|---|---|
+| Reduced | Off | Short, two times | 348 and 17 | 0 of 10, and 10 of 10 |
+| Reduced | Off | Long | 872 | 0 of 10 |
+| All defaults of the library | Off | Short | 0 | 10 of 10, but only 240 bytes of the system heap were free |
+| AMPDU on | Off | Short, and long two times | 0 | 10 of 10 |
+| 32 send buffers | Off | Short, long two times, and scan | 0 | 10 of 10 |
+| Both | Off | Long, two times | 0 | 10 of 10 |
+| AMPDU on | On | Scan | 7 736 | 0 of 10, and no answer until the end |
+| 32 send buffers | On | Scan, two times | 838 and 733 | 0 of 10, good again 15 s later |
+| **Both** | **On** | **Scan** | **0** | **10 of 10** |
+
+**Correction:** 32 send buffers and AMPDU, with the power saving on. The receive buffers stay reduced. `check_wifi_image.py` refuses an image without them. The lowest free value of the system heap was 18 576 of 63 284 bytes (29 %) in this run, without a phone setup.
+
+**Not known:** why the library holds the frames; its source is closed. The correction has one run with the scan. The setup with a phone and a long run with this setting are not done.
 **The run of 12 h (M8) cannot pass before this is solved.**
+
+## Open ports
+
+`nmap` (TCP) and a script (UDP) on all 65 535 ports, on the home network. Closed ports answered, so the scans are valid.
+
+| Port | Use |
+|---|---|
+| TCP 443 | Web interface and messages. All other TCP ports are closed, also port 80 |
+| UDP 68 | DHCP client |
+| One UDP port that changes at each start (33308, 58549, 56993, 35469) | Probably the DNS client, which takes a random port |
+
+UDP 5353 (mDNS) answered "closed" to a direct packet; the name uses a multicast address. The setup network was not scanned.
 
 ## RGB LED
 
