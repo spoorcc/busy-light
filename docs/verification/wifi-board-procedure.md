@@ -40,6 +40,8 @@ Write each result as observed. An empty result field means "not run". Do section
 The line `measure:` has the lowest free memory since the start, in bytes, for two heaps: `system` (Wi-Fi library) and `tls`.
 Each 30 seconds the console also shows the used part of each stack.
 
+The RGB LED of the board shows the first LED of the ring, at 1/8 of the brightness. The current limit of the ring is out of use in this image.
+
 ## 2. Memory (RISK-072, first)
 
 Do each step without a restart, so that the lowest value stays. After each step, write the last line `measure:`.

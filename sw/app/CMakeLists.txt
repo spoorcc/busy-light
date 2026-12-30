@@ -49,6 +49,8 @@ if(CONFIG_LUMNAL_PUSH)
 endif()
 
 target_sources_ifdef(CONFIG_LUMNAL_MEASURE app PRIVATE src/measure.c)
+target_sources_ifdef(CONFIG_LUMNAL_DEVKIT_LED app PRIVATE src/led_driver_devkit.c
+                                                          src/led_driver_devkit_ws2812.c)
 
 # The poll of Jenkins (plan 38).
 if(CONFIG_LUMNAL_POLL)

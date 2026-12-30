@@ -112,10 +112,16 @@ config LUMNAL_LED_I_DARK_UA
 
 config LUMNAL_LED_DRIVER_STUB
 	bool "Use the logged no-op LED driver"
-	default n if LUMNAL_SIM_PANEL
+	default n if LUMNAL_SIM_PANEL || LUMNAL_DEVKIT_LED
 	default y
 	help
 	  The real driver (out of scope) sets this to n and supplies led_driver_send.
+
+config LUMNAL_DEVKIT_LED
+	bool "Show the first LED of the ring on the RGB LED of a development board"
+	depends on LED_STRIP
+	help
+	  For a development board only, with dev_board.overlay. Never for the device: it drives one LED.
 
 config LUMNAL_SIM_PANEL
 	bool "Simulation panel in the browser"
