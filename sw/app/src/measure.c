@@ -9,6 +9,7 @@
 
 #if defined(CONFIG_NET_ARP)
 #include <arp.h> /* of Zephyr, not public */
+#include <zephyr/net/net_context.h>
 #include <zephyr/net/net_pkt.h>
 #endif
 
@@ -29,6 +30,9 @@ void measure_read(struct measure *to)
 	mbedtls_memory_buffer_alloc_max_get(&used, &blocks);
 	to->tls_size = CONFIG_MBEDTLS_HEAP_SIZE;
 	to->tls_lowest = to->tls_size - MIN(used, to->tls_size);
+	to->system_free = s.free_bytes;
+	mbedtls_memory_buffer_alloc_cur_get(&used, &blocks);
+	to->tls_free = to->tls_size - MIN(used, to->tls_size);
 }
 
 #if defined(CONFIG_NET_ARP)
@@ -36,6 +40,12 @@ static void print_neighbour(struct arp_entry *entry, void *user)
 {
 	ARG_UNUSED(user);
 	printk(" .%u", (unsigned int)entry->ip.s4_addr[3]);
+}
+
+static void count_context(struct net_context *context, void *user)
+{
+	ARG_UNUSED(context);
+	(*(unsigned int *)user)++;
 }
 
 void measure_net_read(struct measure_net *to)
@@ -48,6 +58,8 @@ void measure_net_read(struct measure_net *to)
 	net_pkt_get_info(&rx, &tx, &rx_data, &tx_data);
 	to->rx_free = k_mem_slab_num_free_get(rx);
 	to->tx_free = k_mem_slab_num_free_get(tx);
+	to->connections = 0U;
+	net_context_foreach(count_context, &to->connections);
 }
 
 /* On 2026-12-30 a board did not answer after an hour, without a line in the log. */
@@ -56,9 +68,9 @@ static void print_net(void)
 	struct measure_net m;
 
 	measure_net_read(&m);
-	printk("measure: packets free: rx %u of %u, tx %u of %u, neighbours:", m.rx_free,
-	       (unsigned int)CONFIG_NET_PKT_RX_COUNT, m.tx_free,
-	       (unsigned int)CONFIG_NET_PKT_TX_COUNT);
+	printk("measure: packets free: rx %u of %u, tx %u of %u, connections %u, neighbours:",
+	       m.rx_free, (unsigned int)CONFIG_NET_PKT_RX_COUNT, m.tx_free,
+	       (unsigned int)CONFIG_NET_PKT_TX_COUNT, m.connections);
 	(void)net_arp_foreach(print_neighbour, NULL);
 	printk("\n");
 }
@@ -77,6 +89,8 @@ static void measure_run(void *a, void *b, void *c)
 		       (unsigned int)(k_uptime_get() / MSEC_PER_SEC), (unsigned int)m.system_lowest,
 		       (unsigned int)m.system_size, (unsigned int)m.tls_lowest,
 		       (unsigned int)m.tls_size);
+		printk("measure: free now: system %u, tls %u\n", (unsigned int)m.system_free,
+		       (unsigned int)m.tls_free);
 #if defined(CONFIG_NET_ARP)
 		print_net();
 #endif

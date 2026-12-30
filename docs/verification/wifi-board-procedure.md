@@ -37,7 +37,7 @@ Write each result as observed. An empty result field means "not run". Do section
 
 **If the console stays empty:** make sure that the cable is for data. Press the button RST on the board.
 
-The line `measure:` has the lowest free memory since the start, in bytes, for two heaps: `system` (Wi-Fi library) and `tls`.
+The line `measure:` has the lowest free memory since the start, in bytes, for two heaps: `system` (Wi-Fi library) and `tls`. The line `measure: free now` has the free memory at this moment. When it goes down after each load and does not come back, memory leaks.
 Each 30 seconds the console also shows the used part of each stack.
 
 The RGB LED of the board shows the first LED of the ring, at 1/8 of the brightness. The current limit of the ring is out of use in this image.
