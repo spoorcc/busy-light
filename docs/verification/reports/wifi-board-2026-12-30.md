@@ -191,7 +191,23 @@ UDP 5353 (mDNS) answered "closed" to a direct packet; the name uses a multicast 
 | 20 clients at the same time | 755, of which 732 refused | 0.6 s | 0, 0 bytes |
 
 No restart, no failed send, no open connection left. "Failed to allocate net buffer" came 32 times: the device dropped packets that it received. The lowest free value of the system heap was 20 272 of 63 292 bytes (32 %).
-A trial of 15 s does not show a slow leak. The run with 10 min for each round is not complete.
+A trial of 15 s does not show a slow leak, so the complete run came after it.
+
+## Load and leak test (S5), complete run
+
+17:25 to 18:28, the same image without a restart after the trial. 10 min for each round, then a rest of 2 min.
+
+| Round | Tries | Good message after it | Change of free memory (system, TLS) |
+|---|---|---|---|
+| Connections that stop in the middle | 1 112 | 0.5 s | 0, 0 bytes |
+| Broken TLS | 2 956 | 0.7 s | 0, 0 bytes |
+| Broken requests | 1 131 | 0.5 s | -196, 0 bytes |
+| Broken messages, with a good token | 959 | 0.5 s | 0, 0 bytes |
+| 20 clients at the same time | 20 362, of which 19 434 refused | 0.6 s | 0, 0 bytes |
+
+No restart, no failed send, no change of the Wi-Fi state, no open connection left. The lowest free value was 18 296 of 63 284 bytes (29 %) for the system heap and 37 592 of 52 000 bytes (72 %) for TLS. The device dropped received packets 1 833 times for lack of a buffer.
+The 196 bytes went one time and the value stayed the same in the two rounds after it. A run of another start of the board had the same value, 33 972 bytes free, without this round. So it is probably a block that the Wi-Fi library keeps.
+The test did not send to the paths for Wi-Fi, reset, login, password and Jenkins.
 
 ## RGB LED
 
@@ -199,4 +215,4 @@ From 12:42 the computer sent `meeting` and `free` one after the other. The owner
 
 ## Not run
 
-M6 to M8, T3, R1 to R12, S1 to S4, S6, and the complete run of S5. Most of them need a phone and the password of a home network.
+M6 to M8, T3, R1 to R12, S1 to S4 and S6. Most of them need a phone and the password of a home network.
