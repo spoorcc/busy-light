@@ -90,6 +90,8 @@ A server needs the push token to change the light.
    > **NOTE:** Lumnal shows the push token only one time.
 4. Store the push token in your server. Do not put it in a file that other people can read.
 
+> **NOTE:** Lumnal can refuse a message when many messages arrive at the same time. Set your server to send a refused message again.
+
 ## Show the builds of a Jenkins server
 
 Lumnal can show Jenkins builds in two ways. Select the one that you need:
