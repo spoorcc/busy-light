@@ -10,6 +10,9 @@ struct measure {
 	size_t system_lowest;
 	size_t tls_size;
 	size_t tls_lowest;
+	/* free now: a leak shows here, also below an old peak */
+	size_t system_free;
+	size_t tls_free;
 };
 
 void measure_read(struct measure *to);
@@ -18,6 +21,7 @@ void measure_read(struct measure *to);
 struct measure_net {
 	unsigned int rx_free;
 	unsigned int tx_free;
+	unsigned int connections; /* open network contexts */
 };
 
 void measure_net_read(struct measure_net *to);
