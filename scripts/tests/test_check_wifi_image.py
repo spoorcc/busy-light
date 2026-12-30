@@ -136,6 +136,9 @@ def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
         "CONFIG_NET_MAX_CONTEXTS": "10",
         "CONFIG_NET_MAX_CONN": "10",
         "CONFIG_ZVFS_POLL_MAX": "8",
+        # without them the server closes each connection before it reads (a board, 2026-12-30)
+        "CONFIG_NET_CONTEXT_RCVTIMEO": "y",
+        "CONFIG_NET_CONTEXT_SNDTIMEO": "y",
         "CONFIG_LOG_PRINTK": "n",
     }
     assert {k: got.get(k) for k in want} == want
