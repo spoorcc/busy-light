@@ -1,6 +1,6 @@
 # Wi-Fi on a development board: procedure and results
 
-- **Status:** Draft (assistant, 2026-12-26). Section 1, M1 and M2 were run on 2026-12-30, M2 after four corrections: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
+- **Status:** Draft (assistant, 2026-12-26). Section 1, M1 to M4, T1, T2 and T4 were run on 2026-12-30, after four corrections: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
 - **Traces:** plan 39 section 6.4, SYS-012, SYS-013, SYS-026 (Draft), SYS-034, SYS-042, SW-002, SW-032, SW-033, RISK-072, ADR-0002.
 - **Board:** ESP32-C3-DEVKITM-1-N4X. It has no 36 LEDs, no button of ours and no supply detection. It answers questions about memory, radio and network only.
 - Values in square brackets are working values of the assistant.
@@ -48,8 +48,8 @@ Do each step without a restart, so that the lowest value stays. After each step,
 |---|---|---|---|---|
 | M1 | Start, setup network on, no phone | 19 600 of 55 264 (35 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30 |
 | M2 | Setup from a phone until **Lumnal is connected** | 12 180 of 55 204 (22 %) | 59 216 of 60 000 (99 %) | Yes, 2026-12-30, Android |
-| M3 | Log in to the web interface | | | |
-| M4 | 100 push messages, one after the other, with the page open | | | |
+| M3 | Log in to the web interface | 12 208 of 55 232 (22 %), after M4 | 45 588 of 60 000 (76 %), after M4 | Yes, 2026-12-30, with a script |
+| M4 | 100 push messages, one after the other, with the page open | 12 208 of 55 232 (22 %) | 45 588 of 60 000 (76 %) | Yes, 2026-12-30, with a script |
 | M5 | A poll of Jenkins each 10 s and 10 push messages at the same time, for 10 min | | | |
 | M6 | A change to another network, and back | | | |
 | M7 | The router off for 5 min, then on | | | |
@@ -67,10 +67,10 @@ Stacks: write `main`, `sysworkq` and the three that are fullest. Each must have 
 
 | # | Measure | Limit | Result |
 |---|---|---|---|
-| T1 | TLS handshake of a push with `curl -w '%{time_appconnect}'`, 20 times | [2] s | |
-| T2 | Answer of a login (the hash), 10 times | [2] s | |
+| T1 | TLS handshake of a push with `curl -w '%{time_appconnect}'`, 20 times | [2] s | 0.49 s, at most 0.91 s (n = 100, with a script) |
+| T2 | Answer of a login (the hash), 10 times | [2] s | 2.03 to 2.05 s: just over the limit |
 | T3 | Join from the start to the address, 10 times | [30] s | |
-| T4 | 10 pushes at the same time: slowest answer (SW-002) | not known, the 5 s are for the PC | |
+| T4 | 10 pushes at the same time: slowest answer (SW-002) | not known, the 5 s are for the PC | 3.72 s, but 7 of 10 had no answer |
 
 ## 4. Radio and network
 

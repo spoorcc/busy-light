@@ -1,6 +1,6 @@
 # Wi-Fi firmware on a development board, 2026-12-30
 
-- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 and M2.
+- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M4, T1, T2 and T4.
 - **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
 - **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free.
 
@@ -83,6 +83,22 @@ The first fault showed in `main`, because its stack is below that of the work qu
 
 **The empty answer.** `net_server.c` sets `SO_RCVTIMEO` and `SO_SNDTIMEO` before it reads. Without `CONFIG_NET_CONTEXT_RCVTIMEO` and `CONFIG_NET_CONTEXT_SNDTIMEO` Zephyr refuses this, and the server closed each connection. The simulation uses the sockets of the PC, so it did not show this.
 
+## Web interface and push (M3, M4, T1, T2, T4)
+
+A script on a computer in the same network, 11:16 to 11:17. It compared the key of the certificate with the fingerprint on the console before it sent the password. A second thread asked for the state each 5 s, in place of an open page. No browser was used.
+
+| Step | Result |
+|---|---|
+| M3 | 10 of 10 logins |
+| M4 | 100 of 100 messages, one after the other: 0.53 s each (median), 0.94 s at most. All 10 requests of the "page" had an answer |
+| T1 | Handshake: 0.49 s (median), 0.91 s at most, n = 100. The highest values can have a wait for the other thread in them |
+| T2 | Answer of a login without the handshake: 2.03 to 2.05 s, n = 10. The working limit is 2 s |
+| T4 | 10 messages at the same time: 3 answers in 2.84 to 3.72 s, 5 connections refused, 2 ended in the handshake |
+
+Lowest free after M4 and T4: system heap 12 208 of 55 232 bytes (22 %), TLS heap 45 588 of 60 000 bytes (76 %). No restart.
+
+**T4 does not agree with the PC**, where all ten get an answer (SW-002). The log has 15 lines "Failed to allocate net buffer" in 2 s. The queue of the server holds 4 connections, and one message takes 0.5 s, so ten need more than 5 s in each case. After it the device worked as before: 5 of 5 pages in 0.7 s.
+
 ## Not run
 
-M3 to M8, T1 to T4, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.
+M5 to M8, T3, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.

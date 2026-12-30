@@ -16,7 +16,7 @@ hardware paths to current ones.
 ### Added
 
 - **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal
-- **The Wi-Fi firmware starts on a real ESP32-C3** (SYS-013, SW-033, RISK-072, plan 39): it opens the setup network with WPA2 on a development board. The setup with an Android phone works there, with 22 % of the Wi-Fi heap free. The web interface, push and Jenkins are not run on a board yet
+- **The Wi-Fi firmware starts on a real ESP32-C3** (SYS-013, SW-033, RISK-072, plan 39): it opens the setup network with WPA2 on a development board. The setup with an Android phone works there, with 22 % of the Wi-Fi heap free. The web interface and 100 messages one after the other work also. Of ten messages at the same time, seven got no answer. Jenkins is not run on a board yet
 - **Corrections after a review of the Wi-Fi and web code** (RV-054, plan 39 step 8): on the chip, the setup network would give no address, and a stored certificate could stop the start. Cookies of another device can no longer block the login. The smaller corrections are in the review record
 - **First text of the setup, the user guide and troubleshooting** (SYS-012, SYS-017, SYS-041, plan 39 step 8): drafts, run only in the PC simulation
 - **An image and a procedure to measure the memory on a development board** (SW-002, RISK-072, plan 39 step 8). Nothing is measured yet
