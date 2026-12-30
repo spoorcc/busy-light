@@ -132,6 +132,20 @@ The heap has more room than in M2, because the setup network is off. **So the se
 
 So the device received packets, but its answers did not arrive. The time of the start of the fault is not known: between 11:40 and 12:38. A restart with a new image at 12:41 made it work again.
 The measurement image now also prints the free network packets and the known neighbours each 10 s. After the restart all packets were free.
+
+**Second time, with a new image at 12:41.** Five minutes of messages, then almost no traffic. At 13:02:41 the device answered, at 13:07:45 it did not.
+
+| Observation, 13:08 to 13:13 | Result |
+|---|---|
+| Free network packets | 14 of 14 for receive, 14 of 14 for send. The computer was in the list of neighbours |
+| 100 pings in 20 s | No answer. The device received them: the time of the receive thread went up |
+| Log during these pings | "Failed to send packet: -105": the Wi-Fi library has no send buffer |
+| 200 pings in 51 s, with a long wait | 29 answers, 46 s to 57 s late. They came almost at the same moment |
+| Ping to the router from the same computer | 40 of 40, 2 ms |
+
+So the device does not lose its answers. The Wi-Fi library holds them and sends them much later. The probable cause is the power saving of the radio, which sleeps between the beacons of the router. **This is not proven.** A test image with the power saving off runs since 13:14.
+
+Power saving off is not a solution for the product yet. The receiver then takes about 82 mA all the time. The heat analysis of the regulator allows [70] mA on average in the worst case (`analysis-regulator-heat.md`).
 **The run of 12 h (M8) cannot pass before this is solved.**
 
 ## RGB LED
