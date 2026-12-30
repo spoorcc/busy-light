@@ -1,0 +1,57 @@
+# Wi-Fi firmware on a development board, 2026-12-30
+
+- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1 and step M1 only.
+- **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
+- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %.
+
+## Board and image
+
+| Item | Value | Source |
+|---|---|---|
+| Chip | ESP32-C3 (QFN32), revision v1.1, 4 MB flash in the package | `esptool flash-id` |
+| USB | CP2102N bridge | `lsusb` |
+| Secure boot, flash encryption, key blocks | Off, off, all empty | `esptool get-security-info`, before the first write |
+| Source | `e47e687`; second image with the larger log stack of this change | git |
+| Tools | Zephyr v4.5.0, SDK 1.0.1, esptool 5.7.0 | |
+| Static RAM, image for the board | First 363 472, second 363 728 of 378 640 bytes | `check_wifi_image.py` |
+
+The text on the module was not read, so the order number of the board is not confirmed.
+No eFuse was written. The images have no call of the ROM functions `ets_efuse_program` and `ets_efuse_write_key`.
+
+## Observations
+
+| # | Observation |
+|---|---|
+| 1 | First start after a complete erase: the label line comes after about 3 s, one time. After later starts it does not come again, and the fingerprint is the same (SW-033) |
+| 2 | A computer sees the network `Lumnal-B0077C` on channel 1 with WPA2, in 3 of 4 scans. The first scan, a short time after a start, did not show it. This is not the radio capture of R4 |
+| 3 | No restart by itself in the runs, the longest about 2 min. That is too short for a statement about stability |
+| 4 | The board restarts when a program opens the serial port |
+| 5 | The boot ROM writes "SHA-256 comparison failed" and starts the image. The build tool says that it adds no checksum to this type of image |
+
+## Lowest free memory (M1)
+
+| Start | System heap | TLS heap |
+|---|---|---|
+| First, makes the key and the certificate | 8 968 of 55 240 (16 %) | 58 776 of 60 000 (98 %) |
+| Second | 9 292 of 55 236 (17 %) | 59 216 of 60 000 (99 %) |
+| Third, larger log stack | 9 092 of 55 236 (16 %) | 59 208 of 60 000 (99 %) |
+
+Before the setup network opens, the lowest free value of the system heap is 17 160 bytes.
+A connection, TLS and the poll were not active. So these numbers do not answer if the ESP32-C3 is enough.
+
+## Stacks, 30 s after the start
+
+| Thread | Used | Free |
+|---|---|---|
+| `logging`, first image | 756 of 768 | 2 % |
+| `logging`, second image | 772 of 1 024 | 25 % |
+| `sysworkq` | 724 of 1 024 | 29 % |
+| `main`, first start | 1 308 of 2 048 | 36 % |
+| `esp32_wifi_event_tid` | 1 076 of 2 048 | 47 % |
+
+The log thread needs more than the default of 768 bytes. The image has no stack guard (`CONFIG_RISCV_PMP` is off), so an overflow gives no message.
+The change sets 1 024 bytes, and `check_wifi_image.py` refuses less. The check failed on the first image and passes on the second.
+
+## Not run
+
+M2 to M8, T1 to T4, R1 to R12, S1 to S6. Most of them need a phone and the password of a home network.

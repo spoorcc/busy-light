@@ -16,6 +16,7 @@ from pathlib import Path
 PARTS_MAX = 40960  # src/web, src/wifi and src/net together
 DRAM_MAX = 364000  # the complete image, of 378 640
 FLASH_MAX = 1376256  # 75 % of a slot (SYS-026)
+LOG_STACK_MIN = 1024  # a board used 772 bytes (2026-12-30); the default is 768
 POLL_EVENT = 20  # struct net_socket_service_event of Zephyr v4.5.0
 ARGUMENTS = 3  # at least: one file with options
 RAM_SECTION = re.compile(r"\.(s?bss|s?data|noinit)")
@@ -75,6 +76,11 @@ def button_has_pull_up(dts: str) -> bool:
     return flags is not None and (int(flags[1], 16) & 0x10) != 0
 
 
+def log_stack_is_enough(config: str) -> bool:
+    """RISK-072: the ESP32-C3 has no guard for the stacks, so an overflow damages other data."""
+    return int(options(config).get("CONFIG_LOG_PROCESS_THREAD_STACK_SIZE", "0")) >= LOG_STACK_MIN
+
+
 def run(*command: str) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
@@ -109,6 +115,8 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
     print(f"wifi image: the socket service waits for {needed} sockets of {polls}")
     if needed > polls:
         findings.append("the socket service cannot start: CONFIG_ZVFS_POLL_MAX")
+    if not log_stack_is_enough(config):
+        findings.append(f"the stack of the log thread is below {LOG_STACK_MIN} bytes")
     if not button_has_pull_up((zephyr / "zephyr.dts").read_text()):
         findings.append("the pin of the button has no pull-up")
     return findings

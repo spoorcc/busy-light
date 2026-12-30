@@ -1,6 +1,6 @@
 # Wi-Fi on a development board: procedure and results
 
-- **Status:** Draft (assistant, 2026-12-26). **No step was run**: the board arrives on 2026-12-31 (D122).
+- **Status:** Draft (assistant, 2026-12-26). Section 1 and step M1 were run on 2026-12-30: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
 - **Traces:** plan 39 section 6.4, SYS-012, SYS-013, SYS-026 (Draft), SYS-034, SYS-042, SW-002, SW-032, SW-033, RISK-072, ADR-0002.
 - **Board:** ESP32-C3-DEVKITM-1-N4X. It has no 36 LEDs, no button of ours and no supply detection. It answers questions about memory, radio and network only.
 - Values in square brackets are working values of the assistant.
@@ -21,12 +21,18 @@ Write each result as observed. An empty result field means "not run". Do section
    ```
 
 3. Connect the board to the computer.
+
+   > **NOTICE:** Do not write eFuses on the development board (owner, 2026-12-30). They cannot be changed back.
+
 4. Erase the flash: `west flash -d build-c3-measure --erase`.
 5. Open the console: `west espressif monitor`. The speed is 115200.
 
    Expected result: a line `label: Lumnal-XXXXXX` with a password, and each 10 seconds a line `measure:`.
 
 > **NOTE:** The console shows the password of the setup network. Remove it before you share a log.
+
+> **NOTE:** The board can restart when a program opens or closes the serial port. Open the console one time, before M1.
+> Keep it open until the last step. A restart clears the lowest values.
 
 **If the console stays empty:** make sure that the cable is for data. Press the button RST on the board.
 
@@ -39,7 +45,7 @@ Do each step without a restart, so that the lowest value stays. After each step,
 
 | # | Step | System, lowest free | TLS, lowest free | Works? |
 |---|---|---|---|---|
-| M1 | Start, setup network on, no phone | | | |
+| M1 | Start, setup network on, no phone | 8 968 of 55 240 (16 %) | 58 776 of 60 000 (98 %) | Yes, 2026-12-30 |
 | M2 | Setup from a phone until **Lumnal is connected** | | | |
 | M3 | Log in to the web interface | | | |
 | M4 | 100 push messages, one after the other, with the page open | | | |
