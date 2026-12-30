@@ -70,7 +70,10 @@ def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tup
         (folder / "a.c.obj").touch()
     zephyr = build / "zephyr"
     zephyr.mkdir()
-    (zephyr / ".config").write_text(f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n")
+    (zephyr / ".config").write_text(
+        f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n"
+        "CONFIG_LOG_PROCESS_THREAD_STACK_SIZE=1024\n"
+    )
     (zephyr / "zephyr.bin").write_bytes(b"x" * 100)
     (zephyr / "zephyr.dts").write_text("button-gpios = < &gpio0 0x5 0x11 >;\n")
     (tmp_path / "elf").write_text(ELF.replace("164768", str(bss)))
@@ -136,3 +139,11 @@ def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
         "CONFIG_LOG_PRINTK": "n",
     }
     assert {k: got.get(k) for k in want} == want
+
+
+def test_the_log_thread_needs_more_than_the_default_stack() -> None:
+    """RISK-072: a board used 772 bytes, and the default is 768."""
+    name = "CONFIG_LOG_PROCESS_THREAD_STACK_SIZE"
+    assert image.log_stack_is_enough(f"{name}=1024\n")
+    assert not image.log_stack_is_enough(f"{name}=768\n")
+    assert not image.log_stack_is_enough("")
