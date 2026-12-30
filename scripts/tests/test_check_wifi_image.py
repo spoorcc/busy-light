@@ -73,6 +73,7 @@ def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tup
     (zephyr / ".config").write_text(
         f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n"
         + "".join(f"{name}={least}\n" for name, least in image.STACKS_MIN.items())
+        + "".join(f"{name}={v}\n" for name, v in image.SEND_NEEDS.items())
     )
     (zephyr / "zephyr.bin").write_bytes(b"x" * 100)
     (zephyr / "zephyr.dts").write_text("button-gpios = < &gpio0 0x5 0x11 >;\n")
@@ -119,13 +120,13 @@ def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:
-    """Plan 39 section 4.10."""
+    """Plan 39 section 4.10, and D124."""
     got: dict[str, str] = {}
     for name in ("prj", "push_check", "poll_check", "wifi_check"):
         got |= image.options((ROOT / f"sw/app/{name}.conf").read_text())
     want = {
         "CONFIG_LUMNAL_WIFI": "y",
-        "CONFIG_MBEDTLS_HEAP_SIZE": "60000",
+        "CONFIG_MBEDTLS_HEAP_SIZE": "52000",  # D124 moved 8 000 bytes
         "CONFIG_ESP32_WIFI_ENABLE_WPA3_SAE": "y",
         "CONFIG_PSA_WANT_ALG_PBKDF2_HMAC": "y",
         "CONFIG_NET_HOSTNAME_DYNAMIC": "y",
@@ -157,3 +158,18 @@ def test_stacks_that_were_too_small_on_a_board() -> None:
         findings = image.small_stacks(good + f"{name}={default}\n")
         assert len(findings) == 1
         assert name in findings[0]
+
+
+def test_wifi_buffers_that_held_the_answers_of_a_board() -> None:
+    """RISK-072: 8 send buffers without groups of frames, and each correction alone."""
+    good = "".join(f"{name}={v}\n" for name, v in image.SEND_NEEDS.items())
+    assert image.weak_sending(good) == []
+    for name, bad in (
+        ("CONFIG_ESP32_WIFI_DYNAMIC_TX_BUFFER_NUM", "8"),
+        ("CONFIG_ESP32_WIFI_AMPDU_TX_ENABLED", "n"),
+        ("CONFIG_ESP32_WIFI_AMPDU_RX_ENABLED", "n"),
+    ):
+        assert image.weak_sending(good + f"{name}={bad}\n") == [
+            f"{name} is not {image.SEND_NEEDS[name]}"
+        ]
+    assert len(image.weak_sending("")) == len(image.SEND_NEEDS)
