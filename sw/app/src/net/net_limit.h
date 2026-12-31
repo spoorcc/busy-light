@@ -26,10 +26,13 @@
 
 /* The calling thread takes this place: NET_LIMIT_SERVER or NET_LIMIT_POLL. It has no limit yet. */
 void net_limit_join(size_t index);
-/* Reads of this thread fail with ETIMEDOUT from ms after its next read. For the handshake. */
+/* Reads of this thread fail with ETIMEDOUT from ms after its next read, and a wait (zsock_poll)
+ * ends at that time. For the handshake: Zephyr has one time limit for all handshakes. */
 void net_limit_from_next_read(uint32_t ms);
 /* Reads of this thread fail with ETIMEDOUT from ms after this call. */
 void net_limit_from_now(uint32_t ms);
+/* No limit, until one of the two above. */
+void net_limit_off(void);
 
 /* The next TLS connect of this thread has ms for its TCP part. Then it fails with ETIMEDOUT. */
 void net_limit_connect(uint32_t ms);

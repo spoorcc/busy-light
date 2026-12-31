@@ -16,6 +16,7 @@ static struct limit {
 	k_tid_t thread;
 	bool on;
 	bool started;
+	bool waits; /* the limit is for zsock_poll too */
 	uint32_t start_ms;
 	uint32_t ms;
 	uint32_t connect_ms; /* 0: no limit for the next connect */
@@ -38,21 +39,31 @@ static struct limit *mine(void)
 
 void net_limit_join(size_t index) { limits[index] = (struct limit){.thread = k_current_get()}; }
 
-static void set(uint32_t ms, bool started)
+static void set(uint32_t ms, bool handshake)
 {
 	struct limit *l = mine();
 
 	if (l != NULL) {
 		l->ms = ms;
-		l->started = started;
+		l->started = !handshake;
+		l->waits = handshake;
 		l->start_ms = k_uptime_get_32();
 		l->on = true;
 	}
 }
 
-void net_limit_from_next_read(uint32_t ms) { set(ms, false); }
+void net_limit_from_next_read(uint32_t ms) { set(ms, true); }
 
-void net_limit_from_now(uint32_t ms) { set(ms, true); }
+void net_limit_from_now(uint32_t ms) { set(ms, false); }
+
+void net_limit_off(void)
+{
+	struct limit *l = mine();
+
+	if (l != NULL) {
+		l->on = false;
+	}
+}
 
 static bool is_over(void)
 {
@@ -89,6 +100,24 @@ ssize_t __wrap_z_impl_zsock_recvfrom(int sock, void *buf, size_t max_len, int fl
 		return -1;
 	}
 	return __real_z_impl_zsock_recvfrom(sock, buf, max_len, flags, src_addr, addrlen);
+}
+
+int __real_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout);
+int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout);
+
+/* In a handshake, Zephyr waits here for the client; then it reads, and that read fails. */
+int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout)
+{
+	const struct limit *l = mine();
+	int timeout = poll_timeout;
+
+	if ((l != NULL) && l->on && l->waits) {
+		uint32_t used = l->started ? (k_uptime_get_32() - l->start_ms) : 0U;
+		int rest = (used < l->ms) ? (int)(l->ms - used) : 0;
+
+		timeout = ((timeout < 0) || (timeout > rest)) ? rest : timeout;
+	}
+	return __real_z_impl_zvfs_poll(fds, nfds, timeout);
 }
 
 #if defined(CONFIG_LUMNAL_POLL)

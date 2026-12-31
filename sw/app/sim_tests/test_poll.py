@@ -268,6 +268,11 @@ def test_a_refused_address(lit, use) -> None:
 # ---- M11: servers that hold the poll ----
 
 
+def test_a_slow_handshake(lit, use, servers) -> None:
+    """A busy board needs 2 to 4 s for it (measured 2026-12-31), and the limit was 2 s."""
+    assert use.poll(servers(wait_s=3.0).url)["reason"] == "ok"
+
+
 def test_slow_servers_and_messages_at_the_same_time(sim, use, servers) -> None:
     light("meeting-and-build")
     token = info()["token"]

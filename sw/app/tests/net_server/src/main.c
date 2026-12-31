@@ -70,6 +70,7 @@ static struct {
 
 static bool joined;
 static bool handshake_limit;
+static bool limit_on; /* of the handshake */
 static uint32_t limit_ms;
 
 void net_limit_join(size_t index)
@@ -80,9 +81,11 @@ void net_limit_join(size_t index)
 }
 void net_limit_from_next_read(uint32_t ms)
 {
-	zassert_equal(ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	zassert_equal(ms, 2000U, "SW-026: one client blocks the others");
 	handshake_limit = true;
+	limit_on = true;
 }
+void net_limit_off(void) { limit_on = false; }
 void net_limit_from_now(uint32_t ms) { limit_ms = ms; }
 
 /* ---- the sockets ---- */
@@ -160,6 +163,7 @@ int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int n, int timeout)
 	zassert_equal(fds->fd, LISTENER);
 	zassert_equal(n, 1);
 	zassert_true(opening.open);
+	zassert_false(limit_on, "an old limit ends each wait at once");
 	return (k_sem_take(&waiting, K_MSEC(timeout)) == 0) ? 1 : 0;
 }
 int __wrap_z_impl_zsock_accept(int fd, struct net_sockaddr *addr, net_socklen_t *len)
@@ -258,11 +262,13 @@ int __wrap_z_impl_zsock_close(int fd)
 
 static uint32_t thens;
 static uint32_t closes_at_then;
+static uint32_t then_ms;
 static const struct client *asked;
 static void after_the_answer(void)
 {
 	thens++;
 	closes_at_then = asked->closes;
+	then_ms = k_uptime_get_32();
 }
 
 /* A page beside the push, which keeps the connection open. */
@@ -475,6 +481,7 @@ ZTEST(net_server, test_work_after_the_answer)
 	zassert_mem_equal(one->got, "HTTP/1.1 200", 12U);
 	zassert_equal(thens, 1U);
 	zassert_equal(closes_at_then, 1U);
+	zassert_within(then_ms - one->closed_ms, 500U, 30U, "the radio needs time to send");
 	(void)connect_with((struct client){.text = "GET", .ends = true}); /* no request */
 	k_msleep(1000);
 	(void)connect_with((struct client){.text = PAGE});

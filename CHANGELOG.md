@@ -146,6 +146,9 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **Jenkins stayed unreachable for a busy device** (SW-028, plan 39): the handshake had 2 s, and a busy ESP32-C3 needs up to 4 s. It has 4.5 s now. For messages and the web interface the limit stays 2 s (SW-026)
+- **The answer to a factory reset, a change of the network and the end of the setup can get lost** (SYS-041, SW-030, plan 39): the device now waits 0.5 s before it stops the network. Tested on the PC, not on a board
+- **A request in chunks with a `Content-Length` behind its end had two possible answers** (SW-032, plan 39): the answer depended on how the network cut it
 - **The setup page did not load on a real device** (SYS-012, RISK-072, plan 39): the server closed each connection, because two options for time limits were off, and the Wi-Fi library used all of its memory. The image has the options now, and fewer Wi-Fi buffers
 - **A phone that joined the setup network stopped the device** (SYS-012, RISK-072, plan 39): the DHCP server of Zephyr needs more stack than the defaults, in two threads. Seen on a board, and corrected there
 - **The stack of the log thread was too small in the image with Wi-Fi** (RISK-072, plan 39): it used 772 bytes on a board, and had 768. It has 1 024 bytes now, and the check of the image refuses less

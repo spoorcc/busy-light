@@ -14,6 +14,7 @@ The [User Guide](user-guide.md) has the table of the ring patterns.
 | The setup page says that the password is wrong | The Wi-Fi password is not correct | Select **Try again** and enter it again |
 | The setup page does not show your network | The network is too far away, or it uses 5 GHz only | Put Lumnal nearer. Lumnal needs a network on 2.4 GHz |
 | The browser shows a warning | Lumnal makes its own certificate | Compare the fingerprint before you continue. See [Installation](installation.md) |
+| The address with `.local` opens after 5 s on a Linux computer | The computer also asks for an IPv6 address, and Lumnal has none | Open the address with numbers from the setup page |
 | The address with `.local` does not open | Some phones do not support this type of address | Open the address with numbers from the setup page |
 | The page asks you to wait | There were too many wrong passwords | Wait 60 seconds |
 | You forgot the Lumnal password | Lumnal cannot show it | Hold the button for 5 seconds and do the setup again |

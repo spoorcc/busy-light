@@ -22,6 +22,7 @@ LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 #define BACKLOG 4
 #define PIECE 256U
 #define DRAIN_MS 200U	     /* so that the client reads the answer before the connection ends */
+#define THEN_WAIT_MS 500     /* the radio sends the answer before the network stops */
 #define ANSWER_HEAD_MAX 768U /* the page has a long security policy */
 #define FAULT_WAIT_MS 100
 #if defined(CONFIG_LUMNAL_WIFI)
@@ -33,8 +34,10 @@ LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 #define MODE_LOOK_MS 200 /* a change of the mode while nobody connects */
 #define LOG_EVERY_MS 10000U
 
-BUILD_ASSERT((CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT + CONFIG_LUMNAL_PUSH_REQUEST_MS) <= 5000,
+BUILD_ASSERT((CONFIG_LUMNAL_PUSH_HANDSHAKE_MS + CONFIG_LUMNAL_PUSH_REQUEST_MS) <= 5000,
 	     "SW-026: a connection ends within 5 s");
+/* Zephyr has one limit for the server and the poll, so the shorter one is that of net_limit. */
+BUILD_ASSERT(CONFIG_LUMNAL_PUSH_HANDSHAKE_MS <= CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 
 /* One connection at a time (ADR-0047, owner decision D120). */
 static struct connection {
@@ -241,6 +244,7 @@ static void serve(int fd)
 	mbedtls_platform_zeroize(&request, sizeof(request));
 	mbedtls_platform_zeroize(body, sizeof(body));
 	if (then != NULL) {
+		k_msleep(THEN_WAIT_MS);
 		then();
 	}
 }
@@ -348,9 +352,10 @@ static void take_client(void)
 	int fd;
 
 	if (now.mode == NET_LAN) {
-		net_limit_from_next_read(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+		net_limit_from_next_read(CONFIG_LUMNAL_PUSH_HANDSHAKE_MS);
 	}
 	fd = zsock_accept(listener, (struct net_sockaddr *)&from, &len); /* with the handshake */
+	net_limit_off(); /* the wait for the next client has no limit */
 	if (fd < 0) {
 		if (is_fault(errno)) {
 			k_msleep(FAULT_WAIT_MS);

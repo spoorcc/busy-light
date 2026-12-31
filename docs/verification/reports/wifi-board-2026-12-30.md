@@ -221,7 +221,7 @@ The test did not send to the paths for Wi-Fi, reset, login, password and Jenkins
 
 The value is above the working value of 25 %. It is one setup with one phone. The owner then changed the flow in the web interface three times.
 
-**Open fault: the answer to the factory reset did not arrive.** A script sent the request at 21:33. The device did the reset, but the script had no answer and stopped at its time limit of 15 s. One try was made.
+**The answer to the factory reset did not arrive.** The section "Corrections" has the correction, which is not tested on the board. A script sent the request at 21:33. The device did the reset, but the script had no answer and stopped at its time limit of 15 s. One try was made.
 Probable cause, from the code and not tested: `serve()` closes the connection and calls `begin_reset()` immediately, so the chip can restart before the radio sends the answer. The web page can then show an error after a good reset. The change of the network (`change_network`) uses the same order and was not tried.
 
 ## Run of 12 hours (M8)
@@ -271,11 +271,42 @@ Image of commit `5604e965`. Scripts on a computer in the same network; the firmw
 
 On the PC, a one-time fuzz run gave about 927 million inputs to the code for requests, JSON, Jenkins answers, names and logins, with ASan and UBSan. No memory error and no hang. It is not a part of the project (SW-003 is a draft). `clang-tidy` ran on the three new C files: five messages, none of them a fault.
 
-**Open faults from these tests, not corrected:**
+**Faults from these tests.** The next section has the corrections.
 
-1. **The secure connection to Jenkins often fails when the device is busy.** The poll then gives `tls` 2 to 3 s after the start. The limit of the handshake is 2 s (`CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT`). A longer limit was not tried, so the cause is probable, not shown. In the second series, several answers did not reach the device for this reason.
-2. **The page by its name opens after 5 s on a Linux computer.** The device does not answer the question for an IPv6 address, and the computer waits 5 s for it. The page took 5.7 s; the limit of R9 is 5 s.
-3. **The answer to a rare request depends on how the network cuts it.** A request in chunks with `Content-Length` behind its end gives 400 or 200. `next_piece()` in `http_request.c` promises that this cannot be. A correction of one line passed 18 million inputs in a copy.
+1. **The secure connection to Jenkins often fails when the device is busy.** The poll then gives `tls` 2 to 3 s after the start.
+2. **The page by its name opens after 5 s on a Linux computer.** The page took 5.7 s; the limit of R9 is 5 s.
+3. **The answer to a rare request depends on how the network cuts it.** A request in chunks with `Content-Length` behind its end gave 400 or 200.
+
+## Corrections, 2026-12-31
+
+Image with the corrections of this section, written without an erase. The settings stayed. The image has no secure boot, no flash encryption and no call that writes an eFuse.
+
+| Fault | Correction | Result on the board |
+|---|---|---|
+| Jenkins connection (SW-028) | The limit of the handshake for the poll is 4.5 s; it was 2 s. The server keeps 2 s, because one client blocks the others (SW-026) | See the table below |
+| Chunked request (SW-032) | `next_piece()` reads a chunked body byte by byte | Three requests, each in pieces of 10 000, 40 and 7 bytes: the same answer for each cut |
+| No answer to a factory reset (section M2) | The server waits 500 ms after it closes the connection, then the chip restarts. The same wait is before a change of the network and before the end of the setup | **Not run.** It needs a factory reset |
+| Name in the network (SYS-042) | None in the firmware. See below | - |
+
+**The connection to Jenkins.** A false Jenkins on a computer. During each poll, a page asked for the state all the time and a script sent one message each second.
+
+| Image | Polls | Good | Handshake at the Jenkins side |
+|---|---|---|---|
+| Before, two runs | 28 | 0 | 2.2 to 3.6 s for most |
+| With the limit of 4.5 s | 14 | 14 | 0.98 to 3.82 s |
+
+So the cause is shown: the limit was shorter than the handshake of a busy device. The margin is 0.7 s in this short run. This load is higher than that of the 12 h run.
+
+A client that is silent in the handshake delayed a message to 2.6 to 2.8 s, n = 3. The limit is 5 s (SW-026).
+
+**The name in the network.** The wait comes from a setting of the computer, together with the missing answer for IPv6.
+
+| Question on the Linux computer | Time, n = 3 |
+|---|---|
+| IPv4 and IPv6 (`mdns_minimal` in `/etc/nsswitch.conf`, the setting of this computer) | 5.0 to 5.3 s |
+| IPv4 only (`mdns4_minimal`) | 0.01 to 0.06 s |
+
+A script on the computer gave the answer "no IPv6 address" of RFC 6762 (NSEC) for a test name. The computer still waited 5.0 s, so this answer in the firmware does not help here. A build with IPv6 needs 4 KB more static RAM and 66 KB more flash; it did not run. Windows, macOS and phones were not measured. R9 stays open for a computer with the setting `mdns_minimal`.
 
 ## RGB LED
 

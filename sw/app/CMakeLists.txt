@@ -45,7 +45,8 @@ if(CONFIG_LUMNAL_PUSH)
                              src/net/identity.c src/net/net_limit.c src/net/net_server.c
                              src/net/tls/tls_lock.c)
   zephyr_include_directories(src/net/tls) # the TLS library includes its files
-  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom) # see src/net/net_limit.h
+  # see src/net/net_limit.h
+  zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom -Wl,--wrap=z_impl_zvfs_poll)
 endif()
 
 if(CONFIG_LUMNAL_MEASURE)

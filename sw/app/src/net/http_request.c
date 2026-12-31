@@ -263,7 +263,9 @@ static size_t next_piece(const struct http_request *r, size_t rest)
 {
 	const struct http_parser *p = &r->parser;
 
-	if (!r->head_done || ((p->flags & (unsigned int)F_CONTENTLENGTH) == 0U)) {
+	/* a chunked body can have a Content-Length behind it, which is not a length */
+	if (!r->head_done || ((p->flags & (unsigned int)F_CONTENTLENGTH) == 0U) ||
+	    ((p->flags & (unsigned int)F_CHUNKED) != 0U)) {
 		return 1U;
 	}
 	return (p->content_length < rest) ? (size_t)p->content_length : rest;
