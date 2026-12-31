@@ -27,6 +27,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** ADR-0004 item 5: accept and document by default; owner decides after the swap time is measured.
 - **Verified by:** TC-011, TC-029
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the frozen ring stays: the ring holds its last frame during a hang, a watchdog reset, the bootloader and an image swap, and the hold-last-frame time is the swap time. Plan 13 adds no new cause. The owner accepted the frozen ring for hangs and resets (A-6); the image swap stays open.
+- **Plan 40 update (owner approval 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** the owner accepts that the ring shows an old status for up to about 25 s after a hang of a new firmware (watchdog and swap). Before each planned swap the ring shows the update picture, and the cap is DEFAULT. Not verified yet.
 - **Status:** Open
 
 ### RISK-003 Firmware fault exceeds the current budget

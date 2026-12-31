@@ -51,16 +51,16 @@ Process rules: `docs/process/README.md`.
 
 ### SW-004 Image confirmation and forced restart
 
-- **Statement:** A new image shall confirm itself only after the main loop, the watchdog, the web server and a local health check have run without fault for [30] s, and shall restart itself if it has not confirmed within [45] s of its first start.
+- **Statement:** A new image shall confirm itself only after the main loop, the watchdog, the web server and a local health check have run without fault for [20] s, and shall restart itself if it has not confirmed within [25] s of its first start.
 - **Rationale:** ADR-0007 item 3 and RV-001 items 7 and 8: the rule must have a trigger, and a confirmed image must be able to receive the next update. Wi-Fi is not part of the rule, so a changed network does not cause a revert loop.
 - **Parent:** SYS-029, SYS-027
-- **Acceptance criteria:** A test image that hangs before confirming is replaced by the previous image within [60] s of its first start (SYS-029). A test image whose web server does not start does not confirm. A test image on a network without Wi-Fi coverage confirms.
+- **Acceptance criteria:** A test image that hangs before confirming is replaced by the previous image within [60] s of its first start (SYS-029). A test image whose web server does not start does not confirm. A test image on a network without Wi-Fi coverage confirms, and so does one that joins the network late. A firmware from USB, which has no way back, does not restart because of this rule. The current cap stays DEFAULT until the confirmation. The "local health check" is the list of plan 40, section 4.4.
 - **Verification method:** Test
 - **Verified by:** TC-104
 - **Category:** Reliability
 - **Regulatory:** none
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
 
 
 ### SW-005 Raise the current limit only after a stable advertised-current reading
@@ -350,6 +350,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-24, chat answer "Yes to all, approve the plan and requirements, go"; recorded by the assistant, `docs/journal/2026-12-24-settings-plan-and-requirements-approval.md`)
 - **Approved amendment (owner, 2026-12-25, D117, `docs/journal/2026-12-25-owner-approval-plan-38.md`):** "The settings area" means all areas with settings, logins and certificates together: at most [64] bytes and one write in a pass for all of them.
+- **Approved amendment (owner, 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** During a firmware update, the firmware can erase the slot of the new image, only while the cap is DEFAULT and the ring shows the steady update picture. The criterion becomes: no erase after the first pass of the operating loop, except in the slot of the new image during an update; such an erase stops the processor for at most [500] ms.
 
 ### SW-025 Complete erase of old settings
 
@@ -510,6 +511,7 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
+- **Approved amendment (owner, 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** The list also has the events of firmware updates: started, installed, went back, refused, cancelled.
 
 ### SW-037 Stack overflow
 
@@ -538,3 +540,81 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Note:** The list is "ECCG Agreed Cryptographic Mechanisms", version 3.0, the successor of the SOG-IS list. "Jenkins address" means the host and the port.
 - **Status:** Approved (owner, Ben Spoor, 2026-12-31, D127, criteria D128; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-038.md`)
+
+### SW-039 Permission for an update
+
+- **Statement:** The firmware shall accept the parts of a firmware image only from the session in which the user entered the web password for this update.
+- **Rationale:** Until a private key exists, this is the main protection against foreign firmware (D131, D132).
+- **Parent:** SYS-029, SYS-016
+- **Acceptance criteria:** Without a session, with a wrong origin, token or password, or from another session, no byte is written and the running upload goes on. The end of the session ends the upload.
+- **Verification method:** Test
+- **Verified by:** TC-401
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
+
+### SW-040 Check before the first start
+
+- **Statement:** The firmware shall mark a new image for its first start only if its hash, its signature, its product, its hardware and its stored-data format are correct.
+- **Rationale:** The user sees the reason at once. A foreign program or a version that would erase the settings does not start.
+- **Parent:** SYS-029, SW-033
+- **Acceptance criteria:** Each wrong property alone gives a refusal with its own reason, and the running firmware goes on. A data format that is lower than the present one is wrong.
+- **Verification method:** Test
+- **Verified by:** TC-402
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
+
+### SW-041 Stored data before the confirmation
+
+- **Statement:** An image that is not confirmed shall write stored data only in the format of the previous image.
+- **Rationale:** The previous image must read all settings after the way back.
+- **Parent:** SYS-029, SYS-019
+- **Acceptance criteria:** Each setting is changed in an image that is not confirmed. After the way back, the previous image reads all of them.
+- **Verification method:** Test
+- **Verified by:** TC-403
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
+
+### SW-042 No reset before the confirmation
+
+- **Statement:** An image that is not confirmed shall refuse a factory reset and a setup reset.
+- **Rationale:** A way back in the middle of a reset has no defined result.
+- **Parent:** SYS-029, SYS-041
+- **Acceptance criteria:** The web page gets a refusal, and the button has no effect, until the confirmation. An update does not start while a reset is not complete.
+- **Verification method:** Test
+- **Verified by:** TC-404
+- **Category:** Reliability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
+
+### SW-043 Result of an update
+
+- **Statement:** The device shall show a user with a session the result of the last update, also after a restart and a power loss.
+- **Rationale:** Without this, a way back looks like a successful update.
+- **Parent:** SYS-029, SYS-016
+- **Acceptance criteria:** After an installed update and after each kind of way back, the page shows the right result and the hash of the running image. A later restart gives no new event.
+- **Verification method:** Test
+- **Verified by:** TC-405
+- **Category:** Auditability
+- **Regulatory:** none
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
+
+### SW-044 No published key in a release
+
+- **Statement:** The build with the option for a release shall fail if the update key is a key that MCUboot publishes.
+- **Rationale:** With such a key everyone can sign firmware (D132 is only for tests).
+- **Parent:** SYS-029, SYS-043
+- **Acceptance criteria:** The check fails for each published key, and passes for a new key. CI runs both. The option is `LUMNAL_RELEASE`; the release process comes later.
+- **Verification method:** Test
+- **Verified by:** TC-406
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D135, with plan 40; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-plan-40.md`; values in square brackets stay open until measured)
