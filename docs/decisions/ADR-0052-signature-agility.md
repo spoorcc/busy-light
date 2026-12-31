@@ -1,6 +1,6 @@
 # ADR-0052: New signature mechanisms and a replaceable bootloader
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2026-12-31, D134, in the working session; recorded by the assistant, `docs/journal/2026-12-31-update-plan-owner-answers.md`)
 - **Date:** 2026-12-31
 - **Deciders / reviewers:** Ben Spoor (owner); no review yet
 - **Related:** SYS-029, SYS-043, SYS-046, SW-038, ADR-0002, ADR-0007, ADR-0051, RISK-022, RISK-023, plan 40
@@ -55,7 +55,7 @@ Scores 1 to 5, judgement of the assistant.
 | **Sum (max 100)** | **69** | **87** | **52** | **72** |
 
 ## Decision
-Proposed: **B, and keep D possible.**
+**B, and keep D possible.**
 
 1. The first update function (plan 40) has a list of signature checks in the firmware. At first the list has only ECDSA P-256.
 2. Before a unit goes to market, the list gets a post-quantum signature with a private release key. An update must then pass both checks.

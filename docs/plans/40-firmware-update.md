@@ -1,12 +1,12 @@
 # 40 -- Firmware update over the network (design doc)
 
-- **Status:** Draft
+- **Status:** In Review
 - **Date:** 2026-12-31  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-029 (Approved, D129); touches SW-010, SW-024, SW-035, SW-036, SYS-018, SYS-026
 - **EGM review record:** none yet
-- **Decision records:** ADR-0007 (Accepted, stage 1), ADR-0052 (Proposed)
-- **Owner decisions:** D129 to D133
+- **Decision records:** ADR-0007 (Accepted, stage 1), ADR-0052 (Accepted, D134)
+- **Owner decisions:** D129 to D134
 
 ## 1. Problem definition
 
@@ -168,7 +168,7 @@ No eFuse write function in the bootloader or the firmware, searched by address, 
 | RAM during an upload | Jenkins polling stops, and step 1 measures. The smaller stacks (4 KB) are a separate small change |
 | New settings with an old version | Section 4.3 and 4.4 |
 
-Open for the owner: ADR-0052, and the requirement texts of section 8.
+Open for the owner: the requirement texts of section 8.
 
 ## 8. Rollout, rollback and traceability
 
