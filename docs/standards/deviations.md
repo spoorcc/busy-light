@@ -172,3 +172,13 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 - **Risk assessment:** a wrong substitution could change a net or a footprint reference. Compensating measures: the closed list, a second independent substitution in the test, a byte-for-byte comparison with the pinned "before" files, a `pcbnew` and `kicad-cli` geometry and netlist comparison, and unchanged results of ERC, DRC, the fab check and the quality gate (TC-322, TC-323).
 - **Scope & duration:** this one rename (plan 25). A later rename needs its own entry or a KiCad API.
 - **Approved by / date:** owner, 2026-12-16 (D98, plan 25, O9); recorded by the assistant.
+
+### DEV-015 Test builds are signed with a key that MCUboot publishes (plan 40)
+
+- **Status:** Proposed. The owner decides.
+- **Rule / requirement deviated from:** ADR-0007 item 2 (images are signed with a key of the project, and the private part is not public), and the row "Development image key" in `docs/regulatory/technical-file/05-cybersecurity/key-management.md`.
+- **Location:** `sw/app/sysbuild.conf`. The key is `root-ec-p256.pem` of MCUboot, for the bootloader and for the firmware file.
+- **Justification:** the owner chose this key for tests until the product goes to the market (D132, `docs/journal/`). The tests need the complete way of a signed file. They do not need a secret key.
+- **Risk assessment:** everybody can sign a firmware that a test unit accepts. The attacker also needs the web password, or the USB connector. Compensating measures: SW-044 and `scripts/check_update_key.py` stop a release build with each key in the folder of MCUboot, also with another name (TC-406, `scripts/tests/test_check_update_key.py`). No unit with this key leaves the owner.
+- **Scope & duration:** development and test units of the owner, until the first release build or the first unit for another person. The key of the bootloader changes only over USB, so each test unit then needs one new flash over USB.
+- **Approved by / date:** -

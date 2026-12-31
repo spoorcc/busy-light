@@ -106,19 +106,24 @@ fi
 
 echo "== sim: ESP32-C3 image with Wi-Fi (build check only)"
 west blobs fetch hal_espressif
-west build -b esp32c3_devkitm -d build-c3-wifi sw/app -- \
-  "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf"
+# With the bootloader (plan 40): sw/app/sysbuild.conf. The other images have none.
+for build in build-c3-wifi build-c3-measure; do # a folder of a build without --sysbuild cannot be used
+  [[ -d "$build/mcuboot" ]] || rm -rf "$build"
+done
+west build --sysbuild -b esp32c3_devkitm -d build-c3-wifi sw/app -- \
+  "-Dapp_EXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf"
 python3 -I scripts/check_wifi_image.py build-c3-wifi "$BIN" sw/app/{prj,push_check,poll_check,wifi_check}.conf
-west build -b esp32c3_devkitm -d build-c3-measure sw/app -- -DEXTRA_DTC_OVERLAY_FILE=dev_board.overlay \
-  "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf;measure.conf"
+west build --sysbuild -b esp32c3_devkitm -d build-c3-measure sw/app -- -Dapp_EXTRA_DTC_OVERLAY_FILE=dev_board.overlay \
+  "-Dapp_EXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf;measure.conf"
 console() { # BUILD UART: the USB connector of our board is not the one of a development board (SW-033)
   grep -q "zephyr,console = &$2;" "$1/zephyr/zephyr.dts" || { echo "sim_target: the console of $1 is not $2" >&2; exit 1; }
 }
 console build-c3 usb_serial
-console build-c3-wifi usb_serial
-console build-c3-measure uart0
-python3 -I scripts/check_firmware_options.py build-c3{,-push,-poll,-wifi}/zephyr/.config
-if grep -E '^CONFIG_LUMNAL_(MEASURE|DEVKIT_LED)=y' build-c3{,-push,-poll,-wifi}/zephyr/.config; then
+console build-c3-wifi/app usb_serial
+console build-c3-measure/app uart0
+scripts/flash_board.sh --check build-c3{,-push,-poll,-wifi,-measure} # no image can write an eFuse
+python3 -I scripts/check_firmware_options.py build-c3{,-push,-poll,-wifi/app}/zephyr/.config
+if grep -E '^CONFIG_LUMNAL_(MEASURE|DEVKIT_LED)=y' build-c3{,-push,-poll,-wifi/app}/zephyr/.config; then
   echo "sim_target: the measurement or the LED of a development board is in an image for the device" >&2
   exit 1
 fi
@@ -127,7 +132,7 @@ if grep -E '^CONFIG_(LUMNAL_)?WIFI=y' build-c3/zephyr/.config; then
   exit 1
 fi
 
-for build in build-c3-push build-c3-poll build-c3-wifi; do # several threads use the TLS library (RV-052)
+for build in build-c3-push build-c3-poll build-c3-wifi/app; do # several threads use the TLS library (RV-052)
   "${BIN}nm" "$build/zephyr/zephyr.elf" >"$build/names"
   if ! grep -q ' buffer_alloc_calloc_mutexed$' "$build/names"; then
     echo "sim_target: the TLS library has no locks in $build" >&2

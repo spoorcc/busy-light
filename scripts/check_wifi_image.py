@@ -1,21 +1,36 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check the ESP32-C3 image with Wi-Fi: its size, its options and its button (plan 39 6.3).
+"""Check the ESP32-C3 image with Wi-Fi (plan 39 6.3) and its bootloader (plan 40): size, options,
+the signed file and the button.
 
-The limits are those of plan 39 section 4.10. They are about static RAM only. What the radio and TLS
-take while they run can only be measured on a board.
+The limits are those of plan 39 section 4.10 and plan 40 C2. They are about static RAM only. What
+the radio and TLS take while they run can only be measured on a board. BUILD is from --sysbuild.
 
 Usage: check_wifi_image.py BUILD BINUTILS_PREFIX CONF...    Exit: 0, 1 with findings, or 2.
 """
 
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import product_record  # noqa: E402
+
 PARTS_MAX = 40960  # src/web, src/wifi and src/net together
-DRAM_MAX = 364000  # the complete image, of 378 640
-FLASH_MAX = 1376256  # 75 % of a slot (SYS-026)
+DRAM_MAX = 356000  # the complete image, of 360 208: the bootloader has the rest until the start
+FLASH_MAX = 1376256  # the signed file: 75 % of a slot (SYS-026)
+BOOT_MAX = 65536
+BOOT_NEEDS = {
+    "CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256": "y",
+    "CONFIG_BOOT_SWAP_USING_OFFSET": "y",
+    "CONFIG_BOOT_VALIDATE_SLOT0": "y",
+    "CONFIG_MCUBOOT_USE_TLV_ALLOW_LIST": "n",  # a later file can have a second signature (ADR-0052)
+}
+BOOT_FUNCTIONS = ("mcuboot_watchdog_setup", "mcuboot_watchdog_feed")  # those of MCUboot are weak
+MAGIC, TLV, TLV_PROTECTED = 0x96F3B83D, 0x6907, 0x6908
+SHA256, ECDSA = 0x10, 0x22
 # RISK-072, both seen on a board (2026-12-30). The defaults are 768, 1024 and 2400.
 STACKS_MIN = {
     "CONFIG_LOG_PROCESS_THREAD_STACK_SIZE": 1024,  # it used 772
@@ -104,19 +119,67 @@ def weak_sending(config: str) -> list[str]:
     return [f"{name} is not {v}" for name, v in SEND_NEEDS.items() if got.get(name) != v]
 
 
+def tlvs(data: bytes, at: int, magic: int) -> tuple[dict[int, bytes], int]:
+    """The records of one area of a signed file, and where the area ends."""
+    found, size = struct.unpack_from("<HH", data, at)
+    if found != magic:
+        raise ValueError(f"no records at {at}")
+    end, at, records = at + size, at + 4, {}
+    while at < end:
+        kind, length = struct.unpack_from("<HH", data, at)
+        records[kind] = data[at + 4 : at + 4 + length]
+        at += 4 + length
+    return records, end
+
+
+def bad_file(data: bytes, hardware: int, data_format: int) -> list[str]:
+    """The signed file: its product record is under the signature, and nothing comes after it."""
+    try:
+        magic, _, header, _, size = struct.unpack_from("<IIHHI", data)
+        if magic != MAGIC:
+            return ["the signed file is not one of MCUboot"]
+        safe, end = tlvs(data, header + size, TLV_PROTECTED)
+        rest, end = tlvs(data, end, TLV)
+    except (struct.error, ValueError) as error:
+        return [f"the signed file is damaged or has no protected records: {error}"]
+    checks = {
+        "the product record is wrong": safe.get(product_record.TYPE)
+        == product_record.record(hardware, data_format),
+        "the signed file has no hash or no signature": {SHA256, ECDSA} <= rest.keys(),
+        "the signed file has data after the records": end == len(data),
+    }
+    return [what for what, good in checks.items() if not good]
+
+
+def bad_bootloader(config: str, symbols: str, app_config: str) -> list[str]:
+    got, app = options(config), options(app_config)
+    findings = [
+        f"bootloader: {k} is not {v}" for k, v in BOOT_NEEDS.items() if got.get(k, "n") != v
+    ]
+    findings += [
+        f"bootloader: no own {name}" for name in BOOT_FUNCTIONS if f" T {name}\n" not in symbols
+    ]
+    key = got.get("CONFIG_BOOT_SIGNATURE_KEY_FILE", "")
+    if not key.strip('"') or key != app.get("CONFIG_MCUBOOT_SIGNATURE_KEY_FILE"):
+        findings.append("the bootloader and the file do not have the same key")
+    return findings
+
+
 def run(*command: str) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
 
 def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
-    zephyr = build / "zephyr"
+    app, boot = build / "app", build / "mcuboot" / "zephyr"
+    zephyr = app / "zephyr"
+    signed = zephyr / "zephyr.signed.bin"
     elf = str(zephyr / "zephyr.elf")
     config = (zephyr / ".config").read_text()
     findings = lost_options([c.read_text() for c in confs], config)
     objects = [
         str(o)
         for part in ("web", "wifi", "net")
-        for o in sorted((build / "CMakeFiles/app.dir/src" / part).glob("*.obj"))
+        for o in sorted((app / "CMakeFiles/app.dir/src" / part).glob("*.obj"))
     ]
     sizes = {
         "static RAM of src/web, src/wifi and src/net": (
@@ -124,7 +187,8 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
             PARTS_MAX,
         ),
         "static RAM of the image": (dram_used(run(f"{prefix}size", "-A", elf)), DRAM_MAX),
-        "flash of the image": ((zephyr / "zephyr.bin").stat().st_size, FLASH_MAX),
+        "signed file": (signed.stat().st_size, FLASH_MAX),
+        "bootloader": ((boot / "zephyr.bin").stat().st_size, BOOT_MAX),
     }
     for what, (size, limit) in sizes.items():
         print(f"wifi image: {what}: {size} of {limit} bytes")
@@ -140,6 +204,11 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
         findings.append("the socket service cannot start: CONFIG_ZVFS_POLL_MAX")
     findings += small_stacks(config)
     findings += weak_sending(config)
+    product = [int(options(config)[f"CONFIG_LUMNAL_{n}"]) for n in ("HARDWARE", "DATA_FORMAT")]
+    findings += bad_file(signed.read_bytes(), *product)
+    findings += bad_bootloader(
+        (boot / ".config").read_text(), run(f"{prefix}nm", str(boot / "zephyr.elf")), config
+    )
     if not button_has_pull_up((zephyr / "zephyr.dts").read_text()):
         findings.append("the pin of the button has no pull-up")
     return findings

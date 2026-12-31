@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of check_wifi_image.py. The build itself runs in scripts/sim_target.sh."""
 
+import struct
 import sys
 from pathlib import Path
 
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_wifi_image as image  # noqa: E402
+import product_record  # noqa: E402
 
 DRAM_USED = 367584
 OBJECTS_RAM = 4220
@@ -61,24 +63,91 @@ def test_the_button(flags: str, good: bool) -> None:
     assert image.button_has_pull_up(f"button-gpios = < &gpio0 {flags} >;   /* x */") is good
 
 
+BOOT_CONFIG = "".join(f"{k}={v}\n" for k, v in image.BOOT_NEEDS.items() if v == "y")
+BOOT_CONFIG += 'CONFIG_BOOT_SIGNATURE_KEY_FILE="/k.pem"\n'
+APP_CONFIG = 'CONFIG_MCUBOOT_SIGNATURE_KEY_FILE="/k.pem"\n'
+BOOT_NAMES = "".join(f"403c0000 T {name}\n" for name in image.BOOT_FUNCTIONS)
+
+
+def area(magic: int, records: dict[int, bytes]) -> bytes:
+    body = b"".join(struct.pack("<HH", k, len(v)) + v for k, v in records.items())
+    return struct.pack("<HH", magic, 4 + len(body)) + body
+
+
+def signed_file(
+    safe: dict[int, bytes] | None = None, rest: dict[int, bytes] | None = None
+) -> bytes:
+    """A file like the one of imgtool: a header of 32 bytes, 8 bytes of code, the records."""
+    if safe is None:
+        safe = {product_record.TYPE: product_record.record(2, 1)}
+    if rest is None:
+        rest = {image.SHA256: b"h" * 32, image.ECDSA: b"s" * 70}
+    head = struct.pack("<IIHHI", image.MAGIC, 0, 32, 0, 8).ljust(32, b"\0")
+    code = head + b"c" * 8
+    return code + area(image.TLV_PROTECTED, safe) + area(image.TLV, rest)
+
+
+def test_the_signed_file() -> None:
+    assert image.bad_file(signed_file(), 2, 1) == []
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"",
+        b"x" * 100,
+        signed_file()[:60],
+        signed_file(safe={}),
+        signed_file(safe={product_record.TYPE: product_record.record(1, 1)}),
+        signed_file(safe={product_record.TYPE: product_record.record(2, 2)}),
+        # outside the protected records: the signature does not cover it
+        signed_file(
+            safe={},
+            rest={product_record.TYPE: product_record.record(2, 1), image.SHA256: b"", 0x22: b""},
+        ),
+        signed_file(rest={image.SHA256: b"h" * 32}),
+        signed_file(rest={image.ECDSA: b"s" * 70}),
+        signed_file() + b"x",
+    ],
+)
+def test_a_bad_signed_file(data: bytes) -> None:
+    assert len(image.bad_file(data, 2, 1)) == 1
+
+
+def test_the_bootloader() -> None:
+    assert image.bad_bootloader(BOOT_CONFIG, BOOT_NAMES, APP_CONFIG) == []
+    for line in BOOT_CONFIG.splitlines():
+        assert image.bad_bootloader(BOOT_CONFIG.replace(line, ""), BOOT_NAMES, APP_CONFIG), line
+    more = "CONFIG_MCUBOOT_USE_TLV_ALLOW_LIST=y\n"
+    assert image.bad_bootloader(BOOT_CONFIG + more, BOOT_NAMES, APP_CONFIG)
+    assert image.bad_bootloader(BOOT_CONFIG, BOOT_NAMES.replace(" T ", " W "), APP_CONFIG)
+    assert image.bad_bootloader(BOOT_CONFIG, BOOT_NAMES, APP_CONFIG.replace("/k", "/other"))
+    assert image.bad_bootloader(BOOT_CONFIG.replace("/k.pem", ""), BOOT_NAMES, "")
+
+
 def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tuple[Path, str]:
     """A build folder, and tools that answer with fixed text."""
     build = tmp_path / "build"
     for part in ("web", "wifi", "net"):
-        folder = build / "CMakeFiles/app.dir/src" / part
+        folder = build / "app/CMakeFiles/app.dir/src" / part
         folder.mkdir(parents=True)
         (folder / "a.c.obj").touch()
-    zephyr = build / "zephyr"
+    boot = build / "mcuboot/zephyr"
+    boot.mkdir(parents=True)
+    (boot / ".config").write_text(BOOT_CONFIG)
+    (boot / "zephyr.bin").write_bytes(b"x" * 100)
+    zephyr = build / "app/zephyr"
     zephyr.mkdir()
     (zephyr / ".config").write_text(
-        f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n"
+        f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n{APP_CONFIG}"
+        "CONFIG_LUMNAL_HARDWARE=2\nCONFIG_LUMNAL_DATA_FORMAT=1\n"
         + "".join(f"{name}={least}\n" for name, least in image.STACKS_MIN.items())
         + "".join(f"{name}={v}\n" for name, v in image.SEND_NEEDS.items())
     )
-    (zephyr / "zephyr.bin").write_bytes(b"x" * 100)
+    (zephyr / "zephyr.signed.bin").write_bytes(signed_file())
     (zephyr / "zephyr.dts").write_text("button-gpios = < &gpio0 0x5 0x11 >;\n")
     (tmp_path / "elf").write_text(ELF.replace("164768", str(bss)))
-    names = "\n".join(image.NEEDED) + extra + "\n" + SERVICES
+    names = "\n".join(image.NEEDED) + extra + "\n" + SERVICES + BOOT_NAMES
     (tmp_path / "x-size").write_text(
         f'#!/bin/sh\ncase "$2" in *.elf) cat "{tmp_path}/elf";; *) echo ".bss.a 40000 0";; esac\n'
     )
@@ -89,7 +158,7 @@ def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tup
 
 
 def test_a_complete_check(tmp_path: Path) -> None:
-    build, prefix = fake_build(tmp_path, 160000)
+    build, prefix = fake_build(tmp_path, 150000)
     conf = tmp_path / "wifi.conf"
     conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
     assert image.main([str(build), prefix, str(conf)]) == 0
@@ -101,7 +170,7 @@ def test_a_socket_service_that_cannot_start(
 ) -> None:
     """The default of Zephyr was 3: no DHCP server on the chip (RV-054)."""
     assert image.polls_needed(SERVICES) == POLLS
-    build, prefix = fake_build(tmp_path, 160000, polls=POLLS - 1)
+    build, prefix = fake_build(tmp_path, 150000, polls=POLLS - 1)
     conf = tmp_path / "wifi.conf"
     conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
     assert image.main([str(build), prefix, str(conf)]) == 1
@@ -112,7 +181,7 @@ def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     build, prefix = fake_build(tmp_path, 164768, "\nsim_wifi_join")
     conf = tmp_path / "wifi.conf"
     conf.write_text("CONFIG_WIFI=y\n")
-    (build / "zephyr/zephyr.dts").write_text("")
+    (build / "app/zephyr/zephyr.dts").write_text("")
     assert image.main([str(build), prefix, str(conf)]) == 1
     err = capsys.readouterr().err
     for text in ("CONFIG_WIFI=y", "static RAM of the image is not", "sim_wifi", "pull-up"):

@@ -38,6 +38,22 @@ target_sources(app PRIVATE
   src/flow/flow_fx.c
   src/flow/flow_safety.c)
 
+# The product record in the signed file (SW-040, SW-041). See MCUBOOT_EXTRA_IMGTOOL_ARGS in Kconfig.lumnal.
+if(CONFIG_BOOTLOADER_MCUBOOT)
+  execute_process(COMMAND ${PYTHON_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/product_record.py
+                          ${KCONFIG_BINARY_DIR}/product_record.bin ${CONFIG_LUMNAL_HARDWARE}
+                          ${CONFIG_LUMNAL_DATA_FORMAT}
+                  COMMAND_ERROR_IS_FATAL ANY)
+endif()
+if(CONFIG_LUMNAL_RELEASE) # SW-044
+  if(NOT CONFIG_BOOTLOADER_MCUBOOT)
+    message(FATAL_ERROR "LUMNAL_RELEASE needs the bootloader (west build --sysbuild)")
+  endif()
+  execute_process(COMMAND ${PYTHON_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/check_update_key.py
+                          ${CONFIG_MCUBOOT_SIGNATURE_KEY_FILE} ${ZEPHYR_MCUBOOT_MODULE_DIR}
+                  COMMAND_ERROR_IS_FATAL ANY)
+endif()
+
 # SW-037: the names of the kernel are in its own folders.
 if(CONFIG_LUMNAL_STACK_GUARD)
   target_sources(app PRIVATE src/stack_guard.c)
