@@ -1,6 +1,6 @@
 # 40 -- Firmware update over the network (design doc)
 
-- **Status:** In Review (revision 3, after five reviews)
+- **Status:** In Review (revision 4, ready for the owner; the last review gave GO)
 - **Date:** 2026-12-31  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
 - **Requirements addressed:** SYS-029 (Approved, D129), SW-004 (Draft, amended here); touches SW-006, SW-007, SW-010, SW-024, SW-033, SW-036, SYS-018, SYS-026
@@ -83,7 +83,9 @@ The values come from two new options: `LUMNAL_HARDWARE` (default 2; `measure.con
 
 Lumnal refuses a file without this record, for other hardware, or with a lower data format than its own. So a sample program with the public key is refused, and an old version cannot erase settings that it does not know. A build without `LUMNAL_UPDATE` gets no record.
 
-Later, a post-quantum signature goes into a record of type 0x00A1, outside the protected part (ADR-0052). This plan does not build it.
+Later, a post-quantum signature goes into a record of type 0x00A1, outside the protected part (ADR-0052). This plan does not build it. But the bootloader of this plan must accept such a file: `MCUBOOT_USE_TLV_ALLOW_LIST=n`. Else each device needs USB for the change. `image_check` skips unknown records outside the protected part.
+
+A file with the hash of the running firmware is refused too: there is nothing to do.
 
 ### 4.3 Upload
 States: NONE, WAIT_LIGHT, RECEIVE, CHECK, RESTART.
@@ -99,7 +101,7 @@ States: NONE, WAIT_LIGHT, RECEIVE, CHECK, RESTART.
 - **Permission:** each POST needs session, origin and CSRF token, like all changes. `begin` stores a copy of the session number. Other sessions get 403 for `data`, `end` and `cancel`. In each other state a request gets 409.
 - **Light first:** in WAIT_LIGHT the main loop sets the cap to DEFAULT (`power_cap_zephyr_hold`) and shows the picture. When the frame is sent, the state becomes RECEIVE. No erase happens before that. After 5 s without this, the upload ends with an error.
 - **Check:** the server thread does it between connections, 16 KB in one pass. In this state it does not wait for clients between two passes. Order: header and size, hash over the data read back, signature, record of 4.2. Then it stores the update record (4.5) and waits until the settings service reports CFG_SAVED, at most 5 s. Only then it sets the mark for a trial start and goes to RESTART. Each other result of the service is the error `store`. The restart comes 3 s later, so the page can read the state.
-- **End without effect:** 60 s without a piece, 10 minutes in total, an error, a restart, or the end of the session (logout, new password, time, or a new login that takes its place). The state becomes NONE. Jenkins polling and the normal light come back. Without the mark, the bootloader ignores slot 1.
+- **End without effect:** 60 s without a piece, 10 minutes in total, an error, a restart, or the end of the session (logout, new password, time, or a new login that takes its place). The state becomes NONE. This does not apply in RESTART: the mark is set, so only the restart follows. An error after the update record was stored puts the previous record back. Jenkins polling and the normal light come back. Without the mark, the bootloader ignores slot 1.
 - **Other work:** Jenkins polling pauses. Pushes are accepted, but wait for the end of the present connection, up to 3 s. The button does nothing during an update.
 
 **Answers and errors.** `GET update` gives this JSON:
@@ -115,6 +117,7 @@ States: NONE, WAIT_LIGHT, RECEIVE, CHECK, RESTART.
 | Other product | -ENODEV | in CHECK | `product` | refused |
 | Other hardware | -ENXIO | in CHECK | `hardware` | refused |
 | Older data format | -EPROTO | in CHECK | `older` | refused |
+| The same firmware | -EALREADY | in CHECK | `same` | refused |
 | Wrong hash | -EBADMSG | in CHECK | `damaged` | refused |
 | Wrong or missing signature | -EACCES | in CHECK | `signature` | refused |
 | Flash fault | -EIO | 500, or in CHECK | `flash` | refused |
@@ -137,7 +140,7 @@ A gap starts the 20 s again. After the 20 s, the version confirms itself in the 
 
 At 25 s after the start without a confirmation, the device shows the update picture, restarts, and the bootloader swaps back.
 
-**Light until the confirmation:** the cap stays at DEFAULT (`power_cap_zephyr_hold`), because the LEDs keep their last frame during a swap and no limit logic runs then. After a hang, the ring keeps its last status for up to 25 s (8 s and the swap). RISK-002 leaves this open for the owner.
+**Light until the confirmation:** the cap stays at DEFAULT, because the LEDs keep their last frame during a swap and no limit logic runs then. `update_job_main_pass` calls `power_cap_zephyr_hold` in each pass, because the start also releases it (`app_start.c`). After a hang, the ring keeps its last status for up to 25 s (8 s and the swap). RISK-002 leaves this open for the owner.
 
 | Case, with an image of the maximum size | Time to the old version |
 |---|---|
@@ -147,7 +150,7 @@ At 25 s after the start without a confirmation, the device shows the update pict
 
 The limit is 60 s. The first two leave 10 s or more for old, slow flash.
 
-**Hang before the watchdog (F2).** The bootloader starts the RTC watchdog of the chip with 10 s, and feeds it during a swap. It replaces the two weak functions `mcuboot_watchdog_setup` and `mcuboot_watchdog_feed`. The firmware stops this watchdog in `power_cap_hw_wdt_start`, after its own one runs. An error in the initialisation then also gives a restart. Fallback, if A3 fails: our watchdog starts in a `SYS_INIT` directly after its driver.
+**Hang before the watchdog (F2).** The bootloader starts the RTC watchdog of the chip with 10 s, and feeds it during a swap. It replaces the two weak functions `mcuboot_watchdog_setup` and `mcuboot_watchdog_feed`. The firmware stops this watchdog in `power_cap_hw_wdt_start`, after its own one runs. An error in the initialisation then also gives a restart. Its action is a reset of the system. The store of SW-007 must survive it, and the cause must read as a watchdog reset; A3 checks both. Fallback, if A3 fails: our watchdog starts in a `SYS_INIT` directly after its driver.
 
 If the write of the confirmation fails, the firmware tries again in each second until 25 s.
 
@@ -163,6 +166,7 @@ A new settings item `CFG_ID_UPDATE` = 10, 20 bytes: state (1 = TRIED, 2 = OK, 3 
 | State TRIED, the new image runs, not confirmed | On trial | None. The page shows `tried` |
 | State TRIED, the new image confirms itself, or runs and is confirmed at a start | Installed | State OK, event |
 | State TRIED, the old image runs at a start | Went back, or the power failed before the swap | State BACK, event |
+| State TRIED, another image runs | Flashed over USB | State NONE, no event |
 | State OK or BACK | Known | No event. The page shows the last result |
 
 ### 4.6 Version and page
@@ -196,8 +200,8 @@ struct image_info {
 	uint8_t hash[32];
 };
 struct image_read { int (*read)(void *user, uint32_t at, uint8_t *to, size_t len); void *user; };
-struct image_want { uint16_t hardware, data_format; }; /* of the running firmware */
-/* 0, or -ENOEXEC, -ENODEV, -ENXIO, -EPROTO, -EFBIG, -EIO (table in 4.3). */
+struct image_want { uint16_t hardware, data_format; uint8_t hash[32]; }; /* of the running firmware */
+/* 0, or -ENOEXEC, -ENODEV, -ENXIO, -EPROTO, -EALREADY, -EFBIG, -EIO (table in 4.3). */
 int image_check(const struct image_read *from, uint32_t file_size, const struct image_want *want,
 		struct image_info *to);
 
@@ -262,13 +266,15 @@ Changed files (`sw/app/` unless named):
 
 | File | Change |
 |---|---|
-| `sysbuild.conf`, `sysbuild/mcuboot.conf` (new) | MCUboot, "offset", ECDSA P-256, default key |
+| `sysbuild.conf`, `sysbuild/mcuboot.conf` (new) | MCUboot, "offset", ECDSA P-256, default key, `MCUBOOT_USE_TLV_ALLOW_LIST=n` |
 | `bootloader/` (new Zephyr module, only for MCUboot) | The two watchdog functions |
-| `VERSION` (new), `CMakeLists.txt`, `Kconfig.lumnal` | Version, new files, `LUMNAL_UPDATE`, `LUMNAL_HARDWARE`, `LUMNAL_DATA_FORMAT`, `LUMNAL_RELEASE` (runs `check_update_key.py` in the build), the product record through `MCUBOOT_EXTRA_IMGTOOL_ARGS`. The public key in C comes from the same key file as that of the bootloader |
+| `VERSION` (new), `CMakeLists.txt`, `Kconfig.lumnal` | Version, new files, `LUMNAL_UPDATE`, `LUMNAL_HARDWARE`, `LUMNAL_DATA_FORMAT`, `LUMNAL_RELEASE` (runs `check_update_key.py` in the build), the product record: a file from the two options, given to `imgtool` with `--custom-tlv-file` in `MCUBOOT_EXTRA_IMGTOOL_ARGS`. The public key in C comes from the same key file as that of the bootloader |
 | `wifi_check.conf` | `IMG_MANAGER`, `STREAM_FLASH`, `IMG_ERASE_PROGRESSIVELY`, `LUMNAL_UPDATE` |
 | `boards/esp32c3_devkitm.overlay` | The reserved area in the place of the `lpcore` partitions |
 | `boards/native_sim_native_64.conf` | `LUMNAL_UPDATE=y`. No `BOOTLOADER_MCUBOOT`. The two slots of the board file stay: 420 KB each, at 0xc000 and 0x75000. So the largest file is 322 560 bytes. `update_flash_sim.c` starts one block later, like "offset". Hash, confirmation and way back of the running image come from the environment, like the reset words |
 | `src/web/web_api.c`, `web/web.html`, `web/web.js` | The requests, with a check of their own for the binary body; the page |
+| `src/web/web_json.{c,h}` | Numbers of 7 digits. Today 6 is the limit, and the maximum size has 7 |
+| `src/app_start.c`, `src/app_frame.c` | The pass of `update_job`, and the hold of the cap |
 | `src/web/web_login.{c,h}` | A call when a session ends |
 | `src/frame_mux.{c,h}`, `src/flow_thread.{c,h}`, `src/device_pattern.{c,h}` | New first rank "update", also when the light is off. `DP_UPDATE`: 8 LEDs with equal gaps, white, steady |
 | `src/led_out.{c,h}`, `src/power_cap_hw.c` | The report that a frame is sent; the stop of the RTC watchdog. The cap uses `power_cap_zephyr_hold`, which exists |
@@ -276,11 +282,12 @@ Changed files (`sw/app/` unless named):
 | `src/poll/poll_thread.{c,h}`, `src/button/button_zephyr.c` | Pause; no action during an update or before the confirmation |
 | `src/cfg/cfg_records.h`, `src/event_log.h` | `CFG_ID_UPDATE`; events 12 to 16 |
 | `scripts/sim_target.sh`, `scripts/check_wifi_image.py`, `scripts/check_firmware_options.py` | The Wi-Fi image and the measuring image use the bootloader. The QEMU, push and poll images stay as they are. Checks of the signed file, its product record, the bootloader size, its options and equal keys |
-| `scripts/flash_board.sh` (new) | Check of 6.5, flash, and erase of the last block of both slots |
+| `scripts/ci_sw.sh` | The new files in the lists for strict compile and 100 % coverage |
+| `scripts/flash_board.sh`, `scripts/tests/test_flash_board.py` (new) | Check of 6.5, flash, and erase of the last block of both slots |
 | `scripts/check_update_key.py`, `scripts/tests/test_check_update_key.py` (new) | Refuses each key that MCUboot publishes |
-| `scripts/mcuboot_sim.sh`, `scripts/mcuboot-sim-lumnal.patch` (new), `.github/workflows/ci.yml` | S4: a copy of MCUboot, a device with our slots (448 blocks of 4096 bytes) and write size 4, `cargo test --features sig-ecdsa-mbedtls,swap-offset`. A new CI job |
+| `scripts/mcuboot_sim.sh`, `scripts/mcuboot-sim-lumnal.patch` (new), `.github/workflows/ci.yml` | S4: a copy of MCUboot, a device with our slots (448 blocks of 4096 bytes, so its limit of 128 blocks changes too) and write size 4, `cargo test --features sig-ecdsa-mbedtls,swap-offset`. A new CI job |
 | `board_tests/update_faults/` (new) | One image with a choice of the fault: the list of B3, and padding to the maximum size |
-| `scripts/board_update.py` (new) | Upload client and random resets for B1, B2 and B5 |
+| `scripts/board_update.py`, `scripts/tests/test_board_update.py` (new) | Upload client and random resets for B1, B2 and B5 |
 | `tests/{image_check,image_sign,update_rx,update_confirm,update_record,update_job}/` , `sim_tests/test_update.py` (new) | Section 6 |
 | `docs/` | Test cases TC-029, TC-104, TC-372 and new ones, risk register, key management, compliance matrix, manual `docs/site/how-to/update-the-firmware.md`, troubleshooting, CHANGELOG |
 
@@ -311,14 +318,16 @@ Order of work, each step with its tests, a commit and a push:
 The texts of the annex get their own test cases with their numbers.
 
 ### 6.2 Unit tests on the PC
-- U1 `image_check`: each error, records that point outside the file, a missing product record, other hardware, an older data format; a fuzz test.
+- U1 `image_check`: each error, records that point outside the file, a missing product record, an unknown record, the same firmware, other hardware, an older data format; a fuzz test.
 - U2 `image_sign`: changed header, record, signature and last byte; another key; no signature.
-- U3 `update_rx`: each request in each state, another session, a session that ends, positions, sizes 0, 1, 4095, 4096, 4097 and the maximum, all time limits. The false flash records each erase: none before RECEIVE. Slot 1 starts with a good, a bad and a half trailer.
+- U3 `update_rx`: each request in each state, another session, a session that ends, positions, sizes 0, 1, 4095, 4096, 4097 and the maximum, all time limits. Session end, cancel and time in RESTART change nothing. The false flash records each erase: none before RECEIVE. Slot 1 starts with a good, a bad and a half trailer.
 - U4 `update_confirm`: 19.9 s, 20 s, 24.9 s, 25 s, a gap, a thread that never starts, no way back, a failed write. The network comes at 1, 5, 10, 19 and 24 s, with the port open 1 s later or never; it is lost and comes back; it never comes.
 - U5 `update_record`: each row of 4.5; the event comes one time only; a record of a wrong length.
 - U6 `update_job`: the cap is DEFAULT until the confirmation. The mark comes only after CFG_SAVED, and never after another result. The web reset (409) and the button do nothing before the confirmation; `begin` gives 409 with an open reset (text D). Each setting that is saved before the confirmation has the present format (text C).
 - U7 `web_login`: each of the four ways in which a session ends, also a third login.
 - U8 `check_update_key.py`: each published key fails, a new key passes (text F).
+- U9 `flash_board.sh`: a file with an eFuse write function, or with an option for secure boot, stops it before the flash. This test comes first, because it guards a step that nobody can undo.
+- Present suites: `web_api` gets the requests, `flow_mux` the rank "update", `web_json` the numbers of 7 digits.
 - `DP_UPDATE` is not dark at the DEFAULT cap, with the light off and at the lowest brightness.
 - Mutants: hash, signature, product, data format, session, erase before RECEIVE, "confirmed" before `begin`, 20 s, 25 s, port, cap before the confirmation, CFG_SAVED.
 
@@ -332,9 +341,9 @@ The texts of the annex get their own test cases with their numbers.
 ### 6.4 On the board
 | Test | Pass |
 |---|---|
-| B1: 20 updates over Wi-Fi, two of them with the maximum size, with a push each 5 s | 20 of 20, the right hash each time. Heap at least 25 % and stacks at least 20 % free. Each push answered in 10 s. Settings the same |
+| B1: 20 updates over Wi-Fi, two of them with the maximum size, with a push each 5 s | 20 of 20, the right hash each time. "Healthy" begins at most 3 s after the start, because only 5 s are free; more goes back to the owner. Heap at least 25 % and stacks at least 20 % free. Each push answered in 10 s. Settings the same |
 | B2: a changed, an unsigned and a cut file, a signed sample program, an image without Wi-Fi | All refused, the firmware goes on |
-| B3: maximum-size images that hang: before the drivers, after them, at the start of `main`, at 10 s and at 24 s. Also: an error in the initialisation, a port that does not open, a failed identity | The old hash is back within 60 s, each time. Before each hang the image changes every setting; the old version reads all of them (text C). The LED current before the restart is that of DEFAULT |
+| B3: maximum-size images that hang: before the drivers, after them, at the start of `main`, at 10 s and at 24 s. Also: an error in the initialisation, a port that does not open, a failed identity | The old hash is back within 60 s, each time. Where the image runs long enough (10 s, 24 s, port, 25 s), it changes every setting first; the old version reads all of them (text C). The log shows no cap above DEFAULT before the restart |
 | B4: today's firmware, new, today's, new, each over USB. Then USB over a version that is not confirmed | The firmware from USB runs. Settings the same |
 | B5: 100 resets at random times over the serial line: upload, swap, first start | A firmware runs, settings the same. **A reset is not a power cut** |
 | B6: 100 real power cuts, later, with a power switch (D133) | The same. **SYS-029 stays "not verified" until then** |
