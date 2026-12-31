@@ -379,6 +379,19 @@ ZTEST(http_request, test_not_http)
 	zassert_equal(fake.bodies, 0U);
 }
 
+/* A Content-Length behind a chunked body must not change how the reader cuts the request (SW-032).
+ * Found with random input, 2026-12-31. */
+ZTEST(http_request, test_a_length_behind_a_chunked_body)
+{
+	static const char text[] = "POST /small HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n"
+				   "0\r\nContent-Length: 4\r\nH: /-\x1c\\";
+
+	answers(text, 400);
+	answers("POST /small HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n"
+		"0\r\nContent-Length: 9\r\n\r\nGET /small HTTP/1.1\r\n\r\n",
+		200); /* the next request is not its body */
+}
+
 ZTEST(http_request, test_the_head_of_the_answer)
 {
 	static const struct {

@@ -368,7 +368,7 @@ ZTEST(poll_client, test_lookup)
 ZTEST(poll_client, test_a_slow_lookup_and_the_handshake)
 {
 	poll(POLL_OK, 200U);
-	zassert_equal(seen.handshake_ms, CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
+	zassert_equal(seen.handshake_ms, 4500U, "a busy board needs up to 3.5 s and more");
 	server.lookup_ms = 16000U;
 	poll(POLL_OK, 200U);
 	zassert_equal(seen.tcp_limit, 3000U);

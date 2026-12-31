@@ -86,7 +86,7 @@ Stacks: write `main`, `sysworkq` and the three that are fullest. Each must have 
 | R6 | A network with WPA3 only | Joins | |
 | R7 | A network with a strange name: spaces, emoji, 32 bytes | Joins | |
 | R8 | From the home network, open `192.168.4.1` during setup | No answer | |
-| R9 | `lumnal-xxxxxx.local` from a computer, also after a new address (SYS-042) | Opens within 5 s | In part, 2026-12-31: 5.7 s on Linux, no answer for IPv6. A new address was not tried |
+| R9 | `lumnal-xxxxxx.local` from a computer, also after a new address (SYS-042) | Opens within 5 s | In part, 2026-12-31: 5.7 s on a Linux computer that asks for IPv6 too, below 0.1 s for IPv4 only. A new address was not tried |
 | R10 | The router gives another address | Web interface and push work on the new one | |
 | R11 | The board behind two walls | Write the signal strength and if it joins | |
 | R12 | Setup: press **Search again** while the board joins | The join and the search end; write what the log shows (RV-054, T11) | |

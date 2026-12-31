@@ -78,6 +78,59 @@ ZTEST(net_limit, test_from_now)
 	zassert_true(read_until_error() < 5U);
 }
 
+/* ---- the wait of a handshake ---- */
+
+int __real_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout);
+int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout);
+
+static int waited; /* the time that the real function got */
+int __real_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int nfds, int poll_timeout)
+{
+	zassert_is_null(fds);
+	zassert_equal(nfds, 3);
+	waited = poll_timeout;
+	return 7;
+}
+
+static int wait_of(int timeout)
+{
+	zassert_equal(__wrap_z_impl_zvfs_poll(NULL, 3, timeout), 7);
+	return waited;
+}
+
+/* A client that is silent in the handshake: Zephyr waits with its own, longer limit. */
+ZTEST(net_limit, test_the_wait_of_a_handshake)
+{
+	uint8_t byte;
+
+	zassert_equal(wait_of(4500), 4500, "no limit yet");
+	net_limit_from_next_read(2000U);
+	k_msleep(5000);
+	zassert_equal(wait_of(4500), 2000, "before the first read");
+	(void)__wrap_z_impl_zsock_recvfrom(5, &byte, 1U, ZSOCK_MSG_DONTWAIT, NULL, NULL);
+	k_msleep(500);
+	zassert_within(wait_of(4000), 1500, 50);
+	zassert_within(wait_of(-1), 1500, 50, "without an end");
+	zassert_equal(wait_of(100), 100, "a shorter wait stays");
+	k_msleep(3000);
+	zassert_equal(wait_of(1000), 0);
+	zassert_true(read_until_error() < 5U, "and the read behind it fails");
+	net_limit_off();
+	zassert_equal(wait_of(-1), -1);
+	zassert_true(read_until_error() >= LONG_MS);
+	net_limit_from_now(100U);
+	zassert_equal(wait_of(1000), 1000, "only for a handshake");
+}
+
+static void run_wait(void *a, void *b, void *c)
+{
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+	net_limit_off(); /* no place, no effect */
+	(void)wait_of(9000);
+}
+
 static K_THREAD_STACK_DEFINE(stack, 4096);
 static struct k_thread other;
 static uint32_t other_ms;
@@ -91,6 +144,16 @@ static void run_other(void *joins, void *b, void *c)
 	}
 	net_limit_from_now(1000U); /* no effect for a thread that is not a worker */
 	other_ms = read_until_error();
+}
+
+ZTEST(net_limit, test_the_wait_of_another_thread)
+{
+	net_limit_from_next_read(200U);
+	(void)k_thread_create(&other, stack, K_THREAD_STACK_SIZEOF(stack), run_wait, NULL, NULL,
+			      NULL, K_PRIO_PREEMPT(1), 0U, K_NO_WAIT);
+	zassert_ok(k_thread_join(&other, K_SECONDS(1)));
+	zassert_equal(waited, 9000);
+	zassert_equal(wait_of(9000), 200, "this thread keeps its limit");
 }
 
 static void with_other(void *joins)

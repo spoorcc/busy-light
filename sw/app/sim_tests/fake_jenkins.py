@@ -202,9 +202,11 @@ class Jenkins(Server):
         reply: bytes | Behaviour = GOOD,
         ciphers: str | None = None,
         raw: Callable[[socket.socket], None] | None = None,
+        wait_s: float = 0.0,
     ) -> None:
         super().__init__(socket.SOCK_STREAM)
         self.reply, self.raw = reply, raw
+        self.wait_s = wait_s  # before the handshake
         self.connections = 0
         self.requests: list[bytes] = []
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -234,6 +236,7 @@ class Jenkins(Server):
             if self.raw is not None:
                 self.raw(client)
                 return
+            time.sleep(self.wait_s)
             with self.context.wrap_socket(client, server_side=True) as tls:
                 data = b""
                 while b"\r\n\r\n" not in data:

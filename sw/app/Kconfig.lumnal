@@ -265,12 +265,20 @@ config LUMNAL_NET_NEXT_MS
 	help
 	  Plan 39 section 4.5: a browser sends more requests in one connection. A push does not.
 
+config LUMNAL_PUSH_HANDSHAKE_MS
+	int "Time limit of the handshake of a client (ms)"
+	default 2000
+	range 500 5000
+	help
+	  SW-026. At most NET_SOCKETS_TLS_CONNECT_TIMEOUT, which is the limit for the poll of
+	  Jenkins (SW-028): there the device waits for one server, here one client blocks others.
+
 config LUMNAL_PUSH_REQUEST_MS
 	int "Time limit of all requests of a connection after the handshake (ms)"
 	default 3000
 	range 500 10000
 	help
-	  SW-026: with the limit of the handshake (NET_SOCKETS_TLS_CONNECT_TIMEOUT) at most [5] s.
+	  SW-026: with the limit of the handshake (LUMNAL_PUSH_HANDSHAKE_MS) at most [5] s.
 
 config LUMNAL_PUSH_RATE
 	int "Requests with a valid token in one second"
