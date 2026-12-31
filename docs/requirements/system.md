@@ -415,13 +415,13 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Statement:** The device shall install a new firmware image received over the network through the web interface, shall accept the image only if its signature is valid, and shall keep the previous image so that it returns to it if the new image fails to start.
 - **Rationale:** Required by the owner (NEED-017). Unsigned updates would let anyone replace the firmware.
 - **Parent:** NEED-017
-- **Acceptance criteria:** A correctly signed image installs and runs. An image with a wrong signature or a changed byte is rejected and the device keeps running. A power loss at any point of the update leaves a working device (tested at least [100] times). A new image that does not confirm itself is restarted and replaced by the previous one within [60] s of its first start, including the time of the image swap (to be measured on hardware). Settings are kept.
+- **Acceptance criteria:** A correctly signed image installs and runs. An image with a wrong signature or a changed byte is rejected and the device keeps running. A power loss at any point of the update leaves a working device (tested at least 100 times). A new image that does not confirm itself is restarted and replaced by the previous one within 60 s of its first start, including the time of the image swap (to be measured on hardware). Settings are kept.
 - **Verification method:** Test
 - **Verified by:** TC-029
 - **Category:** Security
 - **Regulatory:** TBD
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D129, in the working session; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sys-029.md`)
 
 ### SYS-030 User-supplied trust certificates
 - **Statement:** The user shall be able to upload, list and remove CA certificates in the configuration web interface, including during provisioning in access point mode, and the device shall store them permanently and check the certificate of every HTTPS server that it connects to against the user-supplied certificates [and the built-in public CA certificates].
