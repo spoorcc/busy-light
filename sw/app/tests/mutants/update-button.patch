@@ -1,0 +1,11 @@
+--- a/sw/app/src/button/button_zephyr.c
++++ b/sw/app/src/button/button_zephyr.c
+@@ -74,7 +74,7 @@
+ 	if (!ready) {
+ 		return;
+ 	}
+-	if (update_job_busy()) { /* a press during it, or one that goes on after it, does nothing */
++	if (update_job_busy() && (now_ms == 0U)) { /* a press during it, or one that goes on after it, does nothing */
+ 		button = (struct button){.started = button.started, .ignored = true};
+ 		flow_thread_pattern_button(DP_NONE);
+ 		return;

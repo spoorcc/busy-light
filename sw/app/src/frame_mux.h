@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Chooses what the LEDs show (SYS-058; annex section 11; detailed design section 9): device off,
- * device pattern, flow fault, source error, stale source, flow, idle. Every frame goes through the
+ * Chooses what the LEDs show (SYS-058; annex section 11; detailed design section 9): a firmware
+ * update (SYS-018, also with the light off), device off, device pattern, flow fault, source error,
+ * stale source, flow, idle. Every frame goes through the
  * flash stage and then to led_out. Pure C.
  *
  * This is the only code that gives frames to led_out (scripts/check_led_choke_point.py).
@@ -21,6 +22,7 @@
 #define FRAME_MUX_LOADING_MS 1000U /* the same while it loads flows */
 
 enum frame_mux_rank {
+	FRAME_MUX_UPDATE,
 	FRAME_MUX_OFF,
 	FRAME_MUX_PATTERN,
 	FRAME_MUX_FAULT,
@@ -31,6 +33,7 @@ enum frame_mux_rank {
 };
 
 struct frame_mux_device {
+	bool update;
 	bool off;
 	enum device_pattern pattern;
 	uint8_t max_percent; /* of all frames (SYS-015); led_out can reduce them more */
@@ -81,5 +84,7 @@ struct frame_mux {
 int frame_mux_init(struct frame_mux *m, const struct frame_mux_config *cfg);
 /* Every pass of the main loop. It works at most once in 20 ms. */
 void frame_mux_step(struct frame_mux *m, uint32_t now_ms);
+/* True: led_out has the picture of an update, and nothing of the frame before. */
+bool frame_mux_shows_update(const struct frame_mux *m);
 
 #endif /* LUMNAL_FRAME_MUX_H */

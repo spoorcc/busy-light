@@ -27,6 +27,7 @@ struct button {
 	bool started; /* BUTTON_START_MS are over */
 	bool early;   /* this press began before that */
 	bool stuck;
+	bool ignored; /* set from outside: no press counts until the button is up */
 	bool labelled;
 	uint32_t edge_ms; /* of raw */
 	uint32_t down_ms; /* the start of the press */

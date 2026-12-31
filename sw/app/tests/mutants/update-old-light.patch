@@ -1,0 +1,10 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -104,7 +104,6 @@
+ 	}
+ 	rc = update_rx_begin(&rx, session, size, k_uptime_get());
+ 	if (rc == 0) {
+-		number++;
+ 	}
+ 	publish();
+ 	return rc;

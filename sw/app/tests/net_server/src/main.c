@@ -15,6 +15,7 @@
 #include "net/net_limit.h"
 #include "net/net_server.h"
 #include "net/push_http.h"
+#include "update/update_job.h"
 
 #define TOKEN "0123456789abcdef0123456789abcdef"
 #define HEAD "POST " PUSH_PATH " HTTP/1.1\r\nAuthorization: Bearer " TOKEN "\r\n"
@@ -87,6 +88,22 @@ void net_limit_from_next_read(uint32_t ms)
 }
 void net_limit_off(void) { limit_on = false; }
 void net_limit_from_now(uint32_t ms) { limit_ms = ms; }
+
+/* ---- the check of a firmware file ---- */
+
+static uint32_t passes;
+static uint32_t parts; /* that the check still needs */
+
+bool update_job_server_pass(void)
+{
+	passes++;
+	if (parts == 0U) {
+		return false;
+	}
+	k_msleep(1);
+	parts--;
+	return parts > 0U;
+}
 
 /* ---- the sockets ---- */
 
@@ -659,6 +676,34 @@ ZTEST(net_server, test_a_change_waits_for_the_connection)
 }
 
 /* Plan 39 section 4.5: only a client of the setup network, and another set of pages. */
+/* Plan 40 section 4.3: no wait for a client between two parts of a check, with a port and without.
+ */
+ZTEST(net_server, test_the_check_of_a_file)
+{
+	struct client *c;
+	uint32_t start;
+
+	passes = 0U;
+	k_msleep(1000);
+	zassert_between_inclusive(passes, 4U, 6U, "each 200 ms: %u", passes);
+	start = k_uptime_get_32();
+	parts = 100U;
+	while (parts > 0U) {
+		k_msleep(1);
+	}
+	zassert_true((k_uptime_get_32() - start) < 2500U, "%u ms", k_uptime_get_32() - start);
+	parts = 100U;
+	c = connect_with((struct client){.text = GOOD});
+	k_msleep(500);
+	zassert_equal(pushes, 1U, "a message during the check");
+	zassert_equal(c->closes, 1U);
+	change(NET_OFF);
+	k_msleep(1500);
+	parts = 100U;
+	k_msleep(3500);
+	zassert_equal(parts, 0U);
+}
+
 ZTEST(net_server, test_the_setup_network)
 {
 	struct client *member;

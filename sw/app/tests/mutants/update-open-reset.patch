@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -100,7 +100,7 @@
+ 	int rc;
+ 
+ 	if (cfg_service_get(CFG_SETTINGS, CFG_ID_RESET, &reset, sizeof(reset)) != -ENOENT) {
+-		return -EBUSY; /* SW-042: a new firmware must not continue a reset */
++		rc = -EBUSY; /* SW-042: a new firmware must not continue a reset */
+ 	}
+ 	rc = update_rx_begin(&rx, session, size, k_uptime_get());
+ 	if (rc == 0) {

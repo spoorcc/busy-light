@@ -58,7 +58,13 @@ if(CONFIG_LUMNAL_UPDATE)
     COMMAND ${PYTHON_EXECUTABLE} -I ${image_key_py} ${update_key} ${image_key_c}
     DEPENDS ${update_key} ${image_key_py}
     VERBATIM)
-  target_sources(app PRIVATE src/update/image_check.c src/update/image_sign.c ${image_key_c})
+  target_sources(app PRIVATE src/update/image_check.c src/update/image_sign.c src/update/update_rx.c
+                             src/update/update_job.c ${image_key_c})
+  if(CONFIG_BOOTLOADER_MCUBOOT)
+    target_sources(app PRIVATE src/update/update_flash_mcuboot.c)
+  else()
+    target_sources(app PRIVATE src/update/update_flash_sim.c)
+  endif()
 endif()
 if(CONFIG_LUMNAL_RELEASE) # SW-044
   if(NOT CONFIG_BOOTLOADER_MCUBOOT)

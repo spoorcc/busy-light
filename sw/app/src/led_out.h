@@ -80,4 +80,7 @@ void led_out_set_reference(struct led_out_ctx *o, const struct led_rgb *full_sca
 /* Every loop pass: sends the held request again, limited again, when the budget changed. */
 void led_out_poll(struct led_out_ctx *o);
 
+/* True: the driver got the last request, with the budget in force. */
+bool led_out_settled(const struct led_out_ctx *o);
+
 #endif /* LUMNAL_LED_OUT_H */

@@ -132,7 +132,17 @@ static enum login_result check(const struct web_login *w, struct web_count *c,
 
 /* ---- sessions ---- */
 
-void web_login_end(struct web_session *s) { *s = (struct web_session){0}; }
+static void (*on_end)(const uint8_t id[WEB_ID_LEN]);
+
+void web_login_on_end(void (*gone)(const uint8_t id[WEB_ID_LEN])) { on_end = gone; }
+
+void web_login_end(struct web_session *s)
+{
+	if (s->used && (on_end != NULL)) {
+		on_end(s->id);
+	}
+	*s = (struct web_session){0};
+}
 
 static bool is_over(const struct web_session *s, int64_t now_ms)
 {
@@ -160,6 +170,9 @@ static struct web_session *place(struct web_login *w, int64_t now_ms)
 void web_login_init(struct web_login *w, const struct web_password *password,
 		    const uint8_t mark_key[WEB_MARK_KEY])
 {
+	for (size_t i = 0U; i < WEB_SESSIONS; i++) {
+		web_login_end(&w->sessions[i]);
+	}
 	*w = (struct web_login){.has_password = password != NULL};
 	if (password != NULL) {
 		w->password = *password;
@@ -171,6 +184,7 @@ enum login_result web_login_try(struct web_login *w, const struct web_try *t,
 				struct web_cookies *to, uint32_t *wait_s)
 {
 	struct web_session new = {.used = true, .made_ms = t->now_ms, .seen_ms = t->now_ms};
+	struct web_session *s;
 	uint8_t mark[WEB_MARK_RECORD];
 	uint8_t id[WEB_MARK_ID];
 	bool marked = w->has_password && take_mark(w, t->cookies, id);
@@ -188,7 +202,9 @@ enum login_result web_login_try(struct web_login *w, const struct web_try *t,
 	(void)count_of(w, id, t->now_ms);
 	flow_copy(mark, sizeof(id), id);
 	flow_copy(new.mark, sizeof(id), id);
-	*place(w, t->now_ms) = new;
+	s = place(w, t->now_ms);
+	web_login_end(s);
+	*s = new;
 	to_hex(to->session, new.id, sizeof(new.id));
 	to_hex(to->mark, mark, sizeof(mark));
 	return LOGIN_OK;

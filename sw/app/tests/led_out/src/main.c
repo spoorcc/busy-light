@@ -475,8 +475,11 @@ ZTEST(led_out, test_tc111_g_cap_change_resends_the_held_request)
 	sends = led_stub.sends;
 	led_out_poll(&o);
 	zassert_equal(led_stub.sends, sends, "no change, no re-send");
+	zassert_true(led_out_settled(&o));
 	cur_budget = B_DEFAULT;
+	zassert_false(led_out_settled(&o), "the LEDs still have the old current");
 	led_out_poll(&o);
+	zassert_true(led_out_settled(&o));
 	zassert_equal(led_stub.sends, sends + 1U, "re-sent after the cap fell");
 	o_scale(f, want, N_LED, o_largest_scale(f, N_LED, o_avail(B_DEFAULT, N_LED, I_DARK)));
 	zassert_mem_equal(led_stub.last, want, sizeof(want), "limited to the new budget");
@@ -495,6 +498,7 @@ ZTEST(led_out, test_tc111_g_poll_without_a_request_sends_nothing)
 	cur_budget = B_HIGH;
 	led_out_poll(&o);
 	zassert_equal(led_stub.sends, sends, "no request: nothing to re-send");
+	zassert_false(led_out_settled(&o));
 	/* but the budget of the first request is the budget now in force */
 	{
 		struct led_rgb f[N_LED];

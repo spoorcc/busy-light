@@ -53,6 +53,14 @@ static void *setup(void)
 	return NULL;
 }
 
+static uint32_t ends;
+static uint8_t ended[WEB_ID_LEN];
+static void on_end(const uint8_t id[WEB_ID_LEN])
+{
+	ends++;
+	(void)memcpy(ended, id, sizeof(ended));
+}
+
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
@@ -211,6 +219,48 @@ ZTEST(web_login, test_a_third_login)
 	zassert_not_null(find(&c));
 	zassert_is_null(find(&a));
 	zassert_not_null(find(&b));
+}
+
+/* SW-039: an update ends with its session, so each way to end one gives its number. */
+ZTEST(web_login, test_each_end_is_reported)
+{
+	uint8_t first[WEB_ID_LEN];
+	struct web_cookies c = enter();
+
+	web_login_on_end(on_end);
+	ends = 0U;
+	(void)memcpy(first, find(&c)->id, sizeof(first));
+	(void)enter();
+	zassert_equal(ends, 0U, "there was a free place");
+	/* a third login; the first two are of the same time */
+	(void)enter();
+	zassert_equal(ends, 1U);
+	zassert_mem_equal(ended, first, sizeof(first));
+	/* logout, and again */
+	web_login_end(&login.sessions[0]);
+	zassert_equal(ends, 2U);
+	web_login_end(&login.sessions[0]);
+	zassert_equal(ends, 2U, "one time only");
+	/* the time, seen by a request */
+	c = enter();
+	(void)memcpy(first, find(&c)->id, sizeof(first));
+	now += 15 * MINUTE;
+	zassert_is_null(find(&c));
+	zassert_equal(ends, 4U, "both");
+	/* the time, seen by a login */
+	c = enter();
+	(void)memcpy(first, find(&c)->id, sizeof(first));
+	now += 15 * MINUTE;
+	(void)enter();
+	zassert_equal(ends, 5U);
+	zassert_mem_equal(ended, first, sizeof(first));
+	/* a new password */
+	web_login_init(&login, &password, key);
+	zassert_equal(ends, 6U);
+	web_login_on_end(NULL);
+	(void)enter();
+	web_login_init(&login, &password, key);
+	zassert_equal(ends, 6U);
 }
 
 /* SYS-039: five wrong ones, and then also the right one is refused for a minute. */

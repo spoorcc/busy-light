@@ -16,6 +16,7 @@
 #include "push_http.h"
 #include "setup_net.h"
 #include "supervision.h"
+#include "update/update_job.h"
 
 LOG_MODULE_REGISTER(net_server, LOG_LEVEL_INF);
 
@@ -380,15 +381,17 @@ static void run(void *a, void *b, void *c)
 	net_limit_join(NET_LIMIT_SERVER);
 	for (;;) {
 		struct zsock_pollfd wait = {.events = ZSOCK_POLLIN};
+		bool more; /* the check of a firmware file goes on */
 
 		supervision_alive(SV_SERVER);
+		more = update_job_server_pass();
 		follow_mode();
 		if (listener < 0) {
-			(void)k_sem_take(&changed, K_MSEC(OPEN_AGAIN_MS));
+			(void)k_sem_take(&changed, more ? K_NO_WAIT : K_MSEC(OPEN_AGAIN_MS));
 			continue;
 		}
 		wait.fd = listener;
-		if (zsock_poll(&wait, 1, MODE_LOOK_MS) > 0) {
+		if (zsock_poll(&wait, 1, more ? 0 : MODE_LOOK_MS) > 0) {
 			take_client();
 		}
 	}

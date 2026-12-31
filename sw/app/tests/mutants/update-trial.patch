@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_rx.c
++++ b/sw/app/src/update/update_rx.c
+@@ -38,7 +38,7 @@
+ int update_rx_begin(struct update_rx *u, const uint8_t session[UPDATE_SESSION_LEN], uint32_t size,
+ 		    int64_t now_ms)
+ {
+-	if ((u->info.state != UPDATE_NONE) || u->flash->way_back(u->flash->user)) {
++	if ((u->info.state != UPDATE_NONE)) {
+ 		return -EBUSY;
+ 	}
+ 	if (size > u->flash->max) {

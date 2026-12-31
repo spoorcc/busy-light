@@ -168,48 +168,62 @@ static int read_header(const struct reader *r, uint32_t *safe)
 	return 0;
 }
 
-static int read_file(struct reader *r)
+/* *at: the end of the last area. */
+static int read_all(struct reader *r, uint32_t *at)
 {
 	uint32_t safe = 0U;
-	uint32_t at;
 	int rc = read_header(r, &safe);
 
 	if (rc != 0) {
 		return rc;
 	}
-	at = r->to->hashed_size;
+	*at = r->to->hashed_size;
 	if (safe != 0U) {
-		rc = read_area(r, AREA_SAFE, &at);
+		rc = read_area(r, AREA_SAFE, at);
 		if (rc != 0) {
 			return rc;
 		}
 		/* the header and the area must agree: the bootloader takes the length of the header
 		 */
-		if ((at - r->to->hashed_size) != safe) {
+		if ((*at - r->to->hashed_size) != safe) {
 			return -ENOEXEC;
 		}
-		r->to->hashed_size = at;
+		r->to->hashed_size = *at;
 	}
-	rc = read_area(r, AREA_OTHER, &at);
-	if (rc != 0) {
-		return rc;
+	rc = read_area(r, AREA_OTHER, at);
+	return ((rc == 0) && !r->hash) ? -ENOEXEC : rc;
+}
+
+int image_hash(const struct image_read *from, uint32_t max, uint8_t hash[IMAGE_HASH_LEN])
+{
+	struct image_info info = {.file_size = max};
+	struct reader r = {.from = from, .to = &info};
+	uint32_t end;
+	int rc = read_all(&r, &end);
+
+	for (uint32_t i = 0U; (rc == 0) && (i < IMAGE_HASH_LEN); i++) {
+		hash[i] = info.hash[i];
 	}
-	return ((at == r->to->file_size) && r->hash) ? 0 : -ENOEXEC;
+	return rc;
 }
 
 int image_check(const struct image_read *from, uint32_t file_size, const struct image_want *want,
 		struct image_info *to)
 {
 	struct reader r = {.from = from, .to = to};
+	uint32_t end = 0U;
 	int rc;
 
 	*to = (struct image_info){.file_size = file_size};
 	if (file_size > want->max) {
 		return -EFBIG;
 	}
-	rc = read_file(&r);
+	rc = read_all(&r, &end);
 	if (rc != 0) {
 		return rc;
+	}
+	if (end != file_size) {
+		return -ENOEXEC;
 	}
 	if (!r.product) {
 		return -ENODEV;

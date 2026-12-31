@@ -16,6 +16,7 @@
 #include "poll_client.h"
 #include "poll_clock.h"
 #include "poll_plan.h"
+#include "update/update_job.h"
 
 LOG_MODULE_REGISTER(poll, LOG_LEVEL_INF);
 
@@ -290,7 +291,7 @@ static uint32_t step(void)
 
 	take();
 	used_generation = now.generation;
-	there = (now.c.url[0] != '\0') && now.online;
+	there = (now.c.url[0] != '\0') && now.online && !update_job_busy();
 	give();
 	if (planned_generation != used_generation) {
 		planned_generation = used_generation;

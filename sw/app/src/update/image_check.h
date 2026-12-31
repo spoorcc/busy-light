@@ -51,4 +51,8 @@ struct image_want {
 int image_check(const struct image_read *from, uint32_t file_size, const struct image_want *want,
 		struct image_info *to);
 
+/* The hash of an image in a slot of max bytes, for the firmware that runs: what follows the image
+ * does not matter. 0, -ENOEXEC or -EIO, or -ENODEV: the product record is not ours. */
+int image_hash(const struct image_read *from, uint32_t max, uint8_t hash[IMAGE_HASH_LEN]);
+
 #endif

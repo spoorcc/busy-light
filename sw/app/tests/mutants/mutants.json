@@ -1442,6 +1442,104 @@
       "file": "sw/app/src/update/image_sign.c",
       "suite": "image_sign",
       "description": "A stopped check is a good check."
+    },
+    {
+      "name": "update-other-session",
+      "patch": "update-other-session.patch",
+      "file": "sw/app/src/update/update_rx.c",
+      "suite": "update_rx",
+      "description": "Another session can send parts of the file."
+    },
+    {
+      "name": "update-session-end",
+      "patch": "update-session-end.patch",
+      "file": "sw/app/src/update/update_rx.c",
+      "suite": "update_rx",
+      "description": "An upload goes on after its session."
+    },
+    {
+      "name": "update-mark-after-error",
+      "patch": "update-mark-after-error.patch",
+      "file": "sw/app/src/update/update_rx.c",
+      "suite": "update_rx",
+      "description": "A file with a wrong signature gets the mark for its start."
+    },
+    {
+      "name": "update-piece-again",
+      "patch": "update-piece-again.patch",
+      "file": "sw/app/src/update/update_rx.c",
+      "suite": "update_rx",
+      "description": "A piece that comes again is an error, so one lost answer ends the upload."
+    },
+    {
+      "name": "update-trial",
+      "patch": "update-trial.patch",
+      "file": "sw/app/src/update/update_rx.c",
+      "suite": "update_rx",
+      "description": "A firmware on trial takes an update, and its way back is lost."
+    },
+    {
+      "name": "update-erase-before-light",
+      "patch": "update-erase-before-light.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The slot is erased before the ring shows the update."
+    },
+    {
+      "name": "update-old-light",
+      "patch": "update-old-light.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The light of an upload that is over counts for the next one."
+    },
+    {
+      "name": "update-cap",
+      "patch": "update-cap.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The current can be above DEFAULT while the flash stops the processor."
+    },
+    {
+      "name": "update-restart-at-once",
+      "patch": "update-restart-at-once.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The page cannot read that the restart comes."
+    },
+    {
+      "name": "update-open-reset",
+      "patch": "update-open-reset.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "A new firmware can start in the middle of a reset."
+    },
+    {
+      "name": "update-button",
+      "patch": "update-button.patch",
+      "file": "sw/app/src/button/button_zephyr.c",
+      "suite": "update_job",
+      "description": "The button works during an update."
+    },
+    {
+      "name": "update-light-off",
+      "patch": "update-light-off.patch",
+      "file": "sw/app/src/frame_mux.c",
+      "suite": "flow_mux",
+      "description": "A ring that is off does not show the update."
+    },
+    {
+      "name": "update-poll",
+      "patch": "update-poll.patch",
+      "file": "sw/app/src/poll/poll_thread.c",
+      "suite": "poll_thread",
+      "description": "The poll goes on during an update."
+    },
+    {
+      "name": "login-end-by-another",
+      "patch": "login-end-by-another.patch",
+      "file": "sw/app/src/web/web_login.c",
+      "suite": "web_login",
+      "description": "A session that a new login replaces does not end its update."
     }
   ]
 }

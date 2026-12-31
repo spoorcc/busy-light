@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -86,7 +86,7 @@
+ 	int64_t now_ms = k_uptime_get();
+ 
+ 	update_rx_step(&rx, now_ms);
+-	if ((rx.info.state == UPDATE_WAIT_LIGHT) && (atomic_get(&lit) == atomic_get(&phase))) {
++	if ((rx.info.state == UPDATE_WAIT_LIGHT)) {
+ 		(void)update_rx_light(&rx, now_ms); /* the first erase */
+ 	}
+ 	check();

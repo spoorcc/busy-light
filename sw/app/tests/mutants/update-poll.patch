@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_thread.c
++++ b/sw/app/src/poll/poll_thread.c
+@@ -291,7 +291,7 @@
+ 
+ 	take();
+ 	used_generation = now.generation;
+-	there = (now.c.url[0] != '\0') && now.online && !update_job_busy();
++	there = (now.c.url[0] != '\0') && now.online;
+ 	give();
+ 	if (planned_generation != used_generation) {
+ 		planned_generation = used_generation;

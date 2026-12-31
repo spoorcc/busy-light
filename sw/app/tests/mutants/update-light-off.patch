@@ -1,0 +1,17 @@
+--- a/sw/app/src/frame_mux.c
++++ b/sw/app/src/frame_mux.c
+@@ -84,11 +84,11 @@
+ static enum frame_mux_rank choose(const struct frame_mux *m, const struct frame_mux_device *device,
+ 				  bool dead)
+ {
++	if (device->off) {
++		return FRAME_MUX_OFF;
++	}
+ 	if (device->update) {
+ 		return FRAME_MUX_UPDATE;
+-	}
+-	if (device->off) {
+-		return FRAME_MUX_OFF;
+ 	}
+ 	if (device->pattern != DP_NONE) {
+ 		return FRAME_MUX_PATTERN;

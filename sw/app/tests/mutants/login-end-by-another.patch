@@ -1,0 +1,10 @@
+--- a/sw/app/src/web/web_login.c
++++ b/sw/app/src/web/web_login.c
+@@ -203,7 +203,6 @@
+ 	flow_copy(mark, sizeof(id), id);
+ 	flow_copy(new.mark, sizeof(id), id);
+ 	s = place(w, t->now_ms);
+-	web_login_end(s);
+ 	*s = new;
+ 	to_hex(to->session, new.id, sizeof(new.id));
+ 	to_hex(to->mark, mark, sizeof(mark));

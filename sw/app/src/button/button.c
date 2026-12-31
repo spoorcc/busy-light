@@ -22,6 +22,11 @@ enum button_action button_step(struct button *b, bool pressed, uint32_t now_ms)
 {
 	uint32_t held;
 
+	if (b->ignored) {
+		b->ignored = pressed;
+		b->started = b->started || (now_ms >= BUTTON_START_MS);
+		return BA_NONE;
+	}
 	if (now_ms >= BUTTON_START_MS) {
 		b->started = true; /* it stays, also when the time wraps after 49 days */
 	}

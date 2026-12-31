@@ -14,4 +14,5 @@ foreach(call socket close bind listen accept setsockopt fcntl_impl recvfrom send
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_${call})
 endforeach()
 zephyr_link_libraries(-Wl,--wrap=z_impl_zvfs_poll)
+target_compile_definitions(app PRIVATE CONFIG_LUMNAL_UPDATE=1) # the test has the pass
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

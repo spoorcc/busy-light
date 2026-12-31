@@ -1,0 +1,12 @@
+--- a/sw/app/src/update/update_rx.c
++++ b/sw/app/src/update/update_rx.c
+@@ -89,8 +89,7 @@
+ 		return -EINVAL;
+ 	}
+ 	if ((at == u->last_at) && (len == u->last_len)) {
+-		u->seen_ms = now_ms;
+-		return 0;
++		return -EINVAL;
+ 	}
+ 	if ((at != i->next) || (len > (i->size - at))) {
+ 		return -EINVAL;

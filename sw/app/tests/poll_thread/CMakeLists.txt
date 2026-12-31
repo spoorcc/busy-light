@@ -20,4 +20,5 @@ add_custom_target(certs DEPENDS ${certs})
 add_dependencies(app certs)
 # The test looks at the thread that reads the certificate.
 zephyr_ld_options(-Wl,--wrap=poll_cert_check)
+target_compile_definitions(app PRIVATE CONFIG_LUMNAL_UPDATE=1) # the test says when one runs
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

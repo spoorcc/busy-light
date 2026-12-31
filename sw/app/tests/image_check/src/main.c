@@ -309,6 +309,23 @@ ZTEST(image_check, test_a_flash_fault)
 }
 
 /* read_file fails the test when a read goes outside the file. */
+/* The firmware that runs is in a slot that is larger than its file. */
+ZTEST(image_check, test_the_hash_in_a_slot)
+{
+	uint8_t hash[IMAGE_HASH_LEN] = {0};
+
+	size = sizeof(file);
+	(void)memset(&file[FILE_LEN], 0xFF, sizeof(file) - FILE_LEN);
+	zassert_ok(image_hash(&reader, size, hash));
+	zassert_mem_equal(hash, &file[AT_HASH + 4U], sizeof(hash));
+	(void)memset(hash, 0, sizeof(hash));
+	set(AT_HASH, 0x0077U); /* a record that we skip */
+	zassert_equal(image_hash(&reader, size, hash), -ENOEXEC);
+	(void)memset(file, 0xFF, sizeof(file));
+	zassert_equal(image_hash(&reader, size, hash), -ENOEXEC, "an empty slot");
+	zassert_equal(hash[0], 0U, "not changed");
+}
+
 ZTEST(image_check, test_fuzz)
 {
 	const char *count = getenv("IMAGE_FUZZ_RUNS");

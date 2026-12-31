@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_rx.c
++++ b/sw/app/src/update/update_rx.c
+@@ -20,7 +20,7 @@
+ 	if (u->info.state != state) {
+ 		return -EBUSY;
+ 	}
+-	return same_session(u, session) ? 0 : -EPERM;
++	return (session != NULL) ? 0 : -EPERM;
+ }
+ 
+ /* Ends the upload, also one that did not begin. */

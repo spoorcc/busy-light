@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  platform_allow: native_sim/native/64
+  tags: update_flash
+  timeout: 120
+tests:
+  lumnal.update_flash.sim: {}
+  lumnal.update_flash.mcuboot:
+    extra_args: EXTRA_CONF_FILE=mcuboot.conf
