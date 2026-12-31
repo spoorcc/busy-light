@@ -41,6 +41,7 @@ ALLOW: set[str] = {
     "hw/evidence/parts/2n7002.yaml",
     "hw/evidence/parts/74lvc1g02.yaml",
     "hw/evidence/parts/bzx84c5v1.yaml",
+    "hw/evidence/parts/eccg-acm.yaml",
     "hw/evidence/parts/capacitors.yaml",
     "hw/evidence/parts/ilim-resistors.yaml",
     "hw/evidence/parts/rlm12.yaml",
