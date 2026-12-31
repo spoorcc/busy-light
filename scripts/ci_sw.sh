@@ -15,9 +15,14 @@
 # docs/verification/reports/sw-target-build-*.md). The mutation check is a separate command
 # (scripts/run_mutants.sh, about 15 minutes) and does not run here.
 # A missing input is reported as NOT RUN, never as a pass.
+# Usage: ci_sw.sh [all | unit | sanitize [N/M]]. CI runs "unit" and the halves of "sanitize" at the
+# same time; "all", the default, runs both one after the other.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+PART="${1:-all}"
+SUBSET="${2:-1/1}"
+case "$PART" in all | unit | sanitize) ;; *) echo "ci_sw: unknown part $PART" >&2; exit 2 ;; esac
 SRC=sw/app/src
 PURE_C=(button/button device_pattern reset power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records wifi/wifi_plan wifi/wifi_record
   wifi/captive_dns net/push_body net/text_out web/web_json web/web_login
@@ -28,6 +33,7 @@ FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
 for m in "${FLOW_C[@]}"; do PURE_C+=("flow/$m"); done
 TWISTER_OUT="${TWISTER_OUT:-$ROOT/twister-out}"
 
+if [[ "$PART" != sanitize ]]; then
 echo "== sw: structural checks"
 python3 -I scripts/check_led_choke_point.py
 python3 -I scripts/check_power_budgets.py
@@ -55,6 +61,7 @@ python3 -I scripts/check_flow_corpus.py "$FLOW_CLI"
 python3 -I scripts/check_flow_annex.py "$FLOW_CLI"
 python3 -I scripts/check_flow_presets.py "$FLOW_CLI"
 python3 scripts/flow_lin16.py --check
+fi
 
 # Zephyr's pip step refuses to run outside a virtual environment.
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then
@@ -64,11 +71,12 @@ if [[ -z "${VIRTUAL_ENV:-}" ]]; then
 fi
 python3 -m pip install --quiet west gcovr
 python3 -m pip install --quiet -r scripts/requirements-ci.txt
-python3 scripts/check_flow_schema.py
+if [[ "$PART" != sanitize ]]; then python3 scripts/check_flow_schema.py; fi
 [[ -d .west ]] || west init -l sw
 west update --narrow -o=--depth=1
 west packages pip --install
 
+if [[ "$PART" != sanitize ]]; then
 echo "== sw: host compile and clang-tidy of http_request.c, push_http.c and poll_http.c (they need http_parser of Zephyr)"
 ZEPHYR_INCLUDE="$(west topdir)/zephyr/include"
 for m in net/http_request net/push_http poll/poll_http; do
@@ -77,8 +85,10 @@ for m in net/http_request net/push_http poll/poll_http; do
   clang-tidy --config-file=sw/.clang-tidy "$SRC/$m.c" -- -std=c11 -I "$SRC" \
     -isystem "$ZEPHYR_INCLUDE"
 done
+fi
 
 if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/tests/*/sample.yaml" >/dev/null; then
+  if [[ "$PART" != sanitize ]]; then
   echo "== sw: twister with coverage"
   rm -rf "$TWISTER_OUT"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-coverage \
@@ -88,8 +98,12 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # (2^31): the counters are 64 bit, so the bound is raised. The branches inside the Zephyr LOG_*
   # macros (log level and mode checks) are not application branches and are excluded; every other
   # gap counts.
-  gcov_args=(-r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000
-    --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(')
+  # The data of all suites is read one time, because that takes half a minute; each threshold then
+  # reads the result. Not two gcovr at the same time on one folder: they lose data.
+  gcovr -r "$ROOT" --object-directory "$TWISTER_OUT" --gcov-suspicious-hits-threshold 1000000000000000 \
+    --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(' --merge-mode-functions separate \
+    --filter "$ROOT/$SRC/.*" --json "$TWISTER_OUT/coverage.json"
+  gcov_args=(-r "$ROOT" -a "$TWISTER_OUT/coverage.json" --merge-mode-functions separate)
   for m in button/button device_pattern power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit net/text_out wifi/wifi_plan wifi/wifi_record wifi/captive_dns web/web_json web/web_login \
     poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock \
     "${FULL_FLOW[@]/#/flow/}"; do
@@ -109,11 +123,16 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # sim_panel.c and led_driver_sim.c are measured in scripts/ci_sim.sh.
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/sim/sim_(state|jenkins|wifi)\.c" --txt --fail-under-line 90 \
     --fail-under-branch 80
-  echo "== sw: twister with sanitizers (ASan, LSan, UBSan)"
+  fi
+  if [[ "$PART" != unit ]]; then
+  echo "== sw: twister with sanitizers (ASan, LSan, UBSan), part $SUBSET"
   west twister -T sw/app/tests -p native_sim/native/64 --inline-logs --enable-asan --enable-lsan \
-    --enable-ubsan --timeout-multiplier 4 -O "$TWISTER_OUT-san"
+    --enable-ubsan --timeout-multiplier 4 --subset "$SUBSET" -O "$TWISTER_OUT-san"
+  fi
 else
   echo "sw: unit tests NOT RUN - no testcase.yaml under sw/app/tests"
 fi
+if [[ "$PART" != sanitize ]]; then
 echo "== sw: application build for native_sim/native/64"
 west build -b native_sim/native/64 sw/app --pristine
+fi
