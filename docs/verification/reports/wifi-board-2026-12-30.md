@@ -252,10 +252,35 @@ One difference from the procedure: the flow asks Jenkins each 30 s, not each 10 
 
 The log has about 13 000 lines "Failed to allocate net buffer", about 18 in each group. They are received packets that the device dropped, not a failed allocation of a heap. The table of section 2 of the procedure asks for "no failed allocation"; the owner decides if this result is good enough.
 
+## More tests without a person, 2026-12-31
+
+Image of commit `5604e965`. Scripts on a computer in the same network; the firmware did not change.
+
+| Test | Result |
+|---|---|
+| 30 restarts, 20 of them 0.5 to 1.3 s after a request to save a setting (part of S4) | 30 of 30 starts good. The setting had the new value 11 times and the old value 9 times, and never another one. The reset came over the USB port; the power was not cut |
+| Reset to an open port 443 (T3) | 5.6 to 5.7 s, n = 33. The limit is 30 s |
+| False Jenkins with 29 kinds of behaviour, two series | No restart, and the memory came back. The certificate faults gave the correct reason. See the first fault below |
+| 375 broken requests in a session | No restart, 0 bytes lost, and no setting changed. Not tried: reset, Wi-Fi, a new token and valid changes |
+| Wrong passwords | The sixth try and the correct password from a new browser get 429. A known browser can log in, and messages work. After 63 s a new browser can log in |
+| A change without the token of the session, from another origin or for another host | 403. Without a session: 401 |
+| The old push token after a new one, and a session after the logout | 401 |
+| Log search for the Lumnal password, two push tokens and the cookies (part of S1) | Not found in 8.4 million characters. The Wi-Fi password was not searched |
+| Encryption | TLS 1.2 with `ECDHE-ECDSA-AES128-GCM-SHA256` is accepted. SSL 3.0, TLS 1.0, 1.1 and 1.3, ten groups of other suites and SHA-1 are refused |
+| Name `lumnal-b0077c.local` (part of R9) | An IPv4 address in 0.25 s at most, 20 of 20. See the second fault below |
+
+On the PC, a one-time fuzz run gave about 927 million inputs to the code for requests, JSON, Jenkins answers, names and logins, with ASan and UBSan. No memory error and no hang. It is not a part of the project (SW-003 is a draft). `clang-tidy` ran on the three new C files: five messages, none of them a fault.
+
+**Open faults from these tests, not corrected:**
+
+1. **The secure connection to Jenkins often fails when the device is busy.** The poll then gives `tls` 2 to 3 s after the start. The limit of the handshake is 2 s (`CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT`). A longer limit was not tried, so the cause is probable, not shown. In the second series, several answers did not reach the device for this reason.
+2. **The page by its name opens after 5 s on a Linux computer.** The device does not answer the question for an IPv6 address, and the computer waits 5 s for it. The page took 5.7 s; the limit of R9 is 5 s.
+3. **The answer to a rare request depends on how the network cuts it.** A request in chunks with `Content-Length` behind its end gives 400 or 200. `next_piece()` in `http_request.c` promises that this cannot be. A correction of one line passed 18 million inputs in a copy.
+
 ## RGB LED
 
 From 12:42 the computer sent `meeting` and `free` one after the other. The owner saw the LED change between red and green. The brightness was not measured.
 
 ## Not run
 
-M6, M7, T3, R1 to R12, S1 to S4 and S6. Most of them need a phone and the password of a home network.
+M6, M7, R1 to R8, R10 to R12, S2, S3 and S6. S1, S4 and R9 are run in part. Most of them need a phone and the password of a home network.

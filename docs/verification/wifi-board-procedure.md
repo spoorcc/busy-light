@@ -71,7 +71,7 @@ Stacks: write `main`, `sysworkq` and the three that are fullest. Each must have 
 |---|---|---|---|
 | T1 | TLS handshake of a push with `curl -w '%{time_appconnect}'`, 20 times | [2] s | 0.49 s, at most 0.91 s (n = 100, with a script) |
 | T2 | Answer of a login (the hash), 10 times | [2] s | 2.03 to 2.05 s: just over the limit |
-| T3 | Join from the start to the address, 10 times | [30] s | |
+| T3 | Join from the start to the address, 10 times | [30] s | 5.6 to 5.7 s from the reset to an open port 443 (n = 33, 2026-12-31) |
 | T4 | 10 pushes at the same time: slowest answer (SW-002) | not known, the 5 s are for the PC | 3.72 s, but 7 of 10 had no answer |
 
 ## 4. Radio and network
@@ -86,7 +86,7 @@ Stacks: write `main`, `sysworkq` and the three that are fullest. Each must have 
 | R6 | A network with WPA3 only | Joins | |
 | R7 | A network with a strange name: spaces, emoji, 32 bytes | Joins | |
 | R8 | From the home network, open `192.168.4.1` during setup | No answer | |
-| R9 | `lumnal-xxxxxx.local` from a computer, also after a new address (SYS-042) | Opens within 5 s | |
+| R9 | `lumnal-xxxxxx.local` from a computer, also after a new address (SYS-042) | Opens within 5 s | In part, 2026-12-31: 5.7 s on Linux, no answer for IPv6. A new address was not tried |
 | R10 | The router gives another address | Web interface and push work on the new one | |
 | R11 | The board behind two walls | Write the signal strength and if it joins | |
 | R12 | Setup: press **Search again** while the board joins | The join and the search end; write what the log shows (RV-054, T11) | |
