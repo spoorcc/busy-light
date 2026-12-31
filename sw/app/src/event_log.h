@@ -25,6 +25,11 @@ enum event_kind {
 	EV_LOST = 9,
 	EV_OLD_ON = 10, /* old encryption for the Jenkins connection (SW-038) */
 	EV_OLD_OFF = 11,
+	EV_UPDATE_STARTED = 12, /* a firmware update (SYS-029) */
+	EV_UPDATE_OK = 13,	/* the new firmware stays */
+	EV_UPDATE_BACK = 14,	/* the old firmware runs again */
+	EV_UPDATE_REFUSED = 15,
+	EV_UPDATE_CANCELLED = 16,
 	EV_COUNT
 };
 

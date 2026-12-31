@@ -18,6 +18,7 @@
 #include "net/push_http.h"
 #include "poll/poll_thread.h"
 #include "restart_hw.h"
+#include "update/update_job.h"
 #include "web_answer.h"
 #include "web_json.h"
 #include "web_login.h"
@@ -502,6 +503,9 @@ static int take_reset(void *user, const struct http_head *h, const uint8_t *body
 
 	ARG_UNUSED(user);
 	ARG_UNUSED(h);
+	if (update_job_busy()) {
+		return web_answer_done(to, 409); /* SW-042: no way back in the middle of a reset */
+	}
 	if (web_json_read(body, len, fields, ARRAY_SIZE(fields), &given) != NULL) {
 		code = web_answer_wrong(to, "password");
 	} else {

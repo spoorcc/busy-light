@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_confirm.c
++++ b/sw/app/src/update/update_confirm.c
+@@ -13,7 +13,7 @@
+ 	if (!c->trial) {
+ 		return CONFIRM_NOTHING;
+ 	}
+-	if ((now_ms - c->start_ms) >= CONFIRM_LIMIT_MS) {
++	if ((now_ms - c->start_ms) > CONFIRM_LIMIT_MS) {
+ 		return CONFIRM_RESTART;
+ 	}
+ 	if (!seen->healthy || !c->healthy) {

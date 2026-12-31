@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_confirm.c
++++ b/sw/app/src/update/update_confirm.c
+@@ -31,7 +31,7 @@
+ 
+ void update_confirm_done(struct update_confirm *c, bool ok, uint32_t now_ms)
+ {
+-	c->trial = !ok;
++	c->trial = false;
+ 	c->failed = !ok;
+ 	c->failed_ms = now_ms;
+ }

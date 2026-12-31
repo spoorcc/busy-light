@@ -33,9 +33,9 @@
 
 - **Verifies:** SW-004
 - **Level:** Unit / integration
-- **Procedure:** TBD
+- **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-004
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/update_confirm` (the times of the rule), `sw/app/tests/update_job` (the main loop, the current and the restart), `sw/app/tests/net_server` and `sw/app/tests/supervision` (what the rule sees). Open: the way back on a board (plan 40, step 7)
 - **Evidence:** TBD
 
 
@@ -408,7 +408,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-041
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/update_job` (one setting that is saved on trial, read after the way back). Open: each setting, with two firmware files on a board (plan 40, step 7)
 - **Evidence:** TBD
 
 ### TC-404 No reset before the confirmation
@@ -417,7 +417,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-042
-- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update). Open: the time before the confirmation (plan 40, step 5)
+- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update or before the confirmation), `sw/app/tests/web_api` (the page gets 409). Open: the simulation and the board (plan 40, steps 6 and 7)
 - **Evidence:** TBD
 
 ### TC-405 Result of an update
@@ -426,7 +426,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-043
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/update_record` (each row of section 4.5), `sw/app/tests/update_job` (the stored record and the events). Open: the page and the board (plan 40, steps 6 and 7)
 - **Evidence:** TBD
 
 ### TC-406 No published key in a release

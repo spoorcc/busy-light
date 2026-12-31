@@ -52,3 +52,13 @@ bool supervision_step(uint32_t now_ms)
 	}
 	return false;
 }
+
+bool supervision_healthy(uint32_t now_ms, uint32_t max_ms)
+{
+	for (uint32_t i = 0U; i < (uint32_t)SV_COUNT; i++) {
+		if ((before[i] == 0) || ((now_ms - since_ms[i]) >= max_ms)) {
+			return false;
+		}
+	}
+	return true;
+}

@@ -13,6 +13,7 @@
 #include "flow_thread.h"
 #include "identity.h"
 #include "net_limit.h"
+#include "net_port.h"
 #include "push_http.h"
 #include "setup_net.h"
 #include "supervision.h"
@@ -65,6 +66,7 @@ struct mode {
 static struct k_spinlock mode_lock;
 static struct mode wanted;	    /* under the lock */
 static struct mode now;		    /* only the worker */
+static atomic_t opened;		    /* the number of the mode that has a port; 0: none */
 static K_SEM_DEFINE(changed, 0, 1); /* a new mode, when there is no listener */
 
 static struct {
@@ -346,6 +348,7 @@ static void follow_mode(void)
 		listener = open_listener(&now);
 		note_open(listener);
 	}
+	(void)atomic_set(&opened, (listener >= 0) ? (atomic_val_t)now.number : 0);
 }
 
 /* A client in the setup network, or any client that made the TLS connection. */
@@ -409,6 +412,19 @@ void net_server_mode(enum net_mode mode, struct net_if *iface, uint32_t address)
 	}
 	k_spin_unlock(&mode_lock, key);
 	k_sem_give(&changed);
+}
+
+enum net_port net_server_port(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&mode_lock);
+	bool lan = wanted.mode == NET_LAN;
+	bool open = atomic_get(&opened) == (atomic_val_t)wanted.number;
+
+	k_spin_unlock(&mode_lock, key);
+	if (!lan) {
+		return NET_PORT_NONE;
+	}
+	return open ? NET_PORT_OPEN : NET_PORT_CLOSED;
 }
 
 k_thread_stack_t *net_server_stack(size_t *size)

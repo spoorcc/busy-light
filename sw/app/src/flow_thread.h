@@ -46,6 +46,8 @@ void flow_thread_pattern_button(enum device_pattern p);
 void flow_thread_update(bool on);
 /* The main loop. True: the LEDs have this picture now, at the current of DEFAULT (SW-024). */
 bool flow_thread_update_shown(void);
+/* The main loop. The flow thread runs. */
+bool flow_thread_alive(uint32_t now_ms);
 /* The light off or on (SYS-017). It is not stored. */
 void flow_thread_light(bool on);
 bool flow_thread_light_on(void);

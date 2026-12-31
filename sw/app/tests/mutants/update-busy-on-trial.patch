@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -246,7 +246,7 @@
+ 
+ bool update_job_busy(void)
+ {
+-	return (state_of(atomic_get(&phase)) != UPDATE_NONE) || (atomic_get(&on_trial) != 0);
++	return state_of(atomic_get(&phase)) != UPDATE_NONE;
+ }
+ 
+ /* ---- the main loop ---- */

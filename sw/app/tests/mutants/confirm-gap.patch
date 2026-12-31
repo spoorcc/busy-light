@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_confirm.c
++++ b/sw/app/src/update/update_confirm.c
+@@ -18,7 +18,7 @@
+ 	}
+ 	if (!seen->healthy || !c->healthy) {
+ 		c->healthy = seen->healthy;
+-		c->healthy_ms = now_ms;
++		c->healthy_ms = (c->healthy_ms == 0U) ? now_ms : c->healthy_ms;
+ 		return CONFIRM_WAIT;
+ 	}
+ 	if (((now_ms - c->healthy_ms) < CONFIRM_HEALTHY_MS) ||

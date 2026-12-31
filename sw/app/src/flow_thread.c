@@ -368,6 +368,8 @@ bool flow_thread_update_shown(void)
 	       (power_cap_level(power_cap_zephyr_ctx()) == POWER_LEVEL_DEFAULT);
 }
 
+bool flow_thread_alive(uint32_t now_ms) { return frame_mux_flow_alive(&mux, now_ms); }
+
 void flow_thread_light(bool on) { (void)atomic_set(&light_off, on ? 0 : 1); }
 bool flow_thread_light_on(void) { return atomic_get(&light_off) == 0; }
 

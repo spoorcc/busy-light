@@ -1535,6 +1535,132 @@
       "description": "The poll goes on during an update."
     },
     {
+      "name": "confirm-healthy-time",
+      "patch": "confirm-healthy-time.patch",
+      "file": "sw/app/src/update/update_confirm.c",
+      "suite": "update_confirm",
+      "description": "A firmware on trial stays after less than 20 s."
+    },
+    {
+      "name": "confirm-limit",
+      "patch": "confirm-limit.patch",
+      "file": "sw/app/src/update/update_confirm.c",
+      "suite": "update_confirm",
+      "description": "A firmware that is not healthy goes back later than 25 s after its start."
+    },
+    {
+      "name": "confirm-gap",
+      "patch": "confirm-gap.patch",
+      "file": "sw/app/src/update/update_confirm.c",
+      "suite": "update_confirm",
+      "description": "A gap in the health does not start the 20 s again."
+    },
+    {
+      "name": "confirm-port",
+      "patch": "confirm-port.patch",
+      "file": "sw/app/src/update/update_confirm.c",
+      "suite": "update_confirm",
+      "description": "A firmware stays although its port does not open."
+    },
+    {
+      "name": "confirm-write-again",
+      "patch": "confirm-write-again.patch",
+      "file": "sw/app/src/update/update_confirm.c",
+      "suite": "update_confirm",
+      "description": "After a write that failed, the firmware counts as confirmed."
+    },
+    {
+      "name": "record-ok-on-trial",
+      "patch": "record-ok-on-trial.patch",
+      "file": "sw/app/src/update/update_record.c",
+      "suite": "update_record",
+      "description": "An update counts as installed before its confirmation."
+    },
+    {
+      "name": "record-usb",
+      "patch": "record-usb.patch",
+      "file": "sw/app/src/update/update_record.c",
+      "suite": "update_record",
+      "description": "A firmware from USB counts as a way back."
+    },
+    {
+      "name": "update-cap-on-trial",
+      "patch": "update-cap-on-trial.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The current can be above DEFAULT before the confirmation."
+    },
+    {
+      "name": "update-cap-once",
+      "patch": "update-cap-once.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The end of the start releases the current of a firmware on trial."
+    },
+    {
+      "name": "update-busy-on-trial",
+      "patch": "update-busy-on-trial.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The button can reset a firmware on trial."
+    },
+    {
+      "name": "update-mark-before-record",
+      "patch": "update-mark-before-record.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "The mark comes before the record is in the flash."
+    },
+    {
+      "name": "update-last-room",
+      "patch": "update-last-room.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "An update is refused when its record takes the last room of the store."
+    },
+    {
+      "name": "update-record-stays",
+      "patch": "update-record-stays.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "After an error, the record says that the file was tried."
+    },
+    {
+      "name": "update-no-reason",
+      "patch": "update-no-reason.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "A firmware that goes back does not tell why."
+    },
+    {
+      "name": "update-event-kind",
+      "patch": "update-event-kind.patch",
+      "file": "sw/app/src/update/update_job.c",
+      "suite": "update_job",
+      "description": "An upload that was cancelled is in the list as refused."
+    },
+    {
+      "name": "web-reset-in-update",
+      "patch": "web-reset-in-update.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The web page can reset the device during an update or a trial."
+    },
+    {
+      "name": "net-port-old-address",
+      "patch": "net-port-old-address.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "A port on the old address counts as open."
+    },
+    {
+      "name": "supervision-not-started",
+      "patch": "supervision-not-started.patch",
+      "file": "sw/app/src/supervision.c",
+      "suite": "supervision",
+      "description": "A thread that never started counts as healthy."
+    },
+    {
       "name": "login-end-by-another",
       "patch": "login-end-by-another.patch",
       "file": "sw/app/src/web/web_login.c",

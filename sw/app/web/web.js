@@ -10,7 +10,9 @@ const FLOWS = {
 };
 const EVENTS = ["Login", "Wrong password", "Too many wrong passwords", "Password changed", "New token", "Network changed",
   "Jenkins changed", "Reset", "Joined the network", "Lost the network",
-  "Old encryption permitted", "Old encryption not permitted"];
+  "Old encryption permitted", "Old encryption not permitted",
+  "Firmware update started", "New firmware installed", "Went back to the old firmware", "Firmware file refused",
+  "Firmware update cancelled"];
 const RESTART = "Remove the power from Lumnal and connect it again. ";
 const POLL = {
   time: "No time of day. Lumnal needs the time to check the certificate. Check the time server.",

@@ -1,10 +1,11 @@
 --- a/sw/app/src/update/update_job.c
 +++ b/sw/app/src/update/update_job.c
-@@ -165,7 +165,6 @@
- 
- 	if (showing != (state != UPDATE_NONE)) {
- 		showing = !showing;
--		power_cap_zephyr_hold(showing);
- 		flow_thread_update(showing);
+@@ -361,7 +361,7 @@
  	}
- 	if ((state == UPDATE_WAIT_LIGHT) && flow_thread_update_shown()) {
+ 	/* On trial also: during a swap the LEDs keep their last frame without a limit. In each
+ 	 * pass, because the start of the device releases it. */
+-	hold = (state != UPDATE_NONE) || (atomic_get(&on_trial) != 0);
++	hold = atomic_get(&on_trial) != 0;
+ 	if (hold || holding) {
+ 		power_cap_zephyr_hold(hold);
+ 	}

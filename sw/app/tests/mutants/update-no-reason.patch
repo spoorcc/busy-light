@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -297,7 +297,7 @@
+ 	LOG_ERR("not healthy after %u s: back to the old firmware", CONFIRM_LIMIT_MS / 1000U);
+ 	update_job_last(&r);
+ 	if (r.result == (uint8_t)RESULT_TRIED) {
+-		r.reason = REASON_NOT_HEALTHY;
++		r.reason = REASON_NOT_KNOWN;
+ 		(void)store_last(&r);
+ 	}
+ }

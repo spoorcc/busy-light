@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -134,7 +134,7 @@
+ {
+ 	enum cfg_service_state state = cfg_service_state(CFG_SETTINGS);
+ 
+-	if ((state == CFG_SAVED) || (state == CFG_FULL)) {
++	if ((state == CFG_SAVED) || (state == CFG_FULL) || (state == CFG_PENDING)) {
+ 		return 0; /* CFG_FULL: saved, but the record took the last room */
+ 	}
+ 	return ((state == CFG_PENDING) && ((k_uptime_get() - store_ms) < UPDATE_STORE_MS))
