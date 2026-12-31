@@ -398,6 +398,26 @@ ZTEST(wifi_thread, test_a_wrong_password_and_again)
 	expect_stored(&home);
 }
 
+/* The page asks for the result at once after the form. The reason of the last try is old then: the page
+ * said "refused" while the device joined with the correct password (CI, 2026-12-31). */
+ZTEST(wifi_thread, test_a_waiting_form_has_no_old_reason)
+{
+	zassert_ok(wifi_thread_setup(&home, WEB));
+	loop(PASS);
+	answer(WE_REFUSED);
+	expect(W_SETUP, WR_REFUSED);
+	k_sched_lock();
+	zassert_ok(wifi_thread_setup(&home, WEB));
+	zassert_equal(info().state, W_SETUP, "the thread did not take it yet");
+	zassert_equal(info().reason, WR_NONE);
+	k_sched_unlock();
+	loop(PASS);
+	expect(W_TRY, WR_NONE);
+	answer(WE_REFUSED);
+	expect(W_SETUP, WR_REFUSED);
+	configure();
+}
+
 /* An event of an old join must not end the new one. */
 ZTEST(wifi_thread, test_late_events)
 {
