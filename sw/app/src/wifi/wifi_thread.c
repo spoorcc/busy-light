@@ -131,7 +131,10 @@ void wifi_thread_info(struct wifi_info *to)
 	*to = (struct wifi_info){0};
 	take();
 	to->state = plan.state;
-	to->reason = plan.reason;
+	/* a form waits for the thread: the reason is that of the try before it */
+	if (!form_used || ((plan.state != W_SETUP) && (plan.state != W_ONLINE))) {
+		to->reason = plan.reason;
+	}
 	(void)strcpy(to->ssid, form_used ? form.login.ssid : stored.ssid);
 	to->scanning = scanning || scan_wanted;
 	give();
