@@ -2,7 +2,7 @@
 
 - **Status:** Draft (assistant, 2026-12-26). Not tested on a device or by a person (TC-397), only in the PC simulation
 - **Applies to:** firmware with Wi-Fi, not released. Hardware and mechanical revision: TBD
-- **Source requirements:** SYS-004, SYS-010, SYS-014 to SYS-018, SYS-034, SYS-039, SYS-041
+- **Source requirements:** SYS-003, SYS-004, SYS-007, SYS-010, SYS-014 to SYS-018, SYS-034, SYS-039, SYS-041
 
 Before you use this guide, do the [setup](installation.md).
 
@@ -57,6 +57,7 @@ Do this procedure before you give Lumnal to another person.
 
    Expected result: Lumnal starts again and shows the rainbow. The password on the label stays the same.
 3. If you used Jenkins, remove the token of Lumnal in Jenkins.
+4. If you used the plugin, remove the line for this Lumnal from its script.
 
 You can also do a factory reset on the page **Name and password** of the web interface.
 
@@ -88,6 +89,38 @@ A server needs the push token to change the light.
 
    > **NOTE:** Lumnal shows the push token only one time.
 4. Store the push token in your server. Do not put it in a file that other people can read.
+
+## Show the builds of a Jenkins server
+
+Lumnal can show Jenkins builds in two ways. Select the one that you need:
+
+| What you want to see | What to do |
+|---|---|
+| One job, or one branch of a pipeline | Use the page **Jenkins** of the web interface |
+| The builds of one build agent, or all jobs of a team | Install a plugin on the Jenkins server |
+
+The plugin sends the messages for all jobs. You do not change a job or a Jenkinsfile.
+
+**Before you start:** ask the administrator of the Jenkins server. Only an administrator can install the plugin.
+
+1. Open **Light**.
+2. Select the flow `default-status`.
+3. [Make a push token](#make-a-push-token).
+4. Do the steps of [Show a Jenkins build on Lumnal](../site/how-to/connect-jenkins.md#for-all-jobs-with-a-plugin).
+5. Start a build.
+
+   Expected result: the ring shows a blue arc that turns. When the build ends, the ring shows the result.
+
+| Ring | Result of the build |
+|---|---|
+| Blue, turns | The build runs |
+| Green, steady | Success |
+| Yellow, steady | Unstable |
+| Red, blinks | Failure |
+| Purple, steady | Aborted |
+| White, dim | Not known |
+
+**If it does not work:** see [Troubleshooting](troubleshooting.md).
 
 ## Change the Wi-Fi network
 

@@ -28,6 +28,8 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-31, script for a Jenkins plugin (TC-398).** Row 04: `../../verification/reports/jenkins-plugin-script.md`, a run on a PC without a
+  Lumnal. Row 06: the user guide, troubleshooting and the Jenkins guide have the steps, as drafts. The device does not change. Every row stays `Open`.
 - **2026-12-26, Wi-Fi, setup and web interface (plan 39, ADR-0047 to ADR-0049).** Regulatory check: `../compliance-matrix.md`, section "Regulatory
   check of Wi-Fi, setup and the web interface of plan 39". Row 04: a test report of runs on a PC, `../../verification/reports/sw-wifi-and-web-tests.md`.
   Row 05: `05-cybersecurity/software-components.md` lists the components of one build by hand, and `key-management.md` has the new secrets. Row 06: first

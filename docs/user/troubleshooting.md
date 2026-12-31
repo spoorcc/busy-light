@@ -2,7 +2,7 @@
 
 - **Status:** Draft (assistant, 2026-12-26). Not tested on a device or by a person (TC-397), only in the PC simulation
 - **Applies to:** firmware with Wi-Fi, not released. Hardware and mechanical revision: TBD
-- **Source requirements:** SYS-010, SYS-012, SYS-017, SYS-018, SYS-041
+- **Source requirements:** SYS-003, SYS-010, SYS-012, SYS-017, SYS-018, SYS-041
 
 The [User Guide](user-guide.md) has the table of the ring patterns.
 
@@ -19,4 +19,7 @@ The [User Guide](user-guide.md) has the table of the ring patterns.
 | You forgot the Lumnal password | Lumnal cannot show it | Hold the button for 5 seconds and do the setup again |
 | Two amber LEDs at the top and two at the bottom | Lumnal lost its network. It tries again by itself | Make sure that your router works. If its password changed, do the setup again |
 | The same pattern comes back after each start | Lumnal has a fault in its memory | Do a factory reset. If the pattern stays, do not use this device |
+| The ring does not change when a build starts | The Jenkins server cannot reach Lumnal, or the push token is old | Read the lines with `Lumnal` in the log of Jenkins. See [Show a Jenkins build on Lumnal](../site/how-to/connect-jenkins.md#for-all-jobs-with-a-plugin) |
+| The ring shows that the state is old | Lumnal had no message for 5 minutes | Set **Schedule time** of the plugin to 2 minutes. Make sure that Jenkins runs |
+| Jenkins cannot send messages after a factory reset | Lumnal has a new push token and a new fingerprint | Make a push token. Change the credential and the fingerprint in Jenkins |
 | You lost the label | The password of the setup network is only on the label and in Lumnal | Connect Lumnal to a computer with a USB cable. Within 10 seconds of the start, hold the button for 3 seconds. Lumnal writes the password on the USB console |

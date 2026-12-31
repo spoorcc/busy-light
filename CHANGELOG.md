@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal
 - **Corrections after a review of the Wi-Fi and web code** (RV-054, plan 39 step 8): on the chip, the setup network would give no address, and a stored certificate could stop the start. Cookies of another device can no longer block the login. The smaller corrections are in the review record
 - **First text of the setup, the user guide and troubleshooting** (SYS-012, SYS-017, SYS-041, plan 39 step 8): drafts, run only in the PC simulation
 - **An image and a procedure to measure the memory on a development board** (SW-002, RISK-072, plan 39 step 8). Nothing is measured yet
