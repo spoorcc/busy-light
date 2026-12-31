@@ -90,6 +90,15 @@ config LUMNAL_HIGH_UNLOCKED
 	help
 	  Stays n until TC-213 and a documented change of the table.
 
+config LUMNAL_STACK_GUARD
+	bool "Stack guard in hardware"
+	depends on SOC_SERIES_ESP32C3
+	default y
+	select RISCV_HAS_CUSTOM_STACK_GUARD
+	select CUSTOM_STACK_GUARD
+	help
+	  SW-037, ADR-0050: src/stack_guard.c. The software checks are in the files of boards/.
+
 config LUMNAL_LED_COUNT
 	int "Number of LEDs"
 	default 36

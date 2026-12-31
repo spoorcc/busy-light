@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+config LUMNAL_TEST_HANG
+	bool "A thread that never stops, in place of the overflow"

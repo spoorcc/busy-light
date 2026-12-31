@@ -28,6 +28,8 @@ after placing on the market *(verify per act; CRA: longer if support period is l
 | 09 | EU Declaration of Conformity (per Decision 768/2008/EC annex III format), signed | `09-declaration-of-conformity/` | Open |
 
 ## Change notes
+- **2026-12-31, detection of a stack overflow (SW-037, ADR-0050).** Row 04: `../../verification/reports/stack-guard-board.md`, runs on a
+  development board. The closed Wi-Fi library has no marks behind its buffers. Every row stays `Open`.
 - **2026-12-31, script for a Jenkins plugin (TC-398).** Row 04: `../../verification/reports/jenkins-plugin-script.md`, a run on a PC without a
   Lumnal. Row 06: the user guide, troubleshooting and the Jenkins guide have the steps, as drafts. The device does not change. Every row stays `Open`.
 - **2026-12-26, Wi-Fi, setup and web interface (plan 39, ADR-0047 to ADR-0049).** Regulatory check: `../compliance-matrix.md`, section "Regulatory

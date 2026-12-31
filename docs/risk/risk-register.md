@@ -201,7 +201,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** Parsers on untrusted input
 - **Effect:** Denial of service on a shared network
 - **Severity (1-5):** 3  **Likelihood (1-5):** 3  **Initial risk:** 9
-- **Mitigated by:** SYS-005, SYS-027, SW-003, ARCH-012, ARCH-013, ARCH-016
+- **Mitigated by:** SYS-005, SYS-027, SW-003, SW-037, ARCH-012, ARCH-013, ARCH-016
 - **Residual risk (after mitigation):** Limits per ADR-0005; fuzz targets to be written as SW requirements.
 - **Verified by:** TC-005
 - **Status:** Open

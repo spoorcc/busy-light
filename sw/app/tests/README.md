@@ -27,6 +27,7 @@ Each test cites the `TC-nnn` it implements. See `docs/process/verification-strat
 | `net_limit/` (`lumnal.net_limit`) | `native_sim/native/64` | 8 | `sw/app/src/net/net_limit.c`: the time limits for a server or client that never stops, and for TCP: TC-381, TC-387 (SW-026, SW-028, RV-050) |
 | `net_server/` (`lumnal.net_server`) | `native_sim/native/64` | 15 | `sw/app/src/net/net_server.c` with sockets that fail or are slow, more requests in one connection, a port that does not open, the change between setup and TLS, clients outside the setup network, and work after an answer: TC-381, TC-392 (SW-026, SW-032) |
 | `setup_net/` (`lumnal.setup_net`) | `native_sim/native/64` | 6 | `sw/app/src/net/setup_net.c` with two network interfaces: the network of the user cannot reach the setup page or the name server: TC-392 (SYS-042) |
+| `stack_guard/` (`lumnal.stack_guard`) | `native_sim/native/64` | 3 | `sw/app/src/stack_guard.c` with false registers: the limit of each kind of stack and a hit: TC-399 (SW-037). The overflow itself is a test on a board: `sw/app/board_tests/` |
 | `text_out/` (`lumnal.text_out`) | `native_sim/native/64` | 4 | `sw/app/src/net/text_out.c`: texts of the answers, JSON and UTF-8: TC-394 (SW-034) |
 | `web_json/` (`lumnal.web_json`) | `native_sim/native/64` | 7 | `sw/app/src/web/web_json.c`: the bodies that the pages send, 100 000 changed bodies: TC-389, TC-394 (SYS-012) |
 | `web_setup/` (`lumnal.web_setup`) | `native_sim/native/64` | 10 | `sw/app/src/web/web_setup.c`: each request of the setup page, and the requests that it refuses: TC-389, TC-394 (SYS-012, SYS-039) |
@@ -85,3 +86,5 @@ calling thread), the real LED driver (SW-011 criterion 8), and the target build.
 the toolchain. The records of the last runs are
 `docs/verification/reports/sw-power-cap-unit-tests.md`, `sw-flow-unit-tests.md`, `sw-settings-unit-tests.md` and
 `sw-push-unit-and-simulation-tests.md`.
+
+
