@@ -117,6 +117,7 @@ console() { # BUILD UART: the USB connector of our board is not the one of a dev
 console build-c3 usb_serial
 console build-c3-wifi usb_serial
 console build-c3-measure uart0
+python3 -I scripts/check_firmware_options.py build-c3{,-push,-poll,-wifi}/zephyr/.config
 if grep -E '^CONFIG_LUMNAL_(MEASURE|DEVKIT_LED)=y' build-c3{,-push,-poll,-wifi}/zephyr/.config; then
   echo "sim_target: the measurement or the LED of a development board is in an image for the device" >&2
   exit 1

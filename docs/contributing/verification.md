@@ -33,7 +33,7 @@ The CI workflow (`.github/workflows/ci.yml`) has these jobs:
 
 - **docs:** the traceability check, which confirms that every requirement, decision and test reference points at an existing item.
 
-- **python-tools:** the licence check, the lint and type checks, and the unit tests of the Python scripts.
+- **python-tools:** the search for passwords and keys in the files (`scripts/check_secrets.py`), the licence check, the lint and type checks, and the unit tests of the Python scripts.
 
 - **hardware:** the electrical and layout checks, the quality gate and the simulation scripts.
 
@@ -43,7 +43,7 @@ The CI workflow (`.github/workflows/ci.yml`) has these jobs:
 
 - **software-sanitizers:** the same tests with checks for memory errors, in two halves.
 
-- **simulation:** the firmware on a computer, with a browser (`scripts/ci_sim.sh`). **simulation-target** checks the image for the ESP32-C3.
+- **simulation:** the firmware on a computer, with a browser (`scripts/ci_sim.sh`). **simulation-target** checks the image for the ESP32-C3, also for options that open the device (`scripts/check_firmware_options.py`).
 
 - **site:** the build of this site and its browser tests.
 
