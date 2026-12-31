@@ -288,6 +288,8 @@ Image with the corrections of this section, written without an erase. The settin
 | No answer to a factory reset (section M2) | The server waits 500 ms after it closes the connection, then the chip restarts. The same wait is before a change of the network and before the end of the setup | **Not run.** It needs a factory reset |
 | Name in the network (SYS-042) | None in the firmware. See below | - |
 
+The simulation test of the page found a side effect of the wait: after a change of the network, the page asked for the state, and this request got lost, so the next screen came 3 s late. The page does not ask at that moment now. The measurements below are from the image before this change of the page.
+
 **The connection to Jenkins.** A false Jenkins on a computer. During each poll, a page asked for the state all the time and a script sent one message each second.
 
 | Image | Polls | Good | Handshake at the Jenkins side |

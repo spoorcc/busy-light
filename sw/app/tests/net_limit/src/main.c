@@ -54,6 +54,7 @@ static uint32_t read_until_error(void)
 static void before(void *unused)
 {
 	ARG_UNUSED(unused);
+	net_limit_join(1U); /* not the other thread of the last test */
 	net_limit_join(0U);
 }
 
