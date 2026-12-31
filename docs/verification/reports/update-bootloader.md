@@ -28,11 +28,23 @@ The measuring image has 359 168 bytes of static RAM, so only 1040 bytes are free
 The files of MCUboot for this chip switch this check off. Then the bootloader checks a new firmware before the update, but starts a damaged one later. The assistant switched it on, as MCUboot recommends. A firmware that is damaged in the flash then needs USB: the bootloader does not take the other slot by itself.
 The runs with the hanging firmware were done before this change, without the check.
 
+## An update stopped at each flash step (S4)
+
+`scripts/mcuboot_sim.sh` runs the swap code of MCUboot on a PC, with our slots, block size and write size, and with images of the largest size. 25 of 25 tests passed, in 3 min 48 s. The large ones:
+
+- Update stopped at each of 3655 steps: after the next start the new firmware is complete, and the old one is in slot 1.
+- Way back stopped at each step: the old firmware is complete.
+- A new firmware with a bad signature: the old one stays.
+
+Check of the test: two changed copies of the bootloader do not write one part of the progress of the swap. For the update, the stops at each step and at random steps fail. For the way back, the run stops on an assertion of MCUboot.
+
+This is a simulation. It shows nothing about the flash chip at a real power cut.
+
 ## Not run
 
 - An update over the network: the code does not exist yet (steps 3 to 6 of plan 40).
 - The way back to the old firmware with this build. Step 1 tested it with a trial build: [update-trials.md](update-trials.md).
-- The simulator of MCUboot with our slots (S4), and the real bootloader in QEMU as a test of the repository (S5).
+- The real bootloader in QEMU as a test of the repository (S5).
 - A power cut.
 - Load on the stacks of 6144 bytes with this build. Step 1 measured at most 4280 bytes under load.
 - The hash of the image in the log. It needs the code of step 3.

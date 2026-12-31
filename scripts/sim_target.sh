@@ -107,6 +107,10 @@ fi
 echo "== sim: ESP32-C3 image with Wi-Fi (build check only)"
 west blobs fetch hal_espressif
 # With the bootloader (plan 40): sw/app/sysbuild.conf. The other images have none.
+if ! grep -q "^MCUBOOT=$(git -C bootloader/mcuboot rev-parse HEAD)$" scripts/mcuboot_sim.sh; then
+  echo "sim_target: scripts/mcuboot_sim.sh tests another revision of MCUboot" >&2
+  exit 1
+fi
 for build in build-c3-wifi build-c3-measure; do # a folder of a build without --sysbuild cannot be used
   [[ -d "$build/mcuboot" ]] || rm -rf "$build"
 done
