@@ -77,8 +77,8 @@
         "manufacturer": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
         "selection": {
-          "description": "chosen: the design names this part. candidate: under evaluation. placeholder: the design has a symbol or value but no part is chosen. family: several parts of one kind (passives).",
-          "enum": ["chosen", "candidate", "placeholder", "family"]
+          "description": "chosen: the design names this part. candidate: under evaluation. placeholder: the design has a symbol or value but no part is chosen. family: several parts of one kind (passives). standard: not a part, but a standard or a public list; used_in is empty.",
+          "enum": ["chosen", "candidate", "placeholder", "family", "standard"]
         },
         "package": {
           "type": "object",

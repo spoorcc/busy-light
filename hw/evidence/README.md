@@ -98,7 +98,7 @@ part:
   key: TPS2553                 # prefix of every id; file name is tps2553.yaml
   mpn: TPS2553
   manufacturer: Texas Instruments
-  selection: chosen            # chosen | candidate | placeholder | family
+  selection: chosen            # chosen | candidate | placeholder | family | standard
   package: {code: DBV, name: SOT-23-6, pin_count: 6}
   used_in: [U7]                # reference designators of the board
   ids: []                      # LCSC or other ids; only when read from a cited source
