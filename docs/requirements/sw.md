@@ -524,3 +524,17 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Note:** A protected buffer is one that the compiler gives a mark: 8 bytes or more, in code that we compile. The closed Wi-Fi library of the chip vendor has no marks; its threads have the stack limit.
 - **Status:** Approved (owner, Ben Spoor, 2026-12-31, D125, criteria D126; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-037.md`; values in square brackets stay open until measured)
+
+### SW-038 Encryption mechanisms
+
+- **Statement:** The firmware shall offer the recommended mechanisms of the ECCG list first. It shall use an admissible mechanism only when the other side or the TLS library has no recommended one. It shall refuse all others. For one Jenkins connection, a user with a session can permit RSA keys from 2048 bits and TLS 1.2 without Extended Master Secret. This is off by default, and the web page shows when it is on.
+- **Rationale:** The list names the mechanisms that experts of the EU member states accept. An old Jenkins server must not make the default weaker for each user.
+- **Parent:** SYS-034
+- **Acceptance criteria:** A peer with TLS 1.3 gets `TLS_AES_256_GCM_SHA384`. A peer with only TLS 1.2 gets an ECDHE suite with AES-GCM and Extended Master Secret. By default the poll refuses, before the login goes out: TLS 1.1, TLS 1.2 without Extended Master Secret, and an RSA key below 3000 bits in the chain. With the permission it accepts RSA from 2048 bits and TLS 1.2 without Extended Master Secret, and still refuses RSA below 2048 bits and TLS 1.1. The permission is off after a change of the Jenkins address. The event list records each change. The server of the device has no such permission.
+- **Verification method:** Test
+- **Verified by:** TC-400
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2)(e) *(verify)*
+- **Priority:** Must
+- **Note:** The list is "ECCG Agreed Cryptographic Mechanisms", version 3.0, the successor of the SOG-IS list. The acceptance criteria are a proposal of the assistant.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D127, the statement; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-038.md`)
