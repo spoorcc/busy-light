@@ -59,7 +59,7 @@ if(CONFIG_LUMNAL_UPDATE)
     DEPENDS ${update_key} ${image_key_py}
     VERBATIM)
   target_sources(app PRIVATE src/update/image_check.c src/update/image_sign.c src/update/update_rx.c
-                             src/update/update_job.c ${image_key_c})
+                             src/update/update_confirm.c src/update/update_record.c src/update/update_job.c ${image_key_c})
   if(CONFIG_BOOTLOADER_MCUBOOT)
     target_sources(app PRIVATE src/update/update_flash_mcuboot.c)
   else()

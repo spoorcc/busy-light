@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -503,7 +503,7 @@
+ 
+ 	ARG_UNUSED(user);
+ 	ARG_UNUSED(h);
+-	if (update_job_busy()) {
++	if (update_job_busy() && (len == 0U)) {
+ 		return web_answer_done(to, 409); /* SW-042: no way back in the middle of a reset */
+ 	}
+ 	if (web_json_read(body, len, fields, ARRAY_SIZE(fields), &given) != NULL) {

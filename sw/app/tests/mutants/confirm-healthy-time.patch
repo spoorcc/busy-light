@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_confirm.c
++++ b/sw/app/src/update/update_confirm.c
+@@ -21,7 +21,7 @@
+ 		c->healthy_ms = now_ms;
+ 		return CONFIRM_WAIT;
+ 	}
+-	if (((now_ms - c->healthy_ms) < CONFIRM_HEALTHY_MS) ||
++	if (((now_ms - c->healthy_ms) < (CONFIRM_HEALTHY_MS - 100U)) ||
+ 	    (seen->network && !seen->port_open) ||
+ 	    (c->failed && ((now_ms - c->failed_ms) < CONFIRM_AGAIN_MS))) {
+ 		return CONFIRM_WAIT;

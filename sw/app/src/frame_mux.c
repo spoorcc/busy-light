@@ -208,3 +208,8 @@ bool frame_mux_shows_update(const struct frame_mux *m)
 {
 	return m->rank == FRAME_MUX_UPDATE; /* the flash stage never holds it */
 }
+
+bool frame_mux_flow_alive(const struct frame_mux *m, uint32_t now_ms)
+{
+	return m->started && ((now_ms - m->heartbeat_ms) < FRAME_MUX_LOADING_MS);
+}

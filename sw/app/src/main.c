@@ -104,6 +104,9 @@ int main(void)
 		LOG_ERR("flows: %d", rc); /* the LEDs stay dark */
 		return rc;
 	}
+#if defined(CONFIG_LUMNAL_UPDATE)
+	update_job_started();
+#endif
 #if defined(CONFIG_LUMNAL_POLL)
 	poll_thread_start(); /* before the panel, which changes the connection */
 #endif

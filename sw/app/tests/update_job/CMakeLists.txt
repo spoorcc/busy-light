@@ -18,7 +18,7 @@ target_include_directories(app PRIVATE ${APP}/src ${APP}/tests/led_out/src ${APP
 target_sources(app PRIVATE src/main.c ${CMAKE_CURRENT_BINARY_DIR}/image_key.c
   ${APP}/tests/led_out/src/led_driver_stub.c ${APP}/tests/cfg_common/fake_flash.c
   ${APP}/tests/power_cap_zephyr/src/fakes.c ${APP}/tests/cfg_common/fake_restart.c
-  ${APP}/src/update/update_job.c ${APP}/src/update/update_rx.c
+  ${APP}/src/update/update_job.c ${APP}/src/update/update_rx.c ${APP}/src/update/update_confirm.c ${APP}/src/update/update_record.c
   ${APP}/src/update/image_check.c ${APP}/src/update/image_sign.c
   ${APP}/src/button/button.c ${APP}/src/button/button_zephyr.c ${APP}/src/device_pattern.c
   ${APP}/src/event_log.c ${APP}/src/reset.c ${APP}/src/supervision.c

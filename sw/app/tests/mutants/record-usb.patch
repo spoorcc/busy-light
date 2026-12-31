@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_record.c
++++ b/sw/app/src/update/update_record.c
+@@ -49,7 +49,7 @@
+ 	if (memcmp(running, r->from, UPDATE_HASH_PART) == 0) {
+ 		r->result = (uint8_t)RESULT_BACK;
+ 	} else { /* someone flashed it over USB */
+-		*r = (struct update_record){.result = (uint8_t)RESULT_NONE};
++		r->result = (uint8_t)RESULT_BACK;
+ 	}
+ 	return true;
+ }

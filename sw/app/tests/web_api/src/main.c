@@ -22,6 +22,7 @@
 #include "net/identity.h"
 #include "net/push_http.h"
 #include "poll/poll_thread.h"
+#include "update/update_job.h"
 #include "web/web_api.h"
 #include "web/web_login.h"
 #include "web/web_page.h"
@@ -138,6 +139,8 @@ void flow_thread_light(bool on) { part.light = on; }
 bool flow_thread_light_on(void) { return part.light; }
 void flow_thread_max(uint8_t percent) { part.max = percent; }
 uint8_t flow_thread_max_percent(void) { return part.max; }
+static bool updating;
+bool update_job_busy(void) { return updating; }
 const char *flow_thread_preset(void) { return part.flow; }
 int flow_thread_select(const char *preset)
 {
@@ -744,6 +747,10 @@ ZTEST(web_api, test_the_factory_reset)
 	zassert_is_null(request.answer.then);
 	zassert_equal(newest(), EV_LOGIN_WRONG);
 	zassert_equal(get(API "state"), 200, "the session is still there");
+	updating = true; /* SW-042: also a firmware on trial */
+	zassert_equal(post(API "reset", "{\"password\":\"" GOOD "\"}"), 409);
+	zassert_is_null(request.answer.then);
+	updating = false;
 	zassert_equal(post(API "reset", "{\"password\":\"" GOOD "\"}"), 202);
 	zassert_false(request.answer.keep);
 	zassert_equal(fake_restart.restarts, 0U);

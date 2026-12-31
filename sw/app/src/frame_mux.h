@@ -86,5 +86,7 @@ int frame_mux_init(struct frame_mux *m, const struct frame_mux_config *cfg);
 void frame_mux_step(struct frame_mux *m, uint32_t now_ms);
 /* True: led_out has the picture of an update, and nothing of the frame before. */
 bool frame_mux_shows_update(const struct frame_mux *m);
+/* True: the flow thread gave a sign of life in the last FRAME_MUX_LOADING_MS. */
+bool frame_mux_flow_alive(const struct frame_mux *m, uint32_t now_ms);
 
 #endif /* LUMNAL_FRAME_MUX_H */

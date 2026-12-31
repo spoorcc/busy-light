@@ -1,10 +1,10 @@
 --- a/sw/app/src/update/update_job.c
 +++ b/sw/app/src/update/update_job.c
-@@ -104,7 +104,6 @@
+@@ -193,7 +193,6 @@
  	}
- 	rc = update_rx_begin(&rx, session, size, k_uptime_get());
+ 	rc = update_rx_begin(&rx, k_uptime_get(), session, size);
  	if (rc == 0) {
 -		number++;
- 	}
- 	publish();
- 	return rc;
+ 		event_log_add(EV_UPDATE_STARTED);
+ 	} else if (rc != -EBUSY) {
+ 		note_error(); /* the state stays UPDATE_NONE */

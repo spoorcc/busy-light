@@ -24,6 +24,7 @@ enum cfg_id {
 	CFG_ID_NEW_TOKEN = 7,		/* 16 random bytes: goes before CFG_ID_PUSH_TOKEN */
 	CFG_ID_RESET = 8,		/* 1 byte, enum reset_kind: it is not complete */
 	CFG_ID_FALLBACK_PASSPHRASE = 9, /* the second copy of CFG_ID_PASSPHRASE (ADR-0049) */
+	CFG_ID_UPDATE = 10,		/* update/update_record.h */
 	/* in the partition of the identity only (SW-027) */
 	CFG_ID_PRIVATE_KEY = 100, /* 32 bytes, P-256 */
 	CFG_ID_CERTIFICATE = 101, /* DER, up to 512 bytes */

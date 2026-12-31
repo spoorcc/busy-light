@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -149,7 +149,7 @@
+ 		image_sign_stop(&sign); /* no effect after the last step */
+ 	}
+ 	if ((stage == CHECK_STORE) && (rx.info.state != UPDATE_RESTART)) {
+-		(void)store_last(&before); /* nothing was tried */
++		before.result = (uint8_t)RESULT_NONE;
+ 	}
+ 	stage = CHECK_HEADER;
+ }

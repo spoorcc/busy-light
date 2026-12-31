@@ -35,6 +35,10 @@ ZTEST(supervision, test_1_no_thread)
 	server = false;
 	wifi = false;
 	zassert_equal(run(200U), 0U, "a device without a network");
+	zassert_false(supervision_healthy(now, 10000U));
+	server = true;
+	(void)run(1U);
+	zassert_false(supervision_healthy(now, 10000U), "only one of the two");
 }
 
 ZTEST(supervision, test_2_a_thread_that_hangs)
@@ -42,8 +46,13 @@ ZTEST(supervision, test_2_a_thread_that_hangs)
 	server = true;
 	wifi = true;
 	zassert_equal(run(7200U), 0U);
+	zassert_true(supervision_healthy(now, 10020U));
 	wifi = false;
-	zassert_equal(run(58U), 0U);
+	(void)run(8U);
+	zassert_true(supervision_healthy(now, 10020U));
+	(void)run(3U);
+	zassert_false(supervision_healthy(now, 10020U));
+	zassert_equal(run(47U), 0U);
 	zassert_equal(run(4U), 1U);
 	zassert_within(fake_restart.pause_s, SUPERVISION_PAUSE_S, 4U);
 	/* the next one after an hour, and not each minute */

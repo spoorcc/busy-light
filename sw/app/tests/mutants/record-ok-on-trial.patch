@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_record.c
++++ b/sw/app/src/update/update_record.c
+@@ -43,7 +43,7 @@
+ 		return false;
+ 	}
+ 	if (memcmp(running, r->to, UPDATE_HASH_PART) == 0) {
+-		r->result = confirmed ? (uint8_t)RESULT_OK : r->result;
++		r->result = (uint8_t)RESULT_OK;
+ 		return confirmed;
+ 	}
+ 	if (memcmp(running, r->from, UPDATE_HASH_PART) == 0) {

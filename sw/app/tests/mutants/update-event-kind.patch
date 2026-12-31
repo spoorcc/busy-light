@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -75,7 +75,7 @@
+ 	bool ended = (rx.info.error == -ETIMEDOUT) || (rx.info.error == -ECONNRESET) ||
+ 		     (rx.info.error == -ECANCELED);
+ 
+-	event_log_add(ended ? EV_UPDATE_CANCELLED : EV_UPDATE_REFUSED);
++	event_log_add(ended ? EV_UPDATE_REFUSED : EV_UPDATE_REFUSED);
+ }
+ 
+ static void publish(void)

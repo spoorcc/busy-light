@@ -1,0 +1,11 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -418,7 +418,7 @@
+ {
+ 	k_spinlock_key_t key = k_spin_lock(&mode_lock);
+ 	bool lan = wanted.mode == NET_LAN;
+-	bool open = atomic_get(&opened) == (atomic_val_t)wanted.number;
++	bool open = atomic_get(&opened) != 0;
+ 
+ 	k_spin_unlock(&mode_lock, key);
+ 	if (!lan) {

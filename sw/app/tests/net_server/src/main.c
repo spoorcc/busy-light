@@ -13,6 +13,7 @@
 #include "flow_thread.h"
 #include "net/identity.h"
 #include "net/net_limit.h"
+#include "net/net_port.h"
 #include "net/net_server.h"
 #include "net/push_http.h"
 #include "update/update_job.h"
@@ -640,6 +641,7 @@ ZTEST(net_server, test_the_port)
 	opening.calls = 0;
 	opening.fail_at = 1;
 	change(NET_LAN);
+	zassert_equal(net_server_port(), NET_PORT_CLOSED);
 	for (uint32_t i = 0U; i < 3U; i++) {
 		k_msleep((i == 0U) ? 100 : 1000);
 		zassert_equal(opening.calls, 1);
@@ -660,6 +662,24 @@ ZTEST(net_server, test_the_same_mode_again)
 	zassert_true(opening.open);
 }
 
+/* Plan 40 section 4.4: what a firmware on trial sees. */
+ZTEST(net_server, test_the_state_of_the_port)
+{
+	zassert_equal(net_server_port(), NET_PORT_OPEN);
+	change(NET_OFF);
+	zassert_equal(net_server_port(), NET_PORT_NONE);
+	k_msleep(500);
+	change(NET_LAN);
+	zassert_equal(net_server_port(), NET_PORT_CLOSED, "the server did not run yet");
+	k_msleep(500);
+	zassert_equal(net_server_port(), NET_PORT_OPEN);
+	net_server_mode(NET_LAN, NULL, net_htonl(LOOPBACK + 1U));
+	zassert_equal(net_server_port(), NET_PORT_CLOSED, "the old address");
+	change(NET_SETUP);
+	k_msleep(500);
+	zassert_equal(net_server_port(), NET_PORT_NONE);
+}
+
 ZTEST(net_server, test_a_change_waits_for_the_connection)
 {
 	struct client *slow = connect_with((struct client){.text = HEAD});
@@ -675,7 +695,6 @@ ZTEST(net_server, test_a_change_waits_for_the_connection)
 	zassert_false(opening.open);
 }
 
-/* Plan 39 section 4.5: only a client of the setup network, and another set of pages. */
 /* Plan 40 section 4.3: no wait for a client between two parts of a check, with a port and without.
  */
 ZTEST(net_server, test_the_check_of_a_file)
@@ -704,6 +723,7 @@ ZTEST(net_server, test_the_check_of_a_file)
 	zassert_equal(parts, 0U);
 }
 
+/* Plan 39 section 4.5: only a client of the setup network, and another set of pages. */
 ZTEST(net_server, test_the_setup_network)
 {
 	struct client *member;

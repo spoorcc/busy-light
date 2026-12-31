@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -362,7 +362,7 @@
+ 	/* On trial also: during a swap the LEDs keep their last frame without a limit. In each
+ 	 * pass, because the start of the device releases it. */
+ 	hold = (state != UPDATE_NONE) || (atomic_get(&on_trial) != 0);
+-	if (hold || holding) {
++	if (hold != holding) {
+ 		power_cap_zephyr_hold(hold);
+ 	}
+ 	holding = hold;

@@ -294,6 +294,22 @@ ZTEST(flow_mux, test_dead_flow_thread)
 	zassert_equal(mux.rank, FRAME_MUX_FAULT);
 }
 
+/* Plan 40 section 4.4: what a firmware on trial sees of the flow thread. */
+ZTEST(flow_mux, test_sign_of_life)
+{
+	start(NO_LIMIT_UA, 0);
+	zassert_false(frame_mux_flow_alive(&mux, now), "it has not started");
+	tick();
+	zassert_true(frame_mux_flow_alive(&mux, now));
+	ticks(5000);
+	zassert_true(frame_mux_flow_alive(&mux, now));
+	alive = false;
+	ticks(FRAME_MUX_LOADING_MS - 100U);
+	zassert_true(frame_mux_flow_alive(&mux, now));
+	ticks(100U);
+	zassert_false(frame_mux_flow_alive(&mux, now));
+}
+
 /* T33: a source that fails and recovers at 10 Hz. The indication passes, the flow frame waits. */
 ZTEST(flow_mux, test_flapping_indication)
 {
