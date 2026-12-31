@@ -1,6 +1,6 @@
 # Plan 40, annex: requirement texts to approve
 
-- **Status:** Draft. Only the owner approves. New texts get their numbers when they go into `docs/requirements/`.
+- **Status:** Approved (D135). The texts are now in `docs/requirements/`, and only those count. Record: `docs/journal/2026-12-31-owner-approval-plan-40.md`
 - **Values:** in square brackets until a board shows that they work.
 
 ## Changes of present requirements
@@ -25,42 +25,42 @@
 
 ## New requirements
 
-### Text A: permission for an update
+### Text A, now SW-039: permission for an update
 - **Statement:** The firmware shall accept the parts of a firmware image only from the session in which the user entered the web password for this update.
 - **Rationale:** Until a private key exists, this is the main protection against foreign firmware (D131, D132).
 - **Parent:** SYS-029, SYS-016
 - **Acceptance criteria:** Without a session, with a wrong origin, token or password, or from another session, no byte is written and the running upload goes on. The end of the session ends the upload.
 - **Verification method:** Test. **Category:** Security. **Regulatory:** CRA Annex I Part I (2) *(verify)*. **Priority:** Must
 
-### Text B: check before the first start
+### Text B, now SW-040: check before the first start
 - **Statement:** The firmware shall mark a new image for its first start only if its hash, its signature, its product, its hardware and its stored-data format are correct.
 - **Rationale:** The user sees the reason at once. A foreign program or a version that would erase the settings does not start.
 - **Parent:** SYS-029, SW-033
 - **Acceptance criteria:** Each wrong property alone gives a refusal with its own reason, and the running firmware goes on. A data format that is lower than the present one is wrong.
 - **Verification method:** Test. **Category:** Security. **Regulatory:** CRA Annex I Part I (2) *(verify)*. **Priority:** Must
 
-### Text C: stored data before the confirmation
+### Text C, now SW-041: stored data before the confirmation
 - **Statement:** An image that is not confirmed shall write stored data only in the format of the previous image.
 - **Rationale:** The previous image must read all settings after the way back.
 - **Parent:** SYS-029, SYS-019
 - **Acceptance criteria:** Each setting is changed in an image that is not confirmed. After the way back, the previous image reads all of them.
 - **Verification method:** Test. **Category:** Reliability. **Regulatory:** none. **Priority:** Must
 
-### Text D: no reset before the confirmation
+### Text D, now SW-042: no reset before the confirmation
 - **Statement:** An image that is not confirmed shall refuse a factory reset and a setup reset.
 - **Rationale:** A way back in the middle of a reset has no defined result.
 - **Parent:** SYS-029, SYS-041
 - **Acceptance criteria:** The web page gets a refusal, and the button has no effect, until the confirmation. An update does not start while a reset is not complete.
 - **Verification method:** Test. **Category:** Reliability. **Regulatory:** none. **Priority:** Must
 
-### Text E: result of an update
+### Text E, now SW-043: result of an update
 - **Statement:** The device shall show a user with a session the result of the last update, also after a restart and a power loss.
 - **Rationale:** Without this, a way back looks like a successful update.
 - **Parent:** SYS-029, SYS-016
 - **Acceptance criteria:** After an installed update and after each kind of way back, the page shows the right result and the hash of the running image. A later restart gives no new event.
 - **Verification method:** Test. **Category:** Auditability. **Regulatory:** none. **Priority:** Must
 
-### Text F: no published key in a release
+### Text F, now SW-044: no published key in a release
 - **Statement:** The build with the option for a release shall fail if the update key is a key that MCUboot publishes.
 - **Rationale:** With such a key everyone can sign firmware (D132 is only for tests).
 - **Parent:** SYS-029, SYS-043

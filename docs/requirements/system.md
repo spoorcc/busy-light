@@ -275,6 +275,7 @@ Open items are listed in `docs/plans/02-system-design.md` section 10 and in `doc
 - **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
 - **Proposed amendment (plan 30, 2026-12-19; the owner approved the plan, not this text):** Add the patterns flow fault, source error, stale and idle (annex 11 of plan 30, working frames) to the list, with the same blind test. The six device patterns have no final frames yet (Q-M); step 4 of plan 30 uses test placeholders.
 - **Approved amendment (owner, 2026-12-26, D123, `docs/journal/2026-12-26-owner-approval-plan-39.md`):** Take "update in progress" out of the patterns until the update exists (SYS-029). The frames are those of plan 39 section 4.8.
+- **Approved amendment (owner, 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** "Update in progress" is again in the list of patterns. This ends the exception of D123. The picture shows also when the light is off.
 
 ### SYS-019 Configuration persistence
 

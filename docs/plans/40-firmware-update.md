@@ -1,13 +1,13 @@
 # 40 -- Firmware update over the network (design doc)
 
-- **Status:** In Review (revision 4, ready for the owner; the last review gave GO)
+- **Status:** Approved by the owner on 2026-12-31 (D135, revision 4)
 - **Date:** 2026-12-31  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** sw
-- **Requirements addressed:** SYS-029 (Approved, D129), SW-004 (Draft, amended here); touches SW-006, SW-007, SW-010, SW-024, SW-033, SW-036, SYS-018, SYS-026
+- **Requirements addressed:** SYS-029 (Approved, D129), SW-004, SW-039 to SW-044; touches SW-006, SW-007, SW-010, SW-024, SW-033, SW-036, SYS-018, SYS-026
 - **Requirement texts to approve with this plan:** [annex](40-annex-requirement-drafts.md)
 - **EGM review record:** RV-055
 - **Decision records:** ADR-0007 (Accepted, stage 1), ADR-0052 (Accepted, D134)
-- **Owner decisions:** D129 to D134
+- **Owner decisions:** D129 to D135
 
 ## 1. Problem definition
 
@@ -364,7 +364,7 @@ No eFuse write function in the bootloader or the firmware, searched by address, 
 | RAM during an upload | A4 in step 1, with a limit and a fallback |
 | "Settings are kept" with an older version | Refused when its data format is older |
 
-Open for the owner: the texts of the annex, and the old status that can stay for up to 25 s after a hang (RISK-002).
+Closed with D135: the texts of the annex, and the old status that can stay for up to 25 s after a hang (RISK-002).
 
 ## 8. Rollout and rollback
 

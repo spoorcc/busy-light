@@ -383,3 +383,57 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-038
 - **Automated:** steps 1 to 4: `sw/app/sim_tests/test_push.py`, `test_poll.py` and `test_web_page.py`, and the unit suites `connection`, `poll_client`, `poll_cert`, `poll_thread` and `web_api`. `scripts/check_firmware_options.py` checks the options of the device images
 - **Evidence:** `docs/verification/reports/tls-mechanisms-board.md` (2026-12-31)
+
+### TC-401 Permission for an update
+
+- **Verifies:** SW-039
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-039
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-402 Check before the first start
+
+- **Verifies:** SW-040
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-040
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-403 Stored data before the confirmation
+
+- **Verifies:** SW-041
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-041
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-404 No reset before the confirmation
+
+- **Verifies:** SW-042
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-042
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-405 Result of an update
+
+- **Verifies:** SW-043
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-043
+- **Automated:** TBD
+- **Evidence:** TBD
+
+### TC-406 No published key in a release
+
+- **Verifies:** SW-044
+- **Level:** Unit / integration / board
+- **Procedure:** plan 40, section 6.
+- **Expected result / pass criteria:** see acceptance criteria of SW-044
+- **Automated:** TBD
+- **Evidence:** TBD
