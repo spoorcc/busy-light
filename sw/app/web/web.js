@@ -245,15 +245,18 @@ async function change(place, path, body, errors) {
   const error = $(place).querySelector(".error");
   const buttons = $(place).querySelectorAll("button");
   error.textContent = "";
+  let leaves = false; // Lumnal changes its network: a request now gets lost
   buttons.forEach((b) => { b.disabled = true; });
   try {
-    return await send(path, body, errors);
+    const answer = await send(path, body, errors);
+    leaves = path === "wifi" && Boolean(answer);
+    return answer;
   } catch (e) {
     error.textContent = e.message;
     return null;
   } finally {
     buttons.forEach((b) => { b.disabled = false; });
-    if (state) { await refresh(false); }
+    if (state && !leaves) { await refresh(false); }
   }
 }
 
