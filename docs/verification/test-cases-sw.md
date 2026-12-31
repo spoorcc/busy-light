@@ -374,3 +374,12 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-037
 - **Automated:** step 1: `scripts/ci_sw.sh`. `scripts/sim_target.sh` also checks that each device image has the options, and that the guard starts in QEMU
 - **Evidence:** `docs/verification/reports/stack-guard-board.md` (2026-12-31)
+
+### TC-400 Encryption mechanisms
+
+- **Verifies:** SW-038
+- **Level:** Unit / simulation / board
+- **Procedure:** (1) Connect to the device with TLS 1.3, with only TLS 1.2, without Extended Master Secret, and with TLS 1.1. (2) Let the device poll false Jenkins servers with the same four settings, and with RSA keys of 1024, 2048 and 3072 bits. (3) Repeat step 2 with the permission on. (4) Change the Jenkins address and read the permission and the event list. (5) On a board: polls and messages at the same time, with the lowest free memory.
+- **Expected result / pass criteria:** see acceptance criteria of SW-038
+- **Automated:** no
+- **Evidence:** none. A trial of step 5 without the refusals: `docs/verification/reports/tls13-board-trial.md` (2026-12-31)
