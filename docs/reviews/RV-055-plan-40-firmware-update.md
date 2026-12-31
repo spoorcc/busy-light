@@ -57,7 +57,9 @@ A fifth stateless reviewer: **NO-GO**, 8 blocking and 5 smaller points. The arch
 | 39 | Test images and tools are not in the list | In the list (5) | Changed |
 
 ## Implementation readiness, second check
-Not run yet.
+A sixth stateless reviewer, revision 3, commit c1743aa4: **GO**. No blocking point, 10 minor ones. All 10 are in revision 4: numbers of 7 digits in the JSON reader; a bootloader that accepts the later post-quantum record; RESTART without a way out; criteria of B3; a limit for the time to "healthy"; the same firmware again; the way of the product record; the hold of the cap; tests for `flash_board.sh`; details of the simulator and the watchdog.
+
+Accepted with this: the bootloader ignores unknown records outside the signed part. It then checks less, but the hash and the signature still cover everything that runs.
 
 ## Outcome
-Rejected for revisions 1 and 2. Revision 3 has the changes above.
+Approved with actions for revision 3; revision 4 has these actions. The owner decides on the plan.
