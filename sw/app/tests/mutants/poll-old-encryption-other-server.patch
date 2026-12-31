@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/connection.c
++++ b/sw/app/src/poll/connection.c
+@@ -100,7 +100,7 @@
+ 	if (rc != 0) {
+ 		return rc;
+ 	}
+-	c->old = c->old && same_address(c, old); /* the host of no connection is empty */
++	c->old = c->old; /* the host of no connection is empty */
+ 	if ((c->cert_len == 0U) && (old->url[0] != '\0')) {
+ 		c->cert_len = old->cert_len;
+ 		flow_copy(c->cert, old->cert_len, old->cert);

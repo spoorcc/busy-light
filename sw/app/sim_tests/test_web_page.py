@@ -11,7 +11,7 @@ import time
 from collections.abc import Iterator
 
 import pytest
-from fake_jenkins import Certificates
+from fake_jenkins import Certificates, Jenkins, TimeServer
 from playwright.sync_api import Page, expect, sync_playwright
 from simulation import CHROMIUM, DARK, ROOT, ring, wait_for, wait_wifi
 
@@ -239,6 +239,45 @@ def test_jenkins(inside, tmp_path) -> None:
     inside.locator("#sure-yes").click()
     expect(inside.locator("#j-remove")).to_be_hidden()
     expect(inside.locator("#jenkins-problem")).to_contain_text("is removed", timeout=8000)
+
+
+def test_old_encryption(inside, tmp_path) -> None:
+    """TC-400: the page says why, the user permits it for this server, and the page shows it."""
+    made = Certificates(tmp_path)
+    server, clock = Jenkins(made, "rsa2048"), TimeServer()
+    visit(inside, "light")
+    inside.get_by_role("button", name="Shows one Jenkins job").click()
+    visit(inside, "jenkins")
+    box, on = inside.locator("#j-old"), inside.locator("#j-old-on")
+    expect(box).to_be_hidden()  # not before there is a server
+    inside.get_by_label("Address of the job").fill(server.url)
+    inside.get_by_label("Time server").fill(f"localhost:{clock.port}")
+    pem = {"name": "a.pem", "mimeType": "", "buffer": made.pem("rsa")}
+    inside.locator("#j-cert").set_input_files(pem)
+    save = inside.get_by_role("button", name="Save")
+    save.click()
+    problem = inside.locator("#jenkins-problem")
+    expect(problem).to_contain_text("This server uses old encryption", timeout=25000)
+    expect(box).not_to_be_checked()
+    expect(on).to_be_hidden()
+    assert fits(inside)
+    box.check()
+    save.click()
+    expect(on).to_be_visible()
+    expect(inside.locator("#jenkins-now")).to_contain_text("Last answer", timeout=25000)
+    assert fits(inside)
+    visit(inside, "details")
+    expect(inside.locator("#events")).to_contain_text("Old encryption permitted")
+    visit(inside, "home")
+    expect(inside.locator("#home-jenkins")).to_contain_text("Old encryption permitted")
+    assert fits(inside)
+    visit(inside, "jenkins")
+    inside.get_by_label("Address of the job").fill("https://127.0.0.1:1/job/app")
+    save.click()  # another server: the permission ends, also with the box ticked
+    expect(on).to_be_hidden()
+    expect(box).not_to_be_checked()
+    server.close()
+    clock.close()
 
 
 def test_a_new_password(inside) -> None:

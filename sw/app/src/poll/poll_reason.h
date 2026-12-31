@@ -14,6 +14,8 @@ enum poll_reason {
 	POLL_AUTHORITY,
 	POLL_CERT_NAME,
 	POLL_CERT_DATE,
+	POLL_WEAK, /* an RSA key that is never permitted */
+	POLL_OLD,  /* refused, but the user can permit it (SW-038) */
 	POLL_TLS,
 	POLL_LOGIN,
 	POLL_PERMISSION,

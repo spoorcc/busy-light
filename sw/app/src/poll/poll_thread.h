@@ -20,6 +20,7 @@ struct poll_info {
 	char user[CONNECTION_TEXT_MAX + 1U];
 	char time_server[CONNECTION_TEXT_MAX + 1U];
 	bool token; /* there is one; its text never leaves this module */
+	bool old;   /* the permission for old encryption */
 	struct poll_cert_info cert;
 	enum poll_reason reason; /* of the last poll with this connection */
 	uint16_t http;
@@ -49,6 +50,9 @@ int poll_thread_remove(void);
  * dhcp_time_server: network order, 0: none. It is used when the user gave no time server.
  */
 void poll_thread_online(bool online, uint32_t dhcp_time_server);
+
+/* Any thread, after the start: the user permits old encryption for the server (SW-038). */
+bool poll_thread_old(void);
 
 /* Any thread, after the start. */
 void poll_thread_info(struct poll_info *to);

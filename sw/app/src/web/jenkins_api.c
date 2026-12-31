@@ -12,8 +12,8 @@
 
 int jenkins_api_parse(const uint8_t *body, size_t len, struct connection *to)
 {
-	static const int errors[] = {-CONNECTION_URL, -CONNECTION_USER, -CONNECTION_TOKEN,
-				     -CONNECTION_TIME, -CONNECTION_CERT};
+	static const int errors[] = {-CONNECTION_URL,  -CONNECTION_USER, -CONNECTION_TOKEN,
+				     -CONNECTION_TIME, -CONNECTION_CERT, -JENKINS_API_BODY};
 	struct web_raw cert = {0};
 	const struct web_field fields[] = {
 	    {.name = "url", .text = to->url, .cap = sizeof(to->url), .optional = true},
@@ -23,7 +23,8 @@ int jenkins_api_parse(const uint8_t *body, size_t len, struct connection *to)
 	     .text = to->time_server,
 	     .cap = sizeof(to->time_server),
 	     .optional = true},
-	    {.name = "cert", .raw = &cert, .optional = true}};
+	    {.name = "cert", .raw = &cert, .optional = true},
+	    {.name = "old", .flag = &to->old, .optional = true}};
 	const char *wrong;
 	uint32_t given;
 	size_t n = 0U;
@@ -50,15 +51,26 @@ int jenkins_api_parse(const uint8_t *body, size_t len, struct connection *to)
 }
 
 static const char *const reasons[] = {
-    [POLL_NEVER] = "never",	    [POLL_OK] = "ok",
-    [POLL_TIME] = "time",	    [POLL_NAME] = "name",
-    [POLL_ADDRESS] = "address",	    [POLL_CONNECT] = "connect",
-    [POLL_AUTHORITY] = "authority", [POLL_CERT_NAME] = "cert_name",
-    [POLL_CERT_DATE] = "cert_date", [POLL_TLS] = "tls",
-    [POLL_LOGIN] = "login",	    [POLL_PERMISSION] = "permission",
-    [POLL_NOT_FOUND] = "not_found", [POLL_REDIRECT] = "redirect",
-    [POLL_HTTP] = "http",	    [POLL_NOT_A_JOB] = "not_a_job",
-    [POLL_ANSWER] = "answer",	    [POLL_TIMEOUT] = "timeout",
+    [POLL_NEVER] = "never",
+    [POLL_OK] = "ok",
+    [POLL_TIME] = "time",
+    [POLL_NAME] = "name",
+    [POLL_ADDRESS] = "address",
+    [POLL_CONNECT] = "connect",
+    [POLL_AUTHORITY] = "authority",
+    [POLL_CERT_NAME] = "cert_name",
+    [POLL_CERT_DATE] = "cert_date",
+    [POLL_WEAK] = "weak",
+    [POLL_OLD] = "old",
+    [POLL_TLS] = "tls",
+    [POLL_LOGIN] = "login",
+    [POLL_PERMISSION] = "permission",
+    [POLL_NOT_FOUND] = "not_found",
+    [POLL_REDIRECT] = "redirect",
+    [POLL_HTTP] = "http",
+    [POLL_NOT_A_JOB] = "not_a_job",
+    [POLL_ANSWER] = "answer",
+    [POLL_TIMEOUT] = "timeout",
 };
 static const char *const stores[] = {
     [CFG_SAVED] = "saved",     [CFG_PENDING] = "pending", [CFG_FAILED] = "failed",
@@ -80,6 +92,7 @@ void jenkins_api_info(struct text_out *t, const struct poll_info *info,
 	member(t, "{\"url\":", info->url);
 	member(t, ",\"user\":", info->user);
 	text_put(t, info->token ? ",\"token\":true" : ",\"token\":false");
+	text_put(t, info->old ? ",\"old\":true" : ",\"old\":false");
 	member(t, ",\"time\":", info->time_server);
 	member(t, ",\"cert\":{\"name\":", info->cert.name);
 	member(t, ",\"until\":", info->cert.until);

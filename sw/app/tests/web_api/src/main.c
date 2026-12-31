@@ -121,14 +121,17 @@ int wifi_thread_change(const struct wifi_login *l)
 	return part.change_rc;
 }
 void poll_thread_info(struct poll_info *to) { *to = part.poll; }
+bool poll_thread_old(void) { return part.poll.old; }
 int poll_thread_set(struct connection *c)
 {
 	part.connection = *c;
+	part.poll.old = (part.poll_rc == 0) ? c->old : part.poll.old;
 	return part.poll_rc;
 }
 int poll_thread_remove(void)
 {
 	part.removed++;
+	part.poll.old = (part.poll_rc == 0) ? false : part.poll.old;
 	return part.poll_rc;
 }
 void flow_thread_light(bool on) { part.light = on; }
@@ -602,6 +605,26 @@ ZTEST(web_api, test_jenkins)
 	part.poll_rc = 0;
 	zassert_equal(post(API "jenkins/remove", "{}"), 200);
 	zassert_equal(part.removed, 2U);
+}
+
+/* TC-400: each change of the permission is an event, and nothing else is. */
+ZTEST(web_api, test_old_encryption_is_an_event)
+{
+	const char *const on = "{\"url\":\"https://a.example/job/b\",\"old\":true}";
+
+	zassert_equal(post(API "jenkins", on), 200);
+	zassert_equal(newest(), EV_OLD_ON);
+	zassert_equal(post(API "jenkins", on), 200);
+	zassert_equal(newest(), EV_JENKINS);
+	part.poll_rc = -CONNECTION_FULL;
+	zassert_equal(post(API "jenkins", paths[6].body), 503);
+	zassert_equal(newest(), EV_JENKINS, "nothing changed");
+	part.poll_rc = 0;
+	zassert_equal(post(API "jenkins", paths[6].body), 200);
+	zassert_equal(newest(), EV_OLD_OFF);
+	zassert_equal(post(API "jenkins", on), 200);
+	zassert_equal(post(API "jenkins/remove", "{}"), 200);
+	zassert_equal(newest(), EV_OLD_OFF);
 }
 
 ZTEST(web_api, test_a_new_password)

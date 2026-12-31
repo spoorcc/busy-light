@@ -113,7 +113,7 @@ If you replace the token or remove the connection, also withdraw the old token i
 | `push_state: no answer` | Start the firmware. Then run the command again. |
 | `push_state: the token is wrong` | Load the page again. Copy the command again. |
 | **Ask Jenkins** shows "Certificate from another authority" | Select the certificate of the authority, not that of another server. |
-| **Ask Jenkins** shows "No secure connection" | The server must permit TLS 1.2. |
+| **Ask Jenkins** shows "No secure connection" | The server must permit TLS 1.3 or TLS 1.2. |
 | The LEDs stay dark | Set **Offers 1.5 A or more** to on. |
 
 ## Next step

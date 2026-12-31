@@ -22,5 +22,6 @@ The [User Guide](user-guide.md) has the table of the ring patterns.
 | The same pattern comes back after each start | Lumnal has a fault in its memory | Do a factory reset. If the pattern stays, do not use this device |
 | The ring does not change when a build starts | The Jenkins server cannot reach Lumnal, or the push token is old | Read the lines with `Lumnal` in the log of Jenkins. See [Show a Jenkins build on Lumnal](../site/how-to/connect-jenkins.md#for-all-jobs-with-a-plugin) |
 | The ring shows that the state is old | Lumnal had no message for 5 minutes | Set **Schedule time** of the plugin to 2 minutes. Make sure that Jenkins runs |
+| The page **Jenkins** says that the server uses old encryption | The server has a short key, or old software | Give the server a new certificate or an update. If you cannot, see [Permit old encryption](../site/how-to/connect-jenkins.md#permit-old-encryption) |
 | Jenkins cannot send messages after a factory reset | Lumnal has a new push token and a new fingerprint | Make a push token. Change the credential and the fingerprint in Jenkins |
 | You lost the label | The password of the setup network is only on the label and in Lumnal | Connect Lumnal to a computer with a USB cable. Within 10 seconds of the start, hold the button for 3 seconds. Lumnal writes the password on the USB console |

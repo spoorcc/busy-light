@@ -88,6 +88,25 @@ ZTEST(poll_cert, test_changed)
 	zassert_between_inclusive(accepted, 1U, 9999U);
 }
 
+static uint32_t rsa_bits(const uint8_t *der, size_t len)
+{
+	mbedtls_x509_crt crt;
+	uint32_t bits;
+
+	mbedtls_x509_crt_init(&crt);
+	zassert_ok(mbedtls_x509_crt_parse_der(&crt, der, len));
+	bits = poll_cert_rsa_bits(&crt);
+	mbedtls_x509_crt_free(&crt);
+	return bits;
+}
+
+/* TC-400 */
+ZTEST(poll_cert, test_rsa_bits)
+{
+	zassert_equal(rsa_bits(rsa_2048, sizeof(rsa_2048)), 2048U);
+	zassert_equal(rsa_bits(authority, sizeof(authority)), 0U, "an elliptic curve");
+}
+
 ZTEST(poll_cert, test_reasons)
 {
 	const uint32_t all = UINT32_MAX;

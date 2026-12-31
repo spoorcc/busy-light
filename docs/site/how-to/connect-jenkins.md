@@ -97,7 +97,7 @@ token in Jenkins when you replace it, remove it or lose the device.
 
 Lumnal also needs the certificate of the authority that signed the certificate of your server. One file has at most 1480 bytes in the DER form.
 
-Jenkins must permit TLS 1.2. The address must be that of one job. For a job in a folder, copy the complete address from your browser.
+Jenkins must permit TLS 1.3 or TLS 1.2. An RSA key in its certificates must have 3000 bits or more. The address must be that of one job. For a job in a folder, copy the complete address from your browser.
 This is not tested with folders, pipelines or a server with single sign-on.
 
 If a poll fails, look at the reason:
@@ -107,10 +107,27 @@ If a poll fails, look at the reason:
 | No time of day | Check the time server. Lumnal needs the time to check the certificate. |
 | Server name not found, no connection, answer too late | Check the address, the server and the network. |
 | Certificate from another authority, for another name, or not valid today | Select the correct certificate, use the name in the certificate, or ask for a new certificate. |
+| Old encryption | Give the server a new certificate or an update. If you cannot, see below. |
+| Key too short | Give the server a new certificate. Lumnal never permits an RSA key below 2048 bits. |
 | Login refused | Check the user and the token. After 3 refused logins, Lumnal stops until you save again. |
 | No permission, job not found | Give the user permission to read the job. Check the address. |
 | Sent to another address | Enter the final address. Lumnal does not follow it, so your token stays with your server. |
 | Not a job | Enter the address of a job, not that of a folder, a list or one build. |
+
+### Permit old encryption
+
+:::{warning}
+Old encryption gives less protection to your Jenkins token. Renew the certificate or update the server if you can.
+:::
+
+Lumnal refuses a server that has an RSA key below 3000 bits. It also refuses TLS 1.2 without Extended Master Secret. You can permit both for one server:
+
+1. Open the page **Jenkins** of the web interface.
+2. Read the reason. Continue only if it says that the server uses old encryption.
+3. Select **Permit old encryption for this server**.
+4. Select **Save**.
+
+Lumnal then shows **Old encryption is permitted for this server**. If you enter another server, Lumnal ends the permission.
 
 :::{tip}
 You can do this now with [the firmware on your PC](../tutorials/run-the-firmware.md#ask-your-jenkins-server).

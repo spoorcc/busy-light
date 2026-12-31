@@ -23,6 +23,8 @@ enum event_kind {
 	EV_RESET = 7,
 	EV_JOINED = 8,
 	EV_LOST = 9,
+	EV_OLD_ON = 10, /* old encryption for the Jenkins connection (SW-038) */
+	EV_OLD_OFF = 11,
 	EV_COUNT
 };
 

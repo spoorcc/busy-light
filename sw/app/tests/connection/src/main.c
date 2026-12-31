@@ -244,8 +244,53 @@ ZTEST(connection, test_record)
 	zassert_equal(connection_encode(&old, record, len), len);
 	record[len] = 0U;
 	zassert_equal(decode(record, len + 1U), -EBADMSG, "a byte too many");
-	record[0] = 2U;
+	record[0] = 3U;
 	zassert_equal(decode(record, len), -EBADMSG, "another version");
+	record[0] = 0U;
+	zassert_equal(decode(record, len), -EBADMSG, "another version");
+}
+
+/* TC-400: the permission is in the version, so a record of an older firmware has it off. */
+ZTEST(connection, test_record_with_old_encryption)
+{
+	size_t len;
+
+	fill(&old);
+	zassert_ok(connection_check(&old));
+	len = connection_encode(&old, record, sizeof(record));
+	zassert_equal(record[0], 1U);
+	zassert_ok(decode(record, len));
+	zassert_false(c.old);
+	old.old = true;
+	zassert_equal(connection_encode(&old, record, sizeof(record)), len);
+	zassert_equal(record[0], 2U);
+	zassert_ok(decode(record, len));
+	zassert_true(c.old);
+	zassert_mem_equal(&c, &old, sizeof(c));
+}
+
+/* TC-400: a new server never starts with the permission. */
+static bool permitted(const char *address, bool asked)
+{
+	fill(&c);
+	text(c.url, sizeof(c.url), address);
+	c.old = asked;
+	zassert_ok(connection_keep(&c, &old));
+	return c.old;
+}
+
+ZTEST(connection, test_old_encryption_is_for_one_server)
+{
+	(void)memset(&old, 0, sizeof(old));
+	zassert_false(permitted(GOOD_URL, true), "the first connection");
+	fill(&old);
+	zassert_ok(connection_check(&old));
+	zassert_true(permitted(GOOD_URL, true));
+	old.old = true;
+	zassert_true(permitted("https://CI.example.com:443/job/other/", true), "another job");
+	zassert_false(permitted("https://ci2.example.com/job/lamp", true));
+	zassert_false(permitted("https://ci.example.com:444/job/lamp", true));
+	zassert_false(permitted(GOOD_URL, false), "the user turned it off");
 }
 
 ZTEST(connection, test_longest_record)

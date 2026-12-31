@@ -16,8 +16,9 @@
 #define JENKINS_API_JSON_MAX 1024U
 #define JENKINS_API_BODY 100 /* the text is not the JSON that we expect */
 
-/* {"url", "user", "token", "time", "cert"}: texts, cert is base64 of the DER form. An absent one is
- * empty. 0, -JENKINS_API_BODY, or a negative enum connection_error for a wrong field. */
+/* {"url", "user", "token", "time", "cert"}: texts, cert is base64 of the DER form. "old": true
+ * permits old encryption (SW-038). An absent one is empty or false. 0, -JENKINS_API_BODY, or a
+ * negative enum connection_error for a wrong field. */
 int jenkins_api_parse(const uint8_t *body, size_t len, struct connection *to);
 
 /* The connection and the last result, as an object. It never has the token. */

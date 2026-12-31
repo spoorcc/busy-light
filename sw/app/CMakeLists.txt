@@ -49,7 +49,14 @@ if(CONFIG_LUMNAL_PUSH)
   target_sources(app PRIVATE src/net/http_request.c src/net/push_body.c src/net/push_http.c
                              src/net/setup_net.c src/net/text_out.c src/wifi/captive_dns.c
                              src/net/identity.c src/net/net_limit.c src/net/net_server.c
-                             src/net/tls/tls_lock.c)
+                             src/net/tls/tls_lock.c src/net/tls/tls_policy.c)
+  # SW-038: see src/net/tls/tls_policy.h
+  target_include_directories(app SYSTEM PRIVATE ${ZEPHYR_MBEDTLS_MODULE_DIR}/library
+                             ${ZEPHYR_TF_PSA_CRYPTO_MODULE_DIR}/core
+                             ${ZEPHYR_TF_PSA_CRYPTO_MODULE_DIR}/drivers/builtin/src
+                             ${ZEPHYR_TF_PSA_CRYPTO_MODULE_DIR}/extras
+                             ${ZEPHYR_TF_PSA_CRYPTO_MODULE_DIR}/utilities)
+  zephyr_link_libraries(-Wl,--wrap=mbedtls_ssl_derive_keys)
   zephyr_include_directories(src/net/tls) # the TLS library includes its files
   # see src/net/net_limit.h
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_recvfrom -Wl,--wrap=z_impl_zvfs_poll)

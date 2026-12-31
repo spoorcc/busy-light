@@ -261,8 +261,11 @@ static bool is_fault(int error)
 static int open_tls(uint32_t address)
 {
 	static const sec_tag_t tags[] = {CONFIG_LUMNAL_PUSH_SEC_TAG};
-	/* only this one, also when the poll of Jenkins brings more suites (plan 38 section 5.2) */
-	static const int suites[] = {MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256};
+	/* SW-038. TLS 1.3 takes the first suite of the client that is in this list. Many browsers
+	 * put AES-128 first, so the list has only AES-256 for TLS 1.3. */
+	static const int suites[] = {MBEDTLS_TLS1_3_AES_256_GCM_SHA384,
+				     MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+				     MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256};
 	struct net_sockaddr_in addr = {.sin_family = NET_AF_INET,
 				       .sin_port = net_htons(CONFIG_LUMNAL_PUSH_PORT)};
 	int one = 1;

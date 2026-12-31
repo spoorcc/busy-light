@@ -9,11 +9,12 @@
 #include "flow/flow_types.h"
 
 #define VERSION 1U
+#define VERSION_OLD 2U /* the same record, with the permission for old encryption */
 #define PORT_NTP 123U
 
 /* All characters from `first` to '~', without the ones that need an escape in JSON and `not`. The
  * text must end in its buffer. */
-static bool text_ok(const char *text, size_t cap, char first, const char * not )
+static bool text_ok(const char *text, size_t cap, char first, const char *not)
 {
 	const char *end = memchr(text, '\0', cap);
 
@@ -81,11 +82,15 @@ int connection_check(struct connection *c)
 	return 0;
 }
 
+static bool same_address(const struct connection *a, const struct connection *b)
+{
+	return (a->port == b->port) && (strcmp(a->host, b->host) == 0);
+}
+
 static bool same_server(const struct connection *a, const struct connection *b)
 {
-	return (a->port == b->port) && (strcmp(a->host, b->host) == 0) &&
-	       (strncmp(a->user, b->user, sizeof(a->user)) == 0) && (a->cert_len == b->cert_len) &&
-	       (memcmp(a->cert, b->cert, a->cert_len) == 0);
+	return same_address(a, b) && (strncmp(a->user, b->user, sizeof(a->user)) == 0) &&
+	       (a->cert_len == b->cert_len) && (memcmp(a->cert, b->cert, a->cert_len) == 0);
 }
 
 int connection_keep(struct connection *c, const struct connection *old)
@@ -95,6 +100,7 @@ int connection_keep(struct connection *c, const struct connection *old)
 	if (rc != 0) {
 		return rc;
 	}
+	c->old = c->old && same_address(c, old); /* the host of no connection is empty */
 	if ((c->cert_len == 0U) && (old->url[0] != '\0')) {
 		c->cert_len = old->cert_len;
 		flow_copy(c->cert, old->cert_len, old->cert);
@@ -134,7 +140,7 @@ size_t connection_encode(const struct connection *c, uint8_t *to, size_t cap)
 	if (cap < (CONNECTION_HEAD + url + user + token + server + c->cert_len)) {
 		return 0U;
 	}
-	to[0] = VERSION;
+	to[0] = c->old ? VERSION_OLD : VERSION;
 	to[1] = (uint8_t)url;
 	to[2] = (uint8_t)user;
 	to[3] = (uint8_t)token;
@@ -178,9 +184,10 @@ int connection_decode(struct connection *c, const uint8_t *from, size_t len)
 	struct reader r = {from, len, len >= CONNECTION_HEAD};
 
 	flow_clear(c, sizeof(*c));
-	if (!r.ok || (from[0] != VERSION)) {
+	if (!r.ok || ((from[0] != VERSION) && (from[0] != VERSION_OLD))) {
 		return -EBADMSG;
 	}
+	c->old = from[0] == VERSION_OLD;
 	r.from = &from[CONNECTION_HEAD];
 	r.left -= CONNECTION_HEAD;
 	get_text(&r, c->url, from[1], CONNECTION_URL_MAX);

@@ -51,7 +51,8 @@ class Certificates:
     def __init__(self, folder: Path) -> None:
         self.folder = folder
         self.openssl("genrsa", "-out", "rsa.key", "4096")
-        self.openssl("genrsa", "-out", "rsa2048.key", "2048")
+        for bits in ("1024", "2048", "3072"):
+            self.openssl("genrsa", "-out", f"rsa{bits}.key", bits)
         for curve in ("P-256", "P-384"):
             self.openssl(
                 *("genpkey", "-algorithm", "EC", "-pkeyopt", f"ec_paramgen_curve:{curve}"),
@@ -66,7 +67,9 @@ class Certificates:
         self.leaf("wrong_name", "ec", "P-256", "DNS:jenkins.example")
         self.leaf("p384", "p384", "P-384", more=("-sha384",))
         self.leaf("rsa", "rsa", "rsa")
-        self.leaf("sha512", "rsa", "rsa2048", more=("-sha512",))
+        self.leaf("sha512", "rsa", "rsa3072", more=("-sha512",))
+        self.leaf("rsa2048", "rsa", "rsa2048")
+        self.leaf("rsa1024", "rsa", "rsa1024")
         self.leaf("self", None, "P-256")
         self.leaf_of("future", "20360101000000Z", "20370101000000Z")
         self.leaf_of("past", "20200101000000Z", "20210101000000Z", "DNS:jenkins.example")
@@ -210,11 +213,12 @@ class Jenkins(Server):
         self.connections = 0
         self.requests: list[bytes] = []
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        if ciphers:
+            self.context.set_ciphers(ciphers)
         self.context.load_cert_chain(
             certificates.folder / f"{name}_cert.pem", certificates.folder / f"{name}_cert.key"
         )
-        if ciphers:
-            self.context.set_ciphers(ciphers)
+        self.seen: list[tuple] = []  # version and suite of each handshake
         self.socket.listen(8)
         self.start()
 
@@ -238,6 +242,7 @@ class Jenkins(Server):
                 return
             time.sleep(self.wait_s)
             with self.context.wrap_socket(client, server_side=True) as tls:
+                self.seen.append((tls.version(), tls.cipher()[0]))
                 data = b""
                 while b"\r\n\r\n" not in data:
                     part = tls.recv(4096)

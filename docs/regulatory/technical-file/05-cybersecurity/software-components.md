@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | Zephyr | v4.5.0 | zephyrproject-rtos | Apache-2.0 | Operating system, IP stack, DHCP, DNS, mDNS, HTTP parser |
 | hal_espressif | `cc81db00233a` | zephyrproject-rtos, from Espressif | Apache-2.0 | Chip support, WPA code |
-| Mbed TLS | `c43f34b93797` | zephyrproject-rtos | Apache-2.0 or GPL-2.0-or-later | TLS 1.2, certificates |
+| Mbed TLS | `c43f34b93797` | zephyrproject-rtos | Apache-2.0 or GPL-2.0-or-later | TLS 1.3 and TLS 1.2, certificates |
 | TF-PSA-Crypto | `765af96a20a2` | zephyrproject-rtos | Apache-2.0 or GPL-2.0-or-later *(verify)* | Cryptography |
 | Picolibc | `01254932e8e8` | zephyrproject-rtos | BSD and others *(verify)* | C library |
 

@@ -6,6 +6,7 @@
 #ifndef LUMNAL_CONNECTION_H
 #define LUMNAL_CONNECTION_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -26,6 +27,7 @@ struct connection {
 	char user[CONNECTION_TEXT_MAX + 1U];
 	char token[CONNECTION_TEXT_MAX + 1U];
 	char time_server[CONNECTION_TEXT_MAX + 1U]; /* empty: that of the network */
+	bool old; /* the user permits old encryption for this server (SW-038) */
 	uint16_t cert_len;
 	uint8_t cert[CONNECTION_CERT_MAX];
 };
@@ -51,8 +53,9 @@ int connection_check(struct connection *c);
 /*
  * For the fields that the user left empty, before connection_check: takes the certificate from old,
  * and the token only if host, port, user and certificate are those of old. User and token both
- * empty: no login. old: as connection_check leaves it; an empty url: there is no old one.
- * 0, -CONNECTION_URL or -CONNECTION_TOKEN_AGAIN.
+ * empty: no login. The permission for old encryption stays only for the host and port of old, so a
+ * new server never starts with it. old: as connection_check leaves it; an empty url: there is no
+ * old one. 0, -CONNECTION_URL or -CONNECTION_TOKEN_AGAIN.
  */
 int connection_keep(struct connection *c, const struct connection *old);
 

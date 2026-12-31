@@ -60,7 +60,10 @@ def tls(timeout: float = 6) -> ssl.SSLSocket:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
-    return context.wrap_socket(socket.create_connection((HOST, PORT), timeout=timeout))
+    raw = socket.create_connection((HOST, PORT), timeout=timeout)
+    # as curl does; else the request waits 40 ms for the last part of a TLS 1.3 handshake
+    raw.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    return context.wrap_socket(raw)
 
 
 def text_of(
@@ -197,6 +200,49 @@ def test_openssl_and_curl_accept_the_certificate(sim, tmp_path) -> None:
     )  # CURLE_SSL_PINNEDPUBKEYNOTMATCH
 
 
+# ---- TC-400: the mechanisms (SW-038) ----
+
+
+def handshake(version: ssl.TLSVersion, ciphers: str = "", options: int = 0) -> tuple:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+    if ciphers:
+        context.set_ciphers(ciphers)
+    context.minimum_version = context.maximum_version = version
+    context.options |= options
+    with (
+        socket.create_connection((HOST, PORT), timeout=6) as raw,
+        context.wrap_socket(raw) as client,
+    ):
+        return client.version(), client.cipher()[0]
+
+
+def test_the_mechanisms_of_the_receiver(sim) -> None:
+    v1_1, v1_2, v1_3 = ssl.TLSVersion.TLSv1_1, ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3
+    assert handshake(v1_3) == ("TLSv1.3", "TLS_AES_256_GCM_SHA384")
+    assert handshake(v1_2) == ("TLSv1.2", "ECDHE-ECDSA-AES256-GCM-SHA384")
+    small = "ECDHE-ECDSA-AES128-GCM-SHA256"
+    assert handshake(v1_2, small) == ("TLSv1.2", small)
+    for version, ciphers, options in [
+        (v1_2, "", 1),  # SSL_OP_NO_EXTENDED_MASTER_SECRET: no permission exists here
+        (v1_2, "ECDHE-ECDSA-CHACHA20-POLY1305", 0),
+        (v1_1, "ALL@SECLEVEL=0", 0),
+    ]:
+        with pytest.raises((ssl.SSLError, ConnectionError)):
+            handshake(version, ciphers, options)
+    assert handshake(v1_3)[0] == "TLSv1.3", "it still answers"
+
+
+def test_a_browser_that_wants_aes_128_first(sim) -> None:
+    """Many browsers do; TLS 1.3 takes the order of the client."""
+    done = subprocess.run(
+        ["openssl", "s_client", "-connect", f"{HOST}:{PORT}", "-tls1_3", "-ciphersuites"]
+        + ["TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384"],
+        input=b"", capture_output=True, check=False,
+    )  # fmt: skip
+    assert b"Cipher is TLS_AES_256_GCM_SHA384" in done.stdout
+
+
 def test_a_damaged_identity_gives_a_new_one(sim) -> None:
     before = info()
     sim.stop()
@@ -298,12 +344,17 @@ def test_a_level(token) -> None:
     wait_for(lambda s: 0 < sum(led != DARK for led in s["f"]) < 32)
 
 
-def test_more_than_10_messages_in_a_second(sim, token) -> None:
+def test_more_than_10_messages_in_a_second(sim) -> None:
+    """The clock of the simulation has half the speed: a slow PC cannot do 11 handshakes in 1 s."""
+    sim.stop()
+    sim.args.append("-rt-ratio=0.5")
+    sim.start()
+    token = info()["token"]
     codes = [send(token, state="success") for _ in range(12)]
     assert codes[:10] == [200] * 10
     assert 429 in codes[10:]
     # requests without the token do not take a place
-    time.sleep(1.1)
+    time.sleep(2.2)
     assert [send("0" * 32, state="success") for _ in range(12)] == [401] * 12
     assert send(token, state="success") == 200
     log = sim.stop()

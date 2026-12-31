@@ -688,6 +688,20 @@
       "description": "The stored token stays for another port of the host."
     },
     {
+      "name": "poll-old-encryption-other-server",
+      "patch": "poll-old-encryption-other-server.patch",
+      "file": "sw/app/src/poll/connection.c",
+      "suite": "connection",
+      "description": "The permission for old encryption goes to another server."
+    },
+    {
+      "name": "poll-old-encryption-weak-key",
+      "patch": "poll-old-encryption-weak-key.patch",
+      "file": "sw/app/src/poll/poll_client.c",
+      "suite": "poll_client",
+      "description": "A short RSA key is accepted without the permission."
+    },
+    {
       "name": "poll-redirect-is-good",
       "patch": "poll-redirect-is-good.patch",
       "file": "sw/app/src/poll/poll_http.c",

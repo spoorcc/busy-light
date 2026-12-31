@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include <mbedtls/platform_util.h>
+#include <mbedtls/ssl_ciphersuites.h>
 #include <mbedtls/x509_crt.h>
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
@@ -13,6 +14,7 @@
 
 #include "jenkins_body.h"
 #include "net/net_limit.h"
+#include "net/tls/tls_policy.h"
 #include "poll_cert.h"
 #include "poll_clock.h"
 #include "poll_http.h"
@@ -32,7 +34,12 @@ BUILD_ASSERT((TIME_MS + 5000U + TCP_MS + CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT)
 /* Buffers of the only thread that polls; zero between two polls. */
 static struct poll_http http;
 static char request[POLL_REQUEST_MAX];
-static uint32_t cert_flags; /* of the last handshake; the TLS context keeps a pointer to it */
+/* Of the last handshake; the TLS context keeps a pointer to it. */
+static struct {
+	uint32_t flags;
+	uint32_t rsa_bits; /* the shortest RSA key of the chain; UINT32_MAX: none */
+	uint32_t rsa_min;
+} chain;
 
 /* Milliseconds to the end, 0 when it is over. */
 static uint32_t left(int64_t end)
@@ -55,20 +62,49 @@ static bool set_limit(int fd, uint32_t ms)
 }
 
 /* Mbed TLS calls it for each certificate of the chain, and refuses the chain when a flag stays. */
-static int note_flags(void *flags, mbedtls_x509_crt *crt, int depth, uint32_t *of_this)
+static int note_flags(void *context, mbedtls_x509_crt *crt, int depth, uint32_t *of_this)
 {
-	ARG_UNUSED(crt);
+	uint32_t bits = poll_cert_rsa_bits(crt);
+
+	ARG_UNUSED(context);
 	ARG_UNUSED(depth);
-	*(uint32_t *)flags |= *of_this;
+	if (bits != 0U) {
+		chain.rsa_bits = MIN(chain.rsa_bits, bits);
+		if (bits < chain.rsa_min) {
+			*of_this |= (uint32_t)MBEDTLS_X509_BADCERT_BAD_KEY;
+		}
+	}
+	chain.flags |= *of_this;
 	return 0;
+}
+
+/* Why a handshake failed. */
+static enum poll_reason tls_reason(void)
+{
+	enum poll_reason reason = poll_cert_reason(chain.flags);
+
+	if (reason != POLL_TLS) {
+		return reason;
+	}
+	if (chain.rsa_bits < TLS_POLICY_RSA_OLD_BITS) {
+		return POLL_WEAK;
+	}
+	return ((chain.rsa_bits < chain.rsa_min) || tls_policy_client_refused()) ? POLL_OLD
+										 : POLL_TLS;
 }
 
 static bool set_options(int fd, const struct connection *c)
 {
 	static const sec_tag_t tags[] = {CONFIG_LUMNAL_POLL_SEC_TAG};
 	const int required = ZSOCK_TLS_PEER_VERIFY_REQUIRED;
-	const struct zsock_tls_cert_verify_cb verify = {.cb = (void *)note_flags,
-							.ctx = &cert_flags};
+	const struct zsock_tls_cert_verify_cb verify = {.cb = (void *)note_flags, .ctx = &chain};
+	/* SW-038. A server can choose AES-128 also when it has AES-256, so TLS 1.3 has only
+	 * AES-256. */
+	static const int suites[] = {MBEDTLS_TLS1_3_AES_256_GCM_SHA384,
+				     MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+				     MBEDTLS_TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+				     MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+				     MBEDTLS_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256};
 
 	return (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_SEC_TAG_LIST, tags, sizeof(tags)) ==
 		0) &&
@@ -77,7 +113,9 @@ static bool set_options(int fd, const struct connection *c)
 	       (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_PEER_VERIFY, &required,
 				 sizeof(required)) == 0) &&
 	       (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_CERT_VERIFY_CALLBACK, &verify,
-				 sizeof(verify)) == 0);
+				 sizeof(verify)) == 0) &&
+	       (zsock_setsockopt(fd, ZSOCK_SOL_TLS, ZSOCK_TLS_CIPHERSUITE_LIST, suites,
+				 sizeof(suites)) == 0);
 }
 
 /* TCP and TLS. */
@@ -93,14 +131,17 @@ static enum poll_reason open_tls(int fd, const struct connection *c,
 	if (!set_options(fd, c)) {
 		return POLL_TLS;
 	}
-	cert_flags = 0U;
+	chain.flags = 0U;
+	chain.rsa_bits = UINT32_MAX;
+	chain.rsa_min = c->old ? TLS_POLICY_RSA_OLD_BITS : TLS_POLICY_RSA_BITS;
+	tls_policy_client(c->old);
 	net_limit_connect(ms);
 	/* what stays after TCP; at least 1 ms, because the handshake must have a limit */
 	net_limit_from_next_read(MIN(CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT, MAX(all - ms, 1U)));
 	if (zsock_connect(fd, (const struct net_sockaddr *)to, sizeof(*to)) == 0) {
 		return POLL_OK;
 	}
-	return net_limit_connected() ? poll_cert_reason(cert_flags) : POLL_CONNECT;
+	return net_limit_connected() ? tls_reason() : POLL_CONNECT;
 }
 
 /* After a failed call. When our own limit below TLS ends a read, the TLS socket reports EIO, so the
