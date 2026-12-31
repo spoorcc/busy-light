@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence from the European list of agreed cryptographic mechanisms: a standard, not a part. See hw/evidence/README.md.
+schema_version: 1
+part:
+  key: ECCG-ACM
+  mpn: Agreed Cryptographic Mechanisms, version 3.0
+  manufacturer: European Cybersecurity Certification Group (ECCG)
+  description: European list of agreed cryptographic mechanisms, the successor of the SOG-IS list
+  selection: standard
+  used_in: []
+documents:
+- id: eccg-acm-3
+  title: Agreed Cryptographic Mechanisms
+  doc_number: Version 3.0
+  revision_date: December 2026
+  origin: third-party
+  url: https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en
+  file: eccg-acm-v3.0-2026-12.pdf
+  sha256: aacb312ebdd45c0051591749b974c6beedbcba0cc9f21e2dfd2ab379a53dc1e1
+  pages: 57
+  retrieved_on: '2026-12-31'
+  notes: Follows version 2 (April 2025) and the SOG-IS list version 1.3 (February 2023). It uses R (recommended) and A (admissible); the SOG-IS list used R and L (legacy).
+defaults:
+  source_document: eccg-acm-3
+  method: extracted
+  extracted_by: {kind: ai, name: claude-opus-5.6/extractor}
+  extracted_on: '2026-12-31'
+  status: unverified
+claims:
+- id: ECCG-ACM.recommended
+  parameter: Meaning of recommended
+  category: other
+  statement: "Mechanisms with status R (recommended) reflect the state of the art and are the first choice."
+  source: {page: 5, quote: "recommended mechanisms, that fully reflect the state of the art in cryptography, currently offer a security level of at least 125 bits (see Section 1.3 below for an informal definition of this notion), are supported by strong security arguments and can be said to provide an adequate level "}
+- id: ECCG-ACM.admissible
+  parameter: Meaning and period of admissible
+  category: other
+  statement: "Mechanisms with status A (admissible) are agreed also, at least until 2033 when the table gives no other year."
+  source: {page: 5, quote: "is set to 2033, that is to say that the acceptance of the admissible mechanism goes at least to 2033."}
+- id: ECCG-ACM.aes_128
+  parameter: AES with a key of 128 bits
+  category: function
+  statement: "AES-128 is admissible, not recommended (note on quantum computers)."
+  source: {page: 12, quote: "k = 128 bits A 3-QuantumThreat"}
+- id: ECCG-ACM.aes_256
+  parameter: AES with a key of 256 bits
+  category: function
+  statement: "AES-256 is recommended."
+  source: {page: 12, quote: "k = 256 bits R"}
+- id: ECCG-ACM.sha_256
+  parameter: SHA-256
+  category: function
+  statement: "SHA-256 is admissible, not recommended."
+  source: {page: 14, quote: "h = 256 bits (SHA-256) A 4-QuantumThreat"}
+- id: ECCG-ACM.sha_384
+  parameter: SHA-384
+  category: function
+  statement: "SHA-384 is recommended."
+  source: {page: 14, quote: "SHA-2 [FIPS180-4, ISO10118-3] h = 384 bits (SHA-384) R"}
+- id: ECCG-ACM.gcm
+  parameter: GCM
+  category: function
+  statement: "GCM is recommended as a mode for authenticated encryption, with the conditions of notes 21 to 25."
+  source: {page: 21, quote: "GCM [SP800-38D, IS019772] R 21-DecryptionOrder"}
+- id: ECCG-ACM.password_argon2
+  parameter: Argon2id for passwords
+  category: function
+  statement: "Argon2id is recommended for the storage of passwords."
+  source: {page: 23, quote: "Argon2-id [RFC9106] R 27-Argon Parameters"}
+- id: ECCG-ACM.password_pbkdf2
+  parameter: PBKDF2 for passwords
+  category: function
+  statement: "PBKDF2 is admissible for the storage of passwords. Note 28 asks for as many rounds as the use permits."
+  source: {page: 23, quote: "PBKDF2 [RFC8018] A 29-Salt, 28-NumberOfIterations"}
+- id: ECCG-ACM.rsa_3000
+  parameter: Size of an RSA key
+  category: function
+  statement: "RSA is admissible from 3000 bits. Note 32: a size from 1900 to 3000 bits is not agreed."
+  source: {page: 26, quote: "RSA n ≥ 3000, log2 (e) > 16 A 32-LegacyRSA"}
+- id: ECCG-ACM.p256
+  parameter: Curve NIST P-256
+  category: function
+  statement: "NIST P-256 is admissible, not recommended."
+  source: {page: 29, quote: "NIST P-256 A"}
+- id: ECCG-ACM.ecdsa
+  parameter: ECDSA
+  category: function
+  statement: "ECDSA is admissible, not recommended."
+  source: {page: 34, quote: "ECDSA [FIPS186-5, ISO14888-3] A"}
+- id: ECCG-ACM.tls13
+  parameter: TLS 1.3
+  category: function
+  statement: "TLS 1.3 is recommended."
+  source: {page: 39, quote: "TLSv1.3 [RFC9846] R"}
+- id: ECCG-ACM.tls12
+  parameter: TLS 1.2
+  category: function
+  statement: "TLS 1.2 is admissible until 2031."
+  source: {page: 39, quote: "TLSv1.2 [RFC5246] A[2031] 66-ExtendedMasterSecret"}
+- id: ECCG-ACM.tls12_ems
+  parameter: Extended Master Secret in TLS 1.2
+  category: function
+  statement: "TLS 1.2 is only agreed with the Extended Master Secret extension."
+  source: {page: 39, quote: "When using TLSv1.2, the Extended Master Secret extension shall be used."}
+- id: ECCG-ACM.suite_1302
+  parameter: TLS 1.3 suite with AES-256-GCM
+  category: function
+  statement: "TLS_AES_256_GCM_SHA384 is the only recommended cipher suite in the table."
+  source: {page: 40, quote: "0x1302 TLS_AES_256_GCM_SHA384 R"}
+- id: ECCG-ACM.suite_1301
+  parameter: TLS 1.3 suite with AES-128-GCM
+  category: function
+  statement: "TLS_AES_128_GCM_SHA256 is admissible."
+  source: {page: 40, quote: "0x1301 TLS_AES_128_GCM_SHA256 A"}
+- id: ECCG-ACM.suite_c02c
+  parameter: TLS 1.2 suite with ECDSA and AES-256-GCM
+  category: function
+  statement: "The suite is admissible."
+  source: {page: 40, quote: "0xC02C TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 A"}
+- id: ECCG-ACM.suite_c02b
+  parameter: TLS 1.2 suite with ECDSA and AES-128-GCM
+  category: function
+  statement: "The suite is admissible. Lumnal offers this one."
+  source: {page: 40, quote: "0xC02B TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 A"}
+- id: ECCG-ACM.suite_c02f
+  parameter: TLS 1.2 suite with RSA and AES-128-GCM
+  category: function
+  statement: "The suite is admissible."
+  source: {page: 40, quote: "0xC02F TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 A"}
+- id: ECCG-ACM.group_hybrid
+  parameter: Hybrid key exchange P-256 with ML-KEM-768
+  category: function
+  statement: "The hybrid group is recommended. The groups with ML-KEM are the only recommended ones of the table."
+  source: {page: 40, quote: "0x11EB SecP256r1MLKEM768 R"}
+- id: ECCG-ACM.group_ecdh
+  parameter: Key exchange with NIST curves only
+  category: function
+  statement: "The groups secp256r1, secp384r1 and secp521r1 are admissible in TLS 1.3."
+  source: {page: 40, quote: "0x0017 - 0x0019 secp<256,384,521>r1 A"}
