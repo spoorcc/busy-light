@@ -8,7 +8,7 @@
 ### Change of SW-004 (Draft): image confirmation and forced restart
 - **Statement:** A new image shall confirm itself only after the main loop, the watchdog, the web server and a local health check have run without fault for [20] s, and shall restart itself if it has not confirmed within [25] s of its first start.
 - **Change:** 20 and 25 in the place of 30 and 45. The old values give up to 70 s with a hang and an image of the maximum size. ADR-0007 has 30 s in square brackets.
-- **More acceptance criteria:** a firmware from USB, which has no way back, does not restart because of this rule. "Local health check" is the list of plan 40, section 4.4.
+- **More acceptance criteria:** a firmware from USB, which has no way back, does not restart because of this rule. "Local health check" is the list of plan 40, section 4.4. The current cap stays DEFAULT until the confirmation. A version that joins the network late still confirms itself.
 - **Verified by:** TC-104
 
 ### Change of SW-024 (Approved): no flash erase during operation
@@ -64,5 +64,5 @@
 - **Statement:** The build with the option for a release shall fail if the update key is a key that MCUboot publishes.
 - **Rationale:** With such a key everyone can sign firmware (D132 is only for tests).
 - **Parent:** SYS-029, SYS-043
-- **Acceptance criteria:** The check fails for each published key, and passes for a new key. CI runs both. The option exists now; the release process comes later.
+- **Acceptance criteria:** The check fails for each published key, and passes for a new key. CI runs both. The option is `LUMNAL_RELEASE`; the release process comes later.
 - **Verification method:** Test. **Category:** Security. **Regulatory:** CRA Annex I Part I (2) *(verify)*. **Priority:** Must

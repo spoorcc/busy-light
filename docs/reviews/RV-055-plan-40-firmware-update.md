@@ -37,8 +37,27 @@ Findings that several reviewers gave are one row. "Checked" means that the autho
 | 25 | Medium | The release check has no release build | An option exists now; the risk table says that the rule is for people | Changed |
 | 26 | Low | The random tests need a fixed seed | S2 | Changed |
 
-## Implementation readiness
-See the end of this record.
+## Implementation readiness, first check (revision 2, commit 3d4ecda8)
+A fifth stateless reviewer: **NO-GO**, 8 blocking and 5 smaller points. The architecture was accepted.
+
+| # | Finding | Resolution in revision 3 | Status |
+|---|---------|--------------------------|--------|
+| 27 | A slow Wi-Fi join sends a good version back | The port counts only at the moment of the confirmation (4.4). A limit of this rule is written down | Changed |
+| 28 | Before a way back, the ring can stay above DEFAULT with no limit logic | Cap at DEFAULT until the confirmation (4.4) | Changed |
+| 29 | The simulation has no update function, and another layout | Its own `update_flash_sim.c`, options and slots named (5) | Changed |
+| 30 | The result is not closed at the confirmation, and the save is not finished before the mark | 4.3 and 4.5 | Changed |
+| 31 | Trials without a method | Table in section 2 | Changed |
+| 32 | Interfaces, JSON and errors not complete | 4.3 and 5 | Changed |
+| 33 | No source for the hardware number | `LUMNAL_HARDWARE`, `LUMNAL_DATA_FORMAT` | Changed |
+| 34 | Texts C, D and F without a test | U6, U8, B3 | Changed |
+| 35 | Waits of the server loop make the check slow | No wait in CHECK (4.3) | Changed |
+| 36 | The MCUboot simulator needs a patch | Named, with command and CI job (5) | Changed |
+| 37 | The page has no way through the restart | 4.6 | Changed |
+| 38 | A session can end in four ways | One call from all four (5), U7 | Changed |
+| 39 | Test images and tools are not in the list | In the list (5) | Changed |
+
+## Implementation readiness, second check
+Not run yet.
 
 ## Outcome
-Rejected for revision 1. Revision 2 has the changes above.
+Rejected for revisions 1 and 2. Revision 3 has the changes above.
