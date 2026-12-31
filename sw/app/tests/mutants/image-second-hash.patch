@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -70,7 +70,7 @@
+ static int look_other(struct reader *r, const struct record *rec)
+ {
+ 	if (rec->type == T_HASH) {
+-		if (r->hash || (rec->len != IMAGE_HASH_LEN)) {
++		if ((rec->len != IMAGE_HASH_LEN)) {
+ 			return -ENOEXEC;
+ 		}
+ 		r->hash = true;

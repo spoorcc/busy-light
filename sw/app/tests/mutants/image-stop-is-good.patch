@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_sign.c
++++ b/sw/app/src/update/image_sign.c
+@@ -102,7 +102,5 @@
+ void image_sign_stop(struct image_sign *s)
+ {
+ 	(void)psa_hash_abort(&s->hash);
+-	if (s->result == GO_ON) {
+-		s->result = -EIO;
+-	}
++	s->result = 0;
+ }

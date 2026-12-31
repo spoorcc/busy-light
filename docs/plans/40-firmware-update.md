@@ -85,7 +85,7 @@ The values come from two new options: `LUMNAL_HARDWARE` (default 2; `measure.con
 
 Lumnal refuses a file without this record, for other hardware, or with a lower data format than its own. So a sample program with the public key is refused, and an old version cannot erase settings that it does not know. A build without `LUMNAL_UPDATE` gets no record.
 
-Later, a post-quantum signature goes into a record of type 0x00A1, outside the protected part (ADR-0052). This plan does not build it. But the bootloader of this plan must accept such a file: `MCUBOOT_USE_TLV_ALLOW_LIST=n`. Else each device needs USB for the change. `image_check` skips unknown records outside the protected part.
+Later, a post-quantum signature goes into a record of type 0x00A1, outside the protected part (ADR-0052). This plan does not build it. But the bootloader of this plan must accept such a file: `MCUBOOT_USE_TLV_ALLOW_LIST=n`. Else each device needs USB for the change. `image_check` skips unknown records outside the protected part. It refuses an unknown record in the protected part: a later version can use this for a rule that old firmware must not ignore.
 
 A file with the hash of the running firmware is refused too: there is nothing to do.
 
@@ -200,9 +200,11 @@ struct image_info {
 	uint32_t build;
 	uint16_t hardware, data_format;
 	uint8_t hash[32];
+	uint16_t signature_len;	/* 0: no signature (added in step 3) */
+	uint8_t signature[72];
 };
 struct image_read { int (*read)(void *user, uint32_t at, uint8_t *to, size_t len); void *user; };
-struct image_want { uint16_t hardware, data_format; uint8_t hash[32]; }; /* of the running firmware */
+struct image_want { uint32_t max; uint16_t hardware, data_format; uint8_t hash[32]; }; /* of the running firmware */
 /* 0, or -ENOEXEC, -ENODEV, -ENXIO, -EPROTO, -EALREADY, -EFBIG, -EIO (table in 4.3). */
 int image_check(const struct image_read *from, uint32_t file_size, const struct image_want *want,
 		struct image_info *to);

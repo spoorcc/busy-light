@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -48,7 +48,7 @@
+ 	uint8_t v[PRODUCT_LEN];
+ 	int rc;
+ 
+-	if ((rec->type != T_PRODUCT) || r->product) {
++	if (r->product) {
+ 		return -ENOEXEC;
+ 	}
+ 	if (rec->len != PRODUCT_LEN) {

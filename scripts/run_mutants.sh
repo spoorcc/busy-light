@@ -93,6 +93,10 @@ fresh_copy() { # <dir>
     mkdir -p "$1/scripts"
     cp "$ROOT/scripts/flow_corpus_to_c.py" "$1/scripts/"
   fi
+  if [[ -f "$ROOT/scripts/update_key_to_c.py" ]]; then # for the suite image_sign
+    mkdir -p "$1/scripts"
+    cp "$ROOT"/scripts/{update_key_to_c,check_update_key}.py "$1/scripts/"
+  fi
 }
 
 failures=0

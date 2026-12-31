@@ -1,0 +1,12 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -211,9 +211,6 @@
+ 	if (rc != 0) {
+ 		return rc;
+ 	}
+-	if (!r.product) {
+-		return -ENODEV;
+-	}
+ 	if (to->hardware != want->hardware) {
+ 		return -ENXIO;
+ 	}

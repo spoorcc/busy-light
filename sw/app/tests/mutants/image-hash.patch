@@ -1,0 +1,12 @@
+--- a/sw/app/src/update/image_sign.c
++++ b/sw/app/src/update/image_sign.c
+@@ -52,9 +52,6 @@
+ 	    (len != sizeof(hash))) {
+ 		return -EIO;
+ 	}
+-	if (memcmp(hash, s->info->hash, sizeof(hash)) != 0) {
+-		return -EBADMSG;
+-	}
+ 	for (size_t i = 0U; i < ARRAY_SIZE(checks); i++) {
+ 		int rc = checks[i](s->info);
+ 

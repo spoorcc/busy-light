@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_sign.c
++++ b/sw/app/src/update/image_sign.c
+@@ -56,7 +56,7 @@
+ 		return -EBADMSG;
+ 	}
+ 	for (size_t i = 0U; i < ARRAY_SIZE(checks); i++) {
+-		int rc = checks[i](s->info);
++		int rc = (checks[i](s->info) == -EIO) ? -EIO : 0;
+ 
+ 		if (rc != 0) {
+ 			return rc;
