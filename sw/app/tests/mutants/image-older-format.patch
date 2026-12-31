@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -217,7 +217,7 @@
+ 	if (to->hardware != want->hardware) {
+ 		return -ENXIO;
+ 	}
+-	if (to->data_format < want->data_format) {
++	if (to->data_format > want->data_format) {
+ 		return -EPROTO;
+ 	}
+ 	return (memcmp(to->hash, want->hash, sizeof(to->hash)) == 0) ? -EALREADY : 0;

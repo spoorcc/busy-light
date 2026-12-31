@@ -372,6 +372,13 @@ endmenu
 endmenu
 
 # Firmware updates (SYS-029, plan 40). Only a build with the bootloader has the product record.
+config LUMNAL_UPDATE
+	bool "Update over the network"
+	depends on LUMNAL_WIFI
+	depends on BOOTLOADER_MCUBOOT || ARCH_POSIX
+	help
+	  SYS-029, plan 40. So far only the check of a firmware file. No interface uses it yet.
+
 config LUMNAL_HARDWARE
 	int "Hardware that this firmware is for"
 	default 2

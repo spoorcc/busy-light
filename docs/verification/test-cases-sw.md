@@ -399,7 +399,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-040
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file). Open: the mark for the first start, the simulation and the board (plan 40, steps 4 to 7)
 - **Evidence:** TBD
 
 ### TC-403 Stored data before the confirmation

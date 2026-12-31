@@ -1,0 +1,12 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -185,9 +185,6 @@
+ 		}
+ 		/* the header and the area must agree: the bootloader takes the length of the header
+ 		 */
+-		if ((at - r->to->hashed_size) != safe) {
+-			return -ENOEXEC;
+-		}
+ 		r->to->hashed_size = at;
+ 	}
+ 	rc = read_area(r, AREA_OTHER, &at);

@@ -1,0 +1,12 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -119,9 +119,6 @@
+ 		}
+ 		rec = (struct record){get16(head), get16(&head[2]), *at + RECORD_LEN};
+ 		left -= RECORD_LEN;
+-		if (rec.len > left) {
+-			return -ENOEXEC;
+-		}
+ 		rc = (magic == AREA_SAFE) ? look_product(r, &rec) : look_other(r, &rec);
+ 		if (rc != 0) {
+ 			return rc;

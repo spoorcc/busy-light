@@ -45,6 +45,21 @@ if(CONFIG_BOOTLOADER_MCUBOOT)
                           ${CONFIG_LUMNAL_DATA_FORMAT}
                   COMMAND_ERROR_IS_FATAL ANY)
 endif()
+if(CONFIG_LUMNAL_UPDATE)
+  if(CONFIG_BOOTLOADER_MCUBOOT) # the key of the bootloader
+    set(update_key ${CONFIG_MCUBOOT_SIGNATURE_KEY_FILE})
+  else()
+    set(update_key ${ZEPHYR_MCUBOOT_MODULE_DIR}/root-ec-p256.pem)
+  endif()
+  set(image_key_c ${CMAKE_CURRENT_BINARY_DIR}/image_key.c)
+  set(image_key_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/update_key_to_c.py)
+  add_custom_command(
+    OUTPUT ${image_key_c}
+    COMMAND ${PYTHON_EXECUTABLE} -I ${image_key_py} ${update_key} ${image_key_c}
+    DEPENDS ${update_key} ${image_key_py}
+    VERBATIM)
+  target_sources(app PRIVATE src/update/image_check.c src/update/image_sign.c ${image_key_c})
+endif()
 if(CONFIG_LUMNAL_RELEASE) # SW-044
   if(NOT CONFIG_BOOTLOADER_MCUBOOT)
     message(FATAL_ERROR "LUMNAL_RELEASE needs the bootloader (west build --sysbuild)")

@@ -1358,6 +1358,90 @@
       "file": "sw/app/src/wifi/wifi_thread.c",
       "suite": "wifi_thread",
       "description": "A name server that did not start is not tried again."
+    },
+    {
+      "name": "image-product-mark",
+      "patch": "image-product-mark.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A file of another product is accepted."
+    },
+    {
+      "name": "image-no-record",
+      "patch": "image-no-record.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A sample program with the public key gives the reason of other hardware."
+    },
+    {
+      "name": "image-hardware",
+      "patch": "image-hardware.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A file for other hardware is accepted."
+    },
+    {
+      "name": "image-older-format",
+      "patch": "image-older-format.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A version that does not know the stored settings is accepted."
+    },
+    {
+      "name": "image-flags",
+      "patch": "image-flags.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "An encrypted or compressed image is accepted."
+    },
+    {
+      "name": "image-record-length",
+      "patch": "image-record-length.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A record can end outside its area."
+    },
+    {
+      "name": "image-protected-length",
+      "patch": "image-protected-length.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "The header and the protected area do not agree."
+    },
+    {
+      "name": "image-second-hash",
+      "patch": "image-second-hash.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "A second hash replaces the first."
+    },
+    {
+      "name": "image-unknown-protected",
+      "patch": "image-unknown-protected.patch",
+      "file": "sw/app/src/update/image_check.c",
+      "suite": "image_check",
+      "description": "An unknown record under the signature is read as the product record."
+    },
+    {
+      "name": "image-hash",
+      "patch": "image-hash.patch",
+      "file": "sw/app/src/update/image_sign.c",
+      "suite": "image_sign",
+      "description": "A changed file is accepted: the signature is only that of the hash record."
+    },
+    {
+      "name": "image-signature",
+      "patch": "image-signature.patch",
+      "file": "sw/app/src/update/image_sign.c",
+      "suite": "image_sign",
+      "description": "Each signature is good."
+    },
+    {
+      "name": "image-stop-is-good",
+      "patch": "image-stop-is-good.patch",
+      "file": "sw/app/src/update/image_sign.c",
+      "suite": "image_sign",
+      "description": "A stopped check is a good check."
     }
   ]
 }

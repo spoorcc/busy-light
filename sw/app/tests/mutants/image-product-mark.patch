@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -58,7 +58,7 @@
+ 	if (rc != 0) {
+ 		return rc;
+ 	}
+-	if (memcmp(v, mark, sizeof(mark)) != 0) {
++	if (memcmp(v, mark, 0U) != 0) {
+ 		return -ENODEV;
+ 	}
+ 	r->product = true;

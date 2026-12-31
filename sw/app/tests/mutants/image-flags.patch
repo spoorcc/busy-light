@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/image_check.c
++++ b/sw/app/src/update/image_check.c
+@@ -153,7 +153,7 @@
+ 	image_len = get32(&h[12]);
+ 	/* A flag is an image in another form (encrypted, compressed, for RAM), or one that does not
+ 	 * start. */
+-	if ((get32(h) != MAGIC) || (header_len < HEADER_LEN) || (get32(&h[16]) != 0U)) {
++	if ((get32(h) != MAGIC) || (header_len < HEADER_LEN)) {
+ 		return -ENOEXEC;
+ 	}
+ 	if ((header_len > to->file_size) || (image_len == 0U) ||
