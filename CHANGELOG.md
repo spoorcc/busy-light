@@ -81,6 +81,7 @@ hardware paths to current ones.
 
 ### Changed
 
+- **The checks of the firmware take a third of the time** (plan 39): the coverage data is read one time, and the parts run at the same time. No test and no limit is removed
 - **Many messages at the same time** (SW-002, D124, plan 39): the device may refuse some of ten messages that arrive at the same moment. The user guide tells to send them again
 - **More memory for Wi-Fi, less for TLS** (RISK-072, D124, plan 39): 8 000 bytes move in the Wi-Fi image. The setup with a phone has 33 % of the Wi-Fi heap free, before 22 %
 - **The certificate has the name of the device on the network** (SYS-034, ADR-0049, plan 39 step 2): `lumnal-xxxxxx.local`, from the MAC address. A stored identity without a setup passphrase is made new, so a simulation with an old flash file gets a new token and fingerprint

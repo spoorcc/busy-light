@@ -41,6 +41,10 @@ The CI workflow (`.github/workflows/ci.yml`) has these jobs:
 
 - **software:** the firmware build and its tests on the host (`scripts/ci_sw.sh`).
 
+- **software-sanitizers:** the same tests with checks for memory errors, in two halves.
+
+- **simulation:** the firmware on a computer, with a browser (`scripts/ci_sim.sh`). **simulation-target** checks the image for the ESP32-C3.
+
 - **site:** the build of this site and its browser tests.
 
 The checks that run are reported with their result. A check that could not run is reported as *not run*, not as a

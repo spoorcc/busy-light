@@ -7,7 +7,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
 
-#define READ_US 20U /* a guess for the ESP32-C3, not measured */
+#define READ_US 90U /* measured on an ESP32-C3, 2026-12-31: 89 to 145 us in a flood of alerts */
 
 #define PLACES (IS_ENABLED(CONFIG_LUMNAL_POLL) ? 2 : 1)
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 import shlex
 import subprocess
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -105,13 +106,35 @@ def test_each_screen(inside, width) -> None:
         expect(inside.locator("#home")).to_be_visible()
 
 
+def wait_saved(page: Page, check: str) -> None:
+    """The device has the value and saved it. It saves in 0.2 s, so a slow PC does not always see
+    the text "Not saved yet"."""
+    end = time.monotonic() + 8
+    while not page.evaluate(f"state.store === 'saved' && ({check})"):
+        assert time.monotonic() < end, page.evaluate("JSON.stringify(state)")
+        page.wait_for_timeout(50)
+    expect(page.locator("#saved")).to_have_text("Saved")
+
+
+def test_a_change_that_is_not_saved_yet(inside) -> None:
+    def pending(route) -> None:
+        answer = route.fetch()
+        route.fulfill(response=answer, json=answer.json() | {"store": "pending"})
+
+    visit(inside, "light")
+    inside.route("**/api/v1/state", pending)
+    inside.get_by_role("button", name="Shows a level").click()
+    expect(inside.locator("#saved")).to_have_text("Not saved yet")
+    inside.unroute("**/api/v1/state")
+    expect(inside.locator("#saved")).to_have_text("Saved", timeout=8000)
+
+
 def test_the_light_and_the_name(inside) -> None:
     visit(inside, "light")
     level = inside.get_by_role("button", name="Shows a level")
     level.click()
     expect(level).to_have_attribute("aria-pressed", "true")
-    expect(inside.locator("#saved")).to_have_text("Not saved yet")
-    expect(inside.locator("#saved")).to_have_text("Saved", timeout=8000)
+    wait_saved(inside, "true")
     inside.get_by_label("The light is on").uncheck()
     wait_for(ring(DARK))
     most = inside.get_by_label("Maximum brightness")
@@ -119,8 +142,7 @@ def test_the_light_and_the_name(inside) -> None:
     for _ in range(5):
         inside.keyboard.press("ArrowLeft")
     expect(inside.locator("#max-now")).to_have_text("50 %")
-    expect(inside.locator("#saved")).to_have_text("Not saved yet")
-    expect(inside.locator("#saved")).to_have_text("Saved", timeout=8000)
+    wait_saved(inside, "state.max === 50")
     inside.reload()
     expect(most).to_have_value("50")
     expect(inside.get_by_label("The light is on")).not_to_be_checked()

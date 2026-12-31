@@ -301,6 +301,8 @@ So the cause is shown: the limit was shorter than the handshake of a busy device
 
 A client that is silent in the handshake delayed a message to 2.6 to 2.8 s, n = 3. The limit is 5 s (SW-026).
 
+**A Jenkins that floods the device.** The longer limit gives such a server 4.5 s in each poll. A false Jenkins sent alerts without a pause, 7 times: 63 of 63 messages arrived, the slowest in 0.81 s. One read of the TLS library took 89 to 145 us. The simulation used 20 us, a guess, and now uses 90 us. With 20 us, a test in the simulation failed on a slow computer.
+
 **The name in the network.** The wait comes from a setting of the computer, together with the missing answer for IPv6.
 
 | Question on the Linux computer | Time, n = 3 |

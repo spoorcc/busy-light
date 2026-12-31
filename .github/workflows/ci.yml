@@ -132,7 +132,22 @@ jobs:
         with: {python-version: "3.12"}
       - name: Host compiler for native_sim
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib device-tree-compiler ninja-build cmake clang-tidy
-      - run: scripts/ci_sw.sh
+      - run: scripts/ci_sw.sh unit
+        env: {ZEPHYR_TOOLCHAIN_VARIANT: host}
+  # The same suites with ASan, LSan and UBSan, in two halves, at the same time as the job above.
+  software-sanitizers:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Host compiler for native_sim
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib device-tree-compiler ninja-build cmake
+      - run: scripts/ci_sw.sh sanitize ${{ matrix.part }}
         env: {ZEPHYR_TOOLCHAIN_VARIANT: host}
   # Plan 32 (SYS-037): the firmware on native_sim in a browser, and the ESP32-C3 image in QEMU.
   simulation:
@@ -145,7 +160,19 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y device-tree-compiler ninja-build cmake libslirp0 libsdl2-2.0-0 libpixman-1-0
       - run: python -m pip install --require-hashes -r scripts/requirements-docs.txt
       - run: python -m playwright install --with-deps chromium
-      - run: scripts/ci_sim.sh
+      - name: Each test file runs in a network of its own
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: scripts/ci_sim.sh browser
+  simulation-target:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Tools for the build, and the libraries that QEMU needs
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler ninja-build cmake libslirp0 libsdl2-2.0-0 libpixman-1-0
+      - run: python -m pip install --require-hashes -r scripts/requirements-docs.txt
+      - run: scripts/ci_sim.sh target
   site:
     runs-on: ubuntu-24.04
     steps:
@@ -165,7 +192,7 @@ jobs:
   # The github-pages environment allows only the branch main (checked 2026-12-17). A failed job publishes nothing.
   deploy-pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [docs, python-tools, hardware, mechanical, software, simulation, site]
+    needs: [docs, python-tools, hardware, mechanical, software, software-sanitizers, simulation, simulation-target, site]
     runs-on: ubuntu-24.04
     permissions: {pages: write, id-token: write}
     environment:

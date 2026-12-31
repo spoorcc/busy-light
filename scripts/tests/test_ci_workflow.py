@@ -226,12 +226,21 @@ class SoftwareJob(unittest.TestCase):
         self.runs = [s.get("run", "") for s in self.steps]
 
     def test_clang_tidy_installed_before_the_script(self) -> None:
-        script = next(i for i, r in enumerate(self.runs) if r.strip() == "scripts/ci_sw.sh")
+        script = next(i for i, r in enumerate(self.runs) if r.strip() == "scripts/ci_sw.sh unit")
         installs = [
             i for i, r in enumerate(self.runs) if "apt-get install" in r and "clang-tidy" in r
         ]
         self.assertTrue(installs, "no apt-get install of clang-tidy in the software job")
         self.assertLess(installs[0], script)
+
+    def test_each_part_of_the_scripts_runs(self) -> None:
+        jobs = yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]
+        runs = {name: [s.get("run", "").strip() for s in j["steps"]] for name, j in jobs.items()}
+        sanitizers = jobs["software-sanitizers"]
+        self.assertEqual(sanitizers["strategy"]["matrix"], {"part": ["1/2", "2/2"]})
+        self.assertIn("scripts/ci_sw.sh sanitize ${{ matrix.part }}", runs["software-sanitizers"])
+        self.assertIn("scripts/ci_sim.sh browser", runs["simulation"])
+        self.assertIn("scripts/ci_sim.sh target", runs["simulation-target"])
 
     def test_the_script_runs_the_checks_of_plan_13(self) -> None:
         text = (ROOT / "scripts" / "ci_sw.sh").read_text(encoding="utf-8")
