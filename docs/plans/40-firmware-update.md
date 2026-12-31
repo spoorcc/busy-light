@@ -287,7 +287,7 @@ Changed files (`sw/app/` unless named):
 | `scripts/ci_sw.sh` | The new files in the lists for strict compile and 100 % coverage |
 | `scripts/flash_board.sh`, `scripts/tests/test_flash_board.py` (new) | Check of 6.5, flash, and erase of the last block of both slots |
 | `scripts/check_update_key.py`, `scripts/tests/test_check_update_key.py` (new) | Refuses each key that MCUboot publishes |
-| `scripts/mcuboot_sim.sh`, `scripts/mcuboot-sim-lumnal.patch` (new), `.github/workflows/ci.yml` | S4: a copy of MCUboot, a device with our slots (448 blocks of 4096 bytes, so its limit of 128 blocks changes too) and write size 4, `cargo test --features sig-ecdsa-mbedtls,swap-offset`. A new CI job |
+| `scripts/mcuboot_sim.sh`, `scripts/mcuboot-sim-lumnal.patch` (new), `.github/workflows/ci.yml` | S4: a copy of MCUboot, a device with our slots (448 blocks of 4096 bytes, so its limit of 128 blocks changes too) and write size 4, `cargo test --features sig-ecdsa,swap-offset,validate-primary-slot` (corrected in step 2: the bootloader uses TinyCrypt). A new CI job |
 | `board_tests/update_faults/` (new) | One image with a choice of the fault: the list of B3, and padding to the maximum size |
 | `scripts/board_update.py`, `scripts/tests/test_board_update.py` (new) | Upload client and random resets for B1, B2 and B5 |
 | `tests/{image_check,image_sign,update_rx,update_confirm,update_record,update_job}/` , `sim_tests/test_update.py` (new) | Section 6 |

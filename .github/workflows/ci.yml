@@ -165,6 +165,12 @@ jobs:
       - name: Each test file runs in a network of its own
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: scripts/ci_sim.sh browser
+  # Plan 40 S4 (SYS-029): an update of the firmware, stopped at each flash step. The runner has Rust.
+  bootloader-power-cuts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/mcuboot_sim.sh
   simulation-target:
     runs-on: ubuntu-24.04
     steps:
@@ -194,7 +200,7 @@ jobs:
   # The github-pages environment allows only the branch main (checked 2026-12-17). A failed job publishes nothing.
   deploy-pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [docs, python-tools, hardware, mechanical, software, software-sanitizers, simulation, simulation-target, site]
+    needs: [docs, python-tools, hardware, mechanical, software, software-sanitizers, simulation, bootloader-power-cuts, simulation-target, site]
     runs-on: ubuntu-24.04
     permissions: {pages: write, id-token: write}
     environment:
