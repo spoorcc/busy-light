@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **Two security checks in CI** (SYS-013, SYS-016, SYS-034): one finds passwords, tokens and private keys in the files. The other refuses an image for the device with a command shell, a debugger, test code or weak random numbers
 - **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal
 - **The RGB LED of a development board shows the first LED of the ring** (SW-011, plan 39): only in the measurement image, at 1/8 of the brightness. No image for the device has it
 - **The Wi-Fi firmware starts on a real ESP32-C3** (SYS-013, SW-033, RISK-072, plan 39): it opens the setup network with WPA2 on a development board. The setup with an Android phone works there, with 22 % of the Wi-Fi heap free. The web interface and 100 messages one after the other work also. Of ten messages at the same time, seven got no answer. The question to Jenkins works there with a false Jenkins, but can fail one time when many messages come at the same moment. With too few Wi-Fi send buffers the device held its answers for up to a minute; the Wi-Fi image has the defaults again and a check for them. A long run is not done yet

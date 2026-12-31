@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Refuse options that open the device or weaken its keys (SYS-013, SYS-016, SYS-034).
+
+Use the .config of a build: it also has the options that Zephyr or a board switches on.
+
+Usage: check_firmware_options.py CONFIG...    Exit: 0, 1 with findings, or 2.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+FORBIDDEN = {
+    "CONFIG_SHELL": "commands without a login",
+    "CONFIG_GDBSTUB": "a debugger can read all memory",
+    "CONFIG_TEST_RANDOM_GENERATOR": "random numbers that can be guessed",
+    "CONFIG_TIMER_RANDOM_GENERATOR": "random numbers that can be guessed",
+    "CONFIG_ZTEST": "test code",
+    "CONFIG_LOG_BACKEND_NET": "the log leaves the device",
+    "CONFIG_MCUMGR_TRANSPORT_UDP": "a new image without a login",
+}
+
+
+def findings(text: str) -> list[str]:
+    on = set(re.findall(r"^(CONFIG_\w+)=y\s*$", text, re.MULTILINE))
+    return [f"{option}: {why}" for option, why in FORBIDDEN.items() if option in on]
+
+
+def main(arguments: list[str]) -> int:
+    if not arguments:
+        print(__doc__, file=sys.stderr)
+        return 2
+    bad = 0
+    for name in arguments:
+        text = Path(name).read_text(encoding="utf-8")
+        if "CONFIG_BOARD=" not in text:
+            print(f"{name}: not the .config of a build", file=sys.stderr)
+            return 2
+        found = findings(text)
+        bad += len(found)
+        for line in found:
+            print(f"{name}: {line}")
+    print(f"firmware options: {len(arguments)} images, {bad} forbidden options")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
