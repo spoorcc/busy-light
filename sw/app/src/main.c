@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+#include <zephyr/app_version.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
@@ -69,7 +70,7 @@ int main(void)
 	int identity;
 	int rc;
 
-	LOG_INF("lumnal starting");
+	LOG_INF("lumnal starting, version " APP_VERSION_STRING " (" STRINGIFY(APP_BUILD_VERSION) ")");
 	app_power_cap_config(&cfg);
 	app_led_out_config(&lcfg);
 	rc = power_cap_zephyr_init(&cfg, &lcfg);

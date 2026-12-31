@@ -35,7 +35,7 @@ def test_it_needs_the_result_of_a_build(tmp_path: Path) -> None:
 
 def test_the_images_are_checked() -> None:
     script = (ROOT / "scripts" / "sim_target.sh").read_text(encoding="utf-8")
-    assert "check_firmware_options.py build-c3{,-push,-poll,-wifi}/zephyr/.config" in script
+    assert "check_firmware_options.py build-c3{,-push,-poll,-wifi/app}/zephyr/.config" in script
 
 
 def test_an_image_with_tls_needs_its_mechanisms() -> None:

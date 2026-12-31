@@ -296,7 +296,7 @@ config LUMNAL_PUSH_RATE
 
 config LUMNAL_PUSH_STACK
 	int "Stack of the server thread in bytes"
-	default 8192
+	default 6144
 	range 4096 32768
 
 config LUMNAL_PUSH_PRIORITY
@@ -357,7 +357,7 @@ config LUMNAL_POLL_SEC_TAG
 
 config LUMNAL_POLL_STACK
 	int "Stack of the poll thread in bytes"
-	default 8192
+	default 6144
 	range 4096 32768
 
 config LUMNAL_POLL_PRIORITY
@@ -370,3 +370,32 @@ endif
 endmenu
 
 endmenu
+
+# Firmware updates (SYS-029, plan 40). Only a build with the bootloader has the product record.
+config LUMNAL_HARDWARE
+	int "Hardware that this firmware is for"
+	default 2
+	range 1 65535
+	help
+	  SW-040: 1 is the ESP32-C3-DevKitM-1, 2 is the board of Lumnal. It is in the product record of the
+	  file, and Lumnal refuses a file for other hardware. Never use a number again.
+
+config LUMNAL_DATA_FORMAT
+	int "Format of the stored settings"
+	default 1
+	range 1 65535
+	help
+	  SW-041: a firmware with a new format gets the next number. Lumnal refuses a file with an older one.
+
+config LUMNAL_RELEASE
+	bool "Build for a release"
+	help
+	  SW-044: the build stops if the key for updates is one that MCUboot publishes.
+
+if BOOTLOADER_MCUBOOT
+
+# CMakeLists.txt makes the file. The number is TYPE in scripts/product_record.py.
+config MCUBOOT_EXTRA_IMGTOOL_ARGS
+	default "--custom-tlv-file 0x00A0 $(KCONFIG_BINARY_DIR)/product_record.bin"
+
+endif

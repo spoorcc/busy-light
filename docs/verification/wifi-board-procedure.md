@@ -15,17 +15,21 @@ Write each result as observed. An empty result field means "not run". Do section
 2. Build the image:
 
    ```sh
-   west build -b esp32c3_devkitm -d build-c3-measure sw/app -- \
-     -DEXTRA_DTC_OVERLAY_FILE=dev_board.overlay \
-     "-DEXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf;measure.conf"
+   west build --sysbuild -b esp32c3_devkitm -d build-c3-measure sw/app -- \
+     -Dapp_EXTRA_DTC_OVERLAY_FILE=dev_board.overlay \
+     "-Dapp_EXTRA_CONF_FILE=push_check.conf;poll_check.conf;wifi_check.conf;measure.conf"
    ```
 
 3. Connect the board to the computer.
 
    > **NOTICE:** Do not write eFuses on the development board (owner, 2026-12-30). They cannot be changed back.
 
-4. Erase the flash: `west flash -d build-c3-measure --erase`.
-5. Open the console: `west espressif monitor`. The speed is 115200.
+4. For a board with old data, erase the flash: `esptool --port /dev/ttyUSB0 erase-flash`.
+5. Flash the bootloader and the firmware: `scripts/flash_board.sh build-c3-measure /dev/ttyUSB0`.
+
+   The script stops before the flash if an image can write an eFuse.
+
+6. Open the console: `west espressif monitor`. The speed is 115200.
 
    Expected result: a line `label: Lumnal-XXXXXX` with a password, and each 10 seconds a line `measure:`.
 

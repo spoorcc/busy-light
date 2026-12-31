@@ -99,6 +99,21 @@ static int wdt_channel = -1;
  */
 #define WDT_STAGES 2U
 
+#if defined(CONFIG_BOOTLOADER_MCUBOOT) && defined(CONFIG_SOC_SERIES_ESP32C3)
+#define BOOTLOADER_WDT 1
+#include <hal/wdt_hal.h>
+
+/* The bootloader starts the watchdog of the RTC (sw/app/bootloader/watchdog.c). Nobody feeds it here. */
+static void bootloader_wdt_stop(void)
+{
+	wdt_hal_context_t rtc = RWDT_HAL_CONTEXT_DEFAULT();
+
+	wdt_hal_write_protect_disable(&rtc);
+	wdt_hal_disable(&rtc);
+	wdt_hal_write_protect_enable(&rtc);
+}
+#endif
+
 int power_cap_hw_wdt_start(void)
 {
 	struct wdt_timeout_cfg wc = {
@@ -116,6 +131,11 @@ int power_cap_hw_wdt_start(void)
 		return wdt_channel;
 	}
 	rc = wdt_setup(wdt, WDT_OPT_PAUSE_HALTED_BY_DBG);
+#ifdef BOOTLOADER_WDT
+	if (rc == 0) {
+		bootloader_wdt_stop();
+	}
+#endif
 	return rc;
 }
 

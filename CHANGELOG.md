@@ -15,6 +15,8 @@ hardware paths to current ones.
 
 ### Added
 
+- **A bootloader that checks the signature of the firmware at each start** (SYS-029, SW-004, SW-040, SW-041, SW-044, plan 40 step 2, ADR-0007, ADR-0052): MCUboot is in the build of the Wi-Fi firmware. A firmware that hangs before it starts its own watchdog gets a reset after 10 s. The file has a version, the hardware it is for and the format of the stored settings. An update over the network is not possible yet. The key is a published one for tests; a release build refuses it. Tested on a development board
+- **A script that flashes a development board and first refuses an image that can lock the chip** (plan 40 section 6.5): `scripts/flash_board.sh`
 - **TLS 1.3 with AES-256 first, and no weak encryption without your permission** (SW-038, SYS-034, ADR-0051, TC-400): the device uses TLS 1.2 only when the other side has nothing better, and only with Extended Master Secret. It refuses a Jenkins server with an RSA key below 3000 bits. On the page **Jenkins** you can permit keys from 2048 bits, and TLS 1.2 without Extended Master Secret, for that one server. **After an update, a Jenkins server with a key of 2048 bits needs this permission**
 - **The device finds a stack overflow and restarts** (SW-037, SW-010, RISK-018, ADR-0050, TC-399): a unit of the ESP32-C3 compares the stack pointer with a limit, and the compiler puts a mark behind local buffers. Before, an overflow could pass without a sign. Tested on a development board
 - **Two security checks in CI** (SYS-013, SYS-016, SYS-034): one finds passwords, tokens and private keys in the files. The other refuses an image for the device with a command shell, a debugger, test code or weak random numbers

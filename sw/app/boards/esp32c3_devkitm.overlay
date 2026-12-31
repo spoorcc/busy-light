@@ -35,9 +35,18 @@
 /* Plan 33 (SW-023, ADR-0042): the storage partition of the board becomes the settings and the place for the flows of the
  * user (reserved for plan 31). The image slots do not move. */
 /delete-node/ &storage_partition;
+/delete-node/ &slot0_lpcore_partition; /* for a second processor that the ESP32-C3 does not have */
+/delete-node/ &slot1_lpcore_partition;
 
 &flash0 {
 	partitions {
+		/* Plan 40: free, for a bootloader that can be updated (ADR-0052). */
+		reserved_partition: partition@3a0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "reserved";
+			reg = <0x3a0000 DT_SIZE_K(64)>;
+		};
+
 		cfg_partition: partition@3b0000 {
 			compatible = "zephyr,mapped-partition";
 			label = "settings";
