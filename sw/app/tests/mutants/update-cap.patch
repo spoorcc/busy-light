@@ -1,0 +1,10 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -165,7 +165,6 @@
+ 
+ 	if (showing != (state != UPDATE_NONE)) {
+ 		showing = !showing;
+-		power_cap_zephyr_hold(showing);
+ 		flow_thread_update(showing);
+ 	}
+ 	if ((state == UPDATE_WAIT_LIGHT) && flow_thread_update_shown()) {

@@ -42,6 +42,10 @@ int flow_thread_push(const struct push_event *event);
 void flow_thread_pattern_wifi(enum device_pattern p);
 /* It goes first; DP_NONE: the button is not down, or shows nothing. */
 void flow_thread_pattern_button(enum device_pattern p);
+/* The main loop: the ring shows a firmware update, also with the light off (SYS-018). */
+void flow_thread_update(bool on);
+/* The main loop. True: the LEDs have this picture now, at the current of DEFAULT (SW-024). */
+bool flow_thread_update_shown(void);
 /* The light off or on (SYS-017). It is not stored. */
 void flow_thread_light(bool on);
 bool flow_thread_light_on(void);

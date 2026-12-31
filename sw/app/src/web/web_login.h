@@ -69,6 +69,9 @@ struct web_cookies {
 	char mark[WEB_MARK_TEXT];
 };
 
+/* *gone: called just before a session ends in any way, with its number. NULL: nothing. */
+void web_login_on_end(void (*gone)(const uint8_t id[WEB_ID_LEN]));
+
 /* Ends all sessions and counts. NULL: there is no password, and each login is wrong. */
 void web_login_init(struct web_login *w, const struct web_password *password,
 		    const uint8_t mark_key[WEB_MARK_KEY]);

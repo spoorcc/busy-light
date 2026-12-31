@@ -125,7 +125,7 @@ States: NONE, WAIT_LIGHT, RECEIVE, CHECK, RESTART.
 | Flash fault | -EIO | 500, or in CHECK | `flash` | refused |
 | Record not stored | -ENOSPC | in CHECK | `store` | refused |
 | Light not ready in 5 s | -ETIME | in WAIT_LIGHT | `light` | refused |
-| Time over, session over, or cancelled | -ETIMEDOUT, -ECANCELED | none | `time`, `session`, `cancelled` | cancelled |
+| Time over, session over, or cancelled | -ETIMEDOUT, -ECONNRESET, -ECANCELED | none | `time`, `session`, `cancelled` | cancelled |
 
 The password gives the same codes as in `POST password`.
 
@@ -230,12 +230,12 @@ enum update_state { UPDATE_NONE, UPDATE_WAIT_LIGHT, UPDATE_RECEIVE, UPDATE_CHECK
 struct update_info { enum update_state state; uint32_t next, size; int error; };
 void update_rx_init(struct update_rx *u, const struct update_flash *flash);
 /* 0, -EBUSY, -EPERM, -EFBIG, -EINVAL, -ENOEXEC, -EIO. */
-int update_rx_begin(struct update_rx *u, const uint8_t session[16], uint32_t size, int64_t now_ms);
+int update_rx_begin(struct update_rx *u, int64_t now_ms, const uint8_t session[16], uint32_t size);
 int update_rx_light(struct update_rx *u, int64_t now_ms); /* the frame is sent: opens the flash */
-int update_rx_piece(struct update_rx *u, const uint8_t session[16], uint32_t at,
-		    const uint8_t *data, size_t len, int64_t now_ms);
-int update_rx_end(struct update_rx *u, const uint8_t session[16], int64_t now_ms);
-int update_rx_checked(struct update_rx *u, int result, int64_t now_ms); /* RESTART or NONE */
+int update_rx_piece(struct update_rx *u, int64_t now_ms, const uint8_t session[16], uint32_t at,
+		    const uint8_t *data, size_t len);
+int update_rx_end(struct update_rx *u, const uint8_t session[16]);
+int update_rx_checked(struct update_rx *u, int result); /* RESTART or NONE */
 void update_rx_stop(struct update_rx *u, int error);
 int update_rx_cancel(struct update_rx *u, const uint8_t session[16]);
 void update_rx_session_gone(struct update_rx *u, const uint8_t session[16]);
@@ -261,10 +261,11 @@ bool update_record_look(struct update_record *r, const uint8_t running[32], bool
 int update_job_init(const struct update_flash *flash); /* before the threads */
 void update_job_main_pass(uint32_t now_ms);	/* main loop: light, cap, confirmation, restart */
 bool update_job_server_pass(void);		/* server thread; true: call again at once */
+/* server thread (added in step 4): update_job_begin, _piece, _end, _cancel, _session_gone, _info */
 bool update_job_busy(void);			/* button, poll: an update runs, or not confirmed */
 ```
 
-`update_job` holds the only `struct update_rx`, behind a mutex. The main loop waits for it at most 5 ms. `web_login` gets `void web_login_on_end(void (*gone)(const uint8_t id[WEB_ID_LEN]))`. It is called from `web_login_end`, the time check in `web_login_find`, `web_login_init` and `place`.
+`update_job` holds the only `struct update_rx`. (Corrected in step 4: there is no mutex.) Only the server thread uses it. The main loop reads one word with the number and the state of the upload, and answers with the same word when the ring shows the update. So it never waits for an erase, and an old answer does not count. `web_login` gets `void web_login_on_end(void (*gone)(const uint8_t id[WEB_ID_LEN]))`. It is called from `web_login_end`, the time check in `web_login_find`, `web_login_init` and `place`.
 
 Changed files (`sw/app/` unless named):
 
@@ -302,7 +303,7 @@ Order of work, each step with its tests, a commit and a push:
 1. **Trials:** A1 to A5, with limits. Also: does the real bootloader run in the QEMU of `sim_target.sh`? The result goes into a report.
 2. Bootloader build, watchdog, version, product record, overlays, checks, CI. A deviation record for the key (ADR-0007 item 2 asks for a key of our own).
 3. `image_check`, `image_sign`.
-4. `update_rx`, `update_flash`, light, cap, poll, button.
+4. `update_rx`, `update_flash`, light, cap, poll, button. (Step 4 sets the mark directly after the checks. The update record before it, and the button and the poll before the confirmation, come with step 5.)
 5. `update_confirm`, `update_record`, events.
 6. Web requests, page, simulation.
 7. Board tests, manual, evidence.

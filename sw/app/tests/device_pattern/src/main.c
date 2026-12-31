@@ -53,6 +53,7 @@ ZTEST(device_pattern, test_the_steady_ones)
 		expect(DP_READY, ms, 0xFFFFFFFF, 0xFFFFFF);
 		expect(DP_CONN_LOST, ms, BIT(23) | BIT(24) | BIT(7) | BIT(8), 0xFF8000);
 		expect(DP_RESET, ms, 0x55555555, 0xFF0000);
+		expect(DP_UPDATE, ms, 0x88888888, 0xFFFFFF);
 	}
 	expect(DP_COUNT, 0U, 0U, 0U);
 }

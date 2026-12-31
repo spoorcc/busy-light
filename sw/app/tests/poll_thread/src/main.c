@@ -20,6 +20,7 @@
 #include "poll/poll_clock.h"
 #include "poll/poll_plan.h"
 #include "poll/poll_thread.h"
+#include "update/update_job.h"
 
 #define TOKEN "s3cret"
 #define CALLS_MAX 64U
@@ -55,6 +56,9 @@ static struct {
 	uint32_t start_ms;
 	char state[FLOW_TEXT_MAX + 1U];
 } flow;
+
+static bool updating;
+bool update_job_busy(void) { return updating; }
 
 void net_limit_join(size_t index) { client.place = index; }
 void poll_clock_forget(void) { client.forgets++; }
@@ -691,6 +695,30 @@ ZTEST(poll_thread, test_old_encryption)
 }
 
 /* N14 */
+/* Plan 40 section 4.3: no poll starts during an update; after it there is one at once. */
+ZTEST(poll_thread, test_a_firmware_update)
+{
+	zassert_ok(set("https://a.example/a"));
+	loop(1000U);
+	zassert_equal(client.calls, 1U);
+	updating = true;
+	loop(200000U);
+	zassert_equal(client.calls, 1U);
+	updating = false;
+	loop(1000U);
+	zassert_equal(client.calls, 2U);
+	zassert_equal(info().reason, POLL_OK);
+	/* a poll that runs goes on */
+	client.after_ms = 5000U;
+	loop(30000U);
+	zassert_equal(client.calls, 3U);
+	updating = true;
+	flow.results = 0U;
+	loop(6000U);
+	zassert_equal(flow.results, 1U);
+	updating = false;
+}
+
 ZTEST(poll_thread, test_a_loss_of_the_network)
 {
 	uint32_t calls;

@@ -21,7 +21,7 @@ JSON_TYPE = {"Content-Type": "application/json"}
 DEFAULT_UA, HIGH_UA = 46400, 396400  # docs/verification/power-budgets.json
 DARK = "000000"
 PENDING = 1  # enum cfg_service_state
-PATTERN, FAULT, ERROR, STALE, FLOW, IDLE = 1, 2, 3, 4, 5, 6  # enum frame_mux_rank
+PATTERN, FAULT, ERROR, STALE, FLOW, IDLE = 2, 3, 4, 5, 6, 7  # enum frame_mux_rank
 
 
 def request(method: str, path: str, body: bytes = b"", headers: dict | None = None) -> tuple:

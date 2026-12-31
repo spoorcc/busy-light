@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_rx.c
++++ b/sw/app/src/update/update_rx.c
+@@ -139,7 +139,7 @@
+ 	if (u->info.state != UPDATE_CHECK) {
+ 		return -EBUSY;
+ 	}
+-	if (result != 0) {
++	if (result == -EIO) {
+ 		return fail(u, result);
+ 	}
+ 	if (u->flash->mark(u->flash->user) != 0) {

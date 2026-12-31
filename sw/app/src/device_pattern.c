@@ -11,6 +11,7 @@
 #define TURN_MS 2000U
 #define BREATH_MS 3333U /* 0.3 Hz */
 #define BREATH_MIN 40U	/* percent */
+#define UPDATE_STEP 4U	/* 8 LEDs with equal gaps */
 #define GAP_FIRST 4U	/* of 8 LEDs, with BOTTOM in it */
 
 static const struct led_rgb white = {0xFFU, 0xFFU, 0xFFU};
@@ -91,6 +92,11 @@ void device_pattern_frame(enum device_pattern p, struct flow_frame *f, uint32_t 
 	case DP_RESET:
 		for (uint32_t i = 0U; i < FLOW_RING_LEDS; i += 2U) {
 			f->led[i] = red;
+		}
+		break;
+	case DP_UPDATE:
+		for (uint32_t i = TOP % UPDATE_STEP; i < FLOW_RING_LEDS; i += UPDATE_STEP) {
+			f->led[i] = white;
 		}
 		break;
 	default: /* DP_NONE: dark */

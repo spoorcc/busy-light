@@ -10,6 +10,7 @@
 #include "button.h"
 #include "flow_thread.h"
 #include "restart_hw.h"
+#include "update/update_job.h"
 #if defined(CONFIG_LUMNAL_PUSH)
 #include "net/identity.h"
 #endif
@@ -71,6 +72,11 @@ void button_zephyr_step(uint32_t now_ms)
 	enum device_pattern shown;
 
 	if (!ready) {
+		return;
+	}
+	if (update_job_busy()) { /* a press during it, or one that goes on after it, does nothing */
+		button = (struct button){.started = button.started, .ignored = true};
+		flow_thread_pattern_button(DP_NONE);
 		return;
 	}
 	action = button_step(&button, gpio_pin_get_dt(&pin) > 0, now_ms);

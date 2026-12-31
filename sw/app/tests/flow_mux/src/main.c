@@ -61,7 +61,7 @@ static void start(uint32_t budget_now, uint32_t t0)
 
 	budget_ua = budget_now;
 	now = t0;
-	device = (struct frame_mux_device){false, DP_NONE, 100U};
+	device = (struct frame_mux_device){false, false, DP_NONE, 100U};
 	memset(&flow, 0, sizeof(flow));
 	health = (struct frame_mux_health){1, false};
 	locked = false;
@@ -114,7 +114,8 @@ ZTEST(flow_mux, test_configuration)
 	}
 }
 
-/* SYS-058: all 64 combinations of the conditions, against a list written by hand. */
+/* SYS-058: all 64 combinations of the conditions, against a list written by hand. Each one is below
+ * a firmware update. */
 ZTEST(flow_mux, test_precedence)
 {
 	static const struct {
@@ -139,8 +140,15 @@ ZTEST(flow_mux, test_precedence)
 		}
 		tick();
 		expect(want[first].ring, want[first].centre);
-		zassert_equal(mux.rank, first);
+		zassert_equal(mux.rank, FRAME_MUX_OFF + first);
+		zassert_false(frame_mux_shows_update(&mux));
 		zassert_equal(out.have_reference, (first >= 2 && first <= 5));
+		device.update = true;
+		tick();
+		zassert_equal(mux.rank, FRAME_MUX_UPDATE);
+		zassert_equal(led_hex(&led_stub.last[3]), 0xFFFFFF);
+		zassert_equal(led_hex(&led_stub.last[0]), 0);
+		zassert_true(frame_mux_shows_update(&mux));
 	}
 }
 
@@ -409,6 +417,33 @@ ZTEST(flow_mux, test_indications_on_the_default_source)
 	flow_shows(0x00FF00, true);
 	ticks(1200);
 	expect(0x000100, 0);
+}
+
+/* SYS-018, SW-024: 8 LEDs with equal gaps, not dark at the current of DEFAULT, at each brightness
+ * and with the light off. */
+ZTEST(flow_mux, test_an_update_on_the_default_source)
+{
+	for (uint8_t percent = 10; percent <= 100; percent++) {
+		start(DEFAULT_UA, 0);
+		device.update = true;
+		device.off = true;
+		device.max_percent = percent;
+		zassert_false(frame_mux_shows_update(&mux), "nothing is sent yet");
+		tick();
+		zassert_true(frame_mux_shows_update(&mux));
+		for (uint32_t i = 0; i < FLOW_LEDS; i++) {
+			bool lit = (i < FLOW_RING_LEDS) && ((i % 4U) == 3U);
+
+			zassert_equal(led_hex(&led_stub.last[i]) != 0U, lit, "LED %u, %u %%", i,
+				      percent);
+		}
+		ticks(3000);
+		zassert_equal(mux.held, 0);
+		device.update = false;
+		tick();
+		zassert_equal(mux.rank, FRAME_MUX_OFF);
+		zassert_false(frame_mux_shows_update(&mux));
+	}
 }
 
 ZTEST_SUITE(flow_mux, NULL, NULL, NULL, NULL, NULL);

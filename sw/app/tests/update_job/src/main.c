@@ -1,0 +1,436 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Plan 40 U3 and U6 (TC-372 for SW-024, TC-401 for SW-039, TC-402 for SW-040, TC-404 for SW-042,
+ * TC-018 for SYS-018): an update with the real main loop, light, current limit, button and checks.
+ */
+#include <errno.h>
+#include <string.h>
+
+#include <psa/crypto.h>
+#include <zephyr/device.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/gpio/gpio_emul.h>
+#include <zephyr/kernel.h>
+#include <zephyr/ztest.h>
+
+#include "app_config.h"
+#include "app_start.h"
+#include "button/button.h"
+#include "button/button_zephyr.h"
+#include "cfg/cfg_service.h"
+#include "fake_flash.h"
+#include "fake_restart.h"
+#include "fakes.h"
+#include "files.h"
+#include "flow/flow_presets.h"
+#include "flow_thread.h"
+#include "led_driver_stub.h"
+#include "power_cap_zephyr.h"
+#include "update/update_job.h"
+
+#define GREEN                                                                                      \
+	"{\"schema\":\"lumnal.flow/1\",\"name\":\"t\",\"nodes\":["                                 \
+	"{\"id\":\"s\",\"type\":\"src.push\"},{\"id\":\"m\",\"type\":\"map_colour\",\"params\":"   \
+	"{\"rows\":[[\"unknown\",\"#00ff00\"]]}},{\"id\":\"f\",\"type\":\"fx.solid\","             \
+	"\"params\":{\"zone\":\"ring\",\"priority\":1}}],\"wires\":[[\"s.state\",\"m.in\"],"       \
+	"[\"m.out\",\"f.colour\"]]}"
+const struct flow_preset flow_presets[] = {{"default-status", GREEN, sizeof(GREEN) - 1U}};
+const size_t flow_presets_count = ARRAY_SIZE(flow_presets);
+
+static struct fake_flash settings;
+static const uint8_t mine[UPDATE_SESSION_LEN] = {1, 2, 3};
+static const uint8_t other[UPDATE_SESSION_LEN] = {1, 2, 4};
+
+/* ---- the slot: each erase and write looks at the ring and the current ---- */
+
+static struct {
+	uint8_t data[sizeof(file_good) + 100U];
+	uint32_t len;
+	uint32_t opens, writes, reads, marks;
+	uint8_t running[32];
+	int running_rc;
+} slot;
+
+static bool ring_shows_update(void)
+{
+	for (uint32_t i = 0U; i < FLOW_LEDS; i++) {
+		const struct led_rgb *c = &led_stub.last[i];
+		bool lit = (c->r != 0U) && (c->r == c->g) && (c->g == c->b);
+		bool dark = (c->r | c->g | c->b) == 0U;
+
+		if (((i < FLOW_RING_LEDS) && ((i % 4U) == 3U)) ? !lit : !dark) {
+			return false;
+		}
+	}
+	return true;
+}
+static bool is_default(void)
+{
+	return power_cap_level(power_cap_zephyr_ctx()) == POWER_LEVEL_DEFAULT;
+}
+static void expect_safe(void)
+{
+	zassert_true(ring_shows_update(), "SW-024");
+	zassert_true(is_default(), "SW-024");
+	/* the light that the driver has fits the current of DEFAULT */
+	zassert_true(led_stub.last[3].r < 10U, "%u", led_stub.last[3].r);
+}
+
+static int s_open(void *user)
+{
+	ARG_UNUSED(user);
+	expect_safe();
+	slot.opens++;
+	slot.len = 0U;
+	return 0;
+}
+static int s_write(void *user, const uint8_t *data, size_t len, bool last)
+{
+	ARG_UNUSED(user);
+	ARG_UNUSED(last);
+	expect_safe();
+	zassert_true((slot.len + len) <= sizeof(slot.data));
+	(void)memcpy(&slot.data[slot.len], data, len);
+	slot.len += len;
+	slot.writes++;
+	return 0;
+}
+static int s_read(void *user, uint32_t at, uint8_t *to, size_t len)
+{
+	ARG_UNUSED(user);
+	zassert_true((at + len) <= slot.len);
+	(void)memcpy(to, &slot.data[at], len);
+	slot.reads++;
+	return 0;
+}
+static int s_mark(void *user)
+{
+	ARG_UNUSED(user);
+	expect_safe();
+	slot.marks++;
+	return 0;
+}
+static bool s_way_back(void *user)
+{
+	ARG_UNUSED(user);
+	return false;
+}
+static int s_running_hash(void *user, uint8_t to[IMAGE_HASH_LEN])
+{
+	ARG_UNUSED(user);
+	(void)memcpy(to, slot.running, IMAGE_HASH_LEN);
+	return slot.running_rc;
+}
+static const struct update_flash flash = {.open = s_open,
+					  .write = s_write,
+					  .read = s_read,
+					  .mark = s_mark,
+					  .way_back = s_way_back,
+					  .running_hash = s_running_hash,
+					  .max = sizeof(slot.data)};
+
+/* ---- the device ---- */
+
+static void inputs_good(void)
+{
+	static const int pins[] = {0, 6, 10};
+	static const int good[] = {0, 1, 1}; /* CC_OK_1A5 is active low (HW-021) */
+	const struct device *gpio = DEVICE_DT_GET(DT_NODELABEL(gpio0));
+
+	for (size_t i = 0U; i < ARRAY_SIZE(pins); i++) {
+		zassert_ok(gpio_pin_configure(gpio, (gpio_pin_t)pins[i], GPIO_INPUT));
+		zassert_ok(gpio_emul_input_set(gpio, (gpio_pin_t)pins[i], good[i]));
+	}
+}
+
+static void loop(uint32_t ms)
+{
+	int64_t end = k_uptime_get() + ms;
+
+	while (k_uptime_get() < end) {
+		power_cap_zephyr_pass();
+		k_msleep(20);
+	}
+}
+
+/* The server and the main loop, one after the other. */
+static void both(uint32_t ms)
+{
+	int64_t end = k_uptime_get() + ms;
+
+	while (k_uptime_get() < end) {
+		(void)update_job_server_pass();
+		loop(20U);
+	}
+}
+
+static struct update_info state(void)
+{
+	struct update_info now;
+
+	update_job_info(&now);
+	return now;
+}
+
+static void hold_button(bool down, uint32_t ms)
+{
+	zassert_ok(gpio_emul_input_set(DEVICE_DT_GET(DT_NODELABEL(gpio0)), 5, down ? 0 : 1));
+	loop(ms);
+}
+
+static bool ring_is_green(void) { return (led_stub.last[0].g > 10U) && (led_stub.last[0].r == 0U); }
+
+/* One start of the device for all tests: the limit of the current is HIGH after it. */
+static void *setup(void)
+{
+	struct power_cap_config cfg;
+	struct led_out_config lcfg;
+	static const struct app_flash areas = {.settings = &settings.api};
+	int identity;
+
+	zassert_equal(psa_crypto_init(), PSA_SUCCESS);
+	inputs_good();
+	hw_fake_reset();
+	hw_fake.cause = POWER_RESET_POWER_ON;
+	led_stub_reset();
+	fake_init(&settings, 1U);
+	app_power_cap_config(&cfg);
+	app_led_out_config(&lcfg);
+	zassert_ok(power_cap_zephyr_init(&cfg, &lcfg));
+	zassert_ok(button_zephyr_init());
+	hold_button(false, 0U);
+	zassert_false(update_job_busy());
+	zassert_ok(update_job_init(&flash));
+	zassert_ok(app_start(&areas, NULL, false, &identity));
+	loop(BUTTON_START_MS + 2000U);
+	return NULL;
+}
+
+static void before(void *unused)
+{
+	ARG_UNUSED(unused);
+	(void)memset(&slot, 0, sizeof(slot));
+	(void)memset(&fake_restart, 0, sizeof(fake_restart));
+	zassert_ok(update_job_init(&flash)); /* also after RESTART */
+	flow_thread_light(true);
+	both(3000U);
+	zassert_true(ring_is_green());
+	zassert_false(is_default());
+}
+
+static void begin(uint32_t size)
+{
+	zassert_ok(update_job_begin(mine, size));
+	both(100U);
+	zassert_equal(state().state, UPDATE_RECEIVE, "%d", state().error);
+}
+
+static void send(const uint8_t *file, uint32_t size)
+{
+	for (uint32_t at = 0U; at < size; at += UPDATE_PIECE_MAX) {
+		zassert_ok(update_job_piece(mine, at, &file[at], MIN(UPDATE_PIECE_MAX, size - at)));
+	}
+	zassert_ok(update_job_end(mine));
+}
+
+static void expect_normal(int error)
+{
+	zassert_equal(state().state, UPDATE_NONE);
+	zassert_equal(state().error, error, "%d", state().error);
+	zassert_equal(slot.marks, 0U);
+	zassert_false(update_job_busy());
+	both(3000U);
+	zassert_true(ring_is_green(), "the normal light comes back");
+	zassert_false(is_default(), "and its current");
+	zassert_equal(fake_restart.restarts, 0U);
+}
+
+/* ---- */
+
+ZTEST(update_job, test_a_good_file)
+{
+	uint32_t passes = 0U;
+
+	flow_thread_light(false);
+	loop(1200U);
+	zassert_ok(update_job_begin(mine, sizeof(file_good)));
+	zassert_true(update_job_busy());
+	for (int i = 0; i < 5; i++) {
+		zassert_false(update_job_server_pass());
+	}
+	zassert_equal(state().state, UPDATE_WAIT_LIGHT, "the main loop did not run");
+	zassert_equal(slot.opens, 0U, "no erase before the light");
+	both(100U);
+	zassert_equal(state().state, UPDATE_RECEIVE);
+	zassert_equal(slot.opens, 1U);
+	send(file_good, sizeof(file_good));
+	zassert_equal(slot.marks, 0U);
+	while (update_job_server_pass()) {
+		passes++;
+		zassert_equal(slot.marks, 0U, "no mark before the end of the checks");
+	}
+	zassert_between_inclusive(passes, 3U, 5U, "16 KB in a pass: %u", passes);
+	zassert_equal(state().state, UPDATE_RESTART);
+	zassert_equal(slot.marks, 1U);
+	both(2900U);
+	zassert_equal(fake_restart.restarts, 0U, "the page reads the state");
+	zassert_equal(state().state, UPDATE_RESTART);
+	expect_safe();
+	both(200U);
+	zassert_true(fake_restart.restarts > 0U);
+	zassert_equal(fake_restart.reset, RESET_NONE, "no reset of the settings");
+}
+
+/* SW-040: each wrong property has its own reason, and the firmware goes on. */
+ZTEST(update_job, test_refused_files)
+{
+	static const struct {
+		const uint8_t *file;
+		uint32_t size;
+		int error;
+	} all[] = {
+	    {file_other_key, sizeof(file_other_key), -EACCES},
+	    {file_no_signature, sizeof(file_no_signature), -EACCES},
+	    {file_no_record, sizeof(file_no_record), -ENODEV},
+	    {file_good, sizeof(file_good) - 1U, -ENOEXEC},
+	};
+	static uint8_t damaged[sizeof(file_good)];
+
+	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {
+		begin(all[i].size);
+		send(all[i].file, all[i].size);
+		both(1000U);
+		expect_normal(all[i].error);
+	}
+	(void)memcpy(damaged, file_good, sizeof(damaged));
+	damaged[20000] ^= 1U;
+	begin(sizeof(damaged));
+	send(damaged, sizeof(damaged));
+	both(1000U);
+	expect_normal(-EBADMSG);
+	(void)memcpy(slot.running, &file_good[32U + 40000U + 16U + 8U], 32U);
+	zassert_ok(update_job_init(&flash));
+	begin(sizeof(file_good));
+	send(file_good, sizeof(file_good));
+	both(1000U);
+	expect_normal(-EALREADY);
+	slot.running_rc = -EIO;
+	zassert_equal(update_job_init(&flash), -EIO);
+}
+
+ZTEST(update_job, test_the_end_of_an_upload)
+{
+	struct update_info now;
+
+	begin(sizeof(file_good));
+	zassert_ok(update_job_piece(mine, 0U, file_good, 4096U));
+	zassert_equal(update_job_piece(other, 4096U, &file_good[4096], 4096U), -EPERM);
+	zassert_equal(update_job_end(other), -EPERM);
+	zassert_equal(update_job_cancel(other), -EPERM);
+	update_job_session_gone(other);
+	now = state();
+	zassert_equal(now.next, 4096U);
+	zassert_equal(now.size, sizeof(file_good));
+	zassert_equal(slot.writes, 1U);
+	zassert_ok(update_job_cancel(mine));
+	expect_normal(-ECANCELED);
+
+	begin(sizeof(file_good));
+	update_job_session_gone(mine);
+	expect_normal(-ECONNRESET);
+
+	begin(sizeof(file_good));
+	both(59000U);
+	zassert_equal(state().state, UPDATE_RECEIVE);
+	expect_safe();
+	both(1500U);
+	expect_normal(-ETIMEDOUT);
+}
+
+/* The session ends while the hash is open; then a good file must still pass. */
+ZTEST(update_job, test_the_session_ends_during_the_check)
+{
+	begin(sizeof(file_good));
+	send(file_good, sizeof(file_good));
+	zassert_true(update_job_server_pass());
+	zassert_true(update_job_server_pass());
+	update_job_session_gone(mine);
+	zassert_false(update_job_server_pass());
+	expect_normal(-ECONNRESET);
+	begin(sizeof(file_good));
+	send(file_good, sizeof(file_good));
+	both(1000U);
+	zassert_equal(state().state, UPDATE_RESTART);
+	zassert_equal(slot.marks, 1U);
+}
+
+/* A main loop that does not show the update: no erase, and an error after 5 s. */
+ZTEST(update_job, test_no_light)
+{
+	zassert_ok(update_job_begin(mine, sizeof(file_good)));
+	for (int i = 0; i < 24; i++) {
+		(void)update_job_server_pass();
+		k_msleep(200);
+	}
+	zassert_equal(state().state, UPDATE_WAIT_LIGHT);
+	k_msleep(400);
+	(void)update_job_server_pass();
+	zassert_equal(slot.opens, 0U);
+	expect_normal(-ETIME);
+}
+
+/* The answer of the main loop for an upload that is over does not count for the next one. */
+ZTEST(update_job, test_an_old_light)
+{
+	zassert_ok(update_job_begin(mine, sizeof(file_good)));
+	loop(200U);
+	zassert_ok(update_job_cancel(mine));
+	loop(3000U);
+	zassert_true(ring_is_green());
+	zassert_ok(update_job_begin(mine, sizeof(file_good)));
+	(void)update_job_server_pass();
+	zassert_equal(state().state, UPDATE_WAIT_LIGHT);
+	zassert_equal(slot.opens, 0U);
+	both(100U);
+	zassert_equal(state().state, UPDATE_RECEIVE);
+	zassert_ok(update_job_cancel(mine));
+}
+
+/* The button does nothing, also with a press that ends after the update. */
+ZTEST(update_job, test_the_button)
+{
+	begin(sizeof(file_good));
+	hold_button(true, 200U);
+	hold_button(false, 200U);
+	zassert_true(flow_thread_light_on());
+	hold_button(true, 11000U);
+	expect_safe();
+	hold_button(false, 200U);
+	zassert_equal(fake_restart.restarts, 0U);
+	hold_button(true, 6000U);
+	zassert_ok(update_job_cancel(mine));
+	loop(6000U);
+	hold_button(false, 200U);
+	zassert_equal(fake_restart.restarts, 0U);
+	zassert_true(flow_thread_light_on());
+	hold_button(true, 200U);
+	hold_button(false, 200U);
+	zassert_false(flow_thread_light_on(), "the next press counts");
+}
+
+/* SW-042: a reset that is not complete. */
+ZTEST(update_job, test_an_open_reset)
+{
+	static const uint8_t kind = RESET_FACTORY;
+
+	zassert_ok(cfg_service_set(CFG_SETTINGS, CFG_ID_RESET, &kind, 1U));
+	zassert_equal(update_job_begin(mine, sizeof(file_good)), -EBUSY);
+	zassert_false(update_job_busy());
+	zassert_ok(cfg_service_wipe(CFG_SETTINGS));
+	loop(500U);
+	begin(sizeof(file_good));
+	zassert_equal(update_job_begin(mine, sizeof(file_good)), -EBUSY, "one runs");
+	zassert_ok(update_job_cancel(mine));
+}
+
+ZTEST_SUITE(update_job, NULL, setup, before, NULL, NULL);

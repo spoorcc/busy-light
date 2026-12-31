@@ -237,7 +237,7 @@
 - **Level:** Unit and integration (native_sim)
 - **Procedure:** Record each erase and write of the settings area during start, saves, a full area and a wipe. The part on the board (loop period and interrupt time during a write) needs the board.
 - **Expected result / pass criteria:** as SW-024.
-- **Automated:** yes (plan 33)
+- **Automated:** yes (plan 33). The slot of a new firmware: `sw/app/tests/update_job` looks at the ring and the current at each erase and write; the stop of the processor needs the board (plan 40, step 7)
 - **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, `native_sim`. The part on the board is not run)
 
 ### TC-373 Wipe of the settings
@@ -390,7 +390,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-039
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/update_rx`, `sw/app/tests/update_job`, `sw/app/tests/web_login` (other sessions, and the end of a session). Open: the web requests and the board (plan 40, steps 6 and 7)
 - **Evidence:** TBD
 
 ### TC-402 Check before the first start
@@ -399,7 +399,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-040
-- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file). Open: the mark for the first start, the simulation and the board (plan 40, steps 4 to 7)
+- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file), `sw/app/tests/update_job`, `sw/app/tests/update_flash` (the mark only after all checks). Open: the simulation and the board (plan 40, steps 6 and 7)
 - **Evidence:** TBD
 
 ### TC-403 Stored data before the confirmation
@@ -417,7 +417,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-042
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update). Open: the time before the confirmation (plan 40, step 5)
 - **Evidence:** TBD
 
 ### TC-405 Result of an update

@@ -23,6 +23,9 @@
 #include "web/web_setup.h"
 #include "wifi/wifi_thread.h"
 #endif
+#if defined(CONFIG_LUMNAL_UPDATE)
+#include "update/update_job.h"
+#endif
 #if defined(CONFIG_LUMNAL_SIM_PANEL)
 #include <posix_board_if.h>
 
@@ -87,6 +90,12 @@ int main(void)
 	if (rc != 0) {
 		LOG_ERR("no button: %d", rc);
 	}
+#if defined(CONFIG_LUMNAL_UPDATE)
+	rc = update_job_init(update_flash_get()); /* before the threads */
+	if (rc != 0) {
+		LOG_ERR("the hash of this firmware: %d", rc);
+	}
+#endif
 #if defined(CONFIG_LUMNAL_WIFI)
 	radio = wifi_port_get();
 #endif

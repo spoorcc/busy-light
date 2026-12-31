@@ -26,7 +26,7 @@ case "$PART" in all | unit | sanitize) ;; *) echo "ci_sw: unknown part $PART" >&
 SRC=sw/app/src
 PURE_C=(button/button device_pattern reset power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records wifi/wifi_plan wifi/wifi_record
   wifi/captive_dns net/push_body net/text_out web/web_json web/web_login
-  poll/connection poll/jenkins_body poll/poll_plan update/image_check)
+  poll/connection poll/jenkins_body poll/poll_plan update/image_check update/update_rx)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
 FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
 FLOW_C=("${FULL_FLOW[@]}" flow_desc flow_export flow_credentials)
@@ -105,7 +105,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
     --filter "$ROOT/$SRC/.*" --json "$TWISTER_OUT/coverage.json"
   gcov_args=(-r "$ROOT" -a "$TWISTER_OUT/coverage.json" --merge-mode-functions separate)
   for m in button/button device_pattern power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit net/text_out wifi/wifi_plan wifi/wifi_record wifi/captive_dns web/web_json web/web_login \
-    poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock update/image_check \
+    poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock update/image_check update/update_rx \
     "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
       --fail-under-branch 100
@@ -116,7 +116,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
     --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/(http_request|push_body|push_http|net_limit|text_out)\.c" \
     --exclude "$ROOT/$SRC/(wifi/(wifi_plan|wifi_record|captive_dns)|web/web_(json|login))\.c" \
     --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan|poll_lookup|poll_clock)\.c" \
-    --exclude "$ROOT/$SRC/update/image_check\.c" \
+    --exclude "$ROOT/$SRC/update/(image_check|update_rx)\.c" \
     --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \
     --exclude "$ROOT/$SRC/(main|led_driver_stub)\.c" --exclude "$ROOT/$SRC/sim/.*" --txt --fail-under-line 90 \
     --fail-under-branch 80

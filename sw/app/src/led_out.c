@@ -192,3 +192,8 @@ void led_out_poll(struct led_out_ctx *o)
 		o->last_budget_ua = budget_ua;
 	}
 }
+
+bool led_out_settled(const struct led_out_ctx *o)
+{
+	return o->have_request && (o->budget(o->budget_user) == o->last_budget_ua);
+}

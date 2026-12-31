@@ -55,6 +55,32 @@ ZTEST(button, test_the_times)
 	}
 }
 
+/* An update or something else took the button away: what is down now never counts. */
+ZTEST(button, test_an_ignored_press)
+{
+	hold(true, 6000U);
+	b = (struct button){.started = b.started, .ignored = true};
+	hold(true, 12000U);
+	zassert_equal(button_pattern(&b, now), DP_NONE);
+	hold(false, 1000U);
+	zassert_equal(actions(), 0U);
+	hold(true, 200U);
+	hold(false, 100U);
+	zassert_equal(seen[BA_LIGHT], 1U, "the next one counts");
+	/* from the start of the device */
+	b = (struct button){.ignored = true};
+	now = BUTTON_START_MS - 100U;
+	clear();
+	hold(true, 200U);
+	zassert_true(b.started);
+	b = (struct button){.ignored = true};
+	now = 5U;
+	hold(false, 10U);
+	hold(true, 100U);
+	hold(false, 100U);
+	zassert_equal(actions(), 0U, "a press that begins before 10 s");
+}
+
 ZTEST(button, test_the_bounce)
 {
 	hold(true, 29U); /* no press at all */

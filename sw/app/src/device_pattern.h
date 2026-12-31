@@ -18,6 +18,7 @@ enum device_pattern {
 	DP_READY,
 	DP_CONN_LOST,
 	DP_RESET,
+	DP_UPDATE, /* a new firmware arrives (SYS-029) */
 	DP_COUNT
 };
 

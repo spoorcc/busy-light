@@ -1,0 +1,10 @@
+--- a/sw/app/src/update/update_rx.c
++++ b/sw/app/src/update/update_rx.c
+@@ -159,7 +159,6 @@
+ void update_rx_session_gone(struct update_rx *u, const uint8_t session[UPDATE_SESSION_LEN])
+ {
+ 	if (same_session(u, session)) {
+-		update_rx_stop(u, -ECONNRESET);
+ 	}
+ }
+ 

@@ -84,6 +84,9 @@ static bool flow_is_dead(struct frame_mux *m, uint32_t now_ms)
 static enum frame_mux_rank choose(const struct frame_mux *m, const struct frame_mux_device *device,
 				  bool dead)
 {
+	if (device->update) {
+		return FRAME_MUX_UPDATE;
+	}
 	if (device->off) {
 		return FRAME_MUX_OFF;
 	}
@@ -106,6 +109,9 @@ static void compose(const struct frame_mux *m, uint32_t now_ms, struct flow_fram
 {
 	flow_clear(f, sizeof(*f));
 	switch (m->rank) {
+	case FRAME_MUX_UPDATE:
+		device_pattern_frame(DP_UPDATE, f, 0U);
+		break;
 	case FRAME_MUX_OFF:
 		break;
 	case FRAME_MUX_PATTERN:
@@ -173,7 +179,7 @@ static void send(struct frame_mux *m, uint32_t now_ms)
 
 void frame_mux_step(struct frame_mux *m, uint32_t now_ms)
 {
-	struct frame_mux_device device = {false, DP_NONE, 100U};
+	struct frame_mux_device device = {false, false, DP_NONE, 100U};
 	struct flow_frame candidate;
 	enum frame_mux_rank rank;
 
@@ -196,4 +202,9 @@ void frame_mux_step(struct frame_mux *m, uint32_t now_ms)
 	}
 	send(m, now_ms);
 	m->started = true;
+}
+
+bool frame_mux_shows_update(const struct frame_mux *m)
+{
+	return m->rank == FRAME_MUX_UPDATE; /* the flash stage never holds it */
 }

@@ -29,7 +29,9 @@ from simulation import (
     EXE,
     FLOW,
     HIGH_UA,
+    IDLE,
     JSON_TYPE,
+    PATTERN,
     PENDING,
     PORT,
     ROOT,
@@ -66,6 +68,22 @@ def page(sim: Simulation) -> Iterator[Page]:
 
 
 # ---- the frames of the firmware ----
+
+
+def test_the_page_has_a_name_for_each_rank() -> None:
+    header = (ROOT / "sw/app/src/frame_mux.h").read_text(encoding="utf-8")
+    ranks = re.search(r"enum frame_mux_rank \{(.*?)\};", header, re.S)
+    page = (ROOT / "sw/app/src/sim/panel.html").read_text(encoding="utf-8")
+    names = re.search(r"const RANKS = (\[.*?\]);", page)
+    assert ranks and names
+    known = re.findall(r"FRAME_MUX_(\w+)", ranks[1])
+    assert (known.index("PATTERN"), known.index("FLOW"), known.index("IDLE")) == (
+        PATTERN,
+        FLOW,
+        IDLE,
+    )
+    assert len(json.loads(names[1])) == len(known)
+    assert json.loads(names[1])[FLOW] == "Flow"
 
 
 def test_start_state(sim) -> None:

@@ -1,0 +1,11 @@
+--- a/sw/app/src/update/update_job.c
++++ b/sw/app/src/update/update_job.c
+@@ -176,7 +176,7 @@
+ 	} else if (!restarting) {
+ 		restarting = true;
+ 		restart_ms = now_ms;
+-	} else if ((now_ms - restart_ms) >= UPDATE_RESTART_MS) {
++	} else if ((now_ms - restart_ms) >= (UPDATE_RESTART_MS / 10U)) {
+ 		restart_hw_now();
+ 	} else {
+ 		/* the page can still read the state */
