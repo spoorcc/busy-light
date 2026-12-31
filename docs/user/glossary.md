@@ -16,3 +16,5 @@ Each term has one approved name. Use it in the manual, the packaging, the firmwa
 | flow | The rules that change messages into light. | scenario, program |
 | set up again | A press of 5 to 10 seconds. It removes the network and the Lumnal password. | soft reset |
 | factory reset | A press of 10 to 20 seconds, or the button in the web interface. It removes all settings. | hard reset |
+| fingerprint | The short text that identifies one Lumnal. A server compares it before it sends the push token. | hash, pin (except as a field name) |
+| build agent | A computer that runs builds for a Jenkins server. | runner, slave, node |

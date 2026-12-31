@@ -721,3 +721,12 @@
 - **Expected result / pass criteria:** each chip has one evidence file; each link from a part points at an entry that exists; a part without evidence stops the build.
 - **Automated:** yes
 - **Evidence:** test run of 2026-12-25, `docs/journal/2026-12-25-design-guide.md`
+
+### TC-398 Jenkins shows builds on Lumnal without a change to a job
+
+- **Verifies:** SYS-003, SYS-004, SYS-033, SYS-034
+- **Level:** Integration
+- **Procedure:** (1) `python3 -m pytest scripts/tests/test_lumnal_jenkins.py`. (2) Run Jenkins with the plugin Groovy Events Listener, `scripts/lumnal_jenkins.groovy` and one build agent. Run builds with each result, on the agent and on the controller. (3) The same with a Lumnal, by a person who follows `docs/site/how-to/connect-jenkins.md` without help.
+- **Expected result / pass criteria:** each Lumnal shows only its own builds, with `building` and then the result. A repeat arrives at each scheduled time. A device with another fingerprint gets no token. A Lumnal that is off does not make a build longer.
+- **Automated:** step 1 only
+- **Evidence:** `docs/verification/reports/jenkins-plugin-script.md` (steps 1 and 2, 2026-12-31, with a server in place of Lumnal). Step 3 is not run

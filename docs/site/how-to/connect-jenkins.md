@@ -18,10 +18,17 @@ Try the [live web interface demo](../explanation/web-interface-flow.md).
 :::{figure} ../_art/jenkins/00-tell.svg
 :alt: The Jenkins server sends the build state to Lumnal. Lumnal does not ask.
 
-**Tell.** Jenkins sends each state to Lumnal. You add steps to the job.
+**Tell.** Jenkins sends each state to Lumnal, for all jobs or for one job.
 :::
 
 ::::
+
+| What you want to see | Route | What changes in Jenkins |
+|---|---|---|
+| One job, or one branch of a pipeline | [Route 1](#route-1-lumnal-asks-jenkins) | Nothing |
+| The builds of one build agent | [Route 2, for all jobs](#for-all-jobs-with-a-plugin) | One plugin. No job changes |
+| All jobs of a team | [Route 2, for all jobs](#for-all-jobs-with-a-plugin) | One plugin. No job changes |
+| One job, and the job can change | [Route 2, for one job](#for-one-job-with-steps-in-the-job) | Two steps and a timer job |
 
 ## Route 1: Lumnal asks Jenkins
 
@@ -132,6 +139,82 @@ Tap **Copy**. Tap **Done**. Lumnal returns to **Sources**.
 :::{warning}
 The token is a password. Store it as a secret in Jenkins, not in the job text.
 :::
+
+### For all jobs, with a plugin
+
+The Jenkins plugin [Groovy Events Listener](https://plugins.jenkins.io/groovy-events-listener-plugin) runs one script for all jobs. No job and no Jenkinsfile changes.
+
+**Time:** 15 minutes. **Before you start:** you must be an administrator of Jenkins 2.555.3 or later. The Jenkins server must reach the address of Lumnal. The build agent does not send the messages.
+In the web interface of Lumnal, open **Light** and select the flow `default-status`.
+
+:::{warning}
+The plugin runs the script with all the rights of Jenkins. Read the script before you use it. An administrator can read the token.
+:::
+
+1. In Jenkins, open **Manage Jenkins**, then **Plugins**.
+2. Install **Groovy Events Listener** and **Plain Credentials**.
+3. In the web interface of Lumnal, open **Messages from a server**.
+4. Select **Make a new token**.
+
+   Expected result: Lumnal shows a command. It has the fingerprint after `sha256//` and the token after `Bearer`.
+5. In Jenkins, open **Manage Jenkins**, then **Credentials**.
+6. In the **System** store, add a credential of the kind **Secret text** with the token.
+7. Give the credential the ID `lumnal-1`.
+8. Open **Manage Jenkins**, then **System**.
+9. Find the section **Groovy Events Listener Plugin**.
+10. Copy the text of [`lumnal_jenkins.groovy`](repo:scripts/lumnal_jenkins.groovy) into **Groovy Code**.
+11. Change the lines below `def lights` for your Lumnal. Remove the lines that you do not use.
+12. Select **Advanced**.
+13. Set **Schedule time** to `2`.
+14. Select **Save**.
+
+    Expected result: after 2 minutes, the log of Jenkins has no line with `Lumnal`. Start a build: the ring shows **building**.
+
+Use one line for each Lumnal:
+
+| Field | Value |
+|---|---|
+| `url` | The address of Lumnal, for example `https://192.168.1.50` |
+| `pin` | The text after `sha256//` in the command, without the quotation mark |
+| `credential` | The ID of the credential with the token |
+| `agent` | The name of a build agent. Lumnal shows the last build that used this agent |
+| `job` | A pattern for the full names of the jobs. Use it in place of `agent` |
+
+This line is for a Lumnal beside the build agent `runner-1`. The light holds the last result until the next build starts:
+
+```groovy
+[url: 'https://192.168.1.50', pin: '…', credential: 'lumnal-1', agent: 'runner-1'],
+```
+
+This line is for a Lumnal on the desk of a team. It shows all jobs in the folder `team-a`:
+
+```groovy
+[url: 'https://192.168.1.51', pin: '…', credential: 'lumnal-2', job: 'team-a/.*'],
+```
+
+If more than one job fits the pattern, Lumnal shows the last change. A new build can hide the failure of another job.
+If an agent runs more than one build at the same time, Lumnal shows the build that started last.
+
+The script sends the state again at each scheduled time. This corrects a lost message, and Lumnal does not show that the state is old.
+After a restart of Jenkins, it sends only a sign of life until the next build.
+
+**If it does not work:** open **Manage Jenkins**, then **System Log**, and find the lines with `Lumnal`.
+
+| Line in the log | What to do |
+|---|---|
+| `no credential of the kind Secret text` | Compare the ID in the script with the ID of the credential. Use the **System** store. |
+| `another fingerprint` | Copy the fingerprint again. It changes after a factory reset. |
+| `answer 401` | Make a new token, and change the credential. |
+| `answer 409` | Select a flow for messages in Lumnal, for example `default-status`. |
+| `answer 429`, `answer 503` or `Connection refused` | Lumnal is busy. The script tries 3 times. |
+| `timed out` or `No route to host` | Make sure that Lumnal is on, and that the Jenkins server can reach it. |
+
+:::{note}
+This was tested on a PC with Jenkins 2.596, version 2.343 of the plugin and a server in place of Lumnal. It was not tested with a real Lumnal. See the
+[test report](repo:docs/verification/reports/jenkins-plugin-script.md).
+:::
+
+### For one job, with steps in the job
 
 ::::{container} panel-row
 
