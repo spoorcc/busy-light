@@ -1,6 +1,6 @@
 # Wi-Fi on a development board: procedure and results
 
-- **Status:** Draft (assistant, 2026-12-26). Section 1, M1 to M5, T1, T2 and T4 were run on 2026-12-30, after four corrections: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
+- **Status:** Draft (assistant, 2026-12-26). Section 1, M1 to M5, M8, T1, T2 and T4 were run on 2026-12-30 and 2026-12-31, after corrections: [report](reports/wifi-board-2026-12-30.md). All other steps are not run.
 - **Traces:** plan 39 section 6.4, SYS-012, SYS-013, SYS-026 (Draft), SYS-034, SYS-042, SW-002, SW-032, SW-033, RISK-072, ADR-0002.
 - **Board:** ESP32-C3-DEVKITM-1-N4X. It has no 36 LEDs, no button of ours and no supply detection. It answers questions about memory, radio and network only.
 - Values in square brackets are working values of the assistant.
@@ -55,7 +55,7 @@ Do each step without a restart, so that the lowest value stays. After each step,
 | M5 | A poll of Jenkins each 10 s and 10 push messages at the same time, for 10 min | 17 224 of 55 316 (31 %) | 29 828 of 60 000 (50 %) | In part, 2026-12-30: single messages yes, groups of ten no; see the report |
 | M6 | A change to another network, and back | | | |
 | M7 | The router off for 5 min, then on | | | |
-| M8 | M4 and M5 for 12 hours | | | |
+| M8 | M4 and M5 for 12 hours | 18 684 of 63 252 (29 %) | 21 896 of 52 000 (42 %) | Yes, 2026-12-31, with a script; groups of ten in part, polls each 30 s |
 
 | Result | Decision for the owner |
 |---|---|

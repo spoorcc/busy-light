@@ -1,8 +1,8 @@
 # Wi-Fi firmware on a development board, 2026-12-30
 
-- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M5, T1, T2 and T4.
+- **Status:** Draft (record of the assistant, no review). **Procedure:** [wifi-board-procedure](../wifi-board-procedure.md), section 1, steps M1 to M5, M8, T1, T2 and T4.
 - **Traces:** plan 39 section 6.4, D123, SYS-013, SYS-026 (Draft), SW-033, RISK-072, ADR-0002.
-- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free. With the final memory split and buffers it has 33 % free.
+- **Result:** the firmware starts on the chip and opens the setup network. The Wi-Fi heap has 16 % free before a phone connects. That is below the working value of 25 %. The first phone found two stacks that were too small, which stopped the device. Then the Wi-Fi heap was too small for the setup page, and the options for the time limits of a connection were off. After these corrections the setup with an Android phone works, with 22 % of the Wi-Fi heap free. With the final memory split and buffers it has 33 % free. A run of 12 h under load had no restart and no sign of a leak, with 29 % free at the lowest.
 
 ## Board and image
 
@@ -163,8 +163,7 @@ So the device does not lose its answers. The Wi-Fi library holds them and sends 
 
 **Correction:** 32 send buffers and AMPDU, with the power saving on. The receive buffers stay reduced. `check_wifi_image.py` refuses an image without them. The lowest free value of the system heap was 18 576 of 63 284 bytes (29 %) in this run, without a phone setup.
 
-**Not known:** why the library holds the frames; its source is closed. The correction has one run with the scan. The setup with a phone came later on the same day. A long run with this setting is not done.
-**The run of 12 h (M8) cannot pass before this is solved.**
+**Not known:** why the library holds the frames; its source is closed. The correction has one run with the scan. The setup with a phone came later on the same day. The run of 12 h (M8) came after it, without a stall.
 
 ## Open ports
 
@@ -225,10 +224,38 @@ The value is above the working value of 25 %. It is one setup with one phone. Th
 **Open fault: the answer to the factory reset did not arrive.** A script sent the request at 21:33. The device did the reset, but the script had no answer and stopped at its time limit of 15 s. One try was made.
 Probable cause, from the code and not tested: `serve()` closes the connection and calls `begin_reset()` immediately, so the chip can restart before the radio sends the answer. The web page can then show an error after a good reset. The change of the network (`change_network`) uses the same order and was not tried.
 
+## Run of 12 hours (M8)
+
+2026-12-30 21:43 to 2026-12-31 09:43, image of commit `5604e965`, no restart after the setup with the phone. A script on a computer in the same network did the load of M4 and M5 together:
+
+- single messages, about each 2.6 s, and ten messages at the same time each minute
+- a false Jenkins (TLS), flow `meeting-and-build`
+- a request for the state each 5 s, in place of an open page.
+
+One difference from the procedure: the flow asks Jenkins each 30 s, not each 10 s.
+
+| Measure | Result |
+|---|---|
+| Restarts, changes of the Wi-Fi state | None |
+| Single messages | 19 722 of 19 722 accepted: 0.55 s (median), 2.29 s at most |
+| Ten at the same time | 2 178 of 7 190 accepted (30 %). SW-002 permits a refusal |
+| Requests of the "page" | 6 803 of 7 326 answered (93 %). One answer was 401, and the login after it was good |
+| Polls of Jenkins | 1 302 good. 138 failed: 69 in the connection, 69 in the TLS handshake. Never two in a row: the longest time between two good polls was 60 s |
+| Lowest free, system heap | 18 684 of 63 252 bytes (29 %) |
+| Lowest free, TLS heap | 21 896 of 52 000 bytes (42 %) |
+| Free between two loads | System 33 736 bytes at 22:18 and at the end; TLS 51 968 bytes at both |
+| Ping, 3 packets each 5 min | An answer each time. 5 packets lost, in 4 of the groups |
+
+**No sign of a leak:** between the loads the free memory came back to about the same value during the run.
+
+**The failed polls come from the groups of ten.** 131 of the 138 failed polls were at most 4 s from a line about dropped packets, and these lines come with the groups. The other 7 were about 60 s from the nearest line, so probably beside a group that dropped no packet: 8 of the 718 groups have no such line. In 7 of the 12 hours no poll failed. The time of the failed page requests was not recorded.
+
+The log has about 13 000 lines "Failed to allocate net buffer", about 18 in each group. They are received packets that the device dropped, not a failed allocation of a heap. The table of section 2 of the procedure asks for "no failed allocation"; the owner decides if this result is good enough.
+
 ## RGB LED
 
 From 12:42 the computer sent `meeting` and `free` one after the other. The owner saw the LED change between red and green. The brightness was not measured.
 
 ## Not run
 
-M6 to M8, T3, R1 to R12, S1 to S4 and S6. Most of them need a phone and the password of a home network.
+M6, M7, T3, R1 to R12, S1 to S4 and S6. Most of them need a phone and the password of a home network.
