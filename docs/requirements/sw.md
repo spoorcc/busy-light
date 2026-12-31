@@ -523,4 +523,4 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
 - **Note:** A protected buffer is one that the compiler gives a mark: 8 bytes or more, in code that we compile. The closed Wi-Fi library of the chip vendor has no marks; its threads have the stack limit.
-- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D125; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-037.md`; values in square brackets stay open until measured)
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D125, criteria D126; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-037.md`; values in square brackets stay open until measured)

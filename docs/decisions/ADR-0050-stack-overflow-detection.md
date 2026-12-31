@@ -1,6 +1,6 @@
 # ADR-0050: Detection of a stack overflow on the ESP32-C3
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-31, D126)
 - **Date:** 2026-12-31
 - **Deciders / reviewers:** Ben Spoor (owner)
 - **Related:** SW-037, SW-010, SW-002, RISK-018, RISK-072
