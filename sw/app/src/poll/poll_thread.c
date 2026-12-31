@@ -158,6 +158,16 @@ void poll_thread_online(bool online, uint32_t dhcp_time_server)
 	k_sem_give(&changed);
 }
 
+bool poll_thread_old(void)
+{
+	bool old;
+
+	take();
+	old = now.c.old;
+	give();
+	return old;
+}
+
 void poll_thread_info(struct poll_info *to)
 {
 	(void)memset(to, 0, sizeof(*to));
@@ -166,6 +176,7 @@ void poll_thread_info(struct poll_info *to)
 	(void)memcpy(to->user, now.c.user, sizeof(to->user));
 	(void)memcpy(to->time_server, now.c.time_server, sizeof(to->time_server));
 	to->token = now.c.token[0] != '\0';
+	to->old = now.c.old;
 	to->cert = now.cert;
 	to->reason = now.reason;
 	to->http = now.http;

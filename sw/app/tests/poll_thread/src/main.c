@@ -637,7 +637,7 @@ ZTEST(poll_thread, test_the_start_with_a_stored_connection)
 			c.cert_len = sizeof(leaf);
 			zassert_ok(connection_check(&c));
 			n = connection_encode(&c, data, sizeof(data));
-			data[0] += (damage == 1) ? 1U : 0U; /* a version that we do not know */
+			data[0] += (damage == 1) ? 2U : 0U; /* a version that we do not know */
 			store(data, n);
 			fake_power_on(&flash);
 			zassert_ok(cfg_service_init(CFG_CONNECTION, &flash.api));
@@ -655,6 +655,39 @@ ZTEST(poll_thread, test_the_start_with_a_stored_connection)
 	}
 	zassert_equal(client.place, NET_LIMIT_POLL);
 	zassert_ok(set("https://a.example/a"), "a damaged one can be replaced");
+}
+
+/* TC-400: a restart keeps the permission, and another server ends it. */
+ZTEST(poll_thread, test_old_encryption)
+{
+	static struct fake_flash copy;
+	static struct connection c;
+	k_tid_t poll = NULL;
+
+	fill(&c, "https://a.example/a");
+	c.old = true;
+	zassert_ok(poll_thread_set(&c));
+	zassert_false(poll_thread_old(), "the first save of a server");
+	fill(&c, "https://a.example/a");
+	c.old = true;
+	zassert_ok(poll_thread_set(&c));
+	zassert_true(poll_thread_old());
+	zassert_true(info().old);
+	loop(3000U);
+	copy = flash; /* restart() wipes */
+	restart();
+	k_thread_foreach(find_poll, &poll);
+	k_thread_abort(poll);
+	(void)memcpy(flash.mem, copy.mem, sizeof(flash.mem));
+	fake_power_on(&flash);
+	zassert_ok(cfg_service_init(CFG_CONNECTION, &flash.api));
+	poll_thread_start();
+	loop(3000U);
+	zassert_true(poll_thread_old());
+	fill(&c, "https://b.example/a");
+	c.old = true;
+	zassert_ok(poll_thread_set(&c));
+	zassert_false(poll_thread_old());
 }
 
 /* N14 */

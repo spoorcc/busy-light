@@ -52,6 +52,12 @@ ZTEST(jenkins_api, test_requests)
 	zassert_mem_equal(got.cert, "\1\2\3", 3U);
 	zassert_ok(parse("{\"url\":\"x\",\"cert\":\"\"}"));
 	zassert_equal(got.cert_len + strlen(got.user), 0U, "nothing of the last request");
+	zassert_false(got.old);
+	zassert_ok(parse("{\"url\":\"x\",\"old\":true}"));
+	zassert_true(got.old);
+	zassert_ok(parse("{\"url\":\"x\"}"));
+	zassert_false(got.old, "not given is off");
+	zassert_equal(parse("{\"url\":\"x\",\"old\":\"true\"}"), -JENKINS_API_BODY);
 	for (size_t i = 0U; i < ARRAY_SIZE(limits); i++) {
 		zassert_ok(parse(long_text(limits[i].key, limits[i].max, 'a')));
 		zassert_equal(parse(long_text(limits[i].key, limits[i].max + 1U, 'a')),
@@ -82,7 +88,8 @@ ZTEST(jenkins_api, test_answer)
 	static char answer[JENKINS_API_JSON_MAX];
 	static struct poll_info info;
 	const char *want =
-	    "{\"url\":\"https://a/b\",\"user\":\"u\",\"token\":true,\"time\":\"n\",\"cert\":"
+	    "{\"url\":\"https://a/"
+	    "b\",\"user\":\"u\",\"token\":true,\"old\":false,\"time\":\"n\",\"cert\":"
 	    "{\"name\":\"CA\",\"until\":\"2036-12-22\"},\"reason\":\"login\",\"http\":401,"
 	    "\"state\":\"\",\"age_s\":2,\"tries_left\":1,\"store\":\"pending\"}";
 	struct text_out t = {.to = answer, .cap = sizeof(answer)};
@@ -99,6 +106,10 @@ ZTEST(jenkins_api, test_answer)
 	jenkins_api_info(&t, &info, CFG_PENDING);
 	zassert_equal(t.len, strlen(want));
 	zassert_str_equal(answer, want);
+	info.old = true;
+	t.len = 0U;
+	jenkins_api_info(&t, &info, CFG_PENDING);
+	zassert_not_null(strstr(answer, ",\"old\":true,"));
 
 	(void)memset(info.url, 'u', CONNECTION_URL_MAX);
 	(void)memset(info.user, 'u', CONNECTION_TEXT_MAX);

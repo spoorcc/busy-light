@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Refuse options that open the device or weaken its keys (SYS-013, SYS-016, SYS-034), and expect
-the checks of the stacks (SW-037).
+the checks of the stacks (SW-037) and the mechanisms of TLS (SW-038).
 
 Use the .config of a build: it also has the options that Zephyr or a board switches on.
 
@@ -31,10 +31,21 @@ REQUIRED = {
 }
 
 
+# Only for an image with TLS.
+REQUIRED_TLS = {
+    "CONFIG_MBEDTLS_SSL_PROTO_TLS1_3": "the recommended version of TLS",
+    "CONFIG_MBEDTLS_SSL_EXTENDED_MASTER_SECRET": "TLS 1.2 is only permitted with it",
+    "CONFIG_MBEDTLS_X509_RSASSA_PSS_SUPPORT": "TLS 1.3 with a server that has an RSA key",
+}
+
+
 def findings(text: str) -> list[str]:
     on = set(re.findall(r"^(CONFIG_\w+)=y\s*$", text, re.MULTILINE))
+    required = REQUIRED | (
+        REQUIRED_TLS if {"CONFIG_NET_SOCKETS_SOCKOPT_TLS", "CONFIG_LUMNAL_POLL"} <= on else {}
+    )
     return [f"{option}: {why}" for option, why in FORBIDDEN.items() if option in on] + [
-        f"{option} is off: {why}" for option, why in REQUIRED.items() if option not in on
+        f"{option} is off: {why}" for option, why in required.items() if option not in on
     ]
 
 

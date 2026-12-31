@@ -8,6 +8,8 @@
 
 #include "poll_reason.h"
 
+struct mbedtls_x509_crt;
+
 #define POLL_CERT_NAME_MAX 64U
 
 struct poll_cert_info {
@@ -20,6 +22,9 @@ struct poll_cert_info {
 /* One X.509 certificate in DER form. It is an authority, or it signed itself. 0, or -EBADMSG. Any
  * thread. */
 int poll_cert_check(const uint8_t *der, size_t len, struct poll_cert_info *to);
+
+/* The length of the RSA key of a certificate; 0: it has another kind of key. */
+uint32_t poll_cert_rsa_bits(const struct mbedtls_x509_crt *crt);
 
 /* The reason for the flags that Mbed TLS gives for the certificate of a server. No flag: another
  * fault of TLS. */

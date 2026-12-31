@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import ssl
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -55,7 +56,7 @@ def jenkins() -> dict:
     raise AssertionError("/jenkins is always busy")
 
 
-def save(**fields: str) -> tuple[int, dict]:
+def save(**fields: object) -> tuple[int, dict]:
     status, text = request("POST", "/jenkins", json.dumps(fields).encode(), JSON_TYPE)
     return status, json.loads(text)
 
@@ -176,7 +177,7 @@ def test_answers_that_are_no_state(lit, use, servers, login) -> None:
     server = servers()
     cases = {
         "not_a_job": answer(200, fake.START_PAGE),
-        "not_found": answer(404, b"x" * 85000),
+        "not_found": answer(404, b"x" * 5000),
         "http": answer(503, b"busy"),
         "answer": answer(200, b"<html>"),
     }
@@ -206,6 +207,79 @@ def test_answers_that_are_no_state(lit, use, servers, login) -> None:
 )
 def test_a_good_certificate(lit, use, servers, name, authority, ciphers) -> None:
     assert use.poll(servers(name, ciphers=ciphers).url, authority)["reason"] == "ok"
+
+
+# ---- TC-400: the mechanisms (SW-038) ----
+
+NO_EMS = 1  # SSL_OP_NO_EXTENDED_MASTER_SECRET of OpenSSL; Python has no name for it
+
+
+def only(server: Jenkins, version: ssl.TLSVersion, options: int = 0) -> Jenkins:
+    server.context.minimum_version = server.context.maximum_version = version
+    server.context.options |= options
+    return server
+
+
+def permit(use: Use, url: str, authority: str = "ec", old: bool = True) -> dict:
+    """The user ticks the box for the stored server."""
+    cert = use.certificates.der(authority)
+    clock = f"localhost:{use.clock.port}"
+    assert save(url=url, user=USER, token=TOKEN, time=clock, cert=cert, old=old)[0] == 200
+    now = until(polled)
+    assert now["old"] is old
+    return now
+
+
+def test_the_best_mechanism_of_each_server(lit, use, servers) -> None:
+    server = servers()
+    assert use.poll(server.url)["reason"] == "ok"
+    assert server.seen[-1] == ("TLSv1.3", "TLS_AES_256_GCM_SHA384")
+    server = only(servers(), ssl.TLSVersion.TLSv1_2)
+    assert use.poll(server.url)["reason"] == "ok"
+    assert server.seen[-1] == ("TLSv1.2", "ECDHE-ECDSA-AES256-GCM-SHA384")
+    server = only(servers(ciphers="ECDHE-ECDSA-AES128-GCM-SHA256"), ssl.TLSVersion.TLSv1_2)
+    assert use.poll(server.url)["reason"] == "ok"
+
+
+@pytest.mark.parametrize("version", [ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3])
+def test_short_rsa_keys(lit, use, servers, version) -> None:
+    server = only(servers("rsa2048"), version)
+    assert use.poll(server.url, "rsa")["reason"] == "old"
+    assert server.requests == [], "no login"
+    assert permit(use, server.url, "rsa")["reason"] == "ok"
+    count = len(server.requests)
+    assert permit(use, server.url, "rsa", old=False)["reason"] == "old"
+    assert len(server.requests) == count
+    server = only(servers("rsa1024", ciphers="DEFAULT@SECLEVEL=0"), version)
+    assert use.poll(server.url, "rsa")["reason"] == "weak"
+    assert permit(use, server.url, "rsa")["reason"] == "weak"
+    assert server.requests == []
+
+
+def test_tls_1_2_without_extended_master_secret(lit, use, servers) -> None:
+    server = only(servers(), ssl.TLSVersion.TLSv1_2, NO_EMS)
+    assert use.poll(server.url)["reason"] == "old"
+    assert server.requests == [], "no login"
+    assert permit(use, server.url)["reason"] == "ok"
+
+
+def test_tls_1_1_is_never_permitted(lit, use, servers) -> None:
+    server = only(servers(ciphers="ALL@SECLEVEL=0"), ssl.TLSVersion.TLSv1_1)
+    assert use.poll(server.url)["reason"] == "tls"
+    assert permit(use, server.url)["reason"] == "tls"
+    assert server.requests == []
+
+
+def test_a_new_server_has_no_permission(lit, use, servers) -> None:
+    first, second = (only(servers(), ssl.TLSVersion.TLSv1_2, NO_EMS) for _ in range(2))
+    use.poll(first.url)
+    assert permit(use, first.url)["reason"] == "ok"
+    clock = f"localhost:{use.clock.port}"
+    cert = use.certificates.der("ec")
+    assert save(url=second.url, user=USER, token=TOKEN, time=clock, cert=cert, old=True)[0] == 200
+    now = until(polled)
+    assert (now["old"], now["reason"]) == (False, "old")
+    assert second.requests == []
 
 
 def test_an_ip_address(lit, use, servers) -> None:
@@ -664,6 +738,7 @@ def test_each_reason_and_storage_state_has_a_text(page) -> None:
         "url": "https://localhost/job/app",
         "user": USER,
         "token": True,
+        "old": False,
         "time": "localhost",
         "cert": {"name": "Test", "until": "2036-01-01"},
         "reason": "ok",

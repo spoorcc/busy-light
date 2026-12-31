@@ -1,6 +1,6 @@
 # ADR-0051: TLS versions and mechanisms
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-31, D128)
 - **Date:** 2026-12-31
 - **Deciders / reviewers:** Ben Spoor (owner)
 - **Related:** SW-038, SYS-034, SW-002, SW-028, RISK-010, RISK-072, ADR-0008 (its TLS version changes)
@@ -41,7 +41,7 @@ Scores 0 to 5, judgement of the assistant. Measured data: `docs/verification/rep
 C was not built. Its score for RAM is an estimate.
 
 ## Decision
-Option A (proposed).
+Option A.
 - Order: `TLS_AES_256_GCM_SHA384`, then ECDHE with AES-256-GCM, then ECDHE with AES-128-GCM.
 - The TLS library can offer Extended Master Secret but cannot require it. The firmware checks it itself, at the step that makes the keys (`mbedtls_ssl_derive_keys`, with the wrap option of the linker). This is before the login goes out.
 - The callback for each certificate refuses RSA keys below 3000 bits, or below 2048 bits with the permission of the user.
@@ -53,6 +53,12 @@ Option A (proposed).
 - Negative: with TLS 1.3 the library cannot ask the server for small records. A server that sends more than 6 KB in one record is refused.
 - The key exchange, the signatures and the certificate hashes stay admissible (P-256, ECDSA, SHA-256). The library has none of the recommended hybrid groups.
 - A Jenkins server with an RSA key of 2048 bits stops after the update, until the user gives the permission. The user documentation and the reason on the page must say so.
+
+## Found during the work
+- TLS 1.3 has only AES-256. The library takes the first suite of the client, and many browsers put AES-128 first. A peer that has TLS 1.3 without AES-256 is refused.
+- TLS 1.3 needs `CONFIG_MBEDTLS_X509_RSASSA_PSS_SUPPORT` for each server with an RSA key. The trial had only elliptic curves, so it did not show this.
+- A large error page of a server can be one record that is too long. The reason is then "answer not understood" and not, for example, "job not found". A refused login with a large page also does not count for the limit of 3 logins.
+- `tls_policy.c` uses a private header of the library. An update of the library can stop the build there.
 
 ## Verification and revisit
 - TC-400.

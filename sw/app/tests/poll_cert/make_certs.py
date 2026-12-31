@@ -39,7 +39,9 @@ def main(target: Path) -> None:
         openssl("x509", "-req", "-in", tmp / "l.csr", "-CA", tmp / "authority.pem", "-CAkey",
                 tmp / "authority.key", "-CAcreateserial", "-days", "90", "-out",
                 tmp / "leaf.pem")  # fmt: skip
-        for cert in [*SELF_SIGNED, "leaf"]:
+        openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=rsa", "-days", "90",
+                "-keyout", tmp / "r.key", "-out", tmp / "rsa_2048.pem")  # fmt: skip
+        for cert in [*SELF_SIGNED, "leaf", "rsa_2048"]:
             der = tmp / f"{cert}.der"
             openssl("x509", "-in", tmp / f"{cert}.pem", "-outform", "DER", "-out", der)
             data = ", ".join(f"0x{b:02x}" for b in der.read_bytes())

@@ -78,6 +78,13 @@ int poll_cert_check(const uint8_t *der, size_t len, struct poll_cert_info *to)
 	return rc;
 }
 
+uint32_t poll_cert_rsa_bits(const mbedtls_x509_crt *crt)
+{
+	return PSA_KEY_TYPE_IS_RSA(mbedtls_pk_get_key_type(&crt->pk))
+		   ? (uint32_t)mbedtls_pk_get_bitlen(&crt->pk)
+		   : 0U;
+}
+
 enum poll_reason poll_cert_reason(uint32_t flags)
 {
 	if ((flags & (uint32_t)MBEDTLS_X509_BADCERT_NOT_TRUSTED) != 0U) {

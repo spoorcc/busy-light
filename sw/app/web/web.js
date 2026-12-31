@@ -9,7 +9,8 @@ const FLOWS = {
   "meeting-and-build": ["Meeting and build", "Red in a meeting, green when free. A failed build pulses orange", ["push", "jenkins"]]
 };
 const EVENTS = ["Login", "Wrong password", "Too many wrong passwords", "Password changed", "New token", "Network changed",
-  "Jenkins changed", "Reset", "Joined the network", "Lost the network"];
+  "Jenkins changed", "Reset", "Joined the network", "Lost the network",
+  "Old encryption permitted", "Old encryption not permitted"];
 const RESTART = "Remove the power from Lumnal and connect it again. ";
 const POLL = {
   time: "No time of day. Lumnal needs the time to check the certificate. Check the time server.",
@@ -19,7 +20,9 @@ const POLL = {
   authority: "The server has a certificate from another authority. Choose the certificate of the authority that signed it.",
   cert_name: "The certificate is for another name. Use the server name that is in the certificate.",
   cert_date: "The certificate is not valid today. The server needs a new one, or the time server gives a wrong time.",
-  tls: "No secure connection. The server must support TLS 1.2.",
+  weak: "The key of the server is too short. Lumnal never permits an RSA key below 2048 bits. The server needs a new certificate.",
+  old: "This server uses old encryption: an RSA key below 3000 bits, or TLS 1.2 without Extended Master Secret. Give the server a new certificate or an update. If you cannot, permit old encryption for this server.",
+  tls: "No secure connection. The server must support TLS 1.3 or TLS 1.2.",
   login: "Jenkins refused the login. Check the user and the token.",
   permission: "No permission. Give the user permission to read this job.",
   not_found: "Job not found. Check the address. Jenkins also gives this answer when the user cannot see the job.",
@@ -97,7 +100,7 @@ function drawHome() {
   const jenkins = uses("jenkins") ? (state.jenkins.url ? POLL[state.jenkins.reason] || "" : "Lumnal has no connection to Jenkins. Enter the address of your job.") : "";
   text("problem", STORES[state.store][1] || STORES[state.jenkins.store][1] || jenkins);
   text("home-light", state.on ? (FLOWS[state.flow] || [state.flow])[0] : "Off");
-  text("home-jenkins", state.jenkins.url ? state.jenkins.url.split("/")[2] : "Not connected");
+  text("home-jenkins", state.jenkins.url ? state.jenkins.url.split("/")[2] + (state.jenkins.old ? ". Old encryption permitted" : "") : "Not connected");
   text("home-wifi", state.ssid);
   text("home-name", state.name);
 }
@@ -136,6 +139,8 @@ function drawJenkins() {
       : j.reason === "never" ? "Lumnal waits for the first answer." : "");
   $("jenkins-form").hidden = ["wiped", "locked", "unclean", "full"].includes(j.store);
   $("j-remove").hidden = !j.url;
+  $("j-old-line").hidden = !j.url;
+  $("j-old-on").hidden = !j.old;
   text("j-token-label", j.token ? "Token. Leave it empty to keep the stored one" : "Token");
   text("j-cert-label", j.url ? "Certificate of the authority. Choose no file to keep the stored one" : "Certificate of the authority");
   if (filled !== j.url) { // a new page or another connection, not while a person types
@@ -143,6 +148,7 @@ function drawJenkins() {
     $("j-url").value = j.url;
     $("j-user").value = j.user;
     $("j-time").value = j.time;
+    $("j-old").checked = j.old;
   }
 }
 
@@ -292,6 +298,7 @@ async function saveJenkins() {
   const body = { cert: "" };
   const error = $("jenkins").querySelector(".error");
   for (const name of ["url", "user", "token", "time"]) { body[name] = $("j-" + name).value.trim(); }
+  body.old = $("j-old").checked;
   document.querySelectorAll("#jenkins input").forEach((i) => { i.removeAttribute("aria-invalid"); });
   try {
     const file = $("j-cert").files[0];
@@ -306,6 +313,7 @@ async function saveJenkins() {
   if (!state.jenkins.token) { errors.token_again = errors.token; }
   if (await change("jenkins", "jenkins", body, errors)) {
     $("j-token").value = $("j-cert").value = "";
+    if (state) { $("j-old").checked = state.jenkins.old; } // off for a new server
     return;
   }
   const [field] = Object.values(J_ERRORS).find(([, why]) => why === error.textContent) || [""];

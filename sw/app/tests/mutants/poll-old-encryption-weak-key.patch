@@ -1,0 +1,11 @@
+--- a/sw/app/src/poll/poll_client.c
++++ b/sw/app/src/poll/poll_client.c
+@@ -70,7 +70,7 @@
+ 	ARG_UNUSED(depth);
+ 	if (bits != 0U) {
+ 		chain.rsa_bits = MIN(chain.rsa_bits, bits);
+-		if (bits < chain.rsa_min) {
++		if (bits < TLS_POLICY_RSA_OLD_BITS) {
+ 			*of_this |= (uint32_t)MBEDTLS_X509_BADCERT_BAD_KEY;
+ 		}
+ 	}

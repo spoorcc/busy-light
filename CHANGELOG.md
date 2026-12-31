@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **TLS 1.3 with AES-256 first, and no weak encryption without your permission** (SW-038, SYS-034, ADR-0051, TC-400): the device uses TLS 1.2 only when the other side has nothing better, and only with Extended Master Secret. It refuses a Jenkins server with an RSA key below 3000 bits. On the page **Jenkins** you can permit keys from 2048 bits, and TLS 1.2 without Extended Master Secret, for that one server. **After an update, a Jenkins server with a key of 2048 bits needs this permission**
 - **The device finds a stack overflow and restarts** (SW-037, SW-010, RISK-018, ADR-0050, TC-399): a unit of the ESP32-C3 compares the stack pointer with a limit, and the compiler puts a mark behind local buffers. Before, an overflow could pass without a sign. Tested on a development board
 - **Two security checks in CI** (SYS-013, SYS-016, SYS-034): one finds passwords, tokens and private keys in the files. The other refuses an image for the device with a command shell, a debugger, test code or weak random numbers
 - **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal

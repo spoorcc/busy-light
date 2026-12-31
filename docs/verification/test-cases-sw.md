@@ -381,5 +381,5 @@
 - **Level:** Unit / simulation / board
 - **Procedure:** (1) Connect to the device with TLS 1.3, with only TLS 1.2, without Extended Master Secret, and with TLS 1.1. (2) Let the device poll false Jenkins servers with the same four settings, and with RSA keys of 1024, 2048 and 3072 bits. (3) Repeat step 2 with the permission on. (4) Change the Jenkins address and read the permission and the event list. (5) On a board: polls and messages at the same time, with the lowest free memory.
 - **Expected result / pass criteria:** see acceptance criteria of SW-038
-- **Automated:** no
-- **Evidence:** none. A trial of step 5 without the refusals: `docs/verification/reports/tls13-board-trial.md` (2026-12-31)
+- **Automated:** steps 1 to 4: `sw/app/sim_tests/test_push.py`, `test_poll.py` and `test_web_page.py`, and the unit suites `connection`, `poll_client`, `poll_cert`, `poll_thread` and `web_api`. `scripts/check_firmware_options.py` checks the options of the device images
+- **Evidence:** `docs/verification/reports/tls-mechanisms-board.md` (2026-12-31)

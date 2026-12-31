@@ -63,7 +63,7 @@ static struct {
 	int calls;
 	uint32_t closes;
 	bool open;
-	int suite; /* the TLS cipher suite of the listener */
+	int suites[3]; /* the TLS cipher suites of the listener */
 } opening;
 
 /* ---- the limit of net_limit.c, which has its own suite ---- */
@@ -140,8 +140,8 @@ int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *valu
 
 	if (fd == LISTENER) {
 		if ((level == ZSOCK_SOL_TLS) && (name == ZSOCK_TLS_CIPHERSUITE_LIST)) {
-			zassert_equal(len, sizeof(int));
-			opening.suite = *(const int *)value;
+			zassert_equal(len, sizeof(opening.suites));
+			(void)memcpy(opening.suites, value, len);
 		}
 		return step(0);
 	}
@@ -610,7 +610,10 @@ ZTEST(net_server, test_the_port)
 {
 	/* socket, three options, bind, listen and fcntl */
 	expect_port(NET_LAN, 7);
-	zassert_equal(opening.suite, 0xC02B, "only ECDHE-ECDSA-AES128-GCM-SHA256 (RFC 5289)");
+	/* TC-400: AES-256 first, and TLS 1.3 has only AES-256 */
+	zassert_equal(opening.suites[0], 0x1302, "TLS_AES_256_GCM_SHA384");
+	zassert_equal(opening.suites[1], 0xC02C, "ECDHE-ECDSA-AES256-GCM-SHA384");
+	zassert_equal(opening.suites[2], 0xC02B, "ECDHE-ECDSA-AES128-GCM-SHA256");
 	/* socket, one option, bind, listen and fcntl */
 	expect_port(NET_SETUP, 5);
 	/* the error stays */

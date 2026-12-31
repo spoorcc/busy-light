@@ -56,12 +56,14 @@
 <h1 tabindex="-1">Jenkins</h1>
 <p class="warn" id="jenkins-problem" hidden></p>
 <p id="jenkins-now" hidden></p>
+<p class="warn" id="j-old-on" hidden>Old encryption is permitted for this server.</p>
 <form id="jenkins-form">
 <label>Address of the job<input type="text" inputmode="url" id="j-url" placeholder="https://jenkins.example/job/app" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label>User<input type="text" id="j-user" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label><span id="j-token-label">Token</span><input type="password" id="j-token" autocomplete="off"></label>
 <label><span id="j-cert-label">Certificate of the authority</span><input type="file" id="j-cert" accept=".pem,.crt,.cer,.der"></label>
 <label>Time server<input type="text" id="j-time" placeholder="pool.ntp.org" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label class="check" id="j-old-line" hidden><input type="checkbox" id="j-old">Permit old encryption for this server</label>
 <p class="error" role="alert"></p>
 <button class="primary">Save</button>
 <button class="quiet" type="button" id="j-remove" hidden>Remove the connection</button>

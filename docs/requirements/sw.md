@@ -536,5 +536,5 @@ Process rules: `docs/process/README.md`.
 - **Category:** Security
 - **Regulatory:** CRA Annex I Part I (2)(e) *(verify)*
 - **Priority:** Must
-- **Note:** The list is "ECCG Agreed Cryptographic Mechanisms", version 3.0, the successor of the SOG-IS list. The acceptance criteria are a proposal of the assistant.
-- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D127, the statement; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-038.md`)
+- **Note:** The list is "ECCG Agreed Cryptographic Mechanisms", version 3.0, the successor of the SOG-IS list. "Jenkins address" means the host and the port.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D127, criteria D128; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-038.md`)

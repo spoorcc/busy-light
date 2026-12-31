@@ -14,4 +14,10 @@ The assistant described this design with the question:
 - It never applies to messages and web pages that come in.
 - TLS 1.0, TLS 1.1 and RSA below 2048 bits stay refused.
 
-**Not covered:** the acceptance criteria of SW-038, and ADR-0051.
+Later on the same day the assistant showed the results of the trial and asked: "Do you accept ADR-0051 and these pass criteria for SW-038, so I can build it into the Lumnal firmware and test it on the board?" The owner answered: "contunue" (continue). The assistant took this as a yes to both.
+
+| Decision | Approved |
+|---|---|
+| D128 | ADR-0051, and the acceptance criteria of SW-038 |
+
+**Not covered:** the points of ADR-0051 that came up during the work, in its section "Found during the work".

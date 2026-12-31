@@ -381,10 +381,21 @@ static int give_jenkins_error(struct http_answer *to, int rc)
 		   : code;
 }
 
+static void note_jenkins(bool old_before)
+{
+	bool old_now = poll_thread_old();
+
+	event_log_add(EV_JENKINS);
+	if (old_now != old_before) {
+		event_log_add(old_now ? EV_OLD_ON : EV_OLD_OFF);
+	}
+}
+
 static int take_jenkins(void *user, const struct http_head *h, const uint8_t *body, size_t len,
 			struct http_answer *to)
 {
 	static struct connection c;
+	bool old = poll_thread_old();
 	int rc = jenkins_api_parse(body, len, &c);
 
 	ARG_UNUSED(user);
@@ -394,13 +405,14 @@ static int take_jenkins(void *user, const struct http_head *h, const uint8_t *bo
 	if (rc != 0) {
 		return give_jenkins_error(to, rc);
 	}
-	event_log_add(EV_JENKINS);
+	note_jenkins(old);
 	return web_answer_done(to, 200);
 }
 
 static int take_jenkins_remove(void *user, const struct http_head *h, const uint8_t *body,
 			       size_t len, struct http_answer *to)
 {
+	bool old = poll_thread_old();
 	int rc = poll_thread_remove();
 
 	ARG_UNUSED(user);
@@ -410,7 +422,7 @@ static int take_jenkins_remove(void *user, const struct http_head *h, const uint
 	if (rc != 0) {
 		return give_jenkins_error(to, rc);
 	}
-	event_log_add(EV_JENKINS);
+	note_jenkins(old);
 	return web_answer_done(to, 200);
 }
 

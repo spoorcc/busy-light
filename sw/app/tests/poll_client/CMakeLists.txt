@@ -12,5 +12,6 @@ target_sources(app PRIVATE src/main.c ${APP}/src/poll/poll_client.c ${APP}/src/p
 foreach(call socket close connect setsockopt recvfrom sendto)
   zephyr_link_libraries(-Wl,--wrap=z_impl_zsock_${call})
 endforeach()
+zephyr_link_libraries(-Wl,--wrap=poll_cert_rsa_bits)
 zephyr_link_libraries(-Wl,--wrap=tls_credential_add -Wl,--wrap=tls_credential_delete)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)

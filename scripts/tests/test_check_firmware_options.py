@@ -36,3 +36,10 @@ def test_it_needs_the_result_of_a_build(tmp_path: Path) -> None:
 def test_the_images_are_checked() -> None:
     script = (ROOT / "scripts" / "sim_target.sh").read_text(encoding="utf-8")
     assert "check_firmware_options.py build-c3{,-push,-poll,-wifi}/zephyr/.config" in script
+
+
+def test_an_image_with_tls_needs_its_mechanisms() -> None:
+    tls = GOOD + "CONFIG_NET_SOCKETS_SOCKOPT_TLS=y\nCONFIG_LUMNAL_POLL=y\n"
+    assert len(options.findings(tls)) == len(options.REQUIRED_TLS)
+    tls += "".join(f"{option}=y\n" for option in options.REQUIRED_TLS)
+    assert options.findings(tls) == []

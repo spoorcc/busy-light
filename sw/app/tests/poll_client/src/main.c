@@ -37,7 +37,9 @@ static struct {
 	int socket_error;
 	int fail_option; /* the name of the option that fails */
 	bool tcp_fails;
-	uint32_t flags[2]; /* of the certificates in the chain */
+	uint32_t flags[2];    /* of the certificates in the chain */
+	uint32_t rsa_bits[2]; /* 0: another kind of key */
+	bool no_ems;
 	bool tls_fails;
 	uint32_t connect_ms;
 	bool changed; /* the connection changes during the handshake */
@@ -61,6 +63,8 @@ static struct {
 	uint32_t options;
 	char host[FLOW_HOST_MAX + 1U];
 	int verify;
+	bool permit_old;
+	int depth; /* of the certificate that the client looks at */
 	int (*flag_note)(void *ctx, mbedtls_x509_crt *crt, int depth, uint32_t *flags);
 	void *flag_ctx;
 	uint32_t tcp_limit;
@@ -178,6 +182,8 @@ int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *valu
 		seen.verify = *(const int *)value;
 	} else if (name == ZSOCK_TLS_SEC_TAG_LIST) {
 		zassert_equal(*(const sec_tag_t *)value, CONFIG_LUMNAL_POLL_SEC_TAG);
+	} else if (name == ZSOCK_TLS_CIPHERSUITE_LIST) {
+		zassert_equal(*(const int *)value, 0x1302, "TLS_AES_256_GCM_SHA384 is first");
 	} else {
 		const struct zsock_tls_cert_verify_cb *cb = value;
 
@@ -187,15 +193,25 @@ int __wrap_z_impl_zsock_setsockopt(int fd, int level, int name, const void *valu
 	}
 	return 0;
 }
+/* The handshake is not real here: sw/app/sim_tests has the real one. */
+uint32_t __wrap_poll_cert_rsa_bits(const mbedtls_x509_crt *crt);
+uint32_t __wrap_poll_cert_rsa_bits(const mbedtls_x509_crt *crt)
+{
+	ARG_UNUSED(crt);
+	return server.rsa_bits[seen.depth];
+}
+void tls_policy_client(bool permit_old) { seen.permit_old = permit_old; }
+bool tls_policy_client_refused(void) { return server.no_ems && !seen.permit_old; }
 int __wrap_z_impl_zsock_connect(int fd, const struct net_sockaddr *addr, net_socklen_t len)
 {
 	const struct net_sockaddr_in *in = (const struct net_sockaddr_in *)addr;
+	bool bad = false;
 
 	zassert_equal(fd, FD);
 	zassert_equal(len, sizeof(*in));
 	zassert_equal(in->sin_addr.s_addr, 0x01020304U, "exactly the address that was checked");
 	zassert_equal(net_ntohs(in->sin_port), 8443U);
-	zassert_equal(seen.options, 4U);
+	zassert_equal(seen.options, 5U);
 	zassert_equal(seen.verify, ZSOCK_TLS_PEER_VERIFY_REQUIRED);
 	zassert_true(seen.handshake_ms <= CONFIG_NET_SOCKETS_TLS_CONNECT_TIMEOUT);
 	k_msleep((int32_t)server.connect_ms);
@@ -204,9 +220,13 @@ int __wrap_z_impl_zsock_connect(int fd, const struct net_sockaddr *addr, net_soc
 		return -1;
 	}
 	for (int depth = 1; depth >= 0; depth--) {
-		zassert_ok(seen.flag_note(seen.flag_ctx, NULL, depth, &server.flags[depth]));
+		uint32_t flags = server.flags[depth];
+
+		seen.depth = depth;
+		zassert_ok(seen.flag_note(seen.flag_ctx, NULL, depth, &flags));
+		bad = bad || (flags != 0U); /* Mbed TLS refuses the chain */
 	}
-	if (server.tls_fails || (server.flags[0] != 0U) || (server.flags[1] != 0U)) {
+	if (server.tls_fails || bad || (server.no_ems && !seen.permit_old)) {
 		errno = ECONNABORTED;
 		return -1;
 	}
@@ -395,7 +415,8 @@ ZTEST(poll_client, test_no_connection)
 	server.add_rc = 0;
 	for (int name = ZSOCK_TLS_SEC_TAG_LIST; name <= ZSOCK_TLS_CERT_VERIFY_CALLBACK; name++) {
 		if ((name == ZSOCK_TLS_SEC_TAG_LIST) || (name == ZSOCK_TLS_HOSTNAME) ||
-		    (name == ZSOCK_TLS_PEER_VERIFY) || (name == ZSOCK_TLS_CERT_VERIFY_CALLBACK)) {
+		    (name == ZSOCK_TLS_PEER_VERIFY) || (name == ZSOCK_TLS_CIPHERSUITE_LIST) ||
+		    (name == ZSOCK_TLS_CERT_VERIFY_CALLBACK)) {
 			server.fail_option = name;
 			poll(POLL_TLS, 0U);
 			zassert_equal(seen.got_len, 0U);
@@ -416,6 +437,45 @@ ZTEST(poll_client, test_certificate)
 	server.flags[1] = 0U;
 	server.tls_fails = true;
 	poll(POLL_TLS, 0U); /* no flag of the poll before */
+}
+
+/* TC-400 */
+ZTEST(poll_client, test_rsa_keys)
+{
+	static const struct {
+		uint32_t bits;
+		enum poll_reason strict;
+		enum poll_reason permitted;
+	} keys[] = {{3000U, POLL_OK, POLL_OK},
+		    {2999U, POLL_OLD, POLL_OK},
+		    {2048U, POLL_OLD, POLL_OK},
+		    {2047U, POLL_WEAK, POLL_WEAK},
+		    {1024U, POLL_WEAK, POLL_WEAK}};
+
+	for (size_t i = 0U; i < ARRAY_SIZE(keys); i++) {
+		for (int depth = 0; depth < 2; depth++) {
+			server.rsa_bits[0] = 4096U;
+			server.rsa_bits[1] = 4096U;
+			server.rsa_bits[depth] = keys[i].bits;
+			c.old = false;
+			poll(keys[i].strict, (keys[i].strict == POLL_OK) ? 200U : 0U);
+			zassert_equal(seen.got_len != 0U, keys[i].strict == POLL_OK, "the login");
+			c.old = true;
+			poll(keys[i].permitted, (keys[i].permitted == POLL_OK) ? 200U : 0U);
+			zassert_equal(seen.got_len != 0U, keys[i].permitted == POLL_OK);
+		}
+	}
+	server.flags[0] = MBEDTLS_X509_BADCERT_CN_MISMATCH;
+	poll(POLL_CERT_NAME, 0U); /* a permission does not help */
+}
+
+ZTEST(poll_client, test_without_extended_master_secret)
+{
+	server.no_ems = true;
+	poll(POLL_OLD, 0U);
+	zassert_equal(seen.got_len, 0U, "no login");
+	c.old = true;
+	poll(POLL_OK, 200U);
 }
 
 ZTEST(poll_client, test_change_during_the_handshake)
