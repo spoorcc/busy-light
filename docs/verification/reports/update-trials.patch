@@ -1,0 +1,246 @@
+diff --git a/bootwd/CMakeLists.txt b/bootwd/CMakeLists.txt
+new file mode 100644
+index 0000000..0f2b32a
+--- /dev/null
++++ b/bootwd/CMakeLists.txt
+@@ -0,0 +1,4 @@
++if(CONFIG_MCUBOOT)
++  zephyr_library()
++  zephyr_library_sources(bootwd.c)
++endif()
+diff --git a/bootwd/bootwd.c b/bootwd/bootwd.c
+new file mode 100644
+index 0000000..01c2e62
+--- /dev/null
++++ b/bootwd/bootwd.c
+@@ -0,0 +1,23 @@
++#include <stdint.h>
++#include <hal/wdt_hal.h>
++#include <soc/rtc.h>
++#define MS 10000U
++void mcuboot_watchdog_setup(void)
++{
++	wdt_hal_context_t c = RWDT_HAL_CONTEXT_DEFAULT();
++	uint32_t ticks = (uint32_t)((uint64_t)MS * rtc_clk_slow_freq_get_hz() / 1000U);
++
++	wdt_hal_init(&c, WDT_RWDT, 0, false);
++	wdt_hal_write_protect_disable(&c);
++	wdt_hal_config_stage(&c, WDT_STAGE0, ticks, WDT_STAGE_ACTION_RESET_SYSTEM);
++	wdt_hal_enable(&c);
++	wdt_hal_write_protect_enable(&c);
++}
++void mcuboot_watchdog_feed(void)
++{
++	wdt_hal_context_t c = RWDT_HAL_CONTEXT_DEFAULT();
++
++	wdt_hal_write_protect_disable(&c);
++	wdt_hal_feed(&c);
++	wdt_hal_write_protect_enable(&c);
++}
+diff --git a/bootwd/zephyr/module.yml b/bootwd/zephyr/module.yml
+new file mode 100644
+index 0000000..5a7b0e2
+--- /dev/null
++++ b/bootwd/zephyr/module.yml
+@@ -0,0 +1,3 @@
++name: lumnal_bootwd
++build:
++  cmake: .
+diff --git a/sw/app/CMakeLists.txt b/sw/app/CMakeLists.txt
+index b979d0e..afebab1 100644
+--- a/sw/app/CMakeLists.txt
++++ b/sw/app/CMakeLists.txt
+@@ -141,3 +141,7 @@ if(CONFIG_LUMNAL_SIM_PANEL)
+ endif()
+ # Warnings are errors for project code (docs/standards/coding-sw.md section 3).
+ target_compile_options(app PRIVATE -Wall -Wextra -Werror)
++
++target_sources(app PRIVATE src/trial.c)
++string(REGEX MATCH "/t-([0-9])/" ignored "${CMAKE_BINARY_DIR}/")
++target_compile_definitions(app PRIVATE TRIAL_HANG=${CMAKE_MATCH_1})
+diff --git a/sw/app/src/main.c b/sw/app/src/main.c
+index bb1c753..dae9cc6 100644
+--- a/sw/app/src/main.c
++++ b/sw/app/src/main.c
+@@ -69,6 +69,7 @@ int main(void)
+ 	int identity;
+ 	int rc;
+ 
++	{ extern void trial_hang(int w); trial_hang(3); }
+ 	LOG_INF("lumnal starting");
+ 	app_power_cap_config(&cfg);
+ 	app_led_out_config(&lcfg);
+diff --git a/sw/app/src/power_cap_hw.c b/sw/app/src/power_cap_hw.c
+index 8c01862..c393a5b 100644
+--- a/sw/app/src/power_cap_hw.c
++++ b/sw/app/src/power_cap_hw.c
+@@ -116,6 +116,7 @@ int power_cap_hw_wdt_start(void)
+ 		return wdt_channel;
+ 	}
+ 	rc = wdt_setup(wdt, WDT_OPT_PAUSE_HALTED_BY_DBG);
++	{ extern void trial_rwdt_stop(void); trial_rwdt_stop(); }
+ 	return rc;
+ }
+ 
+diff --git a/sw/app/src/power_cap_zephyr.c b/sw/app/src/power_cap_zephyr.c
+index a87896e..5130cbe 100644
+--- a/sw/app/src/power_cap_zephyr.c
++++ b/sw/app/src/power_cap_zephyr.c
+@@ -219,6 +219,7 @@ void power_cap_zephyr_pass(void)
+ {
+ 	struct power_cap_inputs in;
+ 	int cc = gpio_pin_get_dt(&pin_cc);
++	{ extern void trial_pass(void); trial_pass(); }
+ 
+ 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
+ 	in.cc_high = (cc > 0);
+diff --git a/sw/app/src/trial.c b/sw/app/src/trial.c
+new file mode 100644
+index 0000000..5475fc7
+--- /dev/null
++++ b/sw/app/src/trial.c
+@@ -0,0 +1,89 @@
++#include <errno.h>
++#include <esp_rom_sys.h>
++#include <hal/wdt_hal.h>
++#include <psa/crypto.h>
++#include <stdlib.h>
++#include <string.h>
++#include <zephyr/dfu/flash_img.h>
++#include <zephyr/drivers/hwinfo.h>
++#include <zephyr/init.h>
++#include <zephyr/kernel.h>
++#include <zephyr/storage/flash_map.h>
++#include <zephyr/sys/printk.h>
++#ifndef TRIAL_HANG
++#define TRIAL_HANG 0
++#endif
++static uint32_t starts __attribute__((section(".rtc_noinit")));
++void trial_hang(int where)
++{
++	if (where == TRIAL_HANG) {
++		uint32_t cause = 0;
++		if (where == 3) { (void)hwinfo_get_reset_cause(&cause); (void)hwinfo_clear_reset_cause(); }
++		starts++;
++		esp_rom_printf("TRIAL hang at %d, starts %u, cause 0x%x\n", where, starts, cause);
++		for (;;) { }
++	}
++}
++static int early(void) { trial_hang(1); return 0; }
++static int late(void) { trial_hang(2); return 0; }
++SYS_INIT(early, PRE_KERNEL_2, 99);
++SYS_INIT(late, POST_KERNEL, 99);
++void trial_rwdt_stop(void)
++{
++	wdt_hal_context_t c = RWDT_HAL_CONTEXT_DEFAULT();
++	wdt_hal_write_protect_disable(&c);
++	wdt_hal_disable(&c);
++	wdt_hal_write_protect_enable(&c);
++}
++static volatile uint32_t gap_max; static uint32_t pass_last;
++void trial_pass(void)
++{
++	uint32_t now = k_cycle_get_32(), d = now - pass_last;
++	if (pass_last != 0U && d > gap_max) { gap_max = d; }
++	pass_last = now;
++}
++static uint32_t gap_ms(void) { uint32_t g = gap_max; gap_max = 0; return k_cyc_to_ms_ceil32(g); }
++static struct flash_img_context img; static uint32_t next, t0; static bool open_;
++int trial_piece(const char *q, const uint8_t *b, size_t len)
++{
++	uint32_t at = (strncmp(q, "at=", 3) == 0) ? strtoul(q + 3, NULL, 10) : UINT32_MAX;
++	if (at == 0U) { t0 = k_uptime_get_32(); (void)gap_ms(); if (flash_img_init(&img) != 0) { return 500; } next = 0; open_ = true; }
++	if (!open_ || at != next) { return 409; }
++	if (flash_img_buffered_write(&img, b, len, len < 4096U) != 0) { return 500; }
++	next += len;
++	if (len < 4096U) { printk("TRIAL upload %u bytes, %u ms, longest gap of the main loop %u ms\n", next, k_uptime_get_32() - t0, gap_ms()); open_ = false; }
++	return 200;
++}
++#if TRIAL_HANG == 0
++static uint8_t buf[1024] __aligned(4);
++static void run(void *a, void *b, void *c)
++{
++	const struct flash_area *fa;
++	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
++	k_sleep(K_SECONDS(12));
++	if (flash_area_open(PARTITION_ID(slot1_partition), &fa) != 0) { printk("TRIAL no area\n"); return; }
++	for (int r = 0; r < 2; r++) {
++		uint32_t worst = 0, t = k_uptime_get_32(); int rc = 0; (void)gap_ms();
++		for (uint32_t s = 0; s < 400U && rc == 0; s++) {
++			uint32_t u = k_uptime_get_32(); rc = flash_area_erase(fa, s * 4096U, 4096U);
++			worst = MAX(worst, k_uptime_get_32() - u);
++			for (uint32_t i = 0; i < 4096U && rc == 0; i += sizeof(buf)) { memset(buf, (int)(s + i), sizeof(buf)); rc = flash_area_write(fa, s * 4096U + i, buf, sizeof(buf)); }
++		}
++		printk("TRIAL A1 rc %d, 400 blocks in %u ms, slowest erase %u ms, longest gap %u ms\n", rc, k_uptime_get_32() - t, worst, gap_ms());
++	}
++	psa_key_attributes_t at = PSA_KEY_ATTRIBUTES_INIT; psa_key_id_t k = 0; static uint8_t sig[64]; size_t n = 0; static uint8_t h[32];
++	psa_set_key_type(&at, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1)); psa_set_key_bits(&at, 256);
++	psa_set_key_usage_flags(&at, PSA_KEY_USAGE_SIGN_HASH | PSA_KEY_USAGE_VERIFY_HASH); psa_set_key_algorithm(&at, PSA_ALG_ECDSA(PSA_ALG_SHA_256));
++	int g = psa_generate_key(&at, &k);
++	for (int r = 0; r < 5; r++) {
++		static psa_hash_operation_t op; op = psa_hash_operation_init(); uint32_t t = k_uptime_get_32(); int rc = psa_hash_setup(&op, PSA_ALG_SHA_256);
++		for (uint32_t i = 0; i < 1376256U && rc == 0; i += sizeof(buf)) { rc = flash_area_read(fa, i, buf, sizeof(buf)); rc = rc ? rc : (int)psa_hash_update(&op, buf, sizeof(buf)); if ((i % 16384U) == 0U) { k_yield(); } }
++		rc = rc ? rc : (int)psa_hash_finish(&op, h, sizeof(h), &n); uint32_t th = k_uptime_get_32() - t;
++		if (r == 0) { g = g ? g : (int)psa_sign_hash(k, PSA_ALG_ECDSA(PSA_ALG_SHA_256), h, 32, sig, 64, &n); }
++		t = k_uptime_get_32(); int v = psa_verify_hash(k, PSA_ALG_ECDSA(PSA_ALG_SHA_256), h, 32, sig, 64);
++		printk("TRIAL A5 rc %d key %d verify %d, hash %u ms, signature %u ms\n", rc, g, v, th, k_uptime_get_32() - t);
++	}
++	(void)psa_destroy_key(k); size_t un = 0; (void)k_thread_stack_space_get(k_current_get(), &un); printk("TRIAL ready, stack unused %u\n", (unsigned)un);
++}
++K_THREAD_DEFINE(trial, 4096, run, NULL, NULL, NULL, 10, 0, 0);
++#endif
+diff --git a/sw/app/src/web/web_api.c b/sw/app/src/web/web_api.c
+index c7bfa63..df634bf 100644
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -642,6 +642,24 @@ static int check_post(void *user, const struct http_head *h, struct http_answer
+ 											: code;
+ }
+ 
++int trial_piece(const char *q, const uint8_t *b, size_t len);
++static int check_trial(void *user, const struct http_head *h, struct http_answer *to)
++{
++	ARG_UNUSED(user);
++	to->lines = WEB_ANSWER_COMMON;
++	return (h->way == HTTP_WAY_POST) ? 0 : 405;
++}
++static int take_trial(void *user, const struct http_head *h, const uint8_t *body, size_t len, struct http_answer *to)
++{
++	ARG_UNUSED(user);
++	to->lines = WEB_ANSWER_COMMON;
++	to->type = "application/json";
++	to->body = (const uint8_t *)"{}";
++	to->len = 2U;
++	to->keep = true;
++	return trial_piece(h->query, body, len);
++}
++
+ const struct http_handler *web_api_route(const struct http_head *h)
+ {
+ 	static const struct {
+@@ -651,6 +669,7 @@ const struct http_handler *web_api_route(const struct http_head *h)
+ 		   {PATH "state", {check_get, give_state, 0U, NULL}},
+ 		   {PATH "networks", {check_get, web_answer_networks, 0U, NULL}},
+ 		   {PATH "login", {check_login, take_login, SMALL_BODY, NULL}},
++		   {PATH "trial", {check_trial, take_trial, WEB_API_BODY_MAX, NULL}},
+ 		   {PATH "logout", {check_post, take_logout, SMALL_BODY, NULL}},
+ 		   {PATH "flow", {check_post, take_flow, SMALL_BODY, NULL}},
+ 		   {PATH "light", {check_post, take_light, SMALL_BODY, NULL}},
+diff --git a/trial.conf b/trial.conf
+new file mode 100644
+index 0000000..e4ae931
+--- /dev/null
++++ b/trial.conf
+@@ -0,0 +1,12 @@
++CONFIG_STREAM_FLASH=y
++CONFIG_IMG_MANAGER=y
++CONFIG_IMG_ERASE_PROGRESSIVELY=y
++CONFIG_LUMNAL_PUSH_STACK=6144
++CONFIG_LUMNAL_POLL_STACK=6144
++CONFIG_THREAD_ANALYZER=n
++CONFIG_THREAD_ANALYZER_AUTO=n
++CONFIG_INIT_STACKS=y
++CONFIG_THREAD_STACK_INFO=y
++CONFIG_NET_RX_STACK_SIZE=2048
++CONFIG_NET_TCP_WORKQ_STACK_SIZE=2048
++CONFIG_NET_MGMT_EVENT_STACK_SIZE=2048

@@ -25,6 +25,8 @@ The firmware did not confirm itself. So the first start swaps to the new image, 
 | Static RAM of the firmware, with the bootloader | 354 928 |
 | Static RAM of the firmware, without the bootloader | 362 672 |
 
+The two RAM values do not show the free room: with the bootloader, the limit of the linker is lower too. See [update-trials](update-trials.md).
+
 ## Limits of this trial
 
 - One board, one image size, room temperature, one swap in each direction. Flash becomes slower with age.

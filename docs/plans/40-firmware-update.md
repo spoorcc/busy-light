@@ -13,16 +13,16 @@
 
 A new firmware needs a USB cable today. This plan lets a user install a firmware file on the web page. A file that is damaged, not for this product or without a valid signature is refused. A new version that does not work is replaced by the previous one.
 
-**Out of scope:** eFuses, secure boot and flash encryption (stages 2 and 3 of ADR-0007); a download by Lumnal itself; a new bootloader over the network and a post-quantum signature (ADR-0052); a private release key and a release build; an update through the setup network, where `update/*` gives 404.
+**Out of scope:** eFuses, secure boot and flash encryption (stages 2 and 3 of ADR-0007); a download by Lumnal itself, for example from the release page of the project (owner question of 2026-12-31; its own plan, on top of this one); a new bootloader over the network and a post-quantum signature (ADR-0052); a private release key and a release build; an update through the setup network, where `update/*` gives 404.
 
 ## 2. Constraints, facts and assumptions
 
 - C1: Never an eFuse. The check of section 6.5 runs before each flash of a board.
-- C2: Static RAM: at most 364 000 bytes. The **signed** image: at most 1 376 256 bytes, 75 % of a slot. The firmware refuses a larger file.
+- C2 (corrected after the approval, by the trials): Static RAM: at most 360 208 bytes, the limit of the linker with the bootloader. The image of today has 354 928. The poll and server stacks get 6144 bytes in step 2, which gives 4096 bytes. The highest use that was measured is 4280 bytes. The **signed** image: at most 1 376 256 bytes, 75 % of a slot. The firmware refuses a larger file.
 - C3: The processor stops while the flash erases. So SW-024 needs an amendment.
 - C4: The server handles one connection at a time. A body has at most 4096 bytes, and a connection ends 3 s after its handshake. These limits stay.
 - C5: The key is the default one of MCUboot, and everyone has its private part (D132). **The signature then finds only errors, not attacks. The login, the password and the network are the only protection.** The page and the manual say "test version".
-- F1 (measured, `docs/verification/reports/update-swap-trial.md`): with 967 516 bytes a swap takes 10.9 s ("offset"), 46 ms for each block of 4096 bytes. A start takes 1.2 s. The bootloader needs 42 560 of 65 536 bytes. The firmware needs 7 744 bytes less static RAM.
+- F1 (measured, `docs/verification/reports/update-swap-trial.md`): with 967 516 bytes a swap takes 10.9 s ("offset"), 46 ms for each block of 4096 bytes. A start takes 1.2 s. The bootloader needs 42 560 of 65 536 bytes. The firmware needs 7 744 bytes less static RAM, but its limit is 18 432 bytes lower.
 - F2 (read in the source): the watchdog driver of Zephyr stops the main watchdog when a firmware starts, before `main`. Our firmware starts it again in `power_cap_zephyr_init`. So the watchdog option of MCUboot does not cover a hang between these two points.
 - F3 (measured earlier): a login answer takes about 2 s, from the handshake to the end of the password check.
 
@@ -33,6 +33,8 @@ A new firmware needs a USB cable today. This plan lets a user install a firmware
 | A3: the RTC watchdog, started by the bootloader with 10 s, restarts a firmware that hangs before its own watchdog runs (4.4) | Restart after 8 to 12 s | Fallback in 4.4, then back to the owner |
 | A4: lowest free heap during an upload with a push each 5 s | 25 % of each heap (SYS-026) | Smaller stacks first (4 KB, built as a trial), then back to the owner |
 | A5: calculation time of hash and signature for the maximum size | 10 s | A longer wait on the page |
+
+**Result of step 1, 2026-12-31: all five passed, and QEMU can run S5.** See `docs/verification/reports/update-trials.md`.
 
 Step 1 measures them on the development kit with trial code that is never merged. The patch is an annex of the report `docs/verification/reports/update-trials.md`.
 
