@@ -510,3 +510,17 @@ Process rules: `docs/process/README.md`.
 - **Regulatory:** CRA Annex I Part I (2) *(verify)*
 - **Priority:** Must
 - **Status:** Approved (owner, Ben Spoor, 2026-12-26, D123, with plan 39; recorded by the assistant, `docs/journal/2026-12-26-owner-approval-plan-39.md`; values in square brackets stay open until measured)
+
+### SW-037 Stack overflow
+
+- **Statement:** The firmware shall detect when a thread or an interrupt goes past the end of its stack, or writes past the end of a protected local buffer. It shall then stop and restart within [10] s.
+- **Rationale:** Without a check, the device continues with damaged memory. On a board one of two overflows gave no sign (2026-12-31). An attacker can use such an error to run code.
+- **Parent:** SYS-027
+- **Acceptance criteria:** On a board each case of TC-399 is detected: deep calls, with interrupts on, off and in an interrupt; a jump over the end; a write past a buffer. A complete image restarts after an overflow within [10] s. Under load there is no false detection.
+- **Verification method:** Test
+- **Verified by:** TC-399
+- **Category:** Security
+- **Regulatory:** CRA Annex I Part I (2) *(verify)*
+- **Priority:** Must
+- **Note:** A protected buffer is one that the compiler gives a mark: 8 bytes or more, in code that we compile. The closed Wi-Fi library of the chip vendor has no marks; its threads have the stack limit.
+- **Status:** Approved (owner, Ben Spoor, 2026-12-31, D125; recorded by the assistant, `docs/journal/2026-12-31-owner-approval-sw-037.md`; values in square brackets stay open until measured)

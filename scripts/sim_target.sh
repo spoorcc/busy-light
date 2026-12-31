@@ -181,6 +181,7 @@ expect() { # LOG TEXT
 
 run_qemu build-qemu/qemu.log "$RUN_S" "$flash"
 expect build-qemu/qemu.log 'flow: flow default-status'
+expect build-qemu/qemu.log 'stack_guard: stack guard on' # that it finds an overflow is a test on a board
 echo "sim: the image booted once and ran for $RUN_S s without a reset"
 
 # The address of cfg_partition in sw/app/boards/esp32c3_devkitm.overlay.

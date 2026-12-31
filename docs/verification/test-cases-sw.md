@@ -103,7 +103,7 @@
 - **Procedure (2026-11-07, approved by the owner as the working procedure after RV-011; values in brackets are the open values of the requirement; not run):** Unit level: a test build with a hook that stops the select loop but leaves a timer and an interrupt running; the watchdog fake must show no service from the timer or the interrupt, and a timeout within [10] s. Bench, with TC-210: with a select output high and a 1.5 A source, trigger the hook; record the time to reset with a scope on the 3V3 rail and the select GPIO, the select GPIO state through the reset (pull-downs at reset, ADR-0010), and the input current after the restart (at most [623] mA until SW-005 raises a step again). Pass: reset within [10] s, select outputs low after the reset, current at most [623] mA. Repeated hang: three forced hangs in [10] min leave the step lowest until the next power-up (Proposed amendment of SW-010). Repeat 10 times; pass is 10 of 10, with the current meter accuracy stated and added to the [623] mA limit check. The watchdog fake records the calling context (loop, timer, interrupt). Not run; no firmware exists.
 - **Expected result / pass criteria:** see acceptance criteria of SW-010
 - **Automated:** TBD
-- **Evidence:** TBD
+- **Evidence:** in part: `docs/verification/reports/stack-guard-board.md` (2026-12-31), one hang on a development board, reset after 8.1 s
 
 ### TC-111 Output limiter and single output point of the LED frames
 
@@ -365,3 +365,12 @@
 - **Expected result / pass criteria:** the person completes each procedure without help. Each wrong step gives a change of the text.
 - **Automated:** no
 - **Evidence:** none, not run: it needs a device and a person
+
+### TC-399 Stack overflow
+
+- **Verifies:** SW-037
+- **Level:** Unit / board
+- **Procedure:** (1) `sw/app/tests/stack_guard/` with false registers. (2) On a board: `sw/app/board_tests/stack_guard`, six cases. (3) On a board: a complete image with the module `sw/app/board_tests/overflow`. (4) On a board: the complete image under load. The steps are in `sw/app/board_tests/README.md`.
+- **Expected result / pass criteria:** see acceptance criteria of SW-037
+- **Automated:** step 1: `scripts/ci_sw.sh`. `scripts/sim_target.sh` also checks that each device image has the options, and that the guard starts in QEMU
+- **Evidence:** `docs/verification/reports/stack-guard-board.md` (2026-12-31)

@@ -93,10 +93,16 @@ void power_cap_hw_store_write(const struct power_cap_store *s)
 static const struct device *const wdt = DEVICE_DT_GET(DT_ALIAS(watchdog0));
 static int wdt_channel = -1;
 
+/*
+ * The driver of the ESP32 waits this time twice: first for its interrupt, which does nothing here, and
+ * then for the reset. On a board the reset came 16 s after a hang, with 8 s here (TC-110).
+ */
+#define WDT_STAGES 2U
+
 int power_cap_hw_wdt_start(void)
 {
 	struct wdt_timeout_cfg wc = {
-		.window = {.min = 0U, .max = CONFIG_LUMNAL_WDT_TIMEOUT_MS},
+		.window = {.min = 0U, .max = CONFIG_LUMNAL_WDT_TIMEOUT_MS / WDT_STAGES},
 		.callback = NULL,
 		.flags = WDT_FLAG_RESET_SOC,
 	};

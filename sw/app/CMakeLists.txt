@@ -38,6 +38,12 @@ target_sources(app PRIVATE
   src/flow/flow_fx.c
   src/flow/flow_safety.c)
 
+# SW-037: the names of the kernel are in its own folders.
+if(CONFIG_LUMNAL_STACK_GUARD)
+  target_sources(app PRIVATE src/stack_guard.c)
+  target_include_directories(app PRIVATE ${ZEPHYR_BASE}/kernel/include ${ZEPHYR_BASE}/arch/riscv/include)
+endif()
+
 # The push receiver (plan 36).
 if(CONFIG_LUMNAL_PUSH)
   target_sources(app PRIVATE src/net/http_request.c src/net/push_body.c src/net/push_http.c

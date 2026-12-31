@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Refuse options that open the device or weaken its keys (SYS-013, SYS-016, SYS-034).
+"""Refuse options that open the device or weaken its keys (SYS-013, SYS-016, SYS-034), and expect
+the checks of the stacks (SW-037).
 
 Use the .config of a build: it also has the options that Zephyr or a board switches on.
 
@@ -21,10 +22,20 @@ FORBIDDEN = {
     "CONFIG_MCUMGR_TRANSPORT_UDP": "a new image without a login",
 }
 
+REQUIRED = {
+    "CONFIG_LUMNAL_STACK_GUARD": "the stack guard in hardware",
+    "CONFIG_CUSTOM_STACK_GUARD": "the stack guard in hardware",
+    "CONFIG_STACK_CANARIES": "the mark behind a local buffer",
+    "CONFIG_STACK_CANARIES_TLS": "the mark behind a local buffer, for each thread",
+    "CONFIG_STACK_SENTINEL": "the mark at the end of a stack",
+}
+
 
 def findings(text: str) -> list[str]:
     on = set(re.findall(r"^(CONFIG_\w+)=y\s*$", text, re.MULTILINE))
-    return [f"{option}: {why}" for option, why in FORBIDDEN.items() if option in on]
+    return [f"{option}: {why}" for option, why in FORBIDDEN.items() if option in on] + [
+        f"{option} is off: {why}" for option, why in REQUIRED.items() if option not in on
+    ]
 
 
 def main(arguments: list[str]) -> int:
@@ -41,7 +52,7 @@ def main(arguments: list[str]) -> int:
         bad += len(found)
         for line in found:
             print(f"{name}: {line}")
-    print(f"firmware options: {len(arguments)} images, {bad} forbidden options")
+    print(f"firmware options: {len(arguments)} images, {bad} findings")
     return 1 if bad else 0
 
 

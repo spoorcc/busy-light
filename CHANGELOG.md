@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **The device finds a stack overflow and restarts** (SW-037, SW-010, RISK-018, ADR-0050, TC-399): a unit of the ESP32-C3 compares the stack pointer with a limit, and the compiler puts a mark behind local buffers. Before, an overflow could pass without a sign. Tested on a development board
 - **Two security checks in CI** (SYS-013, SYS-016, SYS-034): one finds passwords, tokens and private keys in the files. The other refuses an image for the device with a command shell, a debugger, test code or weak random numbers
 - **Jenkins builds on Lumnal without a change to a job** (SYS-003, SYS-004, SYS-033, SYS-034, TC-398): a script for the Jenkins plugin Groovy Events Listener, and the steps to set it up. Lumnal shows the last build of one build agent, or the jobs that fit a pattern. Tested with Jenkins on a PC, not with a real Lumnal
 - **The RGB LED of a development board shows the first LED of the ring** (SW-011, plan 39): only in the measurement image, at 1/8 of the brightness. No image for the device has it
@@ -148,6 +149,7 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **A device that hangs restarts in 8 s** (SW-010, TC-110): on a development board it took 16 s, because the watchdog driver waits its time twice
 - **Jenkins stayed unreachable for a busy device** (SW-028, plan 39): the handshake had 2 s, and a busy ESP32-C3 needs up to 4 s. It has 4.5 s now. For messages and the web interface the limit stays 2 s (SW-026)
 - **The answer to a factory reset, a change of the network and the end of the setup can get lost** (SYS-041, SW-030, plan 39): the device now waits 0.5 s before it stops the network. Tested on the PC, not on a board
 - **A request in chunks with a `Content-Length` behind its end had two possible answers** (SW-032, plan 39): the answer depended on how the network cut it

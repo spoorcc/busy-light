@@ -322,6 +322,7 @@ device has no Wi-Fi. `applicability.md` already assumes radio equipment that is 
 | CRA Annex I Part I (2)(m) *(verify)* | The user can remove all data | SYS-041 | TC-391 | the same report | Partly: PC. A search of the flash found no secret after a factory reset. The area of the Wi-Fi library needs a board |
 | CRA Annex I Part I (2)(l) *(verify)* | Record of security events | SW-036 | TC-396 | the same report | Partly: 32 events in RAM, which a restart clears. If this is enough is open |
 | CRA Annex I Part I (2)(h) to (j) *(verify)* | The device keeps its function under attack | SW-032, SW-035 | TC-392, TC-395 | the same report | Partly: PC |
+| CRA Annex I Part I (2)(k) *(verify)* | A smaller effect of an incident | SW-037 | TC-399 | `docs/verification/reports/stack-guard-board.md` | Partly: a development board, and not the closed Wi-Fi library |
 | RED Art. 3(2), EN 300 328 *(verify)* | Use of the spectrum | none yet | none | None | Open: the radio never ran. The power limit of the module applies |
 | CRA Annex I Part II (1) *(verify)* | A list of the software components | SYS-044 | TC-044 | `technical-file/05-cybersecurity/software-components.md` | Partly: a list by hand of one build, not from a release |
 | CRA Annex II, instructions for the user *(verify)* | Setup, secure use, removal of data | SYS-012, SYS-017, SYS-041 | TC-397 | `docs/user/installation.md`, `docs/user/user-guide.md` | Partly: drafts. No person has tested them |
