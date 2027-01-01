@@ -136,3 +136,7 @@ The plugin sends the messages for all jobs. You do not change a job or a Jenkins
    Expected result: the web interface opens.
 
 **If it does not work:** connect to the old network. Lumnal goes back to it when it cannot join the new one.
+
+## Update the firmware
+
+Do the steps of [Update the firmware](../site/how-to/update-the-firmware.md). Your settings stay.

@@ -111,7 +111,7 @@ strict = true
 # KiCad's pcbnew is installed with the KiCad image only and has no stubs: missing in CI python-tools, untyped in the image.
 # playwright: only in the environments that build the site and the simulation.
 [[tool.mypy.overrides]]
-module = ["pcbnew", "kiutils.*", "playwright.*"]
+module = ["pcbnew", "kiutils.*", "playwright.*", "serial.*"]
 ignore_missing_imports = true
 
 # Blender scene script (scripts/render_pcb_photoreal.py): bpy and mathutils come with Blender only, and the scene code is

@@ -2,7 +2,7 @@
 
 - **Status:** Draft (assistant, 2026-12-26). Not tested on a device or by a person (TC-397), only in the PC simulation
 - **Applies to:** firmware with Wi-Fi, not released. Hardware and mechanical revision: TBD
-- **Source requirements:** SYS-003, SYS-010, SYS-012, SYS-017, SYS-018, SYS-041
+- **Source requirements:** SYS-003, SYS-010, SYS-012, SYS-017, SYS-018, SYS-029, SYS-041
 
 The [User Guide](user-guide.md) has the table of the ring patterns.
 
@@ -24,4 +24,7 @@ The [User Guide](user-guide.md) has the table of the ring patterns.
 | The ring shows that the state is old | Lumnal had no message for 5 minutes | Set **Schedule time** of the plugin to 2 minutes. Make sure that Jenkins runs |
 | The page **Jenkins** says that the server uses old encryption | The server has a short key, or old software | Give the server a new certificate or an update. If you cannot, see [Permit old encryption](../site/how-to/connect-jenkins.md#permit-old-encryption) |
 | Jenkins cannot send messages after a factory reset | Lumnal has a new push token and a new fingerprint | Make a push token. Change the credential and the fingerprint in Jenkins |
+| The page **Firmware** refuses a file | The file is damaged, or it is not for your Lumnal | Get the file again. See [Update the firmware](../site/how-to/update-the-firmware.md#what-lumnal-does-with-a-bad-file) |
+| The page **Firmware** says that the new firmware does not run | The new firmware had a fault, and Lumnal installed the old one again | Do not install the same file again. Ask the person who made it |
+| The light stays dim after an update | Lumnal had 3 faults in 10 minutes | Remove the power and connect it again |
 | You lost the label | The password of the setup network is only on the label and in Lumnal | Connect Lumnal to a computer with a USB cable. Within 10 seconds of the start, hold the button for 3 seconds. Lumnal writes the password on the USB console |

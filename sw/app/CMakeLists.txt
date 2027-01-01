@@ -39,7 +39,7 @@ target_sources(app PRIVATE
   src/flow/flow_safety.c)
 
 # The product record in the signed file (SW-040, SW-041). See MCUBOOT_EXTRA_IMGTOOL_ARGS in Kconfig.lumnal.
-if(CONFIG_BOOTLOADER_MCUBOOT)
+if(CONFIG_BOOTLOADER_MCUBOOT AND CONFIG_LUMNAL_UPDATE)
   execute_process(COMMAND ${PYTHON_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/product_record.py
                           ${KCONFIG_BINARY_DIR}/product_record.bin ${CONFIG_LUMNAL_HARDWARE}
                           ${CONFIG_LUMNAL_DATA_FORMAT}

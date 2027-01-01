@@ -399,8 +399,9 @@ config LUMNAL_RELEASE
 	help
 	  SW-044: the build stops if the key for updates is one that MCUboot publishes.
 
-if BOOTLOADER_MCUBOOT
+if BOOTLOADER_MCUBOOT && LUMNAL_UPDATE
 
+# A firmware without the update gets no record: Lumnal would take it, and no update could replace it.
 # CMakeLists.txt makes the file. The number is TYPE in scripts/product_record.py.
 config MCUBOOT_EXTRA_IMGTOOL_ARGS
 	default "--custom-tlv-file 0x00A0 $(KCONFIG_BINARY_DIR)/product_record.bin"

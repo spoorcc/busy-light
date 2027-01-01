@@ -72,6 +72,7 @@ tutorials/set-up-lumnal
 
 how-to/connect-jenkins
 how-to/teams-status
+how-to/update-the-firmware
 how-to/mount-lumnal
 ```
 
