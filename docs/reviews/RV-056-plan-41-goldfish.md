@@ -19,7 +19,7 @@ The comprehension pass matched the intended design. Findings that several review
 | 7 | High | 200 ms is not possible in the Wi-Fi thread, and shared data has no design | Checked. No change of the mode in that thread; one atomic flag (4.4) | Changed |
 | 8 | High | Failures have no end state, and a restart can loop | Retry after 30 s, budget 0, and at most one restart for each power-up (4.3); U4, U5 | Changed |
 | 9 | High | The load can be 547 mA on a source of 500 mA, against SYS-020 | Exception with a time limit in the annex. The owner decides | Changed |
-| 10 | High | Requirement list not complete: SYS-020, HW-005, SW-007, SW-040 | Checked. In the list and in the annex. HW-007 names no pin and stays | Changed |
+| 10 | High | Requirement list not complete: SYS-020, HW-005, SW-007, SW-040 | Checked. In the list and in the annex. HW-007 is a draft; its note names GPIO5 and is corrected in step 2 | Changed |
 | 11 | High | The C6 image needs its own hardware number | Checked. Number 3; U9 | Changed |
 | 12 | High | The riskiest calls run for the first time on our own board | Step 1 on the C3 kit, with a stop rule (6.3) | Changed |
 | 13 | High | Radio calls cannot be tested on a PC | `radio_limit` with function pointers (4.4); U5 | Changed |
@@ -79,3 +79,17 @@ A sixth stateless reviewer: **NO-GO**, 4 blocking and 13 smaller points, all of 
 | 55 | The driver can stop the library itself | 4.3, T2 | Changed |
 | 56 | More files, fixed counts, status of the budget table, second reader, RISK-076 | Section 5 | Changed |
 | 57 | The simulation has the budgets of the C3 | On purpose, said in 4.4 | Accepted |
+
+## Implementation readiness, third check (revision 4, commit a631e75d)
+A seventh stateless reviewer: **NO-GO** with one blocking point and 8 smaller ones, and "with that fixed, I would say GO".
+
+| # | Finding | Resolution in revision 5 | Status |
+|---|---------|--------------------------|--------|
+| 58 | The three tries at the first start are not in SW-045, and `app_start.c` cannot reach the object | Annex text; the call is in `on()` of the port (4.3) | Changed |
+| 59 | The cap of the C3 also rises earlier after a hold | Said in 4.4. It applies to both chips | Accepted |
+| 60 | An erase at the start can be longer than the restart time | SW-045 (2) | Changed |
+| 61 | U3 does not say when the time starts; no test for the calls in the port | U3, U13 | Changed |
+| 62 | Names of tests and files; GPIO5 in HW-007; the name "limit failed" | Sections 4.4 and 5 | Changed |
+
+## Outcome
+Approved with actions for revision 4; revision 5 has these actions. No full check ran again on revision 5. The owner decides on the plan.

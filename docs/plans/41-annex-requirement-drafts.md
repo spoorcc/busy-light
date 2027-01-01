@@ -1,6 +1,6 @@
 # Plan 41, annex: requirement texts to approve
 
-- **Status:** Draft, revision 4. The owner approves these texts together with plan 41
+- **Status:** Draft, revision 5. The owner approves these texts together with plan 41
 - **Values:** in square brackets until a board shows that they work
 - **Scope:** the values for the ESP32-C3 stay valid for the development kit
 
@@ -46,5 +46,5 @@
 - **Definitions:** Limited mode: without the 802.11b rates on the station and the access point, and with a transmit power of at most [18] dBm. Full mode: without these limits.
 - **Rationale:** In the full mode the calculated load without the LEDs is 504 mA, above the 500 mA of a weak source. 18 dBm is the highest power for which the datasheet gives a current that fits (316 mA at 19 dBm, 295 mA at 18 dBm).
 - **Parent:** SYS-020
-- **Acceptance criteria:** (1) The mode is chosen before the first scan. Each of these gives the limited mode: 500 mA, a reading that is not stable within [1.5] s, no good supply, a lock or back-off of SW-007, an earlier restart by criterion (2) since the power-up. (2) When the source does not advertise at least 1.5 A for [1] s in the full mode, the device restarts within [1.5] s of the fall and starts in the limited mode. A shorter fall gives no restart. (3) There is at most one such restart between two power-ups. (4) When a limit cannot be set, the radio stops and the firmware tries again after [30] s. When the radio cannot be stopped, the LED budget is 0. (5) On a board, the peak current of the module in the limited mode is at most [354] mA at 3.3 V (radio [316] mA and processor [38] mA).
+- **Acceptance criteria:** (1) The mode is chosen before the first scan. Each of these gives the limited mode: 500 mA, a reading that is not stable within [1.5] s, no good supply, a lock or back-off of SW-007, an earlier restart by criterion (2) since the power-up. (2) When the source does not advertise at least 1.5 A for [1] s in the full mode, the device restarts within [1.5] s of the fall and starts in the limited mode. A shorter fall gives no restart. An erase at the start of the firmware moves these times to its end; the radio does not send then. (3) There is at most one such restart between two power-ups. (4) When a limit cannot be set, the radio stops and the firmware tries again after [30] s. At a start without an identity, it can first try three times, [1] s apart. When the radio cannot be stopped, the LED budget is 0. (5) On a board, the peak current of the module in the limited mode is at most [354] mA at 3.3 V (radio [316] mA and processor [38] mA).
 - **Verification method:** Test. **Verified by:** TC-407. **Category:** Safety. **Regulatory:** none. **Priority:** Must

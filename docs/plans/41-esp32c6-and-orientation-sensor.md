@@ -1,6 +1,6 @@
 # 41 -- ESP32-C6 and orientation sensor in one board change (design doc)
 
-- **Status:** Draft, revision 4
+- **Status:** Draft, revision 5
 - **Date:** 2027-01-01  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** hw and sw
 - **Requirements addressed:** HW-005, HW-006, HW-011, HW-025, HW-026, SW-005, SW-007, SW-009, SW-011, SW-024, SW-036, SW-037, SW-040, SYS-020, SYS-023. It also respects the drafts HW-004, HW-007 and SYS-047; nothing is built on them alone
@@ -134,7 +134,7 @@ A restart during an upload ends the upload; the old version stays and the user s
 
 **Failures**
 - A call fails: stop the radio, write the event `EV_RADIO` (17), try again after 30 s. The lights go on.
-- At the first start without an identity, `radio_on()` in `app_start.c` tries three times, 1 s apart, and calls `radio_limit_try_now()` before each try. After that the present rule stays: no network until the next start, and the ring shows the fault.
+- At the first start without an identity, `radio_on()` in `app_start.c` calls `port->on()` up to three times, 1 s apart, with passes in the wait. `on()` in `wifi_port_zephyr.c` calls `radio_limit_try_now()` first, on its own object. After that the present rule stays: no network until the next start, and the ring shows the fault.
 - The stop fails also: the LED budget is 0 until a stop or a start succeeds. There is no restart, so no loop.
 
 **Short overload, for the owner to accept (annex, SYS-020):** on a charger that now offers 500 mA, the load can be:
@@ -149,8 +149,8 @@ Step 0 records what the USB Type-C specification asks here.
 - `sw/app/src/wifi/wifi_radio_esp.c`: the real calls. `wifi_port_zephyr.c` uses `radio_limit` in `on`, `scan`, `join`, `ap` and `off`. `struct wifi_port` gets the call `full`, and `wifi_port_sim.c` records it.
 - `sw/app/src/power_cap_zephyr.c/.h`: reads the pins also during a hold. `power_cap_zephyr_pass()` looks at `power_cap_restart_wanted()`, writes the word and calls `restart_hw_now()`. This is so in each pass: start, normal use, update and trial.
 - `sw/app/src/restart_hw.c`: a third retained word, "weak source" (`LUMNAL_WEAK_SOURCE` in the simulation).
-- **Threads:** the main thread writes the mode before it starts the Wi-Fi thread, and never again. The Wi-Fi thread writes one atomic flag, "limit failed", and the main loop reads it. No other data is shared.
-- Kconfig `LUMNAL_RADIO_LIMIT`: on for the C6 board and for the simulation, off for the C3. The C3 keeps its budgets and its behaviour. The simulation keeps the budgets of the C3, on purpose: its tests check the rule, and U2 checks the values of the C6.
+- **Threads:** the main thread writes the mode before it starts the Wi-Fi thread, and never again. The Wi-Fi thread writes one atomic flag, "radio stuck" (the limit and the stop both failed), and the main loop reads it. No other data is shared.
+- Kconfig `LUMNAL_RADIO_LIMIT`: on for the C6 board and for the simulation, off for the C3. The C3 keeps its budgets and its behaviour, with one exception: its cap can also rise directly after a hold (SW-005). The simulation keeps the budgets of the C3, on purpose: its tests check the rule, and U2 checks the values of the C6.
 - `LUMNAL_HARDWARE` is **3** for the C6 board, so an update file for one chip is refused on the other (SW-040).
 - The unused pins are a list of any length in the devicetree, not exactly three.
 - The board files of the trial (branch `spike/esp32c6-build`, commit 1f9a2e44) are the base. They get the pins of 4.1, uart0 disabled (but not for QEMU), and 4 MB of flash in place of the 8 MB of the kit.
@@ -177,14 +177,14 @@ Step 0 records what the USB Type-C specification asks here.
 |---|---|---|---|
 | 0 | Facts. Claims for the C6 module and chip with page and quote: pins, state of each used pin at reset, open start-up pins, currents. Limits of USB Type-C for a falling advertisement. Live price, stock and state of the module and the sensor. A second reader, a fresh agent or a person, checks each claim (HW-012) | `hw/evidence/parts/esp32-c6-mini-1.yaml` (new), `sourcing/snapshots/` | plan approved |
 | 1 | **Trial of the radio calls on the C3 kit** (section 6.3). Branch only, not merged | `spike/radio-limit`, report in `docs/verification/reports/` | plan approved |
-| 2 | Requirements of the annex, without HW-011; TC-407 as a test case; RISK-076 with its tests; budget table for each chip, its script and its check, in one change with the Kconfig values | `docs/requirements/`, ADR-0054 (new: the mode is chosen at the start, a change of condition 1 of ADR-0053, with the alternatives of section 3; the owner accepts it), `docs/verification/power-budgets.json`, `hw/sim/scripts/power_budget.py`, `scripts/check_power_budgets.py` and the tests of both scripts, `sw/app/Kconfig.lumnal` | 0 (pins at reset) |
-| 3 | C6 in the software: board files, parts for the C3 only, pin list, hardware number, limits for each chip, CI build and QEMU. The pin file and the software half of U11 | `hw/pins/u9-esp32-c6.json` (new), `scripts/check_pins.py` (new), `sw/app/boards/`, `sw/app/src/{power_cap_zephyr,power_cap_hw,restart_hw,stack_guard}.c`, `scripts/sim_target.sh`, `scripts/ci_sim.sh`, `scripts/check_wifi_image.py`, `sw/app/dts/bindings/lumnal,pins.yaml`, `sw/app/src/power_cap_zephyr.h`, `sw/app/board_tests/stack_guard/`, `sw/app/wifi_check.conf` | 2 |
+| 2 | Requirements of the annex, without HW-011; TC-407 as a test case; RISK-076 with its tests; the note "GPIO5" in the draft HW-007 becomes GPIO14 for the C6; budget table for each chip, its script and its check, in one change with the Kconfig values | `docs/requirements/`, ADR-0054 (new: the mode is chosen at the start, a change of condition 1 of ADR-0053, with the alternatives of section 3; the owner accepts it), `docs/verification/power-budgets.json`, `hw/sim/scripts/power_budget.py`, `scripts/check_power_budgets.py` and the tests of both scripts, `sw/app/Kconfig.lumnal` | 0 (pins at reset) |
+| 3 | C6 in the software: board files, parts for the C3 only, pin list, hardware number, limits for each chip, CI build and QEMU. The pin file and the software half of U11 | `hw/pins/u9-esp32-c6.json` (new), `scripts/check_pins.py` (new), `sw/app/boards/`, `sw/app/src/{power_cap_zephyr,power_cap_hw,restart_hw,stack_guard}.c`, `scripts/sim_target.sh`, `scripts/ci_sim.sh`, `scripts/check_wifi_image.py`, `sw/app/dts/bindings/lumnal,pins.yaml`, `sw/app/src/power_cap_zephyr.h`, `sw/app/board_tests/stack_guard/`, `sw/app/wifi_check.conf`, `.github/workflows/ci.yml` | 2 |
 | 4 | `flash_board.sh` for both chips. C6: ROM functions 0x40000804 and 0x4000080c, registers 0x600b09cc and 0x600b09d4. The chip comes from the build, and the script refuses another chip | `scripts/flash_board.sh`, `scripts/tests/test_flash_board.py` | 3 |
-| 5 | Power rule of 4.3 | files of 4.4, `sw/app/src/app_start.c`, `sw/app/src/event_log.h` and the text of the event on the web page, `sw/app/tests/radio_limit/` (new), `sw/app/tests/power_cap/` | 1 passed, 2, 3, ADR-0054 accepted |
+| 5 | Power rule of 4.3 | files of 4.4, `sw/app/src/app_start.c`, `sw/app/src/event_log.h` and the text of the event on the web page, `sw/app/tests/radio_limit/` (new), and the present tests `power_cap`, `power_cap_zephyr`, `app_start`, `restart_hw`, `event_log` and `wifi_port` | 1 passed, 2, 3, ADR-0054 accepted |
 | 6 | Merge main into the branch of pull request 30. The 12 files: `CHANGELOG.md`, RV-039, `layout_full.py`, `part_functions.py`, `plan.json`, `route_all.py`, `board-generated.net` (made again, not merged by hand) and five test files. New numbers, because main uses the old ones: the sensor decision becomes **ADR-0055** and the review of the sensor plan becomes **RV-057**, in each file that names them (found with a search). Plan 30 of the sensor gets the status "Superseded by plan 41". HW-011 gets its text of the annex | branch `docs-led-data-bits` | 0 |
-| 7 | Schematic: module, pins of 4.1, sensor of 4.2, R16 gone. Each fixed C3 name, pad and R16 in `pcb_full.py`, `pcb_rules.py`, `render_models.py`, `fixed_tracks.py`, `route_all.py`, `pair_coupled.py`, `make_esp32_marking.py`, `custom_fp.py`, `layout_full.py`, `part_functions.py`, `supply_windows.py`, `mech_outline.py`, `button_zone.py`, `load_switch.py`, `docs_art.py`, `render_pcb_photoreal.py`, `render_board_housing.py`, `docs/site/circuits/`, and the tests. A search for the old names shows that none stays, except for the development kit. TP17 to TP19 in `pcb_finish.py`. The sensor tests of plan 30 (`test_orientation_sensor.py`) get the references and pins of 4.2. The netlist half of U11. The two controlled files below and their hashes. Records for the module and the sensor; alternates in `sourcing/alternates.yaml`. Analyses again | `hw/kicad/gen/`, `hw/kicad/hand/`, `hw/kicad/tests/`, `scripts/hwq/`, `sourcing/`, `hw/sim/` | 2, 6 |
+| 7 | Schematic: module, pins of 4.1, sensor of 4.2, R16 gone. Each fixed C3 name, pad and R16 in `pcb_full.py`, `pcb_rules.py`, `render_models.py`, `fixed_tracks.py`, `route_all.py`, `pair_coupled.py`, `make_esp32_marking.py`, `custom_fp.py`, `layout_full.py`, `part_functions.py`, `supply_windows.py`, `mech_outline.py`, `button_zone.py`, `load_switch.py`, `docs_art.py`, `render_pcb_photoreal.py`, `mech/analysis/render_board_housing.py`, `docs/site/circuits/`, and the tests. A search for the old names shows that none stays, except for the development kit. TP17 to TP19 in `pcb_finish.py`. The sensor tests of plan 30 (`test_orientation_sensor.py`) get the references and pins of 4.2. The netlist half of U11. The two controlled files below and their hashes. Records for the module and the sensor; alternates in `sourcing/alternates.yaml`. Analyses again | `hw/kicad/gen/`, `hw/kicad/hand/`, `hw/kicad/tests/`, `scripts/hwq/`, `sourcing/`, `hw/sim/` | 2, 6 |
 | 8 | Placement as in 4.5. **Pictures to the owner.** Then routing, finishing and all gates. The open points of the journal of 2026-12-22 are closed: GND near U11 pad 1, `EARLY_NETS` test. Store after the word of the owner | `hw/kicad/hand/`, `hw/kicad/board/` | 7, owner gate for the controlled files, place accepted |
-| 9 | Documents: READMEs, diagrams, site, technical file, regulatory check, procedure of 6.5, the board part of TC-407, TC-211 | `docs/`, `hw/kicad/board/README.md` | 8 |
+| 9 | Documents: READMEs, diagrams, site, technical file, regulatory check, procedure of 6.5, the board part of TC-407, TC-211 | `docs/`, also `docs/site/reference/processor-pins.md`, `hw/kicad/board/README.md` | 8 |
 
 **Controlled files (step 7).** The owner approves each change of these files with its hash in `scripts/hwq/approved-hashes.json`. The assistant shows the differences in plain words first.
 - `scripts/hwq/policy/lumnal.json`: debug pins GPIO16 and GPIO17; start-up pins GPIO8 and GPIO9; GPIO4, GPIO5 and GPIO15 in `reserved_pins` with the reason of 4.1; no reserved pin for the sensor.
@@ -204,13 +204,13 @@ bool power_cap_counted(const struct power_cap_ctx *c);         /* 6 equal readin
 bool power_cap_choose_full(const struct power_cap_ctx *c);     /* 1.5 A counted, no lock, no back-off */
 bool power_cap_source_good_now(const struct power_cap_ctx *c); /* the last pass; an edge clears it */
 void power_cap_set_radio_full(struct power_cap_ctx *c, bool full);      /* before the Wi-Fi thread */
-void power_cap_set_limit_failed(struct power_cap_ctx *c, bool failed);  /* main loop, from the flag */
+void power_cap_set_radio_stuck(struct power_cap_ctx *c, bool stuck);    /* limit and stop both failed */
 bool power_cap_restart_wanted(const struct power_cap_ctx *c);  /* FULL, and not good for source_gone_ms */
 uint32_t power_cap_budget_ua(const struct power_cap_ctx *c);   /* the table of 4.3 */
 
 /* power_cap_zephyr.h */
 bool power_cap_zephyr_choose_radio(bool weak_source);  /* at most 1.5 s, with passes; true: FULL */
-void power_cap_zephyr_limit_failed(bool failed);       /* any thread */
+void power_cap_zephyr_radio_stuck(bool stuck);         /* any thread */
 
 /* wifi/wifi_port.h, struct wifi_port: one time, before on() */
 void (*full)(bool full);
@@ -223,7 +223,7 @@ struct radio_limit_ops {
 	int (*set_power)(int8_t quarter_dbm);
 	int (*get_power)(int8_t *quarter_dbm);
 };
-struct radio_limit { const struct radio_limit_ops *ops; bool full; bool running; bool failed; uint32_t failed_ms; };
+struct radio_limit { const struct radio_limit_ops *ops; bool full; bool running; bool waits; uint32_t failed_ms; };
 int radio_limit_before(struct radio_limit *r, uint32_t now_ms); /* -EAGAIN: wait for the new try */
 int radio_limit_after(struct radio_limit *r, uint32_t now_ms);  /* after a scan, join or access point */
 int radio_limit_stop(struct radio_limit *r);
@@ -242,9 +242,10 @@ bool restart_hw_weak_source(void);                 /* false after a power-up */
 |---|---|
 | U1 Choice of the mode: 1.5 A, 500 mA, a reading that changes, no supply, lock, back-off, word "weak source" | FULL only in the first case |
 | U2 Budget: each row of 4.3, in each pass, also with the cap held | The table. Never above 0 with FULL and a source that is not good now |
-| U3 Source falls for 20 ms, 600 ms, 999 ms and 1001 ms, from DEFAULT and from HIGH_LOCKED; the CC line, HOLD_OK and FAULT_N each alone | Budget 0 in each case; a restart only in the last |
+| U3 Source falls for 20 ms, 600 ms, 999 ms and 1001 ms, from DEFAULT and from HIGH_LOCKED, with a pass each 1 ms. The time runs from the first pass that sees the fall; the CC line, HOLD_OK and FAULT_N each alone | Budget 0 in each case; a restart only in the last |
 | U4 Source that changes each 2 s for 10 minutes | One restart, then LIMITED |
 | U5 `radio_limit`: order of the calls; each call fails alone; stop fails too; power reads too high after a join | Order and actions of 4.3; a new try after 30 s |
+| U13 `wifi_port_zephyr.c` with the false driver of `sw/app/tests/wifi_port/` | Limit before the first scan; read-back after scan, join and access point; a stop by the driver gives a new start with the limit |
 | U6 Update on 1.5 A with FULL: start, upload, trial | The upload goes on and its picture is not dark |
 | U7 Source falls during an upload, during the erase of a slot, and during a trial | LEDs dark within 100 ms, or [600] ms in the erase. Restart. The old version runs |
 | U8 Start: empty identity area; an erase of the settings; a radio that fails one time and three times | The mode is chosen before the first scan. No raise before the last erase. The first raise comes at most [50] ms after the hold ends |
