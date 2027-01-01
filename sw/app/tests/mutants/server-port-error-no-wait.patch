@@ -1,0 +1,10 @@
+--- a/sw/app/src/net/net_server.c
++++ b/sw/app/src/net/net_server.c
+@@ -403,7 +403,6 @@
+ 			 * not wait, and no other thread would run. A new socket, after a wait. */
+ 			(void)zsock_close(listener);
+ 			listener = -1;
+-			k_msleep(FAULT_WAIT_MS);
+ 		} else {
+ 			/* nobody connects */
+ 		}
