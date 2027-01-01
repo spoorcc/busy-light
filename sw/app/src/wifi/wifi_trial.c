@@ -10,6 +10,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/net_mgmt.h>
+#include <zephyr/net/socket.h>
 #include <zephyr/net/wifi_mgmt.h>
 #include <zephyr/random/random.h>
 
@@ -128,12 +129,52 @@ static int ap_on(void)
 	for (size_t i = 0U; i < 16U; i++) {
 		password[i] = (char)('a' + (sys_rand32_get() % 26U));
 	}
+	LOG_INF("TRIAL key %s %s", name, password); /* a new one each time, only for the trial */
 	return net_mgmt(NET_REQUEST_WIFI_AP_ENABLE, net_if_get_wifi_sap(), &p, sizeof(p));
 }
 
 static int ap_off(void)
 {
 	return net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, net_if_get_wifi_sap(), NULL, 0U);
+}
+
+/* Messages for everyone on the access point, one after the other: their time on the air shows the speed. */
+static void send_to_all(void)
+{
+	static uint8_t message[1400];
+	static int fd = -1;
+	static uint32_t number;
+	static uint32_t sent;
+	struct net_sockaddr_in to = {.sin_family = NET_AF_INET, .sin_port = net_htons(7777)};
+	uint32_t begin = k_uptime_get_32();
+	int on = 1;
+
+	if (fd < 0) {
+		struct net_in_addr own;
+		struct net_in_addr mask;
+
+		(void)net_addr_pton(NET_AF_INET, "192.168.77.1", &own);
+		(void)net_addr_pton(NET_AF_INET, "255.255.255.0", &mask);
+		(void)net_if_ipv4_addr_add(net_if_get_wifi_sap(), &own, NET_ADDR_MANUAL, 0U);
+		(void)net_if_ipv4_set_netmask_by_addr(net_if_get_wifi_sap(), &own, &mask);
+		fd = zsock_socket(NET_AF_INET, NET_SOCK_DGRAM, NET_IPPROTO_UDP);
+		(void)zsock_setsockopt(fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_BROADCAST, &on, sizeof(on));
+	}
+	(void)net_addr_pton(NET_AF_INET, "192.168.77.255", &to.sin_addr);
+	while ((k_uptime_get_32() - begin) < 300U) {
+		message[0] = limited ? 1U : 0U;
+		(void)memcpy(&message[4], &number, sizeof(number));
+		if (zsock_sendto(fd, message, sizeof(message), 0, (struct net_sockaddr *)&to,
+				 sizeof(to)) > 0) {
+			number++;
+			sent++;
+		} else {
+			if (sent == 0U) {
+				LOG_WRN("TRIAL send: %d", errno);
+			}
+			k_msleep(1);
+		}
+	}
 }
 
 bool trial_holds_join(void) { return IS_ENABLED(CONFIG_LUMNAL_TRIAL_AIR); }
@@ -145,7 +186,7 @@ static void air(int (*off)(void), int (*scan)(void))
 	static uint32_t scan_ms;
 	uint32_t now = k_uptime_get_32();
 
-	if ((turn_ms == 0U) || ((now - turn_ms) > 20000U)) {
+	if ((turn_ms == 0U) || ((now - turn_ms) > 25000U)) {
 		turn_ms = now;
 		limited = !limited;
 		LOG_INF("TRIAL air stop: %d, next limited %d", stop_all(off), limited);
@@ -161,9 +202,11 @@ static void air(int (*off)(void), int (*scan)(void))
 		trial_before("access point");
 		trial_after("access point on", ap_on());
 		scan_ms = now;
-	} else if ((now - scan_ms) > 5000U) {
+	} else if ((now - scan_ms) > 60000U) {
 		scan_ms = now;
 		(void)scan();
+	} else {
+		send_to_all();
 	}
 }
 
