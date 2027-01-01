@@ -83,7 +83,7 @@ The values come from two new options: `LUMNAL_HARDWARE` (default 2; `measure.con
 | 4 to 5 | Hardware: 1 = development kit, 2 = Lumnal board |
 | 6 to 7 | Number of the stored-data format. It starts with 1 |
 
-Lumnal refuses a file without this record, for other hardware, or with a lower data format than its own. So a sample program with the public key is refused, and an old version cannot erase settings that it does not know. A build without `LUMNAL_UPDATE` gets no record.
+Lumnal refuses a file without this record, for other hardware, or with a lower data format than its own. So a sample program with the public key is refused, and an old version cannot erase settings that it does not know. A build without `LUMNAL_UPDATE` gets no record (corrected in step 7: the build gave it one, so Lumnal would have taken a firmware that no later update can replace).
 
 Later, a post-quantum signature goes into a record of type 0x00A1, outside the protected part (ADR-0052). This plan does not build it. But the bootloader of this plan must accept such a file: `MCUBOOT_USE_TLV_ALLOW_LIST=n`. Else each device needs USB for the change. `image_check` skips unknown records outside the protected part. It refuses an unknown record in the protected part: a later version can use this for a rule that old firmware must not ignore.
 
@@ -349,7 +349,7 @@ The texts of the annex get their own test cases with their numbers.
 |---|---|
 | B1: 20 updates over Wi-Fi, two of them with the maximum size, with a push each 5 s | 20 of 20, the right hash each time. "Healthy" begins at most 3 s after the start, because only 5 s are free; more goes back to the owner. Heap at least 25 % and stacks at least 20 % free. Each push answered in 10 s. Settings the same |
 | B2: a changed, an unsigned and a cut file, a signed sample program, an image without Wi-Fi | All refused, the firmware goes on |
-| B3: maximum-size images that hang: before the drivers, after them, at the start of `main`, at 10 s and at 24 s. Also: an error in the initialisation, a port that does not open, a failed identity | The old hash is back within 60 s, each time. Where the image runs long enough (10 s, 24 s, port, 25 s), it changes every setting first; the old version reads all of them (text C). The log shows no cap above DEFAULT before the restart |
+| B3: maximum-size images that hang: before the drivers, after them, at the start of `main`, at 10 s and at 24 s (corrected in step 7: the last one also never says that it is healthy, because a firmware that worked for 20 s is confirmed and stays). Also: an error in the initialisation, a port that does not open, a failed identity | The old hash is back within 60 s, each time. Where the image runs long enough (10 s, 24 s, port, 25 s), it changes every setting first; the old version reads all of them (text C). The log shows no cap above DEFAULT before the restart |
 | B4: today's firmware, new, today's, new, each over USB. Then USB over a version that is not confirmed | The firmware from USB runs. Settings the same |
 | B5: 100 resets at random times over the serial line: upload, swap, first start | A firmware runs, settings the same. **A reset is not a power cut** |
 | B6: 100 real power cuts, later, with a power switch (D133) | The same. **SYS-029 stays "not verified" until then** |

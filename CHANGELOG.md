@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **The steps to update the firmware** (SYS-029, plan 40 step 7): a how-to page with the messages for a refused file, and what Lumnal does with a firmware that does not work. Three new lines in troubleshooting. Run on a development board, not on Lumnal
 - **A bootloader that checks the signature of the firmware at each start** (SYS-029, SW-004, SW-040, SW-041, SW-044, plan 40 step 2, ADR-0007, ADR-0052): MCUboot is in the build of the Wi-Fi firmware. A firmware that hangs before it starts its own watchdog gets a reset after 10 s. The file has a version, the hardware it is for and the format of the stored settings. An update over the network is not possible yet. The key is a published one for tests; a release build refuses it. Tested on a development board
 - **The firmware can receive, check and mark a new version, on the PC** (SYS-029, SYS-018, SW-024, SW-039, SW-040, plan 40 steps 3 and 4): the ring shows a new steady picture first, and only then the flash is erased. No page or address uses it yet, so an update over the network is not possible. The start log shows the hash of the firmware
 - **A page to install a firmware file, on the PC** (SYS-029, SW-039, SW-040, SW-043, plan 40 step 6): the page **Firmware** shows the version, sends a file after the password, and shows the progress and the result. A file that is damaged, too large, for other hardware or without a valid signature is refused with the reason. An older version needs a second confirmation. The build is a test version: everyone can make a file that it accepts. Tested in the PC simulation, not on a board
@@ -155,6 +156,7 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **A firmware without the update function gets no product record** (SW-040, plan 40 step 7): the build gave it one. A Lumnal that accepted such a file could get no later update over the network
 - **The setup page no longer shows the result of the attempt before** (SYS-012, SW-030): after a wrong password, a new attempt with the correct one could show "The network refused the password" while the device joined the network. Found by a browser test in CI
 - **A device that hangs restarts in 8 s** (SW-010, TC-110): on a development board it took 16 s, because the watchdog driver waits its time twice
 - **Jenkins stayed unreachable for a busy device** (SW-028, plan 39): the handshake had 2 s, and a busy ESP32-C3 needs up to 4 s. It has 4.5 s now. For messages and the web interface the limit stays 2 s (SW-026)

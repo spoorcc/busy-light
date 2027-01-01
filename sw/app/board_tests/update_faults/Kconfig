@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+choice LUMNAL_FAULT
+	prompt "Fault in this firmware"
+	default LUMNAL_FAULT_NONE
+
+config LUMNAL_FAULT_NONE
+	bool "None"
+config LUMNAL_FAULT_EARLY
+	bool "It hangs before the drivers"
+config LUMNAL_FAULT_DRIVERS
+	bool "It hangs after the drivers"
+config LUMNAL_FAULT_MAIN
+	bool "It hangs directly before main"
+config LUMNAL_FAULT_HANG
+	bool "It hangs some time after the start"
+config LUMNAL_FAULT_INIT
+	bool "The initialisation of the light gives an error"
+config LUMNAL_FAULT_PORT
+	bool "The port of the server does not open"
+config LUMNAL_FAULT_IDENTITY
+	bool "The identity cannot be read"
+
+endchoice
+
+config LUMNAL_FAULT_HANG_MS
+	int "Time of the hang after the start"
+	default 10000
+	depends on LUMNAL_FAULT_HANG
+
+config LUMNAL_FAULT_NOT_HEALTHY
+	bool "It never says that it is healthy"
+	help
+	  Also with another fault: without it, a firmware confirms itself 20 s after the start, and then a
+	  later hang has no way back.
+
+config LUMNAL_FAULT_PADDING
+	int "More bytes in the file"
+	default 0
