@@ -264,8 +264,8 @@
 - **Level:** System
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-029
-- **Automated:** in part: `sw/app/sim_tests/test_update.py` (an update, the way back, refused files, a stop at each step of the flash) and `sw/app/sim_tests/test_web_page.py` (the page), on the PC without a bootloader; `scripts/mcuboot_sim.sh` (the bootloader). Open: the board and real power cuts (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/sim_tests/test_update.py` (an update, the way back, refused files, a stop at each step of the flash) and `sw/app/sim_tests/test_web_page.py` (the page), on the PC without a bootloader; `scripts/mcuboot_sim.sh` (the bootloader). On a board: `scripts/board_update.py` (B1 to B5). Open: real power cuts (B6)
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): B1 to B5 pass. B6, 100 real power cuts, is not run
 
 
 ### TC-030 User-supplied trust certificates

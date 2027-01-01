@@ -18,7 +18,7 @@ Legal clause numbers marked *(verify)* are from memory and must be checked again
 | Legal / standard reference | Requirement (what must be met) | Project requirement ID | Verification (TC) | Evidence file | Status |
 |----------------------------|--------------------------------|------------------------|-------------------|---------------|--------|
 | CRA Annex I Part I (2)(b) *(verify)* | Secure by default configuration, no default password | SYS-013, SYS-016, SYS-039 | TC-013 | -- | Open |
-| CRA Annex I Part I (2)(c) *(verify)* | Security updates, automatic where applicable | SYS-029 | TC-029 | -- | Open |
+| CRA Annex I Part I (2)(c) *(verify)* | Security updates, automatic where applicable | SYS-029 | TC-029 | `docs/verification/reports/update-board.md` (development kit, published test key) | Open: real power cuts, a private release key, and an automatic update or a message about a new version |
 | CRA Annex I Part I (2)(d) *(verify)* | Protection from unauthorised access (authentication, access control) | SYS-004, SYS-016, SYS-039 | TC-004, TC-016, TC-039 | -- | Open |
 | CRA Annex I Part I (2)(e), (f) *(verify)* | Confidentiality and integrity of stored and transmitted data | SYS-034, SYS-035, SYS-013, SYS-043 | TC-034, TC-035, TC-043 | -- | Open (prototype flash not protected, RISK-013) |
 | CRA Annex I Part I (2)(h)-(j) *(verify)* | Minimise attack surface, resilience, limit impact of an incident | SYS-005, SYS-012, SYS-027, SW-001, SW-002, SW-003 | TC-005, TC-012, TC-027, TC-101, TC-102, TC-103 | -- | Open |
@@ -328,7 +328,7 @@ device has no Wi-Fi. `applicability.md` already assumes radio equipment that is 
 | CRA Annex II, instructions for the user *(verify)* | Setup, secure use, removal of data | SYS-012, SYS-017, SYS-041 | TC-397 | `docs/user/installation.md`, `docs/user/user-guide.md` | Partly: drafts. No person has tested them |
 
 Findings:
-- **F63 High.** The firmware has no update over the network (SYS-029). A weak point in the Wi-Fi library or in the IP stack stays in each unit (RISK-075). For units for sale this is a gap *(verify)*.
+- **F63 High.** An update over the network works on a development kit since 2027-01-01 (SYS-029), but the user must find and install the file. Lumnal does not tell that a new version exists, so a weak point in the Wi-Fi library or in the IP stack can stay in a unit (RISK-075). There is no private release key yet (DEV-015). For units for sale this is a gap *(verify)*.
 - **F64 Medium.** Five libraries of Espressif are closed. We cannot read them, and we do not follow their security messages yet.
 - **F65 Medium.** Everyone who holds the device can take it over with the button. The owner accepted this direction (ADR-0039). The manual must say it.
 - **F66 Medium.** After "set up again" the login for Jenkins stays and the poll goes on. The guide says to use a factory reset before the device goes to another person.
