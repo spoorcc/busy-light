@@ -41,7 +41,7 @@ static uint32_t get_word(uint32_t i)
 	return (text != NULL) ? (uint32_t)strtoul(text, NULL, 10) : 0U;
 }
 #else
-#if defined(CONFIG_SOC_SERIES_ESP32C3)
+#if (defined(CONFIG_SOC_SERIES_ESP32C3) || defined(CONFIG_SOC_SERIES_ESP32C6))
 #define RETAINED __attribute__((section(".rtc_noinit"))) /* as in power_cap_hw.c */
 #else
 #define RETAINED

@@ -21,7 +21,7 @@ LOG_MODULE_REGISTER(power_cap_hw, LOG_LEVEL_INF);
  * (zephyr/soc/espressif/esp32c3/default.ld, read, not run); on other boards an ordinary variable,
  * so retention over a reset is never a host result.
  */
-#if defined(CONFIG_SOC_SERIES_ESP32C3)
+#if (defined(CONFIG_SOC_SERIES_ESP32C3) || defined(CONFIG_SOC_SERIES_ESP32C6))
 #define POWER_CAP_RETAINED __attribute__((section(".rtc_noinit")))
 #else
 #define POWER_CAP_RETAINED
@@ -99,7 +99,7 @@ static int wdt_channel = -1;
  */
 #define WDT_STAGES 2U
 
-#if defined(CONFIG_BOOTLOADER_MCUBOOT) && defined(CONFIG_SOC_SERIES_ESP32C3)
+#if defined(CONFIG_BOOTLOADER_MCUBOOT) && (defined(CONFIG_SOC_SERIES_ESP32C3) || defined(CONFIG_SOC_SERIES_ESP32C6))
 #define BOOTLOADER_WDT 1
 #include <hal/wdt_hal.h>
 

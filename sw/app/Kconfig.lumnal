@@ -92,7 +92,7 @@ config LUMNAL_HIGH_UNLOCKED
 
 config LUMNAL_STACK_GUARD
 	bool "Stack guard in hardware"
-	depends on SOC_SERIES_ESP32C3
+	depends on SOC_SERIES_ESP32C3 || SOC_SERIES_ESP32C6
 	default y
 	select RISCV_HAS_CUSTOM_STACK_GUARD
 	select CUSTOM_STACK_GUARD

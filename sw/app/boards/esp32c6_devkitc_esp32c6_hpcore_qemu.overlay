@@ -1,0 +1,7 @@
+#include "esp32c6_devkitc_esp32c6_hpcore.overlay"
+
+/ {
+	chosen {
+		zephyr,console = &uart0;
+	};
+};

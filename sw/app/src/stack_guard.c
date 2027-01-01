@@ -19,7 +19,11 @@
 #include <kernel_internal.h>
 #include <soc/assist_debug_reg.h>
 #include <soc/interrupts.h>
+#if defined(CONFIG_SOC_SERIES_ESP32C6)
+#include <soc/pcr_reg.h>
+#else
 #include <soc/system_reg.h>
+#endif
 
 LOG_MODULE_REGISTER(stack_guard);
 
@@ -86,8 +90,13 @@ static int start(void)
 	unsigned int key;
 	int rc;
 
+#if defined(CONFIG_SOC_SERIES_ESP32C6)
+	REG_SET_BIT(PCR_ASSIST_CONF_REG, PCR_ASSIST_CLK_EN);
+	REG_CLR_BIT(PCR_ASSIST_CONF_REG, PCR_ASSIST_RST_EN);
+#else
 	REG_SET_BIT(SYSTEM_CPU_PERI_CLK_EN_REG, SYSTEM_CLK_EN_ASSIST_DEBUG);
 	REG_CLR_BIT(SYSTEM_CPU_PERI_RST_EN_REG, SYSTEM_RST_EN_ASSIST_DEBUG);
+#endif
 	REG_WRITE(ASSIST_DEBUG_CORE_0_INTR_ENA_REG, 0U);
 	REG_WRITE(ASSIST_DEBUG_CORE_0_SP_MAX_REG, NO_LIMIT);
 	REG_WRITE(ASSIST_DEBUG_CORE_0_INTR_CLR_REG, ALL_CAUSES);
