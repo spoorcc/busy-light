@@ -1,0 +1,659 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence for the ESP32-C6-MINI-1 module (ADR-0053, plan 41 step 0). It becomes U9 when the schematic changes (plan 41 step 7); until then used_in is empty.
+# The module datasheet is the main document; the chip datasheet gives the state of the pins at reset. See hw/evidence/README.md.
+schema_version: 1
+part:
+  key: ESP32-C6-MINI-1
+  mpn: ESP32-C6-MINI-1-H4
+  manufacturer: Espressif Systems
+  description: Wi-Fi 6, Bluetooth LE and 802.15.4 module with ESP32-C6, 4 MB flash, to 105 degC (H4); N4 is the version to 85 degC
+  selection: candidate
+  package:
+    code: MINI-1
+    name: Module, 53 pads
+    pin_count: 53
+  used_in: []
+documents:
+- id: esp32-c6-mini-ds
+  title: ESP32-C6-MINI-1 & MINI-1U Datasheet
+  doc_number: v1.5
+  origin: manufacturer
+  url: https://documentation.espressif.com/esp32-c6-mini-1_mini-1u_datasheet_en.pdf
+  file: esp32-c6-mini-1-v1.5.pdf
+  sha256: 26691033f31cbebf623842c16624e61151b152533c13a850c091c8e858c510a2
+  pages: 53
+  retrieved_on: '2027-01-01'
+- id: esp32-c6-ds
+  title: ESP32-C6 Series Datasheet
+  doc_number: v1.6
+  origin: manufacturer
+  url: https://documentation.espressif.com/esp32-c6_datasheet_en.pdf
+  file: esp32-c6-datasheet-v1.6.pdf
+  sha256: c9bf7ece109859a93be2b4d780370478655a7830c0c171cea6670caf8ab3c339
+  pages: 87
+  retrieved_on: '2027-01-01'
+defaults:
+  source_document: esp32-c6-mini-ds
+  method: extracted
+  extracted_by: {kind: ai, name: claude-opus-5-6/extractor}
+  extracted_on: '2027-01-01'
+  status: unverified
+  package: MINI-1
+pins:
+- id: ESP32-C6-MINI-1.pin.GND
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '1,2,11,14,36-53'
+  name: GND
+  pin_type: ground
+  function: Ground pads
+  source: {page: 10, locator: Table 3-1, quote: 'GND 1, 2, 11, 14, 36∼53 P Ground'}
+- id: ESP32-C6-MINI-1.pin.3V3
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '3'
+  name: 3V3
+  pin_type: power
+  source: {page: 10, locator: Table 3-1, quote: '3V3 3 P Power supply'}
+- id: ESP32-C6-MINI-1.pin.NC
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: 4,7,21,32-35
+  name: NC
+  pin_type: nc
+  source: {page: 11, locator: Table 3-1, quote: 'NC 21 — NC'}
+- id: ESP32-C6-MINI-1.pin.EN
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '8'
+  name: EN
+  pin_type: input
+  function: Chip enable, high = on; it must not float
+  source: {page: 11, locator: Table 3-1, quote: 'EN 8 I'}
+- id: ESP32-C6-MINI-1.pin.IO0
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '12'
+  name: IO0
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO0 12 I/O/T GPIO0, XTAL_32K_P, LP_GPIO0, LP_UART_DTRN, ADC1_CH0'}
+  aliases:
+  - GPIO0
+- id: ESP32-C6-MINI-1.pin.IO1
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '13'
+  name: IO1
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO1 13 I/O/T GPIO1, XTAL_32K_N, LP_GPIO1, LP_UART_DSRN, ADC1_CH1'}
+  aliases:
+  - GPIO1
+- id: ESP32-C6-MINI-1.pin.IO2
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '5'
+  name: IO2
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO2 5 I/O/T GPIO2, LP_GPIO2, LP_UART_RTSN, ADC1_CH2, FSPIQ'}
+  aliases:
+  - GPIO2
+- id: ESP32-C6-MINI-1.pin.IO3
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '6'
+  name: IO3
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO3 6 I/O/T GPIO3, LP_GPIO3, LP_UART_CTSN, ADC1_CH3'}
+  aliases:
+  - GPIO3
+- id: ESP32-C6-MINI-1.pin.IO4
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '9'
+  name: IO4
+  pin_type: io
+  function: Strapping pin
+  source: {page: 11, locator: Table 3-1, quote: 'IO4 9 I/O/T MTMS, GPIO4, LP_GPIO4, LP_UART_RXD, ADC1_CH4, FSPIHD'}
+  aliases:
+  - GPIO4
+- id: ESP32-C6-MINI-1.pin.IO5
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '10'
+  name: IO5
+  pin_type: io
+  function: Strapping pin
+  source: {page: 11, locator: Table 3-1, quote: 'IO5 10 I/O/T MTDI, GPIO5, LP_GPIO5, LP_UART_TXD, ADC1_CH5, FSPIWP'}
+  aliases:
+  - GPIO5
+- id: ESP32-C6-MINI-1.pin.IO6
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '15'
+  name: IO6
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO6 15 I/O/T MTCK, GPIO6, LP_GPIO6, LP_I2C_SDA, ADC1_CH6, FSPICLK'}
+  aliases:
+  - GPIO6
+- id: ESP32-C6-MINI-1.pin.IO7
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '16'
+  name: IO7
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO7 16 I/O/T MTDO, GPIO7, LP_GPIO7, LP_I2C_SCL, FSPID'}
+  aliases:
+  - GPIO7
+- id: ESP32-C6-MINI-1.pin.IO8
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '22'
+  name: IO8
+  pin_type: io
+  function: Strapping pin
+  source: {page: 11, locator: Table 3-1, quote: 'IO8 22 I/O/T GPIO8'}
+  aliases:
+  - GPIO8
+- id: ESP32-C6-MINI-1.pin.IO9
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '23'
+  name: IO9
+  pin_type: io
+  function: Strapping pin, boot button
+  source: {page: 11, locator: Table 3-1, quote: 'IO9 23 I/O/T GPIO9'}
+  aliases:
+  - GPIO9
+- id: ESP32-C6-MINI-1.pin.IO12
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '17'
+  name: IO12
+  pin_type: io
+  function: USB D-
+  source: {page: 11, locator: Table 3-1, quote: 'IO12 17 I/O/T GPIO12, USB_D-'}
+  aliases:
+  - GPIO12
+- id: ESP32-C6-MINI-1.pin.IO13
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '18'
+  name: IO13
+  pin_type: io
+  function: USB D+
+  source: {page: 11, locator: Table 3-1, quote: 'IO13 18 I/O/T GPIO13, USB_D+'}
+  aliases:
+  - GPIO13
+- id: ESP32-C6-MINI-1.pin.IO14
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '19'
+  name: IO14
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO14 19 I/O/T GPIO14'}
+  aliases:
+  - GPIO14
+- id: ESP32-C6-MINI-1.pin.IO15
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '20'
+  name: IO15
+  pin_type: io
+  function: Strapping pin
+  source: {page: 11, locator: Table 3-1, quote: 'IO15 20 I/O/T GPIO15'}
+  aliases:
+  - GPIO15
+- id: ESP32-C6-MINI-1.pin.IO18
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '24'
+  name: IO18
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO18 24 I/O/T GPIO18, SDIO_CMD, FSPICS2'}
+  aliases:
+  - GPIO18
+- id: ESP32-C6-MINI-1.pin.IO19
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '25'
+  name: IO19
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO19 25 I/O/T GPIO19, SDIO_CLK, FSPICS3'}
+  aliases:
+  - GPIO19
+- id: ESP32-C6-MINI-1.pin.IO20
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '26'
+  name: IO20
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO20 26 I/O/T GPIO20, SDIO_DATA0, FSPICS4'}
+  aliases:
+  - GPIO20
+- id: ESP32-C6-MINI-1.pin.IO21
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '27'
+  name: IO21
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO21 27 I/O/T GPIO21, SDIO_DATA1, FSPICS5'}
+  aliases:
+  - GPIO21
+- id: ESP32-C6-MINI-1.pin.IO22
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '28'
+  name: IO22
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO22 28 I/O/T GPIO22, SDIO_DATA2'}
+  aliases:
+  - GPIO22
+- id: ESP32-C6-MINI-1.pin.IO23
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '29'
+  name: IO23
+  pin_type: io
+  source: {page: 11, locator: Table 3-1, quote: 'IO23 29 I/O/T GPIO23, SDIO_DATA3'}
+  aliases:
+  - GPIO23
+- id: ESP32-C6-MINI-1.pin.RXD0
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '30'
+  name: RXD0
+  pin_type: io
+  function: UART0 RX
+  source: {page: 11, locator: Table 3-1, quote: 'RXD0 30 I/O/T U0RXD, GPIO17, FSPICS1'}
+  aliases:
+  - GPIO17
+- id: ESP32-C6-MINI-1.pin.TXD0
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  pin: '31'
+  name: TXD0
+  pin_type: io
+  function: UART0 TX
+  source: {page: 11, locator: Table 3-1, quote: 'TXD0 31 I/O/T U0TXD, GPIO16, FSPICS0'}
+  aliases:
+  - GPIO16
+claims:
+- id: ESP32-C6-MINI-1.abs_max_vdd33
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Power supply voltage VDD33'
+  category: abs_max
+  min: -0.3
+  max: 3.6
+  unit: V
+  source: {page: 26, locator: 'Table 6-1', quote: 'VDD33 Power supply voltage –0.3 3.6 V'}
+- id: ESP32-C6-MINI-1.rec_vdd33
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Power supply voltage VDD33'
+  category: recommended
+  min: 3.0
+  typ: 3.3
+  max: 3.6
+  unit: V
+  source: {page: 26, locator: 'Table 6-2', quote: 'VDD33 Power supply voltage 3.0 3.3 3.6 V'}
+- id: ESP32-C6-MINI-1.rec_ivdd
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Current delivered by external power supply'
+  category: recommended
+  min: 0.5
+  unit: A
+  source: {page: 26, locator: 'Table 6-2', quote: 'IV DD Current delivered by external power supply 0.5 — — A'}
+- id: ESP32-C6-MINI-1.rec_ta_85
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Operating ambient temperature, version N4'
+  category: recommended
+  max: 85
+  unit: degC
+  notes: 'Table 1-1 on page 4 gives this range for N4. The lower limit is -40 degC.'
+  source: {page: 26, locator: 'Table 6-2', quote: '85 °C version 85'}
+- id: ESP32-C6-MINI-1.rec_ta_105
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Operating ambient temperature, versions H4 and H8'
+  category: recommended
+  max: 105
+  unit: degC
+  notes: 'Table 1-1 on page 4 gives this range for H4 and H8. The lower limit is -40 degC.'
+  source: {page: 26, locator: 'Table 6-2', quote: '105 °C version 105'}
+- id: ESP32-C6-MINI-1.vih
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'High-level input voltage, factor of VDD'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  min: 0.75
+  unit: dimensionless
+  notes: 'Times VDD.'
+  source: {page: 26, locator: 'Table 6-3', quote: 'High-level input voltage 0.75 × VDD'}
+- id: ESP32-C6-MINI-1.vil
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Low-level input voltage, factor of VDD'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 0.25
+  unit: dimensionless
+  notes: 'Times VDD.'
+  source: {page: 26, locator: 'Table 6-3', quote: 'VIL Low-level input voltage –0.3 — 0.25 × VDD 1 V'}
+- id: ESP32-C6-MINI-1.iih
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'High-level input current'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 50
+  unit: nA
+  source: {page: 26, locator: 'Table 6-3', quote: 'IIH High-level input current — — 50 nA'}
+- id: ESP32-C6-MINI-1.iil
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Low-level input current'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 50
+  unit: nA
+  source: {page: 26, locator: 'Table 6-3', quote: 'IIL Low-level input current — — 50 nA'}
+- id: ESP32-C6-MINI-1.rpu
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Internal weak pull-up resistor'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  typ: 45
+  unit: kohm
+  notes: 'Typical value only; no minimum or maximum is given.'
+  source: {page: 26, locator: 'Table 6-3', quote: 'RP U Internal weak pull-up resistor — 45 — kΩ'}
+- id: ESP32-C6-MINI-1.rpd
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Internal weak pull-down resistor'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  typ: 45
+  unit: kohm
+  notes: 'Typical value only; no minimum or maximum is given.'
+  source: {page: 26, locator: 'Table 6-3', quote: 'RP D Internal weak pull-down resistor — 45 — kΩ'}
+- id: ESP32-C6-MINI-1.i_tx_11b
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Peak transmit current, 802.11b, 1 Mbit/s at 20.5 dBm'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 382
+  unit: mA
+  notes: 'Stored as a maximum: the column is headed Peak (mA), and the current is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: 'Table 6-4', quote: '802.11b, 1 Mbps, DSSS @ 20.5 dBm 382'}
+- id: ESP32-C6-MINI-1.i_tx_11g
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Peak transmit current, 802.11g, 54 Mbit/s at 19 dBm'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 316
+  unit: mA
+  notes: 'Stored as a maximum: the column is headed Peak (mA), and the current is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: 'Table 6-4', quote: '802.11g, 54 Mbps, OFDM @ 19.0 dBm 316'}
+- id: ESP32-C6-MINI-1.i_tx_11n_ht20
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Peak transmit current, 802.11n HT20 MCS7 at 18 dBm'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 295
+  unit: mA
+  notes: 'Stored as a maximum: the column is headed Peak (mA), and the current is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: 'Table 6-4', quote: 'TX 802.11n, HT20, MCS7 @ 18.0 dBm 295'}
+- id: ESP32-C6-MINI-1.i_tx_11n_ht40
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Peak transmit current, 802.11n HT40 MCS7 at 17.5 dBm'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 280
+  unit: mA
+  notes: 'Stored as a maximum: the column is headed Peak (mA), and the current is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: 'Table 6-4', quote: '802.11n, HT40, MCS7 @ 17.5 dBm 280'}
+- id: ESP32-C6-MINI-1.i_tx_11ax
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Peak transmit current, 802.11ax MCS9 at 15.5 dBm'
+  category: electrical
+  condition: {supply_voltage: {value: 3.3, unit: V}, temperature: {value: 25, unit: degC}}
+  max: 251
+  unit: mA
+  notes: 'Stored as a maximum: the column is headed Peak (mA), and the current is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: 'Table 6-4', quote: '802.11ax, MCS9 @ 15.5 dBm 251'}
+- id: ESP32-C6-MINI-1.tx_rated_duty_cycle
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Duty cycle on which the TX current is rated'
+  category: electrical
+  statement: 'TX current consumption is rated at a 100 percent duty cycle.'
+  source: {page: 27, locator: '6.4.1', quote: 'TX current consumption is rated at a 100% duty cycle.'}
+- id: ESP32-C6-MINI-1.i_cpu_160
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Processor current at 160 MHz, all peripheral clocks on'
+  category: electrical
+  typ: 38
+  unit: mA
+  notes: 'Modem-sleep, 160 MHz, CPU is running. Typical value. The note of the table says that it can be higher when the flash is used.'
+  source: {page: 28, locator: 'Table 6-7', quote: 'CPU is running 27 38'}
+- id: ESP32-C6-MINI-1.t_sector_erase
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Sector erase time of the flash (4 KB)'
+  category: timing
+  typ: 70
+  max: 500
+  unit: ms
+  source: {page: 29, locator: 'Table 6-9', quote: 'TSE Sector erase time (4 KB) — 70 500 ms'}
+- id: ESP32-C6-MINI-1.strap_defaults
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Strapping pins without a default level'
+  category: function
+  statement: 'MTMS (GPIO4), MTDI (GPIO5), GPIO8 and GPIO15 float by default; GPIO9 has a weak pull-up.'
+  notes: 'GPIO2 is not a strapping pin of this chip.'
+  source: {page: 12, locator: 'Table 4-1', quote: 'GPIO15 Floating –'}
+- id: ESP32-C6-MINI-1.strap_gpio15_level
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Level of GPIO15 at the start'
+  category: function
+  statement: 'The maker asks for an external level on GPIO15.'
+  notes: 'See strap_gpio15_ignored: with the eFuses of the factory the level has no effect.'
+  source: {page: 15, locator: '4.4', quote: 'This pin does not have any internal pull resistors and the strapping value must be controlled by the external circuit that cannot be in a high impedance state.'}
+- id: ESP32-C6-MINI-1.strap_gpio15_ignored
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Effect of GPIO15 with the eFuses of the factory'
+  category: function
+  statement: 'With the three JTAG eFuses at 0, GPIO15 is ignored and USB Serial/JTAG is the source.'
+  notes: 'Look at this again before an eFuse is burned.'
+  source: {page: 15, locator: 'Table 4-7', quote: '0 0 0 Ignored'}
+- id: ESP32-C6-MINI-1.reset_gpio0
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO0 (CC_IO_N)'
+  category: function
+  statement: 'No input, pull-up or pull-down is on at reset or after reset.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '6 XTAL_32K_P IO VDDPST1 IO MUX LP IO MUX Analog'}
+- id: ESP32-C6-MINI-1.reset_gpio1
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO1 (I2C_SCL)'
+  category: function
+  statement: 'No input, pull-up or pull-down is on at reset or after reset.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '7 XTAL_32K_N IO VDDPST1 IO MUX LP IO MUX Analog'}
+- id: ESP32-C6-MINI-1.reset_gpio3
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO3 (ORI_IO)'
+  category: function
+  statement: 'Input on at reset and after reset, no pull.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '9 GPIO3 IO VDDPST1 IE IE IO MUX LP IO MUX Analog'}
+- id: ESP32-C6-MINI-1.reset_gpio6
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO6 (I2C_SDA)'
+  category: function
+  statement: 'Nothing at reset; input and weak pull-up after reset (the pull-up only while EFUSE_DIS_PAD_JTAG is 0, as from the factory).'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '12 MTCK IO VDDPST1 IE, WPU 5 IO MUX LP IO MUX Analog'}
+- id: ESP32-C6-MINI-1.reset_gpio7
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO7 (FAULT_IO)'
+  category: function
+  statement: 'Nothing at reset; input without a pull after reset.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '13 MTDO IO VDDPST1 IE IO MUX LP IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio8
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO8 (pull-up R17)'
+  category: function
+  statement: 'Input on at reset and after reset, no pull.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '14 GPIO8 IO VDDPST2 IE IE IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio9
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO9 (BOOT)'
+  category: function
+  statement: 'Input and weak pull-up at reset and after reset.'
+  source: {document: esp32-c6-ds, page: 17, locator: 'Table 2-2', quote: '15 GPIO9 IO VDDPST2 IE, WPU IE, WPU IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio13
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO13 (USB_DP)'
+  category: function
+  statement: 'The USB pull-up is on at reset and after reset.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '17 GPIO13 IO VDDPST2 USB_PU IE, USB_PU IO MUX Analog'}
+- id: ESP32-C6-MINI-1.reset_gpio14
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO14 (BUTTON)'
+  category: function
+  statement: 'Nothing at reset; input without a pull after reset.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '18 GPIO14 IO VDDPST2 IE IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio16
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO16 (UART_TXD)'
+  category: function
+  statement: 'Nothing at reset; weak pull-up and output on after reset (note 6).'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '21 U0TXD IO VDDPST2 WPU 6 IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio17
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO17 (UART_RXD)'
+  category: function
+  statement: 'Nothing at reset; input and weak pull-up after reset.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '22 U0RXD IO VDDPST2 IE, WPU IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio18
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO18 (LED_DATA)'
+  category: function
+  statement: 'A weak pull-up is on at reset; input without a pull after reset.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '23 SDIO_CMD IO VDDPST2 WPU IE IO MUX'}
+- id: ESP32-C6-MINI-1.reset_gpio19
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'State at reset, GPIO19 (HOLD_IO)'
+  category: function
+  statement: 'A weak pull-up is on at reset; input without a pull after reset.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2', quote: '24 SDIO_CLK IO VDDPST2 WPU IE IO MUX'}
+- id: ESP32-C6-MINI-1.drive_default
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Default drive strength'
+  category: electrical
+  statement: '40 mA for GPIO12 and GPIO13, 20 mA for all other pins.'
+  source: {document: esp32-c6-ds, page: 18, locator: 'Table 2-2 note 3', quote: 'Except for GPIO12 and GPIO13 whose default drive strength is 40 mA, the default drive strength for all the other pins is 20 mA.'}
+- id: ESP32-C6-MINI-1.boot_invalid
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'GPIO8 and GPIO9 both low at the start'
+  category: function
+  statement: 'GPIO8 low and GPIO9 low is not allowed. R17 holds GPIO8 high when BOOT is pressed.'
+  source: {document: esp32-c6-ds, page: 34, locator: 'Table 3-3', quote: 'This combination triggers unexpected behavior'}
+- id: ESP32-C6-MINI-1.abs_max_io_output_current
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Cumulative IO output current (chip)'
+  category: abs_max
+  max: 1000
+  unit: mA
+  source: {document: esp32-c6-ds, page: 64, locator: 'Table 5-1', quote: 'Cumulative IO output current — 1000 mA'}

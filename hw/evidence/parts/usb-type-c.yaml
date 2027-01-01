@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Evidence from the USB Type-C specification: how fast a sink must follow a change of the advertised current (plan 41 step 0, compliance matrix F16).
+# See hw/evidence/README.md.
+schema_version: 1
+part:
+  key: USB-TYPE-C
+  mpn: USB Type-C Release 2.5
+  manufacturer: USB Implementers Forum
+  description: USB Type-C Cable and Connector Specification, timing limits for a sink
+  selection: standard
+  used_in: []
+documents:
+- id: usb-type-c-spec
+  title: Universal Serial Bus Type-C Cable and Connector Specification
+  doc_number: Release 2.5
+  revision_date: 2026-03
+  origin: third-party
+  url: https://www.usb.org/sites/default/files/USB%20Type-C%202.5%20Release%20202603.zip
+  file: usb-type-c-r2.5.pdf
+  sha256: 6636cd61387a2f78b0fa96c8ea86ccc0f39ec59f98821cdb57b206d31445a328
+  pages: 442
+  retrieved_on: '2027-01-01'
+defaults:
+  source_document: usb-type-c-spec
+  method: extracted
+  extracted_by: {kind: ai, name: claude-opus-5-6/extractor}
+  extracted_on: '2027-01-01'
+  status: unverified
+claims:
+- id: USB-TYPE-C.sink_shall_adjust
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'A sink follows the advertised current'
+  category: function
+  statement: 'A sink that uses 1.5 A or 3 A watches the CC pins and comes back into the advertised value within tSinkAdj.'
+  notes: 'This does not apply while a USB Power Delivery contract is in place; this product has none.'
+  source: {page: 227, locator: '4.6.2.1', quote: 'shall adjust its current consumption within tSinkAdj to remain within the value advertised by the Source'}
+- id: USB-TYPE-C.t_sink_adj
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Time to lower the current after the advertisement falls (tSinkAdj)'
+  category: timing
+  max: 60
+  unit: ms
+  notes: 'The minimum is tRpValueChange (Min).'
+  source: {page: 247, locator: 'Table 4-32', quote: '60 ms'}
+- id: USB-TYPE-C.t_rp_value_change
+  status: verified
+  verified_by: {kind: ai, name: claude-sonnet-5-6/second-reader}
+  verified_on: '2027-01-01'
+  parameter: 'Time that a new advertisement must be stable (tRpValueChange), without BMC Idle'
+  category: timing
+  min: 10
+  max: 20
+  unit: ms
+  notes: 'It is 0 ms to 5 ms when the port can find USB PD signals and the line is BMC Idle.'
+  source: {page: 250, locator: 'Table 4-34', quote: '10 ms 20 ms'}
