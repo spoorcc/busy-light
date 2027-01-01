@@ -50,6 +50,8 @@ U1 adds its own delay before the firmware sees the change: 133 ms typical for th
 
 So the short overload that the owner accepted (D145) **is outside the specification**. It is 47 mA, or 9 %, above 500 mA for about one second, in a case that is rare (D144). The specification does not say what a source does then.
 
+**Decision of the owner:** option 1 (D148, DEV-016). R11 = 4.7 kohm is accepted also (D147).
+
 **Options**
 
 1. **Keep the design and record the deviation (recommended).** Nothing more to build. The case is rare and the overload is small.

@@ -71,7 +71,7 @@ For the power rule:
 | UART_RXD, UART_TXD | 20 (30), 21 (31) | 17 (30), 16 (31) | same pads |
 | Pull-up R16 | 2 (5) | none | R16 goes: GPIO2 is not a start-up pin |
 
-**Result of step 0 (`docs/verification/reports/esp32-c6-facts.md`):** GPIO18 and GPIO19 have a pull-up at reset. HOLD_IO has no problem. For LED_DATA the margin with R11 = 10 kohm is small, so **R11 becomes 4.7 kohm** in step 7 (proposal, for the owner to accept with this change).
+**Result of step 0 (`docs/verification/reports/esp32-c6-facts.md`):** GPIO18 and GPIO19 have a pull-up at reset. HOLD_IO has no problem. For LED_DATA the margin with R11 = 10 kohm is small, so **R11 becomes 4.7 kohm** in step 7 (D147).
 
 Not connected on the C6: GPIO2, 4, 5, 15, 20, 21, 22 and 23. The firmware makes them inputs with the internal pull-down. GPIO3, 16 and 17 also get the pull-down; GPIO3 keeps it until the sensor firmware exists, so the pin does not float when the sensor is not fitted.
 
@@ -143,7 +143,7 @@ A restart during an upload ends the upload; the old version stays and the user s
 - up to 850 mA for at most 100 ms, or 579 mA for at most [600] ms during an upload, until the LEDs are dark. The first part exists today also, with the C3;
 - then up to 547 mA until the restart, at most [1.5] s after the fall. The LEDs take up to 43 mA even when they are dark (assumed).
 
-The USB Type-C specification asks for at most 60 ms (step 0, `docs/verification/reports/esp32-c6-facts.md`, section 3). So the short overload is outside the specification. The owner decides if this stays accepted.
+The USB Type-C specification asks for at most 60 ms (step 0, `docs/verification/reports/esp32-c6-facts.md`, section 3). So the short overload is outside the specification. The owner keeps it as a recorded deviation (D148, DEV-016).
 
 ### 4.4 Software structure
 - `sw/app/src/power_cap.c/.h`: the choice, the budget table and the wish to restart. The hold becomes its own flag, apart from "inputs not valid". No Zephyr.
@@ -316,7 +316,7 @@ The supply limit is 200 mA in steps 1 to 5, and 1 A from step 6, with the image 
 | No stock of the module in the 4 MB versions | Two versions in the records (N4 and H4). Checked again on the day of an order |
 | A changed pin in the schematic but not in the firmware | Test U11 compares both |
 
-**Open for the owner:** ADR-0054 in step 2; the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
+**Open for the owner:** ADR-0054 (written in step 2, Proposed); the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
 
 ## 8. Rollout, rollback and traceability
 - **Rollback of the board:** the stored board of the C3 stays in git and gets a tag before step 8. It is restored from git, not generated again.

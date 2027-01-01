@@ -13,10 +13,20 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 NOTE = "docs/journal/2026-12-05-owner-approval-s1.md"
+APPROVED = f"Approved (owner, test, 2026-12-05, {NOTE}; recorded by the assistant)."
 TABLE = {
-    "schema": 1,
-    "status": f"Approved (owner, test, 2026-12-05, {NOTE}; recorded by the assistant).",
-    "budget_ua": {"DEFAULT": 46400, "HIGH_LOCKED": 396400, "HIGH": 896400},
+    "schema": 2,
+    "status": APPROVED,
+    "chips": {
+        "esp32c3": {
+            "status": APPROVED,
+            "budget_ua": {"DEFAULT": 46400, "HIGH_LOCKED": 396400, "HIGH": 896400},
+        },
+        "esp32c6": {
+            "status": APPROVED,
+            "budget_ua": {"DEFAULT": 75200, "HIGH_LOCKED": 346000, "HIGH": 846000},
+        },
+    },
     "led_model": {"n_led": 36, "i_ch_ua": [14400, 14400, 14400], "i_dark_ua": 1200},
 }
 KCONFIG = """\
@@ -24,14 +34,17 @@ menu "lumnal power cap"
 
 config LUMNAL_BUDGET_DEFAULT_UA
 \tint "default budget"
+\tdefault 75200 if SOC_SERIES_ESP32C6
 \tdefault 46400
 
 config LUMNAL_BUDGET_HIGH_LOCKED_UA
 \tint "high locked budget"
+\tdefault 346000 if SOC_SERIES_ESP32C6
 \tdefault 396400
 
 config LUMNAL_BUDGET_HIGH_UA
 \tint "high budget"
+\tdefault 846000 if SOC_SERIES_ESP32C6
 \tdefault 896400
 
 config LUMNAL_HIGH_UNLOCKED
@@ -134,7 +147,7 @@ def test_an_equal_prj_value_passes(tmp_path: Path) -> None:
 
 def test_a_missing_table_row_fails(tmp_path: Path) -> None:
     table = copy.deepcopy(TABLE)
-    del table["budget_ua"]["HIGH"]  # type: ignore[attr-defined]
+    del table["chips"]["esp32c6"]["budget_ua"]["HIGH"]  # type: ignore[index]
     assert check(make_tree(tmp_path, table=table)) == cpb.EXIT_DIFF
 
 
@@ -196,7 +209,14 @@ def test_a_changed_report_after_pinning_fails(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["{not json", "[]", '{"status": "Approved", "budget_ua": 3, "led_model": {}}'],
+    [
+        "{not json",
+        "[]",
+        '{"status": "Approved", "led_model": {}}',
+        '{"status": "Approved", "chips": {}, "led_model": {}}',
+        '{"status": "Approved", "chips": {"esp32c3": 3}, "led_model": {}}',
+        '{"status": "Approved", "chips": {"esp32c3": {"status": "Approved", "budget_ua": 3}}}',
+    ],
 )
 def test_a_malformed_table_is_a_schema_error(tmp_path: Path, text: str) -> None:
     root = make_tree(tmp_path)
@@ -207,8 +227,10 @@ def test_a_malformed_table_is_a_schema_error(tmp_path: Path, text: str) -> None:
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda t: t["budget_ua"].__setitem__("DEFAULT", "46400"),
-        lambda t: t["budget_ua"].__setitem__("DEFAULT", True),
+        lambda t: t["chips"]["esp32c3"]["budget_ua"].__setitem__("DEFAULT", "46400"),
+        lambda t: t["chips"]["esp32c6"]["budget_ua"].__setitem__("DEFAULT", True),
+        lambda t: t["chips"]["esp32c6"].pop("status"),
+        lambda t: t["chips"].__setitem__("ESP32C6", t["chips"].pop("esp32c6")),
         lambda t: t["led_model"].__setitem__("i_ch_ua", [14400, 14400]),
         lambda t: t.__setitem__("status", "Draft"),
         lambda t: t.__setitem__("high_unlocked", "no"),
@@ -237,4 +259,61 @@ def test_a_missing_file_exits_2(tmp_path: Path, victim: str) -> None:
 
 def test_kconfig_parser_ignores_a_default_of_another_symbol() -> None:
     text = "config OTHER\n\tdefault 5\nconfig LUMNAL_A\n\tdefault 7\n\tdefault 9\n"
-    assert cpb.kconfig_defaults(text) == {"A": "7"}
+    assert cpb.kconfig_defaults(text, "esp32c3") == {"A": "7"}
+
+
+def test_each_chip_gets_the_first_default_that_applies() -> None:
+    text = (
+        "config LUMNAL_A\n\tdefault 1 if SOC_SERIES_ESP32C6\n\tdefault 2\n"
+        "config LUMNAL_B\n\tdefault 3\n\tdefault 4 if SOC_SERIES_ESP32C6\n"
+        "config LUMNAL_C\n\tdefault 5 if SOC_SERIES_ESP32C6\n"
+        "config LUMNAL_D\n\tdefault 6 if SOC_SERIES_ESP32C6 && OTHER\n\tdefault 7\n"
+    )
+    c6 = cpb.kconfig_defaults(text, "esp32c6")
+    assert c6 == {"A": "1", "B": "3", "C": "5", "D": "6 if SOC_SERIES_ESP32C6 && OTHER"}
+    c3 = cpb.kconfig_defaults(text, "esp32c3")
+    assert c3 == {"A": "2", "B": "3", "D": "6 if SOC_SERIES_ESP32C6 && OTHER"}
+
+
+def test_a_changed_default_of_one_chip_fails_and_names_the_chip(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kconfig = KCONFIG.replace("default 75200 if", "default 75201 if")
+    assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
+    err = capsys.readouterr().err
+    assert "esp32c6: Kconfig LUMNAL_BUDGET_DEFAULT_UA default 75201" in err
+    assert "esp32c3" not in err
+
+
+def test_the_values_of_the_other_chip_fail(tmp_path: Path) -> None:
+    kconfig = KCONFIG.replace("\tdefault 75200 if SOC_SERIES_ESP32C6\n", "")
+    assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
+
+
+def test_a_condition_that_the_script_cannot_read_fails(tmp_path: Path) -> None:
+    kconfig = KCONFIG.replace("\tdefault 46400\n", "\tdefault 46400 if LUMNAL_SIM_PANEL\n")
+    assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
+
+
+def test_a_chip_that_is_not_in_the_table_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kconfig = KCONFIG.replace("\tdefault 46400\n", "\tdefault 9 if SOC_SERIES_X\n\tdefault 46400\n")
+    assert check(make_tree(tmp_path, kconfig=kconfig)) == cpb.EXIT_DIFF
+    assert "default for X, which is not in the table" in capsys.readouterr().err
+
+
+def test_a_budget_in_prj_conf_cannot_fit_both_chips(tmp_path: Path) -> None:
+    prj = PRJ + "CONFIG_LUMNAL_BUDGET_DEFAULT_UA=46400\n"
+    assert check(make_tree(tmp_path, prj=prj)) == cpb.EXIT_DIFF
+
+
+def test_one_chip_without_an_approval_fails_under_the_flag(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    table = copy.deepcopy(TABLE)
+    table["chips"]["esp32c6"]["status"] = "Proposed"  # type: ignore[index]
+    root = make_tree(tmp_path, table=table)
+    assert check(root) == cpb.EXIT_OK
+    assert check(root, "--require-approved") == cpb.EXIT_DIFF
+    assert "esp32c6: status" in capsys.readouterr().err

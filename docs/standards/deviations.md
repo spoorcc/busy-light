@@ -182,3 +182,13 @@ Entries follow `docs/templates/deviation.md`. A suppression in code/CAD without 
 - **Risk assessment:** everybody can sign a firmware that a test unit accepts. The attacker also needs the web password, or the USB connector. Compensating measures: SW-044 and `scripts/check_update_key.py` stop a release build with each key in the folder of MCUboot, also with another name (TC-406, `scripts/tests/test_check_update_key.py`). No unit with this key leaves the owner.
 - **Scope & duration:** development and test units of the owner, until the first release build or the first unit for another person. The key of the bootloader changes only over USB, so each test unit then needs one new flash over USB.
 - **Approved by / date:** owner, 2026-12-31 (D136)
+
+### DEV-016 The current falls later than USB Type-C asks (plan 41)
+
+- **Status:** Approved (owner, 2027-01-01, decision D148 in `docs/journal/2027-01-01-owner-decisions-plan-41-step-0.md`; recorded by the assistant)
+- **Rule / requirement deviated from:** USB Type-C Release 2.5, sections 4.5.2.3 and 4.6.2.1: a sink that uses 1.5 A lowers its current within `tSinkAdj`, at most 60 ms, when the source advertises less (`hw/evidence/parts/usb-type-c.yaml`).
+- **Location:** SW-009 (LEDs dark within [100] ms), SYS-020 criterion (11) and SW-045 criterion (2): on the ESP32-C6 up to [547] mA until the restart, at most [1.5] s.
+- **Justification:** the case is rare, because the typical installation has a fixed charger (D144). To stop the radio at once ends the Wi-Fi connection at each short fall, and needs more firmware and tests.
+- **Risk assessment:** the source can lower its voltage or switch off. The device then restarts, reads 500 mA and uses the limited mode. The overload is 9 % above 500 mA after the LEDs are dark. What a source does in this case is not measured. The values are calculated.
+- **Scope & duration:** until the first board is measured (plan 41, section 6.5, step 7). Look at it again with that result, and before the product goes to the market.
+- **Approved by / date:** owner, 2027-01-01 (D148)

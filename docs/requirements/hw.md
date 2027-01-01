@@ -79,6 +79,7 @@ Process rules: `docs/process/README.md`.
 - **Status:** Approved (owner, Ben Spoor, 2026-11-29, in the working session, with the fold below; recorded by the assistant, `docs/journal/2026-11-29-owner-decisions-requirement-texts.md`; values in square brackets stay open until measured; the range test of SYS-038 is part of the acceptance criteria and has not run)
 - **Amendment, folded into the text above (2026-11-28; ADR-0027, plan 08 revision 7, DEV-004; text approved by the owner 2026-11-29, see the status; the old statement was "The Wi-Fi module shall be placed according to its datasheet keep-out area, with no copper, LED, component or wire inside that area, and with the antenna at the board edge or in the ring centre only as ADR-0003 allows."):** the module sits at the board edge with the antenna end flush with the edge; the vendor keep-out lies off the board. The antenna strip of the module (4.6 mm) is free of copper, components and wire on every layer (rule area). The end ring LEDs are 2.40 mm (courtyard) to 2.95 mm (body) from the strip and are inside the vendor's 15 mm area, so the statement "no LED inside that area" is not met by them; the range test decides (RISK-011, TC-205).
 - **Note (owner decisions of 2026-11-18, ADR-0023 update; for the 46 mm board, superseded by the amendment above):** for P1 the module moves 5 mm towards the antenna-side board edge and the full library courtyard of the module (antenna keep-out included) is kept free of movable parts; the LED ring parts D6 to D12 and their capacitors stay inside the vendor keep-out as before (DEV-004). Not measured: range (TC-205).
+- **Approved amendment (owner, Ben Spoor, 2027-01-01, D145, `docs/journal/2027-01-01-owner-approval-plan-41.md`; plan 41; recorded by the assistant; the text above stays and the amendment governs where it differs; values in square brackets stay open until a board shows that they work):** "The ESP32-C6 module" in the place of "The ESP32-C3 module". All values stay. Rationale: ADR-0053; the dimensions of both modules are equal. The stored board has the ESP32-C3 until step 8 of plan 41.
 
 ### HW-006 Test points and programming access
 
@@ -109,6 +110,7 @@ Process rules: `docs/process/README.md`.
 - **Priority:** Must
 - **Status:** Draft
 - **Proposed change (ADR-0023, 2026-11-18, for the owner to confirm):** no external pull-up on the button input; the firmware enables the GPIO5 internal pull-up at start-up (R13 removed for one-sided placement). GPIO5 is not a strapping pin, so the floating input before that is harmless.
+- **Note (plan 41, 2027-01-01):** on the ESP32-C6 the button is at GPIO14, which is not a strapping pin (`ESP32-C6-MINI-1.strap_defaults`). "GPIO5" in the change above is for the ESP32-C3.
 
 ### HW-008 Shop manufacturability
 
