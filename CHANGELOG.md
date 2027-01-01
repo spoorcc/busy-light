@@ -15,6 +15,7 @@ hardware paths to current ones.
 
 ### Added
 
+- **The firmware builds for the ESP32-C6** (SW-009, SW-011, SW-037, SW-040, ADR-0053, plan 41 step 3): with its pins, LED limits and a hardware number of its own, so a device refuses a file for the other chip. It starts in an emulator. It never ran on a real ESP32-C6
 - **The steps to update the firmware** (SYS-029, plan 40 step 7): a how-to page with the messages for a refused file, and what Lumnal does with a firmware that does not work. Three new lines in troubleshooting. Run on a development board, not on Lumnal. On that board, 40 of 40 updates, 9 of 9 ways back and 100 of 100 resets were good. Real power cuts are not tested
 - **A bootloader that checks the signature of the firmware at each start** (SYS-029, SW-004, SW-040, SW-041, SW-044, plan 40 step 2, ADR-0007, ADR-0052): MCUboot is in the build of the Wi-Fi firmware. A firmware that hangs before it starts its own watchdog gets a reset after 10 s. The file has a version, the hardware it is for and the format of the stored settings. An update over the network is not possible yet. The key is a published one for tests; a release build refuses it. Tested on a development board
 - **The firmware can receive, check and mark a new version, on the PC** (SYS-029, SYS-018, SW-024, SW-039, SW-040, plan 40 steps 3 and 4): the ring shows a new steady picture first, and only then the flash is erased. No page or address uses it yet, so an update over the network is not possible. The start log shows the hash of the firmware

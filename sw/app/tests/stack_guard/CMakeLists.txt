@@ -8,3 +8,6 @@ target_include_directories(app BEFORE PRIVATE fakes ${ZEPHYR_BASE}/kernel/includ
                            ${ZEPHYR_BASE}/arch/posix/include)
 target_sources(app PRIVATE src/main.c ${APP}/src/stack_guard.c)
 target_compile_options(app PRIVATE -Wall -Wextra -Werror)
+if(STACK_GUARD_ESP32C6)
+  target_compile_definitions(app PRIVATE CONFIG_SOC_SERIES_ESP32C6=1)
+endif()

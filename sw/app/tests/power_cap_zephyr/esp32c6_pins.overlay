@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The pins of the ESP32-C6 board in the place of those of the PC build. */
+#include "app.overlay"
+/delete-node/ &lumnal_pins;
+#include "../../boards/pins_esp32c6.dtsi"

@@ -43,7 +43,7 @@ The CI workflow (`.github/workflows/ci.yml`) has these jobs:
 
 - **software-sanitizers:** the same tests with checks for memory errors, in two halves.
 
-- **simulation:** the firmware on a computer, with a browser (`scripts/ci_sim.sh`). **simulation-target** checks the image for the ESP32-C3, also for options that open the device (`scripts/check_firmware_options.py`).
+- **simulation:** the firmware on a computer, with a browser (`scripts/ci_sim.sh`). **simulation-target** checks the image for the ESP32-C3, also for options that open the device (`scripts/check_firmware_options.py`). **simulation-target-c6** does this for the ESP32-C6, and compares its pins with the pin list (`scripts/check_pins.py`).
 
 - **site:** the build of this site and its browser tests.
 

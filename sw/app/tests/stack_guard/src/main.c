@@ -10,13 +10,20 @@
 #include <kernel_arch_func.h>
 #include <kernel_internal.h>
 #include <soc/assist_debug_reg.h>
+#include <soc/pcr_reg.h>
 #include <soc/system_reg.h>
 #include <zephyr/drivers/interrupt_controller/intc_esp32.h>
 
 #define BELOW ASSIST_DEBUG_CORE_0_SP_SPILL_MIN_ENA
 #define LINE 17
 
+#if defined(CONFIG_SOC_SERIES_ESP32C6)
+#define CLOCK_BIT PCR_ASSIST_CLK_EN
+uint32_t fake_regs[REGS] = {[CLK] = PCR_ASSIST_RST_EN};
+#else
+#define CLOCK_BIT SYSTEM_CLK_EN_ASSIST_DEBUG
 uint32_t fake_regs[REGS] = {[RST] = SYSTEM_RST_EN_ASSIST_DEBUG};
+#endif
 static void (*handler)(void *);
 static int alloc_rc = -ENODEV; /* the first start, before the tests, fails */
 static int flags, source, acked = -1;
@@ -73,7 +80,7 @@ ZTEST(stack_guard, test_2_the_limits)
 	alloc_rc = 0;
 	zassert_ok(start_again());
 	zassert_equal(flags, ESP_INTR_FLAG_LEVEL3 | ESP_INTR_FLAG_IRAM | ESP_INTR_FLAG_EDGE);
-	zassert_equal(fake_regs[CLK], SYSTEM_CLK_EN_ASSIST_DEBUG);
+	zassert_equal(fake_regs[CLK], CLOCK_BIT, "the clock runs, and no reset");
 	zassert_equal(fake_regs[RST], 0U);
 	zassert_equal(fake_regs[RLS], BELOW);
 	zassert_equal(fake_regs[SP_MAX], UINT32_MAX);

@@ -12,31 +12,31 @@ properties:
     type: phandle-array
     required: true
     description: |
-      CC_OK_1A5 (GPIO0): active when the source advertises 1.5 A or more. The board gives a low
+      CC_OK_1A5: active when the source advertises 1.5 A or more. The board gives a low
       level then (HW-021), so the devicetree flag is GPIO_ACTIVE_LOW. Input only, no pull.
 
   supply-ok-gpios:
     type: phandle-array
     required: true
     description: |
-      HOLD_OK (GPIO6): high when the supply has been valid for the hold-off time (U5). Input only.
+      HOLD_OK: high when the supply has been valid for the hold-off time (U5). Input only.
 
   fault-n-gpios:
     type: phandle-array
     required: true
     description: |
-      FAULT_N (GPIO10): low when the load switch U7 reports a fault. Input only. The level
+      FAULT_N: low when the load switch U7 reports a fault. Input only. The level
       GATE_OK_RB of the requirements is HOLD_OK and FAULT_N both high (ADR-0036).
 
   button-gpios:
     type: phandle-array
     required: true
     description: |
-      The button (GPIO5, HW-007): low when it is down. Input with the pull-up of the chip.
+      The button (HW-007): low when it is down. Input with the pull-up of the chip.
 
   unused-io-gpios:
     type: phandle-array
     required: true
     description: |
-      The unused pins GPIO3, GPIO20 and GPIO21 (the last two end on test pads). The firmware sets them to inputs
+      The unused pins of the chip, one or more. Some end on test pads. The firmware sets them to inputs
       with the internal pull-down.

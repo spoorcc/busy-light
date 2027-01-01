@@ -241,6 +241,7 @@ class SoftwareJob(unittest.TestCase):
         self.assertIn("scripts/ci_sw.sh sanitize ${{ matrix.part }}", runs["software-sanitizers"])
         self.assertIn("scripts/ci_sim.sh browser", runs["simulation"])
         self.assertIn("scripts/ci_sim.sh target", runs["simulation-target"])
+        self.assertIn("scripts/ci_sim.sh target-c6", runs["simulation-target-c6"])
 
     def test_the_script_runs_the_checks_of_plan_13(self) -> None:
         text = (ROOT / "scripts" / "ci_sw.sh").read_text(encoding="utf-8")

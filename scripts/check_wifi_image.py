@@ -1,27 +1,52 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check the ESP32-C3 image with Wi-Fi (plan 39 6.3) and its bootloader (plan 40): size, options,
+"""Check an image with Wi-Fi (plan 39 6.3) and its bootloader (plan 40): size, options,
 the signed file and the button.
 
-The limits are those of plan 39 section 4.10 and plan 40 C2. They are about static RAM only. What
-the radio and TLS take while they run can only be measured on a board. BUILD is from --sysbuild.
+The limits are those of plan 39 section 4.10, plan 40 C2 and plan 41 section 6.2. They are about
+static RAM only. What the radio and TLS take while they run can only be measured on a board.
+BUILD is from --sysbuild.
 
 Usage: check_wifi_image.py BUILD BINUTILS_PREFIX CONF...    Exit: 0, 1 with findings, or 2.
 """
 
+import json
 import re
 import struct
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_power_budgets as budgets  # noqa: E402
 import product_record  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[1]
+BUDGETS = ROOT / budgets.BUDGETS
 PARTS_MAX = 40960  # src/web, src/wifi and src/net together
-DRAM_MAX = 356000  # the complete image, of 360 208: the bootloader has the rest until the start
 FLASH_MAX = 1376256  # the signed file: 75 % of a slot (SYS-026)
 BOOT_MAX = 65536
+
+
+class Chip(NamedTuple):
+    """What is different for each chip."""
+
+    hardware: int  # the board of Lumnal with this chip (SW-040)
+    ram_from: str  # the section where the data RAM of the image begins
+    ram_max: int  # static RAM of the complete image
+    button: int
+    uart_off: bool  # SW-009 (6)
+
+
+CHIPS = {
+    # of 360 208 bytes: the bootloader has the rest until the start
+    "ESP32C3": Chip(2, ".dram0.dummy", 356000, 5, False),
+    # of 491 024 bytes: code and data share the RAM
+    "ESP32C6": Chip(3, ".iram0.text", 410000, 14, True),
+}
+FLASH_4MB = 2  # in the header of the bootloader: the high half of the fourth byte
+ESP_MAGIC = 0xE9
 BOOT_NEEDS = {
     "CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256": "y",
     "CONFIG_BOOT_SWAP_USING_OFFSET": "y",
@@ -80,11 +105,16 @@ def static_ram(size_output: str) -> int:
     return sum(size for name, size, _ in sections(size_output) if RAM_SECTION.match(name))
 
 
-def dram_used(size_output: str) -> int:
+def chip_of(config: str) -> Chip | None:
+    got = options(config)
+    return next((c for n, c in CHIPS.items() if got.get(f"CONFIG_SOC_SERIES_{n}") == "y"), None)
+
+
+def dram_used(size_output: str, ram_from: str) -> int:
     """The data RAM of the image, with the code in RAM, as the linker counts it."""
     by_name = {name: (size, address) for name, size, address in sections(size_output)}
     size, address = by_name[".dram0.bss"]
-    return address + size - by_name[".dram0.dummy"][1]
+    return address + size - by_name[ram_from][1]
 
 
 def polls_needed(symbols: str) -> int:
@@ -97,10 +127,41 @@ def polls_needed(symbols: str) -> int:
     return 1 + sum(int(size, 16) for size in rows) // POLL_EVENT
 
 
-def button_has_pull_up(dts: str) -> bool:
+def button_has_pull_up(dts: str, pin: int) -> bool:
     """HW-007: the button has no resistor on the board. 0x10 is GPIO_PULL_UP."""
-    flags = re.search(r"button-gpios = < &gpio0 0x5 (0x[0-9a-f]+) >", dts)
+    flags = re.search(rf"button-gpios = < &gpio0 {pin:#x} (0x[0-9a-f]+) >", dts)
     return flags is not None and (int(flags[1], 16) & 0x10) != 0
+
+
+def wrong_budgets(config: str, table: str) -> list[str]:
+    """SW-011 (9): the values of the image are those of the table that the owner approved."""
+    got, rows = options(config), json.loads(table)
+    chips = budgets.chips_of(rows)
+    name = next((n for n in chips if got.get(f"CONFIG_SOC_SERIES_{n.upper()}") == "y"), None)
+    if name is None:
+        return ["the table of the power budgets has no row for this chip"]
+    return [
+        f"CONFIG_LUMNAL_{k} is {got.get(f'CONFIG_LUMNAL_{k}', 'n')}, approved {v}"
+        for k, v in budgets.expected_symbols(rows, chips[name]).items()
+        if got.get(f"CONFIG_LUMNAL_{k}", "n") != v
+    ]
+
+
+def uart_is_on(config: str, dts: str) -> bool:
+    """SW-009 (6): the pins of UART0 are test pads, and the firmware does not use them."""
+    status = re.search(r'\buart0: .*?status = "(\w+)"', dts, re.DOTALL)
+    return "CONFIG_UART_ESP32" in options(config) or status is None or status[1] != "disabled"
+
+
+def bad_boot_place(image: bytes, dts: str) -> list[str]:
+    """The header of the bootloader, and that it runs from its own partition."""
+    findings = []
+    header = image[:4].ljust(4, b"\0")
+    if header[0] != ESP_MAGIC or header[3] >> 4 != FLASH_4MB:
+        findings.append("bootloader: the header does not say 4 MB of flash")
+    if "zephyr,code-partition = &boot_partition;" not in dts:
+        findings.append("bootloader: it is not in the partition of the bootloader")
+    return findings
 
 
 def small_stacks(config: str) -> list[str]:
@@ -174,7 +235,10 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
     zephyr = app / "zephyr"
     signed = zephyr / "zephyr.signed.bin"
     elf = str(zephyr / "zephyr.elf")
-    config = (zephyr / ".config").read_text()
+    config, dts = (zephyr / ".config").read_text(), (zephyr / "zephyr.dts").read_text()
+    chip = chip_of(config)
+    if chip is None:
+        return ["the image is for an unknown chip"]
     findings = lost_options([c.read_text() for c in confs], config)
     objects = [
         str(o)
@@ -186,7 +250,10 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
             static_ram(run(f"{prefix}size", "-A", *objects)),
             PARTS_MAX,
         ),
-        "static RAM of the image": (dram_used(run(f"{prefix}size", "-A", elf)), DRAM_MAX),
+        "static RAM of the image": (
+            dram_used(run(f"{prefix}size", "-A", elf), chip.ram_from),
+            chip.ram_max,
+        ),
         "signed file": (signed.stat().st_size, FLASH_MAX),
         "bootloader": ((boot / "zephyr.bin").stat().st_size, BOOT_MAX),
     }
@@ -209,7 +276,15 @@ def check(build: Path, prefix: str, confs: list[Path]) -> list[str]:
     findings += bad_bootloader(
         (boot / ".config").read_text(), run(f"{prefix}nm", str(boot / "zephyr.elf")), config
     )
-    if not button_has_pull_up((zephyr / "zephyr.dts").read_text()):
+    findings += bad_boot_place(
+        (boot / "zephyr.bin").read_bytes(), (boot / "zephyr.dts").read_text()
+    )
+    findings += wrong_budgets(config, BUDGETS.read_text())
+    if product[0] != chip.hardware:
+        findings.append(f"the hardware number is {product[0]}, not {chip.hardware}")
+    if chip.uart_off and uart_is_on(config, dts):
+        findings.append("UART0 is on")
+    if not button_has_pull_up(dts, chip.button):
         findings.append("the pin of the button has no pull-up")
     return findings
 

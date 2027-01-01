@@ -5,3 +5,7 @@ common:
 tests:
   lumnal.stack_guard:
     timeout: 300
+  # the clock registers of the ESP32-C6 (plan 41 step 3)
+  lumnal.stack_guard.esp32c6:
+    timeout: 300
+    extra_args: STACK_GUARD_ESP32C6=y

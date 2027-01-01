@@ -32,45 +32,4 @@
 	};
 };
 
-/* Plan 33 (SW-023, ADR-0042): the storage partition of the board becomes the settings and the place for the flows of the
- * user (reserved for plan 31). The image slots do not move. */
-/delete-node/ &storage_partition;
-/delete-node/ &slot0_lpcore_partition; /* for a second processor that the ESP32-C3 does not have */
-/delete-node/ &slot1_lpcore_partition;
-
-&flash0 {
-	partitions {
-		/* Plan 40: free, for a bootloader that can be updated (ADR-0052). */
-		reserved_partition: partition@3a0000 {
-			compatible = "zephyr,mapped-partition";
-			label = "reserved";
-			reg = <0x3a0000 DT_SIZE_K(64)>;
-		};
-
-		cfg_partition: partition@3b0000 {
-			compatible = "zephyr,mapped-partition";
-			label = "settings";
-			reg = <0x3b0000 DT_SIZE_K(32)>;
-		};
-
-		/* Plan 36 (SW-027): the key, the certificate and the token of the push receiver. */
-		id_partition: partition@3b8000 {
-			compatible = "zephyr,mapped-partition";
-			label = "identity";
-			reg = <0x3b8000 DT_SIZE_K(32)>;
-		};
-
-		/* Plan 38 (SW-029): the login and the certificate of the user for Jenkins. */
-		conn_partition: partition@3c0000 {
-			compatible = "zephyr,mapped-partition";
-			label = "connection";
-			reg = <0x3c0000 DT_SIZE_K(32)>;
-		};
-
-		flow_partition: partition@3c8000 {
-			compatible = "zephyr,mapped-partition";
-			label = "flows";
-			reg = <0x3c8000 DT_SIZE_K(96)>;
-		};
-	};
-};
+#include "partitions.dtsi"
