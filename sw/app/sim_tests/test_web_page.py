@@ -420,6 +420,29 @@ def test_a_firmware_update(inside) -> None:
     expect(inside.locator("#events")).to_contain_text("New firmware installed")
 
 
+def test_the_state_after_a_trial(inside) -> None:
+    """TC-405: a trial can end between the two requests of the page: ask for the state again."""
+    log: list[str] = []
+
+    def update(route) -> None:
+        answer = route.fetch()
+        confirmed = log.count("trial") >= 2
+        log.append("confirmed" if confirmed else "trial")
+        route.fulfill(response=answer, json=answer.json() | {"confirmed": confirmed})
+
+    def state(route) -> None:
+        log.append("state")
+        route.continue_()
+
+    inside.route("**/api/v1/update", update)
+    inside.route("**/api/v1/state", state)
+    visit(inside, "update")
+    expect(inside.locator("#u-last")).to_contain_text("Lumnal tries this firmware")
+    expect(inside.locator("#u-last")).to_be_hidden(timeout=15000)
+    inside.wait_for_timeout(4000)  # less than the 10 s between two requests of the clock
+    assert "state" in log[log.index("confirmed") :], log
+
+
 def test_firmware_files_that_are_refused(inside) -> None:
     visit(inside, "update")
     error = inside.locator("#update .error")
