@@ -35,10 +35,20 @@ void power_cap_zephyr_set_frame_hook(void (*hook)(void *user, uint32_t now_ms), 
 void power_cap_zephyr_pass(void);
 
 /*
- * The main thread, during the start (plan 39 section 4.4): true: the inputs count as not valid, so
- * the current stays at DEFAULT, and the passes feed the watchdog as always. false: normal work.
+ * The main thread, during the start and an update (plan 39 section 4.4): true: the current stays at
+ * DEFAULT, and the passes read the source and feed the watchdog as always. false: normal work.
  */
 void power_cap_zephyr_hold(bool hold);
+
+/*
+ * The main thread, before the first scan (SW-045): waits for a stable reading of the source, with
+ * passes, and chooses the radio mode of this start. True: the full mode. Without
+ * CONFIG_LUMNAL_RADIO_LIMIT it is always true, without a wait and without the rules of SW-045.
+ */
+bool power_cap_zephyr_choose_radio(void);
+
+/* Any thread: the radio has no limit and it does not stop. The LEDs are dark until false. */
+void power_cap_zephyr_radio_stuck(bool stuck);
 
 /* The main loop: a k_msleep loop, not a timer and not an interrupt (SW-010). Does not return. */
 void power_cap_zephyr_run(void);

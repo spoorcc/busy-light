@@ -1,0 +1,10 @@
+--- a/sw/app/src/app_start.c
++++ b/sw/app/src/app_start.c
+@@ -60,7 +60,6 @@
+ 
+ 	radio = port;
+ 	if (port != NULL) {
+-		port->full(power_cap_zephyr_choose_radio()); /* before the first scan */
+ 		port->mac(from.mac);
+ 	}
+ 	power_cap_zephyr_pass();

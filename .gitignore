@@ -7,6 +7,7 @@
 /.west/
 build/
 build-*/
+/twister-out*/
 
 # KiCad
 hw/kicad/**/*-backups/

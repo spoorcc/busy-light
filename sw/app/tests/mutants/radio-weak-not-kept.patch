@@ -1,0 +1,10 @@
+--- a/sw/app/src/power_cap_zephyr.c
++++ b/sw/app/src/power_cap_zephyr.c
+@@ -231,7 +231,6 @@
+ 	}
+ 	if (power_cap_restart_wanted(&pc)) {
+ 		LOG_WRN("the source is weaker: restart with the limited radio (SW-045)");
+-		restart_hw_set_weak_source(true);
+ 		restart_hw_now();
+ 	}
+ }

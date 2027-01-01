@@ -231,7 +231,7 @@ int wifi_thread_setup_done(void)
 
 static bool report(const char *what, int rc)
 {
-	if (rc != 0) {
+	if ((rc != 0) && (rc != -EBUSY)) { /* busy: a wait after a fault that the log has */
 		LOG_ERR("radio, %s: %d", what, rc);
 	}
 	return rc == 0;
@@ -485,6 +485,9 @@ static void run(void *from, void *b, void *c)
 		supervision_alive(SV_WIFI);
 		take_message();
 		port->pass();
+		if (ap_on && !port->ap_there()) {
+			setup_network(false); /* a fault of the radio; below it comes back */
+		}
 		look_at_save();
 		look_at_address();
 		look_at_scan();

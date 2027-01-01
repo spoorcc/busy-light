@@ -70,7 +70,7 @@ if any(s == "failed" for s in status) or any(s == "failed" for s in suite_status
     print("killed")
 elif any(s == "error" for s in status + suite_status):
     print("build_error")
-elif status and all(s == "passed" for s in status):
+elif "passed" in status and set(status) <= {"passed", "skipped"}:  # a scenario can skip a case
     print("survived")
 else:
     print("no_result")

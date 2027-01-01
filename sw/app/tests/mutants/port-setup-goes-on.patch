@@ -1,9 +1,9 @@
 --- a/sw/app/src/wifi/wifi_port_zephyr.c
 +++ b/sw/app/src/wifi/wifi_port_zephyr.c
-@@ -385,7 +385,7 @@
- {
- 	int rc = net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U);
+@@ -428,7 +428,7 @@
+ 	int rc = radio_begin();
  
+ 	rc = (rc == 0) ? net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U) : rc;
 -	ap_stays = rc != 0;
 +	ap_stays = false;
  	return rc;

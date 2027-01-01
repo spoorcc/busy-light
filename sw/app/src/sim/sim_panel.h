@@ -9,4 +9,7 @@
  */
 int sim_panel_start(void);
 
+/* Directly after power_cap_zephyr_init: gives the inputs of the source their levels. */
+void sim_panel_connect(void);
+
 #endif /* LUMNAL_SIM_PANEL_H */

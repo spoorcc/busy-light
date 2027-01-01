@@ -30,6 +30,7 @@ enum event_kind {
 	EV_UPDATE_BACK = 14,	/* the old firmware runs again */
 	EV_UPDATE_REFUSED = 15,
 	EV_UPDATE_CANCELLED = 16,
+	EV_RADIO = 17, /* the limit of the radio failed; Wi-Fi was off for a time (SW-045) */
 	EV_COUNT
 };
 

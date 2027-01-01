@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/radio_limit.c
++++ b/sw/app/src/wifi/radio_limit.c
+@@ -57,7 +57,7 @@
+ 	if (l->full) {
+ 		return 0;
+ 	}
+-	if (l->failed && ((now_ms - l->failed_ms) < RADIO_LIMIT_AGAIN_MS)) {
++	if (false && ((now_ms - l->failed_ms) < RADIO_LIMIT_AGAIN_MS)) {
+ 		return -EBUSY;
+ 	}
+ 	rc = radio_limit_look(l, now_ms);

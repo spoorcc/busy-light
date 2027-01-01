@@ -9,6 +9,7 @@ struct fake_restart {
 	uint32_t restarts;
 	enum reset_kind reset;
 	uint32_t pause_s;
+	bool weak_source;
 };
 extern struct fake_restart fake_restart;
 

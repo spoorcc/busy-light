@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -371,7 +371,7 @@
+ {
+ 	bool edge = edge_pending(c);
+ 
+-	if (c->radio_stuck || (c->radio_full && (edge || !c->source_good))) {
++	if (c->radio_stuck || (c->radio_full && !c->source_good)) {
+ 		return 0U;
+ 	}
+ 	return c->cfg.budget_ua[edge ? POWER_LEVEL_DEFAULT : c->level];

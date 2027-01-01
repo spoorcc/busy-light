@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -219,7 +219,7 @@
+ 
+ bool power_cap_choose_radio(struct power_cap_ctx *c, bool restarted_weak)
+ {
+-	c->radio_full = c->cfg.radio_limit && !restarted_weak && !edge_pending(c) &&
++	c->radio_full = c->cfg.radio_limit && (restarted_weak || true) && !edge_pending(c) &&
+ 			raise_allowed(c, c->source_good);
+ 	return c->radio_full;
+ }

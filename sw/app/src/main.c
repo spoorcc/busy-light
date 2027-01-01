@@ -82,6 +82,9 @@ int main(void)
 		LOG_ERR("power cap init failed: %d", rc);
 		return rc;
 	}
+#if defined(CONFIG_LUMNAL_SIM_PANEL)
+	sim_panel_connect(); /* before the choice of the radio mode */
+#endif
 	flash.settings = opened(cfg_flash_zephyr_open(&settings), &settings);
 	flash.identity = opened(cfg_flash_zephyr_open_identity(&id_area), &id_area);
 	/* also without the poll: a reset empties it */

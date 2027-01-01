@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Power cap logic (plan 13 S2): decides which LED current budget is in force. It replaces `gate`
- * (plan 07). Requirements: SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (budget getter).
+ * (plan 07). Requirements: SW-005, SW-006, SW-007, SW-008, SW-009, SW-010, SW-011 (budget getter),
+ * SW-045 (the radio mode, plan 41 section 4.3).
  * Pure C, no Zephyr include, so that the logic runs unchanged on the host. Hardware access goes
  * through struct power_cap_ops and the caller of power_cap_on_edge.
  *
@@ -53,6 +54,8 @@ struct power_cap_config {
 	uint32_t event_window_s;  /* [600] SW-007 */
 	uint32_t budget_ua[POWER_LEVEL_COUNT]; /* LED budget per level in microamps (SW-011) */
 	bool high_unlocked;       /* false until TC-213 and a documented change */
+	bool radio_limit;         /* SW-045 applies: the board with the ESP32-C6 */
+	uint32_t weak_ms;         /* [1000] SW-045 (2): a weak source for this time gives a restart */
 };
 
 #define POWER_CAP_STORE_MAGIC 0x42554C42U /* "BULB" */
@@ -73,6 +76,7 @@ struct power_cap_store {
 struct power_cap_inputs {
 	bool supply_ok; /* GATE_OK_RB: supply valid and no limiter fault */
 	bool cc_high;   /* CC_OK_1A5 (GPIO0): advertised current is 1.5 A or more */
+	bool radio_stuck; /* SW-045 (4): the radio has no limit, and it does not stop */
 };
 
 struct power_cap_ops {
@@ -93,6 +97,11 @@ struct power_cap_ctx {
 	uint32_t cc_seen;                /* copy is an edge that no step has handled yet */
 	volatile bool above_default;     /* written only by the loop, read by the interrupt */
 	bool inputs_valid;
+	bool held;                       /* no raise; the count goes on (SW-005) */
+	bool radio_full;                 /* SW-045: the mode of this start */
+	bool radio_stuck;
+	bool source_good;                /* the inputs of the last step */
+	uint32_t weak_since_ms;          /* only without source_good */
 	bool last_advert;                /* value of the current run of equal reads */
 	uint32_t equal_reads;            /* 0: no run yet */
 	uint32_t last_counted_ms;        /* time of the last counted read */
@@ -136,6 +145,23 @@ void power_cap_on_edge(struct power_cap_ctx *c, enum power_edge e);
 /* The pins are configured as inputs. Until then the level is DEFAULT (SW-009). */
 void power_cap_set_inputs_valid(struct power_cap_ctx *c, bool valid);
 
+/* True: the level goes to DEFAULT at the next step and stays there. The reads are counted all the
+ * time, so the level can rise directly after the hold (SW-005). */
+void power_cap_hold(struct power_cap_ctx *c, bool hold);
+
+/* stable_reads equal reads of a good supply, with each current. */
+bool power_cap_reads_stable(const struct power_cap_ctx *c);
+
+/*
+ * One time in each start, before the radio (SW-045 (1)). True: the full mode. False: the limited
+ * mode, also without a stable read of 1.5 A, with a lock or a back-off, or when restarted_weak says
+ * that the source was the reason of an earlier restart.
+ */
+bool power_cap_choose_radio(struct power_cap_ctx *c, bool restarted_weak);
+
+/* SW-045 (2): the mode is full and the source is not good for weak_ms. */
+bool power_cap_restart_wanted(const struct power_cap_ctx *c);
+
 /*
  * One pass of the main loop (call at least every frame_ms). Samples cc_high on every call; counts
  * a sample as one of the stable reads only when read_period_ms have passed since the last counted
@@ -147,7 +173,8 @@ void power_cap_step(struct power_cap_ctx *c, const struct power_cap_inputs *in, 
 void power_cap_service(struct power_cap_ctx *c, const struct power_cap_inputs *in,
 		       uint32_t now_ms);
 
-/* The cap in force in microamps: the DEFAULT budget while an edge is not yet handled by a step. */
+/* The cap in force in microamps: the DEFAULT budget while an edge is not yet handled by a step. It is
+ * 0 when the radio can take all of a weak source: full mode and no good source, or a stuck radio. */
 uint32_t power_cap_budget_ua(const struct power_cap_ctx *c);
 
 /* The level of the last step. */

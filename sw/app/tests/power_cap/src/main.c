@@ -303,6 +303,182 @@ ZTEST(power_cap, test_tc109_e_inputs_not_valid_lower_the_level)
 	zassert_equal(power_cap_level(&g), POWER_LEVEL_DEFAULT, "DEFAULT");
 }
 
+/* SW-005 as changed by D145: the count goes on during a hold, and only the raise waits. */
+ZTEST(power_cap, test_the_hold)
+{
+	read_n(in_ok(true), READS);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_HIGH_LOCKED, "precondition");
+	power_cap_hold(&g, true);
+	read_n(in_ok(true), 3U * READS);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_DEFAULT);
+	zassert_true(power_cap_reads_stable(&g));
+	power_cap_hold(&g, false);
+	read_n(in_ok(true), 1U);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_HIGH_LOCKED, "at once");
+	power_cap_hold(&g, true);
+	read_n(in_ok(true), 1U);
+	read_n(in_ok(false), 1U);
+	power_cap_hold(&g, false);
+	read_n(in_ok(true), READS - 1U);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_DEFAULT, "a new count after a change");
+	read_n(in_ok(true), 1U);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_HIGH_LOCKED);
+}
+
+/* ---- TC-407: the radio mode (SW-045, plan 41 section 4.3) ---- */
+
+#define WEAK_MS 1000U
+
+static void setup_radio(void)
+{
+	struct power_cap_config c = cfg();
+
+	c.radio_limit = true;
+	c.weak_ms = WEAK_MS;
+	setup_with(&c);
+}
+
+/* The mode is full. held: the level stays DEFAULT. */
+static void setup_full(bool held)
+{
+	setup_radio();
+	power_cap_hold(&g, held);
+	read_n(in_ok(true), READS);
+	zassert_true(power_cap_choose_radio(&g, false));
+}
+
+static struct power_cap_inputs bad(uint32_t kind)
+{
+	return (struct power_cap_inputs){.supply_ok = kind != 1U, .cc_high = kind != 0U};
+}
+
+/* U1 */
+ZTEST(power_cap, test_tc407_u1_the_choice)
+{
+	struct power_cap_config c = cfg();
+
+	setup_full(true);
+	setup_radio();
+	zassert_false(power_cap_choose_radio(&g, false), "no reading");
+	read_n(in_ok(true), READS - 1U);
+	zassert_false(power_cap_choose_radio(&g, false), "not stable");
+	read_n(in_ok(true), 1U);
+	zassert_false(power_cap_choose_radio(&g, true), "an earlier restart");
+	power_cap_on_edge(&g, POWER_EDGE_CC_LEAVES_HIGH);
+	zassert_false(power_cap_choose_radio(&g, false), "an edge now");
+	for (uint32_t kind = 0U; kind < 2U; kind++) {
+		setup_radio();
+		read_n(bad(kind), 3U * READS);
+		zassert_false(power_cap_choose_radio(&g, false), "%u", kind);
+		zassert_equal(power_cap_reads_stable(&g), kind == 0U);
+		zassert_equal(power_cap_budget_ua(&g), B_DEFAULT, "limited: the LEDs are on");
+	}
+	setup_radio();
+	g.store.locked = 1U;
+	read_n(in_ok(true), READS);
+	zassert_false(power_cap_choose_radio(&g, false), "a lock");
+	setup_radio();
+	g.store.backoff_remaining_s = BACKOFF_S;
+	read_n(in_ok(true), READS);
+	zassert_false(power_cap_choose_radio(&g, false), "a back-off");
+	setup_with(&c);
+	read_n(in_ok(true), READS);
+	zassert_false(power_cap_choose_radio(&g, false), "a board without this rule");
+}
+
+/* U2: each row of the table of plan 41 section 4.3. */
+ZTEST(power_cap, test_tc407_u2_the_budget)
+{
+	struct power_cap_inputs stuck = in_ok(true);
+	struct power_cap_config c = cfg();
+
+	stuck.radio_stuck = true;
+	setup_full(true);
+	zassert_equal(power_cap_budget_ua(&g), B_DEFAULT, "held, full, good");
+	for (uint32_t kind = 0U; kind < 2U; kind++) {
+		read_n(bad(kind), 1U);
+		zassert_equal(power_cap_budget_ua(&g), 0U, "full and weak %u", kind);
+		read_n(in_ok(true), 1U);
+		zassert_equal(power_cap_budget_ua(&g), B_DEFAULT, "good again");
+	}
+	power_cap_on_edge(&g, POWER_EDGE_SUPPLY_OK_FALL);
+	zassert_equal(power_cap_budget_ua(&g), 0U, "before the next step");
+	setup_full(false);
+	zassert_equal(power_cap_budget_ua(&g), B_HIGH_LOCKED);
+	power_cap_on_edge(&g, POWER_EDGE_CC_LEAVES_HIGH);
+	zassert_equal(power_cap_budget_ua(&g), 0U);
+	setup_full(false);
+	g.store.locked = 1U;
+	read_n(in_ok(true), 1U);
+	zassert_equal(power_cap_budget_ua(&g), B_DEFAULT, "full with a lock, good source");
+	setup_full(false);
+	read_n(stuck, 1U);
+	zassert_equal(power_cap_level(&g), POWER_LEVEL_HIGH_LOCKED);
+	zassert_equal(power_cap_budget_ua(&g), 0U, "the radio does not stop");
+	read_n(in_ok(true), 1U);
+	zassert_equal(power_cap_budget_ua(&g), B_HIGH_LOCKED);
+	setup_radio();
+	stuck.cc_high = false;
+	read_n(stuck, 1U);
+	zassert_equal(power_cap_budget_ua(&g), 0U, "limited and stuck");
+	c.radio_limit = true;
+	c.weak_ms = WEAK_MS;
+	c.high_unlocked = true;
+	setup_with(&c);
+	read_n(in_ok(true), READS);
+	zassert_true(power_cap_choose_radio(&g, false));
+	zassert_equal(power_cap_budget_ua(&g), B_HIGH);
+}
+
+/* U3, with a pass each 1 ms. */
+ZTEST(power_cap, test_tc407_u3_a_fall_of_the_source)
+{
+	static const uint32_t falls[] = {20U, 600U, 999U, 1001U};
+
+	for (uint32_t run = 0U; run < (4U * ARRAY_SIZE(falls)); run++) {
+		uint32_t fall = falls[run % ARRAY_SIZE(falls)];
+		struct power_cap_inputs in = bad((run / ARRAY_SIZE(falls)) % 2U);
+		bool wanted = false;
+
+		setup_full(run >= (2U * ARRAY_SIZE(falls)));
+		for (uint32_t t = 0U; t < fall; t++) {
+			power_cap_step(&g, &in, now);
+			now++;
+			zassert_equal(power_cap_budget_ua(&g), 0U);
+			zassert_equal(power_cap_level(&g), POWER_LEVEL_DEFAULT);
+			wanted |= power_cap_restart_wanted(&g);
+		}
+		zassert_equal(wanted, fall > WEAK_MS, "run %u", run);
+		in = in_ok(true);
+		power_cap_step(&g, &in, now);
+		zassert_false(power_cap_restart_wanted(&g));
+		zassert_not_equal(power_cap_budget_ua(&g), 0U);
+	}
+	/* the clock starts again at 0 */
+	setup_full(false);
+	now = UINT32_MAX - 500U;
+	read_n(in_ok(true), 1U);
+	read_n(bad(0U), 10U);
+	zassert_false(power_cap_restart_wanted(&g));
+	read_n(bad(0U), 1U);
+	zassert_true(power_cap_restart_wanted(&g));
+	/* limited: never */
+	setup_radio();
+	read_n(in_ok(true), READS);
+	read_n(bad(0U), 50U);
+	zassert_false(power_cap_restart_wanted(&g));
+	zassert_equal(power_cap_budget_ua(&g), B_DEFAULT);
+}
+
+ZTEST(power_cap, test_tc407_the_configuration)
+{
+	struct power_cap_config c = cfg();
+	struct power_cap_ops o = ops();
+
+	c.radio_limit = true;
+	zassert_equal(power_cap_init(&g, &c, &o), -EINVAL, "no time");
+}
+
 /* TC-105 (h): HIGH_LOCKED until the unlock flag; HIGH only with it. */
 ZTEST(power_cap, test_tc105_h_high_only_when_unlocked)
 {

@@ -5,3 +5,7 @@ common:
 tests:
   lumnal.wifi_port:
     timeout: 120
+  # the board with the ESP32-C6: the same, and the limits of SW-045
+  lumnal.wifi_port.limit:
+    timeout: 120
+    extra_configs: [CONFIG_LUMNAL_RADIO_LIMIT=y]

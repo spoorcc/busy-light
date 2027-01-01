@@ -126,7 +126,7 @@ if(CONFIG_LUMNAL_WIFI)
                              src/wifi/wifi_plan.c src/wifi/wifi_record.c src/wifi/wifi_store.c
                              src/wifi/wifi_thread.c)
   if(NOT CONFIG_ARCH_POSIX) # the simulation has src/wifi/wifi_port_sim.c
-    target_sources(app PRIVATE src/wifi/wifi_port_zephyr.c src/wifi/wifi_radio_esp.c)
+    target_sources(app PRIVATE src/wifi/radio_limit.c src/wifi/wifi_port_zephyr.c src/wifi/wifi_radio_esp.c)
   endif()
   # The pages: one compressed file each, with its security policy.
   set(page_py ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/web_page.py)

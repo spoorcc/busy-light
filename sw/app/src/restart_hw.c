@@ -10,6 +10,7 @@
 
 #define RESET_MARK 0x5E500000U
 #define PAUSE_MARK 0xA5A50000U
+#define WEAK_WORD 0x3C3C0001U
 #define VALUE 0x0000FFFFU
 
 void restart_hw_now(void)
@@ -24,7 +25,7 @@ void restart_hw_now(void)
 #include <stdio.h>
 #include <stdlib.h>
 
-static const char *const names[] = {"LUMNAL_RESET", "LUMNAL_PAUSE"};
+static const char *const names[] = {"LUMNAL_RESET", "LUMNAL_PAUSE", "LUMNAL_WEAK_SOURCE"};
 
 static void put_word(uint32_t i, uint32_t word)
 {
@@ -47,7 +48,7 @@ static uint32_t get_word(uint32_t i)
 #define RETAINED
 #endif
 
-static volatile uint32_t words[2][2] RETAINED; /* the word and its inverse */
+static volatile uint32_t words[3][2] RETAINED; /* the word and its inverse */
 
 static void put_word(uint32_t i, uint32_t word)
 {
@@ -85,3 +86,7 @@ uint32_t restart_hw_pause_s(void)
 
 	return ((word & ~VALUE) == PAUSE_MARK) ? (word & VALUE) : 0U;
 }
+
+void restart_hw_set_weak_source(bool weak) { put_word(2U, weak ? WEAK_WORD : 0U); }
+
+bool restart_hw_weak_source(void) { return get_word(2U) == WEAK_WORD; }

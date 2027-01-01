@@ -18,6 +18,16 @@ struct fake_driver drv;
 struct net_if *drv_sta, *drv_ap;
 static scan_result_cb_t scan_cb;
 
+void fake_start(void)
+{
+	if (drv.state == F_STOPPED) {
+		drv.state = F_STARTED;
+		drv.power = 80;
+		drv.limited = false;
+		drv.starts++;
+	}
+}
+
 static void end_work(struct k_work *w)
 {
 	bool joined = drv.state == F_CONNECTED;
@@ -58,6 +68,7 @@ static int connect(const struct device *dev, struct net_if *iface,
 		}
 		return -EALREADY;
 	}
+	fake_start();
 	if (drv.connect_rc != 0) {
 		return drv.connect_rc;
 	}
@@ -102,7 +113,7 @@ static int scan(const struct device *dev, struct net_if *iface, struct wifi_scan
 	if (drv.scan_rc != 0) {
 		return drv.scan_rc;
 	}
-	drv.state = (drv.state == F_STOPPED) ? F_STARTED : drv.state;
+	fake_start();
 	scan_cb = cb;
 	if (!drv.no_scan) {
 		(void)k_work_schedule(&scan_later, K_MSEC(SCAN_MS));
@@ -117,6 +128,7 @@ static int ap_enable(const struct device *dev, struct net_if *iface,
 	if (drv.ap_rc != 0) {
 		return drv.ap_rc;
 	}
+	fake_start();
 	(void)memset(drv.ssid, 0, sizeof(drv.ssid));
 	(void)memset(drv.psk, 0, sizeof(drv.psk));
 	(void)memcpy(drv.ssid, p->ssid, p->ssid_length);
@@ -134,6 +146,7 @@ static int ap_disable(const struct device *dev, struct net_if *iface)
 	if (drv.ap_stop_rc != 0) {
 		return drv.ap_stop_rc;
 	}
+	fake_start(); /* as the driver, also when it was stopped */
 	drv.ap = false;
 	net_if_dormant_on(iface);
 	return 0;

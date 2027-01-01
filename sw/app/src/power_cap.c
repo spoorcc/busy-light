@@ -55,6 +55,12 @@ static void restart_count(struct power_cap_ctx *c)
 	c->equal_reads = 0U;
 }
 
+/* True when an edge arrived that no step has handled (the counters differ from their copies). */
+static bool edge_pending(const struct power_cap_ctx *c)
+{
+	return (c->fall_seq != c->fall_seen) || (c->cc_seq != c->cc_seen);
+}
+
 /* State that a reset clears. The retained store and inputs_valid are not part of it. */
 static void reset_transient(struct power_cap_ctx *c)
 {
@@ -70,6 +76,10 @@ static void reset_transient(struct power_cap_ctx *c)
 	c->have_time = false;
 	c->last_ms = 0U;
 	c->sub_ms = 0U;
+	c->radio_full = false;
+	c->radio_stuck = false;
+	c->source_good = false;
+	c->weak_since_ms = 0U;
 }
 
 int power_cap_init(struct power_cap_ctx *c, const struct power_cap_config *cfg,
@@ -84,6 +94,9 @@ int power_cap_init(struct power_cap_ctx *c, const struct power_cap_config *cfg,
 	if ((cfg->stable_reads == 0U) || (cfg->read_period_ms == 0U)) {
 		return -EINVAL;
 	}
+	if (cfg->radio_limit && (cfg->weak_ms == 0U)) {
+		return -EINVAL;
+	}
 	/* SW-006: the chain latch + loop bound must fit the reaction bound (uint64: no wrap). */
 	if (((uint64_t)cfg->latch_ms + (uint64_t)cfg->frame_ms) > (uint64_t)cfg->reaction_ms) {
 		return -EINVAL;
@@ -93,6 +106,7 @@ int power_cap_init(struct power_cap_ctx *c, const struct power_cap_config *cfg,
 	power_cap_store_clear(&c->store);
 	reset_transient(c);
 	c->inputs_valid = false;
+	c->held = false;
 	return 0;
 }
 
@@ -190,6 +204,44 @@ void power_cap_set_inputs_valid(struct power_cap_ctx *c, bool valid)
 	c->inputs_valid = valid;
 }
 
+void power_cap_hold(struct power_cap_ctx *c, bool hold) { c->held = hold; }
+
+bool power_cap_reads_stable(const struct power_cap_ctx *c)
+{
+	return c->equal_reads >= c->cfg.stable_reads;
+}
+
+static bool raise_allowed(const struct power_cap_ctx *c, bool cc_high)
+{
+	return cc_high && (c->store.locked == 0U) && (c->store.backoff_remaining_s == 0U) &&
+	       power_cap_reads_stable(c);
+}
+
+bool power_cap_choose_radio(struct power_cap_ctx *c, bool restarted_weak)
+{
+	c->radio_full = c->cfg.radio_limit && !restarted_weak && !edge_pending(c) &&
+			raise_allowed(c, c->source_good);
+	return c->radio_full;
+}
+
+bool power_cap_restart_wanted(const struct power_cap_ctx *c)
+{
+	return c->radio_full && !c->source_good &&
+	       ((c->last_ms - c->weak_since_ms) >= c->cfg.weak_ms);
+}
+
+/* The time of a weak source runs from the first step that sees it. */
+static void watch_source(struct power_cap_ctx *c, const struct power_cap_inputs *in)
+{
+	bool good = c->inputs_valid && in->supply_ok && in->cc_high;
+
+	if (c->source_good && !good) {
+		c->weak_since_ms = c->last_ms;
+	}
+	c->source_good = good;
+	c->radio_stuck = in->radio_stuck;
+}
+
 static void advance_time(struct power_cap_ctx *c, uint32_t now_ms)
 {
 	uint32_t dt;
@@ -228,12 +280,6 @@ static void lower_to_default(struct power_cap_ctx *c)
 	c->above_default = false;
 }
 
-/* True when an edge arrived that no step has handled (the counters differ from their copies). */
-static bool edge_pending(const struct power_cap_ctx *c)
-{
-	return (c->fall_seq != c->fall_seen) || (c->cc_seq != c->cc_seen);
-}
-
 static void raise_to(struct power_cap_ctx *c, enum power_level target)
 {
 	if (c->level != POWER_LEVEL_DEFAULT) {
@@ -248,12 +294,6 @@ static void raise_to(struct power_cap_ctx *c, enum power_level target)
 	c->ops.cap_changed(c->ops.user, target, c->cfg.budget_ua[target]);
 }
 
-static bool raise_allowed(const struct power_cap_ctx *c, bool cc_high)
-{
-	return cc_high && (c->store.locked == 0U) && (c->store.backoff_remaining_s == 0U) &&
-	       (c->equal_reads >= c->cfg.stable_reads);
-}
-
 void power_cap_step(struct power_cap_ctx *c, const struct power_cap_inputs *in, uint32_t now_ms)
 {
 	uint32_t fall = 0U;
@@ -263,6 +303,7 @@ void power_cap_step(struct power_cap_ctx *c, const struct power_cap_inputs *in, 
 	bool edge = false;
 
 	advance_time(c, now_ms);
+	watch_source(c, in);
 
 	/* Handle the edges that the interrupt latched. The copies are updated to the values read
 	 * here, so an edge that arrives later is still pending at the next step. */
@@ -311,7 +352,7 @@ void power_cap_step(struct power_cap_ctx *c, const struct power_cap_inputs *in, 
 		/* sampled, not counted */
 	}
 
-	if (raise_allowed(c, in->cc_high)) {
+	if (!c->held && raise_allowed(c, in->cc_high)) {
 		raise_to(c, c->cfg.high_unlocked ? POWER_LEVEL_HIGH : POWER_LEVEL_HIGH_LOCKED);
 	} else {
 		lower_to_default(c);
@@ -328,10 +369,12 @@ void power_cap_service(struct power_cap_ctx *c, const struct power_cap_inputs *i
 
 uint32_t power_cap_budget_ua(const struct power_cap_ctx *c)
 {
-	if (edge_pending(c)) {
-		return c->cfg.budget_ua[POWER_LEVEL_DEFAULT];
+	bool edge = edge_pending(c);
+
+	if (c->radio_stuck || (c->radio_full && (edge || !c->source_good))) {
+		return 0U;
 	}
-	return c->cfg.budget_ua[c->level];
+	return c->cfg.budget_ua[edge ? POWER_LEVEL_DEFAULT : c->level];
 }
 
 enum power_level power_cap_level(const struct power_cap_ctx *c)

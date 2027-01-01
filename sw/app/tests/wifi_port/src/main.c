@@ -14,7 +14,9 @@
 #include <zephyr/net/dhcpv4.h>
 #include <zephyr/net/dhcpv4_server.h>
 
+#include "event_log.h"
 #include "fake_driver.h"
+#include "power_cap_zephyr.h"
 #include "wifi/wifi_port.h"
 #include "wifi/wifi_radio.h"
 
@@ -35,6 +37,8 @@ static struct {
 	uint8_t away[8];
 	size_t aways;
 	uint32_t waits;
+	uint32_t faults; /* events in the log */
+	bool stuck;
 } seen;
 
 /* ---- the parts around the port ---- */
@@ -57,11 +61,48 @@ void wifi_thread_found(const struct wifi_net *net)
 	seen.nets++;
 }
 
+void event_log_add(enum event_kind kind)
+{
+	zassert_equal(kind, EV_RADIO);
+	seen.faults++;
+}
+
+void power_cap_zephyr_radio_stuck(bool stuck) { seen.stuck = stuck; }
+
 int wifi_radio_stop(void)
 {
 	seen.stops++;
-	drv.state = F_STOPPED;
+	if (drv.stop_rc == 0) {
+		drv.state = F_STOPPED;
+		drv.ap = false;
+	}
+	return drv.stop_rc;
+}
+
+int wifi_radio_no_11b(void)
+{
+	zassert_equal(drv.state, F_STOPPED);
+	drv.limited = true;
 	return 0;
+}
+
+int wifi_radio_start(void)
+{
+	drv.state = F_STARTED;
+	drv.power = 80;
+	return 0;
+}
+
+int wifi_radio_set_power(int8_t power)
+{
+	drv.power = (drv.set_rc == 0) ? power : drv.power;
+	return drv.set_rc;
+}
+
+int wifi_radio_get_power(int8_t *power)
+{
+	*power = drv.power;
+	return (drv.state == F_STOPPED) ? -ESHUTDOWN : 0;
 }
 
 bool wifi_radio_has(const uint8_t mac[6]) { return !drv.event_lost || (mac[5] != 1U); }
@@ -467,6 +508,7 @@ ZTEST(wifi_port, test_off)
 	joined(1U);
 	zassert_ok(port->join(NULL, 0U));
 	zassert_ok(port->scan());
+	seen.stops = 0U;
 	zassert_ok(port->off());
 	run(5000U);
 	zassert_equal(seen.stops, 1U);
@@ -625,6 +667,164 @@ ZTEST(wifi_port, test_the_next_client_gets_the_address)
 	zassert_equal(lease(2U), IP(192, 168, 4, 2));
 }
 
+/* ---- TC-407, row U13 of plan 41: the limits (SW-045) ---- */
+
+#define SSID "Lumnal-ABCDEF"
+#define PASSPHRASE "PASSPHRASEOF2345"
+
+static void skip_without_limit(void) { Z_TEST_SKIP_IFNDEF(CONFIG_LUMNAL_RADIO_LIMIT); }
+
+static void nothing(void) {}
+
+/* run() takes longer than its number: each sleep ends at a tick. */
+static void run_until(int64_t end_ms)
+{
+	while (k_uptime_get() < end_ms) {
+		run(PASS_MS);
+	}
+}
+
+static void expect_limited(void)
+{
+	zassert_equal(drv.starts, 0U, "never without the limits");
+	zassert_true(drv.limited);
+	zassert_equal(drv.power, 72);
+}
+
+ZTEST(wifi_port, test_u13_limits_before_each_use)
+{
+	skip_without_limit();
+	(void)port->off();
+	zassert_ok(port->on(nothing));
+	expect_limited();
+	drv.power = 80; /* the driver can change it */
+	zassert_ok(port->scan());
+	expect_limited();
+	run(500U);
+	seen.count = 0U;
+	joined(1U);
+	drv.power = 80;
+	run(100U);
+	expect_limited();
+	drv.power = 80;
+	zassert_ok(port->ap(SSID, PASSPHRASE));
+	expect_limited();
+	zassert_ok(port->ap(NULL, NULL));
+	(void)wifi_radio_stop(); /* the driver does it when there is no station */
+	run(100U);
+	zassert_equal(seen.faults, 0U);
+	zassert_equal(drv.state, F_STOPPED, "nobody asked for it");
+	zassert_ok(port->ap(SSID, PASSPHRASE));
+	expect_limited();
+	(void)port->off();
+	zassert_ok(port->join(&cafe, 2U));
+	expect_limited();
+}
+
+ZTEST(wifi_port, test_u13_the_full_mode)
+{
+	skip_without_limit();
+	(void)port->off();
+	seen.stops = 0U;
+	port->full(true);
+	zassert_ok(port->scan());
+	run(500U);
+	zassert_equal(drv.starts, 1U);
+	zassert_equal(drv.power, 80);
+	zassert_equal(seen.stops, 0U);
+}
+
+/* The join ends with "lost", and the next join waits until the radio works again. */
+ZTEST(wifi_port, test_u13_a_fault_during_a_join)
+{
+	int64_t begin;
+
+	skip_without_limit();
+	joined(1U);
+	address_comes(IP(10, 0, 0, 5));
+	expect(WE_ADDRESS, 1U);
+	drv.power = 80;
+	drv.set_rc = -EIO;
+	begin = k_uptime_get();
+	run(100U);
+	zassert_equal(seen.faults, 1U);
+	zassert_equal(drv.state, F_STOPPED);
+	expect(WE_LOST, 1U);
+	zassert_equal(port->address(), 0U);
+	address_goes(IP(10, 0, 0, 5));
+	zassert_equal(port->scan(), -EBUSY);
+	drv.connects = 0U;
+	zassert_ok(port->join(&home, 2U));
+	run_until(begin + 29900);
+	zassert_equal(drv.connects, 0U);
+	zassert_equal(drv.state, F_STOPPED);
+	drv.set_rc = 0;
+	run_until(begin + 31000);
+	zassert_equal(drv.connects, 1U);
+	expect_limited();
+	zassert_equal(seen.faults, 1U);
+}
+
+/* A start brings an old access point back, and its end starts the radio. Both only with limits. */
+ZTEST(wifi_port, test_u13_a_fault_during_the_setup_network)
+{
+	skip_without_limit();
+	zassert_ok(port->ap(SSID, PASSPHRASE));
+	zassert_true(port->ap_there());
+	drv.power = 80;
+	drv.set_rc = -EIO;
+	run(100U);
+	zassert_false(port->ap_there());
+	zassert_false(has_address());
+	zassert_equal(port->ap(NULL, NULL), -EBUSY);
+	zassert_equal(port->ap(SSID, PASSPHRASE), -EBUSY);
+	run(5000U);
+	zassert_equal(drv.state, F_STOPPED);
+	drv.set_rc = 0;
+	run(26000U);
+	zassert_ok(port->ap(SSID, PASSPHRASE));
+	zassert_true(drv.ap);
+	zassert_true(port->ap_there());
+	expect_limited();
+	zassert_equal(seen.faults, 1U);
+}
+
+ZTEST(wifi_port, test_u13_a_fault_when_the_setup_network_starts)
+{
+	skip_without_limit();
+	(void)port->off();
+	drv.set_rc = -EIO;
+	zassert_equal(port->ap(SSID, PASSPHRASE), -EIO);
+	zassert_false(port->ap_there());
+	zassert_false(has_address());
+	zassert_equal(port->on(nothing), -EIO, "without a wait");
+	zassert_equal(port->on(nothing), -EIO);
+	zassert_equal(seen.faults, 3U);
+	drv.set_rc = 0;
+	zassert_ok(port->on(nothing));
+	expect_limited();
+}
+
+ZTEST(wifi_port, test_u13_a_radio_that_does_not_stop)
+{
+	int64_t begin;
+
+	skip_without_limit();
+	zassert_ok(port->scan());
+	drv.power = 80;
+	drv.set_rc = -EIO;
+	drv.stop_rc = -EIO;
+	begin = k_uptime_get();
+	run(100U);
+	zassert_true(seen.stuck);
+	drv.stop_rc = 0;
+	run_until(begin + 29900);
+	zassert_true(seen.stuck);
+	run_until(begin + 31000);
+	zassert_false(seen.stuck);
+	zassert_equal(drv.state, F_STOPPED);
+}
+
 static void before(void *unused)
 {
 	static uint8_t mac[6] = {2, 0, 0, 0, 0, 1};
@@ -632,6 +832,10 @@ static void before(void *unused)
 	ARG_UNUSED(unused);
 	port = wifi_port_get();
 	drv.silent = false;
+	drv.set_rc = 0;
+	drv.stop_rc = 0;
+	port->full(false);
+	(void)port->on(nothing); /* also after a fault */
 	(void)port->join(NULL, 0U);
 	run(200U);
 	(void)port->ap(NULL, NULL);

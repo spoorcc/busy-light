@@ -46,6 +46,8 @@ void sim_state_put_frame(const struct led_rgb *frame, uint16_t n_led);
 /* Main loop side. */
 void sim_state_put_status(const struct sim_status *st);
 void sim_state_get_inputs(struct sim_inputs *out);
+/* Before the start: the charger offers 1.5 A or more. */
+void sim_state_strong_charger(void);
 /* A value that the page gives to the flow in the place of the network (plan 30). */
 enum sim_push_kind { SIM_PUSH_STATE, SIM_PUSH_LEVEL, SIM_PUSH_ERROR };
 struct sim_push {

@@ -316,7 +316,7 @@ The supply limit is 200 mA in steps 1 to 5, and 1 A from step 6, with the image 
 | No stock of the module in the 4 MB versions | Two versions in the records (N4 and H4). Checked again on the day of an order |
 | A changed pin in the schematic but not in the firmware | Test U11 compares both |
 
-**Open for the owner:** ADR-0054 (written in step 2, Proposed); the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
+**Open for the owner:** the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
 
 ## 8. Rollout, rollback and traceability
 - **Rollback of the board:** the stored board of the C3 stays in git and gets a tag before step 8. It is restored from git, not generated again.

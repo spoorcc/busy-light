@@ -1,0 +1,10 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -434,7 +434,6 @@
+ 
+ static void pass(void)
+ {
+-	(void)radio_look(); /* also after the events of a scan and a join */
+ 	follow_link();
+ 	follow_clients();
+ 	if (ap_stays) {

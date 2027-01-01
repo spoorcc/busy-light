@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -352,7 +352,7 @@
+ 		/* sampled, not counted */
+ 	}
+ 
+-	if (!c->held && raise_allowed(c, in->cc_high)) {
++	if (raise_allowed(c, in->cc_high)) {
+ 		raise_to(c, c->cfg.high_unlocked ? POWER_LEVEL_HIGH : POWER_LEVEL_HIGH_LOCKED);
+ 	} else {
+ 		lower_to_default(c);

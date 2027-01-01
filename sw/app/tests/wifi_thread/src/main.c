@@ -44,6 +44,7 @@ static struct {
 	int scan_rc;
 	/* what happened */
 	bool ap;
+	bool ap_gone; /* a fault of the radio */
 	char ap_name[WIFI_SSID_MAX + 1U];
 	char ap_password[IDENTITY_PASSPHRASE_LEN + 1U];
 	uint32_t ap_starts;
@@ -117,6 +118,7 @@ static int fake_ap(const char *ssid, const char *password)
 		return radio.ap_rc;
 	}
 	radio.ap = ssid != NULL;
+	radio.ap_gone = false;
 	if (radio.ap) {
 		(void)strcpy(radio.ap_name, ssid);
 		(void)strcpy(radio.ap_password, password);
@@ -159,6 +161,8 @@ static void fake_pass(void)
 	radio.passes++;
 }
 
+static bool fake_ap_there(void) { return !radio.ap_gone; }
+
 static struct net_if *fake_ap_iface(void) { return &ap_iface; }
 static uint32_t fake_address(void) { return radio.address; }
 static uint32_t fake_time_server(void) { return IP(10, 0, 0, 9); }
@@ -166,6 +170,7 @@ static uint32_t fake_time_server(void) { return IP(10, 0, 0, 9); }
 const struct wifi_port *wifi_port_get(void)
 {
 	static const struct wifi_port port = {.off = fake_off,
+					      .ap_there = fake_ap_there,
 					      .pass = fake_pass,
 					      .scan = fake_scan,
 					      .ap = fake_ap,
@@ -462,6 +467,27 @@ ZTEST(wifi_thread, test_the_same_addresses)
 }
 
 /* N15: the settings refuse, or the flash fails. No later save may write the network. */
+/* SW-045 (4): the radio stopped, and it can start again later. */
+ZTEST(wifi_thread, test_the_setup_network_comes_back)
+{
+	expect(W_SETUP, WR_NONE);
+	zassert_equal(seen.mode, NET_SETUP);
+	radio.ap_gone = true;
+	radio.ap_rc = -EBUSY;
+	loop(2000U);
+	zassert_equal(seen.mode, NET_OFF, "the server has no port open");
+	zassert_false(seen.dns);
+	zassert_equal(info().state, W_SETUP);
+	radio.ap_rc = 0;
+	loop(1000U);
+	zassert_true(radio.ap);
+	zassert_equal(radio.ap_starts, 2U);
+	zassert_equal(seen.mode, NET_SETUP);
+	zassert_true(seen.dns);
+	loop(5000U);
+	zassert_equal(radio.ap_starts, 2U);
+}
+
 ZTEST(wifi_thread, test_a_setup_that_is_not_saved)
 {
 	/* the flash takes no write: CFG_FAILED */
