@@ -262,9 +262,9 @@
 
 - **Verifies:** SYS-029
 - **Level:** System
-- **Procedure:** TBD
+- **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SYS-029
-- **Automated:** TBD
+- **Automated:** in part: `sw/app/sim_tests/test_update.py` (an update, the way back, refused files, a stop at each step of the flash) and `sw/app/sim_tests/test_web_page.py` (the page), on the PC without a bootloader; `scripts/mcuboot_sim.sh` (the bootloader). Open: the board and real power cuts (plan 40, step 7)
 - **Evidence:** TBD
 
 

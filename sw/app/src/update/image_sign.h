@@ -18,6 +18,8 @@
 
 /* The public key of the bootloader. The build makes it: scripts/update_key_to_c.py. */
 extern const uint8_t image_key[IMAGE_KEY_LEN];
+/* SHA-256 of its DER form: with it, the bootloader finds the key of a file. */
+extern const uint8_t image_key_hash[IMAGE_HASH_LEN];
 
 struct image_sign {
 	const struct image_read *from;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The web interface of the device (SYS-014 to SYS-016, SW-034; plan 39 section 4.9). It uses common.js.
-// The names of the texts are those of jenkins_api.c, event_log.h and the files in src/flow/presets.
+// The names of the texts are those of jenkins_api.c, update_api.c, event_log.h and the files in src/flow/presets.
 const FLOWS = {
   "default-status": ["Build state", "Shows the state that a server sends", ["push"]],
   "blink-on-failure": ["Blink on failure", "A failure blinks for 10 seconds, then stays red", ["push"]],
@@ -56,6 +56,26 @@ const STORES = {
   unclean: ["Removed", "The last connection can still be in the memory. " + RESTART],
   locked: ["Not saved", "The memory cannot be read, so you cannot save a change."]
 };
+const U_ERRORS = {
+  size: "This file is too large for Lumnal.",
+  file: "This is not a firmware file, or it is damaged.",
+  product: "This firmware is not for Lumnal.",
+  hardware: "This firmware is for other hardware.",
+  older: "This firmware is too old. It cannot read your settings.",
+  same: "Lumnal already has this firmware.",
+  damaged: "The file is damaged. Get it again.",
+  signature: "The file has no valid signature.",
+  flash: "Lumnal could not write the firmware. Try again.",
+  store: "Lumnal could not save its settings. " + RESTART + "Then try again.",
+  light: "The light did not answer. Try again.",
+  time: "The update took too long. Try again near your router.",
+  session: "The session ended during the update.",
+  cancelled: "The update is cancelled."
+};
+const U_STEPS = { light: "Lumnal prepares the update.", check: "Lumnal checks the file.", restart: "Lumnal starts the new firmware. This takes about a minute." };
+const PIECE = 4096;
+const U_TRIES = 20; // for a request without an answer, one each second
+const U_START_S = 120;
 const LOST = NO_ANSWER;
 const CERT_MAX = 1480;
 const POLL_MS = 10000;
@@ -64,6 +84,8 @@ let changed = false; // since the login: then "Saved" has a meaning
 let clock = 0;
 let next = null; // the network to join
 let filled = null; // the connection that the form shows
+let firmware = null; // the answer of "update"
+let work = null; // the upload of this page
 
 function text(id, value) {
   if ($(id).textContent !== value) { $(id).textContent = value; }
@@ -166,7 +188,23 @@ function drawDetails() {
   }));
 }
 
-const DRAW = { home: drawHome, light: drawLight, jenkins: drawJenkins, details: drawDetails };
+function drawUpdate() {
+  if (!firmware) { return; }
+  const { running, last, confirmed, state: step } = firmware;
+  const busy = step !== "none";
+  text("u-now", "Version " + running.version + ", " + running.hash + ". Build " + running.build + ".");
+  text("u-last", !confirmed ? "Lumnal tries this firmware. If it does not work, the old one comes back. Wait half a minute."
+    : work || busy || last.result !== "back" ? ""
+      : "The new firmware " + last.hash + " does not run. Lumnal has the old one again." + (last.reason === "health" ? " The new one did not work correctly." : ""));
+  $("u-test").hidden = !firmware.test;
+  $("update-form").hidden = Boolean(work) || busy || !confirmed;
+  $("u-work").hidden = !work && !busy;
+  $("u-cancel").hidden = !["light", "receive"].includes(step);
+  text("u-step", U_STEPS[step] || (work ? work.step : "An update runs. It ends by itself when no more data comes."));
+  if (step === "receive") { $("u-bar").value = 100 * firmware.next / firmware.size; } else { $("u-bar").removeAttribute("value"); }
+}
+
+const DRAW = { home: drawHome, light: drawLight, jenkins: drawJenkins, details: drawDetails, update: drawUpdate };
 
 function draw() {
   const stores = [state.store, state.jenkins.store];
@@ -181,6 +219,7 @@ function draw() {
 // The requests of the clock do not keep the session alive.
 async function refresh(automatic) {
   clearTimeout(clock);
+  if (work) { return; } // the upload asks by itself
   const { code, data } = await ask("state", null, automatic ? { "X-Lumnal-Auto": "1" } : {});
   text("gone", code === 0 && screen !== "moving" ? NO_ANSWER + " Check that this device is in the same network." : "");
   if (code === 401) { logged_out(state ? "The session is over." : ""); return; }
@@ -193,10 +232,12 @@ async function refresh(automatic) {
       route();
     }
     if (screen === "login" || screen === "") { route(); }
+    if (screen === "update") { await askUpdate(true); }
+    if (!state || work) { return; }
     draw();
   }
   if (!document.hidden) {
-    const soon = next || (code === 200 && [data.store, data.jenkins.store].includes("pending"));
+    const soon = next || (screen === "update" && firmware && (!firmware.confirmed || firmware.state !== "none")) || (code === 200 && [data.store, data.jenkins.store].includes("pending"));
     clock = setTimeout(() => refresh(true), soon ? 1000 : POLL_MS);
   }
 }
@@ -204,25 +245,27 @@ async function refresh(automatic) {
 // ---- the screens: the address of the page has the name ----
 
 function shown(name) {
-  $("back").hidden = ["login", "home", "moving", "ended"].includes(name);
+  $("back").hidden = Boolean(work) || ["login", "home", "moving", "ended"].includes(name);
   $("back").hash = ["other", "wifi"].includes(name) ? "networks" : name === "reset" ? "device" : "";
 }
 
 function route() {
   const name = location.hash.slice(1);
   if (!state) { return; }
-  show(["light", "jenkins", "push", "networks", "device", "reset", "details"].includes(name) ? name : "home");
+  if (work) { if (screen !== "update") { show("update"); } return; }
+  show(["light", "jenkins", "push", "networks", "device", "reset", "details", "update"].includes(name) ? name : "home");
   $("push-new").hidden = true;
   $("command").textContent = "";
   if (screen === "device") { $("d-name").value = state.name; }
   if (screen === "networks") { search(false); }
+  if (screen === "update") { askUpdate(false); }
   draw();
 }
 
 function logged_out(why) {
   state = null;
   changed = false;
-  filled = null;
+  filled = firmware = work = null;
   delete extra["X-Lumnal-Csrf"];
   document.querySelectorAll("input").forEach((i) => { i.value = ""; });
   $("command").textContent = "";
@@ -341,6 +384,116 @@ function choose(ssid, open) {
     clock = setTimeout(() => refresh(true), 3000);
   };
 }
+
+// ---- a new firmware (plan 40 section 4.3) ----
+
+const wait = (ms) => new Promise((go) => { setTimeout(go, ms); });
+
+async function askUpdate(automatic) {
+  const { code, data } = await ask("update", null, automatic ? { "X-Lumnal-Auto": "1" } : {});
+  if (code === 401) { logged_out(work ? "Lumnal started again. Log in to see the result." : "The session is over."); }
+  if (code !== 200) { return code; }
+  firmware = data;
+  if (screen === "update") { drawUpdate(); }
+  return code;
+}
+
+const failed = () => new Error(U_ERRORS[firmware.error] || "The update stopped. Try again.");
+
+// The version in the header of the file is older than the one that runs.
+function isOlder(bytes) {
+  const is = [bytes[20], bytes[21], bytes[22] + 256 * bytes[23]];
+  const now = firmware.running.version.split(".").map(Number);
+  const i = is.findIndex((n, k) => n !== now[k]);
+  return i >= 0 && is[i] < now[i];
+}
+
+// Until the state is not `step`. A lost answer is no error before U_TRIES.
+async function waitWhile(...steps) {
+  for (let lost = 0; lost < U_TRIES;) {
+    lost = await askUpdate(true) === 200 ? 0 : lost + 1;
+    if (!state) { return; }
+    if (lost === 0 && !steps.includes(firmware.state)) { return; }
+    await wait(1000);
+  }
+  throw new Error(NO_ANSWER + " The update stopped.");
+}
+
+async function sendPieces(bytes) {
+  for (let lost = 0; firmware.state === "receive" && firmware.next < bytes.length;) {
+    const at = firmware.next;
+    const { code, data } = await ask("update/data?at=" + at, bytes.subarray(at, at + PIECE));
+    if (code === 200) {
+      lost = 0;
+      firmware.next = data.next;
+      drawUpdate();
+    } else {
+      lost++;
+      if (lost === U_TRIES) { throw new Error(NO_ANSWER + " The update stopped."); }
+      if (code === 0) { await wait(1000); }
+      await askUpdate(true); // the place to continue, or the error
+      if (!state) { return; }
+    }
+  }
+  if (firmware.state === "none") { throw failed(); }
+}
+
+// After the restart the session is over: the answer 401 tells that Lumnal is there again.
+async function waitStart() {
+  const end = Date.now() + U_START_S * 1000;
+  while (state && Date.now() < end) {
+    await wait(1000);
+    await askUpdate(true);
+  }
+  if (state) { throw new Error("Lumnal is not in the network yet. Look again later."); }
+}
+
+async function install(bytes, password) {
+  const { code, data, wait: s } = await ask("update/begin", { password, size: bytes.length });
+  if (code === 401) { logged_out("The session is over."); return; }
+  if (code !== 202) {
+    throw new Error(code === 429 ? tooMany(s) : code === 0 ? NO_ANSWER : code === 409 ? "Lumnal cannot begin an update now. Wait a minute and try again."
+      : data.error === "password" ? "The password is not correct." : U_ERRORS[data.error] || "Lumnal could not begin the update.");
+  }
+  await waitWhile("light");
+  while (state && firmware.state === "receive") {
+    await sendPieces(bytes);
+    if (state) { await ask("update/end", {}); } // a lost answer: the state tells it
+    if (state) { await askUpdate(true); }
+  }
+  if (state) { await waitWhile("check"); }
+  if (state && firmware.state === "none") { throw failed(); }
+  if (state) { await waitStart(); }
+}
+
+$("update-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const error = $("update").querySelector(".error");
+  const file = $("u-file").files[0];
+  const password = $("u-password").value;
+  error.textContent = "";
+  if (!file) { error.textContent = "Choose a firmware file."; return; }
+  if (!firmware && await askUpdate(false) !== 200) { error.textContent = NO_ANSWER; return; }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes.length < 32 || [0x3d, 0xb8, 0xf3, 0x96].some((b, i) => bytes[i] !== b)) { error.textContent = U_ERRORS.file; return; }
+  if (isOlder(bytes) && !await sure("This firmware is older than the one that runs. Install it?", "Install the older firmware")) { return; }
+  work = { step: "Lumnal receives the file." };
+  shown("update");
+  drawUpdate();
+  let why = "";
+  try {
+    await install(bytes, password);
+  } catch (x) {
+    why = x.message;
+  }
+  work = null;
+  if (!state) { return; } // the login shows why
+  $("u-password").value = "";
+  shown("update");
+  await refresh(false);
+  error.textContent = why;
+};
+$("u-cancel").onclick = async () => { await ask("update/cancel", {}); if (!work) { refresh(false); } };
 
 $("login").onsubmit = async (e) => {
   e.preventDefault();

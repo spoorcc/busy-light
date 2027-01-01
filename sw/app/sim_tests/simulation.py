@@ -82,7 +82,8 @@ def show(led: int, rgb: str) -> dict:
 class Simulation:
     """Each simulation has its own flash file, so the settings of a test stay in that test."""
 
-    def __init__(self, *args: str) -> None:
+    def __init__(self, *args: str, env: dict | None = None) -> None:
+        self.env = env or {}  # more names for the next start
         self.folder = tempfile.TemporaryDirectory()
         self.args = [EXE, f"--flash={self.folder.name}/flash.bin", *args]
         self.start()
@@ -90,7 +91,11 @@ class Simulation:
     def start(self) -> None:
         """Also after stop or kill: a new start of the device with the same flash."""
         self.process = subprocess.Popen(
-            self.args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+            self.args,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=os.environ | self.env,
         )
         end = time.monotonic() + 10
         while True:
@@ -104,6 +109,11 @@ class Simulation:
             except OSError:
                 assert time.monotonic() < end, "the simulation does not answer"
                 time.sleep(0.05)
+
+    def kill(self) -> None:
+        """As a loss of power."""
+        self.process.kill()
+        self.process.communicate()
 
     def stop(self) -> str:
         self.process.terminate()

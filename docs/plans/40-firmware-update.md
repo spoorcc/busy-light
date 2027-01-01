@@ -278,6 +278,7 @@ Changed files (`sw/app/` unless named):
 | `boards/esp32c3_devkitm.overlay` | The reserved area in the place of the `lpcore` partitions |
 | `boards/native_sim_native_64.conf` | `LUMNAL_UPDATE=y`. No `BOOTLOADER_MCUBOOT`. The two slots of the board file stay: 420 KB each, at 0xc000 and 0x75000. So the largest file is 322 560 bytes. `update_flash_sim.c` starts one block later, like "offset". Hash, confirmation and way back of the running image come from the environment, like the reset words |
 | `src/web/web_api.c`, `web/web.html`, `web/web.js` | The requests, with a check of their own for the binary body; the page |
+| `src/web/update_api.{c,h}` (new) | The JSON of the update and the codes of its answers |
 | `src/web/web_json.{c,h}` | Numbers of 7 digits. Today 6 is the limit, and the maximum size has 7 |
 | `src/app_start.c`, `src/app_frame.c` | The pass of `update_job`, and the hold of the cap |
 | `src/web/web_login.{c,h}` | A call when a session ends |
@@ -305,7 +306,7 @@ Order of work, each step with its tests, a commit and a push:
 3. `image_check`, `image_sign`.
 4. `update_rx`, `update_flash`, light, cap, poll, button. (Step 4 sets the mark directly after the checks. The update record before it, and the button and the poll before the confirmation, come with step 5.)
 5. `update_confirm`, `update_record`, events.
-6. Web requests, page, simulation.
+6. Web requests, page, simulation. (Corrected in step 6: `image_sign` also compares the record with the hash of the key, because the bootloader refuses a file that names another key. In the simulation, a start with a mark changes only the name of the firmware, so tests can see the trial and the way back.)
 7. Board tests, manual, evidence.
 
 ## 6. Test and verification plan

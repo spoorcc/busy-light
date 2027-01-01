@@ -758,6 +758,7 @@ ZTEST(update_job, test_the_result_after_a_start)
 {
 	static const uint8_t old[IMAGE_HASH_LEN] = {7, 7, 7};
 	static const uint8_t usb[IMAGE_HASH_LEN] = {5};
+	uint8_t hash[UPDATE_HASH_PART];
 
 	start_trial(old, false);
 	zassert_false(update_job_busy());
@@ -774,12 +775,16 @@ ZTEST(update_job, test_the_result_after_a_start)
 	zassert_equal(newest(), EV_LOGIN);
 	loop(500U);
 	expect_stored(RESULT_NONE);
+	update_job_hash(hash);
+	zassert_mem_equal(hash, usb, sizeof(hash));
 	/* a hash that is not known proves nothing */
 	slot.running_rc = -EIO;
 	set_last(RESULT_TRIED);
 	zassert_equal(update_job_init(&flash), -EIO);
 	update_job_started();
 	zassert_equal(last().result, RESULT_TRIED);
+	update_job_hash(hash);
+	zassert_equal(hash[0], 0U);
 }
 
 ZTEST_SUITE(update_job, NULL, setup, before, NULL, NULL);

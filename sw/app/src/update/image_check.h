@@ -12,6 +12,7 @@
 #ifndef LUMNAL_IMAGE_CHECK_H
 #define LUMNAL_IMAGE_CHECK_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -26,7 +27,9 @@ struct image_info {
 	uint32_t build;
 	uint16_t hardware, data_format;
 	uint8_t hash[IMAGE_HASH_LEN];
-	uint16_t signature_len; /* 0: the file has no signature */
+	bool has_key;			  /* the file names its key */
+	uint8_t key_hash[IMAGE_HASH_LEN]; /* the bootloader looks for this key */
+	uint16_t signature_len;		  /* 0: the file has no signature */
 	uint8_t signature[IMAGE_SIGNATURE_MAX];
 };
 

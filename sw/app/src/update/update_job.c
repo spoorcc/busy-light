@@ -244,9 +244,20 @@ static enum update_state state_of(atomic_val_t word)
 	return (enum update_state)((uint32_t)word & STATE_MASK);
 }
 
+bool update_job_on_trial(void) { return atomic_get(&on_trial) != 0; }
+
 bool update_job_busy(void)
 {
-	return (state_of(atomic_get(&phase)) != UPDATE_NONE) || (atomic_get(&on_trial) != 0);
+	return (state_of(atomic_get(&phase)) != UPDATE_NONE) || update_job_on_trial();
+}
+
+/* want.hash changes only before the threads start. */
+void update_job_hash(uint8_t to[UPDATE_HASH_PART])
+{
+	(void)memset(to, 0, UPDATE_HASH_PART);
+	if (hash_known) {
+		(void)memcpy(to, want.hash, UPDATE_HASH_PART);
+	}
 }
 
 /* ---- the main loop ---- */

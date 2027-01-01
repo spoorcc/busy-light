@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of update_key_to_c.py (plan 40). The suite image_sign uses its result with real files."""
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -27,7 +28,14 @@ def test_the_point_of_the_key(tmp_path: Path) -> None:
     key = new_key(tmp_path / "k.pem", "EC", "-pkeyopt", "ec_paramgen_curve:P-256")
     out = tmp_path / "key.c"
     assert key_to_c.main([str(key), str(out)]) == 0
-    got = bytes(int(b, 16) for b in re.findall(r"0x([0-9a-f]{2}),", out.read_text()))
+    data = bytes(int(b, 16) for b in re.findall(r"0x([0-9a-f]{2}),", out.read_text()))
+    got, key_hash = data[: key_to_c.POINT], data[key_to_c.POINT :]
+    der = subprocess.run(
+        ["openssl", "pkey", "-in", str(key), "-pubout", "-outform", "DER"],
+        check=True,
+        capture_output=True,
+    ).stdout
+    assert key_hash == hashlib.sha256(der).digest()
     text = subprocess.run(
         ["openssl", "pkey", "-in", str(key), "-noout", "-text_pub"],
         check=True,

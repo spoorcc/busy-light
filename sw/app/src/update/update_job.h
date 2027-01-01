@@ -42,6 +42,10 @@ int update_job_cancel(const uint8_t session[UPDATE_SESSION_LEN]);
 void update_job_session_gone(const uint8_t session[UPDATE_SESSION_LEN]);
 void update_job_info(struct update_info *to);
 
+/* Any thread. This firmware is not confirmed. */
+bool update_job_on_trial(void);
+/* Any thread. The first bytes of the hash of this firmware; zeros: not known. */
+void update_job_hash(uint8_t to[UPDATE_HASH_PART]);
 /* Any thread. The last update: tried, installed or gone back. */
 void update_job_last(struct update_record *to);
 
