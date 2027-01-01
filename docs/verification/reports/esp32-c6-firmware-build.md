@@ -16,6 +16,7 @@
 | Hardware number | 3. A file for the ESP32-C3 has number 2 |
 | LED budgets | 75 200, 346 000 and 846 000 uA, as in `docs/verification/power-budgets.json` |
 | Pins | The 22 pins of `hw/pins/u9-esp32-c6.json` agree with the datasheet evidence and with both builds. The comparison with the schematic comes in step 7 |
+| eFuses (step 4) | `scripts/flash_board.sh --check` finds no way to write an eFuse and no option that locks the chip, in the firmware and the bootloader |
 | UART0 | Off, and its driver is not in the image. The log goes to the USB connector |
 | QEMU, 20 s | One start and no reset. The power cap, the stack guard and the flow `default-status` start |
 | Tests on the PC with the pins and registers of the ESP32-C6 | `power_cap_zephyr` and `stack_guard` pass |
@@ -32,4 +33,3 @@ Both faults were only in the new build for the ESP32-C6. No device had it.
 
 - QEMU has no Wi-Fi, no LED signal and no levels on the pins for this chip. Its image uses random numbers for tests, and it is not an image for a device.
 - That the stack guard finds an overflow on this chip, that the watchdogs restart it, and the real use of memory with Wi-Fi: measurements on our board (plan 41 section 6.5).
-- `scripts/flash_board.sh` refuses an image for the ESP32-C6 until step 4.

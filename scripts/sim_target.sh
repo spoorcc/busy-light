@@ -145,6 +145,7 @@ part_c6() {
   tls_locks build-c6-wifi/app
   python3 -I scripts/check_pins.py --dts build-c6/zephyr/zephyr.dts
   python3 -I scripts/check_pins.py --dts build-c6-wifi/app/zephyr/zephyr.dts
+  scripts/flash_board.sh --check build-c6{,-wifi} # no image can write an eFuse
   python3 -I scripts/check_firmware_options.py build-c6{,-wifi/app}/zephyr/.config
 
   echo "== sim: ESP32-C6 image in QEMU, $RUN_S s"
