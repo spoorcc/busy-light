@@ -64,3 +64,18 @@ A fifth stateless reviewer: **NO-GO**, 4 blocking and 18 smaller points. The arc
 | 46 | Flash step of the first boards starts Wi-Fi at a limit of 200 mA | Image without Wi-Fi first (6.5) | Changed |
 | 47 | More fixed names and old sensor tests | Step 7 | Changed |
 | 48 | HW-004 and HW-007 are drafts | Not used as a base | Changed |
+
+## Implementation readiness, second check (revision 3, commit 72fdc65a)
+A sixth stateless reviewer: **NO-GO**, 4 blocking and 13 smaller points, all of them in the text. No change of the design.
+
+| # | Finding | Resolution in revision 4 | Status |
+|---|---------|--------------------------|--------|
+| 49 | The merge gives two ADR-0040, and main has another RV-039, D109 and D111 | Checked. New numbers ADR-0055 and RV-057 in step 6; the decisions are named with their journal | Changed |
+| 50 | SW-011 in the annex gives budget 0 after each failed limit, the plan only when the stop fails too | Annex corrected, row in the table | Changed |
+| 51 | The LEDs are not dark at once, and an erase during an upload can stop the processor for 500 ms | Checked in SW-024. Times and loads in 4.3, SYS-020 and U7 | Changed |
+| 52 | Three tries at the first start do not work with a wait of 30 s | `radio_limit_try_now()` | Changed |
+| 53 | TC-407 too late; HW-011 in a step without its text | Steps 2 and 6 | Changed |
+| 54 | No caller for the restart | `power_cap_zephyr_pass()` (4.4) | Changed |
+| 55 | The driver can stop the library itself | 4.3, T2 | Changed |
+| 56 | More files, fixed counts, status of the budget table, second reader, RISK-076 | Section 5 | Changed |
+| 57 | The simulation has the budgets of the C3 | On purpose, said in 4.4 | Accepted |

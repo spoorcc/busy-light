@@ -1,6 +1,6 @@
 # Plan 41, annex: requirement texts to approve
 
-- **Status:** Draft, revision 3. The owner approves these texts together with plan 41
+- **Status:** Draft, revision 4. The owner approves these texts together with plan 41
 - **Values:** in square brackets until a board shows that they work
 - **Scope:** the values for the ESP32-C3 stay valid for the development kit
 
@@ -8,7 +8,7 @@
 
 ### Change of SYS-020 (Approved): load without the LEDs, and a short exception
 - **Changed criterion (10):** "The non-LED load (processor, Wi-Fi radio, regulator) is assumed to be at most [453.6] mA on the ESP32-C3. On the ESP32-C6 it is at most [424.8] mA with the limited radio and [504.0] mA with the full radio (SW-045)."
-- **Added criterion (11):** "When a source that advertised 1.5 A advertises less while the radio is in the full mode, the current can be above the new limit, at most [547] mA, for at most [1.5] s. The LEDs are dark in this time."
+- **Added criterion (11):** "When a source that advertised 1.5 A advertises less while the radio is in the full mode, the current can be above the new limit for a short time: at the earlier load for at most [100] ms, or for at most [600] ms at no more than [579] mA during an erase of an update; then, with dark LEDs, at no more than [547] mA. All of this ends at most [1.5] s after the fall."
 - **Reason:** other currents of the module. The mode of the radio changes only with a restart (D144).
 
 ### Change of SW-005 (Approved): count during the start and an update
@@ -23,7 +23,7 @@
 - **Reason:** other pin functions of the module (plan 41, section 4.1).
 
 ### Change of SW-011 (Approved): budgets
-- **Changed criterion (1), for the ESP32-C6:** "DEFAULT 75 200 uA; HIGH_LOCKED 346 000 uA; HIGH 846 000 uA. At DEFAULT the budget is 0 while the radio is in the full mode and the source does not advertise at least 1.5 A, and while a limit of the radio could not be set."
+- **Changed criterion (1), for the ESP32-C6:** "DEFAULT 75 200 uA; HIGH_LOCKED 346 000 uA; HIGH 846 000 uA. The budget is 0 at DEFAULT while the radio is in the full mode and the source does not advertise at least 1.5 A, and at each cap while a limit of the radio could not be set and the radio could not be stopped."
 - **Reason:** other currents of the module, D138 and D140.
 
 ### Change of SW-036 (Approved): one more event
