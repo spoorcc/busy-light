@@ -13,6 +13,7 @@
 #define AREA_SAFE 0x6908U /* the hash covers it */
 #define AREA_OTHER 0x6907U
 #define RECORD_LEN 4U /* the start of a record: type and length */
+#define T_KEY_HASH 0x0001U
 #define T_HASH 0x0010U
 #define T_SIGNATURE 0x0022U
 #define T_PRODUCT 0x00A0U /* TYPE in scripts/product_record.py */
@@ -75,6 +76,13 @@ static int look_other(struct reader *r, const struct record *rec)
 		}
 		r->hash = true;
 		return get(r, rec->at, r->to->hash, IMAGE_HASH_LEN);
+	}
+	if (rec->type == T_KEY_HASH) {
+		if (r->to->has_key || (rec->len != IMAGE_HASH_LEN)) {
+			return -ENOEXEC;
+		}
+		r->to->has_key = true;
+		return get(r, rec->at, r->to->key_hash, IMAGE_HASH_LEN);
 	}
 	if (rec->type == T_SIGNATURE) {
 		if ((r->to->signature_len != 0U) || (rec->len == 0U) ||

@@ -13,6 +13,14 @@
 #define SIGNATURE_RAW 64U
 #define GO_ON 1
 
+/* A file that names another key: the bootloader would refuse it after the restart. */
+static int check_key(const struct image_info *i)
+{
+	return (i->has_key && (memcmp(i->key_hash, image_key_hash, sizeof(i->key_hash)) == 0))
+		   ? 0
+		   : -EACCES;
+}
+
 /* 0 or -EACCES: a fault of the library is not a good signature. */
 static int check_ecdsa(const struct image_info *i)
 {
@@ -41,7 +49,7 @@ static int check_ecdsa(const struct image_info *i)
 }
 
 /* All of them must be good (ADR-0052). */
-static int (*const checks[])(const struct image_info *i) = {check_ecdsa};
+static int (*const checks[])(const struct image_info *i) = {check_key, check_ecdsa};
 
 static int finish(struct image_sign *s)
 {

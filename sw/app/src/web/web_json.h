@@ -26,7 +26,7 @@ struct web_field {
 	size_t cap;
 	struct web_raw *raw; /* for a long text without an escape, such as base64 */
 	bool *flag;
-	uint32_t *number; /* 1 to 6 digits */
+	uint32_t *number; /* 1 to 7 digits */
 	bool optional;
 };
 

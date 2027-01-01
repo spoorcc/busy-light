@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -545,7 +545,7 @@
+ 	update_api_info(&t);
+ 	code = web_answer_give(&t, to, 200);
+ 	update_job_info(&info);
+-	to->keep = (info.state != UPDATE_WAIT_LIGHT) && (info.state != UPDATE_CHECK);
++	to->keep = (info.state != UPDATE_WAIT_LIGHT) || (info.state != UPDATE_CHECK);
+ 	return code;
+ }
+ 

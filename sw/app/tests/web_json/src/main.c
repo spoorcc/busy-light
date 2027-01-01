@@ -207,9 +207,9 @@ ZTEST(web_json, test_numbers)
 	static const struct {
 		const char *text;
 		uint32_t want;
-	} good[] = {{"0", 0U}, {"100", 100U}, {"007", 7U}, {"999999", 999999U}};
-	static const char *const bad[] = {"1000000", "4294967296", "-1",  "1.5",
-					  "\"1\"",   "",	   "1e2", "true"};
+	} good[] = {{"0", 0U}, {"100", 100U}, {"007", 7U}, {"9999999", 9999999U}};
+	static const char *const bad[] = {"10000000", "4294967296", "-1",  "1.5",
+					  "\"1\"",    "",	    "1e2", "true"};
 	uint32_t number;
 	const struct web_field f = {.name = "n", .number = &number};
 	uint32_t given;

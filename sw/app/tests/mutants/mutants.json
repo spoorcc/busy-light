@@ -1640,6 +1640,55 @@
       "description": "An upload that was cancelled is in the list as refused."
     },
     {
+      "name": "image-key-name",
+      "patch": "image-key-name.patch",
+      "file": "sw/app/src/update/image_sign.c",
+      "suite": "image_sign",
+      "description": "A file that names another key passes, and the bootloader refuses it after the restart."
+    },
+    {
+      "name": "image-key-hash",
+      "patch": "image-key-hash.patch",
+      "file": "sw/app/src/update/image_sign.c",
+      "suite": "image_sign",
+      "description": "Only the first byte of the name of the key is compared."
+    },
+    {
+      "name": "web-update-password",
+      "patch": "web-update-password.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "An update begins with a wrong password."
+    },
+    {
+      "name": "web-update-session-end",
+      "patch": "web-update-session-end.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The end of the session does not end its upload."
+    },
+    {
+      "name": "web-update-type",
+      "patch": "web-update-type.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "A piece can come with each type, also from a form of another page."
+    },
+    {
+      "name": "web-update-keep",
+      "patch": "web-update-keep.patch",
+      "file": "sw/app/src/web/web_api.c",
+      "suite": "web_api",
+      "description": "The answer keeps the connection, so the check of the file waits."
+    },
+    {
+      "name": "web-update-at",
+      "patch": "web-update-at.patch",
+      "file": "sw/app/src/web/update_api.c",
+      "suite": "web_api",
+      "description": "More text after the position is accepted."
+    },
+    {
       "name": "web-reset-in-update",
       "patch": "web-reset-in-update.patch",
       "file": "sw/app/src/web/web_api.c",

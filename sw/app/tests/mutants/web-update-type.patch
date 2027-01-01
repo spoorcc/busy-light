@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -754,7 +754,7 @@
+ static int check_piece(void *user, const struct http_head *h, struct http_answer *to)
+ {
+ 	ARG_UNUSED(user);
+-	return check_change(h, to, strcmp(h->type, "application/octet-stream") == 0);
++	return check_change(h, to, h->type[0] != '\0');
+ }
+ #endif
+ 

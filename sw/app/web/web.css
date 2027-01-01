@@ -28,6 +28,8 @@ h2 { margin: var(--space-16) 0 0; font-size: var(--text-20); }
 .range input { flex: 1; min-width: 0; accent-color: var(--sand); }
 .range output { min-width: 3.5em; text-align: right; }
 #password-form { margin-top: var(--space-32); }
+progress { width: 100%; height: var(--space-16); accent-color: var(--sand); }
+#u-work { display: flex; flex-direction: column; gap: var(--space-16); }
 .key { color: var(--fg); font-size: var(--text-20); font-weight: 700; }
 pre { margin: 0; padding: var(--space-16); border-radius: var(--radius-16); background: var(--ink); color: var(--paper); font-size: var(--text-14); white-space: pre-wrap; overflow-wrap: anywhere; }
 .events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }

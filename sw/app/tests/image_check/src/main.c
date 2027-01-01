@@ -104,6 +104,8 @@ ZTEST(image_check, test_a_good_file)
 	zassert_mem_equal(info.hash, &file[AT_HASH + 4U], 32U);
 	zassert_equal(info.signature_len, SIGN_LEN);
 	zassert_mem_equal(info.signature, &file[AT_SIGN + 4U], SIGN_LEN);
+	zassert_true(info.has_key);
+	zassert_mem_equal(info.key_hash, &file[AT_KEY_HASH + 4U], 32U);
 }
 
 static int check_real(const uint8_t *from, size_t len)
@@ -237,6 +239,7 @@ ZTEST(image_check, test_a_damaged_file)
 	    {AT_KEY_HASH, 0x10U}, /* two hashes */
 	    {AT_KEY_HASH + 2U, 0xFFFFU},
 	    {AT_KEY_HASH, 0x22U}, /* two signatures */
+	    {AT_KEY_HASH + 2U, 31U},
 	    {AT_SIGN + 2U, 0U},
 	    {AT_SIGN + 2U, SIGN_LEN - 1U},
 	    {AT_SIGN + 2U, SIGN_LEN + 1U},
@@ -304,8 +307,8 @@ ZTEST(image_check, test_a_flash_fault)
 		}
 		zassert_equal(rc, -EIO, "read %d", reads);
 	}
-	/* header, 2 areas, 4 records, and the values of 3 of them */
-	zassert_equal(reads, 10);
+	/* header, 2 areas, 4 records and their values */
+	zassert_equal(reads, 11);
 }
 
 /* read_file fails the test when a read goes outside the file. */

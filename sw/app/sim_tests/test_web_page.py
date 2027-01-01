@@ -12,6 +12,7 @@ from collections.abc import Iterator
 
 import pytest
 from fake_jenkins import Certificates, Jenkins, TimeServer
+from firmware import OTHER_KEY, firmware, hash_of
 from playwright.sync_api import Page, expect, sync_playwright
 from simulation import CHROMIUM, DARK, ROOT, ring, wait_for, wait_wifi
 
@@ -20,7 +21,7 @@ PASSWORD = "simulation"  # SIM_WIFI_WEB_PASSWORD
 MEASURE = (ROOT / "scripts/design_measure.js").read_text(encoding="utf-8")
 SCRIPT = (ROOT / "sw/app/web/web.js").read_text(encoding="utf-8")
 REPEATS = 3
-SCREENS = ("light", "jenkins", "push", "networks", "device", "details")
+SCREENS = ("light", "jenkins", "push", "networks", "device", "update", "details")
 
 
 @pytest.fixture
@@ -76,6 +77,10 @@ def test_each_name_of_the_firmware_has_a_text() -> None:
     assert names("FLOWS") == {f.stem for f in (ROOT / "sw/app/src/flow/presets").glob("*.json")}
     assert names("J_ERRORS") == set(re.findall(r'return "(\w+)";', api))
     assert names("POLL") == set(re.findall(r'\[POLL_\w+\] = "(\w+)"', api)) - {"never", "ok"}
+    update = (ROOT / "sw/app/src/web/update_api.c").read_text(encoding="utf-8")
+    assert names("U_ERRORS") == set(re.findall(r'\{-E\w+, "(\w+)"\}', update))
+    states = set(re.findall(r'\[UPDATE_\w+\] = "(\w+)"', update))
+    assert states == {"none", "light", "receive", "check", "restart"}
     assert names("STORES") == set(re.findall(r'\[CFG_\w+\] = "(\w+)"', api))
     texts = re.search(r"const EVENTS = \[(.*?)\];", SCRIPT, re.S)[1]
     assert len(re.findall(r'"[^"]+"', texts)) == len(re.findall(r"^\s*EV_\w+ =", events, re.M))
@@ -381,3 +386,105 @@ def test_only_our_script_runs(inside) -> None:
         document.body.click(); return window.bad; }"""
     )
     assert ran is None
+
+
+def choose_firmware(page: Page, file: bytes, password: str = PASSWORD) -> None:
+    content = {"name": "lumnal.bin", "mimeType": "", "buffer": file}
+    page.locator("#u-file").set_input_files(content)
+    page.locator("#u-password").fill(password)
+    page.get_by_role("button", name="Install the firmware").click()
+
+
+def test_a_firmware_update(inside) -> None:
+    """TC-029, TC-405: from the file to the result, with the login after the restart."""
+    file = firmware(100000)
+    visit(inside, "update")
+    expect(inside.locator("#u-now")).to_contain_text("Version 0.1.0, 00000000")
+    expect(inside.locator("#u-test")).to_be_visible()
+    choose_firmware(inside, file)
+    expect(inside.locator("#u-work")).to_be_visible()
+    expect(inside.locator("#update-form")).to_be_hidden()
+    expect(inside.locator("#back")).to_be_hidden()
+    assert fits(inside)
+    expect(inside.locator("#u-step")).to_contain_text("starts the new", timeout=20000)
+    expect(inside.locator("#u-cancel")).to_be_hidden()
+    expect(inside.locator("#login-why")).to_contain_text("started again", timeout=40000)
+    login(inside)
+    expect(inside.locator("#u-last")).to_contain_text("Lumnal tries this firmware")
+    expect(inside.locator("#u-now")).to_contain_text(hash_of(file))
+    expect(inside.locator("#update-form")).to_be_hidden()
+    assert fits(inside)
+    expect(inside.locator("#u-last")).to_be_hidden(timeout=35000)
+    expect(inside.locator("#update-form")).to_be_visible()
+    visit(inside, "details")
+    expect(inside.locator("#events")).to_contain_text("New firmware installed")
+
+
+def test_firmware_files_that_are_refused(inside) -> None:
+    visit(inside, "update")
+    error = inside.locator("#update .error")
+    inside.get_by_role("button", name="Install the firmware").click()
+    expect(error).to_have_text("Choose a firmware file.")
+    choose_firmware(inside, b"a picture" * 100)
+    expect(error).to_contain_text("not a firmware file")
+    choose_firmware(inside, firmware(), "wrong horse")
+    expect(error).to_have_text("The password is not correct.")
+    choose_firmware(inside, firmware(key=OTHER_KEY))
+    expect(error).to_have_text("The file has no valid signature.", timeout=20000)
+    expect(inside.locator("#update-form")).to_be_visible()
+    assert inside.locator("#u-password").input_value() == ""
+    assert fits(inside)
+    choose_firmware(inside, firmware(400000))
+    expect(error).to_have_text("This file is too large for Lumnal.")
+    choose_firmware(inside, firmware(version="0.0.9"))
+    expect(inside.locator("#sure-text")).to_contain_text("older than the one that runs")
+    inside.locator("#sure-no").click()
+    expect(inside.locator("#u-work")).to_be_hidden()
+
+
+def test_an_update_with_lost_answers(inside) -> None:
+    """Each fifth request of a piece gets no answer: the page goes on, and then it can cancel."""
+    count = {"all": 0}
+
+    def lose(route) -> None:
+        count["all"] += 1
+        if count["all"] % 5 == 0:
+            route.fetch()  # Lumnal has the piece
+            route.abort()
+        elif count["all"] % 5 == 2:
+            route.abort()
+        else:
+            route.continue_()
+
+    inside.route("**/api/v1/update/data*", lose)
+    visit(inside, "update")
+    choose_firmware(inside, firmware(30000, "9.9.9"))
+    expect(inside.locator("#u-step")).to_contain_text("starts the new", timeout=40000)
+
+
+def test_a_cancelled_update(inside) -> None:
+    visit(inside, "update")
+    inside.route("**/api/v1/update/data*", lambda route: route.abort())
+    choose_firmware(inside, firmware())
+    bar = inside.locator("#u-bar")
+    expect(bar).to_have_attribute("value", "0", timeout=10000)
+    inside.reload()  # the page forgets the file, Lumnal waits for it
+    expect(inside.locator("#u-step")).to_contain_text("An update runs")
+    inside.get_by_role("button", name="Cancel the update").click()
+    expect(inside.locator("#update-form")).to_be_visible(timeout=10000)
+    choose_firmware(inside, firmware())
+    inside.get_by_role("button", name="Cancel the update").click()
+    expect(inside.locator("#update .error")).to_have_text("The update is cancelled.", timeout=15000)
+
+
+def test_firmware_that_went_back(inside) -> None:
+    def back(route) -> None:
+        answer = route.fetch()
+        last = {"result": "back", "reason": "health", "hash": "1a2b3c4d"}
+        route.fulfill(response=answer, json=answer.json() | {"last": last})
+
+    inside.route("**/api/v1/update", back)
+    visit(inside, "update")
+    expect(inside.locator("#u-last")).to_contain_text("The new firmware 1a2b3c4d does not run")
+    expect(inside.locator("#u-last")).to_contain_text("did not work correctly")
+    assert fits(inside)

@@ -19,6 +19,7 @@
 #include "poll/poll_thread.h"
 #include "restart_hw.h"
 #include "update/update_job.h"
+#include "update_api.h"
 #include "web_answer.h"
 #include "web_json.h"
 #include "web_login.h"
@@ -46,6 +47,7 @@ static struct web_login login;
 static struct web_session *session; /* of the request that runs */
 static struct wifi_login next_net;  /* from the answer to its use */
 static char lines[LINES_MAX];
+static char typed[WEB_PASSWORD_BYTES_MAX + 1U]; /* the password in the request that runs */
 
 /* ---- the login ---- */
 
@@ -57,6 +59,10 @@ static void follow_settings(void)
 {
 	struct records r = {0};
 	struct web_password password;
+
+#if defined(CONFIG_LUMNAL_UPDATE)
+	web_login_on_end(update_job_session_gone); /* SW-039 */
+#endif
 
 	r.ok = (cfg_service_get(CFG_SETTINGS, CFG_ID_WEB_PASSWORD, r.password,
 				sizeof(r.password)) == (int)sizeof(r.password)) &&
@@ -100,10 +106,9 @@ static int give_no_login(enum login_result r, uint32_t wait_s, struct http_answe
 static int take_login(void *user, const struct http_head *h, const uint8_t *body, size_t len,
 		      struct http_answer *to)
 {
-	static char password[WEB_PASSWORD_BYTES_MAX + 1U];
 	const struct web_field fields[] = {
-	    {.name = "password", .text = password, .cap = sizeof(password)}};
-	const struct web_try try = {password, h->cookie, k_uptime_get()};
+	    {.name = "password", .text = typed, .cap = sizeof(typed)}};
+	const struct web_try try = {typed, h->cookie, k_uptime_get()};
 	struct text_out t = {.to = lines, .cap = sizeof(lines)};
 	struct web_cookies cookies;
 	enum login_result r = LOGIN_WRONG;
@@ -127,7 +132,7 @@ static int take_login(void *user, const struct http_head *h, const uint8_t *body
 		text_put(&t, "; Max-Age=34560000" COOKIE_LINE); /* 400 days */
 		to->lines = lines;
 	}
-	mbedtls_platform_zeroize(password, sizeof(password));
+	mbedtls_platform_zeroize(typed, sizeof(typed));
 	return code;
 }
 
@@ -427,6 +432,18 @@ static int take_jenkins_remove(void *user, const struct http_head *h, const uint
 	return web_answer_done(to, 200);
 }
 
+/* The password again, for a change that needs it. 0, or the code of the refusal. */
+static int typed_again(const char *field, struct http_answer *to)
+{
+	const struct web_try try = {typed, "", k_uptime_get()};
+	uint32_t wait_s;
+	enum login_result r = web_login_again(&login, session, &try, &wait_s);
+	int code = (r == LOGIN_OK) ? 0 : give_no_login(r, wait_s, to);
+
+	/* 401 would end the session of the page, but it is still good */
+	return (code == 401) ? web_answer_wrong(to, field) : code;
+}
+
 /* The next request finds the new records, and all sessions end (follow_settings). */
 static int store_password(const char *password, struct http_answer *to)
 {
@@ -452,13 +469,9 @@ static int store_password(const char *password, struct http_answer *to)
 static int take_password(void *user, const struct http_head *h, const uint8_t *body, size_t len,
 			 struct http_answer *to)
 {
-	static char old[WEB_PASSWORD_BYTES_MAX + 1U];
 	static char new[WEB_PASSWORD_BYTES_MAX + 1U];
-	const struct web_field fields[] = {{.name = "old", .text = old, .cap = sizeof(old)},
+	const struct web_field fields[] = {{.name = "old", .text = typed, .cap = sizeof(typed)},
 					   {.name = "new", .text = new, .cap = sizeof(new)}};
-	const struct web_try try = {old, "", k_uptime_get()};
-	enum login_result r;
-	uint32_t wait_s;
 	uint32_t given;
 	const char *wrong = web_json_read(body, len, fields, ARRAY_SIZE(fields), &given);
 	int code;
@@ -470,13 +483,10 @@ static int take_password(void *user, const struct http_head *h, const uint8_t *b
 	} else if (!web_password_ok(new)) {
 		code = web_answer_wrong(to, "new");
 	} else {
-		r = web_login_again(&login, session, &try, &wait_s);
-		code = (r == LOGIN_OK) ? store_password(new, to) : give_no_login(r, wait_s, to);
-		if (code == 401) {
-			code = web_answer_wrong(to, "old"); /* the session is still good */
-		}
+		code = typed_again("old", to);
+		code = (code == 0) ? store_password(new, to) : code;
 	}
-	mbedtls_platform_zeroize(old, sizeof(old));
+	mbedtls_platform_zeroize(typed, sizeof(typed));
 	mbedtls_platform_zeroize(new, sizeof(new));
 	return code;
 }
@@ -492,12 +502,8 @@ static void begin_reset(void)
 static int take_reset(void *user, const struct http_head *h, const uint8_t *body, size_t len,
 		      struct http_answer *to)
 {
-	static char password[WEB_PASSWORD_BYTES_MAX + 1U];
 	const struct web_field fields[] = {
-	    {.name = "password", .text = password, .cap = sizeof(password)}};
-	const struct web_try try = {password, "", k_uptime_get()};
-	enum login_result r;
-	uint32_t wait_s;
+	    {.name = "password", .text = typed, .cap = sizeof(typed)}};
 	uint32_t given;
 	int code;
 
@@ -509,19 +515,103 @@ static int take_reset(void *user, const struct http_head *h, const uint8_t *body
 	if (web_json_read(body, len, fields, ARRAY_SIZE(fields), &given) != NULL) {
 		code = web_answer_wrong(to, "password");
 	} else {
-		r = web_login_again(&login, session, &try, &wait_s);
-		code = (r == LOGIN_OK) ? web_answer_done(to, 202) : give_no_login(r, wait_s, to);
-		if (code == 401) {
-			code = web_answer_wrong(to, "password"); /* the session is still good */
-		}
+		code = typed_again("password", to);
 	}
-	if (code == 202) {
+	if (code == 0) {
+		code = web_answer_done(to, 202);
 		to->keep = false;
 		to->then = begin_reset;
 	}
-	mbedtls_platform_zeroize(password, sizeof(password));
+	mbedtls_platform_zeroize(typed, sizeof(typed));
 	return code;
 }
+
+/* ---- a firmware update (SYS-029; plan 40 section 4.3) ---- */
+
+#if defined(CONFIG_LUMNAL_UPDATE)
+
+/* update_job works between two connections, so an answer that waits for it ends the connection. */
+static int give_update(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		       struct http_answer *to)
+{
+	struct text_out t = web_answer_begin();
+	struct update_info info;
+	int code;
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	ARG_UNUSED(body);
+	ARG_UNUSED(len);
+	update_api_info(&t);
+	code = web_answer_give(&t, to, 200);
+	update_job_info(&info);
+	to->keep = (info.state != UPDATE_WAIT_LIGHT) && (info.state != UPDATE_CHECK);
+	return code;
+}
+
+/* SW-039: only a person who knows the password begins an update. */
+static int take_update(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+		       struct http_answer *to)
+{
+	uint32_t size;
+	const struct web_field fields[] = {
+	    {.name = "password", .text = typed, .cap = sizeof(typed)},
+	    {.name = "size", .number = &size}};
+	uint32_t given;
+	const char *wrong;
+	int code;
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	if (update_job_busy()) {
+		return web_answer_done(to, 409);
+	}
+	wrong = web_json_read(body, len, fields, ARRAY_SIZE(fields), &given);
+	code = (wrong != NULL) ? web_answer_wrong(to, wrong) : typed_again("password", to);
+	if (code == 0) {
+		code = update_api_answer(to, update_job_begin(session->id, size), 202);
+		to->keep = false;
+	}
+	mbedtls_platform_zeroize(typed, sizeof(typed));
+	return code;
+}
+
+static int take_update_data(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+			    struct http_answer *to)
+{
+	uint32_t at;
+
+	ARG_UNUSED(user);
+	if (!update_api_at(h->query, &at)) {
+		return web_answer_wrong(to, "at");
+	}
+	return update_api_answer(to, update_job_piece(session->id, at, body, len), 200);
+}
+
+static int take_update_end(void *user, const struct http_head *h, const uint8_t *body, size_t len,
+			   struct http_answer *to)
+{
+	int code = update_api_answer(to, update_job_end(session->id), 202);
+
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	ARG_UNUSED(body);
+	ARG_UNUSED(len);
+	to->keep = false;
+	return code;
+}
+
+static int take_update_cancel(void *user, const struct http_head *h, const uint8_t *body,
+			      size_t len, struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	ARG_UNUSED(h);
+	ARG_UNUSED(body);
+	ARG_UNUSED(len);
+	return update_api_answer(to, update_job_cancel(session->id), 200);
+}
+
+#endif
 
 /* The answer is sent: now the device can leave the network. */
 static void change_network(void)
@@ -620,20 +710,26 @@ static int check_get(void *user, const struct http_head *h, struct http_answer *
 	return code;
 }
 
-static int check_login(void *user, const struct http_head *h, struct http_answer *to)
+/* A POST from our page, before its type. */
+static int check_way(const struct http_head *h, struct http_answer *to)
 {
-	int code;
-
-	ARG_UNUSED(user);
 	if (h->way != HTTP_WAY_POST) {
 		to->lines = "Allow: POST\r\n";
 		return 405;
 	}
-	code = need_origin(h);
+	return need_origin(h);
+}
+
+static int check_login(void *user, const struct http_head *h, struct http_answer *to)
+{
+	int code = check_way(h, to);
+
+	ARG_UNUSED(user);
 	return ((code == 0) && !web_answer_is_json(h)) ? 415 : code;
 }
 
-static int check_post(void *user, const struct http_head *h, struct http_answer *to)
+/* A change: the session, the origin and the token of the session, and then the type. */
+static int check_change(const struct http_head *h, struct http_answer *to, bool good_type)
 {
 	int code = need_session(h);
 
@@ -641,10 +737,26 @@ static int check_post(void *user, const struct http_head *h, struct http_answer 
 		to->lines = WEB_ANSWER_COMMON;
 		return code;
 	}
-	code = check_login(user, h, to);
-	return (((code == 0) || (code == 415)) && !web_login_csrf_ok(session, h->csrf)) ? 403
-											: code;
+	code = check_way(h, to);
+	if ((code == 0) && !web_login_csrf_ok(session, h->csrf)) {
+		code = 403;
+	}
+	return ((code == 0) && !good_type) ? 415 : code;
 }
+
+static int check_post(void *user, const struct http_head *h, struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	return check_change(h, to, web_answer_is_json(h));
+}
+
+#if defined(CONFIG_LUMNAL_UPDATE)
+static int check_piece(void *user, const struct http_head *h, struct http_answer *to)
+{
+	ARG_UNUSED(user);
+	return check_change(h, to, strcmp(h->type, "application/octet-stream") == 0);
+}
+#endif
 
 const struct http_handler *web_api_route(const struct http_head *h)
 {
@@ -664,6 +776,13 @@ const struct http_handler *web_api_route(const struct http_head *h)
 		   {PATH "jenkins", {check_post, take_jenkins, WEB_API_BODY_MAX, NULL}},
 		   {PATH "jenkins/remove", {check_post, take_jenkins_remove, SMALL_BODY, NULL}},
 		   {PATH "password", {check_post, take_password, SMALL_BODY, NULL}},
+#if defined(CONFIG_LUMNAL_UPDATE)
+		   {PATH "update", {check_get, give_update, 0U, NULL}},
+		   {PATH "update/begin", {check_post, take_update, SMALL_BODY, NULL}},
+		   {PATH "update/data", {check_piece, take_update_data, UPDATE_PIECE_MAX, NULL}},
+		   {PATH "update/end", {check_post, take_update_end, SMALL_BODY, NULL}},
+		   {PATH "update/cancel", {check_post, take_update_cancel, SMALL_BODY, NULL}},
+#endif
 		   {PATH "wifi", {check_post, take_wifi, SMALL_BODY, NULL}}};
 
 	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {

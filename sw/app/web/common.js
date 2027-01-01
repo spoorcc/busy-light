@@ -34,9 +34,10 @@ async function ask(path, body, more) {
   const limit = setTimeout(() => stop.abort(), 8000);
   const how = { signal: stop.signal, cache: "no-store", headers: { ...extra, ...more } };
   if (body) {
+    const bytes = body instanceof Uint8Array;
     how.method = "POST";
-    how.headers["Content-Type"] = "application/json";
-    how.body = JSON.stringify(body);
+    how.headers["Content-Type"] = bytes ? "application/octet-stream" : "application/json";
+    how.body = bytes ? body : JSON.stringify(body);
   }
   try {
     const answer = await fetch("/api/v1/" + path, how);

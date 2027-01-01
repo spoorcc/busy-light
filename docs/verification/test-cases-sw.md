@@ -390,7 +390,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-039
-- **Automated:** in part: `sw/app/tests/update_rx`, `sw/app/tests/update_job`, `sw/app/tests/web_login` (other sessions, and the end of a session). Open: the web requests and the board (plan 40, steps 6 and 7)
+- **Automated:** in part: `sw/app/tests/update_rx`, `sw/app/tests/update_job`, `sw/app/tests/web_login`, `sw/app/tests/web_api` (the password, and each end of a session), `sw/app/sim_tests/test_update.py` (two sessions, wrong requests). Open: the board (plan 40, step 7)
 - **Evidence:** TBD
 
 ### TC-402 Check before the first start
@@ -399,7 +399,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-040
-- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file), `sw/app/tests/update_job`, `sw/app/tests/update_flash` (the mark only after all checks). Open: the simulation and the board (plan 40, steps 6 and 7)
+- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file), `sw/app/tests/update_job`, `sw/app/tests/update_flash` (the mark only after all checks), `sw/app/sim_tests/test_update.py` (another key, other hardware, 200 files with one changed byte). Open: the board (plan 40, step 7)
 - **Evidence:** TBD
 
 ### TC-403 Stored data before the confirmation
@@ -417,7 +417,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-042
-- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update or before the confirmation), `sw/app/tests/web_api` (the page gets 409). Open: the simulation and the board (plan 40, steps 6 and 7)
+- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update or before the confirmation), `sw/app/tests/web_api` and `sw/app/sim_tests/test_update.py` (the page gets 409). Open: the board (plan 40, step 7)
 - **Evidence:** TBD
 
 ### TC-405 Result of an update
@@ -426,7 +426,7 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-043
-- **Automated:** in part: `sw/app/tests/update_record` (each row of section 4.5), `sw/app/tests/update_job` (the stored record and the events). Open: the page and the board (plan 40, steps 6 and 7)
+- **Automated:** in part: `sw/app/tests/update_record` (each row of section 4.5), `sw/app/tests/update_job` (the stored record and the events), `sw/app/sim_tests/test_update.py`, `sw/app/sim_tests/test_web_page.py` (the page). Open: the board (plan 40, step 7)
 - **Evidence:** TBD
 
 ### TC-406 No published key in a release

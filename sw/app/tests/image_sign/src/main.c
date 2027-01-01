@@ -138,6 +138,22 @@ ZTEST(image_sign, test_each_byte_of_the_signature)
 	zassert_equal(run(), -EACCES);
 }
 
+/* The bootloader looks for the key with this hash, so a wrong one is found before the restart. */
+ZTEST(image_sign, test_the_name_of_the_key)
+{
+	const uint32_t at_key = AT_OTHER + 4U + 36U;
+
+	zassert_equal(file[at_key], 1U, "the record is here");
+	for (uint32_t i = 0U; i < IMAGE_HASH_LEN; i++) {
+		use(file_good, sizeof(file_good));
+		file[at_key + 4U + i] ^= 1U;
+		zassert_equal(check(), -EACCES, "byte %u", i);
+	}
+	use(file_good, sizeof(file_good));
+	file[at_key] = 0x7FU; /* a record that nobody knows */
+	zassert_equal(check(), -EACCES);
+}
+
 ZTEST(image_sign, test_a_flash_fault_and_a_stop)
 {
 	zassert_ok(image_check(&reader, size, &want, &info));

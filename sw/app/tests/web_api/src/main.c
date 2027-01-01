@@ -12,6 +12,7 @@
 #include <psa/crypto.h>
 #include <zephyr/kernel.h>
 #include <zephyr/net/net_ip.h>
+#include <zephyr/sys/util.h>
 #include <zephyr/ztest.h>
 
 #include "cfg/cfg_service.h"
@@ -140,7 +141,54 @@ bool flow_thread_light_on(void) { return part.light; }
 void flow_thread_max(uint8_t percent) { part.max = percent; }
 uint8_t flow_thread_max_percent(void) { return part.max; }
 static bool updating;
+static struct {
+	struct update_info info;
+	struct update_record last;
+	bool trial;
+	int rc; /* of the next request */
+	uint8_t session[UPDATE_SESSION_LEN];
+	char call; /* the last one */
+	uint32_t number;
+	size_t len;
+	uint8_t first; /* byte of the piece */
+	uint32_t gone;
+} up;
 bool update_job_busy(void) { return updating; }
+bool update_job_on_trial(void) { return up.trial; }
+void update_job_info(struct update_info *to) { *to = up.info; }
+void update_job_last(struct update_record *to) { *to = up.last; }
+void update_job_hash(uint8_t to[UPDATE_HASH_PART])
+{
+	(void)memcpy(to, "\x1a\x2b\x3c\x4d\x5e\x6f\x70\x81", UPDATE_HASH_PART);
+}
+static int called(char call, const uint8_t *session, uint32_t number)
+{
+	(void)memcpy(up.session, session, sizeof(up.session));
+	up.call = call;
+	up.number = number;
+	return up.rc;
+}
+int update_job_begin(const uint8_t session[UPDATE_SESSION_LEN], uint32_t size)
+{
+	return called('b', session, size);
+}
+int update_job_piece(const uint8_t session[UPDATE_SESSION_LEN], uint32_t at, const uint8_t *data,
+		     size_t len)
+{
+	up.len = len;
+	up.first = data[0];
+	return called('p', session, at);
+}
+int update_job_end(const uint8_t session[UPDATE_SESSION_LEN]) { return called('e', session, 0U); }
+int update_job_cancel(const uint8_t session[UPDATE_SESSION_LEN])
+{
+	return called('c', session, 0U);
+}
+void update_job_session_gone(const uint8_t session[UPDATE_SESSION_LEN])
+{
+	(void)memcpy(up.session, session, sizeof(up.session));
+	up.gone++;
+}
 const char *flow_thread_preset(void) { return part.flow; }
 int flow_thread_select(const char *preset)
 {
@@ -286,6 +334,7 @@ static void before(void *unused)
 	no_random = false;
 	(void)memset(&cfg, 0, sizeof(cfg));
 	(void)memset(&part, 0, sizeof(part));
+	updating = false;
 	store_password(GOOD);
 	part.flow = "default-status";
 	part.light = true;
@@ -299,6 +348,7 @@ static void before(void *unused)
 	    .token = TOKEN, .pin = "pin=", .ssid = "Lumnal-514D01", .passphrase = "SECRETSECRET"};
 	push_http_init(TOKEN, &port);
 	zassert_equal(log_in(GOOD), 200);
+	(void)memset(&up, 0, sizeof(up));
 }
 
 /* ---- the login ---- */
@@ -362,11 +412,16 @@ static const struct {
 	     {API "jenkins", "{\"url\":\"https://a.example/job/b\"}"},
 	     {API "jenkins/remove", "{}"},
 	     {API "password", "{\"old\":\"" GOOD "\",\"new\":\"another horse\"}"},
+	     {API "update", NULL},
+	     {API "update/begin", "{\"password\":\"" GOOD "\",\"size\":100}"},
+	     {API "update/end", "{}"},
+	     {API "update/cancel", "{}"},
 	     {API "wifi", "{\"ssid\":\"New\",\"password\":\"12345678\",\"open\":false}"}};
 
 static void expect_nothing(void)
 {
 	zassert_equal(cfg.sets + part.removed + part.changes, 0U);
+	zassert_equal(up.call, 0);
 	zassert_equal(part.connection.url[0], '\0');
 	zassert_str_equal(part.id.token, TOKEN);
 	zassert_str_equal(part.flow, "default-status");
@@ -763,6 +818,196 @@ ZTEST(web_api, test_the_factory_reset)
 	}
 	zassert_equal(post(API "reset", "{\"password\":\"" GOOD "\"}"), 429);
 	zassert_is_null(request.answer.then);
+}
+
+/* ---- a firmware update (plan 40 section 4.3) ---- */
+
+static bool is_mine(void)
+{
+	char text[WEB_ID_TEXT];
+
+	(void)bin2hex(up.session, sizeof(up.session), text, sizeof(text));
+	return strcmp(text, session_id) == 0;
+}
+
+/* headers() with the type of a piece. */
+static const char *piece_headers(const char *type)
+{
+	static char text[400];
+
+	(void)snprintf(text, sizeof(text),
+		       HOST ORIGIN "%sCookie: __Host-s=%s\r\nX-Lumnal-Csrf: %s\r\n", type,
+		       session_id, csrf);
+	return text;
+}
+#define BYTES "Content-Type: application/octet-stream\r\n"
+
+/* SW-039: the password again, with the limit of the login. */
+ZTEST(web_api, test_the_begin_of_an_update)
+{
+	zassert_equal(post(API "update/begin", "{\"password\":\"" GOOD "\"}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"size\"}");
+	zassert_equal(post(API "update/begin", "{\"password\":\"bad horse\",\"size\":9}"), 400);
+	zassert_str_equal(answer, "{\"error\":\"password\"}");
+	zassert_equal(newest(), EV_LOGIN_WRONG);
+	zassert_equal(up.call, 0);
+	zassert_equal(post(API "update/begin", "{\"password\":\"" GOOD "\",\"size\":1376256}"),
+		      202);
+	zassert_equal(up.call, 'b');
+	zassert_equal(up.number, 1376256U);
+	zassert_true(is_mine());
+	zassert_false(request.answer.keep, "the server works between two connections");
+	up.rc = -EFBIG;
+	zassert_equal(post(API "update/begin", "{\"password\":\"" GOOD "\",\"size\":9999999}"),
+		      413);
+	zassert_not_null(strstr(answer, "\"error\":\"size\""));
+	up.rc = -EBUSY; /* a reset is open */
+	zassert_equal(post(API "update/begin", "{\"password\":\"" GOOD "\",\"size\":99}"), 409);
+	/* an update runs, or this firmware is on trial: no look at the password */
+	up.call = '\0';
+	updating = true;
+	zassert_equal(post(API "update/begin", "{\"password\":\"bad\",\"size\":99}"), 409);
+	zassert_equal(up.call, 0);
+	updating = false;
+	for (uint32_t i = 0U; i < 5U; i++) {
+		(void)post(API "update/begin", "{\"password\":\"wrong horse\",\"size\":99}");
+	}
+	zassert_equal(post(API "update/begin", "{\"password\":\"" GOOD "\",\"size\":99}"), 429);
+	zassert_equal(up.call, 0);
+}
+
+ZTEST(web_api, test_the_pieces_of_an_update)
+{
+	static const char *const bad[] = {"",	    "?at",	    "?at=",  "?at=-1",
+					  "?at=1x", "?at=12345678", "?to=1", "?at=1&b=2"};
+	static const struct {
+		int rc, code;
+		const char *answer;
+	} all[] = {{0, 200, "{\"next\":8192}"},
+		   {-EINVAL, 409, "{\"next\":8192}"},
+		   {-EBUSY, 409, "{\"next\":8192}"},
+		   {-EPERM, 403, "{\"next\":8192}"},
+		   {-ENOEXEC, 400, "{\"next\":8192,\"error\":\"file\"}"},
+		   {-EIO, 500, "{\"next\":8192,\"error\":\"flash\"}"}};
+	static char most[UPDATE_PIECE_MAX + 2U];
+	const char *path = API "update/data?at=4096";
+
+	for (size_t i = 0U; i < ARRAY_SIZE(bad); i++) {
+		char text[60];
+
+		(void)snprintf(text, sizeof(text), API "update/data%s", bad[i]);
+		zassert_equal(send_with("POST", text, piece_headers(BYTES), "abc"), 400, "%s",
+			      bad[i]);
+		zassert_str_equal(answer, "{\"error\":\"at\"}");
+	}
+	zassert_equal(up.call, 0);
+	up.info.next = 8192U;
+	for (size_t i = 0U; i < ARRAY_SIZE(all); i++) {
+		up.rc = all[i].rc;
+		zassert_equal(send_with("POST", path, piece_headers(BYTES), "xyz"), all[i].code);
+		zassert_str_equal(answer, all[i].answer);
+		zassert_true(is_mine());
+		zassert_equal(up.call, 'p');
+		zassert_equal(up.number, 4096U);
+		zassert_equal(up.len, 3U);
+		zassert_equal(up.first, 'x');
+	}
+	up.rc = 0;
+	(void)memset(most, 'm', UPDATE_PIECE_MAX);
+	zassert_equal(send_with("POST", path, piece_headers(BYTES), most), 200);
+	zassert_equal(up.len, UPDATE_PIECE_MAX);
+	zassert_true(request.answer.keep, "the next piece comes in this connection");
+	most[UPDATE_PIECE_MAX] = 'm';
+	zassert_equal(send_with("POST", path, piece_headers(BYTES), most), 413);
+	/* the rights */
+	up.call = '\0';
+	zassert_equal(send_with("POST", path, HOST ORIGIN BYTES, "x"), 401);
+	zassert_equal(send_with("POST", path, headers(), "x"), 415, "JSON");
+	zassert_equal(send_with("POST", path, piece_headers(""), "x"), 415);
+	zassert_equal(send_with("GET", path, piece_headers(BYTES), ""), 405);
+	csrf[0] ^= 1;
+	zassert_equal(send_with("POST", path, piece_headers(BYTES), "x"), 403);
+	zassert_equal(up.call, 0);
+}
+
+ZTEST(web_api, test_the_end_and_the_cancel_of_an_update)
+{
+	zassert_equal(post(API "update/end", "{}"), 202);
+	zassert_equal(up.call, 'e');
+	zassert_true(is_mine());
+	zassert_false(request.answer.keep);
+	up.rc = -EINVAL;
+	zassert_equal(post(API "update/end", "{}"), 409);
+	up.rc = 0;
+	zassert_equal(post(API "update/cancel", "{}"), 200);
+	zassert_equal(up.call, 'c');
+	up.rc = -EPERM;
+	zassert_equal(post(API "update/cancel", "{}"), 403);
+	/* each end of the session ends its upload */
+	zassert_equal(up.gone, 0U);
+	zassert_equal(post(API "logout", "{}"), 200);
+	zassert_equal(up.gone, 1U);
+	zassert_true(is_mine());
+	zassert_equal(log_in(GOOD), 200);
+	zassert_equal(up.gone, 1U);
+	store_password("another horse");
+	zassert_equal(get(API "state"), 401);
+	zassert_equal(up.gone, 2U);
+}
+
+ZTEST(web_api, test_the_state_of_an_update)
+{
+	static const struct {
+		enum update_state state;
+		const char *name;
+		bool keep;
+	} states[] = {{UPDATE_NONE, "none", true},
+		      {UPDATE_WAIT_LIGHT, "light", false},
+		      {UPDATE_RECEIVE, "receive", true},
+		      {UPDATE_CHECK, "check", false},
+		      {UPDATE_RESTART, "restart", true}};
+	static const struct {
+		int error;
+		const char *name;
+	} errors[] = {{-EFBIG, "size"},		{-ENOEXEC, "file"},	   {-ENODEV, "product"},
+		      {-ENXIO, "hardware"},	{-EPROTO, "older"},	   {-EALREADY, "same"},
+		      {-EBADMSG, "damaged"},	{-EACCES, "signature"},	   {-EIO, "flash"},
+		      {-ENOSPC, "store"},	{-ETIME, "light"},	   {-ETIMEDOUT, "time"},
+		      {-ECONNRESET, "session"}, {-ECANCELED, "cancelled"}, {-EFAULT, "flash"}};
+	static const char *const results[] = {"none", "tried", "ok", "back", "none"};
+	char want[40];
+
+	up.info = (struct update_info){.next = 8192U, .size = 967516U};
+	zassert_equal(get(API "update"), 200);
+	zassert_not_null(strstr(answer, "{\"next\":8192,\"size\":967516,\"state\":\"none\","
+					"\"error\":\"\",\"confirmed\":true,\"test\":true,"
+					"\"running\":{\"version\":\""));
+	zassert_not_null(strstr(answer, "\"hash\":\"1a2b3c4d\"},\"last\":{\"reason\":\"\","
+					"\"result\":\"none\",\"hash\":\"00000000\"}}"));
+	for (size_t i = 0U; i < ARRAY_SIZE(states); i++) {
+		up.info.state = states[i].state;
+		zassert_equal(get(API "update"), 200);
+		(void)snprintf(want, sizeof(want), "\"state\":\"%s\"", states[i].name);
+		zassert_not_null(strstr(answer, want), "%s", answer);
+		zassert_equal(request.answer.keep, states[i].keep);
+	}
+	for (size_t i = 0U; i < ARRAY_SIZE(errors); i++) {
+		up.info.error = errors[i].error;
+		zassert_equal(get(API "update"), 200);
+		(void)snprintf(want, sizeof(want), "\"error\":\"%s\"", errors[i].name);
+		zassert_not_null(strstr(answer, want), "%s", answer);
+	}
+	up.trial = true;
+	up.last = (struct update_record){.reason = REASON_NOT_HEALTHY, .to = {0xAB, 1, 2, 3, 4}};
+	for (size_t i = 0U; i < ARRAY_SIZE(results); i++) {
+		up.last.result = (uint8_t)i;
+		zassert_equal(get(API "update"), 200);
+		(void)snprintf(want, sizeof(want), "\"result\":\"%s\"", results[i]);
+		zassert_not_null(strstr(answer, want), "%s", answer);
+	}
+	zassert_not_null(strstr(answer, "\"confirmed\":false"));
+	zassert_not_null(strstr(answer, "\"reason\":\"health\""));
+	zassert_not_null(strstr(answer, "\"hash\":\"ab010203\"}}"));
 }
 
 ZTEST_SUITE(web_api, NULL, NULL, before, NULL, NULL);

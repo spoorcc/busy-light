@@ -7,6 +7,7 @@ The build gives it the key file of the bootloader, so the firmware and the bootl
 Usage: update_key_to_c.py KEY FILE    Exit: 0, or 2 if KEY is not a key of ECDSA P-256.
 """
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -19,13 +20,18 @@ P256 = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d03010703420004")
 POINT = 65
 
 
-def code(key: bytes) -> str:
-    rows = [key[i : i + 12] for i in range(0, len(key), 12)]
-    text = "\n".join("\t" + " ".join(f"0x{b:02x}," for b in row) for row in rows)
+def rows(data: bytes) -> str:
+    parts = [data[i : i + 12] for i in range(0, len(data), 12)]
+    return "\n".join("\t" + " ".join(f"0x{b:02x}," for b in part) for part in parts)
+
+
+def code(der: bytes) -> str:
     return (
         "/* Made by scripts/update_key_to_c.py. Do not change it. */\n"
         '#include "update/image_sign.h"\n\n'
-        f"const uint8_t image_key[IMAGE_KEY_LEN] = {{\n{text}\n}};\n"
+        f"const uint8_t image_key[IMAGE_KEY_LEN] = {{\n{rows(der[-POINT:])}\n}};\n"
+        "const uint8_t image_key_hash[IMAGE_HASH_LEN] = "
+        f"{{\n{rows(hashlib.sha256(der).digest())}\n}};\n"
     )
 
 
@@ -37,7 +43,7 @@ def main(arguments: list[str]) -> int:
     if der is None or not der.startswith(P256) or len(der) != len(P256) - 1 + POINT:
         print(f"update key: {arguments[0]} is not a key of ECDSA P-256", file=sys.stderr)
         return 2
-    Path(arguments[1]).write_text(code(der[-POINT:]), encoding="utf-8")
+    Path(arguments[1]).write_text(code(der), encoding="utf-8")
     return 0
 
 

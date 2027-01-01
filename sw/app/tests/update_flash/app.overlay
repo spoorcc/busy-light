@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* As the ESP32-C3 and the simulation. */
+&flash0 {
+	write-block-size = <4>;
+};

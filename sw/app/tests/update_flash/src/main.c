@@ -117,6 +117,21 @@ ZTEST(update_flash, test_the_erases_are_spread)
 	zassert_equal(slot[4U * BLOCK], 0x5AU, "at most one block more");
 }
 
+/* The flash takes units of 4 bytes, but a file can have each length. */
+ZTEST(update_flash, test_a_file_of_each_length)
+{
+	for (uint32_t less = 0U; less < 4U; less++) {
+		size_t size = 8192U - less;
+
+		zassert_ok(flash->open(flash->user));
+		write_file(file_good, size);
+		look();
+		zassert_mem_equal(&slot[BLOCK], file_good, size);
+		zassert_true(is_erased(BLOCK + size, less));
+		zassert_ok(flash->mark(flash->user));
+	}
+}
+
 ZTEST(update_flash, test_the_largest_file)
 {
 	uint8_t end[4] = {0};
@@ -134,14 +149,16 @@ ZTEST(update_flash, test_the_largest_file)
 /* The trailer that MCUboot leaves in slot 0 after the swap to a new image. */
 static void set_trial(void)
 {
-	static const uint8_t done = 1U;
+	static const uint8_t done[4] = {1U, 0xFFU, 0xFFU, 0xFFU};
 
 	zassert_ok(flash_area_write(SLOT0, SLOT_SIZE - 16U, magic, sizeof(magic)));
-	zassert_ok(flash_area_write(SLOT0, SLOT_SIZE - 32U, &done, 1U));
+	zassert_ok(flash_area_write(SLOT0, SLOT_SIZE - 32U, done, sizeof(done)));
 }
 static void set_running(void)
 {
-	zassert_ok(flash_area_write(SLOT0, 0, file_good, sizeof(file_good)));
+	(void)memset(slot, 0xFF, sizeof(slot));
+	(void)memcpy(slot, file_good, sizeof(file_good));
+	zassert_ok(flash_area_write(SLOT0, 0, slot, ROUND_UP(sizeof(file_good), 4U)));
 }
 #else
 static void set_trial(void) { (void)nsi_host_setenv("LUMNAL_IMAGE_TRIAL", "1", 1); }
@@ -152,6 +169,48 @@ static void set_running(void)
 	(void)bin2hex(&file_good[32U + 40000U + 16U + 8U], 32U, text, sizeof(text));
 	(void)nsi_host_setenv("LUMNAL_IMAGE_HASH", text, 1);
 }
+int update_flash_sim_boot(void);
+static void expect_running(const char *hash, bool trial)
+{
+	zassert_ok(update_flash_sim_boot());
+	zassert_str_equal(nsi_host_getenv("LUMNAL_IMAGE_HASH"), hash);
+	zassert_equal(flash->way_back(flash->user), trial);
+}
+/* The start of the simulated device after an upload: a trial, and the way back. */
+ZTEST(update_flash, test_the_starts_of_the_simulation)
+{
+	static char new[65];
+	char old[65];
+
+	(void)bin2hex(&file_good[32U + 40000U + 16U + 8U], 32U, new, sizeof(new));
+	(void)memset(old, '1', 64U);
+	old[64] = '\0';
+	for (uint32_t way = 0U; way < 3U; way++) {
+		(void)nsi_host_setenv("LUMNAL_IMAGE_HASH", old, 1);
+		(void)nsi_host_setenv("LUMNAL_IMAGE_TRIAL", "0", 1);
+		zassert_ok(flash->open(flash->user));
+		write_file(file_good, sizeof(file_good));
+		expect_running(old, false); /* without a mark */
+		if (way == 2U) {
+			zassert_ok(flash_area_erase(SLOT1, BLOCK, BLOCK));
+		}
+		zassert_ok(flash->mark(flash->user));
+		if (way == 2U) {
+			expect_running(old, false); /* no firmware in the slot */
+			continue;
+		}
+		expect_running(new, true);
+		if (way == 0U) {
+			zassert_ok(flash->confirm(flash->user));
+			expect_running(new, false);
+			expect_running(new, false);
+		} else {
+			expect_running(old, false);
+			expect_running(old, false);
+		}
+	}
+}
+
 ZTEST(update_flash, test_a_wrong_hash_in_the_environment)
 {
 	uint8_t hash[32];

@@ -37,6 +37,7 @@
 <li><a href="#push"><b>Messages from a server</b></a></li>
 <li><a href="#networks"><b>Wi-Fi</b><small id="home-wifi"></small></a></li>
 <li><a href="#device"><b>Name and password</b><small id="home-name"></small></a></li>
+<li><a href="#update"><b>Firmware</b></a></li>
 <li><a href="#details"><b>Address and events</b></a></li>
 </ul>
 <button class="quiet" type="button" id="logout">Log out</button>
@@ -138,6 +139,24 @@
 <p class="error" role="alert"></p>
 <button class="primary">Reset Lumnal</button>
 </form>
+
+<section class="screen" id="update" hidden>
+<h1 tabindex="-1">Firmware</h1>
+<p class="warn" id="u-last" hidden></p>
+<p id="u-now"></p>
+<p id="u-test" hidden>This is a test version. Everyone can make a file that Lumnal accepts, so install only a file that you trust.</p>
+<form id="update-form">
+<label>Firmware file<input type="file" id="u-file" accept=".bin"></label>
+<label>Password<span class="entry"><input type="password" id="u-password" autocomplete="current-password"><button type="button" class="show">Show</button></span></label>
+<p>The light shows eight white points during the update. Do not remove the power.</p>
+<p class="error" role="alert"></p>
+<button class="primary">Install the firmware</button>
+</form>
+<div id="u-work" hidden>
+<label><span id="u-step" role="status"></span><progress id="u-bar" max="100"></progress></label>
+<button class="quiet" type="button" id="u-cancel">Cancel the update</button>
+</div>
+</section>
 
 <section class="screen" id="ended" hidden>
 <h1 tabindex="-1">Lumnal is being reset</h1>

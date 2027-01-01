@@ -8,7 +8,7 @@
 #include "net/text_out.h"
 
 #define NAME_MAX_LEN 24U
-#define DIGITS_MAX 6U
+#define DIGITS_MAX 7U
 #define SURROGATE_FIRST 0xD800U
 #define SURROGATE_LOW 0xDC00U
 #define SURROGATE_LAST 0xDFFFU

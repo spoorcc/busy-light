@@ -1,0 +1,11 @@
+--- a/sw/app/src/web/web_api.c
++++ b/sw/app/src/web/web_api.c
+@@ -61,7 +61,7 @@
+ 	struct web_password password;
+ 
+ #if defined(CONFIG_LUMNAL_UPDATE)
+-	web_login_on_end(update_job_session_gone); /* SW-039 */
++	web_login_on_end(NULL); /* SW-039 */
+ #endif
+ 
+ 	r.ok = (cfg_service_get(CFG_SETTINGS, CFG_ID_WEB_PASSWORD, r.password,

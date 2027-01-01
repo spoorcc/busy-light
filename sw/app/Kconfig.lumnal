@@ -377,7 +377,7 @@ config LUMNAL_UPDATE
 	depends on LUMNAL_WIFI
 	depends on BOOTLOADER_MCUBOOT || ARCH_POSIX
 	help
-	  SYS-029, plan 40. The upload, the check and the mark for the bootloader. No interface uses it yet.
+	  SYS-029, plan 40. The upload with the web page, the check and the mark for the bootloader.
 
 config LUMNAL_HARDWARE
 	int "Hardware that this firmware is for"
