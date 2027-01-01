@@ -1,11 +1,11 @@
 # ADR-0053: ESP32-C6 in place of the ESP32-C3
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2027-01-01, D138, in the working session, with the rule of condition 1; recorded by the assistant, `docs/journal/2027-01-01-owner-decision-esp32c6.md`)
 - **Date:** 2027-01-01
 - **Deciders / reviewers:** Ben Spoor (owner); no review yet
 - **Related:** NEED-009, NEED-014, SYS-012, SYS-020, SYS-021, SYS-023, SYS-026, SYS-029, SYS-043, SW-011, SW-037, ADR-0002, ADR-0003, ADR-0007, ADR-0050, ADR-0052, RISK-004, RISK-072
 
-After acceptance, this record supersedes ADR-0002.
+This record supersedes ADR-0002.
 
 ## Context and problem
 The firmware for the ESP32-C3 is almost at the limit of the chip: 8 304 of 360 208 bytes of static RAM are free (2 %). ADR-0002 asks for a new look at the choice when less than 25 % is free. New functions, such as a post-quantum signature (ADR-0052), need more.
@@ -46,6 +46,9 @@ No kit, and the board order does not wait for one. Con: when the first board doe
 ### D. Do nothing now, and decide later
 Con: the order of the board then fixes the C3, and a later change costs a second board.
 
+### E. A second USB port for power
+A question of the owner, next to the choice of the chip. It gives more current only with two cables. Each port needs a connector, protection and a current limit, and a circuit must keep one source from feeding the other. The present port already takes 850 mA from a source of 1.5 A. Refused (D138).
+
 The ESP32-S3 also has 512 KB of RAM. It is not scored: its module is larger (from memory, verify), and it was not built.
 
 ## Comparison
@@ -67,7 +70,10 @@ The sums are close. They do not decide alone.
 ## Decision
 **C: the ESP32-C6-MINI-1 with 4 MB of flash, and our own board as the first hardware.** The owner chose this. The assistant recommends B, because a kit removes the largest risk for little money. C is acceptable with these conditions:
 
-1. **Power first.** The transmitter gets a limit, and the LED budget is calculated again before the schematic changes. The first proposal is to switch the 802.11b rates off. The owner approves the new budget (SW-011).
+1. **Power first.** The LED budget is calculated again before the schematic changes, and the owner approves it (SW-011). Rule of the owner (D138): **the 802.11b rates are off on a source of 500 mA, and can be used on a source of 1.5 A or more.** The Wi-Fi library can change this only before the radio starts. So the plan must design this order:
+   - Wi-Fi starts after the stable reading of the source (SW-005). Without a clear reading, the rates are off.
+   - When the source falls to 500 mA, the radio stops and the LEDs go to the lowest cap at once. Wi-Fi then starts again without the rates.
+   - When the source rises to 1.5 A, the LEDs get more at once. The rates can wait for the next start of Wi-Fi.
 2. **The first order is a small test lot** and never a lot for users. The quantity is an owner decision at the order.
 3. **The board can always be repaired:** the USB of the chip, the serial lines and the start pin for the download mode can be reached on each test board.
 4. **No eFuse** is written on these boards. `scripts/flash_board.sh` gets the addresses of the C6 before the first flash.
@@ -76,8 +82,8 @@ The sums are close. They do not decide alone.
 
 ## Consequences
 - Positive: about 12 times as much free RAM. The stack guard and the bootloader stay. The secure boot of this chip can use elliptic curves (ADR-0052).
-- **Negative / trade-offs accepted:** the first boards can need a second version. The board tests of plans 39 and 40 must be done again. Without the 802.11b rates the range can be shorter.
-- New risks (add to the risk register after acceptance): the first C6 hardware is our own board; no light or a restart on a source of 500 mA (extends RISK-004).
+- **Negative / trade-offs accepted:** the first boards can need a second version. The board tests of plans 39 and 40 must be done again. On a source of 500 mA the range can be shorter. Wi-Fi is away for some seconds when the source falls to 500 mA.
+- New risks: RISK-076 (the first C6 hardware is our own board), and a note at RISK-004.
 - Requirements created or changed: SW-011 (budgets), the pin requirements in `hw.md`, and the texts that name the ESP32-C3. Each change needs approval. Schematic, routing, parts record, 3.3 V regulator and technical file follow in a plan.
 
 ## Verification and revisit
