@@ -7,7 +7,7 @@
 - **Requirement texts to approve with this plan:** [annex](41-annex-requirement-drafts.md)
 - **EGM review record:** RV-056
 - **Decision records:** ADR-0053 (Accepted), the decision for the sensor part (Accepted, on the branch of pull request 30; its number ADR-0040 is used on main for the flow engine, so it becomes ADR-0055 in step 6)
-- **Owner decisions:** D137 to D145. D109 and D111 in this plan are those of `docs/journal/2026-12-18-hw-011-approval.md` on the branch; main has other decisions with these numbers
+- **Owner decisions:** D137 to D146. D109 and D111 in this plan are those of `docs/journal/2026-12-18-hw-011-approval.md` on the branch; main has other decisions with these numbers
 - **Replaces:** steps 4 to 7 of plan 30 (orientation sensor). Its steps 0 to 2 are done and their results are used here
 
 ## 1. Problem definition
@@ -133,7 +133,7 @@ A restart during an upload ends the upload; the old version stays and the user s
 **Start of the radio in LIMITED**, before the first scan and after each stop: stop; 802.11b off for the station and for the access point; start; 18 dBm; read the power back. After each scan, join and change of the access point, the firmware reads the power again, and sets it again when it is above 18 dBm. The driver can stop the library itself when the setup network ends; the firmware then starts the radio as after its own stop.
 
 **Failures**
-- A call fails: stop the radio, write the event `EV_RADIO` (17), try again after 30 s. The lights go on.
+- A call fails: close the ports of the server, then stop the radio (the trial of step 1 found a loop when a port stays open), write the event `EV_RADIO` (17), try again after 30 s. The lights go on.
 - At the first start without an identity, `radio_on()` in `app_start.c` calls `port->on()` up to three times, 1 s apart, with passes in the wait. `on()` in `wifi_port_zephyr.c` calls `radio_limit_try_now()` first, on its own object. After that the present rule stays: no network until the next start, and the ring shows the fault.
 - The stop fails also: the LED budget is 0 until a stop or a start succeeds. There is no restart, so no loop.
 
@@ -265,7 +265,7 @@ A test image with a fixed mode, and no eFuse write. The settings of the owner st
 |---|---|
 | T1 Each call of 4.3, for both interfaces | Result 0 |
 | T2 Power read after: start, scan, join, setup network on and off with and without a station, stop and start | At most 72 each time. When a driver call raises it, the next read-back corrects it |
-| T3 Setup network seen from the PC | Its list of rates has no 1, 2, 5.5 and 11 Mbit/s. In FULL it has them |
+| T3 Messages to everyone on the access point, timed on the PC (changed by the owner, D146; the list of rates does not change and shows nothing) | In FULL they go at 1 Mbit/s. In LIMITED more of them arrive than 1 Mbit/s can carry |
 | T4 50 times stop and start, with a join after each | 50 joins, no error |
 | T5 Page, push and update in LIMITED | As in FULL |
 | T6 Signal at the PC, LIMITED against FULL | Recorded, no pass value |
