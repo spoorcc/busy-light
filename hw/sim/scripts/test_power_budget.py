@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import power_budget as pb  # noqa: E402
@@ -48,6 +49,30 @@ def test_total_limits_follow_sys_020():
 
 def test_led_budgets_equal_the_plan_table():
     assert pb.led_budgets_ua() == {"DEFAULT": 46_400, "HIGH_LOCKED": 396_400, "HIGH": 896_400}
+
+
+def test_the_esp32c6_loads_and_budgets_equal_the_approved_figures():
+    # plan 41, annex: (316 + 38) mA x 1.2 and (382 + 38) mA x 1.2
+    assert pb.c6_loads_ua() == {"limited": 424_800, "full": 504_000}
+    assert pb.c6_budgets_ua() == {"DEFAULT": 75_200, "HIGH_LOCKED": 346_000, "HIGH": 846_000}
+
+
+def test_the_esp32c6_currents_equal_the_evidence():
+    # the figures are read from the datasheet records, and not copied twice by hand
+    path = JSON_PATH.parents[2] / "hw" / "evidence" / "parts" / "esp32-c6-mini-1.yaml"
+    claims = {c["id"].split(".", 1)[1]: c for c in yaml.safe_load(path.read_text())["claims"]}
+    assert claims["i_tx_11g"]["max"] == pb.C6_TX_LIMITED_MA
+    assert claims["i_tx_11b"]["max"] == pb.C6_TX_FULL_MA
+    assert claims["i_cpu_160"]["typ"] == pb.C6_CPU_MA
+    assert {claims[c]["status"] for c in ("i_tx_11g", "i_tx_11b", "i_cpu_160")} == {"verified"}
+
+
+def test_no_level_of_either_chip_is_above_its_total_limit():
+    limits = pb.total_limits_ma()
+    c6, load = pb.c6_budgets_ua(), pb.c6_loads_ua()
+    assert c6["DEFAULT"] + load["limited"] <= limits["DEFAULT"] * 1000
+    for level in ("HIGH_LOCKED", "HIGH"):
+        assert c6[level] + load["full"] <= limits[level] * 1000
 
 
 def test_every_total_limit_is_below_the_u7_minimum_limit():
@@ -256,9 +281,17 @@ def test_stored_table_equals_the_model():
     assert stored == pb.budget_table()
 
 
-def test_stored_status_names_the_owner_approval_note_and_the_note_exists():
-    status = json.loads(JSON_PATH.read_text())["status"]
-    note = "docs/journal/2026-12-05-owner-approval-s1.md"
+@pytest.mark.parametrize(
+    ("chip", "note"),
+    [
+        (None, "docs/journal/2026-12-05-owner-approval-s1.md"),
+        ("esp32c3", "docs/journal/2026-12-05-owner-approval-s1.md"),
+        ("esp32c6", "docs/journal/2027-01-01-owner-approval-plan-41.md"),
+    ],
+)
+def test_stored_status_names_the_owner_approval_note_and_the_note_exists(chip, note):
+    table = json.loads(JSON_PATH.read_text())
+    status = (table if chip is None else table["chips"][chip])["status"]
     assert status.startswith("Approved (owner")
     assert note in status
     assert (JSON_PATH.parents[2] / note).is_file()

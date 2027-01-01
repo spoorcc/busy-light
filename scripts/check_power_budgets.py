@@ -10,12 +10,14 @@ Usage: check_power_budgets.py [--root DIR] [--budgets FILE] [--kconfig FILE] [--
                               [--report FILE] [--require-approved]
 Exit: 0 all values equal, 1 a difference, a hash mismatch or a schema error, 2 a missing file.
 
-Schema read here (the file S1 wrote): "status" begins with "Approved" or "Proposed";
-"budget_ua" {DEFAULT, HIGH_LOCKED, HIGH}; "led_model" {n_led, i_ch_ua [r, g, b], i_dark_ua}.
+Schema read here (version 2): "status" begins with "Approved" or "Proposed"; "chips" has one entry
+for each chip, for example "esp32c6", with its own "status" and "budget_ua" {DEFAULT, HIGH_LOCKED,
+HIGH}; "led_model" {n_led, i_ch_ua [r, g, b], i_dark_ua} is the same for all chips. In Kconfig a
+default can have the condition `if SOC_SERIES_<CHIP>`; each chip gets the first default that fits.
 Optional keys of plan 13 section 4: "high_unlocked" (bool, default false), "report_sha256" (checked
 against the report when present, a note is printed when absent), "approval_note" (a path; when
 absent the path named in "status" is used). --require-approved also needs the status "Approved" and
-an existing approval note file.
+an existing approval note file, for the table and for each chip.
 """
 
 from __future__ import annotations
@@ -41,6 +43,8 @@ EXIT_MISSING = 2
 LEVELS = ("DEFAULT", "HIGH_LOCKED", "HIGH")
 SYMBOL_PREFIX = "LUMNAL_"
 NOTE_RE = re.compile(r"docs/[A-Za-z0-9_./-]+\.md")
+CHIP_RE = re.compile(r"[a-z0-9]+")
+SERIES_PREFIX = "SOC_SERIES_"
 
 
 class SchemaError(Exception):
@@ -53,10 +57,21 @@ def expect_int(value: object, where: str) -> int:
     return value
 
 
-def expected_symbols(table: dict[str, Any]) -> dict[str, str]:
-    """The Kconfig symbols (without prefix) and their approved values, as text."""
+def chips_of(table: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    chips = table.get("chips")
+    if not isinstance(chips, dict) or not chips:
+        raise SchemaError('"chips" must be an object with at least one chip')
+    for name, chip in chips.items():
+        if CHIP_RE.fullmatch(name) is None or not isinstance(chip, dict):
+            raise SchemaError(f'"chips.{name}" must be a lower-case name with an object')
+        status_word(chip)
+    return chips
+
+
+def expected_symbols(table: dict[str, Any], chip: dict[str, Any]) -> dict[str, str]:
+    """The Kconfig symbols (without prefix) and their approved values for one chip, as text."""
     out: dict[str, str] = {}
-    budget = table.get("budget_ua")
+    budget = chip.get("budget_ua")
     led = table.get("led_model")
     if not isinstance(budget, dict) or not isinstance(led, dict):
         raise SchemaError('"budget_ua" and "led_model" must be objects')
@@ -88,8 +103,12 @@ def status_word(table: dict[str, Any]) -> str:
     return match.group(1).lower()
 
 
-def kconfig_defaults(text: str) -> dict[str, str]:
-    """The first `default` of every `config LUMNAL_*` entry (symbol name without prefix)."""
+def kconfig_defaults(text: str, series: str) -> dict[str, str]:
+    """The `default` of every `config LUMNAL_*` entry (symbol name without prefix) for one chip.
+
+    As Kconfig does: the first default that applies. A condition on another chip series is skipped.
+    The script cannot evaluate any other condition, so that text stays in the value and the
+    comparison fails."""
     out: dict[str, str] = {}
     current: str | None = None
     for line in text.splitlines():
@@ -101,10 +120,22 @@ def kconfig_defaults(text: str) -> dict[str, str]:
         if re.match(r"(config|menuconfig|menu|endmenu|choice|endchoice|if|endif)\b", stripped):
             current = None
             continue
-        value = re.match(r"default\s+(\S+)", stripped)
-        if value is not None and current is not None and current not in out:
-            out[current] = value.group(1)
+        value = re.match(r"default\s+(\S+)(?:\s+(if\s+(\S+).*))?$", stripped)
+        if value is None or current is None or current in out:
+            continue
+        word, clause, symbol = value.groups()
+        if clause is not None and re.fullmatch(rf"if\s+{SERIES_PREFIX}\w+", clause):
+            if symbol == SERIES_PREFIX + series.upper():
+                out[current] = word
+        else:
+            out[current] = word if clause is None else f"{word} {clause}"
     return out
+
+
+def unknown_series(text: str, chips: set[str]) -> list[str]:
+    """Chips that have a default in Kconfig and no row in the table: nobody approved them."""
+    found = set(re.findall(rf"^\s*default\s.*\bif\b.*?{SERIES_PREFIX}(\w+)", text, re.MULTILINE))
+    return sorted(name for name in found if name.lower() not in chips)
 
 
 def prj_values(text: str) -> dict[str, str]:
@@ -117,17 +148,23 @@ def prj_values(text: str) -> dict[str, str]:
     return out
 
 
-def compare(expected: dict[str, str], defaults: dict[str, str], prj: dict[str, str]) -> list[str]:
+def compare(
+    chip: str, expected: dict[str, str], defaults: dict[str, str], prj: dict[str, str]
+) -> list[str]:
     problems: list[str] = []
     for name, want in expected.items():
         have = defaults.get(name)
         if have is None:
-            problems.append(f"Kconfig has no default for {SYMBOL_PREFIX}{name} (approved: {want})")
+            problems.append(
+                f"{chip}: Kconfig has no default for {SYMBOL_PREFIX}{name} (approved: {want})"
+            )
         elif have != want:
-            problems.append(f"Kconfig {SYMBOL_PREFIX}{name} default {have}, approved {want}")
+            problems.append(
+                f"{chip}: Kconfig {SYMBOL_PREFIX}{name} default {have}, approved {want}"
+            )
         override = prj.get(name)
         if override is not None and override != want:
-            problems.append(f"prj.conf {SYMBOL_PREFIX}{name}={override}, approved {want}")
+            problems.append(f"{chip}: prj.conf {SYMBOL_PREFIX}{name}={override}, approved {want}")
     return problems
 
 
@@ -185,18 +222,26 @@ def run(args: argparse.Namespace) -> int:
         if not isinstance(table, dict):
             raise SchemaError("the table is not a JSON object")
         status_word(table)
-        problems += compare(
-            expected_symbols(table), kconfig_defaults(kconfig_text), prj_values(prj_text)
-        )
+        chips = chips_of(table)
+        for name, chip in chips.items():
+            problems += compare(
+                name,
+                expected_symbols(table, chip),
+                kconfig_defaults(kconfig_text, name),
+                prj_values(prj_text),
+            )
+        for name in unknown_series(kconfig_text, set(chips)):
+            problems.append(f"Kconfig has a default for {name}, which is not in the table")
         hash_problem, note = report_problem(table, report)
         if note is not None:
             print(f"NOTE: {note}")
         if hash_problem is not None:
             problems.append(hash_problem)
         if args.require_approved:
-            gate = approval_problem(table, root)
-            if gate is not None:
-                problems.append(gate)
+            for where, entry in (("table", table), *chips.items()):
+                gate = approval_problem(entry, root)
+                if gate is not None:
+                    problems.append(f"{where}: {gate}")
     except (json.JSONDecodeError, SchemaError) as err:
         print(f"SCHEMA ERROR: {err}", file=sys.stderr)
         return EXIT_DIFF

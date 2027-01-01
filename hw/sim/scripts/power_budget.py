@@ -7,8 +7,8 @@ Usage:
   only the owner approves)
 
 What it computes, all deterministic, no network, no hardware:
-  - the non-LED load (ESP32-C3 module and CPU at 3.3 V behind the linear regulator) and the LED
-  budget of each power level;
+  - the non-LED load (module and CPU at 3.3 V behind the linear regulator) and the LED budget of
+  each power level, for the ESP32-C3 and the ESP32-C6 (plan 41: limited and full radio);
   - the limiter model of SW-011 in integer arithmetic (one scale factor in 1/256 steps for all
   channels, floor rounding, the
     estimate of the sent frame at most the available budget) for solid frames, and the hue error
@@ -71,6 +71,11 @@ PALETTE = {  # [ASSUME] colours of the analysis; the real colours are configurab
 I_TX_MA = 350.0
 I_CPU_MA = 28.0  # [DS] same report, E6: CPU running, peripherals on
 MARGIN_3V3 = 0.20  # [PLAN] A8: 20 % on the 3.3 V sum
+# ESP32-C6-MINI-1 (plan 41, SW-045). [DS] ESP32-C6-MINI-1.i_tx_11g: the highest current without the
+# 802.11b rates, at 19 dBm; the limit is 18 dBm
+C6_TX_LIMITED_MA = 316.0
+C6_TX_FULL_MA = 382.0  # [DS] ESP32-C6-MINI-1.i_tx_11b: 802.11b at 20.5 dBm
+C6_CPU_MA = 38.0  # [DS] ESP32-C6-MINI-1.i_cpu_160: typical, all peripheral clocks on
 DEFAULT_TOTAL_MA = 500.0  # [PLAN] SYS-020 default limit
 ADVERTISED_MA = 1500.0  # [PLAN] SYS-020 advertised current
 SYS020_MARGIN = 0.10  # [PLAN] SYS-020 margin on the advertised value
@@ -144,6 +149,23 @@ def led_budgets_ua(tx_duty: float = 1.0) -> dict:
     """LED budget per power level in uA: the total limit minus the non-LED load."""
     load = non_led_load_ua(tx_duty=tx_duty)
     return {k: round(v * 1000.0) - load for k, v in total_limits_ma().items()}
+
+
+def c6_loads_ua() -> dict:
+    """Non-LED current of the ESP32-C6 in uA, for each mode of the radio (SW-045)."""
+    return {
+        "limited": non_led_load_ua(C6_TX_LIMITED_MA, C6_CPU_MA),
+        "full": non_led_load_ua(C6_TX_FULL_MA, C6_CPU_MA),
+    }
+
+
+def c6_budgets_ua() -> dict:
+    """LED budget per power level in uA for the ESP32-C6. DEFAULT takes the limited radio: with the
+    full radio the source gives at least 1.5 A, or the firmware sends dark frames. The higher levels
+    take the full radio."""
+    load = c6_loads_ua()
+    mode = {"DEFAULT": "limited", "HIGH_LOCKED": "full", "HIGH": "full"}
+    return {k: round(v * 1000.0) - load[mode[k]] for k, v in total_limits_ma().items()}
 
 
 def channel_current_ua(margin_permille: int = SPREAD_MARGIN_PERMILLE) -> int:
@@ -312,7 +334,7 @@ def budget_table() -> dict:
     m = SPREAD_MARGIN_PERMILLE
     lo, hi = u7_bracket(R_ILIM1_K, RT_CLASS, T_RANGE_C)
     return {
-        "schema": 1,
+        "schema": 2,
         "status": (
             "Approved (owner, Ben Spoor, 2026-12-05, "
             "docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant). "
@@ -320,12 +342,38 @@ def budget_table() -> dict:
             "until TC-213 and TC-219. The block u7 follows HW-020 as amended on 2026-12-24 "
             "(docs/journal/2026-12-24-board-plan-approval.md)."
         ),
-        "traces": ["SYS-020", "SW-011", "HW-020", "ADR-0043", "plan 13 S1", "plan 34"],
+        "traces": [
+            "SYS-020",
+            "SW-011",
+            "SW-045",
+            "HW-020",
+            "ADR-0043",
+            "ADR-0053",
+            "plan 13 S1",
+            "plan 34",
+            "plan 41",
+        ],
         "generated_by": "hw/sim/scripts/power_budget.py --write",
         "total_limit_ma": total_limits_ma(),
-        "non_led_load_ua": non_led_load_ua(),
-        "non_led_margin_ua": non_led_margin_ua(),
-        "budget_ua": led_budgets_ua(),
+        "chips": {
+            "esp32c3": {
+                "status": (
+                    "Approved (owner, Ben Spoor, 2026-12-05, "
+                    "docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant)"
+                ),
+                "non_led_load_ua": {"full": non_led_load_ua()},
+                "budget_ua": led_budgets_ua(),
+            },
+            "esp32c6": {
+                "status": (
+                    "Approved (owner, Ben Spoor, 2027-01-01, D140 and D145, "
+                    "docs/journal/2027-01-01-owner-approval-plan-41.md; recorded by the assistant). "
+                    "Calculated, not measured"
+                ),
+                "non_led_load_ua": c6_loads_ua(),
+                "budget_ua": c6_budgets_ua(),
+            },
+        },
         "led_model": {
             "n_led": N_LED,
             "i_ch_ua": [channel_current_ua(m)] * 3,
@@ -346,7 +394,9 @@ def budget_table() -> dict:
             "i_ch_ua": "DS: 12 mA typical per channel (WS2812B-2020-V6.i_channel); ASSUME: margin",
             "i_dark_ua": "ASSUME: 1 mA per LED (ADR-0004) with margin; DS: 1 uA max, unlit only",
             "HIGH_LOCKED": "ASSUME: 850 mA total (old step-2 lower bound) until TC-213",
-            "non_led_load_ua": "PLAN A8: (350 + 28) mA x 1.2",
+            "esp32c3": "PLAN A8: (350 + 28) mA x 1.2",
+            "esp32c6": "DS: limited (316 + 38) mA x 1.2, full (382 + 38) mA x 1.2; "
+            "DEFAULT takes limited, the higher levels take full",
         },
     }
 
@@ -366,6 +416,7 @@ def report_lines() -> list[str]:
         f"whole margin at {non_led_margin_ua() // N_LED} uA per LED",
         f"== total limits mA: {total_limits_ma()}  LED budgets uA: {led_budgets_ua()}",
     ]
+    out.append(f"== ESP32-C6: non-LED loads uA {c6_loads_ua()}  LED budgets uA: {c6_budgets_ua()}")
     for duty in (1.0, 0.5, 0.25, 0.1):
         load = non_led_load_ua(tx_duty=duty) / 1000
         out.append(

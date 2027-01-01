@@ -1,13 +1,16 @@
 {
-  "schema": 1,
+  "schema": 2,
   "status": "Approved (owner, Ben Spoor, 2026-12-05, docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant). HIGH_LOCKED, the dark current and the channel maximum stay assumptions until TC-213 and TC-219. The block u7 follows HW-020 as amended on 2026-12-24 (docs/journal/2026-12-24-board-plan-approval.md).",
   "traces": [
     "SYS-020",
     "SW-011",
+    "SW-045",
     "HW-020",
     "ADR-0043",
+    "ADR-0053",
     "plan 13 S1",
-    "plan 34"
+    "plan 34",
+    "plan 41"
   ],
   "generated_by": "hw/sim/scripts/power_budget.py --write",
   "total_limit_ma": {
@@ -15,12 +18,30 @@
     "HIGH_LOCKED": 850.0,
     "HIGH": 1350.0
   },
-  "non_led_load_ua": 453600,
-  "non_led_margin_ua": 75600,
-  "budget_ua": {
-    "DEFAULT": 46400,
-    "HIGH_LOCKED": 396400,
-    "HIGH": 896400
+  "chips": {
+    "esp32c3": {
+      "status": "Approved (owner, Ben Spoor, 2026-12-05, docs/journal/2026-12-05-owner-approval-s1.md; recorded by the assistant)",
+      "non_led_load_ua": {
+        "full": 453600
+      },
+      "budget_ua": {
+        "DEFAULT": 46400,
+        "HIGH_LOCKED": 396400,
+        "HIGH": 896400
+      }
+    },
+    "esp32c6": {
+      "status": "Approved (owner, Ben Spoor, 2027-01-01, D140 and D145, docs/journal/2027-01-01-owner-approval-plan-41.md; recorded by the assistant). Calculated, not measured",
+      "non_led_load_ua": {
+        "limited": 424800,
+        "full": 504000
+      },
+      "budget_ua": {
+        "DEFAULT": 75200,
+        "HIGH_LOCKED": 346000,
+        "HIGH": 846000
+      }
+    }
   },
   "led_model": {
     "n_led": 36,
@@ -52,6 +73,7 @@
     "i_ch_ua": "DS: 12 mA typical per channel (WS2812B-2020-V6.i_channel); ASSUME: margin",
     "i_dark_ua": "ASSUME: 1 mA per LED (ADR-0004) with margin; DS: 1 uA max, unlit only",
     "HIGH_LOCKED": "ASSUME: 850 mA total (old step-2 lower bound) until TC-213",
-    "non_led_load_ua": "PLAN A8: (350 + 28) mA x 1.2"
+    "esp32c3": "PLAN A8: (350 + 28) mA x 1.2",
+    "esp32c6": "DS: limited (316 + 38) mA x 1.2, full (382 + 38) mA x 1.2; DEFAULT takes limited, the higher levels take full"
   }
 }

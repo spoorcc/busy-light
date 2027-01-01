@@ -869,5 +869,5 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
 - **Mitigated by:** ADR-0053 (small test lot, repair over USB, no eFuse, the C3 build stays)
 - **Residual risk (after mitigation):** Not assessed
-- **Verified by:** TBD (the plan for the ESP32-C6 names the tests)
+- **Verified by:** TC-407, TC-105, TC-109, TC-110, TC-399 and the procedure of plan 41, section 6.5. None of them ran on an ESP32-C6
 - **Status:** Draft (proposed by the assistant on 2027-01-01; the owner has not accepted it)

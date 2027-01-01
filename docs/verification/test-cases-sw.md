@@ -437,3 +437,12 @@
 - **Expected result / pass criteria:** see acceptance criteria of SW-044
 - **Automated:** TBD
 - **Evidence:** TBD
+
+### TC-407 Transmitter limit on a weak source
+
+- **Verifies:** SW-045
+- **Level:** Unit / integration / board
+- **Procedure:** plan 41, section 6.1, rows U1 to U5, U8, U12 and U13 on the PC. On a board: section 6.5, steps 6 and 7.
+- **Expected result / pass criteria:** see acceptance criteria of SW-045
+- **Automated:** no: step 5 of plan 41 writes `sw/app/tests/radio_limit/` and changes the present suites
+- **Evidence:** none for the ESP32-C6. The calls of the driver were tried on the ESP32-C3 (`docs/verification/reports/trial-radio-limit.md`, 2027-01-01)
