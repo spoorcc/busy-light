@@ -44,3 +44,23 @@ The comprehension pass matched the intended design. Findings that several review
 | 32 | Low | Supply limit of 200 mA stops a radio test | 6.5 | Changed |
 | 33 | Low | Test points may not be driven without power | 4.2 | Changed |
 | 34 | Low | Use the limited mode on each charger | Asked. The owner keeps two modes (D144); alternative b | Rejected by the owner |
+
+## Implementation readiness, first check (revision 2, commit f1bf90fc)
+A fifth stateless reviewer: **NO-GO**, 4 blocking and 18 smaller points. The architecture was accepted.
+
+| # | Finding | Resolution in revision 3 | Status |
+|---|---------|--------------------------|--------|
+| 35 | "Strong" had two definitions. A loose cable of 20 ms could give a restart, because of the back-off | Checked. Two conditions: the choice at the start, and "source is good now" (4.3); U3 also from HIGH_LOCKED | Changed |
+| 36 | The reading at the start raises the cap before the erases, or does not count while the cap is held | Checked. The count goes on during the hold, without a raise; time limit 1.5 s; SW-005 in the annex; U8 | Changed |
+| 37 | Two controlled files must change, and the plan had no gate for the owner | Checked. Named in step 7, with a gate before step 8 | Changed |
+| 38 | The heat check had no clear result | Checked. Fixed conditions for two cases; the download is measured on the first board (H6, 6.5) | Changed |
+| 39 | U11 in no step; form of the new data files not given | Steps 3 and 7; "New data" in section 5 | Changed |
+| 40 | The accepted ADR-0053 says that only the radio starts again | Checked. ADR-0053 stays as it is. ADR-0054 changes its condition 1, in step 2, for the owner to accept | Changed |
+| 41 | A radio that fails at the first start; no way for the mode to the radio code; the mode of the interface | 4.3, interfaces, step 1 | Changed |
+| 42 | The new event has no requirement | SW-036 in the annex | Changed |
+| 43 | SW-009 does not name the two supply lines for the C6 | Annex | Changed |
+| 44 | uart0, flash size and RAM limit of the C6 image | 4.4, step 3, 6.2. The present C3 build has the UART driver on, against SW-009 (6): not part of this plan, a point for the owner | Changed |
+| 45 | The simulation needs the option; step 5 needs step 3; wrong section numbers | Corrected | Changed |
+| 46 | Flash step of the first boards starts Wi-Fi at a limit of 200 mA | Image without Wi-Fi first (6.5) | Changed |
+| 47 | More fixed names and old sensor tests | Step 7 | Changed |
+| 48 | HW-004 and HW-007 are drafts | Not used as a base | Changed |
