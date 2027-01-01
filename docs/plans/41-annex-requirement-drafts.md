@@ -1,6 +1,6 @@
 # Plan 41, annex: requirement texts to approve
 
-- **Status:** Draft, revision 5. The owner approves these texts together with plan 41
+- **Status:** Approved (D145, revision 5). Record: `docs/journal/2027-01-01-owner-approval-plan-41.md`. Each text counts when its step puts it into `docs/requirements/`
 - **Values:** in square brackets until a board shows that they work
 - **Scope:** the values for the ESP32-C3 stay valid for the development kit
 

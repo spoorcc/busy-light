@@ -1,13 +1,13 @@
 # 41 -- ESP32-C6 and orientation sensor in one board change (design doc)
 
-- **Status:** Draft, revision 5
+- **Status:** Approved by the owner on 2027-01-01 (D145, revision 5)
 - **Date:** 2027-01-01  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** hw and sw
 - **Requirements addressed:** HW-005, HW-006, HW-011, HW-025, HW-026, SW-005, SW-007, SW-009, SW-011, SW-024, SW-036, SW-037, SW-040, SYS-020, SYS-023. It also respects the drafts HW-004, HW-007 and SYS-047; nothing is built on them alone
 - **Requirement texts to approve with this plan:** [annex](41-annex-requirement-drafts.md)
 - **EGM review record:** RV-056
 - **Decision records:** ADR-0053 (Accepted), the decision for the sensor part (Accepted, on the branch of pull request 30; its number ADR-0040 is used on main for the flow engine, so it becomes ADR-0055 in step 6)
-- **Owner decisions:** D137 to D144. D109 and D111 in this plan are those of `docs/journal/2026-12-18-hw-011-approval.md` on the branch; main has other decisions with these numbers
+- **Owner decisions:** D137 to D145. D109 and D111 in this plan are those of `docs/journal/2026-12-18-hw-011-approval.md` on the branch; main has other decisions with these numbers
 - **Replaces:** steps 4 to 7 of plan 30 (orientation sensor). Its steps 0 to 2 are done and their results are used here
 
 ## 1. Problem definition
@@ -314,7 +314,7 @@ The supply limit is 200 mA in steps 1 to 5, and 1 A from step 6, with the image 
 | No stock of the module in the 4 MB versions | Two versions in the records (N4 and H4). Checked again on the day of an order |
 | A changed pin in the schematic but not in the firmware | Test U11 compares both |
 
-**Open for the owner:** approval of this plan and of the annex, with the short overload of 4.3; ADR-0054 in step 2; the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
+**Open for the owner:** ADR-0054 in step 2; the controlled files in step 7; the place of the sensor in step 8; the size of the first lot, at the order.
 
 ## 8. Rollout, rollback and traceability
 - **Rollback of the board:** the stored board of the C3 stays in git and gets a tag before step 8. It is restored from git, not generated again.
