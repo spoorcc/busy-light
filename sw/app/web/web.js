@@ -220,6 +220,7 @@ function draw() {
 async function refresh(automatic) {
   clearTimeout(clock);
   if (work) { return; } // the upload asks by itself
+  const trial = firmware && !firmware.confirmed; // its end can come after the answer with the state
   const { code, data } = await ask("state", null, automatic ? { "X-Lumnal-Auto": "1" } : {});
   text("gone", code === 0 && screen !== "moving" ? NO_ANSWER + " Check that this device is in the same network." : "");
   if (code === 401) { logged_out(state ? "The session is over." : ""); return; }
@@ -237,7 +238,7 @@ async function refresh(automatic) {
     draw();
   }
   if (!document.hidden) {
-    const soon = next || (screen === "update" && firmware && (!firmware.confirmed || firmware.state !== "none")) || (code === 200 && [data.store, data.jenkins.store].includes("pending"));
+    const soon = next || trial || (screen === "update" && firmware && (!firmware.confirmed || firmware.state !== "none")) || (code === 200 && [data.store, data.jenkins.store].includes("pending"));
     clock = setTimeout(() => refresh(true), soon ? 1000 : POLL_MS);
   }
 }
