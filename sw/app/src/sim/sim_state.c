@@ -95,6 +95,13 @@ void sim_state_put_status(const struct sim_status *st)
 	(void)k_mutex_unlock(&lock);
 }
 
+void sim_state_strong_charger(void)
+{
+	k_mutex_lock(&lock, K_FOREVER);
+	wanted.cc_ok_1a5 = true;
+	k_mutex_unlock(&lock);
+}
+
 void sim_state_get_inputs(struct sim_inputs *out)
 {
 	(void)k_mutex_lock(&lock, K_FOREVER);

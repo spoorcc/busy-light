@@ -19,6 +19,8 @@ void app_power_cap_config(struct power_cap_config *cfg)
 			  [POWER_LEVEL_HIGH_LOCKED] = CONFIG_LUMNAL_BUDGET_HIGH_LOCKED_UA,
 			  [POWER_LEVEL_HIGH] = CONFIG_LUMNAL_BUDGET_HIGH_UA},
 	    .high_unlocked = IS_ENABLED(CONFIG_LUMNAL_HIGH_UNLOCKED),
+	    .radio_limit = IS_ENABLED(CONFIG_LUMNAL_RADIO_LIMIT),
+	    .weak_ms = CONFIG_LUMNAL_WEAK_SOURCE_MS,
 	};
 }
 

@@ -189,6 +189,11 @@ static int sim_join(const struct wifi_login *login, uint32_t attempt)
 	return 0;
 }
 
+/* The mode has no other effect here. power_cap_zephyr.c writes it in the log. */
+static void sim_full(bool full) { ARG_UNUSED(full); }
+
+static bool sim_ap_there(void) { return true; }
+
 static int sim_off(void) { return sim_join(NULL, 0U); }
 
 static void sim_pass(void) {}
@@ -230,11 +235,13 @@ static void sim_mac(uint8_t to[6])
 
 const struct wifi_port *wifi_port_get(void)
 {
-	static const struct wifi_port port = {.on = sim_on,
+	static const struct wifi_port port = {.full = sim_full,
+					      .on = sim_on,
 					      .off = sim_off,
 					      .pass = sim_pass,
 					      .scan = sim_scan,
 					      .ap = sim_ap,
+					      .ap_there = sim_ap_there,
 					      .ap_iface = sim_ap_iface,
 					      .join = sim_join,
 					      .address = sim_address,

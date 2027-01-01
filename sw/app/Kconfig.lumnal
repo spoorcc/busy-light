@@ -93,6 +93,26 @@ config LUMNAL_HIGH_UNLOCKED
 	help
 	  Stays n until TC-213 and a documented change of the table.
 
+config LUMNAL_RADIO_LIMIT
+	bool "Limit the radio on a weak source"
+	default y if SOC_SERIES_ESP32C6 || LUMNAL_SIM_PANEL
+	help
+	  SW-045, ADR-0054: for the board with the ESP32-C6. The simulation has it too, with the LED
+	  budgets of the ESP32-C3.
+
+config LUMNAL_WEAK_SOURCE_MS
+	int "Time of a weak source before the restart (ms)"
+	default 1000
+	range 700 5000
+	help
+	  SW-045 (2). Longer than the hold-off of the supply (600 ms).
+
+config LUMNAL_RADIO_CHOICE_MS
+	int "Longest wait for a stable reading of the source at the start (ms)"
+	default 1500
+	help
+	  SW-045 (1).
+
 config LUMNAL_STACK_GUARD
 	bool "Stack guard in hardware"
 	depends on SOC_SERIES_ESP32C3 || SOC_SERIES_ESP32C6

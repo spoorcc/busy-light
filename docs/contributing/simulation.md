@@ -44,6 +44,8 @@ Do this one time, in the root of the repository.
    ```
 
 2. Open `http://127.0.0.1:8081/` in a browser.
+   The source offers less than 1.5 A. To start with a strong source, use `scripts/sim_run.sh -- --strong-charger`.
+
 3. Set **Offers 1.5 A or more** to on. The ring becomes grey: the state is `unknown`.
 4. Click **success**. The ring becomes green.
 5. Push Ctrl+C in the terminal to stop the simulation.
@@ -134,6 +136,7 @@ to protect something.
 | Push receiver | `sw/app/sim_tests/test_push.py` | Messages over TLS, the token, the limits, clients that stop, the certificate and old states |
 | Button and resets | `sw/app/sim_tests/test_button.py` | The times of a press, both resets, a search of the flash file |
 | Wi-Fi | `sw/app/sim_tests/test_wifi.py` | Join, loss and return with simulated networks |
+| Radio mode | `sw/app/sim_tests/test_radio_mode.py` | The Wi-Fi mode with a strong and a weak source, the dark LEDs and the one restart when the source becomes weak |
 | Setup | `sw/app/sim_tests/test_setup.py` | The setup page in a browser and by raw requests: a wrong password, an open network, refused requests, and never HTTP and HTTPS at the same time |
 | Web interface | `sw/app/sim_tests/test_web.py`, `test_web_page.py` | The login, each setting, attacks, a new token, another network, and an open page beside ten messages; then the page in a browser at 320, 360 and 1100 px |
 | Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token, and the section "Ask Jenkins" of the page |

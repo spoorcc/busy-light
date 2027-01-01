@@ -1,0 +1,10 @@
+--- a/sw/app/src/wifi/radio_limit.c
++++ b/sw/app/src/wifi/radio_limit.c
+@@ -68,7 +68,6 @@
+ 	rc = (rc == 0) ? l->calls->no_11b() : rc;
+ 	rc = (rc == 0) ? l->calls->start() : rc;
+ 	rc = (rc == 0) ? l->calls->set_power(RADIO_LIMIT_POWER) : rc;
+-	rc = (rc == 0) ? read_back(l) : rc;
+ 	if (rc != 0) {
+ 		return fail(l, now_ms);
+ 	}

@@ -48,4 +48,17 @@ ZTEST(restart_hw, test_the_values)
 	zassert_equal(restart_hw_pause_s(), 0U);
 }
 
+/* SW-045 (3) */
+ZTEST(restart_hw, test_the_weak_source)
+{
+	zassert_false(restart_hw_weak_source(), "a power-on");
+	restart_hw_set_weak_source(true);
+	zassert_true(restart_hw_weak_source());
+	restart_hw_set_pause_s(0U);
+	restart_hw_set_reset(RESET_NONE);
+	zassert_true(restart_hw_weak_source(), "the three do not mix");
+	restart_hw_set_weak_source(false);
+	zassert_false(restart_hw_weak_source());
+}
+
 ZTEST_SUITE(restart_hw, NULL, NULL, NULL, NULL, NULL);

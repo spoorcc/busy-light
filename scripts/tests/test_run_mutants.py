@@ -110,17 +110,20 @@ while [[ $# -gt 0 ]]; do
 done
 mkdir -p "$out"
 mutated=0
+more=
 grep -q 'return 2' "$dir/../../src/x.c" && mutated=1
 case "$FAKE_MODE" in
   kill) [[ $mutated -eq 1 ]] && status=failed || status=passed ;;
   pass) status=passed ;;
   fail) status=failed ;;
   build) [[ $mutated -eq 1 ]] && status=error || status=passed ;;
+  skip) [[ $mutated -eq 1 ]] && status=failed || status=passed; more=',{"status":"skipped"}' ;;
+  allskip) status=skipped ;;
   none) exit 0 ;;
   *) exit 3 ;;
 esac
-printf '{"testsuites":[{"name":"s","status":"%s","testcases":[{"status":"%s"}]}]}' \\
-  "$status" "$status" >"$out/twister.json"
+printf '{"testsuites":[{"name":"s","status":"%s","testcases":[{"status":"%s"}%s]}]}' \\
+  "$status" "$status" "$more" >"$out/twister.json"
 exit 0
 """
 ORIGINAL = "int f(void) { return 1; }\n"
@@ -186,6 +189,18 @@ def test_a_build_error_is_not_a_kill(tmp_path: Path) -> None:
     done = run_script(tmp_path, fake_tree(tmp_path), "build")
     assert done.returncode == 1
     assert "BUILD ERROR (not killed)" in done.stdout
+
+
+def test_a_case_that_one_scenario_skips_does_not_stop_the_check(tmp_path: Path) -> None:
+    done = run_script(tmp_path, fake_tree(tmp_path), "skip")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "every mutant killed" in done.stdout
+
+
+def test_a_suite_that_skips_every_case_is_not_a_result(tmp_path: Path) -> None:
+    done = run_script(tmp_path, fake_tree(tmp_path), "allskip")
+    assert done.returncode == 1
+    assert "BASELINE" in done.stdout
 
 
 def test_a_run_without_a_result_fails(tmp_path: Path) -> None:

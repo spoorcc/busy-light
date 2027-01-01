@@ -25,7 +25,7 @@ SUBSET="${2:-1/1}"
 case "$PART" in all | unit | sanitize) ;; *) echo "ci_sw: unknown part $PART" >&2; exit 2 ;; esac
 SRC=sw/app/src
 PURE_C=(button/button device_pattern reset power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records wifi/wifi_plan wifi/wifi_record
-  wifi/captive_dns net/push_body net/text_out web/web_json web/web_login
+  wifi/captive_dns wifi/radio_limit net/push_body net/text_out web/web_json web/web_login
   poll/connection poll/jenkins_body poll/poll_plan update/image_check update/update_rx update/update_confirm update/update_record)
 # Flow modules (plan 30): FULL_FLOW needs 100 % statements and branches, the others 90 % and 80 %.
 FULL_FLOW=(flow_parse flow_validate flow_hosts flow_nodes_logic flow_engine flow_fx flow_safety)
@@ -104,7 +104,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
     --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(' --merge-mode-functions separate \
     --filter "$ROOT/$SRC/.*" --json "$TWISTER_OUT/coverage.json"
   gcov_args=(-r "$ROOT" -a "$TWISTER_OUT/coverage.json" --merge-mode-functions separate)
-  for m in button/button device_pattern power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit net/text_out wifi/wifi_plan wifi/wifi_record wifi/captive_dns web/web_json web/web_login \
+  for m in button/button device_pattern power_cap led_out frame_mux crc32 cfg/cfg_store cfg/cfg_records net/http_request net/push_body net/push_http net/net_limit net/text_out wifi/wifi_plan wifi/wifi_record wifi/captive_dns wifi/radio_limit web/web_json web/web_login \
     poll/connection poll/jenkins_body poll/poll_http poll/poll_plan poll/poll_lookup poll/poll_clock update/image_check update/update_rx update/update_confirm update/update_record \
     "${FULL_FLOW[@]/#/flow/}"; do
     gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/$m.c" --txt --fail-under-line 100 \
@@ -114,7 +114,7 @@ if compgen -G "sw/app/tests/*/testcase.yaml" >/dev/null || compgen -G "sw/app/te
   # source with GCOVR_EXCL_START: it never returns).
   gcovr "${gcov_args[@]}" --filter "$ROOT/$SRC/.*" --exclude "$ROOT/$SRC/(button/button|device_pattern|power_cap|led_out|frame_mux|crc32)\.c" \
     --exclude "$ROOT/$SRC/cfg/cfg_(store|records)\.c" --exclude "$ROOT/$SRC/net/(http_request|push_body|push_http|net_limit|text_out)\.c" \
-    --exclude "$ROOT/$SRC/(wifi/(wifi_plan|wifi_record|captive_dns)|web/web_(json|login))\.c" \
+    --exclude "$ROOT/$SRC/(wifi/(wifi_plan|wifi_record|captive_dns|radio_limit)|web/web_(json|login))\.c" \
     --exclude "$ROOT/$SRC/poll/(connection|jenkins_body|poll_http|poll_plan|poll_lookup|poll_clock)\.c" \
     --exclude "$ROOT/$SRC/update/(image_check|update_rx|update_confirm|update_record)\.c" \
     --exclude "$ROOT/$SRC/flow/flow_(parse|validate|hosts|nodes_logic|engine|fx|safety)\.c" \

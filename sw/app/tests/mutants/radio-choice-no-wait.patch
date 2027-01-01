@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap_zephyr.c
++++ b/sw/app/src/power_cap_zephyr.c
+@@ -248,7 +248,7 @@
+ 	}
+ 	power_cap_zephyr_pass();
+ 	while (!power_cap_reads_stable(&pc) &&
+-	       ((k_uptime_get_32() - begin) < CONFIG_LUMNAL_RADIO_CHOICE_MS)) {
++	       ((k_uptime_get_32() - begin) < 1U)) {
+ 		k_msleep(CONFIG_LUMNAL_LOOP_MS);
+ 		power_cap_zephyr_pass();
+ 	}

@@ -1,6 +1,6 @@
 # ADR-0054: The radio mode is chosen one time at the start
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, Ben Spoor, 2027-01-01, D149; recorded by the assistant, `docs/journal/2027-01-01-owner-acceptance-adr-0054.md`)
 - **Date:** 2027-01-01
 - **Deciders / reviewers:** Ben Spoor (owner); goldfish review of plan 41 (RV-056)
 - **Related:** SYS-020, SYS-012, SW-005, SW-007, SW-009, SW-011, SW-045, ADR-0053, RISK-076, DEV-016, plan 41

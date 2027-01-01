@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -295,7 +295,7 @@
+ static void start_join(void)
+ {
+ 	static struct wifi_connect_req_params p;
+-	int rc = radio_begin();
++	int rc = 0;
+ 
+ 	if (rc != 0) {
+ 		return; /* the login waits */

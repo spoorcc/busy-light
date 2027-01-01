@@ -444,5 +444,5 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 41, section 6.1, rows U1 to U5, U8, U12 and U13 on the PC. On a board: section 6.5, steps 6 and 7.
 - **Expected result / pass criteria:** see acceptance criteria of SW-045
-- **Automated:** no: step 5 of plan 41 writes `sw/app/tests/radio_limit/` and changes the present suites
-- **Evidence:** none for the ESP32-C6. The calls of the driver were tried on the ESP32-C3 (`docs/verification/reports/trial-radio-limit.md`, 2027-01-01)
+- **Automated:** the rows on the PC: `sw/app/tests/radio_limit/`, `power_cap/`, `power_cap_zephyr/`, `restart_hw/`, `app_start/`, `wifi_port/` and `wifi_thread/`, and `sw/app/sim_tests/test_radio_mode.py`. No: the steps on a board
+- **Evidence:** the rows on the PC passed (`docs/verification/reports/radio-mode-tests.md`, 2027-01-01). None on an ESP32-C6. The calls of the driver were tried on the ESP32-C3 (`docs/verification/reports/trial-radio-limit.md`, 2027-01-01)

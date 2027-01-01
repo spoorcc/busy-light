@@ -1,0 +1,10 @@
+--- a/sw/app/src/wifi/radio_limit.c
++++ b/sw/app/src/wifi/radio_limit.c
+@@ -9,7 +9,6 @@
+ 	l->on = false;
+ 	l->failed = true;
+ 	l->failed_ms = now_ms;
+-	l->stuck = l->calls->stop() != 0;
+ 	return -EIO;
+ }
+ 

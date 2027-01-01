@@ -92,6 +92,10 @@ static struct {
 	uint32_t feeds;	 /* during the scan */
 	int answer;
 	bool high; /* the current rose */
+	bool full;
+	uint32_t modes; /* calls of full */
+	uint32_t calls_before;
+	uint32_t bad;	/* so many calls give `answer` */
 } radio;
 
 /* A scan of 5 s, longer than the time after which the current rises. */
@@ -107,7 +111,7 @@ static int radio_on(void (*pass)(void))
 		k_msleep(20);
 	}
 	radio.feeds = hw_fake.wdt_feeds - feeds;
-	return radio.answer;
+	return (radio.calls <= radio.bad) ? radio.answer : 0;
 }
 
 static void radio_mac(uint8_t to[6])
@@ -115,7 +119,14 @@ static void radio_mac(uint8_t to[6])
 	(void)memcpy(to, ((uint8_t[]){1, 2, 3, 0xA1, 0xB2, 0xC3}), 6U);
 }
 
-static const struct wifi_port port = {.on = radio_on, .mac = radio_mac};
+static void radio_full(bool full)
+{
+	radio.calls_before = radio.calls;
+	radio.full = full;
+	radio.modes++;
+}
+
+static const struct wifi_port port = {.full = radio_full, .on = radio_on, .mac = radio_mac};
 
 /* A flash that takes 500 ms for an erase, longer than the mux waits for the flow thread. */
 static int slow_erase(void *user, uint32_t offset, size_t len)
@@ -364,8 +375,10 @@ ZTEST(app_start, test_no_flash)
 ZTEST(app_start, test_no_radio)
 {
 	radio.answer = -EIO;
+	radio.bad = UINT32_MAX;
 	zassert_ok(app_start(&slow_flash, &port, false, &identity));
 	zassert_equal(identity, -ENOTSUP);
+	zassert_equal(radio.calls, 3U);
 	zassert_not_equal(first_light(), 0U);
 	power_cap_start(POWER_RESET_POWER_ON);
 	before(NULL);
@@ -374,6 +387,33 @@ ZTEST(app_start, test_no_radio)
 	before(NULL);
 	zassert_ok(app_start(&slow_flash, &port, false, &identity));
 	zassert_ok(identity);
+}
+#endif
+
+#if defined(CONFIG_LUMNAL_PUSH)
+/* TC-407, row U8 of plan 41 (SW-045): one fault of the radio, and the mode before the first scan. */
+ZTEST(app_start, test_u8_a_radio_that_fails_one_time)
+{
+	int64_t end;
+
+	radio.answer = -EIO;
+	radio.bad = 1U;
+	zassert_ok(app_start(&slow_flash, &port, false, &identity));
+	end = k_uptime_get();
+	zassert_ok(identity);
+	zassert_equal(radio.calls, 2U);
+	zassert_equal(radio.modes, 1U);
+	zassert_equal(radio.calls_before, 0U, "before the first scan");
+	zassert_true(radio.full, "1.5 A, and the ESP32-C3 has no limit");
+	zassert_false(radio.high, "no raise before the last erase");
+	while (power_cap_level(power_cap_zephyr_ctx()) == POWER_LEVEL_DEFAULT) {
+		zassert_true((k_uptime_get() - end) <= 50, "the count went on");
+		loop(20U);
+	}
+	before(NULL);
+	zassert_ok(gpio_emul_input_set(DEVICE_DT_GET(DT_NODELABEL(gpio0)), 0, 1)); /* 500 mA */
+	zassert_ok(app_start(&slow_flash, &port, false, &identity));
+	zassert_equal(radio.full, !IS_ENABLED(CONFIG_LUMNAL_RADIO_LIMIT));
 }
 #endif
 

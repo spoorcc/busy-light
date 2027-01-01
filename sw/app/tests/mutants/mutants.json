@@ -1722,6 +1722,118 @@
       "file": "sw/app/src/web/web_login.c",
       "suite": "web_login",
       "description": "A session that a new login replaces does not end its update."
+    },
+    {
+      "name": "radio-weak-word-ignored",
+      "patch": "radio-weak-word-ignored.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The full radio is chosen again after a restart by a weak source: a restart loop."
+    },
+    {
+      "name": "radio-full-dark-not",
+      "patch": "radio-full-dark-not.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The LEDs stay on with the full radio on a weak source."
+    },
+    {
+      "name": "radio-edge-not-dark",
+      "patch": "radio-edge-not-dark.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "With the full radio the LEDs go dark only after the next step, not at the edge."
+    },
+    {
+      "name": "radio-stuck-lit",
+      "patch": "radio-stuck-lit.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The LEDs stay on when the radio has no limit and does not stop."
+    },
+    {
+      "name": "radio-weak-time",
+      "patch": "radio-weak-time.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The time of a weak source starts again in each step: no restart."
+    },
+    {
+      "name": "hold-raises",
+      "patch": "hold-raises.patch",
+      "file": "sw/app/src/power_cap.c",
+      "suite": "power_cap",
+      "description": "The level rises while the start or an update holds it."
+    },
+    {
+      "name": "radio-weak-not-kept",
+      "patch": "radio-weak-not-kept.patch",
+      "file": "sw/app/src/power_cap_zephyr.c",
+      "suite": "power_cap_zephyr",
+      "description": "The reason of the restart is lost: a second restart comes."
+    },
+    {
+      "name": "radio-choice-no-wait",
+      "patch": "radio-choice-no-wait.patch",
+      "file": "sw/app/src/power_cap_zephyr.c",
+      "suite": "power_cap_zephyr",
+      "description": "The mode is chosen before the reading is stable."
+    },
+    {
+      "name": "radio-mode-after-scan",
+      "patch": "radio-mode-after-scan.patch",
+      "file": "sw/app/src/app_start.c",
+      "suite": "app_start",
+      "description": "The radio starts without a chosen mode."
+    },
+    {
+      "name": "radio-limit-no-read-back",
+      "patch": "radio-limit-no-read-back.patch",
+      "file": "sw/app/src/wifi/radio_limit.c",
+      "suite": "radio_limit",
+      "description": "A power that is too high after the start is not seen."
+    },
+    {
+      "name": "radio-limit-keeps-on",
+      "patch": "radio-limit-keeps-on.patch",
+      "file": "sw/app/src/wifi/radio_limit.c",
+      "suite": "radio_limit",
+      "description": "The radio stays on without a limit after a fault."
+    },
+    {
+      "name": "radio-limit-no-wait",
+      "patch": "radio-limit-no-wait.patch",
+      "file": "sw/app/src/wifi/radio_limit.c",
+      "suite": "radio_limit",
+      "description": "After a fault the radio is tried again without the wait of 30 s."
+    },
+    {
+      "name": "radio-ap-stop-no-limit",
+      "patch": "radio-ap-stop-no-limit.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "The end of the setup network starts the radio without the limits after a fault."
+    },
+    {
+      "name": "radio-join-no-limit",
+      "patch": "radio-join-no-limit.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A join starts the radio without the limits."
+    },
+    {
+      "name": "radio-pass-no-look",
+      "patch": "radio-pass-no-look.patch",
+      "file": "sw/app/src/wifi/wifi_port_zephyr.c",
+      "suite": "wifi_port",
+      "description": "A power that the driver raises later is not seen."
+    },
+    {
+      "name": "radio-ap-lost-open",
+      "patch": "radio-ap-lost-open.patch",
+      "file": "sw/app/src/wifi/wifi_thread.c",
+      "suite": "wifi_thread",
+      "description": "The setup network does not come back after a fault of the radio."
     }
   ]
 }

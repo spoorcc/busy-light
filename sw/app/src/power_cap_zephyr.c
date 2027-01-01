@@ -8,8 +8,10 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/atomic.h>
 
 #include "power_cap_hw.h"
+#include "restart_hw.h"
 
 LOG_MODULE_REGISTER(power_cap_zephyr, LOG_LEVEL_INF);
 
@@ -34,6 +36,7 @@ static bool lock_logged;
 static bool watchdog_reset;
 static void (*frame_hook)(void *user, uint32_t now_ms);
 static void *frame_hook_user;
+static atomic_t radio_stuck; /* written by the Wi-Fi thread */
 
 /* ---- ops of power_cap ---- */
 
@@ -169,6 +172,10 @@ int power_cap_zephyr_init(const struct power_cap_config *cfg, const struct led_o
 	supply_first = supply_good();
 	cause = power_cap_hw_reset_cause();
 	watchdog_reset = cause == POWER_RESET_WATCHDOG;
+	if (cause == POWER_RESET_POWER_ON) {
+		restart_hw_set_weak_source(false); /* SW-045 (3): one restart for each power-up */
+	}
+	(void)atomic_set(&radio_stuck, 0);
 	power_cap_hw_store_read(&retained);
 	power_cap_boot(&pc, cause, supply_first, &retained);
 	lock_logged = false;
@@ -211,6 +218,7 @@ void power_cap_zephyr_pass(void)
 	/* A failed read is low: GATE_OK_RB low and a default advertisement both give DEFAULT. */
 	in.cc_high = (cc > 0);
 	in.supply_ok = supply_good();
+	in.radio_stuck = atomic_get(&radio_stuck) != 0;
 	if (frame_hook != NULL) {
 		frame_hook(frame_hook_user, k_uptime_get_32());
 	}
@@ -221,9 +229,35 @@ void power_cap_zephyr_pass(void)
 		lock_logged = true;
 		LOG_WRN("power cap locked at DEFAULT until the next power-up (SW-007)");
 	}
+	if (power_cap_restart_wanted(&pc)) {
+		LOG_WRN("the source is weaker: restart with the limited radio (SW-045)");
+		restart_hw_set_weak_source(true);
+		restart_hw_now();
+	}
 }
 
-void power_cap_zephyr_hold(bool hold) { power_cap_set_inputs_valid(&pc, !hold); }
+void power_cap_zephyr_hold(bool hold) { power_cap_hold(&pc, hold); }
+
+bool power_cap_zephyr_choose_radio(void)
+{
+	uint32_t begin = k_uptime_get_32();
+	bool full;
+
+	if (!pc.cfg.radio_limit) {
+		return true;
+	}
+	power_cap_zephyr_pass();
+	while (!power_cap_reads_stable(&pc) &&
+	       ((k_uptime_get_32() - begin) < CONFIG_LUMNAL_RADIO_CHOICE_MS)) {
+		k_msleep(CONFIG_LUMNAL_LOOP_MS);
+		power_cap_zephyr_pass();
+	}
+	full = power_cap_choose_radio(&pc, restart_hw_weak_source());
+	LOG_INF("radio mode: %s", full ? "full" : "limited");
+	return full;
+}
+
+void power_cap_zephyr_radio_stuck(bool stuck) { (void)atomic_set(&radio_stuck, stuck ? 1 : 0); }
 
 /* GCOVR_EXCL_START: the loop never returns, so no host test can run it; the pass inside it is
  * tested (power_cap_zephyr suite) and the loop itself is run by the native_sim app build. */

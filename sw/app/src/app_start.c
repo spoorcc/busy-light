@@ -23,12 +23,27 @@
 LOG_MODULE_REGISTER(app_start, LOG_LEVEL_INF);
 
 #define NAME_MAX_LEN 32U
+#define RADIO_TRIES 3U
+#define RADIO_AGAIN_MS 1000U
 #define FIRST_FLOW_MS 40 /* the flow thread runs one time before the loop looks for it */
 
 #if defined(CONFIG_LUMNAL_PUSH)
 static const struct wifi_port *radio; /* for radio_on */
 
-static int radio_on(void) { return (radio == NULL) ? -ENODEV : radio->on(power_cap_zephyr_pass); }
+/* A limit of the radio can fail one time (SW-045 (4)). */
+static int radio_on(void)
+{
+	int rc = (radio == NULL) ? -ENODEV : radio->on(power_cap_zephyr_pass);
+
+	for (uint32_t i = 1U; (radio != NULL) && (rc != 0) && (i < RADIO_TRIES); i++) {
+		for (uint32_t t = 0U; t < RADIO_AGAIN_MS; t += CONFIG_LUMNAL_LOOP_MS) {
+			k_msleep(CONFIG_LUMNAL_LOOP_MS);
+			power_cap_zephyr_pass();
+		}
+		rc = radio->on(power_cap_zephyr_pass);
+	}
+	return rc;
+}
 #endif
 
 /* The other areas. Each can take 4.8 s for its erases too, so a pass feeds the watchdog before and
@@ -45,6 +60,7 @@ static int load_network_areas(const struct app_flash *flash, const struct wifi_p
 
 	radio = port;
 	if (port != NULL) {
+		port->full(power_cap_zephyr_choose_radio()); /* before the first scan */
 		port->mac(from.mac);
 	}
 	power_cap_zephyr_pass();

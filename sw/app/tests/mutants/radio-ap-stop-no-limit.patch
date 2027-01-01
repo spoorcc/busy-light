@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_port_zephyr.c
++++ b/sw/app/src/wifi/wifi_port_zephyr.c
+@@ -425,7 +425,7 @@
+  * after a fault this waits for a radio with its limits. */
+ static int ap_stop(void)
+ {
+-	int rc = radio_begin();
++	int rc = 0;
+ 
+ 	rc = (rc == 0) ? net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U) : rc;
+ 	ap_stays = rc != 0;

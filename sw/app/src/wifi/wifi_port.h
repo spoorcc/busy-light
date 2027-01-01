@@ -7,6 +7,7 @@
 #ifndef LUMNAL_WIFI_PORT_H
 #define LUMNAL_WIFI_PORT_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <zephyr/net/net_if.h>
@@ -21,12 +22,16 @@ struct wifi_net {
 };
 
 struct wifi_port {
+	/* SW-045: the radio mode, one time, before each other call. Without it: limited. */
+	void (*full)(bool full);
 	/* Starts the radio, scans, and waits at most 5 s with `pass`. 0 or a negative errno. */
 	int (*on)(void (*pass)(void));
 	int (*off)(void);
 	void (*pass)(void); /* two times in a second: the work that an event left */
 	int (*scan)(void);
 	int (*ap)(const char *ssid, const char *password); /* NULL: off */
+	/* False after a fault of the radio; then call ap() again. -EBUSY: not yet. */
+	bool (*ap_there)(void);
 	struct net_if *(*ap_iface)(void); /* of the access point; NULL: only the simulation */
 	/* NULL: leave. The events of this join have the number `attempt`. */
 	int (*join)(const struct wifi_login *login, uint32_t attempt);

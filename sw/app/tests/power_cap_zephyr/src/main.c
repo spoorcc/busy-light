@@ -17,6 +17,7 @@
 #include <zephyr/ztest.h>
 
 #include "app_config.h"
+#include "fake_restart.h"
 #include "fakes.h"
 #include "led_driver_stub.h"
 #include "power_cap_zephyr.h"
@@ -58,6 +59,7 @@ static void before(void *unused)
 	ARG_UNUSED(unused);
 	prepare_pins(); /* may call the callbacks of the previous start: reset the fakes after it */
 	hw_fake_reset();
+	fake_restart = (struct fake_restart){0};
 	led_stub_reset();
 	app_power_cap_config(&pcfg);
 	app_led_out_config(&lcfg);
@@ -475,4 +477,140 @@ ZTEST(power_cap_glue, test_the_hold_of_the_start)
 	power_cap_zephyr_hold(true);
 	power_cap_zephyr_pass();
 	zassert_equal(power_cap_level(power_cap_zephyr_ctx()), POWER_LEVEL_DEFAULT);
+}
+
+/* ---- TC-407: the radio mode (SW-045, plan 41 section 4.3) ---- */
+
+static uint32_t budget(void) { return power_cap_budget_ua(power_cap_zephyr_ctx()); }
+
+static uint32_t lit(void)
+{
+	uint32_t sum = 0U;
+
+	for (size_t i = 0U; i < lcfg.n_led; i++) {
+		sum += led_stub.last[i].r + led_stub.last[i].g + led_stub.last[i].b;
+	}
+	return sum;
+}
+
+static void restart(enum power_reset_cause cause)
+{
+	prepare_pins();
+	hw_fake.cause = cause;
+	start();
+	power_cap_zephyr_hold(true);
+}
+
+static bool choose(uint32_t at_least_ms, uint32_t at_most_ms)
+{
+	int64_t begin = k_uptime_get();
+	uint32_t feeds = hw_fake.wdt_feeds;
+	bool full = power_cap_zephyr_choose_radio();
+	int64_t ms = k_uptime_get() - begin;
+
+	zassert_true((ms >= at_least_ms) && (ms <= at_most_ms), "%d ms", (int)ms);
+	zassert_true((at_least_ms == 0U) || (hw_fake.wdt_feeds > (feeds + 20U)), "fed");
+	return full;
+}
+
+/* U1: the time of the choice, and the word of an earlier restart. */
+ZTEST(power_cap_glue, test_tc407_u1_the_choice)
+{
+	if (!IS_ENABLED(CONFIG_LUMNAL_RADIO_LIMIT)) {
+		restart(POWER_RESET_POWER_ON);
+		inputs(0, 1);
+		zassert_true(choose(0U, 0U), "no limit and no wait on the ESP32-C3");
+		passes(3000U);
+		zassert_equal(budget(), pcfg.budget_ua[POWER_LEVEL_DEFAULT]);
+		zassert_equal(fake_restart.restarts, 0U);
+		ztest_test_skip();
+	}
+	restart(POWER_RESET_POWER_ON);
+	zassert_true(choose(500U, 850U));
+	restart(POWER_RESET_POWER_ON);
+	inputs(0, 1);
+	zassert_false(choose(500U, 850U), "500 mA");
+	inputs(1, 0);
+	restart(POWER_RESET_POWER_ON);
+	zassert_false(choose(1500U, 1550U), "no good supply");
+	inputs(1, 1);
+	fake_restart.weak_source = true;
+	restart(POWER_RESET_OTHER);
+	zassert_false(choose(500U, 850U), "an earlier restart");
+	zassert_true(fake_restart.weak_source, "it stays");
+	restart(POWER_RESET_POWER_ON);
+	zassert_false(fake_restart.weak_source, "a power-up");
+	zassert_true(choose(500U, 850U));
+}
+
+/* U3 and U7: CC_OK_1A5, HOLD_OK and FAULT_N, each alone, also during an update (held). */
+ZTEST(power_cap_glue, test_tc407_u3_the_source_falls)
+{
+	static const int pins[] = {PIN_CC, PIN_SUPPLY, PIN_FAULT};
+	struct led_rgb frame[36] = {{40U, 0U, 0U}}; /* the low budget can show it */
+
+	Z_TEST_SKIP_IFNDEF(CONFIG_LUMNAL_RADIO_LIMIT);
+	for (uint32_t run = 0U; run < 6U; run++) {
+		const int pin = pins[run % 3U];
+
+		fake_restart = (struct fake_restart){0};
+		hw_fake_reset();
+		inputs(1, 1);
+		restart(POWER_RESET_POWER_ON);
+		zassert_true(power_cap_zephyr_choose_radio());
+		power_cap_zephyr_hold(run >= 3U);
+		(void)led_out_submit(power_cap_zephyr_led_out(), frame);
+		passes(100U);
+		zassert_not_equal(lit(), 0U, "the picture of an update is not dark (U6)");
+		for (uint32_t ms = 600U; ms <= 1100U; ms += 500U) {
+			zassert_ok(gpio_emul_input_set(gpio_dev, pin, (pin == PIN_CC) ? 1 : 0));
+			power_cap_zephyr_pass();
+			zassert_equal(lit(), 0U, "dark in the first pass");
+			passes(ms);
+			zassert_equal(budget(), 0U);
+			zassert_equal(fake_restart.restarts > 0U, ms > 1000U, "%u", run);
+			zassert_equal(fake_restart.weak_source, ms > 1000U);
+			inputs(1, 1);
+			passes(40U);
+			zassert_not_equal(lit(), 0U, "good again");
+		}
+	}
+}
+
+/* U4: a source that changes each 2 s. */
+ZTEST(power_cap_glue, test_tc407_u4_one_restart)
+{
+	uint32_t restarts = 0U;
+
+	Z_TEST_SKIP_IFNDEF(CONFIG_LUMNAL_RADIO_LIMIT);
+	restart(POWER_RESET_POWER_ON);
+	zassert_true(power_cap_zephyr_choose_radio());
+	power_cap_zephyr_hold(false);
+	for (uint32_t t = 0U; t < 600000U; t += 20U) {
+		inputs(((t / 2000U) % 2U) == 0U ? 1 : 0, 1);
+		power_cap_zephyr_pass();
+		if (fake_restart.restarts > 0U) {
+			fake_restart.restarts = 0U;
+			restarts++;
+			restart(POWER_RESET_OTHER);
+			zassert_false(power_cap_zephyr_choose_radio());
+			power_cap_zephyr_hold(false);
+		}
+		k_msleep(20);
+	}
+	zassert_equal(restarts, 1U);
+	zassert_true(budget() >= pcfg.budget_ua[POWER_LEVEL_DEFAULT]);
+}
+
+ZTEST(power_cap_glue, test_tc407_a_stuck_radio)
+{
+	start();
+	passes(100U);
+	power_cap_zephyr_radio_stuck(true);
+	power_cap_zephyr_pass();
+	zassert_equal(budget(), 0U);
+	power_cap_zephyr_radio_stuck(false);
+	power_cap_zephyr_pass();
+	zassert_not_equal(budget(), 0U);
+	zassert_equal(fake_restart.restarts, 0U, "no loop of restarts");
 }

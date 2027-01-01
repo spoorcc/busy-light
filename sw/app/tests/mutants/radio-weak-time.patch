@@ -1,0 +1,11 @@
+--- a/sw/app/src/power_cap.c
++++ b/sw/app/src/power_cap.c
+@@ -235,7 +235,7 @@
+ {
+ 	bool good = c->inputs_valid && in->supply_ok && in->cc_high;
+ 
+-	if (c->source_good && !good) {
++	if (!good) {
+ 		c->weak_since_ms = c->last_ms;
+ 	}
+ 	c->source_good = good;

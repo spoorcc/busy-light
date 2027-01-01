@@ -20,7 +20,10 @@
 #include <zephyr/net/net_mgmt.h>
 #include <zephyr/net/wifi_mgmt.h>
 
+#include "event_log.h"
 #include "net/setup_net.h"
+#include "power_cap_zephyr.h"
+#include "radio_limit.h"
 #include "wifi_port.h"
 #include "wifi_radio.h"
 
@@ -63,7 +66,12 @@ static struct {
 	bool left; /* the next client must get the address */
 } client;
 
-/* Only the Wi-Fi thread. */
+static const struct radio_limit_calls radio = {wifi_radio_stop, wifi_radio_no_11b, wifi_radio_start,
+					       wifi_radio_set_power, wifi_radio_get_power};
+
+/* Only the Wi-Fi thread, and before it on(). */
+static struct radio_limit limit = {.calls = &radio,
+				   .full = !IS_ENABLED(CONFIG_LUMNAL_RADIO_LIMIT)};
 static bool ap_stays; /* the driver did not stop the setup network */
 static bool dhcp_on;
 static bool ap_on;
@@ -252,14 +260,46 @@ NET_MGMT_REGISTER_EVENT_HANDLER(lumnal_address, NET_EVENT_IPV4_DHCP_BOUND, on_ad
 
 /* ---- the Wi-Fi thread ---- */
 
-static int driver_scan(void) { return net_mgmt(NET_REQUEST_WIFI_SCAN, sta(), NULL, 0U); }
+static void ap_down(void);
+
+/* The result of radio_limit_begin or radio_limit_look. After a fault nothing is in the air. */
+static int limited(int rc)
+{
+	power_cap_zephyr_radio_stuck(limit.stuck);
+	if (rc != -EIO) {
+		return rc;
+	}
+	LOG_ERR("the limit of the radio failed%s", limit.stuck ? ", and it does not stop" : "");
+	event_log_add(EV_RADIO);
+	take();
+	lost();
+	give();
+	if (ap_on) {
+		ap_down();
+	}
+	return rc;
+}
+
+static int radio_begin(void) { return limited(radio_limit_begin(&limit, k_uptime_get_32())); }
+static int radio_look(void) { return limited(radio_limit_look(&limit, k_uptime_get_32())); }
+
+static int driver_scan(void)
+{
+	int rc = radio_begin();
+
+	rc = (rc == 0) ? net_mgmt(NET_REQUEST_WIFI_SCAN, sta(), NULL, 0U) : rc;
+	return (rc == 0) ? radio_look() : rc;
+}
 
 /* The driver must have nothing. Its events can come before this returns. */
 static void start_join(void)
 {
 	static struct wifi_connect_req_params p;
-	int rc;
+	int rc = radio_begin();
 
+	if (rc != 0) {
+		return; /* the login waits */
+	}
 	p = (struct wifi_connect_req_params){.ssid = (const uint8_t *)want.ssid,
 					     .ssid_length = (uint8_t)strlen(want.ssid),
 					     .security = WIFI_SECURITY_TYPE_NONE,
@@ -296,6 +336,7 @@ static void start_join(void)
 	if (rc == -EALREADY) {
 		(void)net_mgmt(NET_REQUEST_WIFI_DISCONNECT, sta(), NULL, 0U);
 	}
+	(void)radio_look();
 }
 
 static void follow_link(void)
@@ -380,17 +421,20 @@ static void follow_clients(void)
 	}
 }
 
-/* 0: it is off. */
+/* 0: it is off. The driver starts the radio here, and a start brings an old access point back. So
+ * after a fault this waits for a radio with its limits. */
 static int ap_stop(void)
 {
-	int rc = net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U);
+	int rc = radio_begin();
 
+	rc = (rc == 0) ? net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, ap_iface(), NULL, 0U) : rc;
 	ap_stays = rc != 0;
 	return rc;
 }
 
 static void pass(void)
 {
+	(void)radio_look(); /* also after the events of a scan and a join */
 	follow_link();
 	follow_clients();
 	if (ap_stays) {
@@ -426,12 +470,13 @@ static int on(void (*each)(void))
 	take();
 	scan_done = false;
 	give();
+	radio_limit_try_now(&limit); /* the caller waits */
 	rc = driver_scan();
 	for (int32_t t = 0; (rc == 0) && (t < ON_MS) && scan_goes_on(); t += ON_LOOK_MS) {
 		each();
 		k_msleep(ON_LOOK_MS);
 	}
-	return rc;
+	return (rc == 0) ? radio_look() : rc;
 }
 
 static int join(const struct wifi_login *login, uint32_t number)
@@ -470,7 +515,11 @@ static int off(void)
 	take();
 	scan_later = false; /* it would start the radio again */
 	give();
-	stopped = wifi_radio_stop();
+	stopped = radio_limit_stop(&limit);
+	power_cap_zephyr_radio_stuck(limit.stuck);
+	if (stopped == 0) {
+		ap_stays = false; /* the same: no start */
+	}
 	return (rc != 0) ? rc : stopped;
 }
 
@@ -493,8 +542,11 @@ static int ap_up(const char *ssid, const char *password)
 					    .psk_length = (uint8_t)strlen(password),
 					    .security = WIFI_SECURITY_TYPE_PSK,
 					    .channel = SETUP_CHANNEL};
-	int rc;
+	int rc = radio_begin();
 
+	if (rc != 0) {
+		return rc;
+	}
 	(void)net_addr_pton(NET_AF_INET, CONFIG_LUMNAL_SETUP_MASK, &mask);
 	if ((net_if_ipv4_addr_add(ap_iface(), &own, NET_ADDR_MANUAL, 0U) == NULL) ||
 	    !net_if_ipv4_set_netmask_by_addr(ap_iface(), &own, &mask)) {
@@ -511,16 +563,27 @@ static int ap_up(const char *ssid, const char *password)
 	}
 	ap_on = true;
 	ap_stays = false;
-	return 0;
+	return radio_look(); /* it takes the access point away when it fails */
 }
 
 static int ap(const char *ssid, const char *password)
 {
+	int rc;
+
 	if (ssid != NULL) {
 		return ap_up(ssid, password);
 	}
 	ap_down();
-	return ap_stop();
+	rc = ap_stop();
+	(void)radio_look(); /* it can stop the radio */
+	return rc;
+}
+
+static bool ap_there(void) { return ap_on; }
+
+static void full(bool on_full)
+{
+	limit.full = on_full || !IS_ENABLED(CONFIG_LUMNAL_RADIO_LIMIT);
 }
 
 static uint32_t address(void)
@@ -542,11 +605,13 @@ static void mac(uint8_t to[6]) { (void)memcpy(to, net_if_get_link_addr(sta())->a
 
 const struct wifi_port *wifi_port_get(void)
 {
-	static const struct wifi_port port = {.on = on,
+	static const struct wifi_port port = {.full = full,
+					      .on = on,
 					      .off = off,
 					      .pass = pass,
 					      .scan = scan,
 					      .ap = ap,
+					      .ap_there = ap_there,
 					      .ap_iface = ap_iface,
 					      .join = join,
 					      .address = address,

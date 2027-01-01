@@ -1,0 +1,11 @@
+--- a/sw/app/src/wifi/wifi_thread.c
++++ b/sw/app/src/wifi/wifi_thread.c
+@@ -485,7 +485,7 @@
+ 		supervision_alive(SV_WIFI);
+ 		take_message();
+ 		port->pass();
+-		if (ap_on && !port->ap_there()) {
++		if (false) {
+ 			setup_network(false); /* a fault of the radio; below it comes back */
+ 		}
+ 		look_at_save();

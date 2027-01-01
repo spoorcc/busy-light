@@ -10,7 +10,9 @@
 #include <string.h>
 #include <strings.h>
 
+#include <cmdline.h>
 #include <mbedtls/platform_util.h>
+#include <soc.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/gpio/gpio_emul.h>
 #include <zephyr/kernel.h>
@@ -57,6 +59,40 @@ static void set_pin(const struct gpio_dt_spec *pin, bool active)
 	}
 }
 
+static void set_source(const struct sim_inputs *inputs)
+{
+	set_pin(&pin_cc, inputs->cc_ok_1a5);
+	set_pin(&pin_hold, inputs->hold_ok);
+	set_pin(&pin_fault, inputs->fault_n);
+}
+
+static bool strong_charger; /* --strong-charger */
+
+void sim_panel_connect(void)
+{
+	struct sim_inputs inputs;
+
+	if (strong_charger) {
+		sim_state_strong_charger();
+	}
+	sim_state_get_inputs(&inputs);
+	set_source(&inputs);
+}
+
+static void add_options(void)
+{
+	static struct args_struct_t options[] = {
+	    {.option = "strong-charger",
+	     .is_switch = true,
+	     .type = 'b',
+	     .dest = &strong_charger,
+	     .descript = "The charger offers 1.5 A or more from the start"},
+	    ARG_TABLE_ENDMARKER};
+
+	native_add_command_line_opts(options);
+}
+NATIVE_TASK(add_options, PRE_BOOT_1, 1);
+
 static void on_pass(void *user, uint32_t now_ms)
 {
 	static struct led_rgb frame[CONFIG_LUMNAL_LED_COUNT];
@@ -68,9 +104,7 @@ static void on_pass(void *user, uint32_t now_ms)
 
 	ARG_UNUSED(user);
 	sim_state_get_inputs(&st.inputs);
-	set_pin(&pin_cc, st.inputs.cc_ok_1a5);
-	set_pin(&pin_hold, st.inputs.hold_ok);
-	set_pin(&pin_fault, st.inputs.fault_n);
+	set_source(&st.inputs);
 	set_pin(&pin_button, st.inputs.button);
 	if (sim_state_take_test(frame, CONFIG_LUMNAL_LED_COUNT, &seq)) {
 		flow_thread_test_frame(frame);
