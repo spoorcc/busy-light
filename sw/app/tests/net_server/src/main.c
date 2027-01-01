@@ -58,6 +58,14 @@ static uint32_t accepted;
 static uint32_t pushes;
 static enum net_mode mode; /* the one that the test asked for */
 
+/* The port has an error, as when the radio stops: poll does not wait then. */
+static struct {
+	int gives; /* the result of poll; 0: no error */
+	int events;
+	uint32_t polls;
+} broken;
+#define BROKEN_POLLS 1000U /* then the error ends, or a loop never ends in the simulation */
+
 K_SEM_DEFINE(waiting, 0, K_SEM_MAX_LIMIT);
 
 static struct {
@@ -182,7 +190,20 @@ int __wrap_z_impl_zvfs_poll(struct zvfs_pollfd *fds, int n, int timeout)
 	zassert_equal(n, 1);
 	zassert_true(opening.open);
 	zassert_false(limit_on, "an old limit ends each wait at once");
-	return (k_sem_take(&waiting, K_MSEC(timeout)) == 0) ? 1 : 0;
+	if (broken.gives != 0) {
+		broken.polls++;
+		if (broken.polls < BROKEN_POLLS) {
+			fds->revents = (short)broken.events;
+			errno = EINVAL;
+			return broken.gives;
+		}
+		broken.gives = 0;
+	}
+	if (k_sem_take(&waiting, K_MSEC(timeout)) != 0) {
+		return 0;
+	}
+	fds->revents = ZVFS_POLLIN;
+	return 1;
 }
 int __wrap_z_impl_zsock_accept(int fd, struct net_sockaddr *addr, net_socklen_t *len)
 {
@@ -197,6 +218,10 @@ int __wrap_z_impl_zsock_accept(int fd, struct net_sockaddr *addr, net_socklen_t 
 	(void)memcpy(&in->sin_addr, (c->from[0] != 0U) ? c->from : (uint8_t[]){127U, 0U, 0U, 1U},
 		     sizeof(in->sin_addr));
 	handshake_limit = false;
+	if (broken.gives != 0) {
+		errno = EINPROGRESS; /* the ESP32-C3 gave this one (trial-radio-limit.md) */
+		return -1;
+	}
 	accepted++;
 	c->accepted_ms = k_uptime_get_32();
 	if (c->accept_error != 0) {
@@ -589,6 +614,35 @@ ZTEST(net_server, test_errors_of_accept)
 		k_msleep(500);
 		expect_code(c, "200");
 		zassert_true(c->accepted_ms - begin < 30U, "error %d", normal[i]);
+	}
+}
+
+/* The radio stops while the port is open: the thread must wait, or no other thread runs. Later the port
+ * works again, with a new socket. */
+ZTEST(net_server, test_an_error_of_the_port)
+{
+	static const struct {
+		int gives;
+		int events;
+	} errors[] = {{1, ZVFS_POLLERR}, {1, ZVFS_POLLHUP}, {1, ZVFS_POLLNVAL}, {-1, 0}};
+
+	for (size_t i = 0U; i < ARRAY_SIZE(errors); i++) {
+		struct client *c;
+
+		opening.closes = 0U;
+		broken.polls = 0U;
+		broken.events = errors[i].events;
+		broken.gives = errors[i].gives;
+		k_msleep(2000);
+		zassert_between_inclusive(broken.polls, 5U, 21U, "error %zu: %u polls in 2 s", i,
+					  broken.polls);
+		zassert_equal(opening.closes, broken.polls, "a new socket after each error");
+		broken.gives = 0;
+		k_msleep(500);
+		zassert_true(opening.open);
+		c = connect_with((struct client){.text = GOOD});
+		k_msleep(500);
+		expect_code(c, "200");
 	}
 }
 

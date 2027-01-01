@@ -385,6 +385,7 @@ static void run(void *a, void *b, void *c)
 	for (;;) {
 		struct zsock_pollfd wait = {.events = ZSOCK_POLLIN};
 		bool more; /* the check of a firmware file goes on */
+		int ready;
 
 		supervision_alive(SV_SERVER);
 		more = update_job_server_pass();
@@ -394,8 +395,17 @@ static void run(void *a, void *b, void *c)
 			continue;
 		}
 		wait.fd = listener;
-		if (zsock_poll(&wait, 1, more ? 0 : MODE_LOOK_MS) > 0) {
+		ready = zsock_poll(&wait, 1, more ? 0 : MODE_LOOK_MS);
+		if ((ready > 0) && ((wait.revents & ZSOCK_POLLIN) != 0)) {
 			take_client();
+		} else if (ready != 0) {
+			/* The port has an error, for example the radio stopped. The next poll would
+			 * not wait, and no other thread would run. A new socket, after a wait. */
+			(void)zsock_close(listener);
+			listener = -1;
+			k_msleep(FAULT_WAIT_MS);
+		} else {
+			/* nobody connects */
 		}
 	}
 }

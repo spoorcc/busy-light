@@ -156,6 +156,7 @@ hardware paths to current ones.
 
 ### Fixed
 
+- **The server does not stop the other parts of the firmware when the radio stops with its port open** (SW-035, plan 41 step 1): it tried again without a wait, and the device restarted after 60 s. No way to this fault is known in normal use; found in a trial on the development kit
 - **A firmware without the update function gets no product record** (SW-040, plan 40 step 7): the build gave it one. A Lumnal that accepted such a file could get no later update over the network
 - **The setup page no longer shows the result of the attempt before** (SYS-012, SW-030): after a wrong password, a new attempt with the correct one could show "The network refused the password" while the device joined the network. Found by a browser test in CI
 - **A device that hangs restarts in 8 s** (SW-010, TC-110): on a development board it took 16 s, because the watchdog driver waits its time twice

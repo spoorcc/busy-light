@@ -632,6 +632,13 @@
       "description": "A silent client keeps the only connection for 3 s in place of 1 s."
     },
     {
+      "name": "server-port-error-no-wait",
+      "patch": "server-port-error-no-wait.patch",
+      "file": "sw/app/src/net/net_server.c",
+      "suite": "net_server",
+      "description": "No wait after an error of the port: the server runs all the time and the other threads stop."
+    },
+    {
       "name": "push-unknown-state-accepted",
       "patch": "push-unknown-state-accepted.patch",
       "file": "sw/app/src/flow_thread.c",
