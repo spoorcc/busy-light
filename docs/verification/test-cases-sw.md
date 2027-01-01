@@ -35,8 +35,8 @@
 - **Level:** Unit / integration
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-004
-- **Automated:** in part: `sw/app/tests/update_confirm` (the times of the rule), `sw/app/tests/update_job` (the main loop, the current and the restart), `sw/app/tests/net_server` and `sw/app/tests/supervision` (what the rule sees). Open: the way back on a board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/update_confirm` (the times of the rule), `sw/app/tests/update_job` (the main loop, the current and the restart), `sw/app/tests/net_server` and `sw/app/tests/supervision` (what the rule sees). On a board: `scripts/board_update.py --expect back`. Open: a start without Wi-Fi coverage on a board
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): 9 of 9 bad firmware files went back, after at most 46 s
 
 
 ### TC-105 Raise the current limit only after a stable reading
@@ -237,8 +237,8 @@
 - **Level:** Unit and integration (native_sim)
 - **Procedure:** Record each erase and write of the settings area during start, saves, a full area and a wipe. The part on the board (loop period and interrupt time during a write) needs the board.
 - **Expected result / pass criteria:** as SW-024.
-- **Automated:** yes (plan 33). The slot of a new firmware: `sw/app/tests/update_job` looks at the ring and the current at each erase and write; the stop of the processor needs the board (plan 40, step 7)
-- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, `native_sim`. The part on the board is not run)
+- **Automated:** yes (plan 33). The slot of a new firmware: `sw/app/tests/update_job` looks at the ring and the current at each erase and write; the stop of the processor was measured on a board in step 1 of plan 40: at most 43 ms
+- **Evidence:** `docs/verification/reports/sw-settings-unit-tests.md` (2026-12-24, `native_sim`. The part on the board is not run for the settings area); `docs/verification/reports/update-trials.md` (A1, the slot of a new firmware)
 
 ### TC-373 Wipe of the settings
 
@@ -361,7 +361,7 @@
 
 - **Verifies:** SYS-012, SYS-017, SYS-041
 - **Level:** System, usability
-- **Procedure:** a person who did not write the text does each procedure of `docs/user/installation.md` and `docs/user/user-guide.md` on a device, without help. An observer writes each stop, question and wrong step.
+- **Procedure:** a person who did not write the text does each procedure of `docs/user/installation.md` `docs/user/user-guide.md` and `docs/site/how-to/update-the-firmware.md` on a device, without help. An observer writes each stop, question and wrong step.
 - **Expected result / pass criteria:** the person completes each procedure without help. Each wrong step gives a change of the text.
 - **Automated:** no
 - **Evidence:** none, not run: it needs a device and a person
@@ -390,8 +390,8 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-039
-- **Automated:** in part: `sw/app/tests/update_rx`, `sw/app/tests/update_job`, `sw/app/tests/web_login`, `sw/app/tests/web_api` (the password, and each end of a session), `sw/app/sim_tests/test_update.py` (two sessions, wrong requests). Open: the board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/update_rx`, `sw/app/tests/update_job`, `sw/app/tests/web_login`, `sw/app/tests/web_api` (the password, and each end of a session), `sw/app/sim_tests/test_update.py` (two sessions, wrong requests). Open: two sessions on a board
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): wrong password, and uploads with the password. The rest: PC only
 
 ### TC-402 Check before the first start
 
@@ -399,8 +399,8 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-040
-- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file), `sw/app/tests/update_job`, `sw/app/tests/update_flash` (the mark only after all checks), `sw/app/sim_tests/test_update.py` (another key, other hardware, 200 files with one changed byte). Open: the board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/image_check`, `sw/app/tests/image_sign` (the check of a file), `sw/app/tests/update_job`, `sw/app/tests/update_flash` (the mark only after all checks), `sw/app/sim_tests/test_update.py` (another key, other hardware, 200 files with one changed byte). On a board: `scripts/board_update.py` with the name of the error
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): 9 of 9 bad files refused
 
 ### TC-403 Stored data before the confirmation
 
@@ -408,8 +408,8 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-041
-- **Automated:** in part: `sw/app/tests/update_job` (one setting that is saved on trial, read after the way back). Open: each setting, with two firmware files on a board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/update_job` (one setting that is saved on trial, read after the way back). On a board: `scripts/board_update.py --change` (name, brightness, flow). Open: the other settings
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): three settings changed on trial, in 3 of 3 files. The Jenkins settings are not run
 
 ### TC-404 No reset before the confirmation
 
@@ -417,8 +417,8 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-042
-- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update or before the confirmation), `sw/app/tests/web_api` and `sw/app/sim_tests/test_update.py` (the page gets 409). Open: the board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/update_job` (no update during a reset, no button during an update or before the confirmation), `sw/app/tests/web_api` and `sw/app/sim_tests/test_update.py` (the page gets 409). Open: the board
+- **Evidence:** none on a board. The PC tests run in CI
 
 ### TC-405 Result of an update
 
@@ -426,8 +426,8 @@
 - **Level:** Unit / integration / board
 - **Procedure:** plan 40, section 6.
 - **Expected result / pass criteria:** see acceptance criteria of SW-043
-- **Automated:** in part: `sw/app/tests/update_record` (each row of section 4.5), `sw/app/tests/update_job` (the stored record and the events), `sw/app/sim_tests/test_update.py`, `sw/app/sim_tests/test_web_page.py` (the page). Open: the board (plan 40, step 7)
-- **Evidence:** TBD
+- **Automated:** in part: `sw/app/tests/update_record` (each row of section 4.5), `sw/app/tests/update_job` (the stored record and the events), `sw/app/sim_tests/test_update.py`, `sw/app/sim_tests/test_web_page.py` (the page). On a board: the client, and the page once by hand with a script
+- **Evidence:** `docs/verification/reports/update-board.md` (2027-01-01, development kit): "ok", "back" and the reasons, also on the page
 
 ### TC-406 No published key in a release
 

@@ -27,7 +27,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** ADR-0004 item 5: accept and document by default; owner decides after the swap time is measured.
 - **Verified by:** TC-011, TC-029
 - **Plan 13 update (owner approval 2026-12-05, ADR-0030, `docs/journal/2026-12-05-owner-approval-plan-13.md`; text by the assistant, accepted by the owner with the plan; scores are not re-assessed here, the owner assesses):** the frozen ring stays: the ring holds its last frame during a hang, a watchdog reset, the bootloader and an image swap, and the hold-last-frame time is the swap time. Plan 13 adds no new cause. The owner accepted the frozen ring for hangs and resets (A-6); the image swap stays open.
-- **Plan 40 update (owner approval 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** the owner accepts that the ring shows an old status for up to about 25 s after a hang of a new firmware (watchdog and swap). Before each planned swap the ring shows the update picture, and the cap is DEFAULT. Not verified yet.
+- **Plan 40 update (owner approval 2026-12-31, D135, `docs/journal/2026-12-31-owner-approval-plan-40.md`):** the owner accepts that the ring shows an old status for up to about 25 s after a hang of a new firmware (watchdog and swap). Before each planned swap the ring shows the update picture, and the cap is DEFAULT. Measured on a development kit on 2027-01-01: about 22 s from the hang to the start of the old firmware (`docs/verification/reports/update-board.md`). Not measured with a ring.
 - **Status:** Open
 
 ### RISK-003 Firmware fault exceeds the current budget
@@ -662,6 +662,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate; the owner assesses)
 - **Mitigated by:** SW-011, SW-007, SW-009, HW-020, SYS-029, SYS-043, ADR-0030
 - **Residual risk (after mitigation):** Not assessed. No independent bound exists below the U7 limit. The owner accepted this on 2026-12-05 with the conditions of ADR-0030. The signing and rollback rules are those of SYS-029 and SYS-043 (not yet verified)
+- **Plan 40 note (assistant, 2027-01-01):** a board refuses a file with a wrong signature (`docs/verification/reports/update-board.md`). Test units accept the published key (DEV-015), so there each person with the password can install a firmware without a limiter.
 - **Verified by:** TC-111, TC-219
 - **Status:** Open
 
@@ -854,7 +855,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Cause:** We do not test this code with random input. The Wi-Fi library is closed
 - **Effect:** Restart, or foreign code in the device
 - **Severity (1-5):** 4  **Likelihood (1-5):** 2  **Initial risk:** 8 (assistant estimate, plan 39; the owner assesses)
-- **Mitigated by:** the software list and updates (SYS-029, not implemented)
-- **Residual risk (after mitigation):** Not assessed. Without an update over the network, a fault stays in the units.
+- **Mitigated by:** the software list and updates (SYS-029: works on a development kit, real power cuts are not tested)
+- **Residual risk (after mitigation):** Not assessed. A user must install an update by hand, so a fault stays in a unit until then. Lumnal does not tell that a new version exists.
 - **Verified by:** TC-389
 - **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
