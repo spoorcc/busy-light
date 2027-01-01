@@ -32,7 +32,7 @@ The configuration is the same for both chips: Wi-Fi, bootloader, push, Jenkins p
 
 ## Result: board
 
-- **Same footprint:** the 53 pads of the ESP32-C6-MINI-1 in the KiCad library have the place and size of our ESP32-C3-MINI-1 footprint.
+- **Same footprint:** the 53 pads of the ESP32-C6-MINI-1 in the KiCad library have the place and size of our ESP32-C3-MINI-1 footprint. **Correction, 2027-01-01:** this was no evidence, because our footprint is made from that KiCad footprint. The land pattern drawings in both datasheets were compared after that (C6 v1.5, page 44; C3 v2.3, page 38), and all dimensions are equal.
 - **Other pin functions:** the nets of the module must move. USB is on GPIO12 and GPIO13 (pads 17 and 18). The module has no GPIO10, which is FAULT_N now. So the schematic and the routes near the module change.
 - **More current:** the datasheet v1.5 (table 6-4) gives a peak of 382 mA at 3.3 V. The power budget uses 350 mA for the C3. See the next section.
 - **Not checked:** price and stock on the day of an order, the radio certificates, and the keep-out of the antenna.

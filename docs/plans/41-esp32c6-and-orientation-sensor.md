@@ -1,13 +1,13 @@
 # 41 -- ESP32-C6 and orientation sensor in one board change (design doc)
 
-- **Status:** Draft
+- **Status:** Draft, revision 2
 - **Date:** 2027-01-01  **Owner:** Ben Spoor  **Author:** the assistant (Elephant)
 - **Area:** hw and sw
-- **Requirements addressed:** HW-004, HW-006, HW-007, HW-011, HW-025, HW-026, SW-005, SW-009, SW-011, SW-037, SYS-020, SYS-023, SYS-047 (Draft)
+- **Requirements addressed:** HW-004, HW-005, HW-006, HW-007, HW-011, HW-025, HW-026, SW-005, SW-007, SW-009, SW-011, SW-037, SW-040, SYS-020, SYS-023, SYS-047 (Draft)
 - **Requirement texts to approve with this plan:** [annex](41-annex-requirement-drafts.md)
 - **EGM review record:** RV-056
 - **Decision records:** ADR-0053 (Accepted), ADR-0040 (Accepted, on the branch of pull request 30)
-- **Owner decisions:** D137 to D143
+- **Owner decisions:** D137 to D144
 - **Replaces:** steps 4 to 7 of plan 30 (orientation sensor). Its steps 0 to 2 are done and their results are used here
 
 ## 1. Problem definition
@@ -25,16 +25,20 @@ The board gets the ESP32-C6-MINI-1 in the place of the ESP32-C3-MINI-1 (ADR-0053
 - C1: no eFuse is written (owner rule). No C6 kit is bought (D137), so nothing in this plan runs on a C6 chip.
 - C2: CAD changes only through scripts. The owner sees the placement before the board is stored (D141).
 - C3: the C3 build and its tests stay until a C6 board passed the procedure of section 6.4 (ADR-0053).
-- F1: the 53 pads of both modules have the same number, place and size (KiCad library against our footprint).
+- F1: the land pattern drawings of both modules have the same dimensions (C6 datasheet v1.5, figure 11-1, page 44; C3 datasheet v2.3, figure 11-1, page 38). The earlier check of the trial report compared our footprint with the KiCad footprint that it is made from, so it was no evidence.
 - F2: the ESP32-C6-MINI-1 has no GPIO10 and no GPIO11. Pads 4, 7, 21 and 32 to 35 have no connection (datasheet v1.5, table 3-1).
 - F3: start-up pins of the C6 are GPIO4, 5, 8, 9 and 15. GPIO2 is not one of them (datasheet, chapter 4).
 - F4: peak current at 3.3 V: 382 mA with 802.11b at 20.5 dBm, 316 mA with 802.11g 54 Mbit/s at 19.0 dBm, 295 mA with 802.11n MCS7 at 18.0 dBm (table 6-4). Processor: at most 38 mA (table 6-7).
 - F5: 802.11g at 6 Mbit/s sends with 19.5 dBm (table 7-2), and table 6-4 has no current for it. **So 802.11b off alone is not proof of 316 mA.**
-- F6: `esp_wifi_config_11b_rate()` works only between init and start of the radio. `esp_wifi_set_max_tx_power()` works while the radio runs. Value 72 is 18 dBm.
-- F7: pull request 30 conflicts with main in 8 files. Main now uses R30, R31, R32, C61, TP15 and TP16 for other parts.
+- F6: `esp_wifi_config_11b_rate()` is for the time between init and start, and for one interface. `esp_wifi_set_max_tx_power()` works only after the start. Value 72 is 18 dBm.
+- F9: the Wi-Fi driver of Zephyr starts the library before `main`, without an interface, so nothing is sent then. Each scan, join and access point calls start again (`esp_wifi_drv.c`, lines 1606, 1850, 1980, 2020, 2522).
+- F10: the first scan can come from the main thread, when the device makes its identity (`app_start.c`).
+- F11: during an update and in its trial, the firmware holds the cap at DEFAULT. `power_cap_step()` then does not look at the source.
+- F7: pull request 30 (commit 8572eb81) conflicts with main in 12 files. Main now uses R30, R31, R32, C61, TP15 and TP16 for other parts.
 - F8: at the old sensor place, pad 2 of the sensor could not reach +3V3 (journal of 2026-12-22 on the branch).
 - A1: at 18 dBm no mode takes more than 316 mA. To be measured on the first board.
-- A2: the KiCad footprint of the C6 module agrees with the drawing in the datasheet. Step 0 checks this.
+- A2: the calls of F6 keep their effect over a new start, scan, join and access point. **Step 1 tests this on the C3 kit**, because the library has the same calls there.
+- A3: a charger stays the same while Lumnal is installed. It rarely gets weaker in use (owner, D144).
 
 ## 3. Alternatives considered
 1. **One change (chosen, D139).** The board is routed once. Con: the order waits for both, and a fault is harder to place.
@@ -43,8 +47,10 @@ The board gets the ESP32-C6-MINI-1 in the place of the ESP32-C3-MINI-1 (ADR-0053
 4. **Do nothing.** The C3 has 2 % of its static RAM free.
 
 For the power rule:
-- **a. 802.11b off and 18 dBm at 500 mA (chosen, D138).**
-- **b. Only 18 dBm.** It works at once, without a restart of Wi-Fi, and keeps the slowest speed for a long distance. The datasheet gives no current for 802.11b at 18 dBm. If the first board shows at most 316 mA, the assistant proposes b, because it is simpler.
+- **a. Limited at 500 mA, full from 1.5 A, chosen one time at the start (chosen, D138 and D144).** A weaker charger gives one restart.
+- **b. Limited on each charger.** The simplest rule, without a restart and without the short overload of 4.3. Con: less range on a strong charger. The owner did not choose it.
+- **c. Change the mode while Wi-Fi runs (draft 1).** Rejected after the review: it breaks the setup network, a scan or an update, and it needs a state for each of them.
+- **d. Only 18 dBm, with the 802.11b rates.** The datasheet gives no current for this. If the first board shows at most 316 mA, the assistant proposes it in place of the limited mode.
 
 ## 4. Technical plan
 
@@ -56,7 +62,7 @@ For the power rule:
 | I2C_SCL | 1 (13) | 1 (13) | same as in plan 30 |
 | ORI_INT1 | 3 (6) | 3 (6) | now through a resistor |
 | I2C_SDA | 4 (18) | 6 (15) | pad 18 is USB now, and GPIO4 is a start-up pin |
-| FAULT_IO | 10 (16) | 7 (16) | same pad |
+| FAULT_IO | 10 (16) | 7 (16) | same pad; an input only, never an output |
 | USB_DN, USB_DP | 18 (26), 19 (27) | 12 (17), 13 (18) | fixed by the chip |
 | BUTTON | 5 (19) | 14 (19) | same pad |
 | LED_DATA | 7 (21) | 18 (24) | pad 21 has no connection |
@@ -65,75 +71,142 @@ For the power rule:
 | UART_RXD, UART_TXD | 20 (30), 21 (31) | 17 (30), 16 (31) | same pads |
 | Pull-up R16 | 2 (5) | none | R16 goes: GPIO2 is not a start-up pin |
 
-Not connected on the C6: GPIO2, 4, 5, 15, 20, 21, 22 and 23. The firmware makes them inputs with the internal pull-down.
+Not connected on the C6: GPIO2, 4, 5, 15, 20, 21, 22 and 23. The firmware makes them inputs with the internal pull-down. GPIO3, 16 and 17 also get the pull-down; GPIO3 keeps it until the sensor firmware exists, so the pin does not float when the sensor is not fitted.
+
+**Open start-up pins:** GPIO4, 5 and 15 stay open. GPIO4 and 5 set only the clock edge of SDIO, which the board does not use. For GPIO15 the datasheet asks for a fixed level (section 4.4), but its table 4-7 says "Ignored" with the eFuses of the factory. The project burns no eFuse, so this is accepted. It must be looked at again before any eFuse plan.
 
 ### 4.2 Sensor
-As plan 30, sections 4.1 to 4.5, with these changes:
-- New references, because of F7: pull-ups **R33** (SDA) and **R34** (SCL) of 4.7 kohm, decoupling **C62** (100 nF, VDD), **C63** (10 uF, VDD) and **C64** (100 nF, VDD_IO), test points **TP17** (SDA), **TP18** (SCL) and **TP19** (ORI_INT1). U17 stays.
-- **R35 of 1 kohm** in series between INT1 (net ORI_INT1) and GPIO3 (net ORI_IO) (D142). Largest current into an unpowered side: 3.3 V / 1 kohm = 3.3 mA.
+This table replaces sections 4.1 to 4.5 of plan 30 for the nets and references. The values and reasons stay as in plan 30.
+
+| Net | Connections |
+|---|---|
+| I2C_SDA | U9 GPIO6, U17 pin 4, R33 pin 2, TP17 |
+| I2C_SCL | U9 GPIO1, U17 pin 1, R34 pin 2, TP18 |
+| ORI_INT1 | U17 pin 12, R35 pin 1, TP19 |
+| ORI_IO | R35 pin 2, U9 GPIO3 |
+| +3V3 | U17 pins 2 (CS), 9 (VDD) and 10 (VDD_IO); R33 pin 1, R34 pin 1; C62, C63 and C64 pin 1 |
+| GND | U17 pins 3 (SA0, address 0x18), 5, 6, 7 and 8; C62, C63 and C64 pin 2 |
+| no connection | U17 pin 11 (INT2) |
+
+- R33 and R34: 4.7 kohm. C62: 100 nF and C63: 10 uF, at pin 9. C64: 100 nF, at pin 10.
+- **R35: 1 kohm** in the interrupt line (D142). Largest current into a side without power: 3.3 V / 1 kohm = 3.3 mA.
+- TP17, TP18 and TP19 are on the bottom, as TP13 and TP14. Nothing may drive them while the board has no power.
 - The centre of U17 can move (D141). Its direction stays: X axis from the ring centre to the LED at chain position 1, Z normal to the board, top side (D111).
+
+**Gates of plan 30:** G1 and G2 are closed (D111, D141). G3 is closed for the pin by the change of SW-009; the sensor firmware is not in this plan. G4 is closed (D143). G5: step 0 records the evidence of the regulator. G6: top side. G7: an alternate of the same maker is accepted (D109).
 
 ### 4.3 Power rule
 The LED budget is the total limit minus (radio peak + processor) x 1.2. All values are calculated.
 
-| Source | Total limit | Radio | Without the LEDs | LED budget |
-|---|---|---|---|---|
-| 500 mA, unknown or not valid | 500 mA | LOW: 802.11b off, at most 18 dBm | 424.8 mA | **75 200 uA** (D140) |
-| 500 mA, LOW not yet reached | 500 mA | FULL | 504.0 mA | **0** |
-| 1.5 A or more, HIGH_LOCKED | 850 mA | FULL | 504.0 mA | 346 000 uA |
-| HIGH (locked until TC-213) | 1350 mA | FULL | 504.0 mA | 846 000 uA |
+**Radio modes**
+- **LIMITED:** no 802.11b rates on both interfaces, and at most 18 dBm. Load without the LEDs: [424.8] mA.
+- **FULL:** no limit of ours. Load without the LEDs: [504.0] mA.
 
-- The radio follows the **source reading** of SW-005, not the cap. During an update the cap is DEFAULT, but a source of 1.5 A still permits FULL.
-- **Start:** the Wi-Fi thread waits for the first stable reading, at most 1 s. Without one it starts in LOW.
-- **Source falls:** the cap goes to DEFAULT with budget 0 within 100 ms (SW-009). The Wi-Fi thread sets 18 dBm at once, stops the radio, switches 802.11b off and starts again. When the radio is stopped or in LOW, the budget becomes 75 200 uA.
-- **Source rises:** the LEDs get the higher budget at once. The radio stays in LOW until its next start for another reason.
-- **Failure:** when a call to limit the radio fails, the firmware stops the radio. When this fails also, the device restarts.
-- **Limit of the protection:** the LEDs take up to 43 mA even when they are dark (assumed). Until the radio is in LOW, the load can be 547 mA for a short time. The time is measured on the first board.
+**Choice, one time in each start, before the first scan**
+1. The main thread reads the source, at most 1 s, before it holds the cap for the start.
+2. The mode is FULL only when all of these are true: 6 equal readings of 1.5 A or more; no lock and no back-off (SW-007); no word "weak source" from an earlier restart.
+3. In all other cases the mode is LIMITED. It does not change until the next start.
+
+**LED budget**
+"Strong" means: this pass reads 1.5 A or more, the supply is good, and there is no lock and no back-off. The firmware reads this in each pass, also while the cap is held.
+
+| Cap | Mode | Source now | LED budget | Largest total |
+|---|---|---|---|---|
+| DEFAULT | LIMITED | each | **75 200 uA** (D140) | 500 mA |
+| DEFAULT (start, update, trial) | FULL | strong | 75 200 uA | 579 mA of at least 1500 mA |
+| DEFAULT | FULL | not strong | **0**, then a restart | see "Short overload" |
+| HIGH_LOCKED | each | strong | 346 000 uA | 850 mA |
+| HIGH (locked until TC-213) | each | strong | 846 000 uA | 1350 mA |
+
+**The charger gets weaker while the mode is FULL**
+1. The cap goes to DEFAULT with budget 0 within 100 ms (SW-009).
+2. When the source is strong again within 1 s, for example after a loose cable, nothing more happens. 1 s is longer than the hold-off of 600 ms.
+3. Else the firmware writes the word "weak source" and restarts. Wi-Fi comes back in LIMITED.
+4. The word stays until the power is removed. So there is **at most one such restart for each power-up**, also with a charger that changes all the time.
+
+A restart during an upload ends the upload; the old version stays and the user starts again. A restart in the trial of a new version brings the old version back (SW-041 to SW-044). Both are safe, and rare by A3.
+
+**Start of the radio in LIMITED**, before the first scan and after each stop: stop; 802.11b off for the station and for the access point; start; 18 dBm; read the power back. After each scan, join and change of the access point, the firmware reads the power again, and sets it again when it is above 18 dBm.
+
+**Failures**
+- A call fails: stop the radio, write an event, try again after 30 s. The lights go on.
+- The stop fails also: the LED budget is 0 until a stop or a start succeeds. There is no restart, so no loop.
+
+**Short overload, for the owner to accept (annex, SYS-020):** the LEDs take up to 43 mA even when they are dark (assumed). From the fall of the source to the restart, at most [1.5] s, the load can be 547 mA on a charger that now offers 500 mA. Step 0 records what the USB Type-C specification asks here.
 
 ### 4.4 Software structure
-- `sw/app/src/wifi/radio_power.c/.h` (new), without Zephyr calls: the decision. `wifi_radio_esp.c` does the calls.
-- `power_cap.c` gets one more input: "the radio is in LOW or off". The output is the budget of section 4.3.
+- `sw/app/src/power_cap.c/.h`: the choice, the budget table and the wish to restart. No Zephyr.
+- `sw/app/src/wifi/radio_limit.c/.h` (new): the order of the calls, the read-back and the new try. It gets the five calls as function pointers, so a test on the PC uses false ones. No Zephyr.
+- `sw/app/src/wifi/wifi_radio_esp.c`: the real calls. `wifi_port_zephyr.c` uses `radio_limit` in `on`, `scan`, `join`, `ap` and `off`.
+- `sw/app/src/restart_hw.c`: a third retained word, "weak source".
+- **Threads:** the main thread writes the mode before it starts the Wi-Fi thread, and never again. The Wi-Fi thread writes one atomic flag, "limit failed", and the main loop reads it. No other data is shared.
+- Kconfig `LUMNAL_RADIO_LIMIT`: on for the C6 board, off for the C3. The C3 keeps its budgets and its behaviour.
+- `LUMNAL_HARDWARE` is **3** for the C6 board, so an update file for one chip is refused on the other (SW-040).
+- The unused pins are a list of any length in the devicetree, not exactly three.
 - The board files of the trial (branch `spike/esp32c6-build`, commit 1f9a2e44) are the base. They get the pins of 4.1.
-- C3 and C6 share all other code. The C3 image keeps its budgets: it is for the development kit only.
 
 ### 4.5 Board
 - Module footprint `CUSTOM:ESP32-C6-MINI-1`, made by script from the KiCad library as now for the C3. DEV-004 (overlap with four LEDs, hook area) stays as it is; its count must not rise.
-- The USB pair goes to pads 17 and 18, on the side of the module that looks at the board centre. The button SW1 is in the direct line, so the pair goes around it. HW-025 and the vendor rule of 90 ohm stay.
+- The USB pair goes to pads 17 and 18, on the side of the module that looks at the board centre. The button SW1 is in the direct line, so the pair goes around it. HW-025 stays. The pair is drawn by `hw/kicad/hand/pair_coupled.py` and `usb_gnd_patch.py`.
+- **Order of the placement:** first the corridor of the USB pair, then R31 and R32, then the sensor with the corridor as a closed area. The old sensor place (30, 40) is in front of the new USB pads, so it is not used.
+- The search for the sensor place uses the router of stage 0 as its check: a place counts only when all pads of U17 have an escape. The coordinates in `sensor_stubs.py` are old and are made again from the result.
 - Pads 26 and 27 are free after this, which gives room for HOLD_IO.
 - The sensor stays out of the antenna area (HW-005) and away from LED_DATA and the USB pair.
 
 ### 4.6 Non-functional
 - **Testability:** UART, BOOT, EN, I2C and the interrupt have test points. Each can be reached on the assembled board.
 - **Repair:** the download mode starts with BOOT low and EN pulsed, over USB or UART.
-- **Security:** no change of the update or the login. No eFuse.
+- **Security:** no change of the login. The update gets one new hardware number. No eFuse.
 - **Regulation:** another radio module needs its own certificates in the technical file. The regulatory check is step 8.
-- **Heat:** the average current matters, not the peak. `regulator_heat.py` runs again with the values of the C6.
+- **Heat:** the average current matters, not the peak. `regulator_heat.py` runs again with the values of the C6. With the C3 values, the case "firmware download" is already above the limit on a poor board.
+- **Temperature grade:** the main part is the version H4 (to 105 degC), as on the C3 board. N4 (to 85 degC) is the alternate.
 
 ## 5. Detailed implementation plan
 
 | Step | Work | Files | Gate before the step |
 |---|---|---|---|
-| 0 | Facts: claims for the C6 module with page and quote, read by a second reader; the state of each used pin at reset; the footprint against the drawing. Sourcing snapshot and records for the module (N4, H4), the sensor, its alternate, 4.7 kohm and 1 kohm | `hw/evidence/parts/esp32-c6-mini-1.yaml`, `sourcing/avl/`, `sourcing/snapshots/` | plan approved |
-| 1 | Merge main into the branch of pull request 30, with the references of 4.2. The stored board does not change yet | the 8 files of F7 | 0 |
-| 2 | Requirements of the annex into `docs/requirements/`, budget table and its script | `docs/verification/power-budgets.json`, `hw/sim/scripts/power_budget.py` | plan approved |
-| 3 | C6 in the software: board files, the three C3 parts, budgets for each chip, size and QEMU checks in CI | `sw/app/boards/`, `sw/app/Kconfig.lumnal`, `sw/app/src/{power_cap_hw,restart_hw,stack_guard}.c`, `scripts/sim_target.sh`, `scripts/check_wifi_image.py`, `scripts/check_power_budgets.py` | 2 |
-| 4 | `flash_board.sh` for both chips. C6: ROM functions 0x40000804 and 0x4000080c, registers 0x600b09cc and 0x600b09d4. The chip comes from the build, and the script refuses when the board has another chip | `scripts/flash_board.sh`, `scripts/tests/test_flash_board.py` | 3 |
-| 5 | Power rule of 4.3 | `sw/app/src/wifi/`, `sw/app/src/power_cap*`, `sw/app/tests/radio_power/` (new) | 2 |
-| 6 | Schematic: module, pins of 4.1, sensor of 4.2, R35. Analyses again: bus, back-drive, regulator heat, supply margin | `hw/kicad/gen/layout_full.py`, `part_functions.py`, `custom_fp.py`, `hw/sim/scripts/` | 0, 1, 2 |
-| 7 | Placement: search the sensor place together with a test of the escapes of all its pads. **Pictures to the owner.** Then routing, finishing and all gates. Store the board after the word of the owner | `hw/kicad/hand/`, `hw/kicad/gen/pcb_usb_pair.py`, `hw/kicad/board/` | 6 |
-| 8 | Documents: READMEs, diagrams, blocks, site pages, technical file, regulatory check, journal, procedure of 6.4 | `docs/`, `hw/kicad/board/README.md` | 7 |
+| 0 | Facts. Claims for the C6 module and chip with page and quote: pins, state of each used pin at reset, open start-up pins, currents. Limits of USB Type-C for a falling advertisement. Evidence of the regulator (G5). Live price, stock and state of the module and the sensor | `hw/evidence/parts/esp32-c6-mini-1.yaml` (new), `sourcing/snapshots/` | plan approved |
+| 1 | **Trial of the radio calls on the C3 kit** (section 6.3). Branch only, not merged | `spike/radio-limit`, report in `docs/verification/reports/` | plan approved |
+| 2 | Requirements of the annex; budget table for each chip, its script and its check, in one change with the Kconfig values | `docs/requirements/`, `docs/verification/power-budgets.json`, `hw/sim/scripts/power_budget.py`, `scripts/check_power_budgets.py`, `sw/app/Kconfig.lumnal` | 0 (pins at reset) |
+| 3 | C6 in the software: board files, parts for the C3 only, pin list, hardware number, CI build and QEMU | `sw/app/boards/`, `sw/app/src/{power_cap_zephyr,power_cap_hw,restart_hw,stack_guard}.c`, `scripts/sim_target.sh`, `scripts/ci_sim.sh`, `scripts/check_wifi_image.py` | 2 |
+| 4 | `flash_board.sh` for both chips. C6: ROM functions 0x40000804 and 0x4000080c, registers 0x600b09cc and 0x600b09d4. The chip comes from the build, and the script refuses another chip | `scripts/flash_board.sh`, `scripts/tests/test_flash_board.py` | 3 |
+| 5 | Power rule of 4.3 | files of 4.4, `sw/app/src/app_start.c`, `sw/app/tests/radio_limit/` (new), `sw/app/tests/power_cap/` | 1 passed, 2 |
+| 6 | Merge main into the branch of pull request 30. The 12 files: `CHANGELOG.md`, RV-039, `layout_full.py`, `part_functions.py`, `plan.json`, `route_all.py`, `board-generated.net` (made again, not merged by hand) and five test files | branch `docs-led-data-bits` | 0 |
+| 7 | Schematic: module, pins of 4.1, sensor of 4.2, R16 gone. Each fixed C3 name, pad and R16 in `pcb_full.py`, `pcb_rules.py`, `render_models.py`, `fixed_tracks.py`, `route_all.py`, `pair_coupled.py`, `make_esp32_marking.py` and the tests. Records for the module and the sensor; alternates in `sourcing/alternates.yaml`. Analyses again | `hw/kicad/gen/`, `hw/kicad/hand/`, `hw/kicad/tests/`, `hw/pins/u9-esp32-c6.json` (new), `sourcing/`, `hw/sim/` | 2, 6 |
+| 8 | Placement as in 4.5. **Pictures to the owner.** Then routing, finishing and all gates. The open points of the journal of 2026-12-22 are closed: GND near U11 pad 1, `EARLY_NETS` test. Store after the word of the owner | `hw/kicad/hand/`, `hw/kicad/board/` | 7, place accepted |
+| 9 | Documents: READMEs, diagrams, site, technical file, regulatory check, procedure of 6.5, TC-407, TC-211 | `docs/`, `hw/kicad/board/README.md` | 8 |
 
-Steps 3 to 5 and step 6 do not depend on each other. Each step is one pull request, except 1, 6 and 7: these are together in pull request 30, because the sourcing check needs the stored schematic.
+Steps 1 to 5 and steps 6 to 8 do not wait for each other, except where the table says so. Each step is one pull request. Steps 6 to 8 are together in pull request 30: the sourcing check needs the stored schematic, so a record without its part fails CI.
 
 **Interfaces of step 5:**
 ```c
-enum radio_mode { RADIO_MODE_LOW, RADIO_MODE_FULL };
-enum radio_action { RADIO_KEEP, RADIO_START_LOW, RADIO_START_FULL, RADIO_RESTART_LOW };
-struct radio_power { enum radio_mode mode; bool running; bool pending_low; };
-/* source_high: stable and valid reading of 1.5 A or more; start: the radio starts for another reason */
-enum radio_action radio_power_step(struct radio_power *r, bool source_high, bool start);
-bool radio_power_is_low(const struct radio_power *r); /* LOW is active, or the radio is off */
-void power_cap_set_radio_low(struct power_cap *pc, bool low);
+/* power_cap.h: struct power_cap_config gets source_gone_ms [1000], Kconfig LUMNAL_SOURCE_GONE_MS */
+bool power_cap_source_strong(const struct power_cap_ctx *c);   /* 6 equal readings, no lock, no back-off */
+void power_cap_set_radio_full(struct power_cap_ctx *c, bool full);      /* before the Wi-Fi thread */
+void power_cap_set_limit_failed(struct power_cap_ctx *c, bool failed);  /* main loop, from the flag */
+bool power_cap_restart_wanted(const struct power_cap_ctx *c);
+uint32_t power_cap_budget_ua(const struct power_cap_ctx *c);            /* the table of 4.3 */
+
+/* power_cap_zephyr.h */
+bool power_cap_zephyr_choose_radio(void);          /* at most 1 s; true: FULL */
+void power_cap_zephyr_limit_failed(bool failed);   /* any thread */
+
+/* wifi/radio_limit.h: 0 or a negative errno in each call */
+struct radio_limit_ops {
+	int (*stop)(void);
+	int (*start)(void);
+	int (*no_11b)(bool access_point);
+	int (*set_power)(int8_t quarter_dbm);
+	int (*get_power)(int8_t *quarter_dbm);
+};
+struct radio_limit { const struct radio_limit_ops *ops; bool full; bool running; bool failed; uint32_t failed_ms; };
+int radio_limit_before(struct radio_limit *r, uint32_t now_ms); /* -EAGAIN: wait for the new try */
+int radio_limit_after(struct radio_limit *r, uint32_t now_ms);  /* after a scan, join or access point */
+int radio_limit_stop(struct radio_limit *r);
+
+/* restart_hw.h */
+void restart_hw_set_weak_source(void);
+bool restart_hw_weak_source(void);                 /* false after a power-up */
 ```
 
 ## 6. Test and verification plan
@@ -141,55 +214,82 @@ void power_cap_set_radio_low(struct power_cap *pc, bool low);
 ### 6.1 Software, on the PC
 | Test | Pass |
 |---|---|
-| U1 `radio_power`: each source, start, fall, rise, unknown, fall during a restart | The actions of 4.3. Line and branch coverage 100 % |
-| U2 `power_cap`: budget for each source and radio state | The table of 4.3. Never above 0 at 500 mA while the radio is in FULL |
-| U3 Calls of the radio fail, each one alone | The radio stops, or the device restarts |
-| U4 Pins: each used and unused GPIO of 4.1 from the devicetree of the C6 | Same as the netlist of step 6. One script compares both |
-| U5 `flash_board.sh` with false images for both chips | Each eFuse write function and register is found. Another chip is refused |
-| U6 Mutants for the new files | All killed |
-| U7 Simulation with a source that falls and rises while a person uses the page | The page comes back. No LED frame above the budget |
+| U1 Choice of the mode: 1.5 A, 500 mA, a reading that changes, no supply, lock, back-off, word "weak source" | FULL only in the first case |
+| U2 Budget: each row of 4.3, in each pass, also with the cap held | The table. Never above 0 with FULL and a source that is not strong |
+| U3 Source falls for 20 ms, 600 ms, 999 ms and 1001 ms; the CC line, HOLD_OK and FAULT_N each alone | Budget 0 in each case; a restart only in the last |
+| U4 Source that changes each 2 s for 10 minutes | One restart, then LIMITED |
+| U5 `radio_limit`: order of the calls; each call fails alone; stop fails too; power reads too high after a join | Order and actions of 4.3; a new try after 30 s |
+| U6 Update on 1.5 A with FULL: start, upload, trial | The upload goes on and its picture is not dark |
+| U7 Source falls during an upload, and during a trial | Restart. The old version runs |
+| U8 First start with an empty identity area | The mode is chosen before the first scan |
+| U9 Update file with each of the three hardware numbers on each of the others | Refused |
+| U10 `flash_board.sh` with false images for both chips | Each eFuse function and register is found. Another chip is refused |
+| U11 `scripts/check_pins.py` (new): `hw/pins/u9-esp32-c6.json` against the built devicetree and the netlist | No difference, in CI |
+| U12 Simulation: the charger gets weaker while a person uses the page, and while a phone is on the setup page | The page comes back. No LED frame above the budget |
+| Coverage and mutants of `radio_limit.c` and the changed lines of `power_cap.c` | 100 % of lines and branches. All mutants killed |
 
 ### 6.2 Image of the C6, in CI
-Build with and without Wi-Fi; static RAM at most 410 000 bytes; signed file at most 1 376 256 bytes; no eFuse write; start in QEMU for 20 s with the stack guard. QEMU has no Wi-Fi and no random numbers for this chip, and the report says so.
+Build with and without Wi-Fi; static RAM at most 410 000 bytes; signed file at most 1 376 256 bytes; no eFuse write; the budgets in the built `.config` are those of the table; start in QEMU for 20 s with the stack guard. QEMU has no Wi-Fi and no random numbers for this chip, and the report says so.
 
-### 6.3 Board, without hardware
+### 6.3 Trial of the radio calls on the C3 kit (step 1)
+A test image with a fixed mode, and no eFuse write. The settings of the owner stay.
+
 | Check | Pass |
 |---|---|
-| H1 Netlist tests: pins of 4.1, sensor nets, straps, R16 gone, no other net changed | All pass |
-| H2 ERC, strict DRC, quality gate | No new finding. DEV-004 count not higher |
-| H3 HW-025 and equal length of the USB pair | 0 points without ground |
-| H4 Power check and ampacity at the new peak | Limits of HW-018 |
-| H5 Supply margin: (382 + 38 + 5) mA x 1.5 = 638 mA | Below the 1000 mA of the regulator |
-| H6 Regulator heat with the values of the C6 | Junction at most 110 degC in the cases "push" and "poll" |
-| H7 Antenna area with the sensor | No conflict |
-| H8 Each part has a record; stock and price read on a live page | Sensor at most EUR 1.00 at 10 pieces (D143) |
+| T1 Each call of 4.3, for both interfaces | Result 0 |
+| T2 Power read after: start, scan, join, setup network on and off, stop and start | At most 72 each time. When a driver call raises it, the next read-back corrects it |
+| T3 Setup network seen from the PC | Its list of rates has no 1, 2, 5.5 and 11 Mbit/s. In FULL it has them |
+| T4 50 times stop and start, with a join after each | 50 joins, no error |
+| T5 Page, push and update in LIMITED | As in FULL |
+| T6 Signal at the PC, LIMITED against FULL | Recorded, no pass value |
 
-### 6.4 First boards (procedure now, run after an order)
-1. Visual check, resistance of +5V and +3V3 to ground, then a supply with a limit of 200 mA.
+The trial shows the order of the calls. It does not show the currents of the C6, and the C6 can behave differently. **When T1 to T5 do not pass, step 5 does not start and the plan goes back to the owner.** Alternative b with a limit in the build is then the first proposal.
+
+### 6.4 Board, without hardware
+| Check | Pass |
+|---|---|
+| H1 Netlist tests: pins of 4.1, nets of 4.2, straps, R16 gone, no other net changed | All pass |
+| H2 ERC, strict DRC, quality gate | No finding that is not in the list of known ones. DEV-004 count not higher |
+| H3 USB pair | 0 points without GND; GND via within 2 mm of each pair via; lengths differ by at most 0.5 mm; impedance calculated and reported against 90 ohm, not measured |
+| H4 Power check and ampacity at 638 mA on +3V3 | The limits that `pcb_power_check.py` already has |
+| H5 Supply margin: (382 + 38 + 5) mA x 1.5 = 638 mA | Below the 1000 mA of the regulator |
+| H6 Regulator heat, all four cases, with the copper of the stored board | At most 110 degC for "push" and "poll", at most 125 degC for "firmware download". Else the update gets pauses, or the owner decides |
+| H7 Antenna area | No part, track or via of the sensor in the area of HW-005 |
+| H8 Price and stock on a live page | Sensor at most EUR 1.00 at 10 pieces (D143). Date in the record |
+| H9 Footprint U9 and U17 against the datasheet drawing | Each dimension is equal; a second reader checks |
+
+### 6.5 First boards (procedure written in step 9, run after an order)
+The supply limit is 200 mA in steps 1 to 4, and 1 A from step 5. A radio test at 200 mA looks like a fault of the board.
+1. Visual check, resistance of +5V and +3V3 to ground, then power.
 2. ROM text on the UART, chip and revision read, **no eFuse command**.
 3. Flash over USB. Repeat with the UART.
-4. Pins: each input and output of 4.1.
-5. Peak current at 5 V in LOW and in FULL, with each speed. Time from the fall of the source to LOW.
-6. Wi-Fi procedure of plan 39, TLS, setup network, lowest free heap.
-7. Updates B1 to B5 of plan 40.
-8. Sensor: address 0x18, direction in 12 positions (TC-211).
+4. Pins: each input and output of 4.1. Start with the button held.
+5. Stack guard (TC-399), watchdogs (TC-110), retained words over a restart.
+6. Peak current at 5 V in LIMITED and FULL, and of the dark LEDs. Pass: at most [424.8] and [504.0] mA with the margin of 1.2 taken out. New budget when LIMITED is higher: 500 mA minus 1.2 x the measured value.
+7. Time from the fall of the source to dark LEDs and to the restart (TC-105, TC-109, TC-407).
+8. Wi-Fi procedure of plan 39, TLS, setup network, lowest free heap.
+9. Updates B1 to B5 of plan 40.
+10. Sensor: address 0x18, direction in 12 positions (TC-211).
 
-**Stop rule:** when step 1, 2 or 3 fails on two boards, no more boards get power before the cause is known.
+**Pass:** two boards pass each step. **Stop rule:** when step 1, 2 or 3 fails on two boards, no more boards get power before the cause is known.
 
 ## 7. Risks and open questions
 | Risk | Answer |
 |---|---|
 | The first C6 is on our own board (RISK-076) | Small lot, repair over two paths, the C3 kit for the shared code, procedure 6.4 |
-| The USB pair finds no good way around the button | Step 7 starts with the pair. If it fails, the owner gets pictures and options before other work |
-| The sensor again finds no place | The search includes the escapes. Fallback: alternative 3, without the parts |
-| LOW takes more current than 316 mA (A1) | Measured in 6.4. Fallback: a lower transmit limit, or the old budget |
-| LOW gives too little range | Measured at the place of the owner. Fallback: alternative b |
+| The USB pair finds no good way around the button | Step 8 starts with the pair. If it fails, the owner gets pictures and options before other work |
+| The sensor again finds no place | The search uses the router as its check. Fallback: alternative 3, without the parts |
+| LIMITED takes more current than 316 mA (A1) | Measured in 6.5. Fallback: a lower transmit limit or a lower LED budget |
+| LIMITED gives too little range | Measured at the place of the owner. Fallback: alternative d, or a smaller LED budget |
+| The Wi-Fi library ignores a limit without an error | Read-back in the firmware, T3 on the kit, current measured on the first board |
+| A charger that says 1.5 A and cannot give it | SW-007: after a brown-out the next start is LIMITED |
+| The USB adapter or port switches off in the short overload | The device restarts and comes back in LIMITED, because it then reads 500 mA |
 | No stock of the module in the 4 MB versions | Two versions in the records (N4 and H4). Checked again on the day of an order |
-| A changed pin in the schematic but not in the firmware | Test U4 compares both |
+| A changed pin in the schematic but not in the firmware | Test U11 compares both |
 
-**Open for the owner:** approval of this plan and of the annex; the size of the first lot, at the order.
+**Open for the owner:** approval of this plan and of the annex, with the short overload of 4.3; the size of the first lot, at the order.
 
 ## 8. Rollout, rollback and traceability
-- **Rollback of the board:** the stored board of the C3 stays in git and gets a tag before step 7. It is restored from git, not generated again.
+- **Rollback of the board:** the stored board of the C3 stays in git and gets a tag before step 8. It is restored from git, not generated again.
 - **Rollback of the software:** each step is one pull request. The C3 image does not change its behaviour.
-- **IDs:** ADR-0053, ADR-0040, HW-011, SW-009, SW-011, SW-045 (new), TC-407 (new), TC-211, RISK-004, RISK-076.
+- **IDs:** ADR-0053, ADR-0040, SYS-020, HW-005, HW-011, SW-007, SW-009, SW-011, SW-040, SW-045 (new), TC-105, TC-109, TC-110, TC-211, TC-399, TC-407 (new), RISK-004, RISK-076.
