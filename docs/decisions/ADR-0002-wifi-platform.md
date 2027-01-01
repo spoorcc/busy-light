@@ -1,6 +1,6 @@
 # ADR-0002: Wi-Fi platform for the first prototype and production candidate
 
-- **Status:** Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, option A as the prototype platform; recorded by the assistant). Spike 7.1 is only partly run (desk and PC parts); the measured checks of the Verification section are still open and the revisit conditions stay in force.
+- **Status:** Superseded by ADR-0053 (owner, 2027-01-01, D138). Before: Accepted (by the owner, Ben Spoor, 2026-11-07, in the working session, option A as the prototype platform; recorded by the assistant). Spike 7.1 is only partly run (desk and PC parts); the measured checks of the Verification section are still open and the revisit conditions stay in force.
 - **Date:** 2026-11-03
 - **Deciders / reviewers:** Ben Spoor (owner); Reviewed in RV-001 (as referenced by plan 02); no separate ADR review
 - **Related:** NEED-009, NEED-012, NEED-014, NEED-015, NEED-017, SYS-021, SYS-022, SYS-023, SYS-026, SYS-029, SYS-030, SYS-036, SYS-037; design doc `docs/plans/02-system-design.md` (sections 4.2, 4.2a, 4.2b, 4.12-4.14)

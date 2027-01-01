@@ -51,6 +51,7 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Mitigated by:** SYS-020, SYS-027, ARCH-001, ARCH-014
 - **Residual risk (after mitigation):** Needs the power budget and bench measurement (spike 7.5).
 - **Verified by:** TC-020, TC-027
+- **Note for the ESP32-C6 (assistant, 2027-01-01, ADR-0053, D138):** the calculated load without the LEDs is 504 mA with the 802.11b rates and 424.8 mA without them. On a source of 500 mA these rates must be off. Not designed and not measured yet.
 - **Status:** Open
 
 ### RISK-005 Thermal softening of the printed housing
@@ -859,3 +860,14 @@ Source: goldfish review RV-001 and the "new risks" lists of ADR-0003 to ADR-0008
 - **Residual risk (after mitigation):** Not assessed. A user must install an update by hand, so a fault stays in a unit until then. Lumnal does not tell that a new version exists.
 - **Verified by:** TC-389
 - **Status:** Draft (proposed by the assistant on 2026-12-26; the owner has not accepted it)
+
+### RISK-076 The first ESP32-C6 hardware is our own board
+
+- **Hazard / failure mode:** The first board does not start, does not join a network, or stops under load, and there is no development kit to compare it with
+- **Cause:** The owner decided against a kit (D137). The firmware ran on a C6 only in the emulator, without Wi-Fi
+- **Effect:** A second version of the board, more cost and time
+- **Severity (1-5):** 2  **Likelihood (1-5):** 3  **Initial risk:** 6 (assistant estimate; the owner assesses)
+- **Mitigated by:** ADR-0053 (small test lot, repair over USB, no eFuse, the C3 build stays)
+- **Residual risk (after mitigation):** Not assessed
+- **Verified by:** TBD (the plan for the ESP32-C6 names the tests)
+- **Status:** Draft (proposed by the assistant on 2027-01-01; the owner has not accepted it)
