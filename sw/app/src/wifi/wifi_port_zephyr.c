@@ -23,6 +23,7 @@
 #include "net/setup_net.h"
 #include "wifi_port.h"
 #include "wifi_radio.h"
+#include "wifi_trial.h"
 
 LOG_MODULE_REGISTER(wifi_port, LOG_LEVEL_INF);
 
@@ -252,7 +253,15 @@ NET_MGMT_REGISTER_EVENT_HANDLER(lumnal_address, NET_EVENT_IPV4_DHCP_BOUND, on_ad
 
 /* ---- the Wi-Fi thread ---- */
 
-static int driver_scan(void) { return net_mgmt(NET_REQUEST_WIFI_SCAN, sta(), NULL, 0U); }
+static int driver_scan(void)
+{
+	int rc;
+
+	trial_before("scan");
+	rc = net_mgmt(NET_REQUEST_WIFI_SCAN, sta(), NULL, 0U);
+	trial_after("scan", rc);
+	return rc;
+}
 
 /* The driver must have nothing. Its events can come before this returns. */
 static void start_join(void)
@@ -275,7 +284,9 @@ static void start_join(void)
 	starting = true;
 	early = NO_RESULT;
 	give();
+	trial_before("join");
 	rc = net_mgmt(NET_REQUEST_WIFI_CONNECT, sta(), &p, sizeof(p));
+	trial_after("join start", rc);
 	take();
 	starting = false;
 	refused = (rc == -EALREADY) && (early == NO_RESULT);
@@ -311,7 +322,7 @@ static void follow_link(void)
 	}
 	dhcp = dhcp_wanted;
 	rest = rest && ((now - link_ms) < AGAIN_MS);
-	begin = wanted && (link == L_IDLE) && !rest;
+	begin = wanted && (link == L_IDLE) && !rest && !trial_holds_join();
 	scan = scan_later && (link != L_LEAVING);
 	scan_later = scan_later && !scan;
 	give();
@@ -389,10 +400,18 @@ static int ap_stop(void)
 	return rc;
 }
 
+static int off(void);
+static uint32_t address(void);
+
 static void pass(void)
 {
+	trial_mark = 1;
+	trial_pass(address() != 0U, off, driver_scan);
+	trial_mark = 2;
 	follow_link();
+	trial_mark = 3;
 	follow_clients();
+	trial_mark = 4;
 	if (ap_stays) {
 		(void)ap_stop();
 	}
@@ -470,7 +489,10 @@ static int off(void)
 	take();
 	scan_later = false; /* it would start the radio again */
 	give();
+	LOG_INF("TRIAL left: %d", rc);
 	stopped = wifi_radio_stop();
+	LOG_INF("TRIAL radio stopped: %d", stopped);
+	trial_stopped();
 	return (rc != 0) ? rc : stopped;
 }
 

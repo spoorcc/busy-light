@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* See wifi_thread.h. Order of locks: this one, then that of the poll, the settings or the flow. */
 #include "wifi_thread.h"
+#include "wifi_trial.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -483,11 +484,16 @@ static void run(void *from, void *b, void *c)
 	for (;;) {
 		flow_thread_pattern_wifi(wifi_plan_pattern(&plan, k_uptime_get_32()));
 		supervision_alive(SV_WIFI);
+		trial_mark = 10;
 		take_message();
+		trial_mark = 11;
 		port->pass();
+		trial_mark = 12;
 		look_at_save();
 		look_at_address();
+		trial_mark = 13;
 		look_at_scan();
+		trial_mark = 14;
 		if ((plan.state == W_SETUP) && !ap_on) {
 			setup_network(true); /* it failed: again */
 		}

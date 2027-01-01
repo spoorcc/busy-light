@@ -352,6 +352,7 @@ static void follow_mode(void)
 }
 
 /* A client in the setup network, or any client that made the TLS connection. */
+static int trial_revents;
 static void take_client(void)
 {
 	struct net_sockaddr_in from = {0};
@@ -364,6 +365,16 @@ static void take_client(void)
 	fd = zsock_accept(listener, (struct net_sockaddr *)&from, &len); /* with the handshake */
 	net_limit_off(); /* the wait for the next client has no limit */
 	if (fd < 0) {
+		extern int esp_rom_printf(const char *fmt, ...);
+		static uint32_t count;
+		int e = errno;
+
+		count++;
+		if ((count < 6U) || ((count % 20000U) == 0U)) {
+			esp_rom_printf("TRIAL accept errno %d, number %u, at %u ms, seen %d\n", e, count,
+				       k_uptime_get_32(), trial_revents);
+		}
+		errno = e;
 		if (is_fault(errno)) {
 			k_msleep(FAULT_WAIT_MS);
 		}
@@ -395,6 +406,7 @@ static void run(void *a, void *b, void *c)
 		}
 		wait.fd = listener;
 		if (zsock_poll(&wait, 1, more ? 0 : MODE_LOOK_MS) > 0) {
+			trial_revents = wait.revents;
 			take_client();
 		}
 	}

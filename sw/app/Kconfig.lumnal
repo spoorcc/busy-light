@@ -379,6 +379,20 @@ config LUMNAL_UPDATE
 	help
 	  SYS-029, plan 40. The upload with the web page, the check and the mark for the bootloader.
 
+config LUMNAL_TRIAL_LIMIT
+	bool "TRIAL: limited radio (plan 41 step 1)"
+
+config LUMNAL_TRIAL_ORDER
+	int "TRIAL: order of the calls"
+	default 0
+
+config LUMNAL_TRIAL_AP_MS
+	int "TRIAL: time of the access point"
+	default 45000
+
+config LUMNAL_TRIAL_AIR
+	bool "TRIAL: full and limited in turn"
+
 config LUMNAL_HARDWARE
 	int "Hardware that this firmware is for"
 	default 2
