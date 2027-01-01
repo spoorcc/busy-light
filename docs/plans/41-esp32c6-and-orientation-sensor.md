@@ -71,6 +71,8 @@ For the power rule:
 | UART_RXD, UART_TXD | 20 (30), 21 (31) | 17 (30), 16 (31) | same pads |
 | Pull-up R16 | 2 (5) | none | R16 goes: GPIO2 is not a start-up pin |
 
+**Result of step 0 (`docs/verification/reports/esp32-c6-facts.md`):** GPIO18 and GPIO19 have a pull-up at reset. HOLD_IO has no problem. For LED_DATA the margin with R11 = 10 kohm is small, so **R11 becomes 4.7 kohm** in step 7 (proposal, for the owner to accept with this change).
+
 Not connected on the C6: GPIO2, 4, 5, 15, 20, 21, 22 and 23. The firmware makes them inputs with the internal pull-down. GPIO3, 16 and 17 also get the pull-down; GPIO3 keeps it until the sensor firmware exists, so the pin does not float when the sensor is not fitted.
 
 **Open start-up pins:** GPIO4, 5 and 15 stay open. GPIO4 and 5 set only the clock edge of SDIO, which the board does not use. For GPIO15 the datasheet asks for a fixed level (section 4.4), but its table 4-7 says "Ignored" with the eFuses of the factory. The project burns no eFuse, so this is accepted. It must be looked at again before any eFuse plan.
@@ -141,7 +143,7 @@ A restart during an upload ends the upload; the old version stays and the user s
 - up to 850 mA for at most 100 ms, or 579 mA for at most [600] ms during an upload, until the LEDs are dark. The first part exists today also, with the C3;
 - then up to 547 mA until the restart, at most [1.5] s after the fall. The LEDs take up to 43 mA even when they are dark (assumed).
 
-Step 0 records what the USB Type-C specification asks here.
+The USB Type-C specification asks for at most 60 ms (step 0, `docs/verification/reports/esp32-c6-facts.md`, section 3). So the short overload is outside the specification. The owner decides if this stays accepted.
 
 ### 4.4 Software structure
 - `sw/app/src/power_cap.c/.h`: the choice, the budget table and the wish to restart. The hold becomes its own flag, apart from "inputs not valid". No Zephyr.
