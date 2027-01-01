@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The ESP32-C6 image in Espressif QEMU (plan 41 section 6.2). QEMU shows only UART0. */
+#include "esp32c6_devkitc_esp32c6_hpcore.overlay"
+
+/ {
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+	};
+};
+
+&uart0 {
+	status = "okay";
+};

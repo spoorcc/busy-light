@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Zephyr glue of power_cap and led_out (plan 13 S2; SW-005 to SW-011): the inputs GPIO0
- * (CC_OK_1A5) and GPIO6 (GATE_OK_RB), their edge interrupts, the retained store, the reset
+ * Zephyr glue of power_cap and led_out (plan 13 S2; SW-005 to SW-011): the inputs
+ * (CC_OK_1A5, HOLD_OK and FAULT_N; the pins are in the files of boards/), their edge interrupts, the retained store, the reset
  * cause, the watchdog, the main loop and the hookup of led_out to the driver. The logic is in
  * power_cap.c and led_out.c; hardware access that native_sim cannot emulate is in power_cap_hw.h.
  */
@@ -14,7 +14,7 @@
 #define POWER_CAP_ZEPHYR_MAX_LED 64U
 
 /*
- * Configures GPIO0, GPIO6 and GPIO10 as inputs (GPIO0 without a pull), GPIO3, GPIO20 and GPIO21 as
+ * Configures CC_OK_1A5, HOLD_OK and FAULT_N as inputs (CC_OK_1A5 without a pull), the unused pins as
  * inputs with the pull-down, reads the reset cause and the retained store, runs power_cap_boot,
  * installs the interrupts for the change to inactive, starts the watchdog, marks the inputs valid and starts
  * led_out (its first frame is all dark; the LED driver must be ready).

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of check_wifi_image.py. The build itself runs in scripts/sim_target.sh."""
 
+import json
 import struct
 import sys
 from pathlib import Path
@@ -10,10 +11,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import check_power_budgets as budgets  # noqa: E402
 import check_wifi_image as image  # noqa: E402
 import product_record  # noqa: E402
 
 DRAM_USED = 367584
+DRAM_USED_C6 = 388400
 OBJECTS_RAM = 4220
 USAGE = 2
 POLLS = 5
@@ -34,7 +37,12 @@ section            size         addr
 
 
 def test_dram_as_the_linker_counts_it() -> None:
-    assert image.dram_used(ELF) == DRAM_USED
+    assert image.dram_used(ELF, ".dram0.dummy") == DRAM_USED
+
+
+def test_the_ram_of_the_esp32c6_begins_with_the_code() -> None:
+    text = ".iram0.text 85124 1082130432\n.dram0.bss 154912 1082363920\n"
+    assert image.dram_used(text, image.CHIPS["ESP32C6"].ram_from) == DRAM_USED_C6
 
 
 def test_static_ram_of_objects() -> None:
@@ -60,7 +68,58 @@ def test_an_option_that_the_build_lost() -> None:
     ids=["good", "no-pull", "pin"],
 )
 def test_the_button(flags: str, good: bool) -> None:
-    assert image.button_has_pull_up(f"button-gpios = < &gpio0 {flags} >;   /* x */") is good
+    assert image.button_has_pull_up(f"button-gpios = < &gpio0 {flags} >;   /* x */", 5) is good
+
+
+def test_the_button_of_the_esp32c6() -> None:
+    assert image.button_has_pull_up("button-gpios = < &gpio0 0xe 0x11 >;", 14)
+    assert not image.button_has_pull_up("button-gpios = < &gpio0 0x5 0x11 >;", 14)
+
+
+TABLE = (ROOT / "docs/verification/power-budgets.json").read_text()
+
+
+def budget_lines(chip: str) -> str:
+    table = json.loads(TABLE)
+    rows = budgets.expected_symbols(table, table["chips"][chip])
+    return f"CONFIG_SOC_SERIES_{chip.upper()}=y\n" + "".join(
+        f"CONFIG_LUMNAL_{k}={v}\n" for k, v in rows.items() if v != "n"
+    )
+
+
+def test_the_budgets_of_each_chip() -> None:
+    c3, c6 = budget_lines("esp32c3"), budget_lines("esp32c6")
+    assert image.wrong_budgets(c3, TABLE) == image.wrong_budgets(c6, TABLE) == []
+    swapped = c6.replace("ESP32C6", "ESP32C3")
+    assert len(image.wrong_budgets(swapped, TABLE)) == len(budgets.LEVELS)
+    unlocked = c6 + "CONFIG_LUMNAL_HIGH_UNLOCKED=y\n"
+    assert image.wrong_budgets(unlocked, TABLE) == ["CONFIG_LUMNAL_HIGH_UNLOCKED is y, approved n"]
+    assert image.wrong_budgets("CONFIG_SOC_SERIES_ESP32S3=y\n", TABLE)
+
+
+@pytest.mark.parametrize(
+    ("config", "dts", "on"),
+    [
+        ("", 'uart0: uart@6 {\n\tstatus = "disabled";', False),
+        ("", 'uart0: uart@6 {\n\tstatus = "okay";', True),
+        ("CONFIG_UART_ESP32=y\n", 'uart0: uart@6 {\n\tstatus = "disabled";', True),
+        ("", "", True),
+    ],
+)
+def test_the_uart(config: str, dts: str, on: bool) -> None:
+    assert image.uart_is_on(config, dts) is on
+
+
+BOOT_DTS = "zephyr,code-partition = &boot_partition; /* x */\n"
+BOOT_BIN = b"\xe9\x04\x02\x20" + b"x" * 96
+
+
+def test_the_place_and_the_header_of_the_bootloader() -> None:
+    """Both were wrong in the first build for the ESP32-C6 (2027-01-01)."""
+    assert image.bad_boot_place(BOOT_BIN, BOOT_DTS) == []
+    for bad in (b"", b"\xe9\x04\x02\x30", b"\x00\x04\x02\x20"):
+        assert len(image.bad_boot_place(bad, BOOT_DTS)) == 1
+    assert len(image.bad_boot_place(BOOT_BIN, BOOT_DTS.replace("boot_", "slot0_"))) == 1
 
 
 BOOT_CONFIG = "".join(f"{k}={v}\n" for k, v in image.BOOT_NEEDS.items() if v == "y")
@@ -135,12 +194,13 @@ def fake_build(tmp_path: Path, bss: int, extra: str = "", polls: int = 5) -> tup
     boot = build / "mcuboot/zephyr"
     boot.mkdir(parents=True)
     (boot / ".config").write_text(BOOT_CONFIG)
-    (boot / "zephyr.bin").write_bytes(b"x" * 100)
+    (boot / "zephyr.bin").write_bytes(BOOT_BIN)
+    (boot / "zephyr.dts").write_text(BOOT_DTS)
     zephyr = build / "app/zephyr"
     zephyr.mkdir()
     (zephyr / ".config").write_text(
         f"CONFIG_LUMNAL_WIFI=y\nCONFIG_ZVFS_POLL_MAX={polls}\n{APP_CONFIG}"
-        "CONFIG_LUMNAL_HARDWARE=2\nCONFIG_LUMNAL_DATA_FORMAT=1\n"
+        f"CONFIG_LUMNAL_HARDWARE=2\nCONFIG_LUMNAL_DATA_FORMAT=1\n{budget_lines('esp32c3')}"
         + "".join(f"{name}={least}\n" for name, least in image.STACKS_MIN.items())
         + "".join(f"{name}={v}\n" for name, v in image.SEND_NEEDS.items())
     )
@@ -186,6 +246,22 @@ def test_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     err = capsys.readouterr().err
     for text in ("CONFIG_WIFI=y", "static RAM of the image is not", "sim_wifi", "pull-up"):
         assert text in err
+
+
+def test_an_image_for_the_wrong_hardware_or_chip(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    build, prefix = fake_build(tmp_path, 150000)
+    conf = tmp_path / "wifi.conf"
+    conf.write_text("CONFIG_LUMNAL_WIFI=y\n")
+    config = build / "app/zephyr/.config"
+    text = config.read_text()
+    config.write_text(text.replace("HARDWARE=2", "HARDWARE=3"))
+    assert image.main([str(build), prefix, str(conf)]) == 1
+    assert "the hardware number is 3, not 2" in capsys.readouterr().err
+    config.write_text(text.replace("SERIES_ESP32C3", "SERIES_ESP32S3"))
+    assert image.main([str(build), prefix, str(conf)]) == 1
+    assert "unknown chip" in capsys.readouterr().err
 
 
 def test_the_files_of_the_image_have_the_options_of_the_plan() -> None:

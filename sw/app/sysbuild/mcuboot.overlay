@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Zephyr uses this file in the place of app.overlay of MCUboot, so its one setting comes first. */
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+/* Our modules have 4 MB of flash. The definition of the ESP32-C6 kit says 8 MB, and the bootloader writes the
+ * size into the header of its image (plan 41 section 4.4). On the ESP32-C3 this changes nothing. */
+&flash0 {
+	reg = <0x0 DT_SIZE_M(4)>;
+	ranges = <0x0 0x0 DT_SIZE_M(4)>;
+};

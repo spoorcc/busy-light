@@ -95,7 +95,7 @@ config LUMNAL_HIGH_UNLOCKED
 
 config LUMNAL_STACK_GUARD
 	bool "Stack guard in hardware"
-	depends on SOC_SERIES_ESP32C3
+	depends on SOC_SERIES_ESP32C3 || SOC_SERIES_ESP32C6
 	default y
 	select RISCV_HAS_CUSTOM_STACK_GUARD
 	select CUSTOM_STACK_GUARD
@@ -384,10 +384,12 @@ config LUMNAL_UPDATE
 
 config LUMNAL_HARDWARE
 	int "Hardware that this firmware is for"
+	default 3 if SOC_SERIES_ESP32C6
 	default 2
 	range 1 65535
 	help
-	  SW-040: 1 is the ESP32-C3-DevKitM-1, 2 is the board of Lumnal. It is in the product record of the
+	  SW-040: 1 is the ESP32-C3-DevKitM-1, 2 is the board of Lumnal with the ESP32-C3, and 3 is the
+	  one with the ESP32-C6. It is in the product record of the
 	  file, and Lumnal refuses a file for other hardware. Never use a number again.
 
 config LUMNAL_DATA_FORMAT

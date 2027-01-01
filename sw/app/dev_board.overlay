@@ -9,8 +9,7 @@
 };
 
 &lumnal_pins {
-	unused-io-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>, <&gpio0 3 GPIO_ACTIVE_HIGH>,
-			  <&gpio0 3 GPIO_ACTIVE_HIGH>;
+	unused-io-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
 };
 
 /* The RGB LED of the board, on GPIO8 (LUMNAL_DEVKIT_LED). Only the data pin: the default pins of SPI2

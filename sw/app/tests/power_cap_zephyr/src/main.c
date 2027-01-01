@@ -21,9 +21,11 @@
 #include "led_driver_stub.h"
 #include "power_cap_zephyr.h"
 
-#define PIN_CC 0
-#define PIN_SUPPLY 6
-#define PIN_FAULT 10
+#define PINS DT_NODELABEL(lumnal_pins)
+#define PIN_CC DT_GPIO_PIN(PINS, cc_ok_1a5_gpios)
+#define PIN_SUPPLY DT_GPIO_PIN(PINS, supply_ok_gpios)
+#define PIN_FAULT DT_GPIO_PIN(PINS, fault_n_gpios)
+#define PIN_OF(node, prop, i) DT_GPIO_PIN_BY_IDX(node, prop, i),
 
 static const struct device *const gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 
@@ -113,25 +115,24 @@ ZTEST(power_cap_glue, test_tc325_pin_node_exists_under_the_product_name)
 
 /* ---- TC-109 (e): pins, configuration order, inputs valid ---- */
 
-/* TC-109 (e), SW-009 (5), (8): input only, GPIO0 without a pull, three unused pins pulled down. */
+/* TC-109 (e), SW-009 (5), (8): input only, CC_OK_1A5 without a pull, each unused pin pulled down. */
 ZTEST(power_cap_glue, test_tc109_e_pins_are_inputs_and_unused_pins_are_pulled_down)
 {
+	static const int unused[] = {DT_FOREACH_PROP_ELEM(PINS, unused_io_gpios, PIN_OF)};
 	gpio_flags_t f;
 
 	start();
-	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_CC, &f), 0, "GPIO0");
-	zassert_true((f & GPIO_INPUT) != 0U, "GPIO0 input");
-	zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO0 never an output");
-	zassert_true((f & (GPIO_PULL_UP | GPIO_PULL_DOWN)) == 0U, "GPIO0 without a pull");
-	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_SUPPLY, &f), 0, "GPIO6");
-	zassert_true((f & GPIO_INPUT) != 0U, "GPIO6 input");
-	zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO6 never an output");
-	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_FAULT, &f), 0, "GPIO10");
-	zassert_true((f & GPIO_INPUT) != 0U, "GPIO10 input");
-	zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO10 never an output");
-	for (int i = 0; i < 3; i++) {
-		static const int unused[] = {3, 20, 21};
-
+	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_CC, &f), 0, "CC_OK_1A5");
+	zassert_true((f & GPIO_INPUT) != 0U, "CC_OK_1A5 input");
+	zassert_true((f & GPIO_OUTPUT) == 0U, "CC_OK_1A5 never an output");
+	zassert_true((f & (GPIO_PULL_UP | GPIO_PULL_DOWN)) == 0U, "CC_OK_1A5 without a pull");
+	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_SUPPLY, &f), 0, "HOLD_OK");
+	zassert_true((f & GPIO_INPUT) != 0U, "HOLD_OK input");
+	zassert_true((f & GPIO_OUTPUT) == 0U, "HOLD_OK never an output");
+	zassert_equal(gpio_emul_flags_get(gpio_dev, PIN_FAULT, &f), 0, "FAULT_N");
+	zassert_true((f & GPIO_INPUT) != 0U, "FAULT_N input");
+	zassert_true((f & GPIO_OUTPUT) == 0U, "FAULT_N never an output");
+	for (size_t i = 0U; i < ARRAY_SIZE(unused); i++) {
 		zassert_equal(gpio_emul_flags_get(gpio_dev, unused[i], &f), 0, "unused pin");
 		zassert_true((f & GPIO_INPUT) != 0U, "GPIO%d input", unused[i]);
 		zassert_true((f & GPIO_OUTPUT) == 0U, "GPIO%d never an output", unused[i]);

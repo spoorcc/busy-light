@@ -17,11 +17,9 @@ LOG_MODULE_REGISTER(power_cap_zephyr, LOG_LEVEL_INF);
 #define PINS DT_NODELABEL(lumnal_pins)
 static const struct gpio_dt_spec pin_cc = GPIO_DT_SPEC_GET(PINS, cc_ok_1a5_gpios);
 static const struct gpio_dt_spec pin_supply = GPIO_DT_SPEC_GET(PINS, supply_ok_gpios);
+#define UNUSED_PIN(node, prop, i) GPIO_DT_SPEC_GET_BY_IDX(node, prop, i),
 static const struct gpio_dt_spec pin_unused[] = {
-	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 0),
-	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 1),
-	GPIO_DT_SPEC_GET_BY_IDX(PINS, unused_io_gpios, 2),
-};
+	DT_FOREACH_PROP_ELEM(PINS, unused_io_gpios, UNUSED_PIN)};
 static const struct gpio_dt_spec pin_fault = GPIO_DT_SPEC_GET(PINS, fault_n_gpios);
 
 static struct power_cap_ctx pc;
@@ -116,35 +114,25 @@ static void remove_edges(void)
 	}
 }
 
-/* SW-009: GPIO0, GPIO6 and GPIO10 are inputs only, GPIO0 without any pull, never outputs; the three
- * unused pins are inputs with the internal pull-down. */
-struct pin_setup {
-	const struct gpio_dt_spec *pin;
-	gpio_flags_t flags;
-};
+static int configure(const struct gpio_dt_spec *pin, gpio_flags_t flags)
+{
+	return gpio_is_ready_dt(pin) ? gpio_pin_configure_dt(pin, flags) : -ENODEV;
+}
 
+/* SW-009: the three inputs of the cap logic are inputs only, CC_OK_1A5 without any pull, never outputs;
+ * the unused pins are inputs with the internal pull-down. */
 static int configure_inputs(void)
 {
-	const struct pin_setup setup[] = {
-		{&pin_cc, GPIO_INPUT},
-		{&pin_supply, GPIO_INPUT},
-		{&pin_fault, GPIO_INPUT},
-		{&pin_unused[0], GPIO_INPUT | GPIO_PULL_DOWN},
-		{&pin_unused[1], GPIO_INPUT | GPIO_PULL_DOWN},
-		{&pin_unused[2], GPIO_INPUT | GPIO_PULL_DOWN},
-	};
+	const struct gpio_dt_spec *const inputs[] = {&pin_cc, &pin_supply, &pin_fault};
+	int rc = 0;
 
-	for (size_t i = 0U; i < ARRAY_SIZE(setup); i++) {
-		int rc = -ENODEV;
-
-		if (gpio_is_ready_dt(setup[i].pin)) {
-			rc = gpio_pin_configure_dt(setup[i].pin, setup[i].flags);
-		}
-		if (rc != 0) {
-			return rc;
-		}
+	for (size_t i = 0U; (rc == 0) && (i < ARRAY_SIZE(inputs)); i++) {
+		rc = configure(inputs[i], GPIO_INPUT);
 	}
-	return 0;
+	for (size_t i = 0U; (rc == 0) && (i < ARRAY_SIZE(pin_unused)); i++) {
+		rc = configure(&pin_unused[i], GPIO_INPUT | GPIO_PULL_DOWN);
+	}
+	return rc;
 }
 
 /* GATE_OK_RB of the requirements: the hold-off is over AND the load switch reports no fault

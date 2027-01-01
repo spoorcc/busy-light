@@ -138,15 +138,16 @@ to protect something.
 | Web interface | `sw/app/sim_tests/test_web.py`, `test_web_page.py` | The login, each setting, attacks, a new token, another network, and an open page beside ten messages; then the page in a browser at 320, 360 and 1100 px |
 | Poll of Jenkins | `sw/app/sim_tests/test_poll.py` | Requests to a false Jenkins over TLS (`fake_jenkins.py`): results, certificates, slow servers, refused logins, a change during a poll, the token, and the section "Ask Jenkins" of the page |
 | Real Jenkins, by hand | `sw/app/sim_tests/real_jenkins.py` | A real Jenkins on the PC with seven jobs: each result, each refusal, the end of a build, and a Jenkins that stops. It needs Java and the path of `jenkins.war`. The checks of each commit do not run it |
-| ESP32-C3 | `scripts/sim_target.sh` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll. A second image has Wi-Fi with the closed libraries of Espressif; its size and its options are checked, and it does not run |
+| ESP32-C3 | `scripts/sim_target.sh c3` | The image has no simulation code, and it starts one time in QEMU, also with stored settings. The push receiver and the poll of Jenkins compile, their RAM is in the limit, and the image has no poll. A second image has Wi-Fi with the closed libraries of Espressif; its size and its options are checked, and it does not run |
+| ESP32-C6 | `scripts/sim_target.sh c6` | The same checks for the board with the ESP32-C6, and the pins agree with `hw/pins/u9-esp32-c6.json`. The image starts one time in QEMU |
 
 ## What the simulation does not show
 
 - The colour and the brightness of a real LED.
-- The LED data signal, the Wi-Fi radio and the timing of the ESP32-C3.
+- The LED data signal, the Wi-Fi radio and the timing of the chip.
 - The speed of the TLS code: in the simulation, code takes no time.
 - The time of an erase and of a write in the flash.
 - The supply circuit. The page sets the signals of the circuit, but it does not calculate voltages.
 
-QEMU does not have Wi-Fi, SPI or GPIO signals for the ESP32-C3. It shows only that the image starts.
+QEMU does not have Wi-Fi, SPI or GPIO signals for these chips. It shows only that the image starts.
 The reasons for these tools are in [ADR-0041](../decisions/ADR-0041-pc-simulation.md).

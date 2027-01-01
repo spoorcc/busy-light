@@ -38,7 +38,7 @@ enum power_reset_cause {
 };
 
 enum power_edge {
-	POWER_EDGE_SUPPLY_OK_FALL = 0, /* falling edge of GATE_OK_RB (GPIO6) */
+	POWER_EDGE_SUPPLY_OK_FALL = 0, /* falling edge of GATE_OK_RB  */
 	POWER_EDGE_CC_LEAVES_HIGH      /* CC_OK_1A5 (GPIO0) leaves "1.5 A or more" */
 };
 
@@ -71,7 +71,7 @@ struct power_cap_store {
 };
 
 struct power_cap_inputs {
-	bool supply_ok; /* GATE_OK_RB (GPIO6): supply valid and no limiter fault */
+	bool supply_ok; /* GATE_OK_RB: supply valid and no limiter fault */
 	bool cc_high;   /* CC_OK_1A5 (GPIO0): advertised current is 1.5 A or more */
 };
 
@@ -133,7 +133,7 @@ void power_cap_boot(struct power_cap_ctx *c, enum power_reset_cause cause, bool 
  */
 void power_cap_on_edge(struct power_cap_ctx *c, enum power_edge e);
 
-/* GPIO0 and GPIO6 are configured as inputs. Until then the level is DEFAULT (SW-009). */
+/* The pins are configured as inputs. Until then the level is DEFAULT (SW-009). */
 void power_cap_set_inputs_valid(struct power_cap_ctx *c, bool valid);
 
 /*

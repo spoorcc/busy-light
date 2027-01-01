@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The board of Lumnal with the ESP32-C6-MINI-1 (ADR-0053, plan 41). Zephyr has no definition of our board: this
+ * changes the one of a development kit.
+ */
+/ {
+	/* SW-033: the console is the USB of the chip */
+	chosen {
+		zephyr,console = &usb_serial;
+		zephyr,shell-uart = &usb_serial;
+	};
+};
+
+#include "pins_esp32c6.dtsi"
+
+/* The module has 4 MB, and the kit 8 MB. */
+&flash0 {
+	reg = <0x0 DT_SIZE_M(4)>;
+	ranges = <0x0 0x0 DT_SIZE_M(4)>;
+};
+
+#include "partitions.dtsi"
+
+&usb_serial {
+	status = "okay";
+};
+
+/* SW-009: the firmware has no UART. The parts of the kit that our board does not have are off also:
+ * their drivers would take pins of the cap logic. */
+&uart0 {
+	status = "disabled";
+};
+
+&i2c0 {
+	status = "disabled";
+};
+
+&spi2 {
+	status = "disabled";
+};

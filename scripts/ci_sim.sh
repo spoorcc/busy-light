@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # Checks of the PC simulation (plan 32, SYS-037, TC-037). Same script locally and in CI.
 # 1. The LED layout against the board file. 2. The simulation in a browser, built with ASan and
-# UBSan, with messages over TLS (plan 36). 3. Coverage of the simulation code. 4. The ESP32-C3 image: no simulation code, boot in QEMU.
+# UBSan, with messages over TLS (plan 36). 3. Coverage of the simulation code. 4. The ESP32-C3 image: no simulation code, boot in QEMU. 5. The same for the ESP32-C6.
 # Needs: a C compiler, cmake, ninja, dtc, the packages in the simulation job of ci.yml, and Chromium for Playwright
 # (python -m playwright install --with-deps chromium).
-# Usage: ci_sim.sh [all | browser | target]: "browser" is 1 to 3, "target" is 4. CI runs both at the
+# Usage: ci_sim.sh [all | browser | target | target-c6]: "browser" is 1 to 3, "target" is 4, "target-c6" is 5. CI runs them at the
 # same time; "all", the default, runs one after the other.
 set -euo pipefail
 PART="${1:-all}"
-case "$PART" in all | browser | target) ;; *) echo "ci_sim: unknown part $PART" >&2; exit 2 ;; esac
+case "$PART" in all | browser | target | target-c6) ;; *) echo "ci_sim: unknown part $PART" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [[ -z "${VIRTUAL_ENV:-}" ]]; then
@@ -23,7 +23,7 @@ python3 -m pip install --quiet west gcovr
 west update --narrow -o=--depth=1
 west packages pip --install
 
-if [[ "$PART" != target ]]; then
+if [[ "$PART" != target* ]]; then
 echo "== sim: LED layout against the board file"
 python3 -m pytest -q scripts/tests/test_sim_led_layout.py
 echo "== sim: build for the PC (ASan, UBSan, gcov)"
@@ -57,4 +57,8 @@ gcovr -r "$ROOT" --object-directory build-sim-check --filter "$ROOT/sw/app/src/s
   --exclude-branches-by-pattern '^\s*LOG_(ERR|WRN|INF|DBG)\(' --txt --fail-under-line 90 \
   --fail-under-branch 80
 fi
-if [[ "$PART" != browser ]]; then scripts/sim_target.sh; fi
+case "$PART" in
+  all) scripts/sim_target.sh all ;;
+  target) scripts/sim_target.sh c3 ;;
+  target-c6) scripts/sim_target.sh c6 ;;
+esac

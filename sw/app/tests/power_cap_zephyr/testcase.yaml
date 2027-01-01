@@ -5,3 +5,6 @@ common:
   timeout: 120
 tests:
   lumnal.power_cap_zephyr: {}
+  # the pins of the board with the ESP32-C6 (plan 41 step 3)
+  lumnal.power_cap_zephyr.esp32c6:
+    extra_dtc_overlay_files: [esp32c6_pins.overlay]

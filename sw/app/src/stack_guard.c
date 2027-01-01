@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * Stack guard of the ESP32-C3 (SW-037, ADR-0050). The debug assist unit of the chip compares the
+ * Stack guard of the ESP32-C3 and the ESP32-C6 (SW-037, ADR-0050). The debug assist unit of the chip compares the
  * stack pointer with a limit at each clock, and gives an interrupt below it. Zephyr calls the
  * functions with "custom_stack_guard" in their name at each change of the stack
  * (CONFIG_CUSTOM_STACK_GUARD). After a hit the device stops, and the watchdog restarts it (SW-010).
@@ -19,7 +19,11 @@
 #include <kernel_internal.h>
 #include <soc/assist_debug_reg.h>
 #include <soc/interrupts.h>
+#if defined(CONFIG_SOC_SERIES_ESP32C6)
+#include <soc/pcr_reg.h>
+#else
 #include <soc/system_reg.h>
+#endif
 
 LOG_MODULE_REGISTER(stack_guard);
 
@@ -81,13 +85,24 @@ static void IRAM_ATTR hit(void *arg)
 	z_riscv_fatal_error(K_ERR_STACK_CHK_FAIL, esf);
 }
 
+/* The unit has no clock after a reset of the chip. */
+static void clock_on(void)
+{
+#if defined(CONFIG_SOC_SERIES_ESP32C6)
+	REG_SET_BIT(PCR_ASSIST_CONF_REG, PCR_ASSIST_CLK_EN);
+	REG_CLR_BIT(PCR_ASSIST_CONF_REG, PCR_ASSIST_RST_EN);
+#else
+	REG_SET_BIT(SYSTEM_CPU_PERI_CLK_EN_REG, SYSTEM_CLK_EN_ASSIST_DEBUG);
+	REG_CLR_BIT(SYSTEM_CPU_PERI_RST_EN_REG, SYSTEM_RST_EN_ASSIST_DEBUG);
+#endif
+}
+
 static int start(void)
 {
 	unsigned int key;
 	int rc;
 
-	REG_SET_BIT(SYSTEM_CPU_PERI_CLK_EN_REG, SYSTEM_CLK_EN_ASSIST_DEBUG);
-	REG_CLR_BIT(SYSTEM_CPU_PERI_RST_EN_REG, SYSTEM_RST_EN_ASSIST_DEBUG);
+	clock_on();
 	REG_WRITE(ASSIST_DEBUG_CORE_0_INTR_ENA_REG, 0U);
 	REG_WRITE(ASSIST_DEBUG_CORE_0_SP_MAX_REG, NO_LIMIT);
 	REG_WRITE(ASSIST_DEBUG_CORE_0_INTR_CLR_REG, ALL_CAUSES);
